@@ -29,6 +29,8 @@ lean_lib «Proofs» where
     `Arrangement.CrossTop,
     `Arrangement.Capstone,
     `Arrangement.EventualProfile,
+    `Arrangement.StarCut,
+    `Arrangement.ExtraConnectivity,
     `Arrangement.ProofAudit,
   ]
 

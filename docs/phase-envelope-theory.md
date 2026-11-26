@@ -284,8 +284,12 @@ For an upper bound, a candidate `S` must satisfy more than having small
 `|N(S)|`: after deleting `N(S)`, the component `S` and every other surviving
 component must each have at least `g+1` vertices. A residual-connectivity lemma
 for a particular family, such as partial stars, can provide this validity check.
-There is no general theorem that an isoperimetric minimizer automatically gives
-a valid extra cut.
+For partial stars with `3 <= k < n`, the two-component statement is proved in
+Lean (`Arrangement.StarCut.star_cut_two_components`). The `g`-extra-cut
+predicate and the resulting `kappa_g <= |N(S)|` corollary are also formalized
+(`Arrangement.ExtraConnectivity.star_boundary_isGExtraCut` and
+`kappa_le_star_boundary`). There is no general theorem that an isoperimetric
+minimizer automatically gives a valid extra cut.
 
 ## 8. Status and proof plan
 
@@ -299,6 +303,9 @@ a valid extra cut.
 4. The eventual maximum-defect theorem and the equivalence between eventual
    Hamming exactness and collision maximality.
 5. Small computational profiles with separate distance-two split checks.
+6. Analytic residual connectivity for partial-star cuts with `3 <= k < n`. The
+   residual-component theorem and the `kappa_g` cut corollary are formalized in
+   Lean. The full-star boundary formula remains a paper/Python count.
 
 ### Still open
 
@@ -309,8 +316,10 @@ a valid extra cut.
    classification.
 3. Establish unrestricted profile values by combining the distance-two envelope
    with split bounds such as (7).
-4. Prove residual component-size/connectivity conditions and combine them with
-   (8) for extra-connectivity.
+4. Prove residual component-size/connectivity conditions for families beyond
+   partial stars. The partial-star `kappa_g` upper bound is now in Lean. It does
+   not feed the lower bound (8); the two bounds are compared only after both are
+   available.
 
 ### Recommended order
 

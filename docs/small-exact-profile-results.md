@@ -136,11 +136,34 @@ A(6,3) at R=4 (18 sets), A(8,4) at R=5 (3,960 sets), and A(7,3) at R=6 (396
 sets). These are host-specific computations, not a proof of general shellability
 or of the five-coordinate cap.
 
+### Update: audit extended to R=32
+
+`python3 scripts/max_defect_audit.py 32 5` was run on 2026-11-25. At every
+`2 <= R <= 32` the maximum `X` among retained representatives equals
+`C(R) - E(R)`.
+
+The five-coordinate hypothesis above is not independent: **shellability implies
+it for `R <= 32`**. Suppose a vertex `v` added to a `t`-set `T` (`t >= 1`)
+activates coordinate `i`: all of `T` has value `a` at `i`, and `v` does not.
+Then `v` can share a root with `T` only by deleting coordinate `i`, and with at
+most one member of `T`. So the defect rises by at most 1. A maximum-defect
+prefix chain needs a rise of `E(t+1) - E(t) = popcount(t)`. Hence a new
+coordinate can appear only when `t` is a power of two, and a shellable
+maximum-defect `R`-set has at most `ceil(log2 R)` active coordinates.
+
+So for `R <= 32` the remaining conditions are shellability and correctness of
+the audit program. This argument is not formalized in Lean.
+
 Consequently, the Lean eventual-profile theorem gives \(\Phi(R)=H(R,n,k)\) for
 gate-open cells with \(m+1>R(R-1)\) unconditionally from the complete small
-catalogues for R≤6. For 7≤R≤17 the same conclusion remains conditional on
-shellability, the active-coordinate cap, and completeness of this audit. This
-says nothing about smaller slack or directly about extra-connectivity.
+catalogues for R≤6. For 7≤R≤32 the same conclusion remains conditional on
+shellability and correctness of this audit (see the update above). This says
+nothing about smaller slack or directly about extra-connectivity.
+
+The R≤6 case uses `pattern_catalogue`, which covers graph-connected sets. That
+class suffices: two vertices share a root only if they are adjacent, so defect
+adds over graph components, and by `E_add_min_le` a set with two or more
+components has defect below `E(R)`. Rerun on 2026-11-25 for R=2..6.
 
 ## Enumeration and reproducibility notes
 
