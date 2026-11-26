@@ -46,6 +46,10 @@ Command:
   --phi=0,9,14,18,20,23,24,25 --max-canonical-subsets=14000000
 ```
 
+> **Withdrawn:** the orbit counts below were produced with the unsound size-two
+> canonicalization shortcut described in the correction that follows. They are
+> invalid and are retained only as a historical record.
+
 The run generated all of the following canonical-subset counts:
 
 | R   | Canonical subsets |
