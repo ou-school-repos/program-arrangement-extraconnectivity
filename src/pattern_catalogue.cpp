@@ -51,8 +51,7 @@ void leaf() {
         U += static_cast<int>(roots.size());
         if (col.size() > 1) {
             p++;
-            for (int c : col)
-                sym.insert(c);
+            copy(col.begin(), col.end(), inserter(sym, sym.end()));
         }
     }
     array<int, 4> sg = {R * K - U, U * (N - K + 1) - R * K - ext, p,

@@ -50,8 +50,8 @@ int main(int argc, char **argv) {
         for (const auto &set : layer) {
             std::set<int> candidates;
             for (int vertex : set)
-                for (int neighbor : adjacency[vertex])
-                    candidates.insert(neighbor);
+                std::copy(adjacency[vertex].begin(), adjacency[vertex].end(),
+                          std::inserter(candidates, candidates.end()));
             for (int vertex : set)
                 candidates.erase(vertex);
             for (int vertex : candidates) {

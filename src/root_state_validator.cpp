@@ -396,14 +396,18 @@ void random_test(const Instance &instance) {
                     vertex_ids.begin(), vertex_ids.end(),
                     std::back_inserter(candidates),
                     [&](const int vertex) { return !present[vertex]; });
+                if (candidates.empty())
+                    continue;
                 const int vertex = candidates[rng() % candidates.size()];
                 chosen.push_back(vertex);
                 state.add(vertex);
-            } else {
+            } else if (!chosen.empty()) {
                 const int position = static_cast<int>(rng() % chosen.size());
                 const int vertex = chosen[position];
                 chosen.erase(chosen.begin() + position);
                 state.remove(vertex);
+            } else {
+                continue;
             }
             check(instance, state);
         }

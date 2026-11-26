@@ -131,8 +131,8 @@ int main(int argc, char **argv) {
     }
     set<int> sym;
     for (int t = 0; t < R; t++)
-        for (int x : W[bestSet[t]])
-            sym.insert(x);
+        copy(W[bestSet[t]].begin(), W[bestSet[t]].end(),
+             inserter(sym, sym.end()));
     printf("A(%d,%d) R=%d: d2-connected sets=%lld  min boundary=%d  minimizer "
            "D=%d X=%d s=%d :",
            n, k, R, cnt, best, R * k - U, U * (m + 1) - R * k - best,

@@ -93,11 +93,14 @@ int matrix_symbol_count(const Matrix &rows) {
 void normalize_matrix_symbols(Matrix &rows) {
     std::set<int> used;
     for (const Word &row : rows)
-        used.insert(row.begin(), row.end());
+        std::copy(row.begin(), row.end(), std::inserter(used, used.end()));
     std::map<int, int> renaming;
     int next_symbol = 0;
-    for (const int symbol : used)
-        renaming.emplace(symbol, next_symbol++);
+    std::transform(used.begin(), used.end(),
+                   std::inserter(renaming, renaming.end()),
+                   [&next_symbol](const int symbol) {
+                       return std::make_pair(symbol, next_symbol++);
+                   });
     for (Word &row : rows)
         std::transform(row.begin(), row.end(), row.begin(),
                        [&renaming](int symbol) { return renaming.at(symbol); });
@@ -315,8 +318,10 @@ Signature compute_signature(const Matrix &rows) {
         if (!varies)
             continue;
         active.push_back(coordinate);
-        for (const Word &row : rows)
-            active_symbols.insert(row[coordinate]);
+        std::transform(
+            rows.begin(), rows.end(),
+            std::inserter(active_symbols, active_symbols.end()),
+            [coordinate](const Word &row) { return row[coordinate]; });
     }
 
     int projection_sum = 0;

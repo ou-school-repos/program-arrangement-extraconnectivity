@@ -263,8 +263,9 @@ std::int64_t cross_collisions_of(const Subset &subset,
                                  const std::vector<Vertex> &vertices, int n,
                                  int k) {
     std::set<Vertex> members, external;
-    for (const int id : subset)
-        members.insert(vertices[id]);
+    std::transform(subset.begin(), subset.end(),
+                   std::inserter(members, members.end()),
+                   [&vertices](const int id) { return vertices[id]; });
 
     std::int64_t directional_total = 0;
     for (int position = 0; position < k; ++position) {
