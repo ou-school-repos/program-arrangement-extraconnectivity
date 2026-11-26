@@ -130,7 +130,7 @@ ax.annotate(
 
 plt.tight_layout()
 os.makedirs("assets/out", exist_ok=True)
-fig.savefig("assets/out/complexity-curves.pdf", bbox_inches="tight")
-print("Wrote assets/out/complexity-curves.pdf")
+fig.savefig("docs/complexity-curves.pdf", bbox_inches="tight")
+print("Wrote docs/complexity-curves.pdf")
 fig.savefig("assets/out/complexity-curves.pdf", bbox_inches="tight")
 print("Wrote assets/out/complexity-curves.pdf")
