@@ -191,6 +191,30 @@ int main(int argc, char **argv) {
                "singleton fresh and resumed results differ"))
         return 1;
 
+    // A pre-existing ancestor may allow traversal without read access. The
+    // checkpoint writer must not open it for fsync while creating its own
+    // descendants.
+    const fs::path restricted_parent = root / "restricted-parent";
+    const fs::path restricted_inner = restricted_parent / "locked";
+    fs::create_directories(restricted_inner);
+    fs::permissions(restricted_parent,
+                    fs::perms::owner_exec | fs::perms::group_exec |
+                        fs::perms::others_exec,
+                    fs::perm_options::replace);
+    const std::string restricted_run =
+        binary + " 3 2 --disk-backed " +
+        (restricted_inner / "checkpoint").string() + " > " +
+        (root / "restricted.log").string() + " 2>&1";
+    const int restricted_status = run(restricted_run);
+    fs::permissions(restricted_parent,
+                    fs::perms::owner_all | fs::perms::group_read |
+                        fs::perms::group_exec | fs::perms::others_read |
+                        fs::perms::others_exec,
+                    fs::perm_options::replace);
+    if (!check(restricted_status == 0,
+               "checkpoint run under traversal-only parent failed"))
+        return 1;
+
     const ReaderVerdicts bad_prefix = read_completed_singleton_history(
         root / "invalid-history-prefix", {9, 1, 1}, 2, 6);
     if (!check(bad_prefix.replay_rejected,
