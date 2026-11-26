@@ -346,21 +346,15 @@ class CheckpointManager {
             throw std::invalid_argument("invalid checkpoint delta filename");
         const std::string generation_dir =
             generation_directory(state.generation);
-        if (mkdir(directory_.c_str(), 0755) == 0) {
-            const std::filesystem::path directory_path(directory_);
-            const std::filesystem::path parent =
-                directory_path.parent_path().empty()
-                    ? std::filesystem::path(".")
-                    : directory_path.parent_path();
-            durable_fsync_directory(parent.string());
-        } else if (errno != EEXIST) {
+        if (mkdir(directory_.c_str(), 0755) != 0 && errno != EEXIST)
             throw std::runtime_error("cannot create checkpoint directory");
-        }
-        if (mkdir(generation_dir.c_str(), 0755) == 0) {
-            durable_fsync_directory(directory_);
-        } else if (errno != EEXIST) {
+        if (mkdir(generation_dir.c_str(), 0755) != 0 && errno != EEXIST)
             throw std::runtime_error("cannot create generation directory");
-        }
+        // Callers may create these directories before publish. Sync every
+        // ancestor entry unconditionally so a new checkpoint directory survives
+        // a crash even when mkdir above saw EEXIST.
+        durable_fsync_directory_chain(directory_);
+        durable_fsync_directory(directory_);
 
         const std::string metadata_path = generation_dir + "/meta";
         const std::string temporary_path = metadata_path + ".tmp";
@@ -401,6 +395,20 @@ class CheckpointManager {
     }
 
   private:
+    static std::string parent_directory(const std::filesystem::path &path) {
+        const std::filesystem::path parent = path.parent_path();
+        return parent.empty() ? std::string(".") : parent.string();
+    }
+
+    static void durable_fsync_directory_chain(const std::string &path) {
+        std::filesystem::path current(path);
+        const std::filesystem::path root = current.root_path();
+        while (!current.empty() && current != root) {
+            durable_fsync_directory(parent_directory(current));
+            current = current.parent_path();
+        }
+    }
+
     void validate_metadata_chain(std::uint64_t target,
                                  const CheckpointSignature &expected) const {
         std::uint64_t cumulative_delta_bits = 0;
