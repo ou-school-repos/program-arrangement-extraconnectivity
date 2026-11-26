@@ -179,7 +179,7 @@ _check/default: format lint
 .PHONY: test
 test: bin/predict bin/arrangement bin/pattern_catalogue \
 	bin/validate_extra_cut_naive bin/validate_extra_cut_bitmap \
-	bin/exact_profile_naive $(TEST_BINS) ##H @Test Run fast test suites
+	bin/exact_profile_naive bin/envelope_sweep $(TEST_BINS) ##H @Test Run fast test suites
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test suite
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
