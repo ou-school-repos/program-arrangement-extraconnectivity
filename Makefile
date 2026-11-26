@@ -105,7 +105,8 @@ $(BINS): bin/%: src/%.cpp
 -include $(BINS:=.d)
 
 TEST_BINS := bin/test_star_sweep_checkpoint \
-	bin/test_validate_extra_cut_checkpoint bin/test_pattern_catalogue
+	bin/test_validate_extra_cut_checkpoint bin/test_pattern_catalogue \
+	bin/test_arrangement_core bin/test_envelope_sweep
 bin/test_star_sweep_checkpoint: CXXFLAGS += -fopenmp
 $(TEST_BINS): bin/test_%: tests/test_%.cpp
 	@mkdir -p $(@D)
@@ -186,6 +187,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	./bin/test_star_sweep_checkpoint
+	./bin/test_arrangement_core
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -204,6 +206,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	./bin/test_pattern_catalogue
+	./bin/test_envelope_sweep ./bin/envelope_sweep
 	# End of tests
 	@$(call print_success,Tests complete.)
 

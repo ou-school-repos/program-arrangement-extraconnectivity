@@ -76,13 +76,14 @@ struct Automorphism {
 
     [[nodiscard]] auto apply(const int vertex, const Instance &instance) const
         -> int {
-        return std::accumulate(
+        const int code = std::accumulate(
             coordinates.begin(), coordinates.begin() + instance.k, 0,
             [this, &instance, vertex](const int value,
                                       const int coordinate) -> int {
                 return (instance.n * value) +
                        symbols[instance.vertices[vertex][coordinate]];
             });
+        return instance.index.at(code);
     }
 };
 

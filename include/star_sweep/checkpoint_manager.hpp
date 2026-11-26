@@ -193,27 +193,57 @@ class CheckpointManager {
             const CheckpointState state =
                 read_state_impl(generation, expected, delta_filename, false);
             const bool active = state.phase == CheckpointPhase::LayerBoundary;
+            const bool previous_complete =
+                !have_previous_state ||
+                previous_state.phase == CheckpointPhase::ComponentComplete;
+            const bool completed_singleton_start =
+                previous_complete &&
+                state.phase == CheckpointPhase::ComponentComplete &&
+                state.layer == 1 && state.component_size == 1 &&
+                state.active_frontier_size == 0;
             const bool starts_component =
-                active &&
-                (!have_previous_state ||
-                 previous_state.phase == CheckpointPhase::ComponentComplete);
+                completed_singleton_start || (active && previous_complete);
             if (starts_component) {
-                if (state.layer != 1 || state.component_size != 1 ||
-                    state.component_sizes.size() !=
-                        (have_previous_state
-                             ? previous_state.component_sizes.size()
-                             : 1) ||
-                    (have_previous_state &&
-                     state.discovered_survivors !=
-                         previous_state.discovered_survivors + 1))
-                    throw std::runtime_error(
-                        "invalid checkpoint component start at generation " +
-                        std::to_string(generation));
-                if (have_previous_state &&
-                    state.component_sizes != previous_state.component_sizes)
-                    throw std::runtime_error(
-                        "checkpoint component history changed at generation " +
-                        std::to_string(generation));
+                if (completed_singleton_start) {
+                    if (!have_previous_state) {
+                        if (state.discovered_survivors != 1 ||
+                            state.component_sizes.size() != 2)
+                            throw std::runtime_error(
+                                "invalid completed singleton component at "
+                                "generation " +
+                                std::to_string(generation));
+                    } else if (state.discovered_survivors !=
+                                   previous_state.discovered_survivors + 1 ||
+                               state.component_sizes.size() !=
+                                   previous_state.component_sizes.size() + 1 ||
+                               state.component_sizes.back() != 1 ||
+                               !std::equal(
+                                   previous_state.component_sizes.begin(),
+                                   previous_state.component_sizes.end(),
+                                   state.component_sizes.begin())) {
+                        throw std::runtime_error(
+                            "invalid completed singleton component history at "
+                            "generation " +
+                            std::to_string(generation));
+                    }
+                } else {
+                    if (state.layer != 1 || state.component_size != 1 ||
+                        state.component_sizes.size() !=
+                            (have_previous_state
+                                 ? previous_state.component_sizes.size()
+                                 : 1) ||
+                        (have_previous_state &&
+                         state.discovered_survivors !=
+                             previous_state.discovered_survivors + 1))
+                        throw std::runtime_error("invalid checkpoint component "
+                                                 "start at generation " +
+                                                 std::to_string(generation));
+                    if (have_previous_state &&
+                        state.component_sizes != previous_state.component_sizes)
+                        throw std::runtime_error("checkpoint component history "
+                                                 "changed at generation " +
+                                                 std::to_string(generation));
+                }
                 if (visited.test(state.component_anchor))
                     throw std::runtime_error(
                         "checkpoint component anchor is already visited");
@@ -363,10 +393,16 @@ class CheckpointManager {
             const CheckpointState state =
                 read_state_impl(generation, expected, delta_filename, false);
             const bool active = state.phase == CheckpointPhase::LayerBoundary;
+            const bool previous_complete =
+                !have_previous_state ||
+                previous_state.phase == CheckpointPhase::ComponentComplete;
+            const bool completed_singleton_start =
+                previous_complete &&
+                state.phase == CheckpointPhase::ComponentComplete &&
+                state.layer == 1 && state.component_size == 1 &&
+                state.active_frontier_size == 0;
             const bool starts_component =
-                active &&
-                (!have_previous_state ||
-                 previous_state.phase == CheckpointPhase::ComponentComplete);
+                completed_singleton_start || (active && previous_complete);
             const std::string delta_path =
                 generation_directory(generation) + "/" + delta_filename;
             const std::uint64_t delta_bits =
@@ -386,18 +422,43 @@ class CheckpointManager {
                     std::to_string(generation));
 
             if (starts_component) {
-                if (state.layer != 1 || state.component_size != 1 ||
-                    state.component_sizes.size() !=
-                        (have_previous_state
-                             ? previous_state.component_sizes.size()
-                             : 1) ||
-                    (have_previous_state &&
-                     (state.discovered_survivors !=
-                          previous_state.discovered_survivors + 1 ||
-                      state.component_sizes != previous_state.component_sizes)))
-                    throw std::runtime_error(
-                        "invalid checkpoint component start at generation " +
-                        std::to_string(generation));
+                if (completed_singleton_start) {
+                    if (!have_previous_state) {
+                        if (state.discovered_survivors != 1 ||
+                            state.component_sizes.size() != 2)
+                            throw std::runtime_error(
+                                "invalid completed singleton component at "
+                                "generation " +
+                                std::to_string(generation));
+                    } else if (state.discovered_survivors !=
+                                   previous_state.discovered_survivors + 1 ||
+                               state.component_sizes.size() !=
+                                   previous_state.component_sizes.size() + 1 ||
+                               state.component_sizes.back() != 1 ||
+                               !std::equal(
+                                   previous_state.component_sizes.begin(),
+                                   previous_state.component_sizes.end(),
+                                   state.component_sizes.begin())) {
+                        throw std::runtime_error(
+                            "invalid completed singleton component history at "
+                            "generation " +
+                            std::to_string(generation));
+                    }
+                } else {
+                    if (state.layer != 1 || state.component_size != 1 ||
+                        state.component_sizes.size() !=
+                            (have_previous_state
+                                 ? previous_state.component_sizes.size()
+                                 : 1) ||
+                        (have_previous_state &&
+                         (state.discovered_survivors !=
+                              previous_state.discovered_survivors + 1 ||
+                          state.component_sizes !=
+                              previous_state.component_sizes)))
+                        throw std::runtime_error("invalid checkpoint component "
+                                                 "start at generation " +
+                                                 std::to_string(generation));
+                }
             } else if (!have_previous_state) {
                 throw std::runtime_error(
                     "first checkpoint generation is not a component start");

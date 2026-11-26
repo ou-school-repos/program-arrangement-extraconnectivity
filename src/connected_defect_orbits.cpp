@@ -22,6 +22,10 @@ int main(int argc, char **argv) {
     if (n <= k || k < 1 || R < 1 || target < 0)
         return 2;
     Instance I(n, k);
+    if (static_cast<std::size_t>(R) > I.vertices.size()) {
+        std::fprintf(stderr, "R exceeds the number of vertices in A(n,k)\n");
+        return 2;
+    }
     const auto stabilizer = origin_stabilizer(I);
     std::vector<std::vector<int>> adjacency(I.vertices.size());
     for (int p = 0; p < k; ++p)
@@ -41,9 +45,11 @@ int main(int argc, char **argv) {
     std::vector<int> origin(k);
     for (int i = 0; i < k; ++i)
         origin[i] = i;
-    std::set<std::vector<int>> layer{{I.index.at(I.encode(origin))}};
+    const int origin_index = I.index.at(I.encode(origin));
+    std::set<std::vector<int>> layer{{origin_index}};
     std::set<int> spectrum;
-    spectrum.insert(defect(origin));
+    if (R == 1)
+        spectrum.insert(defect(std::vector<int>{origin_index}));
     for (int r = 2; r <= R; ++r) {
         const int threshold = target - k * (R - r);
         std::set<std::vector<int>> next;

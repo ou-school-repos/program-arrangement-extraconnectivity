@@ -33,7 +33,10 @@ The default state limit is 100,000 retained classes at a level. Reaching it
 returns status 3 and marks the run incomplete; raise it with `--max-states N`
 only when memory allows. `--all-patterns PATH` writes one canonical row-matrix
 representative per class. The standard output groups classes by `(D,X,p,e)` and
-retains one representative per signature.
+retains one representative per signature. A completed run ends with
+`D2CAT_COMPLETE R patterns signatures`; an interrupted run does not. The
+envelope sweep ignores the progress rows before the signature header and rejects
+a file without the completion marker.
 
 Here `p` is the number of varying coordinates, `e=s_a-p`, and
 `D=R*p-sum_i |projection_i(S)|`. Constant coordinates contribute `R` roots each,

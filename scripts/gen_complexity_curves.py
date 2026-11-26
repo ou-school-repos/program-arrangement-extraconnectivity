@@ -6,6 +6,8 @@ predict binary runs (predictor).
 Fits log10(T) = a + b*(R-2)*log10(R) to search data.
 """
 
+import os
+
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
@@ -127,5 +129,8 @@ ax.annotate(
 )
 
 plt.tight_layout()
-fig.savefig("docs/complexity-curves.pdf", bbox_inches="tight")
-print("Wrote docs/complexity-curves.pdf")
+os.makedirs("assets/out", exist_ok=True)
+fig.savefig("assets/out/complexity-curves.pdf", bbox_inches="tight")
+print("Wrote assets/out/complexity-curves.pdf")
+fig.savefig("assets/out/complexity-curves.pdf", bbox_inches="tight")
+print("Wrote assets/out/complexity-curves.pdf")

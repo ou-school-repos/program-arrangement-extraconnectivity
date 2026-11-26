@@ -38,6 +38,8 @@ int main(int argc, char **argv) {
     const fs::path fresh_log = root / "fresh.log";
     const fs::path interrupted_log = root / "interrupted.log";
     const fs::path resumed_log = root / "resumed.log";
+    const fs::path singleton_fresh_log = root / "singleton-fresh.log";
+    const fs::path singleton_resumed_log = root / "singleton-resumed.log";
     fs::remove_all(root);
     fs::create_directories(root);
 
@@ -49,11 +51,23 @@ int main(int argc, char **argv) {
                                     interrupted_log.string() + " 2>&1";
     const std::string resumed = binary + " 7 4 --disk-backed " + prefix +
                                 " > " + resumed_log.string() + " 2>&1";
+    const std::string singleton_prefix =
+        (root / "singleton-checkpoint").string();
+    const std::string singleton_fresh = binary + " 3 2 --disk-backed " +
+                                        singleton_prefix + " > " +
+                                        singleton_fresh_log.string() + " 2>&1";
+    const std::string singleton_resumed =
+        binary + " 3 2 --disk-backed " + singleton_prefix + " > " +
+        singleton_resumed_log.string() + " 2>&1";
 
     assert(run(fresh) == 0);
     assert(run(interrupted) == 99);
     assert(run(resumed) == 0);
     assert(result_line(fresh_log) == result_line(resumed_log));
+    assert(run(singleton_fresh) == 0);
+    assert(run(singleton_resumed) == 0);
+    assert(result_line(singleton_fresh_log) ==
+           result_line(singleton_resumed_log));
 
     fs::remove_all(root);
     std::cout << "Checkpoint end-to-end recovery passed.\n";

@@ -65,15 +65,47 @@ int main(int argc, char **argv) {
     }
 
     long long catalogue_volume = 0;
+    long long completed_volume = 0;
+    long long completed_patterns = 0;
+    long long completed_signatures = 0;
+    bool in_signature_section = false;
+    bool completion_seen = false;
     std::set<Signature> signatures;
     std::string line;
     while (std::getline(input, line)) {
+        if (line.rfind("D2CAT_COMPLETE ", 0) == 0) {
+            std::istringstream marker(line);
+            std::string tag;
+            std::string extra;
+            if (completion_seen || !in_signature_section ||
+                !(marker >> tag >> completed_volume >> completed_patterns >>
+                  completed_signatures) ||
+                tag != "D2CAT_COMPLETE" || marker >> extra) {
+                std::cerr << "Invalid catalogue completion marker\n";
+                return 2;
+            }
+            completion_seen = true;
+            continue;
+        }
+        if (completion_seen && !line.empty()) {
+            std::cerr
+                << "Unexpected content after catalogue completion marker\n";
+            return 2;
+        }
         if (line.rfind("D2CAT R=", 0) == 0) {
             std::istringstream header(line.substr(8));
             header >> catalogue_volume;
             continue;
         }
-        if (line.empty() || line[0] == '#')
+        if (line.rfind("# active_defect ", 0) == 0) {
+            if (in_signature_section) {
+                std::cerr << "Duplicate catalogue signature header\n";
+                return 2;
+            }
+            in_signature_section = true;
+            continue;
+        }
+        if (line.empty() || line[0] == '#' || !in_signature_section)
             continue;
         std::istringstream row(line);
         Signature signature{};
@@ -82,9 +114,14 @@ int main(int argc, char **argv) {
             signature.active_coordinates >> signature.extra_symbols >> classes)
             signatures.insert(signature);
     }
-    if (catalogue_volume != volume || signatures.empty()) {
-        std::cerr << "Catalogue is empty or its R header does not match R="
-                  << volume << '\n';
+    if (catalogue_volume != volume || !in_signature_section ||
+        !completion_seen || completed_volume != volume ||
+        completed_patterns < 1 || completed_signatures < 1 ||
+        completed_signatures != static_cast<long long>(signatures.size()) ||
+        signatures.empty()) {
+        std::cerr
+            << "Catalogue is incomplete, empty, or has an R mismatch for R="
+            << volume << '\n';
         return 2;
     }
 

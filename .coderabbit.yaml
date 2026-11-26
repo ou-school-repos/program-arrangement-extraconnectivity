@@ -1,0 +1,8 @@
+---
+reviews:
+  path_filters:
+    - "!assets/out/**"
+    - "!docs/**"
+    - "!tests/res/**"
+    - "!proofs/Arrangement/unused/**"
+    - "!proofs/Arrangement/refuted/**"

@@ -31,6 +31,7 @@ lean_lib «Proofs» where
     `Arrangement.EventualProfile,
     `Arrangement.StarCut,
     `Arrangement.ExtraConnectivity,
+    `Arrangement.FullStarBasic,
     `Arrangement.ProofAudit,
   ]
 

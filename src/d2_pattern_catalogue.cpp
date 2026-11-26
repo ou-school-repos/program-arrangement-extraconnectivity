@@ -533,6 +533,8 @@ int run(int argc, char **argv) {
                   << signature.active_coordinates << ' '
                   << signature.extra_symbols << ' ' << data.first << ' '
                   << describe_rows(data.second) << '\n';
+    std::cout << "D2CAT_COMPLETE " << target_volume << ' ' << current.size()
+              << ' ' << signatures.size() << '\n';
     std::cerr << "Completed R=" << target_volume << " with " << current.size()
               << " canonical distance-two-connected patterns and "
               << signatures.size() << " signatures.\n";

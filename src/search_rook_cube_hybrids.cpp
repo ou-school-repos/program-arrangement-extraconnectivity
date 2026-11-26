@@ -79,6 +79,14 @@ int main(int argc, char **argv) {
                 "k+m <= 64.\n";
         return 2;
     }
+    uint64_t graph_order = 1;
+    for (int position = 0;
+         position < K && graph_order < static_cast<uint64_t>(R); ++position)
+        graph_order *= static_cast<uint64_t>(N - position);
+    if (graph_order < static_cast<uint64_t>(R)) {
+        cerr << "Error: R exceeds the number of vertices in A(n,k).\n";
+        return 2;
+    }
     long Hval = (long)(R * K - E(R)) * M - Cc(R);
     int best = INT_MAX;
     string bestdesc;
@@ -132,6 +140,11 @@ int main(int argc, char **argv) {
                                 if (!in.count(w))
                                     cand.insert(w);
                             }
+                }
+                if (cand.empty()) {
+                    cerr << "Error: no candidate vertex remains before "
+                            "reaching R.\n";
+                    return 2;
                 }
                 for (const auto &w : cand) {
                     S.push_back(w);
