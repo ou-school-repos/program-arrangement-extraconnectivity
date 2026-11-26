@@ -61,11 +61,13 @@ The run generated all of the following canonical-subset counts:
 | 6   |           820,149 |
 | 7   |        13,677,666 |
 
-At $R=7$, the exhaustive bipartition phase would require approximately
-$13,677,666\cdot63=861,692,958$ partition checks. After roughly two hours, the
-run was stopped before producing a final gamma maximum. This is recorded as an
-incomplete audit: the canonical enumeration completed, but no claim about the
-$R=7$ gamma bound follows from it.
+With the withdrawn count of 13,677,666, the exhaustive bipartition phase would
+suggest roughly 862 million partition checks. After about two hours the run was
+stopped before producing a final gamma maximum. Neither that count nor the
+run's enumeration progress is valid: it does not show that the corrected $R=7$
+enumeration completes. Using the corrected count of 13,801,074, a full
+63-way-per-subset bipartition phase would still require about 869 million
+checks. No claim about the $R=7$ gamma bound follows from this run.
 
 The structural defect/collision diagnostic is now the preferred instrument for
 the proof because it tests the two local inequalities directly and avoids this
