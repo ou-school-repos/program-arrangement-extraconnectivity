@@ -43,7 +43,7 @@ Command:
 
 ```text
 ./empirical_gamma_bound 6 3 7 /tmp/gamma-6-3-r7.csv \
-  --phi=0,9,14,18,20,23,24,25
+  --phi=0,9,14,18,20,23,24,25 --max-canonical-subsets=14000000
 ```
 
 The run generated all of the following canonical-subset counts:

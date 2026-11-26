@@ -1,18 +1,18 @@
-// exact_profile_d2.cpp — exact unrestricted boundary profile Phi(R) of A(n,k)
-// for |V| = nPk <= 512.
+// exact_profile_d2.cpp — minimum boundary among distance-two-connected
+// R-sets of A(n,k), for |V| = nPk <= 512.
 //
 // Method: ESU enumeration of all sets that are connected in the distance-<=2
-// graph and contain vertex 0 (complete up to vertex-transitivity). Sets that
-// split into parts at distance >= 3 have additive boundaries (splitting lemma),
-// so Phi(R) = min(this program's output, min_{a+b=R} Phi(a)+Phi(b)); take that
-// minimum over the per-R outputs.
+// graph and contain vertex 0 (complete up to vertex-transitivity). The output
+// is only the minimum over those sets; callers must apply the additive split
+// recurrence separately to obtain the unrestricted profile.
 //
-// Prints the minimum boundary and (D, X, s) of one minimizer.
+// Prints the distance-two-connected minimum boundary and (D, X, s) of one
+// minimizer. It does not apply the additive split recurrence.
 // Build:  g++ -O2 -o exact_profile_d2 exact_profile_d2.cpp
 // Usage:  ./exact_profile_d2 n k R
-// Exact unrestricted Phi(R) on A(n,k) (n^k small, |V|<=512) via ESU over
-// distance-<=2-connected sets plus additive splits for parts at distance >=3.
-// Also records (D,X,s) of minimizers.
+// Distance-two-connected minimum for A(n,k) (|V|<=512) via ESU enumeration.
+// Also records (D,X,s) of a minimizer; unrestricted Phi(R) requires a separate
+// additive split recurrence and is not reported here.
 #include <bits/stdc++.h>
 using namespace std;
 using B = bitset<512>;
@@ -62,6 +62,16 @@ int main(int argc, char **argv) {
     if (n < 2 || k < 1 || k >= n || R < 1) {
         fprintf(stderr, "Require n > k >= 1 and R >= 1\n");
         return 1;
+    }
+    // Reject oversized instances before enumerating or allocating vertices.
+    std::size_t graph_order = 1;
+    for (int position = 0; position < k; ++position) {
+        const std::size_t factor = static_cast<std::size_t>(n - position);
+        if (graph_order > 512 / factor) {
+            fprintf(stderr, "too big: graph has more than 512 vertices\n");
+            return 1;
+        }
+        graph_order *= factor;
     }
     // all injective k-words
     function<void(vector<int> &)> gen = [&](vector<int> &c) {
@@ -133,7 +143,8 @@ int main(int argc, char **argv) {
     for (int t = 0; t < R; t++)
         copy(W[bestSet[t]].begin(), W[bestSet[t]].end(),
              inserter(sym, sym.end()));
-    printf("A(%d,%d) R=%d: d2-connected sets=%lld  min boundary=%d  minimizer "
+    printf("A(%d,%d) R=%d: d2-connected sets=%lld  min d2-connected "
+           "boundary=%d  minimizer "
            "D=%d X=%d s=%d :",
            n, k, R, cnt, best, R * k - U, U * (m + 1) - R * k - best,
            (int)sym.size());

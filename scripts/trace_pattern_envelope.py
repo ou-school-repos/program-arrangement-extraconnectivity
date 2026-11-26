@@ -47,27 +47,35 @@ class Signature:
 
 HEADER = re.compile(
     r"^R=(?P<r>\d+) host=A\((?P<n>\d+),(?P<k>\d+)\) "
-    r"\[complete for cells k<=K, n-k<=N-K\]"
+    r"\[complete for cells k<=K, n-k<=N-K\].*signatures=(?P<count>\d+)"
 )
 SIGNATURE = re.compile(r"^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+")
 
 
 def read_catalogue(stream: TextIO) -> tuple[int, int, int, set[Signature]]:
     """Parse the catalogue header and signature rows."""
-    volume = host_n = host_k = None
+    volume = host_n = host_k = advertised_signatures = None
     signatures: set[Signature] = set()
     for line in stream:
         if match := HEADER.match(line):
+            if volume is not None:
+                raise ValueError("input has duplicate pattern_catalogue headers")
             volume = int(match.group("r"))
             host_n = int(match.group("n"))
             host_k = int(match.group("k"))
+            advertised_signatures = int(match.group("count"))
             continue
-        if match := SIGNATURE.match(line):
+        if volume is not None and (match := SIGNATURE.match(line)):
             signatures.add(Signature(*(int(group) for group in match.groups())))
     if volume is None or host_n is None or host_k is None:
         raise ValueError("input has no pattern_catalogue host header")
-    if not signatures:
-        raise ValueError("input has no signature rows")
+    if advertised_signatures is None:
+        raise ValueError("input header has no advertised signature count")
+    if len(signatures) != advertised_signatures:
+        raise ValueError(
+            f"catalogue advertises {advertised_signatures} signatures, "
+            f"but parsed {len(signatures)}"
+        )
     return volume, host_n, host_k, signatures
 
 
@@ -170,7 +178,9 @@ def main() -> int:
 
     if volume != args.R:
         parser.error(f"catalogue is for R={volume}, but requested R={args.R}")
-    if args.k > host_k or args.max_m > host_n - host_k:
+    host_m = host_n - host_k
+    universal_host = host_k >= args.R - 1 and host_m >= args.R - 1
+    if not universal_host and (args.k > host_k or args.max_m > host_m):
         parser.error(
             "requested cells exceed this catalogue host's completeness range: "
             f"k <= {host_k}, m <= {host_n - host_k}"

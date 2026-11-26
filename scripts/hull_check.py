@@ -5,6 +5,8 @@ For each feasible budget cell, report upper-hull vertices and their exact
 support windows for the score ``(m + 1) * D + X``.
 """
 
+import argparse
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -13,14 +15,52 @@ Signature = tuple[int, int, int, int]
 Point = tuple[int, int]
 
 
-def load_signatures(filename: str) -> list[Signature]:
-    """Read D, X, active-position count, and symbol count from a catalogue."""
+HEADER = re.compile(
+    r"^R=(\d+) host=A\((\d+),(\d+)\) "
+    r"\[complete for cells k<=K, n-k<=N-K\].*signatures=(\d+)"
+)
+
+
+def load_signatures(
+    filename: str, radius: int, max_k: int, max_m: int
+) -> list[Signature]:
+    """Read signatures after validating catalogue radius and host coverage."""
     signatures = []
     with Path(filename).open(encoding="utf-8") as input_file:
         for line in input_file:
+            header = HEADER.match(line)
+            if header:
+                catalog_radius, host_n, host_k, advertised = map(int, header.groups())
+                host_m = host_n - host_k
+                if catalog_radius != radius:
+                    raise ValueError(
+                        f"{filename}: requested R={radius}, catalogue has "
+                        f"R={catalog_radius}"
+                    )
+                universal = host_k >= radius - 1 and host_m >= radius - 1
+                if not universal and (max_k > host_k or max_m > host_m):
+                    raise ValueError(
+                        f"{filename}: requested bounds k<={max_k}, m<={max_m} "
+                        f"exceed host coverage k<={host_k}, m<={host_m}"
+                    )
+                continue
             if line[:1].isdigit():
                 defect, collisions, positions, symbols = map(int, line.split()[:4])
                 signatures.append((defect, collisions, positions, symbols - positions))
+    if not signatures:
+        raise ValueError(f"{filename}: no signature rows")
+    # Catalogue signatures are unique; output rows have a sixth witness column.
+    # Count rows, not deduplicated values, to detect accidental truncation.
+    with Path(filename).open(encoding="utf-8") as input_file:
+        headers = [HEADER.match(line) for line in input_file]
+    valid_headers = [header for header in headers if header]
+    if len(valid_headers) != 1:
+        raise ValueError(f"{filename}: expected exactly one valid catalogue header")
+    if len(signatures) != int(valid_headers[0].group(4)):
+        raise ValueError(
+            f"{filename}: advertised {valid_headers[0].group(4)} signatures, "
+            f"parsed {len(signatures)}"
+        )
     return signatures
 
 
@@ -81,7 +121,7 @@ def check_host(
     max_slack: int,
 ) -> int:
     """Print hulls over all feasible budget cells covered by one host."""
-    signatures = load_signatures(filename)
+    signatures = load_signatures(filename, radius, max_positions, max_slack)
     interior_hits = 0
     for positions in range(1, max_positions + 1):
         for slack in range(1, max_slack + 1):
@@ -134,21 +174,28 @@ def check_host(
 
 def main() -> None:
     """Run the hull audit for one or more finite catalogue hosts."""
+    parser = argparse.ArgumentParser(description=__doc__)
     arguments = sys.argv[1:]
     if len(arguments) < 4 or (len(arguments) - 1) % 3 != 0:
-        raise SystemExit(
+        parser.error(
             "Usage: hull_check.py R signature-file max-k max-m "
             "[signature-file max-k max-m ...]"
         )
-    radius = int(arguments[0])
+    try:
+        radius = int(arguments[0])
+    except ValueError:
+        parser.error("R must be an integer")
     total_hits = 0
     for index in range(1, len(arguments), 3):
-        total_hits += check_host(
-            radius,
-            arguments[index],
-            int(arguments[index + 1]),
-            int(arguments[index + 2]),
-        )
+        try:
+            total_hits += check_host(
+                radius,
+                arguments[index],
+                int(arguments[index + 1]),
+                int(arguments[index + 2]),
+            )
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
     print(f"R={radius}: total interior strict winners: {total_hits}")
 
 

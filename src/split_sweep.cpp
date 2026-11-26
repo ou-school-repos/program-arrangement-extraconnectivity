@@ -30,13 +30,22 @@ long long parse_integer(const char *text, const char *name) {
 void enumerate_partitions(
     const int remaining, const int minimum_part, const ProfileTable &profiles,
     std::vector<int> &partition,
-    std::vector<std::pair<std::vector<int>, long long>> &results) {
+    std::vector<std::pair<std::vector<int>, long long>> &results,
+    bool &overflow) {
+    if (overflow)
+        return;
     if (remaining == 0) {
         if (partition.size() < 2)
             return;
-        long long sum = std::accumulate(
-            partition.begin(), partition.end(), 0LL,
-            [&](long long acc, int part) { return acc + profiles.at(part); });
+        long long sum = 0;
+        for (const int part : partition) {
+            const long long value = profiles.at(part);
+            if (value > std::numeric_limits<long long>::max() - sum) {
+                overflow = true;
+                return;
+            }
+            sum += value;
+        }
         results.emplace_back(partition, sum);
         return;
     }
@@ -45,7 +54,7 @@ void enumerate_partitions(
             continue;
         partition.push_back(part);
         enumerate_partitions(remaining - part, part, profiles, partition,
-                             results);
+                             results, overflow);
         partition.pop_back();
     }
 }
@@ -101,7 +110,12 @@ int main(int argc, char **argv) {
 
     std::vector<std::pair<std::vector<int>, long long>> partitions;
     std::vector<int> current;
-    enumerate_partitions(volume, 1, profiles, current, partitions);
+    bool overflow = false;
+    enumerate_partitions(volume, 1, profiles, current, partitions, overflow);
+    if (overflow) {
+        std::cerr << "A partition profile sum exceeds the long long range\n";
+        return 2;
+    }
     if (partitions.empty()) {
         std::cerr << "No complete profile data for partitions of R=" << volume
                   << '\n';

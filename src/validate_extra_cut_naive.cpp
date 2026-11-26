@@ -117,7 +117,7 @@ bool connected(const ArrangementGraph &graph,
     std::queue<std::uint64_t> pending;
     pending.push(subset[0]);
     visited[0] = true;
-    int reached = 1;
+    std::size_t reached = 1;
 
     while (!pending.empty()) {
         const std::uint64_t code = pending.front();
@@ -135,7 +135,7 @@ bool connected(const ArrangementGraph &graph,
             }
         });
     }
-    return reached == static_cast<int>(subset.size());
+    return reached == subset.size();
 }
 
 std::uint64_t flat_code_space(int n, int k, bool &overflow) {
@@ -191,9 +191,9 @@ void dump_json(std::ostream &out, const ArrangementGraph &graph,
                const std::vector<int> &center,
                const std::vector<std::uint64_t> &star,
                const std::vector<std::uint64_t> &boundary_codes,
-               const std::vector<int> &component_sizes, int g, bool valid,
-               int d, bool embedding_gate, long long hamming_boundary,
-               const std::string &classification) {
+               const std::vector<std::size_t> &component_sizes, int g,
+               bool valid, int d, bool embedding_gate,
+               long long hamming_boundary, const std::string &classification) {
     const int m = graph.n - graph.k;
     const int degree = graph.k * m;
     const int family_a = graph.k * (graph.k - 1) * m;
@@ -314,12 +314,23 @@ int main(int argc, char **argv) {
     const bool show_progress = !json_output;
 
     const int m = n - k;
-    const int degree = k * m;
+    const std::int64_t degree_wide = static_cast<std::int64_t>(k) * m;
+    if (degree_wide >= std::numeric_limits<int>::max()) {
+        std::cerr << "Error: Star degree exceeds supported int counters.\n";
+        return 1;
+    }
+    const int degree = static_cast<int>(degree_wide);
     const int volume = 1 + degree;
     const int g = volume - 1;
     std::size_t valid_count = 1;
-    for (int position = 0; position < k; ++position)
-        valid_count *= static_cast<std::size_t>(n - position);
+    for (int position = 0; position < k; ++position) {
+        const auto factor = static_cast<std::size_t>(n - position);
+        if (valid_count > std::numeric_limits<std::size_t>::max() / factor) {
+            std::cerr << "Error: graph vertex count exceeds supported range.\n";
+            return 1;
+        }
+        valid_count *= factor;
+    }
     const long long star_boundary =
         static_cast<long long>(k) * (k - 1) * m +
         static_cast<long long>(k) * (k - 1) / 2 * m * (m - 1);
@@ -404,7 +415,7 @@ int main(int argc, char **argv) {
     if (show_progress)
         std::cout << "Subset S connectivity verified.\n";
 
-    int boundary_count = 0;
+    std::size_t boundary_count = 0;
     std::vector<std::uint64_t> boundary_codes;
     for (const std::uint64_t vertex : star) {
         graph.for_each_neighbor(vertex, [&](const std::uint64_t neighbor) {
@@ -431,12 +442,12 @@ int main(int argc, char **argv) {
 
     if (show_progress)
         std::cout << "Validating " << g << "-extra cut properties...\n";
-    std::vector<int> component_sizes;
+    std::vector<std::size_t> component_sizes;
     graph.for_each_valid_code([&](const std::uint64_t start) {
         if (graph.status[start] != 0 && graph.status[start] != 1)
             return;
 
-        int size = 0;
+        std::size_t size = 0;
         std::queue<std::uint64_t> pending;
         pending.push(start);
         graph.status[start] = 3;
@@ -458,10 +469,10 @@ int main(int argc, char **argv) {
     if (show_progress)
         std::cout << "component sizes after deletion:\n";
     bool valid = component_sizes.size() >= 2;
-    for (const int size : component_sizes) {
+    for (const std::size_t size : component_sizes) {
         if (show_progress)
             std::cout << "  " << size << '\n';
-        if (size <= g)
+        if (size <= static_cast<std::size_t>(g))
             valid = false;
     }
 

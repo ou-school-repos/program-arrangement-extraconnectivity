@@ -81,12 +81,51 @@ int cross_edges(const std::vector<int> &a, const std::vector<int> &b,
     return result;
 }
 
+bool parse_int(const std::string &text, int &value) {
+    std::size_t consumed = 0;
+    try {
+        value = std::stoi(text, &consumed);
+    } catch (const std::exception &) {
+        return false;
+    }
+    return consumed == text.size();
+}
+
+bool parse_double(const std::string &text, double &value) {
+    std::size_t consumed = 0;
+    try {
+        value = std::stod(text, &consumed);
+    } catch (const std::exception &) {
+        return false;
+    }
+    return consumed == text.size();
+}
+
+bool parse_size(const std::string &text, std::size_t &value) {
+    if (text.empty() || text.front() < '0' || text.front() > '9')
+        return false;
+    std::size_t consumed = 0;
+    unsigned long long parsed = 0;
+    try {
+        parsed = std::stoull(text, &consumed, 10);
+    } catch (const std::exception &) {
+        return false;
+    }
+    if (consumed != text.size() ||
+        parsed > static_cast<unsigned long long>(
+                     std::numeric_limits<std::size_t>::max()))
+        return false;
+    value = static_cast<std::size_t>(parsed);
+    return true;
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
     int n = 5;
     int k = 3;
     int max_r = 6;
+    std::size_t max_canonical_subsets = 500'000;
     std::string csv_path;
     std::vector<double> phi;
     int positional = 0;
@@ -96,7 +135,8 @@ int main(int argc, char **argv) {
         if (arg == "-h" || arg == "--help") {
             std::cout << "usage: " << argv[0]
                       << " [n] [k] [max_R] [csv-path]"
-                         " [--phi=v0,v1,...]\n";
+                         " [--phi=v0,v1,...]"
+                         " [--max-canonical-subsets=count]\n";
             return 0;
         }
         if (arg.rfind("--phi=", 0) == 0) {
@@ -107,7 +147,12 @@ int main(int argc, char **argv) {
                     std::cerr << "empty value in --phi list\n";
                     return 2;
                 }
-                const double value = std::stod(item);
+                double value = 0.0;
+                if (!parse_double(item, value)) {
+                    std::cerr << "invalid value in --phi list: " << item
+                              << '\n';
+                    return 2;
+                }
                 if (!std::isfinite(value)) {
                     std::cerr << "--phi values must be finite\n";
                     return 2;
@@ -116,17 +161,35 @@ int main(int argc, char **argv) {
             }
             continue;
         }
+        if (arg.rfind("--max-canonical-subsets=", 0) == 0) {
+            if (!parse_size(arg.substr(24), max_canonical_subsets) ||
+                max_canonical_subsets == 0) {
+                std::cerr << "--max-canonical-subsets must be a positive "
+                             "integer\n";
+                return 2;
+            }
+            continue;
+        }
         if (arg.rfind("--", 0) == 0) {
             std::cerr << "unknown option: " << arg << '\n';
             return 2;
         }
-        if (positional == 0)
-            n = std::stoi(arg);
-        else if (positional == 1)
-            k = std::stoi(arg);
-        else if (positional == 2)
-            max_r = std::stoi(arg);
-        else if (positional == 3)
+        if (positional == 0) {
+            if (!parse_int(arg, n)) {
+                std::cerr << "invalid integer: " << arg << '\n';
+                return 2;
+            }
+        } else if (positional == 1) {
+            if (!parse_int(arg, k)) {
+                std::cerr << "invalid integer: " << arg << '\n';
+                return 2;
+            }
+        } else if (positional == 2) {
+            if (!parse_int(arg, max_r)) {
+                std::cerr << "invalid integer: " << arg << '\n';
+                return 2;
+            }
+        } else if (positional == 3)
             csv_path = arg;
         else {
             std::cerr << "too many positional arguments\n";
@@ -178,7 +241,6 @@ int main(int argc, char **argv) {
 
     std::vector<std::vector<std::vector<int>>> layers(max_r + 1);
     layers[1] = {{origin_id}};
-    constexpr std::size_t max_canonical_subsets = 500'000;
     std::cout << "Generating canonical subsets for A(" << n << ',' << k
               << ") through R=" << max_r << "\n";
     for (int r = 2; r <= max_r; ++r) {
@@ -198,7 +260,9 @@ int main(int argc, char **argv) {
                 (void)unused;
                 if (inserted && next.size() > max_canonical_subsets) {
                     std::cerr << "R=" << r << " exceeds the canonical subset "
-                              << "limit of " << max_canonical_subsets << '\n';
+                              << "limit of " << max_canonical_subsets
+                              << " (raise with "
+                                 "--max-canonical-subsets=COUNT)\n";
                     return 2;
                 }
             }

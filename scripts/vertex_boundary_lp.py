@@ -59,11 +59,29 @@ def solve_profile(n: int, k: int, max_volume: int) -> list[float]:
         raise SystemExit(
             f"max_volume={max_volume} exceeds vertex count {vertex_count_bound}"
         )
+    degree = k * (n - k)
+    directed_edges = vertex_count_bound * degree
+    roots_per_coordinate = vertex_count_bound // (n - k + 1)
+    root_count_bound = k * roots_per_coordinate
+    # LIL stores Python objects per nonzero and per row. Bound the estimated
+    # matrix size before constructing the graph or allocating that matrix.
+    slack = n - k
+    estimated_nonzeros = (
+        2 * vertex_count_bound
+        + 6 * directed_edges
+        + 2 * k * vertex_count_bound
+        + (3 * slack + 5) * root_count_bound
+    )
+    if estimated_nonzeros > 1_000_000:
+        raise SystemExit(
+            "estimated LP matrix exceeds 1000000 nonzeros "
+            f"({estimated_nonzeros}); reduce n or k"
+        )
     try:
         # Keep SciPy optional so the rest of the repository does not require it.
         # pylint: disable=import-outside-toplevel
         import numpy as np
-        from scipy.optimize import linprog
+        from scipy.optimize import Bounds, LinearConstraint, milp
         from scipy.sparse import lil_matrix
     except ImportError as exc:
         raise SystemExit("requires numpy and scipy") from exc
@@ -125,18 +143,20 @@ def solve_profile(n: int, k: int, max_volume: int) -> list[float]:
     objective[vertex_count:z_offset] = 1.0
     equality = np.zeros((1, variable_count))
     equality[0, :vertex_count] = 1.0
-    bounds = [(0.0, 1.0)] * variable_count
+    integrality = np.zeros(variable_count, dtype=np.uint8)
+    integrality[z_offset:] = 1
+    variable_bounds = Bounds(np.zeros(variable_count), np.ones(variable_count))
+    inequalities = LinearConstraint(matrix.tocsr(), -np.inf, upper)
     profile = []
     for volume in range(max_volume + 1):
-        equality_value = np.array([float(volume)])
-        result = linprog(  # type: ignore[call-overload]
+        equality_constraint = LinearConstraint(equality, float(volume), float(volume))
+        result = milp(  # type: ignore[call-overload]
             objective,
-            A_ub=matrix.tocsr(),
-            b_ub=upper,
-            A_eq=equality,
-            b_eq=equality_value,
-            bounds=bounds,
-            method="highs",
+            integrality=integrality,
+            bounds=variable_bounds,
+            constraints=[inequalities, equality_constraint],
+            # Do not let a hard instance hang indefinitely; report it instead.
+            options={"time_limit": 60.0},
         )
         if not result.success:
             raise RuntimeError(f"volume {volume}: {result.message}")
@@ -151,17 +171,8 @@ def main() -> int:
     max_volume = int(sys.argv[3]) if len(sys.argv) > 3 else 6
     profile = solve_profile(n, k, max_volume)
 
-    print(f"A({n},{k}) fractional vertex-boundary LP")
-    print("profile=" + ",".join(f"{value:.9f}" for value in profile))
-    minimum_delta = float("inf")
-    witness = None
-    for a in range(max_volume + 1):
-        for b in range(max_volume + 1 - a):
-            delta = profile[a] + profile[b] - profile[a + b]
-            if delta < minimum_delta:
-                minimum_delta = delta
-                witness = (a, b)
-    print(f"minimum-delta={minimum_delta:.9f} witness={witness}")
+    print(f"A({n},{k}) mixed-integer-root boundary lower-bound model")
+    print("lower-bound-profile=" + ",".join(f"{value:.9f}" for value in profile))
     return 0
 
 

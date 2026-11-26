@@ -22,6 +22,10 @@ int main(int argc, char **argv) {
     }
     const int n = argc > 1 ? std::stoi(argv[1]) : 5;
     const int k = argc > 2 ? std::stoi(argv[2]) : 3;
+    if (n < 1 || k < 1 || k > n) {
+        std::cerr << "Error: require n >= 1 and 1 <= k <= n\n";
+        return 2;
+    }
     const Instance instance(n, k);
 
     const int fiber_count = std::accumulate(
@@ -31,7 +35,6 @@ int main(int argc, char **argv) {
         });
 
     std::vector<std::vector<int>> fiber_vertices(fiber_count);
-    std::vector<std::vector<int>> vertex_fibers(instance.vertices.size());
     int offset = 0;
     for (int coordinate = 0; coordinate < k; ++coordinate) {
         for (std::size_t root = 0; root < instance.lines[coordinate].size();
@@ -39,7 +42,6 @@ int main(int argc, char **argv) {
             const int fiber = offset + static_cast<int>(root);
             for (const int vertex : instance.lines[coordinate][root]) {
                 fiber_vertices[fiber].push_back(vertex);
-                vertex_fibers[vertex].push_back(fiber);
             }
         }
         offset += static_cast<int>(instance.lines[coordinate].size());

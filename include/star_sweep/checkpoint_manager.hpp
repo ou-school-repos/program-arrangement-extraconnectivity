@@ -339,12 +339,28 @@ class CheckpointManager {
     void publish(const CheckpointState &state,
                  const std::string &delta_filename) const {
         state.validate();
+        if (delta_filename.empty() || delta_filename == "." ||
+            delta_filename == ".." ||
+            delta_filename.find('/') != std::string::npos ||
+            delta_filename.find('\\') != std::string::npos)
+            throw std::invalid_argument("invalid checkpoint delta filename");
         const std::string generation_dir =
             generation_directory(state.generation);
-        if (mkdir(directory_.c_str(), 0755) != 0 && errno != EEXIST)
+        if (mkdir(directory_.c_str(), 0755) == 0) {
+            const std::filesystem::path directory_path(directory_);
+            const std::filesystem::path parent =
+                directory_path.parent_path().empty()
+                    ? std::filesystem::path(".")
+                    : directory_path.parent_path();
+            durable_fsync_directory(parent.string());
+        } else if (errno != EEXIST) {
             throw std::runtime_error("cannot create checkpoint directory");
-        if (mkdir(generation_dir.c_str(), 0755) != 0 && errno != EEXIST)
+        }
+        if (mkdir(generation_dir.c_str(), 0755) == 0) {
+            durable_fsync_directory(directory_);
+        } else if (errno != EEXIST) {
             throw std::runtime_error("cannot create generation directory");
+        }
 
         const std::string metadata_path = generation_dir + "/meta";
         const std::string temporary_path = metadata_path + ".tmp";
@@ -367,6 +383,8 @@ class CheckpointManager {
             output << ' ' << (direction ? 1 : 0);
         output << '\n' << delta_filename << '\n';
         output.close();
+        if (output.fail())
+            throw std::runtime_error("cannot close checkpoint metadata");
         durable_fsync_path(temporary_path);
         if (rename(temporary_path.c_str(), metadata_path.c_str()) != 0)
             throw std::runtime_error("cannot publish checkpoint metadata");

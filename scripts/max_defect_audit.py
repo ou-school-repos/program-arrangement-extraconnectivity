@@ -86,6 +86,12 @@ for t in range(1, RMAX):
                         nxt.add(canon(t_val))
     level = nxt
     r = t + 1
+    if not level:
+        print(
+            f"R={r}: no maximum-defect prefixes found; audit incomplete",
+            flush=True,
+        )
+        break
     xs = [X(s) for s in level]
     print(
         f"R={r}: {len(level)} max-defect classes, "

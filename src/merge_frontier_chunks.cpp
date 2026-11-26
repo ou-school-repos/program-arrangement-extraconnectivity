@@ -79,7 +79,8 @@ int run(int argc, char **argv) {
         }
         std::uint64_t chunk_bits = 0;
         star_sweep::replay_frontier_delta(chunk_path, canonical_next,
-                                          &chunk_bits);
+                                          &chunk_bits, nullptr,
+                                          base.signature.valid_count);
         if (chunk_bits != chunk.local_frontier_size)
             throw std::runtime_error("partition chunk cardinality mismatch");
     }

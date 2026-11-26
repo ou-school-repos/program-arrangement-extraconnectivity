@@ -147,6 +147,12 @@ int main(int argc, char **argv) {
                            : disk_prefix;
         return working_prefix + "." + name + ".bitmap";
     };
+    if (disk_backed) {
+        const std::filesystem::path parent =
+            std::filesystem::path(bitmap_path("visited")).parent_path();
+        if (!parent.empty())
+            std::filesystem::create_directories(parent);
+    }
     auto visited_storage =
         disk_backed ? std::make_unique<AtomicBitset>(graph.valid_count,
                                                      bitmap_path("visited"))

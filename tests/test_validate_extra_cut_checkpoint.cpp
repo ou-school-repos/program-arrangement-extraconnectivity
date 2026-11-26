@@ -1,7 +1,6 @@
 #include "star_sweep/checkpoint_manager.hpp"
 #include "star_sweep/frontier_delta.hpp"
 
-#include <cassert>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -20,18 +19,52 @@ int run(const std::string &command) {
     return WEXITSTATUS(status);
 }
 
-std::string result_line(const std::filesystem::path &path) {
+bool check(bool condition, const std::string &message) {
+    if (!condition)
+        std::cerr << "FAIL: " << message << '\n';
+    return condition;
+}
+
+struct ResultFields {
+    std::string validity;
+    std::string kappa;
+    std::string baseline;
+    std::string gate;
+    std::string classification;
+
+    bool operator==(const ResultFields &other) const {
+        return validity == other.validity && kappa == other.kappa &&
+               baseline == other.baseline && gate == other.gate &&
+               classification == other.classification;
+    }
+};
+
+bool parse_result_fields(const std::filesystem::path &path,
+                         ResultFields &fields) {
     std::ifstream input(path);
+    if (!input)
+        return false;
     std::string line;
     while (std::getline(input, line)) {
-        if (line.compare(0, 6, "valid ") == 0 ||
-            line.compare(0, 16, "therefore kappa_") == 0 ||
-            line == "SATISFIES HAMMING OPTIMALITY" ||
-            line == "HARD COUNTEREXAMPLE: RestrictedLowerBound" ||
-            line == "SOFT COUNTEREXAMPLE: UniversalLowerBound only")
-            return line;
+        if (line.compare(0, 6, "valid ") == 0)
+            fields.validity = line;
+        else if (line.compare(0, 16, "therefore kappa_") == 0)
+            fields.kappa = line;
+        else if (line.compare(0, 17, "Hamming baseline:") == 0)
+            fields.baseline = line;
+        else if (line.compare(0, 15, "Embedding gate:") == 0)
+            fields.gate = line;
+        else if (line == "SATISFIES HAMMING OPTIMALITY" ||
+                 line == "HARD COUNTEREXAMPLE: RestrictedLowerBound" ||
+                 line == "SOFT COUNTEREXAMPLE: UniversalLowerBound only" ||
+                 line == "INVALID EXTRA CUT")
+            fields.classification = line;
     }
-    return {};
+    if (fields.validity.empty() || fields.baseline.empty() ||
+        fields.gate.empty() || fields.classification.empty())
+        return false;
+    const bool valid = fields.validity.find(": yes") != std::string::npos;
+    return valid == !fields.kappa.empty();
 }
 
 struct ReaderVerdicts {
@@ -94,7 +127,10 @@ read_completed_singleton_history(const std::filesystem::path &base,
 } // namespace
 
 int main(int argc, char **argv) {
-    assert(argc == 2);
+    if (argc != 2) {
+        std::cerr << "usage: test_validate_extra_cut_checkpoint <binary>\n";
+        return 2;
+    }
     namespace fs = std::filesystem;
     const fs::path root = fs::temp_directory_path() / "star-sweep-e2e";
     const fs::path fresh_log = root / "fresh.log";
@@ -122,22 +158,53 @@ int main(int argc, char **argv) {
         binary + " 3 2 --disk-backed " + singleton_prefix + " > " +
         singleton_resumed_log.string() + " 2>&1";
 
-    assert(run(fresh) == 0);
-    assert(run(interrupted) == 99);
-    assert(run(resumed) == 0);
-    assert(result_line(fresh_log) == result_line(resumed_log));
-    assert(run(singleton_fresh) == 0);
-    assert(run(singleton_resumed) == 0);
-    assert(result_line(singleton_fresh_log) ==
-           result_line(singleton_resumed_log));
+    if (!check(run(fresh) == 0, "fresh run failed") ||
+        !check(run(interrupted) == 99,
+               "interrupted run did not exit with status 99") ||
+        !check(run(resumed) == 0, "resumed run failed"))
+        return 1;
+
+    ResultFields fresh_result;
+    ResultFields resumed_result;
+    if (!check(parse_result_fields(fresh_log, fresh_result),
+               "cannot parse fresh result") ||
+        !check(parse_result_fields(resumed_log, resumed_result),
+               "cannot parse resumed result"))
+        return 1;
+    if (!check(fresh_result == resumed_result,
+               "fresh and resumed results differ"))
+        return 1;
+
+    if (!check(run(singleton_fresh) == 0, "singleton fresh run failed") ||
+        !check(run(singleton_resumed) == 0, "singleton resumed run failed"))
+        return 1;
+
+    ResultFields singleton_fresh_result;
+    ResultFields singleton_resumed_result;
+    if (!check(parse_result_fields(singleton_fresh_log, singleton_fresh_result),
+               "cannot parse singleton fresh result") ||
+        !check(parse_result_fields(singleton_resumed_log,
+                                   singleton_resumed_result),
+               "cannot parse singleton resumed result"))
+        return 1;
+    if (!check(singleton_fresh_result == singleton_resumed_result,
+               "singleton fresh and resumed results differ"))
+        return 1;
 
     const ReaderVerdicts bad_prefix = read_completed_singleton_history(
         root / "invalid-history-prefix", {9, 1, 1}, 2, 6);
-    assert(bad_prefix.replay_rejected && bad_prefix.read_rejected);
+    if (!check(bad_prefix.replay_rejected,
+               "replay accepted invalid history prefix") ||
+        !check(bad_prefix.read_rejected,
+               "read_state accepted invalid history prefix"))
+        return 1;
     const ReaderVerdicts duplicate_anchor = read_completed_singleton_history(
         root / "duplicate-anchor", {10, 1, 1}, 2, 5);
-    assert(duplicate_anchor.replay_rejected);
+    if (!check(duplicate_anchor.replay_rejected,
+               "replay accepted duplicate component anchor"))
+        return 1;
 
     fs::remove_all(root);
     std::cout << "Checkpoint end-to-end recovery passed.\n";
+    return 0;
 }

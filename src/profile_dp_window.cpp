@@ -317,6 +317,7 @@ int main(int argc, char **argv) {
         std::vector<std::unordered_map<WindowState, int, StateHash>> next(
             max_volume + 1);
         std::size_t transitions = 0;
+        std::size_t next_state_count = 0;
 
         for (int volume = 0; volume <= max_volume; ++volume) {
             for (const auto &[state, ignored] : current[volume]) {
@@ -409,14 +410,18 @@ int main(int argc, char **argv) {
                     candidate =
                         canonicalize(candidate, instance, context_group);
                     const int candidate_volume = candidate.volume;
-                    next[candidate_volume].emplace(std::move(candidate),
-                                                   finalized);
-                    if (max_states != 0 &&
-                        next[candidate_volume].size() > max_states)
-                        break;
+                    auto &bucket = next[candidate_volume];
+                    if (max_states != 0 && next_state_count >= max_states &&
+                        bucket.find(candidate) == bucket.end()) {
+                        std::cout << "state-limit-reached\n";
+                        return 3;
+                    }
+                    const auto [unused, inserted] =
+                        bucket.emplace(std::move(candidate), finalized);
+                    (void)unused;
+                    if (inserted)
+                        ++next_state_count;
                 }
-                if (max_states != 0 && next[volume].size() > max_states)
-                    break;
             }
         }
         current = std::move(next);

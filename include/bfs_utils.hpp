@@ -114,6 +114,9 @@ class AtomicBitset {
     }
 
     void merge_from(const AtomicBitset &other) {
+        if (num_words_ != other.num_words_)
+            throw std::invalid_argument(
+                "cannot merge bitsets with different word counts");
 #pragma omp parallel for schedule(static)
         for (std::size_t block = 0; block < other.num_blocks(); ++block) {
             if (other.dirty_blocks_[block].load(std::memory_order_relaxed) == 0)
@@ -134,6 +137,7 @@ class AtomicBitset {
         std::swap(mapped_fd_, other.mapped_fd_);
         std::swap(mapped_bytes_, other.mapped_bytes_);
         std::swap(mapped_path_, other.mapped_path_);
+        std::swap(num_words_, other.num_words_);
         words_.swap(other.words_);
         dirty_blocks_.swap(other.dirty_blocks_);
     }

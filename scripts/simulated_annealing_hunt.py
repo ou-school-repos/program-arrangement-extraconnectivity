@@ -131,10 +131,11 @@ def run(args: argparse.Namespace) -> int:
         or not 0 < args.cooling <= 1
     ):
         raise SystemExit("require finite temperature > 0 and 0 < cooling <= 1")
-    max_size = 2 ** min(args.k, args.n - args.k)
-    if args.size > max_size:
+    max_size_exponent = min(args.k, args.n - args.k)
+    if (args.size - 1).bit_length() > max_size_exponent:
         raise SystemExit(
-            f"require size <= 2**min(k, n-k) = {max_size}, got size={args.size}"
+            "require size <= 2**min(k, n-k) = "
+            f"2**{max_size_exponent}, got size={args.size}"
         )
 
     vertex_count = 1

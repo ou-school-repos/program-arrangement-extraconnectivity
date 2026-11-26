@@ -72,8 +72,9 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
-    if (limit < 2) {
-        std::cerr << "max_R must be at least 2\n";
+    constexpr Int maximum_limit = 10000;
+    if (limit < 2 || limit > maximum_limit) {
+        std::cerr << "max_R must be between 2 and " << maximum_limit << '\n';
         return 2;
     }
 

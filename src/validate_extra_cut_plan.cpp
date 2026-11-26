@@ -94,8 +94,10 @@ int main(int argc, char **argv) {
         static_cast<long long>(k) * (k - 1) * m * (m + 1) / 2;
     const long long delta = hamming - star_boundary;
     const bool gate = d <= k && d <= m;
-    const bool rank32 = vertices <= std::numeric_limits<std::uint32_t>::max();
-    const bool rank64 = vertices <= std::numeric_limits<std::uint64_t>::max();
+    const bool rank_addressable_32 =
+        vertices <= std::numeric_limits<std::uint32_t>::max();
+    const bool rank_addressable_64 =
+        vertices <= std::numeric_limits<std::uint64_t>::max();
 
     std::cout << "Build: " << build_version << '\n'
               << "Planning full-Star A(" << n << ',' << k << ")\n"
@@ -120,10 +122,10 @@ int main(int argc, char **argv) {
               << std::left << std::setw(26)
               << "Delta = Hamming - Star = " << std::right << delta << '\n'
               << "Embedding gate: " << (gate ? "open" : "closed") << '\n'
-              << "Ranked uint32 frontier: "
-              << (rank32 ? "fits" : "does not fit") << '\n'
-              << "Ranked uint64 frontier: "
-              << (rank64 ? "fits" : "does not fit") << '\n'
+              << "Rank address space (uint32): "
+              << (rank_addressable_32 ? "fits" : "does not fit") << '\n'
+              << "Rank address space (uint64): "
+              << (rank_addressable_64 ? "fits" : "does not fit") << '\n'
               << std::left << std::setw(21) << "One bitset:" << std::right
               << std::setw(16) << bitset_bytes << " bytes ["
               << format_bytes(bitset_bytes) << "]\n"

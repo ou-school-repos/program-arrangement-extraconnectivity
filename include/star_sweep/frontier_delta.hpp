@@ -76,6 +76,8 @@ inline std::uint64_t write_frontier_delta(const AtomicBitset &frontier,
     if (!output)
         throw std::runtime_error("cannot finish frontier delta: " + path);
     output.close();
+    if (output.fail())
+        throw std::runtime_error("cannot close frontier delta: " + path);
     if (written_blocks != header.block_count)
         throw std::runtime_error("frontier delta changed while being written");
 
@@ -86,6 +88,8 @@ inline std::uint64_t write_frontier_delta(const AtomicBitset &frontier,
         throw std::runtime_error("cannot reopen frontier delta: " + path);
     output.write(reinterpret_cast<const char *>(&header), sizeof(header));
     output.close();
+    if (output.fail())
+        throw std::runtime_error("cannot close frontier delta header: " + path);
 
     durable_fsync_path(temporary_path);
     if (rename(temporary_path.c_str(), path.c_str()) != 0)
@@ -205,7 +209,7 @@ inline void replay_frontier_delta(const std::string &path,
                                   AtomicBitset::block_size;
         const std::size_t available =
             std::min(AtomicBitset::block_size, frontier.num_words() - first);
-        if (block.word_count > available)
+        if (block.word_count != available)
             throw std::runtime_error("invalid delta block length: " + path);
 
         for (std::uint64_t word = 0; word < block.word_count; ++word) {

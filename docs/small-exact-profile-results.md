@@ -154,11 +154,13 @@ maximum-defect `R`-set has at most `ceil(log2 R)` active coordinates.
 So for `R <= 32` the remaining conditions are shellability and correctness of
 the audit program. This argument is not formalized in Lean.
 
-Consequently, the Lean eventual-profile theorem gives \(\Phi(R)=H(R,n,k)\) for
-gate-open cells with \(m+1>R(R-1)\) unconditionally from the complete small
-catalogues for R≤6. For 7≤R≤32 the same conclusion remains conditional on
-shellability and correctness of this audit (see the update above). This says
-nothing about smaller slack or directly about extra-connectivity.
+Consequently, the Lean eventual-profile theorem reduces equality
+\(\Phi(R)=H(R,n,k)\) for gate-open cells with \(m+1>R(R-1)\) to collision
+maximality. For R≤6 that check is complete on the small catalogues, but it is
+not a formal proof of alphabet-extension transport or of unrestricted-profile
+completeness. For 7≤R≤32 the same conclusion remains conditional on shellability
+and correctness of this audit (see the update above). This says nothing about
+smaller slack or directly about extra-connectivity.
 
 The R≤6 case uses `pattern_catalogue`, which covers graph-connected sets. That
 class suffices: two vertices share a root only if they are adjacent, so defect

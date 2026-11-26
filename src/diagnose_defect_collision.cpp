@@ -387,6 +387,7 @@ int main(int argc, char **argv) {
               << (search.pair_peeling_margin.value >= 0 ? "yes" : "no") << '\n';
     return search.defect_slack.value >= 0 &&
                    search.collision_slack.value >= 0 &&
+                   search.peeling_margin.value >= 0 &&
                    search.pair_peeling_margin.value >= 0
                ? 0
                : 1;

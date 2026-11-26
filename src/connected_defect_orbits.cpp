@@ -51,7 +51,9 @@ int main(int argc, char **argv) {
     if (R == 1)
         spectrum.insert(defect(std::vector<int>{origin_index}));
     for (int r = 2; r <= R; ++r) {
-        const int threshold = target - k * (R - r);
+        // Keep every prefix that could still reach the promised target-2
+        // reporting window after adding the remaining vertices.
+        const int threshold = target - 2 - k * (R - r);
         std::set<std::vector<int>> next;
         for (const auto &set : layer) {
             std::set<int> candidates;

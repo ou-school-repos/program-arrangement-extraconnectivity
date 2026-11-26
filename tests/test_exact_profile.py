@@ -27,10 +27,12 @@ def main():
     """Check known exact connected-profile values against the executable."""
     binary = os.environ.get("PROFILE_BIN", "./bin/exact_profile_naive")
     a53 = profile(binary, 5, 3, 7)
-    assert a53[7] == (70182, 17), a53.get(7)
+    if a53.get(7) != (70182, 17):
+        raise AssertionError(f"A(5,3), R=7: expected (70182, 17), got {a53.get(7)}")
 
     a65 = profile(binary, 6, 5, 6)
-    assert a65[6] == (10576, 18), a65.get(6)
+    if a65.get(6) != (10576, 18):
+        raise AssertionError(f"A(6,5), R=6: expected (10576, 18), got {a65.get(6)}")
 
     print("exact-profile regression: PASS")
 

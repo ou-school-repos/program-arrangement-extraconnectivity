@@ -17,15 +17,37 @@
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace {
 
 using Vertex = packed_code_t;
 
-bool contains(const std::vector<Vertex> &vertices, const Vertex value) {
-    return std::find(vertices.begin(), vertices.end(), value) != vertices.end();
-}
+struct VertexHash {
+    static std::uint64_t splitmix64(std::uint64_t value) noexcept {
+        value += 0x9e3779b97f4a7c15ULL;
+        value = (value ^ (value >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        value = (value ^ (value >> 27)) * 0x94d049bb133111ebULL;
+        return value ^ (value >> 31);
+    }
+
+    static std::uint64_t rotate_left(std::uint64_t value,
+                                     const unsigned amount) noexcept {
+        return (value << amount) | (value >> (64U - amount));
+    }
+
+    std::size_t operator()(const Vertex value) const noexcept {
+        const std::uint64_t low = static_cast<std::uint64_t>(value);
+        const std::uint64_t high = static_cast<std::uint64_t>(value >> 64);
+        const std::uint64_t mixed_low = splitmix64(low);
+        const std::uint64_t mixed_high = splitmix64(high);
+        return static_cast<std::size_t>(mixed_low ^
+                                        rotate_left(mixed_high, 29));
+    }
+};
+
+using VertexSet = std::unordered_set<Vertex, VertexHash>;
 
 bool adjacent(const Vertex left, const Vertex right, const int k) {
     int differences = 0;
@@ -87,11 +109,13 @@ std::vector<Vertex> complete_seed(const PackedArrangementGraph &graph,
                                   std::vector<Vertex> core,
                                   const std::size_t target_size) {
     std::vector<Vertex> candidates;
+    VertexSet core_members(core.begin(), core.end());
+    VertexSet candidate_members;
     auto collect_boundary = [&]() {
         for (const Vertex vertex : core) {
             graph.for_each_neighbor(vertex, [&](const Vertex neighbor) {
-                if (!contains(core, neighbor) &&
-                    !contains(candidates, neighbor))
+                if (!core_members.count(neighbor) &&
+                    candidate_members.insert(neighbor).second)
                     candidates.push_back(neighbor);
             });
         }
@@ -115,7 +139,10 @@ std::vector<Vertex> complete_seed(const PackedArrangementGraph &graph,
                 best_gain = gain;
             }
         }
-        core.push_back(candidates[best]);
+        const Vertex chosen = candidates[best];
+        core.push_back(chosen);
+        core_members.insert(chosen);
+        candidate_members.erase(chosen);
         candidates[best] = candidates.back();
         candidates.pop_back();
 
@@ -146,11 +173,11 @@ std::vector<Vertex> multi_core(const PackedArrangementGraph &graph,
 }
 
 bool choose_absorb(const PackedArrangementGraph &graph,
-                   const std::vector<Vertex> &subset, const Vertex anchor,
+                   const VertexSet &members, const Vertex anchor,
                    std::mt19937 &rng, Vertex &result) {
     std::size_t eligible = 0;
     graph.for_each_neighbor(anchor, [&](const Vertex neighbor) {
-        if (!contains(subset, neighbor))
+        if (!members.count(neighbor))
             ++eligible;
     });
     if (eligible == 0)
@@ -161,7 +188,7 @@ bool choose_absorb(const PackedArrangementGraph &graph,
     std::size_t seen = 0;
     bool found = false;
     graph.for_each_neighbor(anchor, [&](const Vertex neighbor) {
-        if (!found && !contains(subset, neighbor)) {
+        if (!found && !members.count(neighbor)) {
             if (seen == wanted) {
                 result = neighbor;
                 found = true;
@@ -171,29 +198,6 @@ bool choose_absorb(const PackedArrangementGraph &graph,
     });
     return found;
 }
-
-struct VertexHash {
-    static std::uint64_t splitmix64(std::uint64_t value) noexcept {
-        value += 0x9e3779b97f4a7c15ULL;
-        value = (value ^ (value >> 30)) * 0xbf58476d1ce4e5b9ULL;
-        value = (value ^ (value >> 27)) * 0x94d049bb133111ebULL;
-        return value ^ (value >> 31);
-    }
-
-    static std::uint64_t rotate_left(std::uint64_t value,
-                                     const unsigned amount) noexcept {
-        return (value << amount) | (value >> (64U - amount));
-    }
-
-    std::size_t operator()(const Vertex value) const noexcept {
-        const std::uint64_t low = static_cast<std::uint64_t>(value);
-        const std::uint64_t high = static_cast<std::uint64_t>(value >> 64);
-        const std::uint64_t mixed_low = splitmix64(low);
-        const std::uint64_t mixed_high = splitmix64(high);
-        return static_cast<std::size_t>(mixed_low ^
-                                        rotate_left(mixed_high, 29));
-    }
-};
 
 class BoundaryTracker {
   public:
@@ -205,8 +209,10 @@ class BoundaryTracker {
         std::fill(counts_.begin(), counts_.end(), Count{0});
         size_ = 0;
         tombstones_ = 0;
+        members_.clear();
+        members_.insert(subset.begin(), subset.end());
         for (const Vertex vertex : subset)
-            add_boundary_contributions(graph, subset, vertex);
+            add_boundary_contributions(graph, vertex);
     }
 
     std::size_t size() const { return size_; }
@@ -215,18 +221,22 @@ class BoundaryTracker {
                     std::vector<Vertex> &subset, const std::size_t index,
                     const Vertex absorb) {
         const Vertex evict = subset[index];
-        remove_member(graph, subset, evict);
+        remove_member(graph, evict);
+        members_.erase(evict);
         erase_boundary(absorb);
         subset[index] = absorb;
-        add_member(graph, subset, absorb);
+        members_.insert(absorb);
+        add_member(graph, absorb);
     }
 
     void rollback_swap(const PackedArrangementGraph &graph,
                        std::vector<Vertex> &subset, const std::size_t index,
                        const Vertex evict, const Vertex absorb) {
-        remove_member(graph, subset, absorb);
+        remove_member(graph, absorb);
+        members_.erase(absorb);
         subset[index] = evict;
-        add_member(graph, subset, evict);
+        members_.insert(evict);
+        add_member(graph, evict);
     }
 
   private:
@@ -237,6 +247,7 @@ class BoundaryTracker {
     static constexpr Count tombstone_ = std::numeric_limits<Count>::max();
     std::vector<Vertex> keys_;
     std::vector<Count> counts_;
+    VertexSet members_;
     std::size_t size_ = 0;
     std::size_t tombstones_ = 0;
     VertexHash hasher_;
@@ -366,28 +377,26 @@ class BoundaryTracker {
     }
 
     void add_boundary_contributions(const PackedArrangementGraph &graph,
-                                    const std::vector<Vertex> &subset,
                                     const Vertex vertex) {
         graph.for_each_neighbor(vertex, [&](const Vertex neighbor) {
-            if (!contains(subset, neighbor))
+            if (!members_.count(neighbor))
                 increment(neighbor);
         });
     }
 
     void remove_member(const PackedArrangementGraph &graph,
-                       const std::vector<Vertex> &subset, const Vertex vertex) {
+                       const Vertex vertex) {
         graph.for_each_neighbor(vertex, [&](const Vertex neighbor) {
-            if (contains(subset, neighbor))
+            if (members_.count(neighbor))
                 increment(vertex);
             else
                 decrement(neighbor);
         });
     }
 
-    void add_member(const PackedArrangementGraph &graph,
-                    const std::vector<Vertex> &subset, const Vertex vertex) {
+    void add_member(const PackedArrangementGraph &graph, const Vertex vertex) {
         erase_boundary(vertex);
-        add_boundary_contributions(graph, subset, vertex);
+        add_boundary_contributions(graph, vertex);
     }
 };
 
@@ -413,6 +422,7 @@ std::vector<Vertex> climb(const PackedArrangementGraph &graph,
                           std::size_t &best_boundary) {
     BoundaryTracker tracker;
     tracker.build(graph, subset);
+    VertexSet members(subset.begin(), subset.end());
     std::size_t current_boundary = tracker.size();
     best_boundary = current_boundary;
     std::uniform_int_distribution<std::size_t> pick(0, subset.size() - 1);
@@ -424,8 +434,10 @@ std::vector<Vertex> climb(const PackedArrangementGraph &graph,
         const Vertex evict = subset[evict_index];
         const Vertex anchor = subset[pick(rng)];
         Vertex absorb = 0;
-        if (!choose_absorb(graph, subset, anchor, rng, absorb))
+        if (!choose_absorb(graph, members, anchor, rng, absorb))
             continue;
+        members.erase(evict);
+        members.insert(absorb);
         tracker.apply_swap(graph, subset, evict_index, absorb);
         const std::size_t candidate_boundary = tracker.size();
         const bool improves = candidate_boundary < current_boundary;
@@ -441,9 +453,29 @@ std::vector<Vertex> climb(const PackedArrangementGraph &graph,
             }
         } else {
             tracker.rollback_swap(graph, subset, evict_index, evict, absorb);
+            members.erase(absorb);
+            members.insert(evict);
         }
     }
     return subset;
+}
+
+std::uint64_t parse_unsigned(const char *text, const char *name) {
+    const std::string value(text);
+    if (value.empty() || value.front() < '0' || value.front() > '9')
+        throw std::invalid_argument(std::string(name) +
+                                    " must be a non-negative integer");
+    std::size_t consumed = 0;
+    std::uint64_t parsed = 0;
+    try {
+        parsed = std::stoull(value, &consumed, 10);
+    } catch (const std::exception &) {
+        throw std::invalid_argument(std::string(name) + " is out of range");
+    }
+    if (consumed != value.size())
+        throw std::invalid_argument(std::string(name) +
+                                    " must be a non-negative integer");
+    return parsed;
 }
 
 } // namespace
@@ -458,8 +490,13 @@ int main(int argc, char **argv) {
         const int n = std::stoi(argv[1]);
         const int k = std::stoi(argv[2]);
         const std::uint64_t iterations =
-            argc >= 4 ? std::stoull(argv[3]) : 5'000'000U;
-        const std::size_t restarts = argc >= 5 ? std::stoull(argv[4]) : 8U;
+            argc >= 4 ? parse_unsigned(argv[3], "iterations") : 5'000'000U;
+        const std::uint64_t restart_count =
+            argc >= 5 ? parse_unsigned(argv[4], "restarts") : 8U;
+        if (restart_count >
+            static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max()))
+            throw std::invalid_argument("restarts is out of range");
+        const std::size_t restarts = static_cast<std::size_t>(restart_count);
         if (n <= k || k < 1 || n > 64 || k > 21 || iterations == 0 ||
             restarts == 0)
             throw std::invalid_argument("invalid search parameters");

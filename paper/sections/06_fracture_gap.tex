@@ -1,8 +1,9 @@
 \section{The Fracture Gap and Defect Continuity}\label{sec:fracture}
 
 The defect framework proves the universal upper bound
-$D(V')\le \Eseq(|V'|)$.  The following two results sharpen it at powers of
-two and immediately below powers of two.  They concern root defect, not the
+$D(V')\le \Eseq(|V'|)$.  The following theorem sharpens it at powers of two;
+the matching statement immediately below powers of two is stated as a
+conjecture.  They concern root defect, not the
 number of internal arrangement-graph edges; arrangement lines are cliques,
 so a triangle can have three internal edges while having defect $2$.
 
@@ -74,7 +75,7 @@ $\{7,8,9,10,12\}$ in the tested connected-subset search. Theorem
 enumeration remains only a cross-check of the theorem and of the equality
 orbit.
 
-\begin{theorem}[Secondary fracture gap]\label{thm:secondary-gap}
+\begin{conjecture}[Secondary fracture gap]\label{conj:secondary-gap}
 Let $d\ge3$ and $|S|=2^d-1$.  If
 
 \[
@@ -82,18 +83,18 @@ D(S)\ge \Eseq(2^d-2)+2,
 \]
 
 then $S$ is a $d$-box with one vertex removed.  Consequently, the values
-$\Eseq(2^d-2)+2,\ldots,\Eseq(2^d-1)-1$ are impossible.
-\end{theorem}
+$\Eseq(2^d-2)+2,\ldots,\Eseq(2^d-1)-1$ would be impossible.
+\end{conjecture}
 
-\begin{proof}
-Slice in a coordinate and apply the multiway partition bound.  The only
-partition that can reach the displayed range is
-$(2^{d-1},2^{d-1}-1)$.  The larger projected slice is forced to be a
-$(d-1)$-box by Theorem~\ref{thm:fracture}.  The complement identity for
-$\Eseq$ gives a strict deficit for every nontrivial deviation of the smaller
-slice from that box.  Hence it is the larger box with one vertex removed,
-and lifting the two slices gives the result.
-\end{proof}
+\begin{remark}
+Slicing in a coordinate and applying the multiway partition bound reduces the
+problem to the split $(2^{d-1},2^{d-1}-1)$.  The larger projected slice is
+forced to be a $(d-1)$-box by Theorem~\ref{thm:fracture}.  The complement
+identity for $\Eseq$, however, gives only a numerical upper bound for the
+smaller slice; it does not by itself show that every near-maximal smaller slice
+is a box with one vertex removed.  Closing this step requires an
+equality/induction lemma for the smaller slice.
+\end{remark}
 
 \begin{conjecture}[Partial defect classification]\label{thm:classification}
 Beyond the two gap theorems, a classification of achievable defect values may
@@ -105,6 +106,7 @@ distinction between defect and internal edge count.
 The topological funnel discussion in Section~\ref{sec:funnel} should therefore
 be read as a program of conjectures and finite diagnostics except for the two
 gap theorems above. The proven statements used by the paper include the defect
-upper bound, the exact boundary identities, the power-of-two and near-full
-fracture theorems, and the conditional restricted-boundary composition.
+upper bound, the exact boundary identities, the power-of-two fracture theorem,
+and the conditional restricted-boundary composition; the near-full secondary
+gap remains conjectural.
 Continuity and the remaining equality classification stay open.

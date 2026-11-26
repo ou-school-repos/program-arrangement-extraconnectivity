@@ -27,6 +27,20 @@ namespace {
 
 using Code = packed_code_t;
 
+std::size_t parse_size_argument(const char *text, const char *name) {
+    const std::string value(text);
+    if (value.empty() || value.front() == '-')
+        throw std::invalid_argument(std::string(name) +
+                                    " must be a nonnegative integer");
+    std::size_t consumed = 0;
+    const unsigned long long parsed = std::stoull(value, &consumed, 10);
+    if (consumed != value.size() ||
+        parsed > std::numeric_limits<std::size_t>::max())
+        throw std::invalid_argument(std::string(name) +
+                                    " must be a supported nonnegative integer");
+    return static_cast<std::size_t>(parsed);
+}
+
 struct CodeHash {
     std::size_t operator()(const Code value) const noexcept {
         const std::uint64_t lo = static_cast<std::uint64_t>(value);
@@ -140,9 +154,10 @@ int main(int argc, char **argv) {
     try {
         const int n = std::stoi(argv[1]);
         const int k = std::stoi(argv[2]);
-        const std::size_t max_size = std::stoull(argv[3]);
+        const std::size_t max_size = parse_size_argument(argv[3], "max_size");
         const std::size_t state_limit =
-            argc == 5 ? std::stoull(argv[4]) : 2'000'000U;
+            argc == 5 ? parse_size_argument(argv[4], "max_states_per_level")
+                      : 2'000'000U;
         if (k < 1 || n <= k || n > 12 || k > 8 || max_size < 1 ||
             state_limit == 0)
             throw std::invalid_argument("unsupported exact-profile parameters");

@@ -1,5 +1,5 @@
 """Verify that the balanced rook-star in A(22,17) has
-a larger direct boundary than the embedded Hamming ball."""
+a smaller direct boundary than the embedded Hamming ball."""
 
 n, k, m = 22, 17, 5
 c = tuple(range(k))

@@ -148,8 +148,12 @@ static int64_t constant_analytical(int64_t R_val) {
         return 0;
     int64_t nk1 = A000788(R_val);
     int64_t L = 0;
-    for (int64_t x = 1; x < R_val; x++)
-        L += static_cast<int64_t>(bit_length_u(static_cast<uint64_t>(x)));
+    for (int64_t first = 1; first < R_val;) {
+        const int64_t next = std::min(R_val, first * 2);
+        L += (next - first) *
+             static_cast<int64_t>(bit_length_u(static_cast<uint64_t>(first)));
+        first = next;
+    }
     return (R_val - 1) + L - nk1;
 }
 

@@ -107,7 +107,7 @@ int main(int argc, char **argv) {
         N = atoi(argv[3]);
         K = atoi(argv[4]);
         argi = 5;
-        if (K < 1 || K > 8 || N <= K) {
+        if (K < 1 || K > 8 || N <= K || N > 128) {
             fprintf(stderr, "bad host\n");
             return 1;
         }
@@ -191,6 +191,19 @@ int main(int argc, char **argv) {
                     arg = s;
                 }
             }
+        if (k > K || n - k > N - K) {
+            fprintf(stderr,
+                    "incomplete prediction for A(%d,%d): query exceeds host "
+                    "coordinate/symbol budgets\n",
+                    n, k);
+            continue;
+        }
+        if (best == LONG_MAX) {
+            printf("predict A(%d,%d): no feasible connected %d-set in the "
+                   "catalogue\n",
+                   n, k, R);
+            continue;
+        }
         printf("predict A(%d,%d): Phi_conn(%d)=%ld via "
                "(D,X,p,s_a)=(%d,%d,%d,%d)\n",
                n, k, R, best, arg[0], arg[1], arg[2], arg[3]);

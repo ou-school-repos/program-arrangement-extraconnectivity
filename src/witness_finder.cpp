@@ -73,12 +73,13 @@ int main(int argc, char **argv) {
     M = atoi(argv[3]);
     double secs = atof(argv[4]);
     unsigned seed = atoi(argv[5]);
-    N = K + M;
-    if (R < 1 || K < 1 || M < 1 || secs <= 0 || K > 24 || N > 64) {
+    if (R < 1 || K < 1 || M < 1 || !isfinite(secs) || secs <= 0 || K > 24 ||
+        M > 64 - K) {
         cerr << "Error: require R >= 1, k >= 1, m >= 1, seconds > 0, "
                 "k <= 24, and k+m <= 64.\n";
         return 2;
     }
+    N = K + M;
     const int d = 32 - __builtin_clz(static_cast<unsigned>(max(1, R - 1)));
     if (d > K || d > M) {
         cerr << "Error: embedded Hamming ball is infeasible (gate closed): "

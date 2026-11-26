@@ -73,10 +73,16 @@ int main(int argc, char **argv) {
         K = atoi(argv[2]);
         M = atoi(argv[3]);
     }
-    N = K + M;
-    if (R < 1 || K < 1 || M < 1 || K > 24 || N > 64) {
+    if (R < 1 || K < 1 || M < 1 || K > 24 || M > 64 - K) {
         cerr << "Error: require R >= 1, k >= 1, m >= 1, k <= 24, and "
                 "k+m <= 64.\n";
+        return 2;
+    }
+    N = K + M;
+    const int d = 32 - __builtin_clz(static_cast<unsigned>(std::max(1, R - 1)));
+    if (d > K || d > M) {
+        cerr << "Error: embedded Hamming ball is infeasible (gate closed): "
+             << "bit_length(R-1)=" << d << ", k=" << K << ", m=" << M << ".\n";
         return 2;
     }
     uint64_t graph_order = 1;
