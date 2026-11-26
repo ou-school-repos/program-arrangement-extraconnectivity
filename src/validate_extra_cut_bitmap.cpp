@@ -151,7 +151,7 @@ int main(int argc, char **argv) {
         const std::filesystem::path parent =
             std::filesystem::path(bitmap_path("visited")).parent_path();
         if (!parent.empty())
-            std::filesystem::create_directories(parent);
+            star_sweep::durable_create_directories(parent.string());
     }
     auto visited_storage =
         disk_backed ? std::make_unique<AtomicBitset>(graph.valid_count,
@@ -496,7 +496,7 @@ int main(int argc, char **argv) {
                 const std::uint64_t target_generation = active_generation + 1;
                 const std::string generation_dir =
                     checkpoint_manager->generation_directory(target_generation);
-                std::filesystem::create_directories(generation_dir);
+                star_sweep::durable_create_directories(generation_dir);
                 const auto word_range = partition.range(visited.num_words());
                 const auto block_range =
                     partition.range(current_frontier.num_blocks());
@@ -556,7 +556,7 @@ int main(int argc, char **argv) {
 
                 const std::string generation_dir =
                     checkpoint_manager->generation_directory(state.generation);
-                std::filesystem::create_directories(generation_dir);
+                star_sweep::durable_create_directories(generation_dir);
                 const std::string delta_name = "frontier.delta";
                 star_sweep::write_frontier_delta(
                     next_frontier, generation_dir + "/" + delta_name);
@@ -594,7 +594,7 @@ int main(int argc, char **argv) {
 
             const std::string generation_dir =
                 checkpoint_manager->generation_directory(state.generation);
-            std::filesystem::create_directories(generation_dir);
+            star_sweep::durable_create_directories(generation_dir);
             const std::string delta_name = "frontier.delta";
             star_sweep::write_frontier_delta(next_frontier,
                                              generation_dir + "/" + delta_name);

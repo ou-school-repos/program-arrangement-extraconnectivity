@@ -346,14 +346,11 @@ class CheckpointManager {
             throw std::invalid_argument("invalid checkpoint delta filename");
         const std::string generation_dir =
             generation_directory(state.generation);
-        if (mkdir(directory_.c_str(), 0755) != 0 && errno != EEXIST)
-            throw std::runtime_error("cannot create checkpoint directory");
-        if (mkdir(generation_dir.c_str(), 0755) != 0 && errno != EEXIST)
-            throw std::runtime_error("cannot create generation directory");
-        // Callers may create these directories before publish. Sync every
-        // ancestor entry unconditionally so a new checkpoint directory survives
-        // a crash even when mkdir above saw EEXIST.
-        durable_fsync_directory_chain(directory_);
+        // Callers may create these directories before publish. This helper
+        // records each newly created component in its parent, but never opens
+        // pre-existing ancestors that may not be readable.
+        durable_create_directories(directory_);
+        durable_create_directories(generation_dir);
         durable_fsync_directory(directory_);
 
         const std::string metadata_path = generation_dir + "/meta";
@@ -395,20 +392,6 @@ class CheckpointManager {
     }
 
   private:
-    static std::string parent_directory(const std::filesystem::path &path) {
-        const std::filesystem::path parent = path.parent_path();
-        return parent.empty() ? std::string(".") : parent.string();
-    }
-
-    static void durable_fsync_directory_chain(const std::string &path) {
-        std::filesystem::path current(path);
-        const std::filesystem::path root = current.root_path();
-        while (!current.empty() && current != root) {
-            durable_fsync_directory(parent_directory(current));
-            current = current.parent_path();
-        }
-    }
-
     void validate_metadata_chain(std::uint64_t target,
                                  const CheckpointSignature &expected) const {
         std::uint64_t cumulative_delta_bits = 0;

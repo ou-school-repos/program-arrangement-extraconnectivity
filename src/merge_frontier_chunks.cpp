@@ -92,7 +92,7 @@ int run(int argc, char **argv) {
     const std::uint64_t target_generation = base_generation + 1;
     const std::string target_dir =
         manager.generation_directory(target_generation);
-    std::filesystem::create_directories(target_dir);
+    star_sweep::durable_create_directories(target_dir);
     const std::string delta_name = "frontier.delta";
     star_sweep::write_frontier_delta(canonical_next,
                                      target_dir + "/" + delta_name);

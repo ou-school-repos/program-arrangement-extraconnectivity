@@ -6,11 +6,14 @@
 #include <cstdint>
 #include <cstring>
 #include <fcntl.h>
+#include <filesystem>
 #include <iomanip>
 #include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
 #include <vector>
 
@@ -39,6 +42,35 @@ inline void durable_fsync_directory(const std::string &path) {
                                  error);
     }
     close(fd);
+}
+
+// Creates each missing path component and fsyncs its parent immediately. This
+// records only directories the program actually creates, so a pre-existing
+// ancestor that permits traversal but not reading is never opened for fsync.
+inline void durable_create_directories(const std::string &path) {
+    namespace fs = std::filesystem;
+    const fs::path absolute = fs::absolute(fs::path(path)).lexically_normal();
+    fs::path current = absolute.root_path();
+    auto component = absolute.begin();
+    if (component != absolute.end())
+        ++component;
+    for (; component != absolute.end(); ++component) {
+        current /= *component;
+        if (mkdir(current.c_str(), 0755) == 0) {
+            const fs::path parent = current.parent_path();
+            durable_fsync_directory(parent.empty() ? std::string(".")
+                                                   : parent.string());
+            continue;
+        }
+        if (errno != EEXIST)
+            throw std::runtime_error("cannot create directory " +
+                                     current.string() + ": " +
+                                     std::strerror(errno));
+        struct stat status{};
+        if (stat(current.c_str(), &status) != 0 || !S_ISDIR(status.st_mode))
+            throw std::runtime_error("path component is not a directory: " +
+                                     current.string());
+    }
 }
 
 struct CheckpointSignature {
