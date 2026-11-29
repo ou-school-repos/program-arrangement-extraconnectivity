@@ -86,6 +86,8 @@ inline std::uint64_t write_frontier_delta(const AtomicBitset &frontier,
     if (!output || written_blocks != header.block_count)
         throw std::runtime_error("cannot finish frontier delta: " + path);
     output.close();
+    if (output.fail())
+        throw std::runtime_error("cannot close frontier delta: " + path);
 
     header.payload_checksum = checksum.digest();
     output.open(temporary_path,
@@ -94,6 +96,8 @@ inline std::uint64_t write_frontier_delta(const AtomicBitset &frontier,
         throw std::runtime_error("cannot reopen frontier delta: " + path);
     output.write(reinterpret_cast<const char *>(&header), sizeof(header));
     output.close();
+    if (output.fail())
+        throw std::runtime_error("cannot close frontier delta header: " + path);
 
     durable_fsync_path(temporary_path);
     if (rename(temporary_path.c_str(), path.c_str()) != 0)
@@ -138,6 +142,8 @@ inline void write_partition_chunk_metadata(const std::string &path,
     if (!output)
         throw std::runtime_error("cannot finish partition metadata: " + path);
     output.close();
+    if (output.fail())
+        throw std::runtime_error("cannot close partition metadata: " + path);
     durable_fsync_path(temporary_path);
     if (rename(temporary_path.c_str(), path.c_str()) != 0)
         throw std::runtime_error("cannot publish partition metadata: " +
