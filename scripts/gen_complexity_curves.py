@@ -6,12 +6,14 @@ predict binary runs (predictor).
 Fits log10(T) = a + b*(R-2)*log10(R) to search data.
 """
 
+import os
+
 import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy.optimize import curve_fit
 
 matplotlib.use("pdf")
-import matplotlib.pyplot as plt  # noqa: E402
 
 # ── Actual measured search times from README.md ──────────────
 search_R = np.array([2, 3, 4, 5, 6, 7, 8, 9, 10])
@@ -22,7 +24,7 @@ search_T = np.array(
 # R=6..10: actual wall clock from README.md brute-force logs.
 # R>=11 never completed (intractable).
 
-# ── Predictor times: ./predict --verify, 100 iters, overhead sub'd ─
+# ── Predictor times: bin/predict --verify, 100 iters, overhead sub'd ─
 pred_R = np.array([4, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40])
 pred_T = np.array(
     [0.099, 0.240, 0.205, 0.581, 1.194, 2.739, 5.349, 9.035, 15.66, 24.80, 39.80]
@@ -36,16 +38,18 @@ x_model = (search_R - 2) * np.log10(search_R)
 
 
 def linear_model(x, a, b):
+    """Affine model a + b*x, used to fit log10(search time) vs. (R-2)*log10(R)."""
     return a + b * x
 
 
 popt, _ = curve_fit(linear_model, x_model, log_T)
 a_fit, b_fit = popt
-print(f"Search fit: log10(T) = {a_fit:.4f}" f" + {b_fit:.4f} * (R-2)*log10(R)")
+print(f"Search fit: log10(T) = {a_fit:.4f} + {b_fit:.4f} * (R-2)*log10(R)")
 
 
 # ── Best fit predictor: T = c * R^3 * log(R) ────────────────
 def pred_model(r, c):
+    """Model T = c * r^3 * log(r), used to fit predictor wall-clock time vs. R."""
     return c * r**3 * np.log(r)
 
 
@@ -125,5 +129,8 @@ ax.annotate(
 )
 
 plt.tight_layout()
+os.makedirs("assets/out", exist_ok=True)
 fig.savefig("docs/complexity-curves.pdf", bbox_inches="tight")
 print("Wrote docs/complexity-curves.pdf")
+fig.savefig("assets/out/complexity-curves.pdf", bbox_inches="tight")
+print("Wrote assets/out/complexity-curves.pdf")

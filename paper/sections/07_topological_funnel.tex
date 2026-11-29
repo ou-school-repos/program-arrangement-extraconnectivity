@@ -1,0 +1,38 @@
+\section{The Topological Funnel and Open Problems}\label{sec:funnel}
+
+Theorem~\ref{thm:fracture} and Conjecture~\ref{conj:secondary-gap} suggest a discrete
+geometric structure in the
+space of achievable defect values. At the sparse limit ($D = R-1$), the number
+of valid connected topologies is the number of non-isomorphic trees on $R$
+vertices, which grows exponentially (OEIS A000055). As the defect increases, the
+geometric constraints imposed by root-sharing progressively tighten the design
+space, creating a \emph{Topological Funnel}. At powers of $2$, the funnel
+exhibits the proven discrete fracture: the gap
+$\gamma(R) = d - 1$ excises an entire band of defect values, forcing a
+discontinuous jump from the second-best topology to the unique optimum.
+Conjecture~\ref{conj:secondary-gap} predicts a similar secondary fracture at
+$R=2^d-1$.
+
+\begin{conjecture}[Multiplicity of Achievable Defects]\label{conj:multiplicity}
+For each $R$ and each achievable defect $D \in \mathcal{D}(R)$, let $M(R, D)$
+denote the number of non-isomorphic connected $R$-vertex subgraphs of $A(n,k)$
+with defect exactly $D$. Then:
+	\begin{enumerate}
+\item $M(2^d, \Eseq(2^d)) = 1$ under the coordinate-box equivalence supplied
+by Theorem~\ref{thm:fracture}.
+\item $M(R, D)$ is non-decreasing as $D$ decreases from $\Eseq(R)$ toward $R-1$.
+	\end{enumerate}
+\end{conjecture}
+
+The monotonicity assertion remains conjectural; finite orbit computations are
+evidence only and do not establish a general uniqueness theorem.
+
+\paragraph{Status of the exact Hamming inequality.} The exact inequality is
+false (Proposition~\ref{prop:restricted_lower_bound}), as witnessed by the full Star in
+$A(11,6)$. The fiber-splitting calculations in
+Appendix~\ref{app:alt-strategies} are exploratory and do not prove that
+inequality. A viable structural theorem must accommodate the Star witness and
+describe when Hamming-like, Star-like, or intermediate configurations
+minimize the boundary. The unconditional theorem currently available is the
+additive-error sandwich in Section~\ref{sec:hamming-sandwich}; its error is
+not sharp enough to classify extremizers at Star-scale volume.

@@ -1,0 +1,23 @@
+\section{Formal verification in Lean 4}\label{app:lean}
+
+The Lean development mechanizes the coordinate-root boundary identity, the
+defect inequality, the multiplicity refinement of the ordered-overlap estimate,
+the global witness-pair charging bound, and the resulting additive-error
+boundary estimate. The Hamming-ball collision count is proved directly, giving an
+exact evaluation of that construction. These components compose in the
+capstone module to prove the boundary-profile sandwich and the first-order
+profile estimate. The public theorem states a boundary-profile sandwich, not
+exact optimality and not an extra-connectivity formula.
+
+The source modules implement root counts, boundary decomposition, collision
+charging, Hamming-ball evaluation, and the profile capstone. The theorem audit
+checks the active capstone dependency terms for \texttt{sorryAx}. Refuted
+exact-boundary statements and their
+finite counterexample certificates are kept outside this active dependency
+chain. The general Star-cut connectivity theorem, a classification of
+intermediate extremizers, and the reduction from the boundary profile to
+$\kappa_g$ are not formalized here.
+
+In the Lean source, \texttt{E\_seq} and \texttt{C\_constant} represent
+$E(R)$ and $C(R)$, respectively. The additive error in the formal theorem is
+$E(R)+R(R-1)$.
