@@ -44,6 +44,15 @@ The embedding gate is open exactly when $d \le k$ and $d \le n-k$.
   baseline.
 - `INVALID EXTRA CUT`: deletion leaves a component of size at most `g`.
 
+## Proof status
+
+For every partial star with `k >= 3` (including the full Star and the
+Rook-Star), `docs/star-residual-connectivity.md` proves that deleting `N(S)`
+leaves exactly two components, `S` and one giant component of size at least
+`|S|`. Hence the deep component check is no longer empirical for this family.
+The arithmetic Star-vs-Hamming comparison, and the `k = 2` exception, remain
+separate.
+
 ## Sweep map: Star extreme `S(n,k)`
 
 Each `(n,k)` cell tests the full radius-one Star at $R = 1 + k(n-k)$, with

@@ -1,4 +1,7 @@
-import Arrangement.CrossTop
+import Arrangement.EventualProfile
+import Arrangement.StarCut
+import Arrangement.ExtraConnectivity
+import Arrangement.FullStarBasic
 
 /-!
 # Public theorem trust audit
@@ -19,5 +22,17 @@ elab "assert_no_sorry " id:ident : command => do
       throwError "{name} depends on sorryAx"
 
 assert_no_sorry Arrangement.hb_cross_collisions_closed
-assert_no_sorry Arrangement.arrangement_boundary_minimum
-assert_no_sorry Arrangement.globally_optimal_growth_strategy
+assert_no_sorry Arrangement.arrangement_boundary_sandwich
+assert_no_sorry Arrangement.hamming_linear_le_profile_add_error
+assert_no_sorry Arrangement.hamming_witness_roots
+assert_no_sorry Arrangement.eventual_max_defect
+assert_no_sorry Arrangement.eventual_minimizer_max_collision
+assert_no_sorry Arrangement.eventual_profile_formula
+assert_no_sorry Arrangement.eventual_hamming_exact_iff
+assert_no_sorry external_neighbors_lower_bound_global
+assert_no_sorry Arrangement.StarCut.star_cut_two_components
+assert_no_sorry Arrangement.ExtraConnectivity.star_boundary_isGExtraCut
+assert_no_sorry Arrangement.ExtraConnectivity.kappa_le_star_boundary
+assert_no_sorry Arrangement.FullStar.fullStar_partialStar
+assert_no_sorry Arrangement.FullStar.card_fullStar
+assert_no_sorry Arrangement.FullStar.kappa_le_fullStar

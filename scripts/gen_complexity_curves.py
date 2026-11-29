@@ -6,6 +6,8 @@ predict binary runs (predictor).
 Fits log10(T) = a + b*(R-2)*log10(R) to search data.
 """
 
+import os
+
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
@@ -22,7 +24,7 @@ search_T = np.array(
 # R=6..10: actual wall clock from README.md brute-force logs.
 # R>=11 never completed (intractable).
 
-# ── Predictor times: ./predict --verify, 100 iters, overhead sub'd ─
+# ── Predictor times: bin/predict --verify, 100 iters, overhead sub'd ─
 pred_R = np.array([4, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40])
 pred_T = np.array(
     [0.099, 0.240, 0.205, 0.581, 1.194, 2.739, 5.349, 9.035, 15.66, 24.80, 39.80]
@@ -127,5 +129,8 @@ ax.annotate(
 )
 
 plt.tight_layout()
+os.makedirs("assets/out", exist_ok=True)
 fig.savefig("docs/complexity-curves.pdf", bbox_inches="tight")
 print("Wrote docs/complexity-curves.pdf")
+fig.savefig("assets/out/complexity-curves.pdf", bbox_inches="tight")
+print("Wrote assets/out/complexity-curves.pdf")

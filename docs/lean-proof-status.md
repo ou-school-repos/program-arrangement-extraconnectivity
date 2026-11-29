@@ -9,7 +9,7 @@ from the still-open exact profile and extra-connectivity questions.
 volume `R` and every `(n,k)` satisfying the Boolean-cube embedding gate, it
 states
 
-\[ \Phi*{n,k}(R) \le H(R,n,k) \le \Phi*{n,k}(R)+E(R)+2(R^2-R), \]
+\[ \Phi*{n,k}(R) \le H(R,n,k) \le \Phi*{n,k}(R)+E(R)+R(R-1). \]
 
 and supplies an `R`-vertex set attaining `H`. Here `\Phi` is the minimum
 external vertex boundary over all `R`-subsets, `H` is the exact boundary of the
@@ -23,17 +23,19 @@ The theorem is designed to remain valid in those cases.
 
 ## Main proved components
 
-| Component                          | Lean declaration                                                         | Status                                                                |
-| ---------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| Popcount partition inequality      | `E_add_min_le`, `E_seq_list_sum_le`                                      | Proved                                                                |
-| Arrangement vertices and adjacency | `ArrVertex`, `arr_adjacent`                                              | Proved definitions/instances                                          |
-| Defect bound                       | `sum_unique_roots_lower_bound`                                           | Proved                                                                |
-| Coordinate-fiber identity          | `total_coord_edges_eq`                                                   | Proved                                                                |
-| Collision charging bound           | global overlap charging and `restricted_lower_bound_up_to_error`         | Proved                                                                |
-| Hamming witness and evaluation     | `hamming_ball_subset`, `hamming_ball_eval`, `hb_cross_collisions_closed` | Proved                                                                |
-| Fixed-volume boundary capstone     | `arrangement_boundary_sandwich`                                          | Proved, additive-error sandwich                                       |
-| Exact penalty identities           | `Arrangement/PenaltyExact.lean`                                          | Proved                                                                |
-| Pairwise phase comparisons         | `Arrangement/Phase.lean`                                                 | Proved from exact penalty identity; family signatures remain separate |
+| Component                          | Lean declaration                                                            | Status                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Popcount partition inequality      | `E_add_min_le`, `E_seq_list_sum_le`                                         | Proved                                                                |
+| Arrangement vertices and adjacency | `ArrVertex`, `arr_adjacent`                                                 | Proved definitions/instances                                          |
+| Defect bound                       | `sum_unique_roots_lower_bound`                                              | Proved                                                                |
+| Coordinate-fiber identity          | `total_coord_edges_eq`                                                      | Proved                                                                |
+| Collision charging bound           | `cross_collision_bound_factor_one` and `restricted_lower_bound_up_to_error` | Proved                                                                |
+| Hamming witness and evaluation     | `hamming_ball_subset`, `hamming_ball_eval`, `hb_cross_collisions_closed`    | Proved                                                                |
+| Fixed-volume boundary capstone     | `arrangement_boundary_sandwich`                                             | Proved, additive-error sandwich                                       |
+| Exact penalty identities           | `Arrangement/PenaltyExact.lean`                                             | Proved                                                                |
+| Pairwise phase comparisons         | `Arrangement/Phase.lean`                                                    | Proved from exact penalty identity; family signatures remain separate |
+| Partial-star residual components   | `Arrangement.StarCut.star_cut_two_components`                               | Proved: two connected residual pieces and `\|S\| ≤ \|W\|`             |
+| `g`-extra-cut corollary            | `Arrangement.ExtraConnectivity.star_boundary_isGExtraCut`                   | Proved: the partial-star boundary is a valid `g`-extra cut            |
 
 Build with `make lean` from the repository root. The legacy conditional
 exact-minimum interfaces and the disproved universal/restricted zero-error
@@ -53,8 +55,12 @@ hypotheses.
 - No general formula for `g`-extra-connectivity `κ_g` is proved. A boundary
   profile theorem alone does not automatically give an extra-connectivity
   theorem; component-size and valid-cut conditions must also be handled.
-- The Star-cut connectivity theorem and the full characterization of
-  intermediate `(D,X,budget)` phases are not formalized in Lean.
+- `κ_g` is defined in Lean and the partial-star boundary corollary is proved
+  (`star_boundary_isGExtraCut`, `kappa_le_star_boundary`). The written proof's
+  stronger numerical lower bound `|W| ≥ k(k-1)m`, the full-star boundary
+  formula, and non-star families are not in Lean.
+- The full characterization of intermediate `(D,X,budget)` phases is not
+  formalized in Lean.
 
 ## Remaining research targets
 
@@ -66,9 +72,8 @@ hypotheses.
 3. Classify the phase transitions among Hamming, folded-box, Star, and hybrid
    patterns. Pairwise crossings are affine in `n-k` once a family's defect and
    collision counts are known, but these observed families are not exhaustive.
-4. Bridge fixed-volume boundary minima to `g`-extra-connectivity with explicit
-   component-size hypotheses, then determine where the resulting bounds are
-   sharp.
+4. Formalize the full-star boundary count and connect it to the already-proved
+   partial-star `g`-extra-cut corollary. Non-star families remain open.
 
 ## Reproducibility
 

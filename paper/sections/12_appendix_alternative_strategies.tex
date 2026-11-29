@@ -1,9 +1,9 @@
-\section{Future ideas for Proving the Universal Boundary Inequality}\label{app:alt-strategies}
+\section{Exploratory Ideas for Boundary Inequalities}\label{app:alt-strategies}
 
 \begin{quote}
 \textit{Everything in this appendix is a research sketch, not a result.
 Nothing here is proven, checked, or claimed to be correct; it is recorded
-only so that future work on Proposition~\ref{prop:restricted_lower_bound} does not
+only so that future work on boundary inequalities does not
 restart from nothing. Neither strategy below has been carried past an
 informal whiteboard stage.}
 \end{quote}
@@ -90,7 +90,7 @@ independent test. Combining $\mathrm{total\_coord\_edges} = |\partial
 V| + X$, $\mathrm{total\_coord\_edges} = U(m+1) - Rk$, and $D = Rk - U$
 gives $\Phi = X + (m+1)D = mRk - |\partial V|$: the $U$ terms cancel
 identically, so $\Phi \le \Cconst(R) + m\Eseq(R)$ is exactly
-Proposition~\ref{prop:restricted_lower_bound} restated, term for term. At fixed
+the restricted inequality \eqref{eq:restricted-bound} restated, term for term. At fixed
 $R,k,m$, maximizing $X$ \emph{is} minimizing $|\partial V|$ --- the
 original problem, not a new adversarial target --- so a construction
 with large $X_{\text{cross}}$ but also large boundary demonstrates
@@ -157,11 +157,11 @@ $R=17$ has all four equal to $-2$; and $A(8,5)$ at $R=15$ has gaps
 $(-2,-3,-3,-3,-3)$.  Whether a nonzero recursive profile correction exists
 uniformly, and whether it admits a closed form formalizable in Lean, remains
 open.  These are finite computational certificates only and do not alter
-Proposition~\ref{prop:restricted_lower_bound} or its formal hypothesis status.
+the restricted inequality or its formal hypothesis status.
 
 \paragraph{Full-Star spine: an exact restricted-family calculation.}
 There is nevertheless an exact calculation for the maximally symmetric star
-subfamily. In $A(k+m,k)$, let $S_j$ consist of a centre vertex together with
+subfamily. In $A(k+m,k)$, let $S_j$ consist of a center vertex together with
 all $m$ radius-one leaves in each of its first $j$ coordinate directions. Thus
 $|S_j|=1+jm$. Splitting any active coordinate gives one hub fiber $S_{j-1}$
 and $m$ singleton fibers. Direct root counting gives
@@ -229,8 +229,8 @@ been established; it is not known whether a suitable $f$ exists.
 
 \medskip
 \noindent None of these directions currently has a confirmed, closed
-path to Proposition~\ref{prop:restricted_lower_bound}. Both induction skeletons
-tried are refuted in their naive, per-step form: marginal peeling's
+path to a boundary inequality that survives the Star counterexample. Both
+induction skeletons tried are refuted in their naive, per-step form: marginal peeling's
 per-vertex bound (Lemma~\ref{lem:subadditivity},
 Theorem~\ref{thm:defect}'s induction skeleton, and the proved
 $\Delta X=0$-at-adjacency lemma remain valid, but the induction built on
@@ -246,10 +246,10 @@ been proposed.
 The Lyapunov direction ($\Psi$ over fiber-size multisets, distinct from
 $\Phi$) remains a from-scratch invariant search with no candidate
 potential shown to work. These are research opinions, not mathematical
-claims, and should not be read as evidence toward
-Proposition~\ref{prop:restricted_lower_bound} itself; the exhaustive computational
-sweep (Appendix~\ref{app:engine}) remains the only supporting evidence
-for the proposition as of this writing.
+claims, and should not be read as evidence about the restricted inequality.
+That inequality is false in its originally proposed range; the exhaustive
+computational sweep (Appendix~\ref{app:engine}) found no counterexample only
+within the bounded cases it tested.
 
 \paragraph{Two further named directions, flagged at the same evidentiary
 stage as dual-compression above.} Two classical tools were suggested

@@ -105,8 +105,10 @@ $(BINS): bin/%: src/%.cpp
 -include $(BINS:=.d)
 
 TEST_BINS := bin/test_star_sweep_checkpoint \
-	bin/test_validate_extra_cut_checkpoint bin/test_pattern_catalogue
+	bin/test_validate_extra_cut_checkpoint bin/test_pattern_catalogue \
+	bin/test_arrangement_core bin/test_envelope_sweep
 bin/test_star_sweep_checkpoint: CXXFLAGS += -fopenmp
+bin/test_validate_extra_cut_checkpoint: CXXFLAGS += -fopenmp
 $(TEST_BINS): bin/test_%: tests/test_%.cpp
 	@mkdir -p $(@D)
 	$(CXX) -I./include $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -MF $@.d -o $@ $<
@@ -177,7 +179,7 @@ _check/default: format lint
 .PHONY: test
 test: bin/predict bin/arrangement bin/pattern_catalogue \
 	bin/validate_extra_cut_naive bin/validate_extra_cut_bitmap \
-	bin/exact_profile_naive $(TEST_BINS) ##H @Test Run fast test suites
+	bin/exact_profile_naive bin/envelope_sweep $(TEST_BINS) ##H @Test Run fast test suites
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test suite
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -186,6 +188,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	./bin/test_star_sweep_checkpoint
+	./bin/test_arrangement_core
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -204,6 +207,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	./bin/test_pattern_catalogue
+	./bin/test_envelope_sweep ./bin/envelope_sweep
 	# End of tests
 	@$(call print_success,Tests complete.)
 
