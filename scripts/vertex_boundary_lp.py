@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Fractional vertex-boundary LP for arrangement graphs.
+"""Mixed-integer vertex-boundary lower-bound model for arrangement graphs.
 
 Usage: ./scripts/vertex_boundary_lp.py [n] [k] [max_volume]
 
-The LP uses x_v for selected mass and y_v for boundary mass:
+The model uses continuous x_v for selected mass, continuous y_v for boundary
+mass, and binary z_R for activation of each coordinate root (fiber) R:
     sum(x_v) = volume
     x_u + y_u <= 1
     x_u - x_v - y_v <= 0 for every directed edge (u, v)
-    0 <= x_v, y_v <= 1
+    x_v <= z_R <= sum(x_u for u in R) for every v in R
+    sum(x_v + y_v for v in R) >= (n - k + 1) * z_R
+    0 <= x_v, y_v <= 1, z_R in {0, 1}
 """
 
 from __future__ import annotations
