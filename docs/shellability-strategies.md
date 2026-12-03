@@ -96,7 +96,8 @@ only what equality in that squeeze forces.
   equality pair).
 
 Checked for every `1 ≤ a ≤ b < 400`, with no exceptions. Examples of equality
-partners: `b = 7 → {4, 6, 7}` and `b = 13 → {8, 12, 13}`. No proof yet.
+partners: `b = 7 → {4, 6, 7}` and `b = 13 → {8, 12, 13}`. Proved in Lean as
+`E_add_min_eq_iff` in `proofs/Arrangement/EseqEqualityResearch.lean`.
 
 **Consequences of maximum defect.** If `D(S) = E(R)`, every inequality above is
 tight, and this holds for every coordinate `p`:
@@ -139,20 +140,20 @@ equality directly. Excluding single-slice partitions, the classification is:
 The first category may use a smaller slice's compatible size; tied largest
 projections ensure coverage.
 
-**Proved: a unique largest slice forces two slices.** If the largest slice
-size `a` is unique and at least two other slices are nonempty, the multi-slice
-bound is strict. Let `S` be the tail sum and `M` the tail maximum. Then
-`M < S` (two positive tail parts) and `M < a` (uniqueness), so
+**Proved: a unique largest slice forces two slices.** If the largest slice size
+`a` is unique and at least two other slices are nonempty, the multi-slice bound
+is strict. Let `S` be the tail sum and `M` the tail maximum. Then `M < S` (two
+positive tail parts) and `M < a` (uniqueness), so
 
     Σ E(a_i) + S ≤ E(a) + E(S) + M < E(a) + E(S) + min(a,S) ≤ E(a+S),
 
 using `E_seq_list_sum_le` on the tail and `E_add_min_le`. Lean:
 `E_list_strict_of_unique_max` in `proofs/Arrangement/EseqEqualityResearch.lean`.
-So every unique-largest equality configuration has exactly two slices, and
-Lemma B classifies its sizes. The scan's "unique largest" rows are all
-two-slice partitions; this is now a theorem, not an observation. The single-slice partitions (63 of the 255 through
-`R=64`) are trivial coordinate splits. In every two-slice leftover, the pair has
-the same-block form
+So every unique-largest equality configuration has exactly two slices, and Lemma
+B classifies its sizes. The scan's "unique largest" rows are all two-slice
+partitions; this is now a theorem, not an observation. The single-slice
+partitions (63 of the 255 through `R=64`) are trivial coordinate splits. In
+every two-slice leftover, the pair has the same-block form
 
     b < M < 2T,   T = 2^{⌊log₂ b⌋},
 
@@ -163,6 +164,38 @@ a power of two, the popcount equality would give
 deletion, contradicting that the pair is a leftover. Thus `M` is not a power of
 two; Lemma B then forces `b ≥ T`, and by definition `M < 2T`. The scan confirms
 this deduction for all leftovers through `R=64`.
+
+**Proved: tied-largest configurations also supply a drop.** If the maximum part
+is repeated, the arithmetic drop exists as well.
+
+- With at least three slices, take the smallest slice `s` and let `B` be the sum
+  of the rest. Equality forces `E(s+B) = E(s)+E(B)+s`, so Lemma B gives
+  `EqPair s B`. Since `B ≥ 2s`, the `diag` and `shift` cases are impossible, so
+  `B = 2^j` and `E_seq_two_pow_add` at `s` and `s−1` gives
+  `popcount(s−1)+1 = popcount(s+B−1)`. Lean: `smallest_slice_drop`.
+- With exactly two slices, repeated maximum means both are `a`, and
+  `popcount(a−1)+1 = popcount(2a−1)` because `2a−1 = 2(a−1)+1`. Lean:
+  `two_equal_slices_drop`.
+
+Thus every tied-largest equality configuration has a slice whose covered removal
+has exactly the required drop. This closes the arithmetic part of the tied case;
+the scan's tied-largest rows were already backed by the same computation.
+
+**Uncovered-removable source check.** `src/max_defect_exhaustive.cpp` now also
+checks each two-slice leftover directly. For every maximum-defect set and every
+coordinate whose slice sizes are a leftover `(M,b)`, it tests whether the larger
+slice has a vertex that is removable inside that slice and whose projection is
+not covered by the smaller slice. In `A(6,3)` this found
+
+|   R | maximum-defect sets | leftover checks | failures |
+| --: | ------------------: | --------------: | -------: |
+|   5 |              10,800 |          17,280 |        0 |
+|   9 |               2,160 |           4,320 |        0 |
+|  10 |               1,080 |           1,080 |        0 |
+
+There are no leftover pairs at `R = 6,7,8`, and `A(6,3)` has no maximum-defect
+set at `R = 11`. This is finite-host evidence for the geometric claim, not a
+proof.
 
 The open lemma therefore reduces to the following two-slice statement. Let `B`
 and `L` be maximum-defect sets in the slice space, `B ⊂ L`, with `|B|=b` and
@@ -228,15 +261,12 @@ The arithmetic scan above remains an independent check of the statement.
 
 ## Next steps
 
-1. Classify the equality case of `E_seq_list_sum_le` when the largest slice
-   size is tied. Unique-largest configurations are settled: they have two
-   slices (`E_list_strict_of_unique_max`), classified by Lemma B. Tied
-   configurations need no projection argument, since every vertex is covered,
-   but they still need the arithmetic fact that some slice size `a` has
-   `popcount(a−1)+1 = popcount(R−1)`. The scan checks this only through
-   `R=64`.
-2. Resolve the remaining coverage/removable-vertex condition in the unique
+1. Resolve the remaining coverage/removable-vertex condition in the unique
    largest-slice cases, specifically the two-slice leftovers `(M,b)` with
-   `b < M < 2T`.
-3. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
+   `b < M < 2T`. The tied-largest arithmetic case is now settled by
+   `smallest_slice_drop` and `two_equal_slices_drop`.
+2. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
    (Strategy 1). This is independent of Strategy 2.
+3. Optionally formalize the full equality classification of `E_seq_list_sum_le`:
+   unique largest gives two slices, tied largest is covered by the drop lemmas,
+   and only the two-slice leftover geometry remains.
