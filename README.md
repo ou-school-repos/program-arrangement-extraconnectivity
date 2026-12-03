@@ -11,7 +11,10 @@ When a Boolean Hamming ball embeds, its boundary $H(R,n,k)$ satisfies
 
 $$
 \Phi_{n,k}(R) \leq H(R,n,k) \leq \Phi_{n,k}(R)+E(R)+R(R-1),
-\qquad E(R)=\sum_{i=0}^{R-1}\operatorname{popcount}(i).
+$$
+
+$$
+E(R)=\sum_{i=0}^{R-1}\mathrm{popcount}(i).
 $$
 
 This additive-error sandwich is proved in Lean. It does **not** assert Hamming
