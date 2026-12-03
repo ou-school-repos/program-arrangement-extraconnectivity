@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Enumerate equality partitions in the coordinate-splitting shellability plan.
+
+The scan generates partitions whose successive two-slice combinations attain
+equality in E(a+b) >= E(a) + E(b) + min(a,b). It verifies the corresponding
+multi-slice equality directly, then classifies whether the slice sizes allow a
+deletion with the required popcount drop under the known projection-coverage
+cases:
+
+* a non-largest slice is covered by a largest slice;
+* tied largest slices have the same projection;
+* a unique largest slice may need an uncovered removable vertex.
+
+This is arithmetic evidence, not a proof that the required removable vertex
+exists in a geometric slice. Lemma B's equality-pair criterion is also checked
+against E numerically up to the requested pair bound.
+
+Usage:
+    python3 scripts/check_shelling_slice_arithmetic.py
+    python3 scripts/check_shelling_slice_arithmetic.py --max-r 64 --pair-check 400
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from functools import cache
+
+
+def e_seq(size: int) -> int:
+    """Cumulative popcount E(size) = sum(popcount(i), i < size)."""
+    return sum(value.bit_count() for value in range(size))
+
+
+@cache
+def equality_pair(a: int, b: int) -> bool:
+    """Lemma B's recursive candidate for E(a+b)=E(a)+E(b)+min(a,b)."""
+    if a > b:
+        a, b = b, a
+    if a == 0 or a == b or b & (b - 1) == 0:
+        return True
+    top = 1 << (b.bit_length() - 1)
+    return a >= top and equality_pair(a - top, b - top)
+
+
+def equality_partitions(total: int):
+    """Yield nonincreasing equality partitions of ``total`` exactly once."""
+
+    def extend(current: int, remaining: int, cap: int, parts: tuple[int, ...]):
+        if remaining == 0:
+            assert e_seq(total) == sum(e_seq(part) for part in parts) + total - parts[0]
+            yield parts
+            return
+        for part in range(min(cap, remaining), 0, -1):
+            if equality_pair(part, current):
+                yield from extend(
+                    current + part, remaining - part, part, parts + (part,)
+                )
+
+    for largest in range(total, 0, -1):
+        yield from extend(largest, total - largest, largest, (largest,))
+
+
+def classify(parts: tuple[int, ...], total: int) -> str:
+    """Classify an equality partition by the arithmetic drop it permits."""
+    if len(parts) == 1:
+        return "single_slice"
+
+    largest = parts[0]
+    target = (total - 1).bit_count()
+    tied_largest = parts.count(largest) > 1
+
+    covered_candidate = any(
+        (part < largest or tied_largest) and (part - 1).bit_count() + 1 == target
+        for part in parts
+    )
+    if covered_candidate:
+        if tied_largest:
+            return "tied_largest_covered"
+        return "unique_largest_smaller_covered"
+
+    if len(parts) == 2 and not tied_largest and (largest - 1).bit_count() == target:
+        return "two_slice_needs_uncovered"
+
+    return "unclassified"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--max-r", type=int, default=64)
+    parser.add_argument("--pair-check", type=int, default=400)
+    args = parser.parse_args()
+    if args.max_r < 2 or args.pair_check < 1:
+        parser.error("require --max-r >= 2 and --pair-check >= 1")
+
+    for b in range(1, args.pair_check):
+        for a in range(1, b + 1):
+            numeric_equality = e_seq(a + b) == e_seq(a) + e_seq(b) + a
+            assert equality_pair(a, b) == numeric_equality, (a, b)
+    print(f"Lemma B recursive criterion checked for a <= b < {args.pair_check}.")
+
+    counts: Counter[str] = Counter()
+    leftovers: list[tuple[int, int, int]] = []
+    total_partitions = 0
+    for size in range(2, args.max_r + 1):
+        for parts in equality_partitions(size):
+            total_partitions += 1
+            category = classify(parts, size)
+            counts[category] += 1
+            if category == "two_slice_needs_uncovered":
+                largest, smaller = parts
+                top = 1 << (smaller.bit_length() - 1)
+                assert smaller < largest < 2 * top, (size, parts, top)
+                leftovers.append((size, largest, smaller))
+
+    print(
+        f"Equality partitions checked for 2 <= R <= {args.max_r}: {total_partitions}."
+    )
+    for category in (
+        "single_slice",
+        "tied_largest_covered",
+        "unique_largest_smaller_covered",
+        "two_slice_needs_uncovered",
+        "unclassified",
+    ):
+        print(f"{category}: {counts[category]}")
+    print("Two-slice leftovers (R, M, b), all with b < M < 2T:")
+    print(
+        " ".join(
+            f"({size},{largest},{smaller})" for size, largest, smaller in leftovers
+        )
+    )
+    return 1 if counts["unclassified"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
