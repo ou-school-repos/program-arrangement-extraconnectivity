@@ -236,6 +236,56 @@ theorem E_list_strict_of_unique_max (a : ℕ) (l : List ℕ)
   have hmin : l.foldr max 0 < min a l.sum := lt_min hMa hMS
   omega
 
+/-! ## Tied-largest configurations: the smallest slice gives the drop -/
+
+/-- **Smallest-slice drop.** Let `s` be the smallest slice and `l` the other
+    slices, at least two of them (so, by `E_list_strict_of_unique_max`, any
+    equality configuration with three or more slices). If the multi-slice
+    bound is an equality, then the rest `B = Σ l` is a power of two `≥ 2s`,
+    and removing one vertex from the `s`-slice changes `E` by exactly the
+    right amount:
+    `popcount (s - 1) + 1 = popcount (R - 1)`, `R = s + Σ l`.
+
+    Proof: equality forces `E(s + B) = E(s) + E(B) + s`, so `EqPair s B` by
+    Lemma B. Since `B ≥ 2s`, the `diag` and `shift` cases are impossible, so
+    `B = 2^j` with `s ≤ 2^j`, and `E_seq_two_pow_add` at `s` and `s - 1` gives
+    the popcount identity. -/
+theorem smallest_slice_drop (s : ℕ) (l : List ℕ) (hs : 0 < s)
+    (hge : ∀ x ∈ l, s ≤ x) (hlen : 2 ≤ l.length)
+    (heq : E_seq (s + l.sum) + l.foldr max 0 =
+      E_seq s + (l.map E_seq).sum + (s + l.sum)) :
+    popcount (s - 1) + 1 = popcount (s + l.sum - 1) := by
+  have h2s : 2 * s ≤ l.sum := by
+    match l, hlen with
+    | x :: y :: t, _ =>
+      have hx := hge x (by simp)
+      have hy := hge y (by simp)
+      simp only [List.sum_cons]
+      omega
+  have htail := E_seq_list_sum_le l (l.foldr max 0) le_rfl
+  have hle := foldr_max_le_sum l
+  have hpair := E_add_min_le s l.sum
+  have hmin : min s l.sum = s := min_eq_left (by omega)
+  have hEq : E_seq (s + l.sum) = E_seq s + E_seq l.sum + s := by omega
+  generalize hB : l.sum = B at h2s hEq ⊢
+  have hP := (E_add_min_eq_iff s B (by omega)).mp hEq
+  obtain ⟨t, rfl⟩ : ∃ t, s = t + 1 := ⟨s - 1, by omega⟩
+  cases hP with
+  | diag => omega
+  | shift j _ _ hTa _ hb _ =>
+    have : 2 ^ (j + 1) = 2 * 2 ^ j := by rw [pow_succ]; ring
+    omega
+  | pow j _ hj =>
+    have h1 := E_seq_two_pow_add j (t + 1) hj
+    have h0 := E_seq_two_pow_add j t (by omega)
+    have hs1 : E_seq (t + 1) = E_seq t + popcount t := rfl
+    have hR : E_seq (2 ^ j + t + 1) = E_seq (2 ^ j + t) + popcount (2 ^ j + t) :=
+      rfl
+    have hidx : t + 1 + 2 ^ j - 1 = 2 ^ j + t := by omega
+    rw [show t + 1 - 1 = t by omega, hidx]
+    rw [← add_assoc] at h1
+    omega
+
 /-- Sanity check on one equality pair `(4, 7)` and one strict pair `(5, 7)`.
     `popcount` is well-founded recursion, so `decide` cannot reduce it;
     `native_decide` trusts `Lean.ofReduceBool`. -/

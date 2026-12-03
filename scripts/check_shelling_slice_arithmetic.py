@@ -20,6 +20,10 @@ Usage:
     python3 scripts/check_shelling_slice_arithmetic.py --max-r 64 --pair-check 400
     python3 scripts/check_shelling_slice_arithmetic.py --brute-force 40
 
+For partitions with three or more slices the script also asserts the Lean
+theorem ``smallest_slice_drop``: the parts other than the smallest sum to a
+power of two, and the smallest slice gives the required popcount drop.
+
 ``equality_partitions`` only follows chains of two-slice equalities, which is
 not obviously exhaustive. ``--brute-force N`` compares it against every
 partition of R for R <= N (default 40, about 40k partitions at R=40).
@@ -137,6 +141,12 @@ def main() -> int:
     for size in range(2, args.max_r + 1):
         for parts in equality_partitions(size):
             total_partitions += 1
+            if len(parts) >= 3:
+                # Lean `smallest_slice_drop`: the rest is a power of two and
+                # the smallest slice gives the required drop.
+                rest = size - parts[-1]
+                assert rest & (rest - 1) == 0, (size, parts)
+                assert (parts[-1] - 1).bit_count() + 1 == (size - 1).bit_count()
             category = classify(parts, size)
             counts[category] += 1
             if category == "two_slice_needs_uncovered":
