@@ -20,7 +20,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <iterator>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -51,6 +53,9 @@ long long hamming_collisions;
 long long maximum_collisions = -1;
 long long maximum_defect_sets = 0;
 long long nonshellable_sets = 0;
+long long slice_defect_failures = 0;
+long long projection_nesting_failures = 0;
+long long slice_size_equality_failures = 0;
 bool verbose = false;
 int maximum_fiber_size = 1 << 30;
 bool above_target_found = false;
@@ -101,6 +106,77 @@ void consider(const std::vector<int> &chosen, const State &state) {
         return;
 
     ++maximum_defect_sets;
+
+    bool all_slices_max_defect = true;
+    bool all_projections_nested = true;
+    bool all_slice_sizes_tight = true;
+    for (int position = 0; position < k; ++position) {
+        std::map<int, std::vector<int>> slices;
+        for (int vertex : chosen)
+            slices[vertices[vertex][position]].push_back(vertex);
+
+        int largest_slice_size = 0;
+        int largest_slice_count = 0;
+        long long sum_slice_defects = 0;
+        for (const auto &[symbol, slice] : slices) {
+            (void)symbol;
+            const int slice_size = static_cast<int>(slice.size());
+            sum_slice_defects += e_seq(slice_size);
+            if (slice_size > largest_slice_size) {
+                largest_slice_size = slice_size;
+                largest_slice_count = 1;
+            } else if (slice_size == largest_slice_size) {
+                ++largest_slice_count;
+            }
+
+            int slice_roots = 0;
+            for (int other_position = 0; other_position < k; ++other_position) {
+                if (other_position == position)
+                    continue;
+                std::set<int> roots;
+                std::transform(slice.begin(), slice.end(),
+                               std::inserter(roots, roots.end()),
+                               [&](int vertex) {
+                                   return root_id[other_position][vertex];
+                               });
+                slice_roots += static_cast<int>(roots.size());
+            }
+            const int slice_defect = slice_size * (k - 1) - slice_roots;
+            if (slice_defect != e_seq(slice_size))
+                all_slices_max_defect = false;
+        }
+
+        std::set<int> largest_projection;
+        for (const auto &[symbol, slice] : slices) {
+            (void)symbol;
+            if (static_cast<int>(slice.size()) == largest_slice_size) {
+                std::transform(
+                    slice.begin(), slice.end(),
+                    std::inserter(largest_projection, largest_projection.end()),
+                    [&](int vertex) { return root_id[position][vertex]; });
+                break;
+            }
+        }
+        for (const auto &[symbol, slice] : slices) {
+            (void)symbol;
+            for (int vertex : slice)
+                if (largest_projection.find(root_id[position][vertex]) ==
+                    largest_projection.end())
+                    all_projections_nested = false;
+        }
+
+        if (sum_slice_defects + R - largest_slice_size != e_seq(R))
+            all_slice_sizes_tight = false;
+        if (static_cast<int>(largest_projection.size()) != largest_slice_size ||
+            largest_slice_count == 0)
+            all_projections_nested = false;
+    }
+    if (!all_slices_max_defect)
+        ++slice_defect_failures;
+    if (!all_projections_nested)
+        ++projection_nesting_failures;
+    if (!all_slice_sizes_tight)
+        ++slice_size_equality_failures;
 
     std::vector<std::uint64_t> external(word_count, 0);
     for (int vertex : chosen)
@@ -316,9 +392,11 @@ int main(int argc, char **argv) {
     }
 
     std::printf("RESULT n=%d k=%d R=%d vertices=%d maxD_sets=%lld "
-                "nonshell=%lld maxX=%lld XH=%lld\n",
+                "nonshell=%lld maxX=%lld XH=%lld sliceDfail=%lld "
+                "nestfail=%lld sizeEqfail=%lld\n",
                 n, k, R, vertex_count, maximum_defect_sets, nonshellable_sets,
-                maximum_collisions, hamming_collisions);
+                maximum_collisions, hamming_collisions, slice_defect_failures,
+                projection_nesting_failures, slice_size_equality_failures);
     if (maximum_collisions >= 0) {
         std::printf("best:");
         print_set(best_set);
