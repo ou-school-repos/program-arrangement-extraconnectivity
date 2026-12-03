@@ -143,16 +143,21 @@ the same-block form
 
     b < M < 2T,   T = 2^{⌊log₂ b⌋},
 
-so both slices lie in one dyadic block `[T, 2T)`. This is observed through
-`R=64`, not proved; if it holds, Lemma B's shift case describes the pair.
+so both slices lie in one dyadic block `[T, 2T)`. Assuming Lemma B, this follows
+for every leftover: let `T` be the highest power of two at most `M`. If `M` were
+a power of two, the popcount equality would give
+`popcount(b−1)+1=popcount(R−1)`, so the smaller slice would supply a covered
+deletion, contradicting that the pair is a leftover. Thus `M` is not a power of
+two; Lemma B then forces `b ≥ T`, and by definition `M < 2T`. The scan confirms
+this deduction for all leftovers through `R=64`.
 
-The open lemma therefore reduces to the following two-slice statement. Let `L`
-be the larger slice, `|L|=M`, and suppose the smaller slice's projection lies
-inside `π(L)`. Then `L` has a removable vertex, with in-slice drop exactly
-`popcount(M−1)`, among the `M−b` vertices whose projections the smaller slice
-does not cover. This finite scan found no arithmetic obstruction, but it does
-not show that such a vertex exists in every nested pair of maximum-defect
-slices.
+The open lemma therefore reduces to the following two-slice statement. Let `B`
+and `L` be maximum-defect sets in the slice space, `B ⊂ L`, with `|B|=b` and
+`|L|=M` from a leftover pair. Then `L` has a removable vertex outside `B`. The
+smaller projection has size `b` inside the larger slice's `M`-point projection,
+leaving `M−b` uncovered vertices. The open claim is that at least one of them is
+removable from `L` while preserving its maximum defect. The finite arithmetic
+scan does not establish this geometric fact.
 
 ## Strategy 3: direct one-step collision inequality (finite-host search)
 
