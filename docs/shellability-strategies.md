@@ -119,7 +119,17 @@ if this projection disappears, the cross term stays the same. To show:
 > total drop of exactly `popcount(R − 1)`.
 
 This is a finite question about binary arithmetic plus the nesting in point 2.
-It is not a search over sets.
+It avoids searching arbitrary sets, but the unique-largest-slice case still
+depends on whether a removable vertex's projection is covered by another slice.
+The size partition alone does not determine that coverage.
+
+**Arithmetic scan.** A recursive scan generated all equality partitions for
+`2 ≤ R ≤ 64` using the tested two-way criterion in Lemma B, then checked the
+multi-slice equality directly. Every partition admitted at least one
+size-compatible drop when a unique largest slice was allowed either possible
+cross-term change. This found no arithmetic obstruction in that range. It does
+not prove the open shelling step: for a unique largest slice, the required
+cross-term change must occur at a vertex that is removable inside that slice.
 
 ## Strategy 3: direct one-step collision inequality (finite-host search)
 
@@ -132,7 +142,7 @@ raises defect by `popcount(R−1)`. It checks
 
 This removes the prefix-shellability assumption from the finite-host check of
 the local inequality. It does not establish shellability, and its results do not
-cover other hosts. The root-count pruning relies on the general maximum- defect
+cover other hosts. The root-count pruning relies on the general maximum defect
 theorem `D ≤ E(R)`, already proved in Lean.
 
 In `A(6,3)`, the tool found no violations for `R=9` (90 parents, 2,160
@@ -151,11 +161,11 @@ Exhaustive runs of `src/max_defect_exhaustive.cpp` in `A(6,3)`. These enumerate
 every `R`-subset, with no root pinning and no connectivity requirement, and
 report any set with `D > E(R)` as a witness:
 
-| R   | max-defect sets | not one-step shellable | max X | X_H |
-| --- | --------------- | ---------------------- | ----- | --- |
-| 6   | 2520            | 0                      | 2     | 2   |
-| 7   | 720             | 0                      | 2     | 2   |
-| 8   | 90              | 0                      | 0     | 0   |
+| R   | max-defect sets | not one-step shellable | max X | X_H | slice-defect failures | nesting failures | size-equality failures |
+| --- | --------------- | ---------------------- | ----- | --- | --------------------- | ---------------- | ---------------------- |
+| 6   | 2520            | 0                      | 2     | 2   | 0                     | 0                | 0                      |
+| 7   | 720             | 0                      | 2     | 2   | 0                     | 0                | 0                      |
+| 8   | 90              | 0                      | 0     | 0   | 0                     | 0                | 0                      |
 
 Together with the recursive check at `R = 7`, this establishes shellability
 through `R = 8` in `A(6,3)`. In `A(8,4)` at `R = 9` the search did not finish in
@@ -181,15 +191,11 @@ assert all(eq(a, b) == (E(a + b) == E(a) + E(b) + a)
 
 ## Next steps
 
-1. Add the equality conditions in points 1–3 to `max_defect_exhaustive.cpp` as
-   checks, and confirm that they hold for all of the `A(6,3)` sets above.
-2. For each `R ≤ 64`, list the Lemma A equality configurations and check whether
-   each one admits a removal whose drop is exactly `popcount(R − 1)`. If every
-   `R` passes, the open lemma reduces to the nesting argument. If one fails, it
-   shows exactly where a nonshellable set could exist.
-3. Prove Lemma B, which looks like a short induction on the top bit of `b`, and
-   the matching equality case of `E_seq_list_sum_le`. Then formalize both next
-   to it. Skeleton: `proofs/Arrangement/EseqEqualityResearch.lean` (not a
-   library root; four `sorry`s).
-4. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
-   (Strategy 1). It is independent of steps 1–3.
+1. Prove Lemma B and the matching equality case of `E_seq_list_sum_le`, using
+   the non-root skeleton `proofs/Arrangement/EseqEqualityResearch.lean` (four
+   `sorry`s; Lean accepts the file with those admitted goals).
+2. Turn the arithmetic scan into a reproducible script or formal theorem, then
+   resolve the remaining coverage/removable-vertex condition in the unique
+   largest-slice cases.
+3. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
+   (Strategy 1). This is independent of Strategy 2.
