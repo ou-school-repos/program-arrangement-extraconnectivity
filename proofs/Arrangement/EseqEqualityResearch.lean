@@ -189,6 +189,53 @@ theorem E_add_min_eq_iff (a b : ℕ) (hab : a ≤ b) :
         rename_i ihEq
         exact (E_eq_shift_iff j a b hTa hab hb).mpr (ihEq (by omega))
 
+/-! ## Multi-slice strictness with a unique largest slice -/
+
+/-- With at least two positive entries, the maximum is below the sum. -/
+lemma foldr_max_lt_sum_of_two_pos (l : List ℕ) (hpos : ∀ x ∈ l, 0 < x)
+    (hlen : 2 ≤ l.length) : l.foldr max 0 < l.sum := by
+  match l, hlen with
+  | x :: y :: t, _ =>
+    have hx : 0 < x := hpos x (by simp)
+    have hy : 0 < y := hpos y (by simp)
+    have hrest := foldr_max_le_sum (y :: t)
+    have hys : y ≤ (y :: t).sum := by simp
+    change max x ((y :: t).foldr max 0) < x + (y :: t).sum
+    omega
+
+/-- If every entry is below `a`, so is the maximum (for a nonempty list). -/
+lemma foldr_max_lt_of_forall_lt (l : List ℕ) (a : ℕ) (ha : 0 < a)
+    (hlt : ∀ x ∈ l, x < a) : l.foldr max 0 < a := by
+  induction l with
+  | nil => simpa using ha
+  | cons x t ih =>
+    have hx : x < a := hlt x (by simp)
+    have ht := ih (fun y hy => hlt y (by simp [hy]))
+    change max x (t.foldr max 0) < a
+    omega
+
+/-- **Unique largest slice forces two slices.** If `a` is strictly larger than
+    every other slice size and there are at least two other (positive) slices,
+    the multi-slice bound `Σ E(a_i) + R - max ≤ E(R)` is strict. Hence an
+    equality configuration with a unique largest slice has exactly two slices.
+
+    Proof: with `S = l.sum` and `M = max l`, `E_seq_list_sum_le` gives
+    `Σ E(l) + S - M ≤ E(S)`, and `M < min a S`, so `E_add_min_le a S` is
+    strict. -/
+theorem E_list_strict_of_unique_max (a : ℕ) (l : List ℕ)
+    (hlt : ∀ x ∈ l, x < a) (hpos : ∀ x ∈ l, 0 < x) (hlen : 2 ≤ l.length) :
+    E_seq a + (l.map E_seq).sum + l.sum < E_seq (a + l.sum) := by
+  have hMS := foldr_max_lt_sum_of_two_pos l hpos hlen
+  have hne : l ≠ [] := by rintro rfl; simp at hlen
+  obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil l hne
+  have ha : 0 < a := lt_of_le_of_lt (Nat.zero_le x) (hlt x hx)
+  have hMa := foldr_max_lt_of_forall_lt l a ha hlt
+  have htail := E_seq_list_sum_le l (l.foldr max 0) le_rfl
+  have hle := foldr_max_le_sum l
+  have hpair := E_add_min_le a l.sum
+  have hmin : l.foldr max 0 < min a l.sum := lt_min hMa hMS
+  omega
+
 /-- Sanity check on one equality pair `(4, 7)` and one strict pair `(5, 7)`.
     `popcount` is well-founded recursion, so `decide` cannot reduce it;
     `native_decide` trusts `Lean.ofReduceBool`. -/

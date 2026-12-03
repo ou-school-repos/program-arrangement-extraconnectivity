@@ -137,7 +137,20 @@ equality directly. Excluding single-slice partitions, the classification is:
 | unclassified configurations                                         |            0 |            0 |
 
 The first category may use a smaller slice's compatible size; tied largest
-projections ensure coverage. The single-slice partitions (63 of the 255 through
+projections ensure coverage.
+
+**Proved: a unique largest slice forces two slices.** If the largest slice
+size `a` is unique and at least two other slices are nonempty, the multi-slice
+bound is strict. Let `S` be the tail sum and `M` the tail maximum. Then
+`M < S` (two positive tail parts) and `M < a` (uniqueness), so
+
+    Σ E(a_i) + S ≤ E(a) + E(S) + M < E(a) + E(S) + min(a,S) ≤ E(a+S),
+
+using `E_seq_list_sum_le` on the tail and `E_add_min_le`. Lean:
+`E_list_strict_of_unique_max` in `proofs/Arrangement/EseqEqualityResearch.lean`.
+So every unique-largest equality configuration has exactly two slices, and
+Lemma B classifies its sizes. The scan's "unique largest" rows are all
+two-slice partitions; this is now a theorem, not an observation. The single-slice partitions (63 of the 255 through
 `R=64`) are trivial coordinate splits. In every two-slice leftover, the pair has
 the same-block form
 
@@ -215,8 +228,13 @@ The arithmetic scan above remains an independent check of the statement.
 
 ## Next steps
 
-1. Prove the matching equality case of `E_seq_list_sum_le` for more than two
-   slices. The two-slice case is now Lemma B.
+1. Classify the equality case of `E_seq_list_sum_le` when the largest slice
+   size is tied. Unique-largest configurations are settled: they have two
+   slices (`E_list_strict_of_unique_max`), classified by Lemma B. Tied
+   configurations need no projection argument, since every vertex is covered,
+   but they still need the arithmetic fact that some slice size `a` has
+   `popcount(a−1)+1 = popcount(R−1)`. The scan checks this only through
+   `R=64`.
 2. Resolve the remaining coverage/removable-vertex condition in the unique
    largest-slice cases, specifically the two-slice leftovers `(M,b)` with
    `b < M < 2T`.
