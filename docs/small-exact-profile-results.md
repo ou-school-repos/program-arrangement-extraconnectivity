@@ -34,8 +34,7 @@ the Star's volume.
 
 ## Star-volume comparisons and observed shapes
 
-The radius-one Star has volume $R{\_\*}=1+k(n-k)$, and boundary \[
-|N(B_1(v))|=\binom{k}{2}(n-k)(n-k+1). \]
+The radius-one Star has volume $R\_^*=1+k(n-k)$, and boundary $|N(B_1(v))|=\binom{k}{2}(n-k)(n-k+1).$
 
 | Graph  | Star volume (R\_\*) | Computed profile | Star boundary | Observation                                                      |
 | ------ | ------------------: | ---------------: | ------------: | ---------------------------------------------------------------- |
