@@ -286,6 +286,15 @@ theorem smallest_slice_drop (s : ℕ) (l : List ℕ) (hs : 0 < s)
     rw [← add_assoc] at h1
     omega
 
+/-- **Two equal slices.** The remaining tied-largest case is exactly two equal
+    slices `(a,a)`. The smaller (either) slice already gives the required drop,
+    because `2a - 1 = 2(a - 1) + 1`. -/
+lemma two_equal_slices_drop (a : ℕ) (ha : 0 < a) :
+    popcount (a - 1) + 1 = popcount (a + a - 1) := by
+  obtain ⟨t, rfl⟩ : ∃ t, a = t + 1 := ⟨a - 1, by omega⟩
+  have h2 : t + 1 + (t + 1) - 1 = 2 * t + 1 := by omega
+  rw [show t + 1 - 1 = t by omega, h2, popcount_odd]
+
 /-- Sanity check on one equality pair `(4, 7)` and one strict pair `(5, 7)`.
     `popcount` is well-founded recursion, so `decide` cannot reduce it;
     `native_decide` trusts `Lean.ofReduceBool`. -/
