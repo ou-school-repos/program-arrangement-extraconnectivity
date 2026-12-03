@@ -1,6 +1,6 @@
 # Arrangement-Graph Boundary Profiles
 
-This project studies the minimum external vertex boundary of an $R$-vertex set
+This project studies the minimum external vertex boundary of an `R`-vertex set
 in the arrangement graph $A(n,k)$. It combines a Lean-verified bound, exact
 small-instance computations, and explicit counterexamples. The full boundary
 profile and a general extra-connectivity formula remain open.
