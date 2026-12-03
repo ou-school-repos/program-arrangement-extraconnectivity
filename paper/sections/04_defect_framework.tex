@@ -366,10 +366,12 @@ Appendix~\ref{app:alt-strategies}. A further gap, independent of these
 propositions, is the \emph{boundary-to-extraconnectivity reduction}: even with
 an exact minimum-boundary theorem, one must still show that (i)~deleting the
 Hamming ball's external boundary leaves every remaining component with at least
-$R$~vertices, and (ii)~every minimum $(R{-}1)$-extra cut can be reduced to
-isolating one connected component of exactly $R$~vertices---minimizing over
-connected $R$-sets whose boundary deletion is itself a valid $(R{-}1)$-extra
-cut---without increasing the cut. This reduction is not addressed in the Lean
+$R$~vertices, and (ii)~every minimum $(R{-}1)$-extra cut is controlled by the boundary profile. A general cut only
+yields $\kappa_{R-1}(G) \ge \min_{R' \ge R} \min_{|S|=R'} |N(S)|$, since some
+component of the cut has $R' \ge R$ vertices; reducing this to a single
+connected component of exactly $R$~vertices additionally requires that the
+minimum be attained at $R'=R$ (e.g.\ monotonicity of the profile on the relevant
+range, which is not established here), or a component-shrinking argument that does not increase the cut. This reduction is not addressed in the Lean
 formalization. The active Lean capstone proves the additive-error boundary
 estimate and exact evaluation of the Hamming-ball candidate; it assumes no
 global exact-boundary hypothesis. No extra-connectivity conclusion follows
