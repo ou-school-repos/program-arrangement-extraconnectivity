@@ -1,0 +1,172 @@
+# Shellability of maximum-defect sets: strategies
+
+Status as of 2026-12-03: open. Neither a general proof nor a counterexample is
+known. This note records two strategies, which results are proved, which
+results have only been checked numerically, and what to do next.
+
+## Setting
+
+For `S ⊆ A(n,k)` with `|S| = R`, let `U` be the number of distinct coordinate
+roots and `D(S) = Rk − U` the defect. A coordinate-`p` fibre is the set of
+vertices of `S` that agree off coordinate `p`. A fibre of size `m` contributes
+`m − 1`, so `D(S) = Σ_fibres (m − 1)`. The maximum defect is
+
+    E(R) = Σ_{i<R} popcount(i).
+
+`S` is **shellable** if `D(S) = E(R)` and either `R = 1`, or some vertex `v`
+has `D(S − v) = E(R − 1)` and `S − v` is shellable.
+
+Shellability is the remaining hypothesis behind the `R ≤ 32` collision audit
+(`docs/small-exact-profile-results.md`, the "Update: audit extended to R=32"
+section). That section also shows that shellability implies the five-active-
+coordinate cap.
+
+Let `s(v)` be the number of coordinates whose fibre through `v` contains
+another point of `S`. Removing `v` lowers the defect by exactly `s(v)`. So `v`
+can be removed while keeping maximum defect iff `s(v) = q`, where
+`q = popcount(R − 1) = E(R) − E(R − 1)`. The bound `D(S − v) ≤ E(R − 1)` gives
+`s(v) ≥ q` for every vertex of a maximum-defect set.
+
+## Strategy 1: averaging (proved, but only partial)
+
+**Identity.** `Σ_{v∈S} s(v) = Σ_{nonsingleton fibres} m = D(S) + N`, where `N`
+is the number of nonsingleton fibres. Since `N ≤ D(S)`, the sum is at most
+`2E(R)`.
+
+**Consequence.** Suppose no vertex is removable, so every `s(v) ≥ q + 1`. Then
+`R(q + 1) ≤ E(R) + N ≤ 2E(R)`. Hence
+
+> if `R(q + 1) > 2E(R)`, every maximum-defect `R`-set has a removable vertex.
+
+**This does not give an induction.** The condition fails at
+
+    R = 5, 9, 10, 11, 13, 17–23, 25–27, 29, 33–47, 49–55, 57–59, 61, ...
+
+and 9,908 of the sizes up to 10,000 fail it. For the failing sizes below 12,
+the identity forces the following structure on a set with no removable
+vertex:
+
+| R  | q | E(R) | forced structure |
+|----|---|------|------------------|
+| 5  | 1 | 5    | `N = 5`: every fibre is a pair and every `s(v) = 2` |
+| 9  | 1 | 13   | `N ≥ 5` (weak) |
+| 10 | 2 | 15   | `N = 15`: every fibre is a pair and every `s(v) = 3` |
+| 11 | 2 | 17   | `N = 16`: one triple fibre, every `s(v) = 3`; or `N = 17`: every fibre is a pair, `s(v) ≥ 3`, `Σ s = 34` |
+
+**All-pairs cases as graphs.** A pair fibre in coordinate `p` is an edge of
+`A(n,k)` in direction `p`. "Every fibre is a pair" therefore means that no line
+meets `S` three or more times, that each coordinate's edges inside `S` form a
+matching, and that `s(v)` is the degree of `v` inside `S`.
+- `R = 5`: a 2-regular induced subgraph. A triangle lies on one line, which
+  would be a triple fibre, so the only candidate is a 5-cycle whose
+  consecutive edges use different coordinates.
+- `R = 10`: a cubic induced subgraph whose edges are properly coloured by
+  coordinate.
+- `R = 11`: similar, plus the one-triple variant.
+
+A search that only builds these structures is much smaller than enumerating
+every subset. It could settle `R = 5, 10, 11` in hosts where
+`src/max_defect_exhaustive.cpp` times out, such as `A(8,4)` at `R ≥ 9`.
+
+## Strategy 2: splitting by a coordinate (proposed)
+
+**Slice identity (exact).** Fix a coordinate `p` and let `S_c = {v ∈ S : v_p = c}`
+with `a_c = |S_c|`. A fibre in direction `q ≠ p` keeps `v_p` fixed, so it lies
+inside one slice. Hence
+
+    D(S) = Σ_c D'(S_c) + (R − |π_{−p}(S)|),
+
+where `D'` is the defect in the other `k − 1` coordinates. Each slice projects
+injectively, so `|π_{−p}(S)| ≥ max_c a_c`.
+
+**Lemma A (several slices at once).**
+`E(Σ a_c) ≥ Σ_c E(a_c) + Σ_c a_c − max_c a_c`.
+Already proved in Lean as `E_seq_list_sum_le` (with `y` the maximum part), in
+`proofs/Arrangement/ArrangementExtraconnectivity.lean`. It generalizes the
+two-slice lemma `E_add_min_le`. Together with the slice identity, it is the
+"algebraic squeeze" behind the Lean defect bound `D ≤ E(R)`. Strategy 2 asks
+only what equality in that squeeze forces.
+
+**Lemma B (when two-way equality holds).** Take `1 ≤ a ≤ b` and let
+`T = 2^{⌊log₂ b⌋}`. Then `E(a + b) = E(a) + E(b) + a` iff one of these holds:
+- `a = b`;
+- `b` is a power of 2;
+- `a ≥ T` and `(a − T, b − T)` is an equality pair (treat `a − T = 0` as an
+  equality pair).
+
+Checked for every `1 ≤ a ≤ b < 400`, with no exceptions. Examples of
+equality partners: `b = 7 → {4, 6, 7}` and `b = 13 → {8, 12, 13}`. No proof
+yet.
+
+**Consequences of maximum defect.** If `D(S) = E(R)`, every inequality above
+is tight, and this holds for every coordinate `p`:
+1. every slice `S_c` has maximum defect for its size (in `k − 1` coordinates);
+2. `|π_{−p}(S)| = max_c a_c`, so every slice's projection lies inside the
+   largest slice's projection;
+3. `(a_c)` is an equality configuration for Lemma A, which Lemma B restricts.
+
+The averaging argument ignores this structure, and that is why it fails at the
+sizes listed in Strategy 1.
+
+**Shelling step (open lemma).** By induction on `k`, some slice `S_c` has a
+vertex `v` that can be removed while keeping that slice at maximum defect.
+Removing `v` lowers the slice's defect by `popcount(a_c − 1)`. It lowers the
+cross term `R − |π_{−p}S|` by 1, unless `π_{−p}(v)` is also covered by another
+slice, in which case the cross term stays the same. To show:
+
+> In every equality configuration from points 1–3, some slice and vertex give a
+> total drop of exactly `popcount(R − 1)`.
+
+This is a finite question about binary arithmetic plus the nesting in point 2.
+It is not a search over sets.
+
+**Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
+and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
+published characterisations of the extremal sets before reproving the binary
+case.
+
+## Computational evidence so far
+
+Exhaustive runs of `src/max_defect_exhaustive.cpp` in `A(6,3)`. These
+enumerate every `R`-subset, with no root pinning and no connectivity
+requirement, and report any set with `D > E(R)` as a witness:
+
+| R | max-defect sets | not one-step shellable | max X | X_H |
+|---|-----------------|------------------------|-------|-----|
+| 6 | 2520            | 0                      | 2     | 2   |
+| 7 | 720             | 0                      | 2     | 2   |
+| 8 | 90              | 0                      | 0     | 0   |
+
+Together with the recursive check at `R = 7`, this establishes shellability
+through `R = 8` in `A(6,3)`. In `A(8,4)` at `R = 9` the search did not finish
+in 10 s. The local inequality `ΔX ≤ 1 + bit_length(t) − 2·popcount(t)` held
+along every prefix generated by `max_defect_audit.py` up to `R = 32`. That
+covers only the prefixes the audit generates, not all maximum-defect sets.
+
+Lemma B was checked with this short Python snippet; no script is committed:
+
+```python
+E = lambda R: sum(bin(i).count("1") for i in range(R))
+def eq(a, b):
+    a, b = min(a, b), max(a, b)
+    if a == 0 or a == b or b & (b - 1) == 0:
+        return True
+    T = 1 << (b.bit_length() - 1)
+    return a >= T and eq(a - T, b - T)
+assert all(eq(a, b) == (E(a + b) == E(a) + E(b) + a)
+           for b in range(1, 400) for a in range(1, b + 1))
+```
+
+## Next steps
+
+1. Add the equality conditions in points 1–3 to `max_defect_exhaustive.cpp` as
+   checks, and confirm that they hold for all of the `A(6,3)` sets above.
+2. For each `R ≤ 64`, list the Lemma A equality configurations and check
+   whether each one admits a removal whose drop is exactly `popcount(R − 1)`.
+   If every `R` passes, the open lemma reduces to the nesting argument. If one
+   fails, it shows exactly where a nonshellable set could exist.
+3. Prove Lemma B, which looks like a short induction on the top bit of `b`,
+   and the matching equality case of `E_seq_list_sum_le`. Then formalize both
+   next to it.
+4. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
+   (Strategy 1). It is independent of steps 1–3.
