@@ -203,27 +203,22 @@ records additional exhaustive checks for all transitions at two sizes in one
 host. Neither check proves the inequality for every host and every
 maximum-defect transition.
 
-Lemma B was checked with this short Python snippet; no script is committed:
+Lemma B is now proved in the non-root research file
+`proofs/Arrangement/EseqEqualityResearch.lean` (`E_add_min_eq_iff`, no `sorry`).
+Check it with
 
-```python
-E = lambda R: sum(bin(i).count("1") for i in range(R))
-def eq(a, b):
-    a, b = min(a, b), max(a, b)
-    if a == 0 or a == b or b & (b - 1) == 0:
-        return True
-    T = 1 << (b.bit_length() - 1)
-    return a >= T and eq(a - T, b - T)
-assert all(eq(a, b) == (E(a + b) == E(a) + E(b) + a)
-           for b in range(1, 400) for a in range(1, b + 1))
+```bash
+cd proofs && lake env lean Arrangement/EseqEqualityResearch.lean
 ```
+
+The arithmetic scan above remains an independent check of the statement.
 
 ## Next steps
 
-1. Prove Lemma B and the matching equality case of `E_seq_list_sum_le`, using
-   the non-root skeleton `proofs/Arrangement/EseqEqualityResearch.lean` (four
-   `sorry`s; Lean accepts the file with those admitted goals).
-2. Turn the arithmetic scan into a reproducible script or formal theorem, then
-   resolve the remaining coverage/removable-vertex condition in the unique
-   largest-slice cases.
+1. Prove the matching equality case of `E_seq_list_sum_le` for more than two
+   slices. The two-slice case is now Lemma B.
+2. Resolve the remaining coverage/removable-vertex condition in the unique
+   largest-slice cases, specifically the two-slice leftovers `(M,b)` with
+   `b < M < 2T`.
 3. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
    (Strategy 1). This is independent of Strategy 2.
