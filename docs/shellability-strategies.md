@@ -123,13 +123,35 @@ It avoids searching arbitrary sets, but the unique-largest-slice case still
 depends on whether a removable vertex's projection is covered by another slice.
 The size partition alone does not determine that coverage.
 
-**Arithmetic scan.** A recursive scan generated all equality partitions for
-`2 ≤ R ≤ 64` using the tested two-way criterion in Lemma B, then checked the
-multi-slice equality directly. Every partition admitted at least one
-size-compatible drop when a unique largest slice was allowed either possible
-cross-term change. This found no arithmetic obstruction in that range. It does
-not prove the open shelling step: for a unique largest slice, the required
-cross-term change must occur at a vertex that is removable inside that slice.
+**Arithmetic scan.** The scan is reproducible with
+`python3 scripts/check_shelling_slice_arithmetic.py --max-r 64 --pair-check 400`.
+It generates every equality partition for `2 ≤ R ≤ 64` using the tested two-way
+criterion in Lemma B, then checks the multi-slice equality directly. The
+classification is:
+
+| case                                                   | count through R=64 | why a removal exists                                                            |
+| ------------------------------------------------------ | -----------------: | ------------------------------------------------------------------------------- |
+| tied largest slices                                    |                 37 | tied largest slices have the same projection, so every vertex is covered        |
+| unique largest, smaller slice with `popcount(a−1)+1=q` |                106 | smaller slices sit inside the largest projection, so their vertices are covered |
+| two slices `(M,b)`, `M>b`, `popcount(M−1)=q`           |                 49 | needs an uncovered vertex in the larger slice                                   |
+| more than two slices, none of the above                |                  0 | —                                                                               |
+| neither drop size works                                |                  0 | —                                                                               |
+
+The single-slice partitions (63 of the 255) are the trivial coordinate splits.
+In every two-slice leftover, the pair has the same-block form
+
+    b < M < 2T,   T = 2^{⌊log₂ b⌋},
+
+so both slices lie in one dyadic block `[T, 2T)`. This is observed through
+`R=64`, not proved; if it holds, Lemma B's shift case describes the pair.
+
+The open lemma therefore reduces to the following two-slice statement. Let `L`
+be the larger slice, `|L|=M`, and suppose the smaller slice's projection lies
+inside `π(L)`. Then `L` has a removable vertex, with in-slice drop exactly
+`popcount(M−1)`, among the `M−b` vertices whose projections the smaller slice
+does not cover. This finite scan found no arithmetic obstruction, but it does
+not show that such a vertex exists in every nested pair of maximum-defect
+slices.
 
 ## Strategy 3: direct one-step collision inequality (finite-host search)
 
