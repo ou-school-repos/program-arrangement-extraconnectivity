@@ -2,11 +2,12 @@ import Arrangement.ArrangementExtraconnectivity
 import Arrangement.CrossCollisionsResearch
 
 /-!
-# Equality case of `E_add_min_le` (Lemma B) — research skeleton
+# Equality case of `E_add_min_le` (Lemma B) — complete research file
 
-**Status: skeleton.** Every `sorry` below is open. This file is deliberately
-*not* a root of the default `Proofs` library, so it does not enter the
-`ProofAudit` / capstone dependency chain.
+**Status: proved, no `sorry`.** This file is deliberately *not* a root of the
+default `Proofs` library, so it does not enter the `ProofAudit` / capstone
+dependency chain. It records Lemma B, which is used conditionally by the
+shellability reduction in `docs/shellability-strategies.md`. -
 
 `E_add_min_le` proves `E(a) + E(b) + min a b ≤ E(a + b)`. Lemma B
 (`docs/shellability-strategies.md`, Strategy 2) characterizes equality.
@@ -92,19 +93,101 @@ lemma E_eq_shift_iff (j a b : ℕ) (hTa : 2 ^ j ≤ a) (hab : a ≤ b)
 
 /-- Strict case: `a < T = 2^j < b < 2T` gives strict inequality.
 
-    This is the only genuinely new estimate. Plan: write `b = T + b'` with
-    `0 < b' < T`; reduce to a strict form of `E_add_min_le` for
-    `(a, b')` against the carry produced when `a + b'` crosses `T`. -/
+    Write `b = T + b'` with `0 < b' < T`. Split on whether `a + b'` crosses
+    `T`. In the low case `E_add_min_le a b'` is strict because
+    `min a b' > 0`. In the carry case `c = a + b' - T` satisfies
+    `c < min a b'`, so the top-bit splits and `E_add_min_le` again give
+    strictness. -/
 lemma E_lt_of_below_top (j a b : ℕ) (ha : a < 2 ^ j) (ha0 : 0 < a)
     (hTb : 2 ^ j < b) (hb : b < 2 ^ (j + 1)) :
     E_seq a + E_seq b + a < E_seq (a + b) := by
-  sorry
+  let T := 2 ^ j
+  have hT : T = 2 ^ j := rfl
+  have hpow : 2 ^ (j + 1) = T + T := by
+    dsimp [T]
+    rw [pow_succ]
+    omega
+  have hy_pos : 0 < b - T := by omega
+  have hy_lt : b - T < T := by omega
+  have hb_eq : b = T + (b - T) := (Nat.add_sub_of_le (by omega : T ≤ b)).symm
+  have hsum : a + b = T + (a + (b - T)) := by omega
+  have hEb : E_seq b = E_seq T + E_seq (b - T) + (b - T) := by
+    rw [hb_eq]
+    simpa [T] using E_seq_two_pow_add j (b - T) (by omega)
+  by_cases hlow : a + (b - T) < T
+  · have hEab : E_seq (a + b) = E_seq T + E_seq (a + (b - T)) +
+        (a + (b - T)) := by
+      rw [hsum, E_seq_two_pow_add j (a + (b - T)) (by simpa [T] using le_of_lt hlow)]
+    have hsub := E_add_min_le a (b - T)
+    have hmin : 0 < min a (b - T) := by omega
+    omega
+  · have hc_le : a + (b - T) - T ≤ T := by omega
+    have hsplit : a + (b - T) = T + (a + (b - T) - T) := by omega
+    have hEay : E_seq (a + (b - T)) =
+        E_seq T + E_seq (a + (b - T) - T) + (a + (b - T) - T) := by
+      rw [hsplit]
+      simpa [T, Nat.add_sub_cancel_left] using
+        E_seq_two_pow_add j (a + (b - T) - T) (by simpa [T] using hc_le)
+    have h2T : a + b = 2 ^ (j + 1) + (a + (b - T) - T) := by omega
+    have hEab : E_seq (a + b) = E_seq (2 ^ (j + 1)) +
+        E_seq (a + (b - T) - T) + (a + (b - T) - T) := by
+      rw [h2T]
+      exact E_seq_two_pow_add (j + 1) _ (by omega)
+    have hE2T : E_seq (2 ^ (j + 1)) = 2 * E_seq T + T := by
+      rw [pow_succ, mul_comm, E_seq_even]
+    have hsub := E_add_min_le a (b - T)
+    have hmin : a + (b - T) - T < min a (b - T) := by omega
+    omega
 
 /-- **Lemma B.** Equality in `E_add_min_le` (for `a ≤ b`) holds exactly on
     `EqPair`. -/
 theorem E_add_min_eq_iff (a b : ℕ) (hab : a ≤ b) :
     E_seq (a + b) = E_seq a + E_seq b + a ↔ EqPair a b := by
-  sorry
+  constructor
+  · revert a
+    induction b using Nat.strong_induction_on with
+    | h b ih =>
+      intro a hab hEq
+      rcases Nat.eq_zero_or_pos a with rfl | ha0
+      · exact EqPair.zero b
+      by_cases hab_eq : a = b
+      · subst hab_eq
+        exact EqPair.diag a
+      have hlt : a < b := lt_of_le_of_ne hab hab_eq
+      have hb0 : b ≠ 0 := by omega
+      let j := Nat.log2 b
+      let T := 2 ^ j
+      have hlog : T ≤ b ∧ b < 2 ^ (j + 1) := by
+        have := (Nat.log2_eq_iff hb0).mp rfl
+        simpa [T, j] using this
+      have hTle : T ≤ b := hlog.1
+      have hTlt : b < 2 ^ (j + 1) := hlog.2
+      by_cases hbpow : b = T
+      · have hbT : b = 2 ^ j := by simpa [T] using hbpow
+        rw [hbT]
+        exact EqPair.pow j a (by omega)
+      · have hTb : T < b := lt_of_le_of_ne hTle (Ne.symm hbpow)
+        by_cases haT : T ≤ a
+        · have hEq' : E_seq ((a - T) + (b - T)) =
+              E_seq (a - T) + E_seq (b - T) + (a - T) :=
+            (E_eq_shift_iff j a b (by simpa [T] using haT) hab hTlt).mp hEq
+          have hbTlt : b - T < b := by omega
+          have hab' : a - T ≤ b - T := by omega
+          have hpair := ih (b - T) hbTlt (a - T) hab' hEq'
+          exact EqPair.shift j a b (by simpa [T] using haT) hab hTlt hpair
+        · have haT' : a < T := lt_of_not_ge haT
+          have hcontr := E_lt_of_below_top j a b
+            (by simpa [T] using haT') ha0
+            (by simpa [T] using hTb) hTlt
+          omega
+  · intro h
+    induction h with
+    | zero b => simp [E_seq]
+    | diag a => exact E_eq_case_diag a
+    | pow j a ha => exact E_eq_case_pow j a ha
+    | shift j a b hTa hab hb hrec =>
+        rename_i ihEq
+        exact (E_eq_shift_iff j a b hTa hab hb).mpr (ihEq (by omega))
 
 /-- Sanity check on one equality pair `(4, 7)` and one strict pair `(5, 7)`.
     `popcount` is well-founded recursion, so `decide` cannot reduce it;
