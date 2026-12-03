@@ -351,8 +351,8 @@ either search. Because
 both searches are bounded in $R$ and in $m$, this remains only partial computational
 evidence. The full-Star counterexamples show that the embedding condition
 $R \le 2^m$ is not sufficient once $m \ge 5$; the restricted form is therefore
-false in general, not an open hypothesis or an established safe-range theorem. The tested cases
-with $m \le 4$ provide evidence only over the explicitly enumerated ranges.
+false in general, not an open hypothesis or an established safe-range theorem. The
+tested cases with $m \le 4$ provide evidence only over the explicitly enumerated ranges.
 Conceptually,
 Section~\ref{sec:sandwich}'s asymptotic-dominance argument explains why, once
 $n-k$ is large relative to the fixed cluster size $R$, no sub-optimal topology's
@@ -366,12 +366,14 @@ Appendix~\ref{app:alt-strategies}. A further gap, independent of these
 propositions, is the \emph{boundary-to-extraconnectivity reduction}: even with
 an exact minimum-boundary theorem, one must still show that (i)~deleting the
 Hamming ball's external boundary leaves every remaining component with at least
-$R$~vertices, and (ii)~every minimum $(R{-}1)$-extra cut is controlled by the boundary profile. A general cut only
-yields $\kappa_{R-1}(G) \ge \min_{R' \ge R} \min_{|S|=R'} |N(S)|$, since some
+$R$~vertices, and (ii)~every minimum $(R{-}1)$-extra cut is controlled by the
+boundary profile. A general cut only yields
+$\kappa_{R-1}(G) \ge \min_{R' \ge R} \min_{|S|=R'} |N(S)|$, since some
 component of the cut has $R' \ge R$ vertices; reducing this to a single
 connected component of exactly $R$~vertices additionally requires that the
 minimum be attained at $R'=R$ (e.g.\ monotonicity of the profile on the relevant
-range, which is not established here), or a component-shrinking argument that does not increase the cut. This reduction is not addressed in the Lean
+range, which is not established here), or a component-shrinking argument that does
+not increase the cut. This reduction is not addressed in the Lean
 formalization. The active Lean capstone proves the additive-error boundary
 estimate and exact evaluation of the Hamming-ball candidate; it assumes no
 global exact-boundary hypothesis. No extra-connectivity conclusion follows
