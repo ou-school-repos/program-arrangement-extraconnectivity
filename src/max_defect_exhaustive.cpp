@@ -56,6 +56,8 @@ long long nonshellable_sets = 0;
 long long slice_defect_failures = 0;
 long long projection_nesting_failures = 0;
 long long slice_size_equality_failures = 0;
+long long uncovered_removable_failures = 0;
+long long uncovered_removable_checks = 0;
 bool verbose = false;
 int maximum_fiber_size = 1 << 30;
 bool above_target_found = false;
@@ -118,6 +120,7 @@ void consider(const std::vector<int> &chosen, const State &state) {
         int largest_slice_size = 0;
         int largest_slice_count = 0;
         long long sum_slice_defects = 0;
+        bool this_coordinate_slices_max_defect = true;
         for (const auto &[symbol, slice] : slices) {
             (void)symbol;
             const int slice_size = static_cast<int>(slice.size());
@@ -142,8 +145,10 @@ void consider(const std::vector<int> &chosen, const State &state) {
                 slice_roots += static_cast<int>(roots.size());
             }
             const int slice_defect = slice_size * (k - 1) - slice_roots;
-            if (slice_defect != e_seq(slice_size))
+            if (slice_defect != e_seq(slice_size)) {
+                this_coordinate_slices_max_defect = false;
                 all_slices_max_defect = false;
+            }
         }
 
         std::set<int> largest_projection;
@@ -157,12 +162,15 @@ void consider(const std::vector<int> &chosen, const State &state) {
                 break;
             }
         }
+        bool this_coordinate_nested = true;
         for (const auto &[symbol, slice] : slices) {
             (void)symbol;
             for (int vertex : slice)
                 if (largest_projection.find(root_id[position][vertex]) ==
-                    largest_projection.end())
+                    largest_projection.end()) {
+                    this_coordinate_nested = false;
                     all_projections_nested = false;
+                }
         }
 
         if (sum_slice_defects + R - largest_slice_size != e_seq(R))
@@ -170,6 +178,64 @@ void consider(const std::vector<int> &chosen, const State &state) {
         if (static_cast<int>(largest_projection.size()) != largest_slice_size ||
             largest_slice_count == 0)
             all_projections_nested = false;
+
+        // Two-slice leftovers: (M,b), M>b, popcount(M-1)=popcount(R-1),
+        // with no covered smaller-slice deletion. Check that the larger slice
+        // supplies an uncovered vertex that is removable inside that slice.
+        if (slices.size() == 2 && largest_slice_count == 1 &&
+            this_coordinate_nested && this_coordinate_slices_max_defect &&
+            sum_slice_defects + R - largest_slice_size == e_seq(R)) {
+            const int M = largest_slice_size;
+            const std::vector<int> *larger = nullptr;
+            const std::vector<int> *smaller = nullptr;
+            for (const auto &[symbol, slice] : slices) {
+                (void)symbol;
+                if (static_cast<int>(slice.size()) == M)
+                    larger = &slice;
+                else
+                    smaller = &slice;
+            }
+            if (larger != nullptr && smaller != nullptr) {
+                const int b = static_cast<int>(smaller->size());
+                const int q = __builtin_popcount(static_cast<unsigned>(R - 1));
+                const int qM = __builtin_popcount(static_cast<unsigned>(M - 1));
+                const int qb = __builtin_popcount(static_cast<unsigned>(b - 1));
+                if (M > b && qM == q && qb + 1 != q) {
+                    ++uncovered_removable_checks;
+                    std::set<int> smaller_projection;
+                    std::transform(
+                        smaller->begin(), smaller->end(),
+                        std::inserter(smaller_projection,
+                                      smaller_projection.end()),
+                        [&](int vertex) { return root_id[position][vertex]; });
+                    bool found = false;
+                    for (int vertex : *larger) {
+                        if (smaller_projection.count(root_id[position][vertex]))
+                            continue;
+                        int shared_roots = 0;
+                        for (int other_position = 0; other_position < k;
+                             ++other_position) {
+                            if (other_position == position)
+                                continue;
+                            const int root = root_id[other_position][vertex];
+                            const auto count = std::count_if(
+                                larger->begin(), larger->end(), [&](int other) {
+                                    return root_id[other_position][other] ==
+                                           root;
+                                });
+                            if (count >= 2)
+                                ++shared_roots;
+                        }
+                        if (shared_roots == qM) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                        ++uncovered_removable_failures;
+                }
+            }
+        }
     }
     if (!all_slices_max_defect)
         ++slice_defect_failures;
@@ -393,10 +459,12 @@ int main(int argc, char **argv) {
 
     std::printf("RESULT n=%d k=%d R=%d vertices=%d maxD_sets=%lld "
                 "nonshell=%lld maxX=%lld XH=%lld sliceDfail=%lld "
-                "nestfail=%lld sizeEqfail=%lld\n",
+                "nestfail=%lld sizeEqfail=%lld leftover_checks=%lld "
+                "leftover_fail=%lld\n",
                 n, k, R, vertex_count, maximum_defect_sets, nonshellable_sets,
                 maximum_collisions, hamming_collisions, slice_defect_failures,
-                projection_nesting_failures, slice_size_equality_failures);
+                projection_nesting_failures, slice_size_equality_failures,
+                uncovered_removable_checks, uncovered_removable_failures);
     if (maximum_collisions >= 0) {
         std::printf("best:");
         print_set(best_set);
