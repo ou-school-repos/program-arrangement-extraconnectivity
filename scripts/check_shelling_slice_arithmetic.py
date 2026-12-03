@@ -18,6 +18,11 @@ against E numerically up to the requested pair bound.
 Usage:
     python3 scripts/check_shelling_slice_arithmetic.py
     python3 scripts/check_shelling_slice_arithmetic.py --max-r 64 --pair-check 400
+    python3 scripts/check_shelling_slice_arithmetic.py --brute-force 40
+
+``equality_partitions`` only follows chains of two-slice equalities, which is
+not obviously exhaustive. ``--brute-force N`` compares it against every
+partition of R for R <= N (default 40, about 40k partitions at R=40).
 """
 
 from __future__ import annotations
@@ -61,6 +66,26 @@ def equality_partitions(total: int):
         yield from extend(largest, total - largest, largest, (largest,))
 
 
+def all_partitions(total: int, cap: int):
+    """Yield every nonincreasing partition of ``total`` with parts <= cap."""
+    if total == 0:
+        yield ()
+        return
+    for part in range(min(total, cap), 0, -1):
+        for rest in all_partitions(total - part, part):
+            yield (part,) + rest
+
+
+def brute_force_equality_partitions(total: int) -> set[tuple[int, ...]]:
+    """All partitions attaining the multi-slice equality, by exhaustion."""
+    target = e_seq(total)
+    return {
+        parts
+        for parts in all_partitions(total, total)
+        if sum(e_seq(part) for part in parts) + total - parts[0] == target
+    }
+
+
 def classify(parts: tuple[int, ...], total: int) -> str:
     """Classify an equality partition by the arithmetic drop it permits."""
     if len(parts) == 1:
@@ -89,6 +114,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-r", type=int, default=64)
     parser.add_argument("--pair-check", type=int, default=400)
+    parser.add_argument("--brute-force", type=int, default=40)
     args = parser.parse_args()
     if args.max_r < 2 or args.pair_check < 1:
         parser.error("require --max-r >= 2 and --pair-check >= 1")
@@ -98,6 +124,12 @@ def main() -> int:
             numeric_equality = e_seq(a + b) == e_seq(a) + e_seq(b) + a
             assert equality_pair(a, b) == numeric_equality, (a, b)
     print(f"Lemma B recursive criterion checked for a <= b < {args.pair_check}.")
+
+    for size in range(2, args.brute_force + 1):
+        generated = set(equality_partitions(size))
+        exhaustive = brute_force_equality_partitions(size)
+        assert generated == exhaustive, (size, exhaustive ^ generated)
+    print(f"Chain generator matches brute force for 2 <= R <= {args.brute_force}.")
 
     counts: Counter[str] = Counter()
     leftovers: list[tuple[int, int, int]] = []
