@@ -52,6 +52,7 @@ long long maximum_collisions = -1;
 long long maximum_defect_sets = 0;
 long long nonshellable_sets = 0;
 bool verbose = false;
+int maximum_fiber_size = 1 << 30;
 bool above_target_found = false;
 long long above_target_defect = 0;
 std::vector<int> above_target_set;
@@ -75,6 +76,16 @@ struct State {
                 --roots;
             }
         }
+    }
+
+    bool can_add(int vertex) const {
+        if (maximum_fiber_size >= R)
+            return true;
+        return !std::any_of(root_id.begin(), root_id.end(),
+                            [&](const auto &coordinate_roots) {
+                                return multiplicity[coordinate_roots[vertex]] >=
+                                       maximum_fiber_size;
+                            });
     }
 };
 
@@ -180,6 +191,8 @@ void search(int start, std::vector<int> &chosen, State &state) {
 
     for (int vertex = start;
          vertex + remaining <= vertex_count && !above_target_found; ++vertex) {
+        if (!state.can_add(vertex))
+            continue;
         chosen.push_back(vertex);
         state.add(vertex, 1);
         search(vertex + 1, chosen, state);
@@ -203,14 +216,24 @@ void print_set(const std::vector<int> &chosen) {
 
 int main(int argc, char **argv) {
     if (argc < 4) {
-        std::fprintf(stderr, "usage: %s n k R [--all]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s n k R [--all] [--binary]\n", argv[0]);
         return 2;
     }
 
     n = std::atoi(argv[1]);
     k = std::atoi(argv[2]);
     R = std::atoi(argv[3]);
-    verbose = argc > 4 && std::string(argv[4]) == "--all";
+    for (int arg = 4; arg < argc; ++arg) {
+        const std::string option = argv[arg];
+        if (option == "--all")
+            verbose = true;
+        else if (option == "--binary")
+            maximum_fiber_size = 2;
+        else {
+            std::fprintf(stderr, "unknown option: %s\n", option.c_str());
+            return 2;
+        }
+    }
 
     std::vector<int> prefix;
     std::vector<int> used(n, 0);
