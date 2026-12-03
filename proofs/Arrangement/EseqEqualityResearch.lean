@@ -1,4 +1,5 @@
 import Arrangement.ArrangementExtraconnectivity
+import Arrangement.CrossCollisionsResearch
 
 /-!
 # Equality case of `E_add_min_le` (Lemma B) — research skeleton
@@ -34,7 +35,8 @@ inductive EqPair : ℕ → ℕ → Prop
 /-- Top-bit split of `E_seq`. Sum `popcount_two_pow_add` over `i < x`. -/
 lemma E_seq_two_pow_add (j x : ℕ) (hx : x ≤ 2 ^ j) :
     E_seq (2 ^ j + x) = E_seq (2 ^ j) + E_seq x + x := by
-  sorry
+  have h := Arrangement.E_seq_sum_decomposition (j + 1) x (by simpa using hx)
+  simpa using h
 
 /-- Case `a = b`: `E(2a) = 2 E(a) + a` (this is `E_seq_even`). -/
 lemma E_eq_case_diag (a : ℕ) : E_seq (a + a) = E_seq a + E_seq a + a := by
@@ -57,7 +59,36 @@ lemma E_eq_shift_iff (j a b : ℕ) (hTa : 2 ^ j ≤ a) (hab : a ≤ b)
     E_seq (a + b) = E_seq a + E_seq b + a ↔
       E_seq ((a - 2 ^ j) + (b - 2 ^ j)) =
         E_seq (a - 2 ^ j) + E_seq (b - 2 ^ j) + (a - 2 ^ j) := by
-  sorry
+  have hbT : 2 ^ j ≤ b := le_trans hTa hab
+  have ha_eq : a = 2 ^ j + (a - 2 ^ j) := (Nat.add_sub_of_le hTa).symm
+  have hb_eq : b = 2 ^ j + (b - 2 ^ j) := (Nat.add_sub_of_le hbT).symm
+  have hpow : 2 ^ (j + 1) = 2 ^ j + 2 ^ j := by
+    rw [pow_succ]
+    ring
+  have ha'_le : a - 2 ^ j ≤ 2 ^ j := by omega
+  have hb'_le : b - 2 ^ j ≤ 2 ^ j := by omega
+  have hsum_lt : (a - 2 ^ j) + (b - 2 ^ j) ≤ 2 ^ (j + 1) := by
+    omega
+  have hsum_eq :
+      a + b = 2 ^ (j + 1) + ((a - 2 ^ j) + (b - 2 ^ j)) := by
+    omega
+  have hEa : E_seq a = E_seq (2 ^ j) + E_seq (a - 2 ^ j) + (a - 2 ^ j) := by
+    conv_lhs => rw [ha_eq]
+    rw [E_seq_two_pow_add j (a - 2 ^ j) ha'_le]
+  have hEb : E_seq b = E_seq (2 ^ j) + E_seq (b - 2 ^ j) + (b - 2 ^ j) := by
+    conv_lhs => rw [hb_eq]
+    rw [E_seq_two_pow_add j (b - 2 ^ j) hb'_le]
+  have hEsum :
+      E_seq (a + b) =
+        E_seq (2 ^ (j + 1)) + E_seq ((a - 2 ^ j) + (b - 2 ^ j)) +
+          ((a - 2 ^ j) + (b - 2 ^ j)) := by
+    conv_lhs => rw [hsum_eq]
+    rw [E_seq_two_pow_add (j + 1) ((a - 2 ^ j) + (b - 2 ^ j)) hsum_lt]
+  have hEpow : E_seq (2 ^ (j + 1)) = E_seq (2 ^ j) + E_seq (2 ^ j) + 2 ^ j := by
+    conv_lhs => rw [hpow]
+    rw [E_seq_two_pow_add j (2 ^ j) (le_refl _)]
+  rw [hEa, hEb, hEsum, hEpow]
+  constructor <;> intro h <;> omega
 
 /-- Strict case: `a < T = 2^j < b < 2T` gives strict inequality.
 
