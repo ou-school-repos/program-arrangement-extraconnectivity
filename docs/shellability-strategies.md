@@ -703,7 +703,7 @@ into `E(t′) = E(M′)+E(b)`. But the two-slice bound gives
 `bit_length(t) = L+1 = bit_length(M−1)+1`. In either case
 
     zeros(t) = bit_length(t) − popcount(t)
-             ≥ bit_length(M−1) − popcount(b).                          (2)
+             = bit_length(M−1) − popcount(b).                          (2)
 
 **Reduction.** The blocked-mate lemma and (2) show that the valid-box inequality
 follows from the single bound
