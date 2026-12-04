@@ -62,6 +62,7 @@ long long slice_size_equality_failures = 0;
 long long uncovered_removable_failures = 0;
 long long uncovered_removable_checks = 0;
 long long leftover_shape_failures = 0;
+long long leftover_qM_failures = 0;
 bool verbose = false;
 int maximum_fiber_size = 1 << 30;
 bool above_target_found = false;
@@ -212,8 +213,10 @@ void consider(const std::vector<int> &chosen, const State &state) {
         if (sum_slice_defects + R - largest_slice_size != e_seq(R))
             all_slice_sizes_tight = false;
         if (static_cast<int>(largest_projection.size()) != largest_slice_size ||
-            largest_slice_count == 0)
+            largest_slice_count == 0) {
             all_projections_nested = false;
+            this_coordinate_nested = false;
+        }
 
         // Two-slice leftovers: (M,b), M>b, popcount(M-1)=popcount(R-1),
         // with no covered smaller-slice deletion. Check that the larger slice
@@ -236,11 +239,22 @@ void consider(const std::vector<int> &chosen, const State &state) {
                 const int q = __builtin_popcount(static_cast<unsigned>(R - 1));
                 const int qM = __builtin_popcount(static_cast<unsigned>(M - 1));
                 const int qb = __builtin_popcount(static_cast<unsigned>(b - 1));
-                if (M > b && qM == q && qb + 1 != q) {
+                if (M > b && qb + 1 != q) {
                     ++uncovered_removable_checks;
                     if (count_orbits)
                         leftover_orbit_representatives.insert(
                             canonical_form(chosen));
+                    // Lemma B guarantees qM == q once the smaller slice is not
+                    // a covered deletion. Treat a mismatch as a failure rather
+                    // than silently skipping the case.
+                    if (qM != q) {
+                        ++leftover_qM_failures;
+                        std::printf("LEFTOVER_QM_FAIL position=%d M=%d b=%d "
+                                    "set:",
+                                    position, M, b);
+                        print_set(chosen);
+                        continue;
+                    }
                     // Lemma B same-block shape: T <= b < M < 2T.
                     const int T =
                         1 << (31 - __builtin_clz(static_cast<unsigned>(b)));
