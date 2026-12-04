@@ -76,6 +76,8 @@ import sys
 from itertools import combinations, permutations, product
 from math import comb, prod
 
+LARGE_EXHAUSTIVE_LIMIT = 50_000_000
+
 
 def e_seq(size: int) -> int:
     return sum(i.bit_count() for i in range(size))
@@ -291,6 +293,7 @@ def scan(
     max_configs: int,
     family: str,
     sides: tuple[int, ...] | None,
+    allow_large_exhaustive: bool,
 ) -> int:
     if not (0 < b and b + 1 < m):
         raise SystemExit("require 0 < b and b + 1 < m")
@@ -344,15 +347,21 @@ def scan(
         )
         assert all(defect(m, candidate, d) == target_large for candidate in large_sets)
     else:
+        candidate_count = comb(len(alphabet), m)
+        if candidate_count > LARGE_EXHAUSTIVE_LIMIT and not allow_large_exhaustive:
+            raise SystemExit(
+                f"refusing exhaustive scan of {candidate_count} candidate sets "
+                f"(limit {LARGE_EXHAUSTIVE_LIMIT}). To use the maximum-defect "
+                "enumerator instead:\n\n"
+                f"    ./bin/max_defect_exhaustive {n} {d} {m} --dump-max | \\\n"
+                f"        python3 scripts/check_slice_witness_lemma.py "
+                f"--n {n} --d {d} --m {m} --b {b} --family stdin\n\n"
+                "Pass --allow-large-exhaustive to override the guard."
+            )
         print(
             f"slice space A({n},{d}), |L|={m}, |C|={b}; "
-            f"max-defect {m}-sets <= {comb(len(alphabet), m)}"
+            f"max-defect {m}-sets <= {candidate_count}"
         )
-        if comb(len(alphabet), m) > 50_000_000:
-            print(
-                f"warning: {comb(len(alphabet), m)} candidate large sets; "
-                "the scan may take a long time"
-            )
         large_sets = [
             candidate
             for candidate in combinations(alphabet, m)
@@ -496,6 +505,11 @@ def main() -> int:
         type=lambda value: tuple(int(part) for part in value.split(",")),
         help="comma-separated side lengths for --family rectangle",
     )
+    parser.add_argument(
+        "--allow-large-exhaustive",
+        action="store_true",
+        help="allow exhaustive enumeration above 50 million candidate sets",
+    )
     args = parser.parse_args()
     return scan(
         args.n,
@@ -505,6 +519,7 @@ def main() -> int:
         args.max_configs,
         args.family,
         args.sides,
+        args.allow_large_exhaustive,
     )
 
 
