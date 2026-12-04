@@ -112,10 +112,10 @@ sizes listed in Strategy 1.
 
 **Shelling step (open lemma).** Under an induction hypothesis on `k`, a
 maximum-defect slice `S_c` has a vertex `v` that can be removed while keeping
-that slice at maximum defect.
-Removing `v` lowers the slice's defect by `popcount(a_c − 1)`. The cross term
-`R − |π_{−p}(S)|` drops by 1 if `π_{−p}(v)` is still covered by another slice;
-if this projection disappears, the cross term stays the same. To show:
+that slice at maximum defect. Removing `v` lowers the slice's defect by
+`popcount(a_c − 1)`. The cross term `R − |π_{−p}(S)|` drops by 1 if `π_{−p}(v)`
+is still covered by another slice; if this projection disappears, the cross term
+stays the same. To show:
 
 > In every equality configuration from points 1–3, some slice and vertex give a
 > total drop of exactly `popcount(R − 1)`.
@@ -202,9 +202,12 @@ not covered by the smaller slice. In `A(6,3)` this found
 Orbits are under symbol and position permutations (`S_6 × S_3`). The raw check
 counts repeat configurations across these symmetries and across coordinates;
 they are not independent samples. In total these three rows cover six leftover
-orbits. The larger-host run `A(7,3), R=9` still times out, so there is no
-higher-dimensional evidence yet. The unrestricted search is particularly
-degenerate at `k=3`, where each slice has only two coordinates.
+orbits. All three runs also reported zero `leftover_shape_fail` and zero
+`leftover_fail`. Reproduce an individual row with, for example,
+`./bin/max_defect_exhaustive 6 3 9 --orbits`. The larger-host run
+`A(7,3), R=9` still times out, so there is no higher-dimensional evidence yet.
+The unrestricted search is particularly degenerate at `k=3`, where each slice
+has only two coordinates.
 
 There are no leftover pairs at `R = 6,7,8`, and `A(6,3)` has no maximum-defect
 set at `R = 11`. This is finite-host evidence for the geometric claim, not a
