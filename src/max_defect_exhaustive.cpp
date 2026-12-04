@@ -108,7 +108,7 @@ bool count_orbits = false;
 std::vector<std::vector<int>> symbol_perms;
 std::vector<std::vector<int>> position_perms;
 std::set<std::vector<long long>> orbit_representatives;
-std::set<std::vector<long long>> leftover_orbit_representatives;
+std::set<std::vector<long long>> leftover_set_orbit_representatives;
 
 std::vector<long long> canonical_form(const std::vector<int> &chosen) {
     std::vector<long long> best;
@@ -241,66 +241,71 @@ void consider(const std::vector<int> &chosen, const State &state) {
                 const int qb = __builtin_popcount(static_cast<unsigned>(b - 1));
                 if (M > b && qb + 1 != q) {
                     ++uncovered_removable_checks;
-                    // Lemma B guarantees qM == q once the smaller slice is not
-                    // a covered deletion. Treat a mismatch as a failure rather
-                    // than silently skipping the case.
+                    // EqPair_leftover_low_block (Lean) proves qM == q once the
+                    // smaller slice is not a covered deletion. Treat a mismatch
+                    // as a failure rather than silently skipping the case.
                     if (qM != q) {
                         ++leftover_qM_failures;
                         std::printf("LEFTOVER_QM_FAIL position=%d M=%d b=%d "
                                     "set:",
                                     position, M, b);
                         print_set(chosen);
-                        continue;
-                    }
-                    if (count_orbits)
-                        leftover_orbit_representatives.insert(
-                            canonical_form(chosen));
-                    // Lemma B same-block shape: T <= b < M < 2T.
-                    const int T =
-                        1 << (31 - __builtin_clz(static_cast<unsigned>(b)));
-                    if (!(T <= b && M < 2 * T)) {
-                        ++leftover_shape_failures;
-                        std::printf("LEFTOVER_SHAPE_FAIL position=%d M=%d "
-                                    "b=%d set:",
-                                    position, M, b);
-                        print_set(chosen);
-                    }
-                    std::set<int> smaller_projection;
-                    std::transform(
-                        smaller->begin(), smaller->end(),
-                        std::inserter(smaller_projection,
-                                      smaller_projection.end()),
-                        [&](int vertex) { return root_id[position][vertex]; });
-                    bool found = false;
-                    for (int vertex : *larger) {
-                        if (smaller_projection.count(root_id[position][vertex]))
-                            continue;
-                        int shared_roots = 0;
-                        for (int other_position = 0; other_position < k;
-                             ++other_position) {
-                            if (other_position == position)
-                                continue;
-                            const int root = root_id[other_position][vertex];
-                            const auto count = std::count_if(
-                                larger->begin(), larger->end(), [&](int other) {
-                                    return root_id[other_position][other] ==
-                                           root;
-                                });
-                            if (count >= 2)
-                                ++shared_roots;
-                        }
-                        if (shared_roots == qM) {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found) {
-                        ++uncovered_removable_failures;
-                        if (uncovered_removable_failures <= 5) {
-                            std::printf("LEFTOVER_FAIL position=%d M=%d b=%d "
-                                        "set:",
+                    } else {
+                        if (count_orbits)
+                            leftover_set_orbit_representatives.insert(
+                                canonical_form(chosen));
+                        // Lemma B same-block shape: T <= b < M < 2T.
+                        const int T =
+                            1 << (31 - __builtin_clz(static_cast<unsigned>(b)));
+                        if (!(T <= b && M < 2 * T)) {
+                            ++leftover_shape_failures;
+                            std::printf("LEFTOVER_SHAPE_FAIL position=%d M=%d "
+                                        "b=%d set:",
                                         position, M, b);
                             print_set(chosen);
+                        }
+                        std::set<int> smaller_projection;
+                        std::transform(smaller->begin(), smaller->end(),
+                                       std::inserter(smaller_projection,
+                                                     smaller_projection.end()),
+                                       [&](int vertex) {
+                                           return root_id[position][vertex];
+                                       });
+                        bool found = false;
+                        for (int vertex : *larger) {
+                            if (smaller_projection.count(
+                                    root_id[position][vertex]))
+                                continue;
+                            int shared_roots = 0;
+                            for (int other_position = 0; other_position < k;
+                                 ++other_position) {
+                                if (other_position == position)
+                                    continue;
+                                const int root =
+                                    root_id[other_position][vertex];
+                                const auto count = std::count_if(
+                                    larger->begin(), larger->end(),
+                                    [&](int other) {
+                                        return root_id[other_position][other] ==
+                                               root;
+                                    });
+                                if (count >= 2)
+                                    ++shared_roots;
+                            }
+                            if (shared_roots == qM) {
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (!found) {
+                            ++uncovered_removable_failures;
+                            if (uncovered_removable_failures <= 5) {
+                                std::printf(
+                                    "LEFTOVER_FAIL position=%d M=%d b=%d "
+                                    "set:",
+                                    position, M, b);
+                                print_set(chosen);
+                            }
                         }
                     }
                 }
@@ -556,10 +561,10 @@ int main(int argc, char **argv) {
                 uncovered_removable_checks, uncovered_removable_failures,
                 leftover_shape_failures, leftover_qM_failures);
     if (count_orbits)
-        std::printf("ORBITS maxD_orbits=%zu leftover_orbits=%zu "
+        std::printf("ORBITS maxD_orbits=%zu leftover_set_orbits=%zu "
                     "(group S_%d x S_%d)\n",
                     orbit_representatives.size(),
-                    leftover_orbit_representatives.size(), n, k);
+                    leftover_set_orbit_representatives.size(), n, k);
     if (maximum_collisions >= 0) {
         std::printf("best:");
         print_set(best_set);
