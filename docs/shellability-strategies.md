@@ -540,6 +540,22 @@ each case (`2,2,1,2,1,1` for `b=1,...,6`). Reproduce, for example, with
 This is the first evidence beyond `M=4`; it is still one slice space and one
 generator family, so it is not a proof for general `M`.
 
+**First non-power check: `(t,M,a) = (10,6,5)`.** `max_defect_exhaustive 5 3 6
+--dump-max` yields 180 maximum-defect 6-sets in `A(5,3)`. Feeding them to the
+scan with `b=4` gives 720 admissible `(L,C,v)` configurations, and in every one
+`f_mate(x) = 2`, exactly one mate is blocked by `C`, so `f_mate(x) − blocked =
+1`. Exactly one hit occurs, `own_only = 0`, and `zeros(10) = 2`. Thus the
+blocked-mate bound is tight (`1 = 1`) while the final allowance is not reached
+(`1 < 2`); this confirms the arithmetic plan for the smallest non-power entry
+instead of finding a counterexample. Reproduce with
+
+    ./bin/max_defect_exhaustive 5 3 6 --dump-max | \
+        python3 scripts/check_slice_witness_lemma.py --n 5 --d 3 --m 6 --b 4 --family stdin
+
+The 180 sets are those of `A(5,3)` (liftable to `A(7,4)` after adjoining two
+`p`-symbols), not necessarily every maximum-defect 6-set of the larger slice
+space, so this is bounded evidence for one shape.
+
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
 published characterisations of the extremal sets before reproving the binary
