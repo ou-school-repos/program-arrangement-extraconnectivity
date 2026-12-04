@@ -761,6 +761,30 @@ For example, reproduce the `M=6` row with:
 These are exhaustive checks in the listed hosts, not a proof of (A) for
 arbitrary `A(n,k)`.
 
+**Top-power layer check (finite evidence).** The peeling route splits into three
+claims: a maximum-defect `2^{L−1}` layer exists; it is a full subcube; and the
+remaining vertices gain symbols in only one coordinate. `--layer-check` tests
+the last two directly by enumerating every maximum-defect `2^{⌊log₂ M⌋}`-subset
+of each emitted set as a candidate layer. Across `A(6,3)` for `M=5,6,7,9,10` and
+the `A(5,3)`, `A(7,3)` rows above:
+
+- every set has at least one maximum-defect layer (`missing_layers=0`);
+- every candidate layer is a full subcube (`non_subcube_layers=0`);
+- for non-power `M`, every candidate layer gains symbols in exactly one
+  coordinate (`worst_any_layer_gain=1`, `bad_layers=0`); for `M=8` the unique
+  layer is all of `L` and gains none.
+
+For `M=5` the layer is unique; for `M=6,7` there are two or three candidate
+layers per set, and every one passes. Reproduce with
+
+    ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
+        python3 scripts/check_valid_box_bound.py --n 6 --k 3 --m 6 --layer-check
+
+These are set-level checks. They do not settle `x` in the remainder, where the
+box-neighbour count has to be transferred from the layer, and piece 1 is
+supplied by the paper shellability proof, not by the scan. The three pieces
+remain the proof route, not a proof.
+
 The allowance arithmetic in (1)–(2) is checked through `M=2000` by
 `python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000`;
 that run checks 9,110 admissible pairs. The bit-length conclusion is an
