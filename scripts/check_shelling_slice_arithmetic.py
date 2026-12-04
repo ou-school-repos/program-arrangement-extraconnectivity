@@ -20,6 +20,7 @@ Usage:
     python3 scripts/check_shelling_slice_arithmetic.py --max-r 64 --pair-check 400
     python3 scripts/check_shelling_slice_arithmetic.py --brute-force 40
     python3 scripts/check_shelling_slice_arithmetic.py --zeros-table 64
+    python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000
 
 ``--zeros-table T`` lists, for each parent size t <= T, the collision-step
 shapes where the added vertex joins the smaller of two slices: parent slices
@@ -29,6 +30,12 @@ hits, next to zeros(M), the singleton-style bound from the large slice alone.
 The deficit zeros(M) - zeros(t) is what the smaller slice must save. When M is
 a power of two the script asserts deficit = popcount(a-1), the number of roots
 the added vertex shares inside the smaller slice.
+
+``--allowance-check N`` asserts, for every admissible pair ``(M, b)`` with
+``M <= N``, the two consequences used by the valid-box reduction:
+``popcount(M+b) = popcount(b) + 1`` and
+``bit_length(M+b) = bit_length(M-1) + 1``. Admissible means both ``(M, b)``
+and ``(M, b+1)`` are equality pairs, with ``1 <= b`` and ``b+1 < M``.
 
 For partitions with three or more slices the script also asserts the Lean
 theorem ``smallest_slice_drop``: the parts other than the smallest sum to a
@@ -48,6 +55,7 @@ from collections import Counter
 from functools import cache
 
 
+@cache
 def e_seq(size: int) -> int:
     """Cumulative popcount E(size) = sum(popcount(i), i < size)."""
     return sum(value.bit_count() for value in range(size))
@@ -132,6 +140,7 @@ def main() -> int:
     parser.add_argument("--pair-check", type=int, default=400)
     parser.add_argument("--brute-force", type=int, default=40)
     parser.add_argument("--zeros-table", type=int, default=0, metavar="T")
+    parser.add_argument("--allowance-check", type=int, default=0, metavar="N")
     args = parser.parse_args()
     if args.max_r < 2 or args.pair_check < 1:
         parser.error("require --max-r >= 2 and --pair-check >= 1")
@@ -201,12 +210,36 @@ def main() -> int:
     )
     if args.zeros_table:
         print_zeros_table(args.zeros_table)
+    if args.allowance_check:
+        check_allowance(args.allowance_check)
     return 1 if counts["unclassified"] else 0
 
 
 def zeros(value: int) -> int:
     """Zero bits of ``value`` below its leading one."""
     return value.bit_length() - value.bit_count()
+
+
+def check_allowance(limit: int) -> None:
+    """Check the two arithmetic consequences of the equality-pair hypotheses."""
+    table = [0] * (2 * limit + 3)
+    for value in range(1, len(table)):
+        table[value] = table[value - 1] + (value - 1).bit_count()
+    checked = 0
+    for large in range(2, limit + 1):
+        for small in range(1, large - 1):
+            total = large + small
+            if table[total] != table[large] + table[small] + small:
+                continue
+            if table[total + 1] != (table[large] + table[small + 1] + small + 1):
+                continue
+            assert total.bit_count() == small.bit_count() + 1, (large, small)
+            assert total.bit_length() == (large - 1).bit_length() + 1, (
+                large,
+                small,
+            )
+            checked += 1
+    print(f"Allowance identity checked for {checked} admissible pairs M <= {limit}.")
 
 
 def print_zeros_table(max_t: int) -> None:
