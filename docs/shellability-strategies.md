@@ -379,10 +379,14 @@ so the right-hand side appears sharp. These runs remain finite-host evidence.
 
 The exhaustive transition search timed out at 30 seconds for both `A(7,3), R=9`
 and `A(7,4), R=9`; neither produced a result. The symmetry-reduced prefix audit
-`scripts/max_defect_audit.py --check-dx` did reach `R=9`: it checked 160
-generated transitions for `k=3` and 209 for `k=4`, with no violations. These are
-only transitions reached by growth from a singleton, so they rely on
-shellability for completeness and are not exhaustive checks.
+`scripts/max_defect_audit.py --check-dx` reaches larger sizes cheaply. It checked
+223 cumulative prefix transitions for `k=3` through `R=12`, 980 for `k=4`
+through `R=20`, 515 for `k=5` through `R=15`, and 494 for `k=6` through `R=12`,
+with no violations. Reproduce, for example, with
+`python3 scripts/max_defect_audit.py 20 4 --check-dx`. These are only
+transitions reached by growth from a singleton (for `k=3` the growth stops at
+`R=13`), so they rely on shellability for completeness and are not exhaustive
+checks.
 
 In `A(6,3)`, the tool found no violations for `R=9` (90 parents, 2,160
 transitions; maximum increment 1 versus target 3) or `R=10` (2,160 parents,
