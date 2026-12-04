@@ -216,8 +216,7 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     if family == "stdin":
         large_sets = read_max_sets(sys.stdin)
         print(
-            f"slice space A({n},{d}), |L|={m}, |C|={b}; "
-            f"stdin sets ({len(large_sets)})"
+            f"slice space A({n},{d}), |L|={m}, |C|={b}; stdin sets ({len(large_sets)})"
         )
         assert all(defect(m, candidate, d) == target_large for candidate in large_sets)
     elif family == "product":

@@ -438,9 +438,10 @@ void print_set(const std::vector<int> &chosen) {
 
 int main(int argc, char **argv) {
     if (argc < 4) {
-        std::fprintf(stderr,
-                     "usage: %s n k R [--all] [--binary] [--orbits] [--dump-max]\n",
-                     argv[0]);
+        std::fprintf(
+            stderr,
+            "usage: %s n k R [--all] [--binary] [--orbits] [--dump-max]\n",
+            argv[0]);
         return 2;
     }
 
