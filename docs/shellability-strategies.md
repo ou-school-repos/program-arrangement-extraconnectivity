@@ -133,9 +133,8 @@ scan.
 The script checks Lemma B's recursive criterion against `E` for all
 `1 ≤ a ≤ b < 400`, generates equality partitions, and verifies the multi-slice
 equality directly. For leftovers it also checks the characterization
-`0 < M−b < 2^{ν₂(b)}` and the identity
-`E(b+i)−E(b) = i·popcount(b)+E(i)` used in Lemma C. Excluding single-slice
-partitions, the classification is:
+`0 < M−b < 2^{ν₂(b)}` and the identity `E(b+i)−E(b) = i·popcount(b)+E(i)` used
+in Lemma C. Excluding single-slice partitions, the classification is:
 
 | case                                                                | through R=40 | through R=64 | through R=128 |
 | ------------------------------------------------------------------- | -----------: | -----------: | ------------: |
@@ -207,12 +206,12 @@ not covered by the smaller slice. In `A(6,3)` this found
 Orbits are under symbol and position permutations (`S_6 × S_3`). The raw check
 counts repeat configurations across these symmetries and across coordinates;
 they are not independent samples. In total these three rows cover six leftover
-orbits. All three runs also reported zero `leftover_shape_fail` and zero
-`leftover_fail`. Reproduce an individual row with, for example,
-`./bin/max_defect_exhaustive 6 3 9 --orbits`. The larger-host run `A(7,3), R=9`
-still times out, so there is no higher-dimensional evidence yet. The
-unrestricted search is particularly degenerate at `k=3`, where each slice has
-only two coordinates.
+orbits. All three runs also reported zero `leftover_shape_fail`,
+`leftover_qM_fail`, and `leftover_fail`. Reproduce an individual row with, for
+example, `./bin/max_defect_exhaustive 6 3 9 --orbits`. The larger-host run
+`A(7,3), R=9` still times out, so there is no higher-dimensional evidence yet.
+The unrestricted search is particularly degenerate at `k=3`, where each slice
+has only two coordinates.
 
 There are no leftover pairs at `R = 6,7,8`, and `A(6,3)` has no maximum-defect
 set at `R = 11`. These runs are an independent finite-host check of the
@@ -222,7 +221,7 @@ two-slice statement proved below.
 `(k−1)`-coordinate slice space, with `|B|=b < M=|L|` from a leftover pair. Put
 `C = L \ B`, `c = M − b`, and write `D` for the slice-space defect.
 
-*Lemma C (leftover arithmetic).* For a leftover pair `(M,b)`, `b` is even and
+_Lemma C (leftover arithmetic)._ For a leftover pair `(M,b)`, `b` is even and
 `0 < c < 2^{ν₂(b)}`, where `ν₂(b)` is the exponent of `2` in `b`. Consequently
 `popcount(b+i) = popcount(b)+popcount(i)` for `0 ≤ i ≤ c`, and
 
@@ -230,27 +229,33 @@ two-slice statement proved below.
     E(b+c−1) = E(b) + (c−1)·popcount(b) + E(c−1),
     E(b) + E(M−1) + b = E(R−1),          R = b+M.
 
-*Proof sketch.* Trace `EqPair b M` from Lemma B. Strict inequality is preserved
+_Proof sketch._ Trace `EqPair b M` from Lemma B. Strict inequality is preserved
 by every `shift`, so the trace cannot end at `diag`; it ends at `pow` or `zero`.
 If it ends at `pow`, then `b = P + b₀`, `M = P + 2^j` with `0 < b₀ < 2^j` and
 `P` divisible by `2^{j+1}`. The binary summands in `b−1 = P+(b₀−1)` and
 `R−1 = 2P+2^j+(b₀−1)` have disjoint supports, so
 `popcount(b−1)+1 = popcount(R−1)`, contradicting leftover status. Hence the
-trace ends at `zero`: `b=P`, `M=P+2^j` with `P` divisible by `2^{j+1}`. Thus
-`b` is even, `c=2^j`, and `0<c<2^{ν₂(b)}`. The displayed identities follow from
-the disjoint low bits of `b` and `i ≤ c`. ∎
+trace ends at `zero`. Let `j` be the exponent of the final `shift`, and let `P`
+be the sum of all shifted powers. Then `b=P`, `M=P+c` for a residual `0<c<2^j`,
+and `2^j ∣ P`: the final shift contributes `2^j`, while all earlier shifts have
+larger exponents. Thus `b` is even and `c<2^{ν₂(b)}`. For every `0≤i≤c`, the
+binary supports of `b` and `i` are disjoint, so
+`popcount(b+i)=popcount(b)+popcount(i)`. Summing these increments gives the
+first two displayed `E` identities. The last follows by subtracting the equal
+last-step increments `popcount(M−1)=popcount(R−1)` from the two-slice equality
+`E(R)=E(b)+E(M)+b`. ∎
 
 The low-bit gap is formalized in Lean as `EqPair_leftover_low_block`: from an
 equality pair `b<M`, `popcount(M−1)=popcount(R−1)`, and
-`popcount(b−1)+1≠popcount(R−1)`, it produces `j` with `2^j ∣ b` and
-`M−b<2^j`. Since `2^j` divides `b`, it is at most the largest power of two
-dividing `b`, namely `2^{ν₂(b)}`; hence `M−b<2^{ν₂(b)}`. The remaining row
-identities are checked by the arithmetic script.
+`popcount(b−1)+1≠popcount(R−1)`, it produces `j` with `2^j ∣ b` and `M−b<2^j`.
+Since `2^j` divides `b`, it is at most the largest power of two dividing `b`,
+namely `2^{ν₂(b)}`; hence `M−b<2^{ν₂(b)}`. The remaining row identities are
+checked by the arithmetic script.
 
-*Lemma D (uncovered removable vertex).* There is `u ∈ C` with
+_Lemma D (uncovered removable vertex)._ There is `u ∈ C` with
 `D(L \ {u}) = E(M−1)`; every `u ∈ C` is uncovered by `B`.
 
-*Proof.* For each slice coordinate `q`, set
+_Proof._ For each slice coordinate `q`, set
 
     C_q^in  = {u ∈ C : π_q(u) ∈ π_q(B)},
     C_q^out = C \ C_q^in.
@@ -270,13 +275,13 @@ Also `Σ_q |C_q^in| = Σ_{u∈C} (D(B∪{u}) − D(B))`, and every term is at mo
     D(L) − D(B) ≤ D(C) + c·r ≤ E(c) + c·r = D(L) − D(B),
 
 where the last equality is Lemma C. Hence all inequalities are equalities:
-`D(C)=E(c)`, every `u∈C` increases `D(B)` by exactly `r`, and `π_q` is
-injective on each `C_q^in`.
+`D(C)=E(c)`, every `u∈C` increases `D(B)` by exactly `r`, and `π_q` is injective
+on each `C_q^in`.
 
-By the outer strong induction on set size (applied inside the same host), the
-maximum-defect set `C` of size `c<R` has a removable vertex `u*`, so
-`D(C\{u*})=E(c−1)`. Injectivity on `C_q^in` persists after deleting `u*`, and
-the exact coordinate identity applied to `B ⊔ (C\{u*})` gives
+Since `c<R`, the outer strong induction on set size applies to `C` in its
+`(k−1)`-coordinate host (with `c=1` as the base case). It gives a removable
+vertex `u*`, so `D(C\{u*})=E(c−1)`. Injectivity on `C_q^in` persists after
+deleting `u*`, and the exact coordinate identity applied to `B ⊔ (C\{u*})` gives
 
     D(L\{u*}) = E(b) + E(c−1) + (c−1)·r = E(M−1).
 
@@ -294,14 +299,14 @@ maximum-defect and makes the projections nested.
   its projection is covered by nesting or by the equal largest projections.
 - If the largest slice is unique and a smaller slice has a covered
   size-compatible drop, use a removable vertex from that smaller slice.
-- If neither applies, the size partition is a two-slice leftover `(M,b)`.
-  Lemma D supplies the required uncovered removable vertex in the larger slice.
+- If neither applies, the size partition is a two-slice leftover `(M,b)`. Lemma
+  D supplies the required uncovered removable vertex in the larger slice.
 
 In each case the deletion has defect `E(R−1)`, and the induction hypothesis
 applies to the resulting `(R−1)`-set. This proves shellability. The argument is
-set-theoretic; the Lean development currently formalizes the arithmetic
-(Lemma B and the slice-size drops) but not yet Lemmas C and D or the slice
-identity's tightness consequences.
+set-theoretic; the Lean development currently formalizes the arithmetic (Lemma B
+and the slice-size drops) but not yet Lemmas C and D or the slice identity's
+tightness consequences.
 
 ## Strategy 3: direct one-step collision inequality (finite-host search)
 
