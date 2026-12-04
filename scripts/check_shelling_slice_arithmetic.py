@@ -147,12 +147,26 @@ def main() -> int:
                 rest = size - parts[-1]
                 assert rest & (rest - 1) == 0, (size, parts)
                 assert (parts[-1] - 1).bit_count() + 1 == (size - 1).bit_count()
+                # Peeling twice: no equality partition has four or more
+                # slices, and three-slice ones are (2^(j-1), 2^(j-1), s).
+                assert len(parts) == 3, (size, parts)
+                assert parts[0] == parts[1] == rest // 2, (size, parts)
             category = classify(parts, size)
             counts[category] += 1
             if category == "two_slice_needs_uncovered":
                 largest, smaller = parts
                 top = 1 << (smaller.bit_length() - 1)
                 assert smaller < largest < 2 * top, (size, parts, top)
+                # Leftover characterization used by the two-slice proof:
+                # M = b + c with 0 < c < 2^v2(b), hence
+                # E(b+c) - E(b) = c*popcount(b) + E(c) for every c' <= c.
+                low = smaller & -smaller
+                spread = largest - smaller
+                assert 0 < spread < low, (size, parts)
+                for part in range(spread + 1):
+                    assert e_seq(smaller + part) - e_seq(smaller) == (
+                        part * smaller.bit_count() + e_seq(part)
+                    ), (size, parts, part)
                 leftovers.append((size, largest, smaller))
 
     print(
