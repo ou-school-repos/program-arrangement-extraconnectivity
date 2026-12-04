@@ -432,9 +432,16 @@ Both proofs use only the standard axioms. Build the research modules with
 
 **Proved on paper: child slices `(2^j,1)`.** Suppose a maximum-defect step
 `S → S ∪ {v}` has, at some coordinate `p`, the parent `S` in a single `p`-slice
-`L` of size `t=2^j`, and `v` in a new `p`-slice. Since `S` lies in one
-`p`-slice, the `p`-deleted projection is injective on `S`, so `S` is
-maximum-defect of size `2^j` in the `(k−1)`-coordinate slice space.
+`L` of size `t`, and `v` in a new `p`-slice, so the child's `p`-slices are
+`(t,1)`. Equality in the slice identity gives
+
+    E(t+1) = E(t) + E(1) + 1,
+
+which forces `popcount(t)=1`; equivalently, `(1,t)` is an equality pair only
+when `t` is a power of two (Lemma B). Hence `t=2^j` automatically, and this case
+has no separate size restriction. Since `S` lies in one `p`-slice, the
+`p`-deleted projection is injective on `S`, so `S` is maximum-defect of size
+`2^j` in the `(k−1)`-coordinate slice space.
 
 Because `v`'s `p`-symbol is new, its `p`-root is the only root it shares with
 `S` (maximum defect gives `popcount(t)=1` shared roots). Let `u∈L` have that
@@ -448,8 +455,9 @@ only at `q`. Distinct hits give distinct `s`, hence
 Removing `u` from the slice-space set `L` lowers its defect by the number
 `f(u)` of non-singleton fibres through `u`, and the defect bound gives
 `f(u) ≥ E(2^j) − E(2^j−1) = popcount(2^j−1) = j`. Let `N` be the number of
-non-singleton fibres. Then `Σ_u f(u) = D(L) + N`, and `N ≤ D(L)`. Since
-`D(L)=E(2^j)=j2^{j−1}`,
+non-singleton fibres. Then `Σ_u f(u) = D(L) + N` (a non-singleton fibre `F`
+contributes `|F|` to the left and `|F|−1` to `D`, so the difference is `N`), and
+`N ≤ D(L)`. Since `D(L)=E(2^j)=j2^{j−1}`,
 
     j·2^j ≤ Σ_u f(u) = D(L) + N ≤ 2D(L) = j·2^j.
 
