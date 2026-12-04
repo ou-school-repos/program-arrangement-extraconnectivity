@@ -345,19 +345,16 @@ lemma newLineUnion_card {n k : ℕ} (S : Finset (ArrVertex n k))
     · simp [hcovered, rootLine_delete_self_card v q hkn]
   · intro q hq r hr hqr
     by_cases hcoveredQ : drop_pos v q ∈ S.image (fun w => drop_pos w q)
-    ·
-      change Disjoint
+    · change Disjoint
         (if drop_pos v q ∈ S.image (fun w => drop_pos w q) then ∅ else rootLine v q \ {v})
         (if drop_pos v r ∈ S.image (fun w => drop_pos w r) then ∅ else rootLine v r \ {v})
       simp [hcoveredQ]
     · by_cases hcoveredR : drop_pos v r ∈ S.image (fun w => drop_pos w r)
-      ·
-        change Disjoint
+      · change Disjoint
           (if drop_pos v q ∈ S.image (fun w => drop_pos w q) then ∅ else rootLine v q \ {v})
           (if drop_pos v r ∈ S.image (fun w => drop_pos w r) then ∅ else rootLine v r \ {v})
         simp [hcoveredR]
-      ·
-        change Disjoint
+      · change Disjoint
           (if drop_pos v q ∈ S.image (fun w => drop_pos w q) then ∅ else rootLine v q \ {v})
           (if drop_pos v r ∈ S.image (fun w => drop_pos w r) then ∅ else rootLine v r \ {v})
         simp [hcoveredQ, hcoveredR, rootLine_neighbors_disjoint v q r hqr]

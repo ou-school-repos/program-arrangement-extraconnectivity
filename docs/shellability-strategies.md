@@ -417,12 +417,12 @@ versus 3 and `Σc=0` versus 2, which may only reflect the small host. The
 counting inequality is checked, not proved. Reproduce with
 `python3 scripts/check_collision_increment.py 6 3 --max-r 5 --split`.
 
-The Lean development now proves both identities. `CollisionIncrementResearch.lean`
-proves `defectIncrementIdentity`: inserting `v` raises the defect by
-`sharedRoots S v`. `CollisionSplitResearch.lean` proves `collisionSplitIdentity`
-in the general `v ∉ S` form, without maximum-defect hypotheses. Consequently
-`collisionIncrementBound_of_split` needs only the counting bound, so
-`ReducedCollisionBound` is the only remaining assumption:
+The Lean development now proves both identities.
+`CollisionIncrementResearch.lean` proves `defectIncrementIdentity`: inserting
+`v` raises the defect by `sharedRoots S v`. `CollisionSplitResearch.lean` proves
+`collisionSplitIdentity` in the general `v ∉ S` form, without maximum-defect
+hypotheses. Consequently `collisionIncrementBound_of_split` needs only the
+counting bound, so `ReducedCollisionBound` is the only remaining assumption:
 
     Σ_{new q} c_q ≤ bit_length(t) − popcount(t).
 

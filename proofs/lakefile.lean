@@ -35,6 +35,16 @@ lean_lib «Proofs» where
     `Arrangement.ProofAudit,
   ]
 
+/-- Research modules outside the `Proofs` capstone dependency chain. Build with
+    `lake build Research`; this is not part of the default target. -/
+lean_lib «Research» where
+  srcDir := "."
+  roots := #[
+    `Arrangement.CrossCollisionsResearch,
+    `Arrangement.CollisionIncrementResearch,
+    `Arrangement.CollisionSplitResearch,
+  ]
+
 lean_lib Refuted where
   srcDir := "."
   globs := #[.submodules `Arrangement.refuted]
