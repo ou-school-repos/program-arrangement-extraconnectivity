@@ -485,29 +485,32 @@ witnessed by `L` injects into a fibre direction of `x`, but some of those
 directions are already covered inside `C`, and the corresponding mates can be
 blocked. Both are captured by the target
 
-    Σ_{new q} c_q ≤ f_L(x) − #{fibre-mates of x in L whose p-partner lies in C},
+    Σ_{new q} c_q ≤ f_mate(x) − #{fibre-mates of x in L whose p-partner lies in C},
 
-where `f_L(x)` is the number of non-singleton fibres of `L` through `x`. The two
+where `f_mate(x) = Σ_q (|F_q(x)| − 1)` is the number of other points of `L` in a
+coordinate fibre through `x`, and `f_dir(x)` is the number of such fibres.
+Deleting `x` gives only `f_dir(x) ≥ popcount(M−1)`. Hits inject into individual
+fibre-mates, so `f_mate` is the quantity the collision bound needs. The two
 arithmetic branches differ only in how this target meets
 `zeros(t) = bit_length(t) − popcount(t)`.
 
-- **`M = 2^j`.** Averaging gives `f_L(x)=j` exactly, and every non-singleton
-  fibre of `L` is a pair. The added vertex shares `r = popcount(b)` roots inside
-  `C`; projection nesting places the `C`-mate of each such root in a distinct
-  non-singleton fibre of `x` inside `L`. Those `r` directions are covered in the
-  parent, so they cannot contribute new-line hits, leaving at most
-  `j−r = zeros(t)`. This is proved on paper **provided every hit has a
-  large-slice witness**; that witness claim is the remaining gap in this branch.
-  The `--split` runs report `own_only = 0` in every exhaustive transition seen
-  so far.
+- **`M = 2^j`.** Averaging gives `f_dir(x)=f_mate(x)=j` exactly, and every
+  non-singleton fibre of `L` is a pair. The added vertex shares
+  `r = popcount(b)` roots inside `C`; projection nesting places the `C`-mate of
+  each such root in a distinct non-singleton fibre of `x` inside `L`. Those `r`
+  directions are covered in the parent, so they cannot contribute new-line hits,
+  leaving at most `j−r = zeros(t)`. This is proved on paper **provided every hit
+  has a large-slice witness**; that witness claim is the remaining gap in this
+  branch. The `--split` runs report `own_only = 0` in every exhaustive
+  transition seen so far.
 - **`M` not a power of two.** The injection gives only the lower bound
-  `f_L(x) ≥ popcount(M−1)`, which can exceed `zeros(t)`, so `zeros(M)` is not an
-  upper bound on the fibre count. For example `(t,M,a)=(10,6,5)` has
+  `f_dir(x) ≥ popcount(M−1)`, which can exceed `zeros(t)`, so `zeros(M)` is not
+  an upper bound on the fibre count. For example `(t,M,a)=(10,6,5)` has
   `zeros(t)=2`, `zeros(M)=1`, `popcount(M−1)=2`; `(21,12,10)` has `2, 2, 3`; and
-  `(26,14,13)` has `2, 1, 3`. A structural upper bound on `f_L(x)` is missing,
-  and after it the blocked fibre-mates must supply the gap down to `zeros(t)`.
-  Exhaustive hosts produce no non-power-of-two `M`, so this branch currently has
-  arithmetic evidence only.
+  `(26,14,13)` has `2, 1, 3`. A structural upper bound on `f_mate(x)` is
+  missing, and after it the blocked fibre-mates must supply the gap down to
+  `zeros(t)`. Exhaustive hosts produce no non-power-of-two `M`, so this branch
+  currently has arithmetic evidence only.
 
 The witness claim can be checked host-free in slice space. Reproduce with
 
@@ -518,8 +521,8 @@ any hit witnessed only by `C`, and counts configurations whose hits exceed
 `zeros(t)`. A host vertex on `v`'s line is adjacent to `L` exactly when its
 projection lies in `L-bar`; projected distance 1 is host distance 2. (The
 version in `c98e115` used distance 1, which made `own_only = 0` hold by
-construction, and merged roots across coordinates; its counts are void. Fixed
-in `51e81ad`.) The corrected scan at `(m,b)=(4,2)` gives 48 / 240 / 720 / 4,320
+construction, and merged roots across coordinates; its counts are void. Fixed in
+`51e81ad`.) The corrected scan at `(m,b)=(4,2)` gives 48 / 240 / 720 / 4,320
 configurations in `A(4,2)`, `A(5,2)`, `A(5,3)`, `A(6,3)`, each with one hit,
 `own_only = 0` and no bound failures; `A(4,3)`, `A(4,4)` and `A(5,4)` have no
 configurations. This matches the exhaustive `A(6,3)` counts and is bounded
@@ -572,7 +575,7 @@ The arithmetic scan above remains an independent check of the statement.
    remaining open step is the one-step collision inequality. In the
    unique-largest two-slice case this needs two lemmas: every hit has a
    large-slice witness (`own_only = 0`), and, for non-power-of-two `M`, a
-   structural upper bound on `f_L(x)` together with the blocked-fibre-mate
+   structural upper bound on `f_mate(x)` together with the blocked-fibre-mate
    count.
 3. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
    (Strategy 1) as an independent check. This is no longer needed for
