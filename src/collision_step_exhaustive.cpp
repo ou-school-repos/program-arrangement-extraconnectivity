@@ -31,7 +31,7 @@
 // size, SPLIT_SUMMARY also reports projection_checks (hits examined) and
 // projection_failures (hits with no large-slice witness, equivalently
 // pi_p(w) not in pi_p(L)).  The large-slice witness lemma asserts the latter
-// count is zero.
+// count is zero, so the tool exits nonzero if it is not.
 //
 // Example: collision_step_exhaustive 6 3 8 --tight=10
 
@@ -562,5 +562,5 @@ int main(int argc, char **argv) {
                         position + 1 == k ? "" : ",");
         std::printf(")\n");
     }
-    return violations == 0 ? 0 : 1;
+    return violations == 0 && projection_failures == 0 ? 0 : 1;
 }
