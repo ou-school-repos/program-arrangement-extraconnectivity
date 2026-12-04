@@ -32,6 +32,16 @@ def main() -> int:
         help="maximum tight witnesses per child size (default: all tight steps)",
     )
     parser.add_argument(
+        "--split",
+        action="store_true",
+        help="print per-coordinate increment splits from the C++ checker",
+    )
+    parser.add_argument(
+        "--split-limit",
+        type=int,
+        help="maximum split parents per child size (default: all)",
+    )
+    parser.add_argument(
         "--timeout",
         type=float,
         default=120,
@@ -47,6 +57,10 @@ def main() -> int:
         parser.error("--tight-limit must be nonnegative")
     if args.tight_limit is not None and not args.tight:
         parser.error("--tight-limit requires --tight")
+    if args.split_limit is not None and args.split_limit < 0:
+        parser.error("--split-limit must be nonnegative")
+    if args.split_limit is not None and not args.split:
+        parser.error("--split-limit requires --split")
 
     root = Path(__file__).resolve().parents[1]
     binary = root / "bin" / "collision_step_exhaustive"
@@ -59,6 +73,10 @@ def main() -> int:
         if args.tight:
             command.append(
                 "--tight" if args.tight_limit is None else f"--tight={args.tight_limit}"
+            )
+        if args.split:
+            command.append(
+                "--split" if args.split_limit is None else f"--split={args.split_limit}"
             )
         try:
             result = subprocess.run(
