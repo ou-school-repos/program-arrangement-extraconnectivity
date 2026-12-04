@@ -236,6 +236,26 @@ theorem E_list_strict_of_unique_max (a : ℕ) (l : List ℕ)
   have hmin : l.foldr max 0 < min a l.sum := lt_min hMa hMS
   omega
 
+/-- **Three or more slices force a tie.** If `a` is the largest slice size, the
+    other entries are positive, there are at least two of them, and the
+    multi-slice bound is an equality, then some other slice also has size `a`.
+    This is the contrapositive of `E_list_strict_of_unique_max`. -/
+theorem three_slices_tied (a : ℕ) (l : List ℕ)
+    (hmax : ∀ x ∈ l, x ≤ a) (hpos : ∀ x ∈ l, 0 < x)
+    (hlen : 2 ≤ l.length)
+    (heq : E_seq (a + l.sum) = E_seq a + (l.map E_seq).sum + l.sum) :
+    ∃ x ∈ l, x = a := by
+  by_contra h
+  have hlt : ∀ x ∈ l, x < a := by
+    intro x hx
+    have hxle := hmax x hx
+    have hne : x ≠ a := by
+      intro hxa
+      exact h ⟨x, hx, hxa⟩
+    omega
+  have hstrict := E_list_strict_of_unique_max a l hlt hpos hlen
+  omega
+
 /-! ## Multi-slice equality: the smallest slice gives the drop -/
 
 /-- **Smallest-slice drop.** Let `s` be the smallest slice and `l` the other
