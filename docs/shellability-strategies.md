@@ -110,8 +110,9 @@ tight, and this holds for every coordinate `p`:
 The averaging argument ignores this structure, and that is why it fails at the
 sizes listed in Strategy 1.
 
-**Shelling step (open lemma).** By induction on `k`, some slice `S_c` has a
-vertex `v` that can be removed while keeping that slice at maximum defect.
+**Shelling step (open lemma).** Under an induction hypothesis on `k`, a
+maximum-defect slice `S_c` has a vertex `v` that can be removed while keeping
+that slice at maximum defect.
 Removing `v` lowers the slice's defect by `popcount(a_c − 1)`. The cross term
 `R − |π_{−p}(S)|` drops by 1 if `π_{−p}(v)` is still covered by another slice;
 if this projection disappears, the cross term stays the same. To show:
@@ -157,16 +158,16 @@ every two-slice leftover, the pair has the same-block form
 
     b < M < 2T,   T = 2^{⌊log₂ b⌋},
 
-so both slices lie in one dyadic block `[T, 2T)`. Assuming Lemma B, this follows
-for every leftover: let `T` be the highest power of two at most `M`. If `M` were
-a power of two, the popcount equality would give
+so both slices lie in one dyadic block `[T, 2T)`. This follows from the proved
+Lemma B for every leftover: let `T` be the highest power of two at most `M`. If
+`M` were a power of two, the popcount equality would give
 `popcount(b−1)+1=popcount(R−1)`, so the smaller slice would supply a covered
 deletion, contradicting that the pair is a leftover. Thus `M` is not a power of
 two; Lemma B then forces `b ≥ T`, and by definition `M < 2T`. The scan confirms
 this deduction for all leftovers through `R=64`.
 
-**Proved: tied-largest configurations also supply a drop.** If the maximum part
-is repeated, the arithmetic drop exists as well.
+**Proved: tied-largest configurations have a size-compatible drop.** If the
+maximum part is repeated, the arithmetic drop exists as well.
 
 - With at least three slices, take the smallest slice `s` and let `B` be the sum
   of the rest. Equality forces `E(s+B) = E(s)+E(B)+s`, so Lemma B gives
@@ -177,9 +178,14 @@ is repeated, the arithmetic drop exists as well.
   `popcount(a−1)+1 = popcount(2a−1)` because `2a−1 = 2(a−1)+1`. Lean:
   `two_equal_slices_drop`.
 
-Thus every tied-largest equality configuration has a slice whose covered removal
-has exactly the required drop. This closes the arithmetic part of the tied case;
-the scan's tied-largest rows were already backed by the same computation.
+These results identify a slice size whose covered removal has the required drop;
+they do not by themselves prove shellability. Turning the size into an actual
+vertex also uses that the slice has maximum defect, the inductive shellability
+claim in one fewer coordinate, and projection coverage. The slice defect and
+nesting conclusions follow from equality in the coordinate-split bound; in
+finite hosts they are also checked by `sliceDfail` and `nestfail`. Thus the tied
+case's arithmetic is proved, while its geometric shelling step remains part of
+the induction rather than a consequence of the popcount lemmas alone.
 
 **Uncovered-removable source check.** `src/max_defect_exhaustive.cpp` now also
 checks each two-slice leftover directly. For every maximum-defect set and every
@@ -187,11 +193,18 @@ coordinate whose slice sizes are a leftover `(M,b)`, it tests whether the larger
 slice has a vertex that is removable inside that slice and whose projection is
 not covered by the smaller slice. In `A(6,3)` this found
 
-|   R | maximum-defect sets | leftover checks | failures |
-| --: | ------------------: | --------------: | -------: |
-|   5 |              10,800 |          17,280 |        0 |
-|   9 |               2,160 |           4,320 |        0 |
-|  10 |               1,080 |           1,080 |        0 |
+|   R | maximum-defect sets | max-defect orbits | leftover checks | leftover orbits | failures |
+| --: | ------------------: | ----------------: | --------------: | --------------: | -------: |
+|   5 |              10,800 |                 4 |          17,280 |               4 |        0 |
+|   9 |               2,160 |                 1 |           4,320 |               1 |        0 |
+|  10 |               1,080 |                 1 |           1,080 |               1 |        0 |
+
+Orbits are under symbol and position permutations (`S_6 × S_3`). The raw check
+counts repeat configurations across these symmetries and across coordinates;
+they are not independent samples. In total these three rows cover six leftover
+orbits. The larger-host run `A(7,3), R=9` still times out, so there is no
+higher-dimensional evidence yet. The unrestricted search is particularly
+degenerate at `k=3`, where each slice has only two coordinates.
 
 There are no leftover pairs at `R = 6,7,8`, and `A(6,3)` has no maximum-defect
 set at `R = 11`. This is finite-host evidence for the geometric claim, not a
@@ -268,5 +281,7 @@ The arithmetic scan above remains an independent check of the statement.
 2. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
    (Strategy 1). This is independent of Strategy 2.
 3. Optionally formalize the full equality classification of `E_seq_list_sum_le`:
-   unique largest gives two slices, tied largest is covered by the drop lemmas,
-   and only the two-slice leftover geometry remains.
+   unique largest gives two slices, while tied-largest arithmetic drops are
+   provided by `smallest_slice_drop` and `two_equal_slices_drop`. The tied
+   geometric step still needs the slice-maximality, induction, and coverage
+   arguments listed above.
