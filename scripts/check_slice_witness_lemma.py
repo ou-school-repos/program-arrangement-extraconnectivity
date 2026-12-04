@@ -269,6 +269,16 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
         print(f"maximum-defect {m}-sets: {len(large_sets)}")
 
     configs = 0
+    box_set_counts: dict[tuple[int, ...], int] = {}
+    for large in large_sets:
+        box = coordinate_box(large)
+        box_shape = (len(box),) + tuple(
+            sorted(
+                (len({word[q] for word in box}) for q in range(d)),
+                reverse=True,
+            )
+        )
+        box_set_counts[box_shape] = box_set_counts.get(box_shape, 0) + 1
     own_only_total = 0
     max_hits = 0
     bound_failures = 0
@@ -366,6 +376,11 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
         f"box_bound_failures={box_failures} "
         f"max(box_mates-blocked-zeros(t)) by side lengths: {excess_text}"
     )
+    set_shape_text = " ".join(
+        f"{shape}:sets={count}"
+        for shape, count in sorted(box_set_counts.items(), reverse=True)
+    )
+    print(f"maximum-defect L sets by box size and side lengths: {set_shape_text}")
     return int(bound_failures > 0 or box_failures > 0)
 
 
