@@ -19,6 +19,16 @@ Usage:
     python3 scripts/check_shelling_slice_arithmetic.py
     python3 scripts/check_shelling_slice_arithmetic.py --max-r 64 --pair-check 400
     python3 scripts/check_shelling_slice_arithmetic.py --brute-force 40
+    python3 scripts/check_shelling_slice_arithmetic.py --zeros-table 64
+
+``--zeros-table T`` lists, for each parent size t <= T, the collision-step
+shapes where the added vertex joins the smaller of two slices: parent slices
+(M, a-1) and child slices (M, a), both equality pairs, with 1 < a < M. For each
+it prints zeros(t) = bit_length(t) - popcount(t), the allowance for the new-line
+hits, next to zeros(M), the singleton-style bound from the large slice alone.
+The deficit zeros(M) - zeros(t) is what the smaller slice must save. When M is
+a power of two the script asserts deficit = popcount(a-1), the number of roots
+the added vertex shares inside the smaller slice.
 
 For partitions with three or more slices the script also asserts the Lean
 theorem ``smallest_slice_drop``: the parts other than the smallest sum to a
@@ -121,6 +131,7 @@ def main() -> int:
     parser.add_argument("--max-r", type=int, default=64)
     parser.add_argument("--pair-check", type=int, default=400)
     parser.add_argument("--brute-force", type=int, default=40)
+    parser.add_argument("--zeros-table", type=int, default=0, metavar="T")
     args = parser.parse_args()
     if args.max_r < 2 or args.pair_check < 1:
         parser.error("require --max-r >= 2 and --pair-check >= 1")
@@ -188,7 +199,33 @@ def main() -> int:
             f"({size},{largest},{smaller})" for size, largest, smaller in leftovers
         )
     )
+    if args.zeros_table:
+        print_zeros_table(args.zeros_table)
     return 1 if counts["unclassified"] else 0
+
+
+def zeros(value: int) -> int:
+    """Zero bits of ``value`` below its leading one."""
+    return value.bit_length() - value.bit_count()
+
+
+def print_zeros_table(max_t: int) -> None:
+    """Print smaller-slice collision-step shapes with their zero-bit deficit."""
+    print("t M a zeros(t) zeros(M) deficit  (parent (M,a-1) -> child (M,a))")
+    for t in range(2, max_t + 1):
+        for a in range(2, (t + 1) // 2 + 1):
+            large = t + 1 - a
+            if large <= a:
+                continue
+            if equality_pair(a - 1, large) and equality_pair(a, large):
+                if large & (large - 1) == 0:
+                    # Power-of-two large slice: the saving is exactly the
+                    # number of roots v shares inside the smaller slice.
+                    assert zeros(large) - zeros(t) == (a - 1).bit_count()
+                print(
+                    f"{t} {large} {a} {zeros(t)} {zeros(large)} "
+                    f"{zeros(large) - zeros(t)}"
+                )
 
 
 if __name__ == "__main__":
