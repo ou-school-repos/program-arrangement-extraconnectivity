@@ -589,20 +589,24 @@ also diagnostics.
 **Hole accounting for the non-power case.** In the `(10,6,5)` shape, every
 maximum-defect `L` is either its own coordinate box or the full `8`-cube with
 two corners removed: of the 2,520 sets, 1,440 have box size 6 and 1,080 have box
-size 8, and own-only hits occur only for the latter. Box membership of an
-own-only hit is automatic: `w` agrees with `v ∈ L` in every coordinate except
-`q` and with its witness `c ∈ C` in coordinate `q`, so every coordinate of `w`
-occurs in the corresponding projection of `L`. Likewise, every hit is a
-fibre-mate of `x` in the box, and blocked mates lie in `C`; therefore
-`hits ≤ box_mates − blocked` is automatic. Neither check supports the hole idea.
-The substantive test is the box inequality `box_mates − blocked ≤ zeros(t)`,
-which depends on the coordinate side lengths of `L′` and the number of mates
-blocked by `C`. On all 8,640 admissible configurations:
+size 8, and own-only hits occur only for the latter. Here `L′` is the set of
+*valid* words of the symbol product `∏_q π_q(L)`: a word that repeats a symbol
+is not a vertex of `A(n,3)`, so `L′` can be strictly smaller than the full
+product of the side lengths, and `Σ_q (s_q − 1)` only upper-bounds its mate
+count. Box membership of an own-only hit is automatic: `w` agrees with `v ∈ L`
+in every coordinate except `q` and with its witness `c ∈ C` in coordinate `q`,
+so every coordinate of `w` occurs in the corresponding projection of `L`.
+Likewise, every hit is a fibre-mate of `x` in the box, and blocked mates lie in
+`C`; therefore `hits ≤ box_mates − blocked` is automatic. Neither check supports
+the hole idea. The substantive test is the box inequality
+`box_mates − blocked ≤ zeros(t)`, which depends on the valid box and the number
+of mates blocked by `C`. On all 10,800 admissible configurations:
 
 - `max_own_only = 1`, `max_lost = 1`, and `own_lost_failures = 0`, where `lost`
   counts `x`'s fibre-mates in `L′ ∖ L` (automatic, as above);
-- the 360 sets with side lengths `(3,2,1)` (box size 6) admit no admissible
-  `(L,C,v)` configurations;
+- the 360 sets with side lengths `(3,2,1)` and box size 6 give 2,160
+  configurations with 3 box mates and `blocked = 2`, so the gap is
+  `3 − 2 − 2 = −1`;
 - the 1,080 equal-box sets (4,320 configurations) have side lengths `(2,2,2)`
   but box size 6: the coordinate box has 8 words, two of them invalid, so `x`
   has 2 mates; with `blocked = 1` the gap is `2 − 1 − 2 = −1`;
@@ -610,25 +614,45 @@ blocked by `C`. On all 8,640 admissible configurations:
   `(2,2,2)` and box size 8: 3 mates, `blocked = 1`, so the gap is
   `3 − 1 − 2 = 0`.
 
+An earlier version of the scan counted shared roots once per adjacent point
+rather than once per tagged root. That stricter filter discarded the 2,160
+valid `(3,2,1)` configurations and reported a zero count for that group. The
+counts above use the corrected root count; the filter is now an assertion,
+since two maximum-defect memberships already force `popcount(b)` shared roots.
+
 The scan asserts `box_mates − blocked ≤ zeros(t)` and reports the largest gap
 separately by box size and side lengths. It passes for this one admissible shape
 in one slice space, tightly for the size-8 cube and with slack for the size-6
-box; this remains finite evidence, not a proof.
+boxes; this remains finite evidence, not a proof.
 
-**Next arithmetic shape `(t,M,a)=(21,12,10)`.** The script's
-`--family nested-8-4` generates one symmetry representative of a structured
-family: a 12-set formed by nesting a maximum-defect 4-face inside an 8-cube
-slice, with the two slices on a fourth coordinate. In `A(8,4)`, the scan finds
-16 admissible `(L,C,v)` configurations. Every one has 2 hits, equal to
+**Two generator families for `(21,12,10)`.** Maximum-defect 12-sets are too
+large to enumerate exhaustively, so two structured families give complementary
+samples.
+
+*Rectangle family.* `--family rectangle --sides 3,2,2` in `A(7,3)` produces 210
+maximum-defect 12-sets, each a full product on disjoint symbol sets and hence
+equal to its valid box. For `b=9` there are 5,040 configurations; the box has
+side lengths `(3,2,2)`, 4 mates and `blocked = 3`, so the gap is
+`4 − 3 − 2 = −1`. The other admissible parents `b=8` and `b=10` give 2,520 and
+5,040 configurations, again with gap `−1`, no own-only hits, and
+`bound_failures = 0`.
+
+*Nested 8+4 family.* `--family nested-8-4` in `A(8,4)` generates one symmetry
+representative of a 12-set formed by nesting a maximum-defect 4-face inside an
+8-cube slice, with the two slices on a fourth coordinate. The scan finds 16
+admissible `(L,C,v)` configurations. Every one has 2 hits, equal to
 `zeros(21)`. The valid coordinate box is a 16-point 4-cube; `x` has 4 box mates
 and `C` blocks 2, so `box_mates − blocked − zeros(21) = 0`. The old `L`-mate
-estimate fails in all 16 configurations, while the box inequality is tight. This
-is one structured family representative, not an enumeration of all
-maximum-defect 12-sets; no completeness comparison with `max_defect_exhaustive`
-is available at this size. Reproduce with:
+estimate fails in all 16 configurations, while the box inequality is tight.
+There is one own-only hit per configuration, again covered by the lost-mate and
+box bounds. Reproduce with:
 
     python3 scripts/check_slice_witness_lemma.py --n 8 --d 4 --m 12 --b 9 \
         --family nested-8-4
+
+Neither family enumerates all maximum-defect 12-sets, and no completeness
+comparison with `max_defect_exhaustive` is available at this size. They are
+finite evidence, not a proof.
 
 The scan now rejects a shape unless both `(M,b)` and `(M,b+1)` are equality
 pairs. For `M=6` only `b=4` passes, so the earlier `b=1,2,3` rows are not
