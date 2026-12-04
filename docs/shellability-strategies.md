@@ -467,14 +467,57 @@ is exactly the required bound. This is proved on paper only, and only for the
 case `(2^j,1)`; smaller slices of size `>1` and the tied-largest three-slice
 cases remain open.
 
-For the remaining unique-largest two-slice cases, `--split` now reports the
-source of each hit when the child slice sizes are `(M,a)` with `1<a<M` and `v`
-lies in the smaller slice. `big_only` and `own_only` count hits with a parent
-witness only in the larger or `v`'s own slice; `both` counts hits with witnesses
-in both. Thus the categories are disjoint and sum to `Σc`, while a single hit
-may have witnesses in both slices. In `A(6,3)`, a `(4,2)` sample has one
+For the remaining unique-largest two-slice cases, `--split` reports the source
+of each hit when the child slice sizes are `(M,a)` with `1<a<M` and `v` lies in
+the smaller slice. `big_only` and `own_only` count hits with a parent witness
+only in the larger or `v`'s own slice; `both` counts hits with witnesses in
+both. The categories are disjoint and sum to `Σc`, while a single hit may have
+witnesses in both slices. In `A(6,3)`, a `(4,2)` sample has one
 larger-slice-only hit, while a `(4,3)` sample has one hit witnessed from both
-slices. This is diagnostic evidence, not a proof.
+slices. Every exhaustive run so far has `own_only = 0`.
+
+**Remaining two-slice case, `1 < a < M`.** Write `M` for the large slice,
+`b = a−1` for the smaller slice in the parent, `L` and `C` for the two slices,
+and `x ∈ L` for the vertex of `L` with the same `p`-deleted projection as `v`.
+Two effects have to be handled. First, a hit on a new `q`-line need not be
+witnessed by `L`; it may be adjacent only to a vertex of `C`. Second, even a hit
+witnessed by `L` injects into a fibre direction of `x`, but some of those
+directions are already covered inside `C`, and the corresponding mates can be
+blocked. Both are captured by the target
+
+    Σ_{new q} c_q ≤ f_L(x) − #{fibre-mates of x in L whose p-partner lies in C},
+
+where `f_L(x)` is the number of non-singleton fibres of `L` through `x`. The two
+arithmetic branches differ only in how this target meets
+`zeros(t) = bit_length(t) − popcount(t)`.
+
+- **`M = 2^j`.** Averaging gives `f_L(x)=j` exactly, and every non-singleton
+  fibre of `L` is a pair. The added vertex shares `r = popcount(b)` roots inside
+  `C`; projection nesting places the `C`-mate of each such root in a distinct
+  non-singleton fibre of `x` inside `L`. Those `r` directions are covered in the
+  parent, so they cannot contribute new-line hits, leaving at most
+  `j−r = zeros(t)`. This is proved on paper **provided every hit has a
+  large-slice witness**; that witness claim is the remaining gap in this branch.
+  The `--split` runs report `own_only = 0` in every exhaustive transition seen
+  so far.
+- **`M` not a power of two.** The injection gives only the lower bound
+  `f_L(x) ≥ popcount(M−1)`, which can exceed `zeros(t)`, so `zeros(M)` is not an
+  upper bound on the fibre count. For example `(t,M,a)=(10,6,5)` has
+  `zeros(t)=2`, `zeros(M)=1`, `popcount(M−1)=2`; `(21,12,10)` has `2, 2, 3`; and
+  `(26,14,13)` has `2, 1, 3`. A structural upper bound on `f_L(x)` is missing,
+  and after it the blocked fibre-mates must supply the gap down to `zeros(t)`.
+  Exhaustive hosts produce no non-power-of-two `M`, so this branch currently has
+  arithmetic evidence only.
+
+The witness claim can be checked host-free in slice space. Reproduce with
+
+    python3 scripts/check_slice_witness_lemma.py --n 5 --d 4 --m 4 --b 2
+
+which enumerates maximum-defect `(L,C,v)` configurations in `A(n,d)` and reports
+any hit witnessed only by `C`. Through the listed bounds the scan finds none:
+`(n,d)=(4,3),(4,4),(5,3),(5,4)` at `(m,b)=(4,2)` give `own_only = 0` over 11,760
+/ 4,368 / 147,840 / 483,360 configurations. This is bounded evidence, not a
+proof; it does not reach `M ≥ 8`.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
@@ -520,7 +563,11 @@ The arithmetic scan above remains an independent check of the statement.
    defect-subadditivity Lemma D.
 2. Prove or check the local collision increment in Strategy 3. Shellability is
    no longer the blocking input for the Hamming collision-maximality claim; the
-   remaining open step is the one-step collision inequality.
+   remaining open step is the one-step collision inequality. In the
+   unique-largest two-slice case this needs two lemmas: every hit has a
+   large-slice witness (`own_only = 0`), and, for non-power-of-two `M`, a
+   structural upper bound on `f_L(x)` together with the blocked-fibre-mate
+   count.
 3. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
    (Strategy 1) as an independent check. This is no longer needed for
    shellability.
