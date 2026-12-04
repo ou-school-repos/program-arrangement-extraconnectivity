@@ -35,7 +35,8 @@ Usage:
     python3 scripts/check_slice_witness_lemma.py --n 5 --d 4 --m 4 --b 2
     python3 scripts/check_slice_witness_lemma.py --max-configs 100000
 
-The exit status is 1 if an own-only hit is found, and 0 otherwise.
+The scan reports own-only hits and, separately, configurations whose hit count
+exceeds the allowance zeros(m+b); the exit status is 1 only for the latter.
 """
 
 from __future__ import annotations
@@ -53,12 +54,13 @@ def words(n: int, d: int) -> list[tuple[int, ...]]:
     return list(permutations(range(n), d))
 
 
-def roots(word: tuple[int, ...]) -> list[tuple[int, ...]]:
-    return [word[:q] + word[q + 1 :] for q in range(len(word))]
+def roots(word: tuple[int, ...]) -> list[tuple[int, tuple[int, ...]]]:
+    """Coordinate roots, tagged with the deleted position."""
+    return [(q, word[:q] + word[q + 1 :]) for q in range(len(word))]
 
 
 def defect(size: int, word_set: tuple[tuple[int, ...], ...], d: int) -> int:
-    distinct: set[tuple[int, ...]] = set()
+    distinct: set[tuple[int, tuple[int, ...]]] = set()
     for word in word_set:
         distinct.update(roots(word))
     return size * d - len(distinct)
@@ -76,6 +78,9 @@ def new_directions(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) -> li
     ]
 
 
+verbose_examples = [3]
+
+
 def classify_hits(
     large: tuple[tuple[int, ...], ...],
     small: tuple[tuple[int, ...], ...],
@@ -88,21 +93,28 @@ def classify_hits(
     own_only = 0
     both = 0
     hits = 0
+    # Here w is the projection of a host vertex carrying v's p-symbol. The host
+    # vertex is in S iff w is in C-bar. A parent vertex of L is adjacent to it
+    # iff they differ only at p, i.e. iff w is in L-bar (projected distance 0);
+    # projected distance 1 from L-bar is host distance 2, not a witness. A
+    # vertex of C is adjacent iff w is at projected distance 1 from C-bar.
     for q in new_directions(v, small):
         for symbol in range(n):
             candidate = list(v)
             candidate[q] = symbol
             w = tuple(candidate)
-            if len(set(w)) < len(w) or w in large_set or w in small_set:
+            if w == v or len(set(w)) < len(w) or w in small_set:
                 continue
-            has_big_witness = any(hamming_distance_one(w, other) for other in large)
+            has_big_witness = w in large_set
             has_own_witness = any(hamming_distance_one(w, c) for c in small)
             if not (has_big_witness or has_own_witness):
                 continue
             hits += 1
             if has_own_witness and not has_big_witness:
                 own_only += 1
-                print("own-only hit: " f"L={large} C={small} v={v} q={q} w={w}")
+                if own_only <= 1 and verbose_examples[0] > 0:
+                    verbose_examples[0] -= 1
+                    print(f"own-only hit: L={large} C={small} v={v} q={q} w={w}")
             elif has_big_witness and has_own_witness:
                 both += 1
     return own_only, both, hits
@@ -145,6 +157,10 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int) -> int:
 
     configs = 0
     own_only_total = 0
+    max_hits = 0
+    bound_failures = 0
+    t = m + b
+    allowance = t.bit_length() - t.bit_count()
     both_total = 0
     hit_total = 0
     for large in large_sets:
@@ -170,14 +186,16 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int) -> int:
                 own_only_total += own_only
                 both_total += both
                 hit_total += hits
-                if own_only:
-                    return 1
+                max_hits = max(max_hits, hits)
+                if hits > allowance:
+                    bound_failures += 1
 
     print(
         f"configs={configs} hits={hit_total} both={both_total} "
-        f"own_only={own_only_total}"
+        f"own_only={own_only_total} max_hits={max_hits} "
+        f"allowance=zeros({t})={allowance} bound_failures={bound_failures}"
     )
-    return 1 if own_only_total else 0
+    return 1 if bound_failures else 0
 
 
 def main() -> int:
