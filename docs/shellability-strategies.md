@@ -393,6 +393,28 @@ transitions; maximum increment 1 versus target 3) or `R=10` (2,160 parents,
 2,160 transitions; maximum increment −1 versus target 1). These are checks of
 the local inequality in that host, not a proof for all maximum-defect sets.
 
+**Per-coordinate split.** The checker's `--split[=N]` mode decomposes each valid
+step by coordinate. Let `t=|S|`, `p=popcount(t)`, and for each coordinate `q`
+where the deleted `q`-root of the added vertex `v` is new, let `c_q` be the
+number of vertices on the `q`-line through `v` that already lie in the external
+boundary of `S`; set `c_q=0` for covered coordinates. On every enumerated
+transition the checker verifies the exact identity
+
+    X(S ∪ {v}) − X(S) = 1 − p + Σ_q c_q.
+
+Since the target is `1 + bit_length(t) − 2p`, the one-step bound is equivalent
+to
+
+    Σ_q c_q ≤ bit_length(t) − popcount(t),
+
+the number of zero bits of `t` below its leading `1`. The checker reported zero
+identity failures in every completed run: `A(5,2)` for `R=2,…,6`, `A(6,3)` for
+`R=2,…,10`, `A(7,3)` for `R=2,…,7`, and `A(7,4)` for `R=2,…,4`. In `A(6,3)` the
+allowance is attained for `R=2,…,8`; at `R=9,10` the observed maxima are `Σc=1`
+versus 3 and `Σc=0` versus 2, which may only reflect the small host. The
+identity and the counting inequality are checked, not proved. Reproduce with
+`python3 scripts/check_collision_increment.py 6 3 --max-r 5 --split`.
+
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
 published characterisations of the extremal sets before reproving the binary
