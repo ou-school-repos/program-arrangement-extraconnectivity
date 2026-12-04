@@ -36,6 +36,13 @@ Usage:
     python3 scripts/check_slice_witness_lemma.py
     python3 scripts/check_slice_witness_lemma.py --n 5 --d 3 --m 4 --b 2
     python3 scripts/check_slice_witness_lemma.py --max-configs 100000
+    python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 8 --b 2 \
+        --family product
+
+``--family product`` generates the maximum-defect sets of size ``m = 2^j`` that
+are products of ``j`` disjoint symbol pairs on ``j`` coordinates. For ``A(6,3)``
+at ``m=8`` this produces all 90 maximum-defect 8-sets, matching the exhaustive
+count from ``src/max_defect_exhaustive.cpp``.
 
 The scan reports own-only hits and, separately, configurations whose hit count
 exceeds the allowance zeros(m+b); the exit status is 1 only for the latter.
@@ -44,7 +51,7 @@ exceeds the allowance zeros(m+b); the exit status is 1 only for the latter.
 from __future__ import annotations
 
 import argparse
-from itertools import combinations, permutations
+from itertools import combinations, permutations, product
 from math import comb
 
 
@@ -127,7 +134,34 @@ def shared_root_count(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) ->
     return sum(1 for c in small if v_roots & set(roots(c)))
 
 
-def scan(n: int, d: int, m: int, b: int, max_configs: int) -> int:
+def product_large_sets(n: int, m: int) -> list[tuple[tuple[int, ...], ...]]:
+    """Maximum-defect m-sets built as products of j disjoint symbol pairs.
+
+    Requires m = 2^j and one coordinate per pair. In A(6,3) at m=8 this
+    produces all 90 maximum-defect 8-sets, matching ``max_defect_exhaustive``.
+    """
+    if m < 2 or m & (m - 1):
+        raise SystemExit("product family requires m a power of two")
+    j = m.bit_length() - 1
+    if n < 2 * j:
+        raise SystemExit("product family requires n >= 2*log2(m)")
+    generated: set[tuple[tuple[int, ...], ...]] = set()
+
+    def build(remaining: tuple[int, ...], pairs: list[tuple[int, int]]) -> None:
+        if len(pairs) == j:
+            entries = []
+            for choice in product((0, 1), repeat=j):
+                entries.append(tuple(pair[choice[k]] for k, pair in enumerate(pairs)))
+            generated.add(tuple(sorted(entries)))
+            return
+        for pair in combinations(remaining, 2):
+            build(tuple(x for x in remaining if x not in pair), pairs + [pair])
+
+    build(tuple(range(n)), [])
+    return sorted(generated)
+
+
+def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     if not (0 < b and b + 1 < m):
         raise SystemExit("require 0 < b and b + 1 < m")
     if n < d:
@@ -139,23 +173,32 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int) -> int:
     target_small = e_seq(b)
     target_child = e_seq(b + 1)
 
-    total_needed = comb(len(alphabet), m)
-    print(
-        f"slice space A({n},{d}), |L|={m}, |C|={b}; "
-        f"max-defect {m}-sets <= {comb(len(alphabet), m)}"
-    )
-    if total_needed > 50_000_000:
+    if family == "product":
+        j = m.bit_length() - 1
+        if d != j:
+            raise SystemExit("product family requires d = log2(m)")
+        large_sets = product_large_sets(n, m)
         print(
-            f"warning: {total_needed} candidate large sets; "
-            "the scan may take a long time"
+            f"slice space A({n},{d}), |L|={m}, |C|={b}; "
+            f"product family ({len(large_sets)} sets)"
         )
-
-    large_sets = [
-        candidate
-        for candidate in combinations(alphabet, m)
-        if defect(m, candidate, d) == target_large
-    ]
-    print(f"maximum-defect {m}-sets: {len(large_sets)}")
+        assert all(defect(m, candidate, d) == target_large for candidate in large_sets)
+    else:
+        print(
+            f"slice space A({n},{d}), |L|={m}, |C|={b}; "
+            f"max-defect {m}-sets <= {comb(len(alphabet), m)}"
+        )
+        if comb(len(alphabet), m) > 50_000_000:
+            print(
+                f"warning: {comb(len(alphabet), m)} candidate large sets; "
+                "the scan may take a long time"
+            )
+        large_sets = [
+            candidate
+            for candidate in combinations(alphabet, m)
+            if defect(m, candidate, d) == target_large
+        ]
+        print(f"maximum-defect {m}-sets: {len(large_sets)}")
 
     configs = 0
     own_only_total = 0
@@ -207,8 +250,14 @@ def main() -> int:
     parser.add_argument("--m", type=int, default=4)
     parser.add_argument("--b", type=int, default=2)
     parser.add_argument("--max-configs", type=int, default=2_000_000)
+    parser.add_argument(
+        "--family",
+        choices=("exhaustive", "product"),
+        default="exhaustive",
+        help="enumerate all max-defect m-sets, or the disjoint-pair products",
+    )
     args = parser.parse_args()
-    return scan(args.n, args.d, args.m, args.b, args.max_configs)
+    return scan(args.n, args.d, args.m, args.b, args.max_configs, args.family)
 
 
 if __name__ == "__main__":
