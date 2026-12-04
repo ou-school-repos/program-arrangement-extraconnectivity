@@ -725,16 +725,21 @@ in the tight scans, with `box_mates` attaining `bit_length(M−1)`: `M=4` (2),
 
 **Direct finite check of (A).** `scripts/check_valid_box_bound.py` reads the
 `MAXSET` records from `max_defect_exhaustive --dump-max`, verifies their defect
-is `E(M)`, and checks every vertex of every emitted set. In `A(6,3)`, exhaustive
-enumeration gives:
+is `E(M)`, and checks every vertex of every emitted set. Exhaustive scans give:
 
-| `M` | Maximum-defect sets | Vertices checked | Maximum box mates | Bound | Failures |
-| --: | ------------------: | ---------------: | ----------------: | ----: | -------: |
-|   4 |                 540 |            2,160 |                 2 |     2 |        0 |
-|   6 |               2,520 |           15,120 |                 3 |     3 |        0 |
-|   8 |                  90 |              720 |                 3 |     3 |        0 |
-|   9 |               2,160 |           19,440 |                 4 |     4 |        0 |
-|  10 |               1,080 |           10,800 |                 4 |     4 |        0 |
+| Host | `M` | Maximum-defect sets | Vertices checked | Max box mates | Bound | Failures |
+|:---|---:|---:|---:|---:|---:|---:|
+| `A(5,3)` | 4 | 90 | 360 | 2 | 2 | 0 |
+| `A(5,3)` | 5 | 1,080 | 5,400 | 3 | 3 | 0 |
+| `A(5,3)` | 6 | 180 | 1,080 | 3 | 3 | 0 |
+| `A(6,3)` | 4 | 540 | 2,160 | 2 | 2 | 0 |
+| `A(6,3)` | 6 | 2,520 | 15,120 | 3 | 3 | 0 |
+| `A(6,3)` | 8 | 90 | 720 | 3 | 3 | 0 |
+| `A(6,3)` | 9 | 2,160 | 19,440 | 4 | 4 | 0 |
+| `A(6,3)` | 10 | 1,080 | 10,800 | 4 | 4 | 0 |
+| `A(7,3)` | 6 | 13,860 | 83,160 | 3 | 3 | 0 |
+| `A(7,3)` | 7 | 5,040 | 35,280 | 3 | 3 | 0 |
+| `A(7,3)` | 8 | 630 | 5,040 | 3 | 3 | 0 |
 
 For example, reproduce the `M=6` row with:
 
