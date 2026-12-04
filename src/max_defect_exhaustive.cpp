@@ -241,9 +241,6 @@ void consider(const std::vector<int> &chosen, const State &state) {
                 const int qb = __builtin_popcount(static_cast<unsigned>(b - 1));
                 if (M > b && qb + 1 != q) {
                     ++uncovered_removable_checks;
-                    if (count_orbits)
-                        leftover_orbit_representatives.insert(
-                            canonical_form(chosen));
                     // Lemma B guarantees qM == q once the smaller slice is not
                     // a covered deletion. Treat a mismatch as a failure rather
                     // than silently skipping the case.
@@ -255,6 +252,9 @@ void consider(const std::vector<int> &chosen, const State &state) {
                         print_set(chosen);
                         continue;
                     }
+                    if (count_orbits)
+                        leftover_orbit_representatives.insert(
+                            canonical_form(chosen));
                     // Lemma B same-block shape: T <= b < M < 2T.
                     const int T =
                         1 << (31 - __builtin_clz(static_cast<unsigned>(b)));
@@ -548,12 +548,13 @@ int main(int argc, char **argv) {
     std::printf("RESULT n=%d k=%d R=%d vertices=%d maxD_sets=%lld "
                 "nonshell=%lld maxX=%lld XH=%lld sliceDfail=%lld "
                 "nestfail=%lld sizeEqfail=%lld leftover_checks=%lld "
-                "leftover_fail=%lld leftover_shape_fail=%lld\n",
+                "leftover_fail=%lld leftover_shape_fail=%lld "
+                "leftover_qM_fail=%lld\n",
                 n, k, R, vertex_count, maximum_defect_sets, nonshellable_sets,
                 maximum_collisions, hamming_collisions, slice_defect_failures,
                 projection_nesting_failures, slice_size_equality_failures,
                 uncovered_removable_checks, uncovered_removable_failures,
-                leftover_shape_failures);
+                leftover_shape_failures, leftover_qM_failures);
     if (count_orbits)
         std::printf("ORBITS maxD_orbits=%zu leftover_orbits=%zu "
                     "(group S_%d x S_%d)\n",
