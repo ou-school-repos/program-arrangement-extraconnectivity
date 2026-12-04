@@ -723,6 +723,32 @@ in the tight scans, with `box_mates` attaining `bit_length(M−1)`: `M=4` (2),
 `box_mates=2 < 3`. This replaces the earlier plan of charging own-only hits to
 `L′ ∖ L`: the count is now a statement about the valid box and `C` alone.
 
+**Direct finite check of (A).** `scripts/check_valid_box_bound.py` reads the
+`MAXSET` records from `max_defect_exhaustive --dump-max`, verifies their defect
+is `E(M)`, and checks every vertex of every emitted set. In `A(6,3)`, exhaustive
+enumeration gives:
+
+| `M` | Maximum-defect sets | Vertices checked | Maximum box mates | Bound | Failures |
+|---:|---:|---:|---:|---:|---:|
+| 4 | 540 | 2,160 | 2 | 2 | 0 |
+| 6 | 2,520 | 15,120 | 3 | 3 | 0 |
+| 8 | 90 | 720 | 3 | 3 | 0 |
+| 9 | 2,160 | 19,440 | 4 | 4 | 0 |
+| 10 | 1,080 | 10,800 | 4 | 4 | 0 |
+
+For example, reproduce the `M=6` row with:
+
+    ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
+        python3 scripts/check_valid_box_bound.py --n 6 --k 3 --m 6
+
+These are exhaustive checks in one host, not a proof of (A) for arbitrary
+`A(n,k)`.
+
+The allowance arithmetic in (1)–(2) is checked through `M=2000` by
+`python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000`;
+that run checks 9,110 admissible pairs. The bit-length conclusion is an equality,
+as shown above.
+
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
 published characterisations of the extremal sets before reproving the binary
