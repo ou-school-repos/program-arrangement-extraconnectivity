@@ -275,12 +275,6 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     mate_failures = 0
     own_lost_failures = 0
     hole_bound_failures = 0
-    box_failures = 0
-    max_box_slack = None
-    equal_box_configs = 0
-    equal_box_max_slack = None
-    proper_box_configs = 0
-    proper_box_max_slack = None
     max_fmate = 0
     max_blocked = 0
     max_own_only = 0
@@ -340,7 +334,7 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                 if hits > len(box_mates) - blocked:
                     hole_bound_failures += 1
                 excess = len(box_mates) - blocked - allowance
-                box_shape = tuple(
+                box_shape = (len(box),) + tuple(
                     sorted(
                         (len({word[q] for word in box}) for q in range(d)),
                         reverse=True,
