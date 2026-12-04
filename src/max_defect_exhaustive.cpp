@@ -11,7 +11,9 @@
 // shared roots; by E_seq(R)-E_seq(R-1)=popcount(R-1), removing that vertex
 // leaves a maximum-defect (R-1)-set.
 //
-// Usage: max_defect_exhaustive n k R [--all]
+// Usage: max_defect_exhaustive n k R [--all] [--binary] [--orbits]
+//   --orbits  also count maximum-defect sets and leftover checks up to the
+//             symmetry group S_n x S_k (symbols x positions).
 //
 // A(6,3) R=6 is feasible in a few seconds.  Larger hosts grow quickly.
 
@@ -22,6 +24,7 @@
 #include <functional>
 #include <iterator>
 #include <map>
+#include <numeric>
 #include <set>
 #include <string>
 #include <vector>
@@ -58,6 +61,7 @@ long long projection_nesting_failures = 0;
 long long slice_size_equality_failures = 0;
 long long uncovered_removable_failures = 0;
 long long uncovered_removable_checks = 0;
+long long leftover_shape_failures = 0;
 bool verbose = false;
 int maximum_fiber_size = 1 << 30;
 bool above_target_found = false;
@@ -96,6 +100,36 @@ struct State {
     }
 };
 
+void print_set(const std::vector<int> &chosen);
+
+// Orbit counting under the symmetry group S_n (symbols) x S_k (positions).
+bool count_orbits = false;
+std::vector<std::vector<int>> symbol_perms;
+std::vector<std::vector<int>> position_perms;
+std::set<std::vector<long long>> orbit_representatives;
+std::set<std::vector<long long>> leftover_orbit_representatives;
+
+std::vector<long long> canonical_form(const std::vector<int> &chosen) {
+    std::vector<long long> best;
+    std::vector<long long> codes(chosen.size());
+    for (const auto &pperm : position_perms) {
+        for (const auto &sperm : symbol_perms) {
+            for (std::size_t index = 0; index < chosen.size(); ++index) {
+                codes[index] = std::accumulate(
+                    pperm.begin(), pperm.end(), 0LL,
+                    [&](long long code, int position) {
+                        return code * n +
+                               sperm[vertices[chosen[index]][position]];
+                    });
+            }
+            std::sort(codes.begin(), codes.end());
+            if (best.empty() || codes < best)
+                best = codes;
+        }
+    }
+    return best;
+}
+
 void consider(const std::vector<int> &chosen, const State &state) {
     const long long defect = static_cast<long long>(R) * k - state.roots;
     if (defect > target_defect) {
@@ -108,6 +142,8 @@ void consider(const std::vector<int> &chosen, const State &state) {
         return;
 
     ++maximum_defect_sets;
+    if (count_orbits)
+        orbit_representatives.insert(canonical_form(chosen));
 
     bool all_slices_max_defect = true;
     bool all_projections_nested = true;
@@ -202,6 +238,19 @@ void consider(const std::vector<int> &chosen, const State &state) {
                 const int qb = __builtin_popcount(static_cast<unsigned>(b - 1));
                 if (M > b && qM == q && qb + 1 != q) {
                     ++uncovered_removable_checks;
+                    if (count_orbits)
+                        leftover_orbit_representatives.insert(
+                            canonical_form(chosen));
+                    // Lemma B same-block shape: T <= b < M < 2T.
+                    const int T =
+                        1 << (31 - __builtin_clz(static_cast<unsigned>(b)));
+                    if (!(T <= b && M < 2 * T)) {
+                        ++leftover_shape_failures;
+                        std::printf("LEFTOVER_SHAPE_FAIL position=%d M=%d "
+                                    "b=%d set:",
+                                    position, M, b);
+                        print_set(chosen);
+                    }
                     std::set<int> smaller_projection;
                     std::transform(
                         smaller->begin(), smaller->end(),
@@ -231,8 +280,15 @@ void consider(const std::vector<int> &chosen, const State &state) {
                             break;
                         }
                     }
-                    if (!found)
+                    if (!found) {
                         ++uncovered_removable_failures;
+                        if (uncovered_removable_failures <= 5) {
+                            std::printf("LEFTOVER_FAIL position=%d M=%d b=%d "
+                                        "set:",
+                                        position, M, b);
+                            print_set(chosen);
+                        }
+                    }
                 }
             }
         }
@@ -358,7 +414,8 @@ void print_set(const std::vector<int> &chosen) {
 
 int main(int argc, char **argv) {
     if (argc < 4) {
-        std::fprintf(stderr, "usage: %s n k R [--all] [--binary]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s n k R [--all] [--binary] [--orbits]\n",
+                     argv[0]);
         return 2;
     }
 
@@ -371,6 +428,8 @@ int main(int argc, char **argv) {
             verbose = true;
         else if (option == "--binary")
             maximum_fiber_size = 2;
+        else if (option == "--orbits")
+            count_orbits = true;
         else {
             std::fprintf(stderr, "unknown option: %s\n", option.c_str());
             return 2;
@@ -445,6 +504,21 @@ int main(int argc, char **argv) {
     std::fprintf(stderr, "A(%d,%d) R=%d vertices=%d E=%lld XH=%lld\n", n, k, R,
                  vertex_count, target_defect, hamming_collisions);
 
+    if (count_orbits) {
+        std::vector<int> perm(n);
+        for (int symbol = 0; symbol < n; ++symbol)
+            perm[symbol] = symbol;
+        do
+            symbol_perms.push_back(perm);
+        while (std::next_permutation(perm.begin(), perm.end()));
+        perm.assign(k, 0);
+        for (int position = 0; position < k; ++position)
+            perm[position] = position;
+        do
+            position_perms.push_back(perm);
+        while (std::next_permutation(perm.begin(), perm.end()));
+    }
+
     State state;
     state.multiplicity.assign(root_count, 0);
     std::vector<int> chosen;
@@ -460,11 +534,17 @@ int main(int argc, char **argv) {
     std::printf("RESULT n=%d k=%d R=%d vertices=%d maxD_sets=%lld "
                 "nonshell=%lld maxX=%lld XH=%lld sliceDfail=%lld "
                 "nestfail=%lld sizeEqfail=%lld leftover_checks=%lld "
-                "leftover_fail=%lld\n",
+                "leftover_fail=%lld leftover_shape_fail=%lld\n",
                 n, k, R, vertex_count, maximum_defect_sets, nonshellable_sets,
                 maximum_collisions, hamming_collisions, slice_defect_failures,
                 projection_nesting_failures, slice_size_equality_failures,
-                uncovered_removable_checks, uncovered_removable_failures);
+                uncovered_removable_checks, uncovered_removable_failures,
+                leftover_shape_failures);
+    if (count_orbits)
+        std::printf("ORBITS maxD_orbits=%zu leftover_orbits=%zu "
+                    "(group S_%d x S_%d)\n",
+                    orbit_representatives.size(),
+                    leftover_orbit_representatives.size(), n, k);
     if (maximum_collisions >= 0) {
         std::printf("best:");
         print_set(best_set);
