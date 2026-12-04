@@ -61,10 +61,11 @@ into nested maximum-defect slices of sizes 8 and 4 in three remaining
 coordinates. The 8-slice is a 2-by-2-by-2 product and the 4-slice is a
 contained 2-by-2-by-1 product.
 
-The exit status is 1 if the scan finds an own-only hit, a configuration over
-the allowance zeros(m+b), or a hit count above the proposed unblocked-fibre-
-mate count. The latter two conditions can differ: the collision allowance may
-hold even when the intermediate mate estimate fails.
+The exit status is 1 only if a configuration exceeds the collision allowance
+``zeros(m+b)`` or violates the box inequality
+``box_mates - blocked <= zeros(m+b)``. Own-only hits and failures of the
+intermediate unblocked-fibre-mate estimate are diagnostics; the collision
+allowance can hold even when that estimate fails.
 """
 
 from __future__ import annotations
