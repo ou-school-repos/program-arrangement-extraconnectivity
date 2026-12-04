@@ -50,8 +50,10 @@ count from ``src/max_defect_exhaustive.cpp``.
 ``--family stdin`` reads ``MAXSET`` lines from ``max_defect_exhaustive
 --dump-max``, which reaches non-power-of-two sizes.
 
-The scan reports own-only hits and, separately, configurations whose hit count
-exceeds the allowance zeros(m+b); the exit status is 1 only for the latter.
+The exit status is 1 if the scan finds an own-only hit, a configuration over
+the allowance zeros(m+b), or a hit count above the proposed unblocked-fibre-
+mate count. The latter two conditions can differ: the collision allowance may
+hold even when the intermediate mate estimate fails.
 """
 
 from __future__ import annotations
@@ -145,7 +147,11 @@ def shared_root_count(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) ->
 def read_max_sets(stream) -> list[tuple[tuple[int, ...], ...]]:
     """Read ``MAXSET`` lines printed by ``max_defect_exhaustive --dump-max``."""
     sets = []
+    expected_count = None
     for line in stream:
+        summary = re.search(r"maxD_sets=(\d+)", line)
+        if summary:
+            expected_count = int(summary.group(1))
         if not line.startswith("MAXSET"):
             continue
         entries = []
@@ -153,7 +159,13 @@ def read_max_sets(stream) -> list[tuple[tuple[int, ...], ...]]:
             entries.append(tuple(int(part) for part in match.split(",")))
         if entries:
             sets.append(tuple(sorted(entries)))
-    return sorted(set(sets))
+    unique_sets = sorted(set(sets))
+    if expected_count is not None and len(unique_sets) != expected_count:
+        raise SystemExit(
+            f"enumerator reported {expected_count} maximum-defect sets, "
+            f"but supplied {len(unique_sets)} distinct MAXSET records"
+        )
+    return unique_sets
 
 
 def fibre_mates(x: tuple[int, ...], large: tuple[tuple[int, ...], ...]):
@@ -264,7 +276,9 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                         f"configs={configs - 1} hits={hit_total} "
                         f"both={both_total} own_only={own_only_total}"
                     )
-                    return 1 if own_only_total else 0
+                    return int(
+                        own_only_total > 0 or bound_failures > 0 or mate_failures > 0
+                    )
                 own_only, both, hits = classify_hits(large, small, v, n)
                 own_only_total += own_only
                 both_total += both
@@ -286,7 +300,7 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
         f"max_fmate={max_fmate} max_blocked={max_blocked} "
         f"mate_failures={mate_failures}"
     )
-    return 1 if bound_failures or mate_failures else 0
+    return int(own_only_total > 0 or bound_failures > 0 or mate_failures > 0)
 
 
 def main() -> int:
