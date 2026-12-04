@@ -446,14 +446,14 @@ has no separate size restriction. Since `S` lies in one `p`-slice, the
 Because `v`'s `p`-symbol is new, its `p`-root is the only root it shares with
 `S` (maximum defect gives `popcount(t)=1` shared roots). Let `u∈L` have that
 `p`-root. For a new coordinate `q≠p`, each hit `w` counted by `c_q` carries
-`v`'s `p`-symbol and is adjacent to some `s∈S`. Since `w` and `s` differ at
-`p`, they differ only there, so `s` is determined by `w` and differs from `u`
-only at `q`. Distinct hits give distinct `s`, hence
+`v`'s `p`-symbol and is adjacent to some `s∈S`. Since `w` and `s` differ at `p`,
+they differ only there, so `s` is determined by `w` and differs from `u` only at
+`q`. Distinct hits give distinct `s`, hence
 
     Σ_{new q} c_q ≤ Σ_{q≠p} (|q-fibre of u| − 1).
 
-Removing `u` from the slice-space set `L` lowers its defect by the number
-`f(u)` of non-singleton fibres through `u`, and the defect bound gives
+Removing `u` from the slice-space set `L` lowers its defect by the number `f(u)`
+of non-singleton fibres through `u`, and the defect bound gives
 `f(u) ≥ E(2^j) − E(2^j−1) = popcount(2^j−1) = j`. Let `N` be the number of
 non-singleton fibres. Then `Σ_u f(u) = D(L) + N` (a non-singleton fibre `F`
 contributes `|F|` to the left and `|F|−1` to `D`, so the difference is `N`), and
@@ -466,6 +466,15 @@ All inequalities are equalities: every non-singleton fibre is a pair, and
 is exactly the required bound. This is proved on paper only, and only for the
 case `(2^j,1)`; smaller slices of size `>1` and the tied-largest three-slice
 cases remain open.
+
+For the remaining unique-largest two-slice cases, `--split` now reports the
+source of each hit when the child slice sizes are `(M,a)` with `1<a<M` and `v`
+lies in the smaller slice. `big_only` and `own_only` count hits with a parent
+witness only in the larger or `v`'s own slice; `both` counts hits with witnesses
+in both. Thus the categories are disjoint and sum to `Σc`, while a single hit
+may have witnesses in both slices. In `A(6,3)`, a `(4,2)` sample has one
+larger-slice-only hit, while a `(4,3)` sample has one hit witnessed from both
+slices. This is diagnostic evidence, not a proof.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
