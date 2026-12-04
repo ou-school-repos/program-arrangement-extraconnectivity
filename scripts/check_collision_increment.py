@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-RESULT_RE = re.compile(r"^RESULT .*violations=(\d+)$", re.MULTILINE)
+RESULT_RE = re.compile(r"^RESULT .*transitions=(\d+).*violations=(\d+)$", re.MULTILINE)
 
 
 def main() -> int:
@@ -39,6 +39,7 @@ def main() -> int:
     subprocess.run(["make", "bin/collision_step_exhaustive"], cwd=root, check=True)
 
     failures = 0
+    total_transitions = 0
     for child_size in range(2, args.max_r + 1):
         command = [str(binary), str(args.n), str(args.k), str(child_size)]
         try:
@@ -65,10 +66,15 @@ def main() -> int:
                 f"CHECKER_ERROR child_size={child_size} "
                 f"exit={result.returncode} summaries={len(summaries)}"
             )
-        elif int(summaries[0]) != 0:
-            failures += 1
+        else:
+            total_transitions += int(summaries[0][0])
+            if int(summaries[0][1]) != 0:
+                failures += 1
 
-    print(f"WRAPPER_RESULT host=A({args.n},{args.k}) failures={failures}")
+    print(
+        f"WRAPPER_RESULT host=A({args.n},{args.k}) "
+        f"transitions={total_transitions} failures={failures}"
+    )
     return int(failures != 0)
 
 

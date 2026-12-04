@@ -105,8 +105,7 @@ for t in range(1, RMAX):
                             if slack < 0:
                                 dx_violations += 1
                                 print(
-                                    f"DX_FAIL t={t} slack={slack} "
-                                    f"parent={s} added={v}",
+                                    f"DX_FAIL t={t} slack={slack} parent={s} added={v}",
                                     flush=True,
                                 )
                         nxt.add(canon(t_val))
@@ -128,7 +127,6 @@ for t in range(1, RMAX):
     )
     if CHECK_DX:
         print(
-            f"  prefix collision steps={dx_transitions}, "
-            f"violations={dx_violations}",
+            f"  prefix collision steps={dx_transitions}, violations={dx_violations}",
             flush=True,
         )
