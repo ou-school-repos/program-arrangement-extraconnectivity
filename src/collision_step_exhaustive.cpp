@@ -8,11 +8,24 @@
 //
 //   X(S u {v}) - X(S) <= 1 + bit_length(R-1) - 2*popcount(R-1).
 //
-// Usage: collision_step_exhaustive n k R [--all] [--tight[=N]]
+// Usage: collision_step_exhaustive n k R [--all] [--tight[=N]] [--split[=N]]
 //
 // `--all` prints up to five violating transitions. `--tight` prints every
 // tight transition, with `--tight=N` limiting the output to the first N. Each
 // record includes root overlaps and parent slice sizes.
+//
+// `--split[=N]` decomposes every step.  Write N_q(S) for the vertices outside
+// S on the direction-q lines through S, and Ext(S) for their union.  Then
+// X(S) = sum_q |N_q(S)| - |Ext(S)|, and for a step with p covered roots
+//
+//   delta_dir_q = n-k  if v's q-root is new,  -1  if it is covered,
+//   delta_ext   = (new external vertices) - [p >= 1],
+//   delta       = [p >= 1] - p + sum_{q new} c_q,
+//
+// where c_q counts vertices of v's new q-line already in Ext(S).  The tool
+// checks this identity on every step and prints a histogram of sum c_q.  For
+// each parent with a tight step it prints every step (tight and not) of that
+// parent, up to N parents.
 //
 // Example: collision_step_exhaustive 6 3 8 --tight=10
 
@@ -47,11 +60,14 @@ long long target_delta;
 bool verbose = false;
 bool show_tight = false;
 long long tight_limit = -1;
+bool show_split = false;
+long long split_limit = -1;
 
 std::vector<std::vector<int>> vertices;
 std::vector<std::vector<int>> root_id;
 std::vector<std::vector<std::uint64_t>> neighbor_masks;
 std::vector<std::vector<int>> parents;
+std::map<std::vector<int>, int> vertex_ids;
 
 struct State {
     std::vector<int> multiplicity;
@@ -90,6 +106,16 @@ void collect(int start, std::vector<int> &chosen, State &state) {
         state.add(vertex, -1);
         chosen.pop_back();
     }
+}
+
+std::vector<std::uint64_t> external_mask(const std::vector<int> &chosen) {
+    std::vector<std::uint64_t> external(word_count, 0);
+    for (int vertex : chosen)
+        for (int word = 0; word < word_count; ++word)
+            external[word] |= neighbor_masks[vertex][word];
+    for (int vertex : chosen)
+        external[vertex >> 6] &= ~(std::uint64_t{1} << (vertex & 63));
+    return external;
 }
 
 long long collisions(const std::vector<int> &chosen) {
@@ -170,7 +196,8 @@ void print_slices(const std::vector<int> &parent) {
 
 int main(int argc, char **argv) {
     if (argc < 4) {
-        std::fprintf(stderr, "usage: %s n k R [--all] [--tight[=N]]\n",
+        std::fprintf(stderr,
+                     "usage: %s n k R [--all] [--tight[=N]] [--split[=N]]\n",
                      argv[0]);
         return 2;
     }
@@ -190,6 +217,17 @@ int main(int argc, char **argv) {
             tight_limit = std::strtoll(option.c_str() + 8, &end, 10);
             if (end == option.c_str() + 8 || *end != '\0' || tight_limit < 0) {
                 std::fprintf(stderr, "invalid tight witness limit: %s\n",
+                             option.c_str());
+                return 2;
+            }
+        } else if (option == "--split") {
+            show_split = true;
+        } else if (option.rfind("--split=", 0) == 0) {
+            show_split = true;
+            char *end = nullptr;
+            split_limit = std::strtoll(option.c_str() + 8, &end, 10);
+            if (end == option.c_str() + 8 || *end != '\0' || split_limit < 0) {
+                std::fprintf(stderr, "invalid split parent limit: %s\n",
                              option.c_str());
                 return 2;
             }
@@ -238,7 +276,6 @@ int main(int argc, char **argv) {
         }
     }
 
-    std::map<std::vector<int>, int> vertex_ids;
     for (int vertex = 0; vertex < vertex_count; ++vertex)
         vertex_ids[vertices[vertex]] = vertex;
 
@@ -279,6 +316,9 @@ int main(int argc, char **argv) {
     long long transitions = 0;
     long long violations = 0;
     long long tight_transitions = 0;
+    long long split_identity_failures = 0;
+    long long split_parents_shown = 0;
+    std::map<long long, long long> sum_c_histogram;
     int tight_shown = 0;
     long long maximum_delta = -1000000000;
     std::vector<int> best_parent;
@@ -293,6 +333,9 @@ int main(int argc, char **argv) {
                 ++count[root_id[position][vertex]];
 
         const long long parent_x = collisions(parent);
+        const std::vector<std::uint64_t> external = external_mask(parent);
+        bool parent_tight = false;
+        std::vector<std::string> split_lines;
 
         for (int vertex = 0; vertex < vertex_count; ++vertex) {
             if (std::find(parent.begin(), parent.end(), vertex) != parent.end())
@@ -311,6 +354,60 @@ int main(int argc, char **argv) {
             const long long child_x = collisions(child);
             const long long delta = child_x - parent_x;
             ++transitions;
+
+            // Collisions c_q on each new line of v, and the identity check.
+            std::vector<int> c(k, -1);
+            long long sum_c = 0;
+            for (int position = 0; position < k; ++position) {
+                if (count[root_id[position][vertex]] >= 1)
+                    continue;
+                std::vector<int> used_symbols(n, 0);
+                for (int other = 0; other < k; ++other)
+                    if (other != position)
+                        used_symbols[vertices[vertex][other]] = 1;
+                c[position] = 0;
+                std::vector<int> word = vertices[vertex];
+                for (int symbol = 0; symbol < n; ++symbol) {
+                    if (used_symbols[symbol] ||
+                        symbol == vertices[vertex][position])
+                        continue;
+                    word[position] = symbol;
+                    const int id = vertex_ids[word];
+                    if (external[id >> 6] >> (id & 63) & 1)
+                        ++c[position];
+                }
+                sum_c += c[position];
+            }
+            const long long predicted = (p >= 1 ? 1 : 0) - p + sum_c;
+            if (predicted != delta)
+                ++split_identity_failures;
+            ++sum_c_histogram[sum_c];
+            if (delta == target_delta)
+                parent_tight = true;
+            if (show_split) {
+                std::string line =
+                    "SPLIT delta=" + std::to_string(delta) +
+                    (delta == target_delta
+                         ? " tight"
+                         : " slack=" + std::to_string(target_delta - delta)) +
+                    " dir=(";
+                for (int position = 0; position < k; ++position) {
+                    if (position)
+                        line += ",";
+                    line += std::to_string(c[position] < 0 ? -1 : n - k);
+                }
+                line += ") c=(";
+                for (int position = 0; position < k; ++position) {
+                    if (position)
+                        line += ",";
+                    line += c[position] < 0 ? "-" : std::to_string(c[position]);
+                }
+                line += ") sum_c=" + std::to_string(sum_c) + " added=(";
+                for (int position = 0; position < k; ++position)
+                    line += std::to_string(vertices[vertex][position]) +
+                            (position + 1 == k ? ")" : ",");
+                split_lines.push_back(line);
+            }
 
             if (delta == target_delta) {
                 ++tight_transitions;
@@ -352,7 +449,25 @@ int main(int argc, char **argv) {
                 }
             }
         }
+        if (show_split && parent_tight &&
+            (split_limit < 0 || split_parents_shown < split_limit)) {
+            ++split_parents_shown;
+            std::printf("SPLIT_PARENT parentX=%lld ", parent_x);
+            print_slices(parent);
+            std::printf(" parent:");
+            print_set(parent);
+            for (const auto &line : split_lines)
+                std::printf("%s\n", line.c_str());
+        }
     }
+
+    std::printf("SPLIT_SUMMARY R=%d bound_sum_c=%d identity_failures=%lld "
+                "sum_c_histogram:",
+                R, 32 - __builtin_clz(static_cast<unsigned>(R - 1)) - p,
+                split_identity_failures);
+    for (const auto &entry : sum_c_histogram)
+        std::printf(" %lld:%lld", entry.first, entry.second);
+    std::printf("\n");
 
     std::printf("RESULT n=%d k=%d R=%d parents=%zu transitions=%lld "
                 "maxDelta=%lld target=%lld tight=%lld violations=%lld\n",
