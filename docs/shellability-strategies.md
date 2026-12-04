@@ -580,17 +580,27 @@ Reproduce with
     ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
         python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 6 --b 4 --family stdin
 
-The command exits 1 because the proposed unblocked-mate estimate fails; the
-original collision allowance has `bound_failures=0`.
+The checker exits 1 only on a failure of the original allowance or of the
+hole-accounting inequality below. Own-only hits and unblocked-mate failures
+are reported as diagnostics; the original allowance has `bound_failures = 0`.
 
-**Hole check for the non-power case.** In the `(10,6,5)` shape, every maximum-
-defect `L` is either its own coordinate box or the full `8`-cube with two
-corners removed: of the 2,520 sets, 1,440 have box size 6 and 1,080 have box
-size 8. Every own-only hit lies in the box `L′` and, since it is not in `L`, in
-`L′ ∖ L`. The scan records `holes_checked = 4,320` and `hole_failures = 0`. This
-supports the proposed accounting — run the power-of-two argument on `L′` and
-charge own-only hits to the hole — but it is a single admissible shape in one
-slice space, not a proof.
+**Hole accounting for the non-power case.** In the `(10,6,5)` shape, every
+maximum-defect `L` is either its own coordinate box or the full `8`-cube with
+two corners removed: of the 2,520 sets, 1,440 have box size 6 and 1,080 have
+box size 8, and own-only hits occur only for the latter. Box membership of an
+own-only hit is automatic: `w` agrees with `v ∈ L` in every coordinate except
+`q` and with its witness `c ∈ C` in coordinate `q`, so every coordinate of `w`
+occurs in the corresponding projection of `L`. The informative test is that the
+hole pays for its hits. On all 8,640 admissible configurations:
+
+- `max_own_only = 1`, `max_lost = 1`, and `own_lost_failures = 0`, where
+  `lost` counts `x`'s fibre-mates in `L′ ∖ L`;
+- the number of `x`'s fibre-mates in `L′` is 3 and `blocked = 1`, so
+  `3 − 1 = 2 = zeros(10)`, with `hole_bound_failures = 0` and `max_hits = 2`.
+
+Thus `own_only ≤` mates lost to the hole and `hits ≤ f_mate(L′)(x) − blocked`
+both hold tightly for this shape. This is one admissible shape in one slice
+space, not a proof.
 
 The scan now rejects a shape unless both `(M,b)` and `(M,b+1)` are equality
 pairs. For `M=6` only `b=4` passes, so the earlier `b=1,2,3` rows are not
