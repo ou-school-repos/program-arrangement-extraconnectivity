@@ -360,6 +360,30 @@ the local inequality. It does not establish shellability, and its results do not
 cover other hosts. The root-count pruning relies on the general maximum defect
 theorem `D ≤ E(R)`, already proved in Lean.
 
+The equivalent natural-number statement used for formalization is
+
+    X(S ∪ {v}) + 2·popcount(t) ≤ X(S) + 1 + bit_length(t),   t=|S|.
+
+It is recorded as `CollisionIncrementBound` in
+`proofs/Arrangement/CollisionIncrementResearch.lean`; that file proves only the
+equivalence with the signed-difference form, not the bound. The thin Python
+wrapper `scripts/check_collision_increment.py` builds and runs the existing C++
+enumerator once per child size, without duplicating its transition search. For
+example, `python3 scripts/check_collision_increment.py 5 2 --max-r 7` checks
+1,080 transitions in `A(5,2)` with no violations. This is finite-host evidence
+only.
+
+Additional C++ runs on `A(6,3)` for child sizes `R=2,…,8` checked 35,280
+transitions with no violations. The bound is attained at several of these sizes,
+so the right-hand side appears sharp. These runs remain finite-host evidence.
+
+The exhaustive transition search timed out at 30 seconds for both `A(7,3), R=9`
+and `A(7,4), R=9`; neither produced a result. The symmetry-reduced prefix audit
+`scripts/max_defect_audit.py --check-dx` did reach `R=9`: it checked 160
+generated transitions for `k=3` and 209 for `k=4`, with no violations. These are
+only transitions reached by growth from a singleton, so they rely on
+shellability for completeness and are not exhaustive checks.
+
 In `A(6,3)`, the tool found no violations for `R=9` (90 parents, 2,160
 transitions; maximum increment 1 versus target 3) or `R=10` (2,160 parents,
 2,160 transitions; maximum increment −1 versus target 1). These are checks of
