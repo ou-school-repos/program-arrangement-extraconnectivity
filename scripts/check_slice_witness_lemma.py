@@ -38,11 +38,17 @@ Usage:
     python3 scripts/check_slice_witness_lemma.py --max-configs 100000
     python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 8 --b 2 \
         --family product
+    ./bin/max_defect_exhaustive 5 3 6 --dump-max | \
+        python3 scripts/check_slice_witness_lemma.py --n 5 --d 3 --m 6 --b 4 \
+        --family stdin
 
 ``--family product`` generates the maximum-defect sets of size ``m = 2^j`` that
 are products of ``j`` disjoint symbol pairs on ``j`` coordinates. For ``A(6,3)``
 at ``m=8`` this produces all 90 maximum-defect 8-sets, matching the exhaustive
 count from ``src/max_defect_exhaustive.cpp``.
+
+``--family stdin`` reads ``MAXSET`` lines from ``max_defect_exhaustive
+--dump-max``, which reaches non-power-of-two sizes.
 
 The scan reports own-only hits and, separately, configurations whose hit count
 exceeds the allowance zeros(m+b); the exit status is 1 only for the latter.
@@ -51,6 +57,8 @@ exceeds the allowance zeros(m+b); the exit status is 1 only for the latter.
 from __future__ import annotations
 
 import argparse
+import re
+import sys
 from itertools import combinations, permutations, product
 from math import comb
 
@@ -134,6 +142,26 @@ def shared_root_count(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) ->
     return sum(1 for c in small if v_roots & set(roots(c)))
 
 
+def read_max_sets(stream) -> list[tuple[tuple[int, ...], ...]]:
+    """Read ``MAXSET`` lines printed by ``max_defect_exhaustive --dump-max``."""
+    sets = []
+    for line in stream:
+        if not line.startswith("MAXSET"):
+            continue
+        entries = []
+        for match in re.findall(r"\(([^()]*)\)", line):
+            entries.append(tuple(int(part) for part in match.split(",")))
+        if entries:
+            sets.append(tuple(sorted(entries)))
+    return sorted(set(sets))
+
+
+def fibre_mates(x: tuple[int, ...], large: tuple[tuple[int, ...], ...]):
+    """Points of ``large`` sharing a coordinate root with ``x``."""
+    x_roots = set(roots(x))
+    return [other for other in large if other != x and x_roots & set(roots(other))]
+
+
 def product_large_sets(n: int, m: int) -> list[tuple[tuple[int, ...], ...]]:
     """Maximum-defect m-sets built as products of j disjoint symbol pairs.
 
@@ -173,7 +201,14 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     target_small = e_seq(b)
     target_child = e_seq(b + 1)
 
-    if family == "product":
+    if family == "stdin":
+        large_sets = read_max_sets(sys.stdin)
+        print(
+            f"slice space A({n},{d}), |L|={m}, |C|={b}; "
+            f"stdin sets ({len(large_sets)})"
+        )
+        assert all(defect(m, candidate, d) == target_large for candidate in large_sets)
+    elif family == "product":
         j = m.bit_length() - 1
         if d != j:
             raise SystemExit("product family requires d = log2(m)")
@@ -204,6 +239,9 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     own_only_total = 0
     max_hits = 0
     bound_failures = 0
+    mate_failures = 0
+    max_fmate = 0
+    max_blocked = 0
     t = m + b
     allowance = t.bit_length() - t.bit_count()
     both_total = 0
@@ -234,13 +272,21 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                 max_hits = max(max_hits, hits)
                 if hits > allowance:
                     bound_failures += 1
+                mates = fibre_mates(v, large)
+                blocked = sum(1 for other in mates if other in set(small))
+                max_fmate = max(max_fmate, len(mates))
+                max_blocked = max(max_blocked, blocked)
+                if hits > len(mates) - blocked:
+                    mate_failures += 1
 
     print(
         f"configs={configs} hits={hit_total} both={both_total} "
         f"own_only={own_only_total} max_hits={max_hits} "
-        f"allowance=zeros({t})={allowance} bound_failures={bound_failures}"
+        f"allowance=zeros({t})={allowance} bound_failures={bound_failures} "
+        f"max_fmate={max_fmate} max_blocked={max_blocked} "
+        f"mate_failures={mate_failures}"
     )
-    return 1 if bound_failures else 0
+    return 1 if bound_failures or mate_failures else 0
 
 
 def main() -> int:
@@ -252,7 +298,7 @@ def main() -> int:
     parser.add_argument("--max-configs", type=int, default=2_000_000)
     parser.add_argument(
         "--family",
-        choices=("exhaustive", "product"),
+        choices=("exhaustive", "product", "stdin"),
         default="exhaustive",
         help="enumerate all max-defect m-sets, or the disjoint-pair products",
     )
