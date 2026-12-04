@@ -712,44 +712,54 @@ follows from the single bound
 
 **Remaining structural lemma (A).** For a maximum-defect `M`-set `L` and
 `x ∈ L`, the valid box has at most `bit_length(M−1)` coordinate-neighbours of
-`x`. The binary expansion `M = Σ 2^{j_i}` should supply one direction per bit,
-and the repeat-exclusions in `box_mates` should prevent any further symbol from
-contributing. For `M = 2^j` this is the full cube, where (A) is an equality.
+`x`. The bound is governed by bit _positions_, not set bits: it is
+`bit_length(M−1)`, not `popcount(M)`. The case `M = 5 = 4+1` already rules out a
+literal "one direction per binary part" reading: there are only two parts, yet 3
+box mates occur (34,560 of the 54,000 checked vertices in `A(6,3)`). The
+intended induction is instead on the leading power. For non-power `M`, write
+
+    M = 2^{L−1} + M′,   1 ≤ M′ < 2^{L−1},
+
+so `bit_length(M−1) = L`. One would peel a maximum-defect `2^{L−1}` layer and
+charge the remaining `M′` vertices to at most one further direction, mirroring
+the top-power split already used in the allowance proof. For `M = 2^j` the set
+is the full cube and (A) is an equality with `j = bit_length(M−1)`.
 
 Status: the exact count, the blocked-mate lemma, (1), and (2) are proved. (A) is
 open and is the only missing ingredient of the valid-box inequality. It is sharp
 in the tight scans, with `box_mates` attaining `bit_length(M−1)`: `M=4` (2),
-`M=6` (3), `M=8` (3), and `M=12` (4); the overlapping `M=6` box of size 6 has
-`box_mates=2 < 3`. This replaces the earlier plan of charging own-only hits to
-`L′ ∖ L`: the count is now a statement about the valid box and `C` alone.
+`M=5` (3), `M=6` (3), `M=8` (3), and `M=12` (4); the overlapping `M=6` box of
+size 6 has `box_mates=2 < 3`. This replaces the earlier plan of charging
+own-only hits to `L′ ∖ L`: the count is now a statement about the valid box and
+`C` alone.
 
 **Direct finite check of (A).** `scripts/check_valid_box_bound.py` reads the
 `MAXSET` records from `max_defect_exhaustive --dump-max`, verifies their defect
 is `E(M)`, and checks every vertex of every emitted set. Exhaustive scans give:
 
-| Host | `M` | Maximum-defect sets | Vertices checked | Max box mates | Bound | Failures |
-|:---|---:|---:|---:|---:|---:|---:|
-| `A(5,3)` | 4 | 90 | 360 | 2 | 2 | 0 |
-| `A(5,3)` | 5 | 1,080 | 5,400 | 3 | 3 | 0 |
-| `A(5,3)` | 6 | 180 | 1,080 | 3 | 3 | 0 |
-| `A(6,3)` | 4 | 540 | 2,160 | 2 | 2 | 0 |
-| `A(6,3)` | 5 | 10,800 | 54,000 | 3 | 3 | 0 |
-| `A(6,3)` | 6 | 2,520 | 15,120 | 3 | 3 | 0 |
-| `A(6,3)` | 7 | 720 | 5,040 | 3 | 3 | 0 |
-| `A(6,3)` | 8 | 90 | 720 | 3 | 3 | 0 |
-| `A(6,3)` | 9 | 2,160 | 19,440 | 4 | 4 | 0 |
-| `A(6,3)` | 10 | 1,080 | 10,800 | 4 | 4 | 0 |
-| `A(7,3)` | 6 | 13,860 | 83,160 | 3 | 3 | 0 |
-| `A(7,3)` | 7 | 5,040 | 35,280 | 3 | 3 | 0 |
-| `A(7,3)` | 8 | 630 | 5,040 | 3 | 3 | 0 |
+| Host     | `M` | Maximum-defect sets | Vertices checked | Max box mates | Bound | Failures |
+| :------- | --: | ------------------: | ---------------: | ------------: | ----: | -------: |
+| `A(5,3)` |   4 |                  90 |              360 |             2 |     2 |        0 |
+| `A(5,3)` |   5 |               1,080 |            5,400 |             3 |     3 |        0 |
+| `A(5,3)` |   6 |                 180 |            1,080 |             3 |     3 |        0 |
+| `A(6,3)` |   4 |                 540 |            2,160 |             2 |     2 |        0 |
+| `A(6,3)` |   5 |              10,800 |           54,000 |             3 |     3 |        0 |
+| `A(6,3)` |   6 |               2,520 |           15,120 |             3 |     3 |        0 |
+| `A(6,3)` |   7 |                 720 |            5,040 |             3 |     3 |        0 |
+| `A(6,3)` |   8 |                  90 |              720 |             3 |     3 |        0 |
+| `A(6,3)` |   9 |               2,160 |           19,440 |             4 |     4 |        0 |
+| `A(6,3)` |  10 |               1,080 |           10,800 |             4 |     4 |        0 |
+| `A(7,3)` |   6 |              13,860 |           83,160 |             3 |     3 |        0 |
+| `A(7,3)` |   7 |               5,040 |           35,280 |             3 |     3 |        0 |
+| `A(7,3)` |   8 |                 630 |            5,040 |             3 |     3 |        0 |
 
 For example, reproduce the `M=6` row with:
 
     ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
         python3 scripts/check_valid_box_bound.py --n 6 --k 3 --m 6
 
-These are exhaustive checks in one host, not a proof of (A) for arbitrary
-`A(n,k)`.
+These are exhaustive checks in the listed hosts, not a proof of (A) for
+arbitrary `A(n,k)`.
 
 The allowance arithmetic in (1)–(2) is checked through `M=2000` by
 `python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000`;
