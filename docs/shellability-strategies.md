@@ -615,6 +615,21 @@ separately by box size and side lengths. It passes for this one admissible shape
 in one slice space, tightly for the size-8 cube and with slack for the size-6
 box; this remains finite evidence, not a proof.
 
+**Next arithmetic shape `(t,M,a)=(21,12,10)`.** The script's
+`--family nested-8-4` generates one symmetry representative of a structured
+family: a 12-set formed by nesting a maximum-defect 4-face inside an 8-cube
+slice, with the two slices on a fourth coordinate. In `A(8,4)`, the scan finds
+16 admissible `(L,C,v)` configurations. Every one has 2 hits, equal to
+`zeros(21)`. The valid coordinate box is a 16-point 4-cube; `x` has 4 box mates
+and `C` blocks 2, so `box_mates − blocked − zeros(21) = 0`. The old `L`-mate
+estimate fails in all 16 configurations, while the box inequality is tight. This
+is one structured family representative, not an enumeration of all
+maximum-defect 12-sets; no completeness comparison with `max_defect_exhaustive`
+is available at this size. Reproduce with:
+
+    python3 scripts/check_slice_witness_lemma.py --n 8 --d 4 --m 12 --b 9 \
+        --family nested-8-4
+
 The scan now rejects a shape unless both `(M,b)` and `(M,b+1)` are equality
 pairs. For `M=6` only `b=4` passes, so the earlier `b=1,2,3` rows are not
 maximum-defect shapes and are void.
