@@ -556,6 +556,29 @@ The 180 sets are those of `A(5,3)` (liftable to `A(7,4)` after adjoining two
 `p`-symbols), not necessarily every maximum-defect 6-set of the larger slice
 space, so this is bounded evidence for one shape.
 
+**The witness claim fails for a larger slice space.** Repeating the same exact
+scan with all 2,520 maximum-defect 6-sets in `A(6,3)` gives 8,640 admissible
+configurations. There are 12,960 hits, including 4,320 own-only hits; however,
+`max_hits = 2 = zeros(10)`, so the original collision bound still holds in
+every configuration. In 4,320 configurations the intermediate estimate
+`hits ≤ f_mate(x) − blocked` fails. For example, take
+
+    L = {(0,1,2),(0,1,3),(0,4,2),(0,4,3),(5,1,2),(5,1,3)}
+    C = {(0,1,2),(0,1,3),(5,1,2),(5,1,3)},  v = (0,4,2).
+
+Then `f_mate(x)=2`, one mate is blocked by `C`, and the two hits are one
+own-only point `(5,4,2)` and one hit witnessed by both slices. Thus a
+large-slice witness is not guaranteed for
+non-power-of-two `M`, and the blocked-mate injection alone cannot prove the
+collision bound in this case. The power-of-two witness claim remains open
+beyond the checked `M=4,8` cases. Reproduce with
+
+    ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
+        python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 6 --b 4 --family stdin
+
+The command exits 1 because the proposed unblocked-mate estimate fails; the
+original collision allowance has `bound_failures=0`.
+
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
 published characterisations of the extremal sets before reproving the binary
