@@ -24,9 +24,11 @@ For partitions with three or more slices the script also asserts the Lean
 theorem ``smallest_slice_drop``: the parts other than the smallest sum to a
 power of two, and the smallest slice gives the required popcount drop.
 
-``equality_partitions`` only follows chains of two-slice equalities, which is
-not obviously exhaustive. ``--brute-force N`` compares it against every
-partition of R for R <= N (default 40, about 40k partitions at R=40).
+Completeness of ``equality_partitions`` follows by peeling the smallest part:
+equality in the multi-slice squeeze forces both equality on the remaining
+partition and a two-slice equality between the peeled part and the tail sum.
+``--brute-force N`` remains a regression check against every partition of R
+for R <= N (default 40, about 40k partitions at R=40).
 """
 
 from __future__ import annotations
