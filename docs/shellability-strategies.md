@@ -526,7 +526,19 @@ construction, and merged roots across coordinates; its counts are void. Fixed in
 configurations in `A(4,2)`, `A(5,2)`, `A(5,3)`, `A(6,3)`, each with one hit,
 `own_only = 0` and no bound failures; `A(4,3)`, `A(4,4)` and `A(5,4)` have no
 configurations. This matches the exhaustive `A(6,3)` counts and is bounded
-evidence only; it does not reach `M ≥ 8`.
+evidence only.
+
+**First check at `M=8`.** The exhaustive checker reports 90 maximum-defect
+8-sets in `A(6,3)`. The product family produces exactly the same 90 sets, so the
+scan is complete for that slice space. Running `--family product` at `m=8`,
+`n=6`, `d=3` for `b=1,...,6` covers 17,280 admissible `(L,C,v)` configurations.
+Every one has `own_only = 0`, and the maximum hit count equals `zeros(8+b)` in
+each case (`2,2,1,2,1,1` for `b=1,...,6`). Reproduce, for example, with
+
+    python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 8 --b 2 --family product
+
+This is the first evidence beyond `M=4`; it is still one slice space and one
+generator family, so it is not a proof for general `M`.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
