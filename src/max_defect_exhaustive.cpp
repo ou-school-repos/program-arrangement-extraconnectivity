@@ -11,7 +11,7 @@
 // shared roots; by E_seq(R)-E_seq(R-1)=popcount(R-1), removing that vertex
 // leaves a maximum-defect (R-1)-set.
 //
-// Usage: max_defect_exhaustive n k R [--all] [--binary] [--orbits]
+// Usage: max_defect_exhaustive n k R [--all] [--binary] [--orbits] [--dump-max]
 //   --orbits  also count maximum-defect sets and leftover checks up to the
 //             symmetry group S_n x S_k (symbols x positions).
 //
@@ -64,6 +64,7 @@ long long uncovered_removable_checks = 0;
 long long leftover_shape_failures = 0;
 long long leftover_qM_failures = 0;
 bool verbose = false;
+bool dump_max_defect_sets = false;
 int maximum_fiber_size = 1 << 30;
 bool above_target_found = false;
 long long above_target_defect = 0;
@@ -143,6 +144,10 @@ void consider(const std::vector<int> &chosen, const State &state) {
         return;
 
     ++maximum_defect_sets;
+    if (dump_max_defect_sets) {
+        std::printf("MAXSET");
+        print_set(chosen);
+    }
     if (count_orbits)
         orbit_representatives.insert(canonical_form(chosen));
 
@@ -433,7 +438,8 @@ void print_set(const std::vector<int> &chosen) {
 
 int main(int argc, char **argv) {
     if (argc < 4) {
-        std::fprintf(stderr, "usage: %s n k R [--all] [--binary] [--orbits]\n",
+        std::fprintf(stderr,
+                     "usage: %s n k R [--all] [--binary] [--orbits] [--dump-max]\n",
                      argv[0]);
         return 2;
     }
@@ -449,6 +455,8 @@ int main(int argc, char **argv) {
             maximum_fiber_size = 2;
         else if (option == "--orbits")
             count_orbits = true;
+        else if (option == "--dump-max")
+            dump_max_defect_sets = true;
         else {
             std::fprintf(stderr, "unknown option: %s\n", option.c_str());
             return 2;
