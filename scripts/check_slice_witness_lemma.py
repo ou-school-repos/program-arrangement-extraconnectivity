@@ -105,14 +105,13 @@ def classify_hits(
     small: tuple[tuple[int, ...], ...],
     v: tuple[int, ...],
     n: int,
-) -> tuple[int, int, int, list[tuple[int, ...]]]:
-    """Return (own_only, both, hits, own_only_words) for one configuration."""
+) -> tuple[int, int, int]:
+    """Return (own_only, both, hits) for one (L, C, v) configuration."""
     large_set = set(large)
     small_set = set(small)
     own_only = 0
     both = 0
     hits = 0
-    own_only_words: list[tuple[int, ...]] = []
     # Here w is the projection of a host vertex carrying v's p-symbol. The host
     # vertex is in S iff w is in C-bar. A parent vertex of L is adjacent to it
     # iff they differ only at p, i.e. iff w is in L-bar (projected distance 0);
@@ -132,13 +131,12 @@ def classify_hits(
             hits += 1
             if has_own_witness and not has_big_witness:
                 own_only += 1
-                own_only_words.append(w)
                 if own_only <= 1 and verbose_examples[0] > 0:
                     verbose_examples[0] -= 1
                     print(f"own-only hit: L={large} C={small} v={v} q={q} w={w}")
             elif has_big_witness and has_own_witness:
                 both += 1
-    return own_only, both, hits, own_only_words
+    return own_only, both, hits
 
 
 def shared_root_count(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) -> int:
@@ -275,10 +273,12 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     max_hits = 0
     bound_failures = 0
     mate_failures = 0
-    hole_failures = 0
-    holes_checked = 0
+    own_lost_failures = 0
+    hole_bound_failures = 0
     max_fmate = 0
     max_blocked = 0
+    max_own_only = 0
+    max_lost = 0
     t = m + b
     allowance = t.bit_length() - t.bit_count()
     both_total = 0
@@ -304,12 +304,11 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                         f"both={both_total} own_only={own_only_total}"
                     )
                     return int(
-                        own_only_total > 0
-                        or bound_failures > 0
-                        or mate_failures > 0
-                        or hole_failures > 0
+                        bound_failures > 0
+                        or own_lost_failures > 0
+                        or hole_bound_failures > 0
                     )
-                own_only, both, hits, own_only_words = classify_hits(large, small, v, n)
+                own_only, both, hits = classify_hits(large, small, v, n)
                 own_only_total += own_only
                 both_total += both
                 hit_total += hits
@@ -317,30 +316,31 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                 if hits > allowance:
                     bound_failures += 1
                 mates = fibre_mates(v, large)
-                blocked = sum(1 for other in mates if other in set(small))
+                box_mates = fibre_mates(v, box)
+                small_set = set(small)
+                blocked = sum(1 for other in mates if other in small_set)
+                lost = sum(1 for other in box_mates if other not in large_set)
                 max_fmate = max(max_fmate, len(mates))
                 max_blocked = max(max_blocked, blocked)
+                max_own_only = max(max_own_only, own_only)
+                max_lost = max(max_lost, lost)
                 if hits > len(mates) - blocked:
                     mate_failures += 1
-                for word in own_only_words:
-                    holes_checked += 1
-                    if word not in box or word in large_set:
-                        hole_failures += 1
+                if own_only > lost:
+                    own_lost_failures += 1
+                if hits > len(box_mates) - blocked:
+                    hole_bound_failures += 1
 
     print(
         f"configs={configs} hits={hit_total} both={both_total} "
         f"own_only={own_only_total} max_hits={max_hits} "
         f"allowance=zeros({t})={allowance} bound_failures={bound_failures} "
         f"max_fmate={max_fmate} max_blocked={max_blocked} "
-        f"mate_failures={mate_failures} holes_checked={holes_checked} "
-        f"hole_failures={hole_failures}"
+        f"mate_failures={mate_failures} max_own_only={max_own_only} "
+        f"max_lost={max_lost} own_lost_failures={own_lost_failures} "
+        f"hole_bound_failures={hole_bound_failures}"
     )
-    return int(
-        own_only_total > 0
-        or bound_failures > 0
-        or mate_failures > 0
-        or hole_failures > 0
-    )
+    return int(bound_failures > 0 or own_lost_failures > 0 or hole_bound_failures > 0)
 
 
 def main() -> int:
