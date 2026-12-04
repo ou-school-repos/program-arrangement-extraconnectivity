@@ -414,15 +414,22 @@ identity failures in every completed run: `A(5,2)` for `R=2,…,6`, `A(6,3)` for
 `R=2,…,10`, `A(7,3)` for `R=2,…,7`, and `A(7,4)` for `R=2,…,4`. In `A(6,3)` the
 allowance is attained for `R=2,…,8`; at `R=9,10` the observed maxima are `Σc=1`
 versus 3 and `Σc=0` versus 2, which may only reflect the small host. The
-identity and the counting inequality are checked, not proved. Reproduce with
+counting inequality is checked, not proved. Reproduce with
 `python3 scripts/check_collision_increment.py 6 3 --max-r 5 --split`.
 
-The Lean file records the same reduction. It defines the covered-root count, the
-new-line hits, `CollisionSplitIdentity` and `ReducedCollisionBound`, and proves
-`collisionIncrementBound_of_split`: the defect-increment identity
-`ΔD = sharedRoots`, the split identity, and the counting bound together imply
-`CollisionIncrementBound`. The first two are stated as `Prop`s, not proved; the
-conditional reduction itself is checked.
+The Lean development now proves both identities. `CollisionIncrementResearch.lean`
+proves `defectIncrementIdentity`: inserting `v` raises the defect by
+`sharedRoots S v`. `CollisionSplitResearch.lean` proves `collisionSplitIdentity`
+in the general `v ∉ S` form, without maximum-defect hypotheses. Consequently
+`collisionIncrementBound_of_split` needs only the counting bound, so
+`ReducedCollisionBound` is the only remaining assumption:
+
+    Σ_{new q} c_q ≤ bit_length(t) − popcount(t).
+
+Both proofs use only the standard axioms. Both files are outside the default
+Lake roots; `CollisionSplitResearch.lean` imports `CollisionIncrementResearch`,
+so compile the latter first (or add the pair to a non-default research Lean
+target).
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
