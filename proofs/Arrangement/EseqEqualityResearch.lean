@@ -197,12 +197,18 @@ private lemma pow_two_mono (i j : ℕ) (h : i ≤ j) : 2 ^ i ≤ 2 ^ j := by
       2 ^ i ≤ 2 ^ j := ih
       _ ≤ 2 ^ (j + 1) := by rw [pow_succ]; omega
 
-/-- A two-slice equality pair that is a leftover has a low-bit gap. -/
+/-- **Two-slice classification.** Let `a < b` be a two-slice equality pair
+    whose smaller slice does *not* give the drop
+    (`popcount (a - 1) + 1 ≠ popcount (a + b - 1)`). Then it is a leftover:
+    the gap is below the lowest set bit of `a`, and the larger slice gives the
+    drop, `popcount (b - 1) = popcount (a + b - 1)`. So every two-slice
+    equality pair either has a smaller-slice drop or is a leftover; there is no
+    third (unclassified) kind. -/
 theorem EqPair_leftover_low_block (a b : ℕ) (ha : 0 < a) (hab : a < b)
     (heq : E_seq (a + b) = E_seq a + E_seq b + a)
-    (hlast : popcount (b - 1) = popcount (a + b - 1))
     (hno : popcount (a - 1) + 1 ≠ popcount (a + b - 1)) :
-    ∃ j, 2 ^ j ∣ a ∧ b - a < 2 ^ j := by
+    (∃ j, 2 ^ j ∣ a ∧ b - a < 2 ^ j) ∧
+      popcount (b - 1) = popcount (a + b - 1) := by
   have hp := (E_add_min_eq_iff a b (Nat.le_of_lt hab)).mp heq
   induction hp with
   | zero b => omega
@@ -217,11 +223,18 @@ theorem EqPair_leftover_low_block (a b : ℕ) (ha : 0 < a) (hab : a < b)
     have ha'lt : a - 2 ^ j < b - 2 ^ j := by omega
     have hsum' : a - 2 ^ j + (b - 2 ^ j) - 1 < 2 ^ (j + 1) := by omega
     by_cases hzero : a - 2 ^ j = 0
-    · refine ⟨j, ?_, ?_⟩
+    · refine ⟨⟨j, ?_, ?_⟩, ?_⟩
       · have haeq : a = 2 ^ j + (a - 2 ^ j) := (Nat.add_sub_of_le hTa).symm
         rw [haeq, hzero]
         simp
       · omega
+      · -- `a = 2^j`, `b = 2^j + c` with `0 < c < 2^j`.
+        have hc : b - 2 ^ j - 1 < 2 ^ j := by omega
+        have hB : b - 1 = 2 ^ j + (b - 2 ^ j - 1) := by omega
+        have hR : a + b - 1 = 2 ^ (j + 1) + (b - 2 ^ j - 1) := by
+          rw [pow_succ]; omega
+        rw [hB, hR, Arrangement.popcount_two_pow_add hc,
+          Arrangement.popcount_two_pow_add (by rw [pow_succ]; omega)]
     · have ha' : 0 < a - 2 ^ j := by omega
       have hlastA : popcount (a - 1) = popcount (a - 2 ^ j - 1) + 1 := by
         have hidx : a - 1 = 2 ^ j + (a - 2 ^ j - 1) := by omega
@@ -234,14 +247,12 @@ theorem EqPair_leftover_low_block (a b : ℕ) (ha : 0 < a) (hab : a < b)
         have hidx : a + b - 1 = 2 ^ (j + 1) +
             (a - 2 ^ j + (b - 2 ^ j) - 1) := by omega
         rw [hidx, Arrangement.popcount_two_pow_add (by simpa [pow_succ] using hsum')]
-      have hlast' : popcount (b - 2 ^ j - 1) =
-          popcount (a - 2 ^ j + (b - 2 ^ j) - 1) := by omega
       have hno' : popcount (a - 2 ^ j - 1) + 1 ≠
           popcount (a - 2 ^ j + (b - 2 ^ j) - 1) := by omega
       have heq' : E_seq ((a - 2 ^ j) + (b - 2 ^ j)) =
           E_seq (a - 2 ^ j) + E_seq (b - 2 ^ j) + (a - 2 ^ j) :=
         (E_add_min_eq_iff _ _ (Nat.le_of_lt ha'lt)).mpr hp
-      obtain ⟨i, hdiv, hgap⟩ := ih ha' ha'lt heq' hlast' hno'
+      obtain ⟨⟨i, hdiv, hgap⟩, hlast'⟩ := ih ha' ha'lt heq' hno'
       have hpowle : 2 ^ i ≤ a - 2 ^ j := Nat.le_of_dvd ha' hdiv
       have hij : i < j := by
         by_contra hnot
@@ -253,10 +264,11 @@ theorem EqPair_leftover_low_block (a b : ℕ) (ha : 0 < a) (hab : a < b)
         rw [pow_add]
         exact ⟨2 ^ d, by ring⟩
       have haeq : a = 2 ^ j + (a - 2 ^ j) := (Nat.add_sub_of_le hTa).symm
-      refine ⟨i, ?_, ?_⟩
+      refine ⟨⟨i, ?_, ?_⟩, ?_⟩
       · rw [haeq]
         exact dvd_add hdivT hdiv
-      omega
+      · omega
+      · omega
 
 /-! ## Multi-slice strictness with a unique largest slice -/
 
@@ -380,6 +392,66 @@ theorem smallest_slice_drop (s : ℕ) (l : List ℕ) (hs : 0 < s)
     rw [show t + 1 - 1 = t by omega, hidx]
     rw [← add_assoc] at h1
     omega
+
+/-- **No four slices.** An equality configuration has at most three slices.
+    Let `s ≤ t` be the two smallest slices and `l` the rest (at least two
+    slices, all `≥ t`). Tightness makes the tail `t :: l` an equality
+    configuration too, so `smallest_slice_drop` applies twice: `t + Σ l = 2^j`
+    and `Σ l = 2^{j'}`. Then `t = 2^j - 2^{j'} ≥ 2^{j'}`, while `Σ l ≥ 2t`,
+    which is impossible. -/
+theorem no_four_slices (s t : ℕ) (l : List ℕ) (hs : 0 < s) (hst : s ≤ t)
+    (htl : ∀ x ∈ l, t ≤ x) (hlen : 2 ≤ l.length)
+    (heq : E_seq (s + (t :: l).sum) + (t :: l).foldr max 0 =
+      E_seq s + ((t :: l).map E_seq).sum + (s + (t :: l).sum)) : False := by
+  have hsl : ∀ x ∈ t :: l, s ≤ x := by
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact hst
+    · exact le_trans hst (htl x hx)
+  have hlen' : 2 ≤ (t :: l).length := by simp; omega
+  obtain ⟨j, hj⟩ := (smallest_slice_drop s (t :: l) hs hsl hlen' heq).1
+  -- The tail is itself an equality configuration.
+  have htail := E_seq_list_sum_le (t :: l) ((t :: l).foldr max 0) le_rfl
+  have hle := foldr_max_le_sum (t :: l)
+  have hpair := E_add_min_le s (t :: l).sum
+  have h2s : 2 * s ≤ (t :: l).sum := by
+    match l, hlen with
+    | x :: y :: r, _ =>
+      have hx := htl x (by simp)
+      have hy := htl y (by simp)
+      simp only [List.sum_cons]
+      omega
+  have hmin : min s (t :: l).sum = s := min_eq_left (by omega)
+  have htailEq : E_seq (t :: l).sum + (t :: l).foldr max 0 =
+      ((t :: l).map E_seq).sum + (t :: l).sum := by omega
+  -- The maximum of `t :: l` is the maximum of `l`.
+  have hmax : (t :: l).foldr max 0 = l.foldr max 0 := by
+    match l, hlen with
+    | x :: r, _ =>
+      have hx := htl x (by simp)
+      change max t (max x (r.foldr max 0)) = max x (r.foldr max 0)
+      omega
+  have ht : 0 < t := lt_of_lt_of_le hs hst
+  have heq' : E_seq (t + l.sum) + l.foldr max 0 =
+      E_seq t + (l.map E_seq).sum + (t + l.sum) := by
+    simp only [List.sum_cons, List.map_cons, List.foldr_cons] at htailEq hmax ⊢
+    omega
+  obtain ⟨j', hj'⟩ := (smallest_slice_drop t l ht htl hlen heq').1
+  have hsum : (t :: l).sum = t + l.sum := by simp
+  have h2t : 2 * t ≤ l.sum := by
+    match l, hlen with
+    | x :: y :: r, _ =>
+      have hx := htl x (by simp)
+      have hy := htl y (by simp)
+      simp only [List.sum_cons]
+      omega
+  have hlt : j' < j := by
+    by_contra hnot
+    have := pow_two_mono j j' (Nat.le_of_not_gt hnot)
+    omega
+  have := pow_two_mono (j' + 1) j hlt
+  rw [pow_succ] at this
+  omega
 
 /-- **Two equal slices.** The remaining tied-largest case is exactly two equal
     slices `(a,a)`. The smaller (either) slice already gives the required drop,
