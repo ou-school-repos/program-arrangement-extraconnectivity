@@ -474,7 +474,8 @@ only in the larger or `v`'s own slice; `both` counts hits with witnesses in
 both. The categories are disjoint and sum to `Σc`, while a single hit may have
 witnesses in both slices. In `A(6,3)`, a `(4,2)` sample has one
 larger-slice-only hit, while a `(4,3)` sample has one hit witnessed from both
-slices. Every exhaustive run so far has `own_only = 0`.
+slices. In the power-of-two cases checked, `own_only = 0`; for the non-power
+case `M = 6` it fails, as recorded below.
 
 **Remaining two-slice case, `1 < a < M`.** Write `M` for the large slice,
 `b = a−1` for the smaller slice in the parent, `L` and `C` for the two slices,
@@ -490,9 +491,9 @@ blocked. Both are captured by the target
 where `f_mate(x) = Σ_q (|F_q(x)| − 1)` is the number of other points of `L` in a
 coordinate fibre through `x`, and `f_dir(x)` is the number of such fibres.
 Deleting `x` gives only `f_dir(x) ≥ popcount(M−1)`. Hits inject into individual
-fibre-mates, so `f_mate` is the quantity the collision bound needs. The two
-arithmetic branches differ only in how this target meets
-`zeros(t) = bit_length(t) − popcount(t)`.
+fibre-mates, so `f_mate` is the quantity the collision bound needs. For `M=2^j`
+this target meets `zeros(t) = bit_length(t) − popcount(t)` as below. For other
+`M` it is not sufficient in general, because hits can be own-only.
 
 - **`M = 2^j`.** Averaging gives `f_dir(x)=f_mate(x)=j` exactly, and every
   non-singleton fibre of `L` is a pair. The added vertex shares
@@ -501,16 +502,17 @@ arithmetic branches differ only in how this target meets
   directions are covered in the parent, so they cannot contribute new-line hits,
   leaving at most `j−r = zeros(t)`. This is proved on paper **provided every hit
   has a large-slice witness**; that witness claim is the remaining gap in this
-  branch. The `--split` runs report `own_only = 0` in every exhaustive
-  transition seen so far.
+  branch. It holds in the checked power-of-two cases (`M=4,8`). The `M=6`
+  counterexample below is non-power and does not refute this branch.
 - **`M` not a power of two.** The injection gives only the lower bound
   `f_dir(x) ≥ popcount(M−1)`, which can exceed `zeros(t)`, so `zeros(M)` is not
   an upper bound on the fibre count. For example `(t,M,a)=(10,6,5)` has
   `zeros(t)=2`, `zeros(M)=1`, `popcount(M−1)=2`; `(21,12,10)` has `2, 2, 3`; and
-  `(26,14,13)` has `2, 1, 3`. A structural upper bound on `f_mate(x)` is
-  missing, and after it the blocked fibre-mates must supply the gap down to
-  `zeros(t)`. Exhaustive hosts produce no non-power-of-two `M`, so this branch
-  currently has arithmetic evidence only.
+  `(26,14,13)` has `2, 1, 3`. The blocked-mate plan is not enough: for `M=6`
+  in the larger slice space `A(6,3)`, own-only hits occur and
+  `hits ≤ f_mate(x) − blocked` fails in 4,320 configurations, although
+  `hits ≤ zeros(10)=2` still holds. This branch needs an accounting of own-only
+  hits, not only an upper bound on `f_mate(x)`.
 
 The witness claim can be checked host-free in slice space. Reproduce with
 
@@ -540,14 +542,14 @@ each case (`2,2,1,2,1,1` for `b=1,...,6`). Reproduce, for example, with
 This is the first evidence beyond `M=4`; it is still one slice space and one
 generator family, so it is not a proof for general `M`.
 
-**First non-power check: `(t,M,a) = (10,6,5)`.** `max_defect_exhaustive 5 3 6
---dump-max` yields 180 maximum-defect 6-sets in `A(5,3)`. Feeding them to the
-scan with `b=4` gives 720 admissible `(L,C,v)` configurations, and in every one
-`f_mate(x) = 2`, exactly one mate is blocked by `C`, so `f_mate(x) − blocked =
-1`. Exactly one hit occurs, `own_only = 0`, and `zeros(10) = 2`. Thus the
-blocked-mate bound is tight (`1 = 1`) while the final allowance is not reached
-(`1 < 2`); this confirms the arithmetic plan for the smallest non-power entry
-instead of finding a counterexample. Reproduce with
+**First non-power check: `(t,M,a) = (10,6,5)`.**
+`max_defect_exhaustive 5 3 6 --dump-max` yields 180 maximum-defect 6-sets in
+`A(5,3)`. Feeding them to the scan with `b=4` gives 720 admissible `(L,C,v)`
+configurations, and in every one `f_mate(x) = 2`, exactly one mate is blocked by
+`C`, so `f_mate(x) − blocked = 1`. Exactly one hit occurs, `own_only = 0`, and
+`zeros(10) = 2`. Thus the blocked-mate bound is tight (`1 = 1`) while the final
+allowance is not reached (`1 < 2`); this confirms the arithmetic plan for the
+smallest non-power entry instead of finding a counterexample. Reproduce with
 
     ./bin/max_defect_exhaustive 5 3 6 --dump-max | \
         python3 scripts/check_slice_witness_lemma.py --n 5 --d 3 --m 6 --b 4 --family stdin
@@ -559,8 +561,8 @@ space, so this is bounded evidence for one shape.
 **The witness claim fails for a larger slice space.** Repeating the same exact
 scan with all 2,520 maximum-defect 6-sets in `A(6,3)` gives 8,640 admissible
 configurations. There are 12,960 hits, including 4,320 own-only hits; however,
-`max_hits = 2 = zeros(10)`, so the original collision bound still holds in
-every configuration. In 4,320 configurations the intermediate estimate
+`max_hits = 2 = zeros(10)`, so the original collision bound still holds in every
+configuration. In 4,320 configurations the intermediate estimate
 `hits ≤ f_mate(x) − blocked` fails. For example, take
 
     L = {(0,1,2),(0,1,3),(0,4,2),(0,4,3),(5,1,2),(5,1,3)}
@@ -568,10 +570,10 @@ every configuration. In 4,320 configurations the intermediate estimate
 
 Then `f_mate(x)=2`, one mate is blocked by `C`, and the two hits are one
 own-only point `(5,4,2)` and one hit witnessed by both slices. Thus a
-large-slice witness is not guaranteed for
-non-power-of-two `M`, and the blocked-mate injection alone cannot prove the
-collision bound in this case. The power-of-two witness claim remains open
-beyond the checked `M=4,8` cases. Reproduce with
+large-slice witness is not guaranteed for non-power-of-two `M`, and the
+blocked-mate injection alone cannot prove the collision bound in this case. The
+power-of-two witness claim remains open beyond the checked `M=4,8` cases.
+Reproduce with
 
     ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
         python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 6 --b 4 --family stdin
@@ -624,10 +626,10 @@ The arithmetic scan above remains an independent check of the statement.
 2. Prove or check the local collision increment in Strategy 3. Shellability is
    no longer the blocking input for the Hamming collision-maximality claim; the
    remaining open step is the one-step collision inequality. In the
-   unique-largest two-slice case this needs two lemmas: every hit has a
-   large-slice witness (`own_only = 0`), and, for non-power-of-two `M`, a
-   structural upper bound on `f_mate(x)` together with the blocked-fibre-mate
-   count.
+   unique-largest two-slice case, the power-of-two branch needs the large-slice
+   witness lemma (`own_only = 0`; checked at `M=4,8`, unproved), while the
+   non-power branch needs a way to account for own-only hits, since the
+   blocked-mate injection fails at `M=6`.
 3. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
    (Strategy 1) as an independent check. This is no longer needed for
    shellability.
