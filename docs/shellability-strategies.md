@@ -402,10 +402,10 @@ transition the checker verifies the exact identity
 
     X(S ∪ {v}) − X(S) = 1_{p≥1} − p + Σ_q c_q.
 
-For `t≥1`, `p=popcount(t)≥1`, so this simplifies to `1 − p + Σ_q c_q`.
-The `t=0` step has `p=0` and increment `Σ_q c_q`; its target is `1`. Since
-the empty parent has every `c_q=0`, the `t=0` step satisfies the bound
-directly. For `t≥1`, the one-step bound is equivalent to
+For `t≥1`, `p=popcount(t)≥1`, so this simplifies to `1 − p + Σ_q c_q`. The `t=0`
+step has `p=0` and increment `Σ_q c_q`; its target is `1`. Since the empty
+parent has every `c_q=0`, the `t=0` step satisfies the bound directly. For
+`t≥1`, the one-step bound is equivalent to
 
     Σ_q c_q ≤ bit_length(t) − popcount(t),
 
@@ -416,6 +416,13 @@ allowance is attained for `R=2,…,8`; at `R=9,10` the observed maxima are `Σc=
 versus 3 and `Σc=0` versus 2, which may only reflect the small host. The
 identity and the counting inequality are checked, not proved. Reproduce with
 `python3 scripts/check_collision_increment.py 6 3 --max-r 5 --split`.
+
+The Lean file records the same reduction. It defines the covered-root count, the
+new-line hits, `CollisionSplitIdentity` and `ReducedCollisionBound`, and proves
+`collisionIncrementBound_of_split`: the defect-increment identity
+`ΔD = sharedRoots`, the split identity, and the counting bound together imply
+`CollisionIncrementBound`. The first two are stated as `Prop`s, not proved; the
+conditional reduction itself is checked.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
