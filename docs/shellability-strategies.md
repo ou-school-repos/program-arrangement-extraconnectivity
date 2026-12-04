@@ -511,13 +511,19 @@ arithmetic branches differ only in how this target meets
 
 The witness claim can be checked host-free in slice space. Reproduce with
 
-    python3 scripts/check_slice_witness_lemma.py --n 5 --d 4 --m 4 --b 2
+    python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 4 --b 2
 
-which enumerates maximum-defect `(L,C,v)` configurations in `A(n,d)` and reports
-any hit witnessed only by `C`. Through the listed bounds the scan finds none:
-`(n,d)=(4,3),(4,4),(5,3),(5,4)` at `(m,b)=(4,2)` give `own_only = 0` over 11,760
-/ 4,368 / 147,840 / 483,360 configurations. This is bounded evidence, not a
-proof; it does not reach `M ≥ 8`.
+which enumerates maximum-defect `(L,C,v)` configurations in `A(n,d)`, reports
+any hit witnessed only by `C`, and counts configurations whose hits exceed
+`zeros(t)`. A host vertex on `v`'s line is adjacent to `L` exactly when its
+projection lies in `L-bar`; projected distance 1 is host distance 2. (The
+version in `c98e115` used distance 1, which made `own_only = 0` hold by
+construction, and merged roots across coordinates; its counts are void. Fixed
+in `51e81ad`.) The corrected scan at `(m,b)=(4,2)` gives 48 / 240 / 720 / 4,320
+configurations in `A(4,2)`, `A(5,2)`, `A(5,3)`, `A(6,3)`, each with one hit,
+`own_only = 0` and no bound failures; `A(4,3)`, `A(4,4)` and `A(5,4)` have no
+configurations. This matches the exhaustive `A(6,3)` counts and is bounded
+evidence only; it does not reach `M ≥ 8`.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
