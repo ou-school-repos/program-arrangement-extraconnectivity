@@ -335,6 +335,7 @@ int main(int argc, char **argv) {
         const long long parent_x = collisions(parent);
         const std::vector<std::uint64_t> external = external_mask(parent);
         bool parent_tight = false;
+        bool parent_has_slice_case = false;
         std::vector<std::string> split_lines;
 
         for (int vertex = 0; vertex < vertex_count; ++vertex) {
@@ -357,6 +358,7 @@ int main(int argc, char **argv) {
 
             // Collisions c_q on each new line of v, and the identity check.
             std::vector<int> c(k, -1);
+            std::vector<std::vector<int>> hit_vertices(k);
             long long sum_c = 0;
             for (int position = 0; position < k; ++position) {
                 if (count[root_id[position][vertex]] >= 1)
@@ -373,8 +375,11 @@ int main(int argc, char **argv) {
                         continue;
                     word[position] = symbol;
                     const int id = vertex_ids[word];
-                    if (external[id >> 6] >> (id & 63) & 1)
+                    if (external[id >> 6] >> (id & 63) & 1) {
                         ++c[position];
+                        if (show_split)
+                            hit_vertices[position].push_back(id);
+                    }
                 }
                 sum_c += c[position];
             }
@@ -402,7 +407,61 @@ int main(int argc, char **argv) {
                         line += ",";
                     line += c[position] < 0 ? "-" : std::to_string(c[position]);
                 }
-                line += ") sum_c=" + std::to_string(sum_c) + " added=(";
+                line += ") sum_c=" + std::to_string(sum_c);
+                for (int position = 0; position < k; ++position) {
+                    std::map<int, int> child_slices;
+                    for (int member : parent)
+                        ++child_slices[vertices[member][position]];
+                    ++child_slices[vertices[vertex][position]];
+                    if (child_slices.size() != 2)
+                        continue;
+                    const int own_symbol = vertices[vertex][position];
+                    const int own_size = child_slices[own_symbol];
+                    int large_symbol = -1;
+                    int large_size = 0;
+                    for (const auto &[symbol, size] : child_slices)
+                        if (symbol != own_symbol) {
+                            large_symbol = symbol;
+                            large_size = size;
+                        }
+                    if (own_size <= 1 || large_size <= own_size)
+                        continue;
+                    parent_has_slice_case = true;
+
+                    long long big_only_hits = 0;
+                    long long own_only_hits = 0;
+                    long long both_slice_hits = 0;
+                    for (int q = 0; q < k; ++q) {
+                        if (c[q] < 0)
+                            continue;
+                        for (int hit : hit_vertices[q]) {
+                            bool has_big_witness = false;
+                            bool has_own_witness = false;
+                            for (int member : parent) {
+                                if (!(neighbor_masks[hit][member >> 6] &
+                                      (std::uint64_t{1} << (member & 63))))
+                                    continue;
+                                if (vertices[member][position] == large_symbol)
+                                    has_big_witness = true;
+                                if (vertices[member][position] == own_symbol)
+                                    has_own_witness = true;
+                            }
+                            big_only_hits +=
+                                has_big_witness && !has_own_witness;
+                            own_only_hits +=
+                                !has_big_witness && has_own_witness;
+                            both_slice_hits +=
+                                has_big_witness && has_own_witness;
+                        }
+                    }
+                    line += " SRCp=" + std::to_string(position) + " sizes=(" +
+                            std::to_string(large_size) + "," +
+                            std::to_string(own_size) +
+                            ") big_only=" + std::to_string(big_only_hits) +
+                            " own_only=" + std::to_string(own_only_hits) +
+                            " both=" + std::to_string(both_slice_hits);
+                }
+                line += " added=(";
                 for (int position = 0; position < k; ++position)
                     line += std::to_string(vertices[vertex][position]) +
                             (position + 1 == k ? ")" : ",");
@@ -449,10 +508,11 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        if (show_split && parent_tight &&
+        if (show_split && (parent_tight || parent_has_slice_case) &&
             (split_limit < 0 || split_parents_shown < split_limit)) {
             ++split_parents_shown;
-            std::printf("SPLIT_PARENT parentX=%lld ", parent_x);
+            std::printf("SPLIT_PARENT parentX=%lld slice_case=%d ", parent_x,
+                        parent_has_slice_case);
             print_slices(parent);
             std::printf(" parent:");
             print_set(parent);
