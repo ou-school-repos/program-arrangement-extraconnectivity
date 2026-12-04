@@ -280,8 +280,10 @@ The arithmetic scan above remains an independent check of the statement.
    `smallest_slice_drop` and `two_equal_slices_drop`.
 2. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
    (Strategy 1). This is independent of Strategy 2.
-3. Optionally formalize the full equality classification of `E_seq_list_sum_le`:
-   unique largest gives two slices, while tied-largest arithmetic drops are
-   provided by `smallest_slice_drop` and `two_equal_slices_drop`. The tied
-   geometric step still needs the slice-maximality, induction, and coverage
-   arguments listed above.
+3. Optionally package the full equality classification of `E_seq_list_sum_le`.
+   The pieces are now formalized: unique-largest equality has two slices
+   (`E_list_strict_of_unique_max`); three or more slices force a tied maximum
+   (`three_slices_tied`); and the tied arithmetic drops are
+   `smallest_slice_drop` and `two_equal_slices_drop`. The tied geometric step
+   still needs the slice-maximality, induction, and coverage arguments listed
+   above.
