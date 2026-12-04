@@ -41,6 +41,8 @@ Usage:
     ./bin/max_defect_exhaustive 5 3 6 --dump-max | \
         python3 scripts/check_slice_witness_lemma.py --n 5 --d 3 --m 6 --b 4 \
         --family stdin
+    python3 scripts/check_slice_witness_lemma.py --n 7 --d 3 --m 12 --b 9 \
+        --family rectangle --sides 3,2,2
 
 ``--family product`` generates the maximum-defect sets of size ``m = 2^j`` that
 are products of ``j`` disjoint symbol pairs on ``j`` coordinates. For ``A(6,3)``
@@ -49,6 +51,15 @@ count from ``src/max_defect_exhaustive.cpp``.
 
 ``--family stdin`` reads ``MAXSET`` lines from ``max_defect_exhaustive
 --dump-max``, which reaches non-power-of-two sizes.
+
+``--family rectangle --sides 3,2,2`` generates full products on disjoint
+symbol sets. This gives a structured family of maximum-defect 12-sets, but is
+not claimed to exhaust all maximum-defect 12-sets.
+
+``--family nested-8-4`` generates a symmetry representative of size-12 sets by splitting one coordinate
+into nested maximum-defect slices of sizes 8 and 4 in three remaining
+coordinates. The 8-slice is a 2-by-2-by-2 product and the 4-slice is a
+contained 2-by-2-by-1 product.
 
 The exit status is 1 if the scan finds an own-only hit, a configuration over
 the allowance zeros(m+b), or a hit count above the proposed unblocked-fibre-
@@ -62,7 +73,7 @@ import argparse
 import re
 import sys
 from itertools import combinations, permutations, product
-from math import comb
+from math import comb, prod
 
 
 def e_seq(size: int) -> int:
@@ -140,8 +151,18 @@ def classify_hits(
 
 
 def shared_root_count(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) -> int:
+    """Number of tagged roots that ``v`` shares with points of ``small``.
+
+    This counts roots, not points: several points of ``small`` can contain the
+    same root when they differ only in the root's deleted coordinate. The
+    quantity is forced to equal ``popcount(b)`` when ``small`` and
+    ``small + (v,)`` are both maximum-defect sets.
+    """
     v_roots = set(roots(v))
-    return sum(1 for c in small if v_roots & set(roots(c)))
+    small_roots: set[tuple[int, tuple[int, ...]]] = set()
+    for c in small:
+        small_roots.update(roots(c))
+    return len(v_roots & small_roots)
 
 
 def read_max_sets(stream) -> list[tuple[tuple[int, ...], ...]]:
@@ -214,12 +235,62 @@ def product_large_sets(n: int, m: int) -> list[tuple[tuple[int, ...], ...]]:
     return sorted(generated)
 
 
+def rectangular_large_sets(
+    n: int, sides: tuple[int, ...]
+) -> list[tuple[tuple[int, ...], ...]]:
+    """Generate full coordinate products on disjoint symbol sets."""
+    if any(side < 1 for side in sides):
+        raise SystemExit("rectangle side lengths must be positive")
+    if sum(sides) > n:
+        raise SystemExit("rectangle family requires disjoint symbol sets")
+    generated: set[tuple[tuple[int, ...], ...]] = set()
+
+    def build(remaining: tuple[int, ...], chosen: list[tuple[int, ...]]) -> None:
+        if len(chosen) == len(sides):
+            entries = tuple(sorted(product(*chosen)))
+            generated.add(entries)
+            return
+        side = sides[len(chosen)]
+        for symbols in combinations(remaining, side):
+            chosen.append(symbols)
+            build(
+                tuple(symbol for symbol in remaining if symbol not in symbols),
+                chosen,
+            )
+            chosen.pop()
+
+    build(tuple(range(n)), [])
+    return sorted(generated)
+
+
+def nested_8_4_large_sets(n: int, d: int) -> list[tuple[tuple[int, ...], ...]]:
+    """Generate a symmetry representative of nested max-defect 8+4 sets."""
+    if d != 4 or n < 8:
+        raise SystemExit("nested-8-4 family requires d=4 and n>=8")
+    large_slice = {
+        (q_symbol, r_symbol, fixed_symbol, 6)
+        for q_symbol, r_symbol, fixed_symbol in product((0, 1), (2, 3), (4, 5))
+    }
+    small_slice = {
+        (q_symbol, r_symbol, 4, 7) for q_symbol, r_symbol in product((0, 1), (2, 3))
+    }
+    return [tuple(sorted(large_slice | small_slice))]
+
+
 def is_equality_pair(a: int, b: int) -> bool:
     """Two-slice equality: E(a+b) = E(a) + E(b) + min(a,b)."""
     return e_seq(a + b) == e_seq(a) + e_seq(b) + min(a, b)
 
 
-def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
+def scan(
+    n: int,
+    d: int,
+    m: int,
+    b: int,
+    max_configs: int,
+    family: str,
+    sides: tuple[int, ...] | None,
+) -> int:
     if not (0 < b and b + 1 < m):
         raise SystemExit("require 0 < b and b + 1 < m")
     if n < d:
@@ -249,6 +320,26 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
         print(
             f"slice space A({n},{d}), |L|={m}, |C|={b}; "
             f"product family ({len(large_sets)} sets)"
+        )
+        assert all(defect(m, candidate, d) == target_large for candidate in large_sets)
+    elif family == "rectangle":
+        if sides is None or len(sides) != d:
+            raise SystemExit("rectangle family requires --sides with d entries")
+        if prod(sides) != m:
+            raise SystemExit("rectangle side-length product must equal m")
+        large_sets = rectangular_large_sets(n, sides)
+        print(
+            f"slice space A({n},{d}), |L|={m}, |C|={b}; "
+            f"rectangle family sides={sides} ({len(large_sets)} sets)"
+        )
+        assert all(defect(m, candidate, d) == target_large for candidate in large_sets)
+    elif family == "nested-8-4":
+        if m != 12:
+            raise SystemExit("nested-8-4 family requires m=12")
+        large_sets = nested_8_4_large_sets(n, d)
+        print(
+            f"slice space A({n},{d}), |L|={m}, |C|={b}; "
+            f"nested 8+4 family ({len(large_sets)} sets)"
         )
         assert all(defect(m, candidate, d) == target_large for candidate in large_sets)
     else:
@@ -311,8 +402,10 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                 child = small + (v,)
                 if defect(b + 1, child, d) != target_child:
                     continue
-                if shared_root_count(v, small) != expected_root_count:
-                    continue
+                # Both slice memberships are maximum-defect, so the defect
+                # increment already forces exactly ``popcount(b)`` shared roots;
+                # this assertion documents the invariant.
+                assert shared_root_count(v, small) == expected_root_count
                 configs += 1
                 if configs > max_configs:
                     print(f"stopped after {max_configs} configurations")
@@ -393,12 +486,25 @@ def main() -> int:
     parser.add_argument("--max-configs", type=int, default=2_000_000)
     parser.add_argument(
         "--family",
-        choices=("exhaustive", "product", "stdin"),
+        choices=("exhaustive", "product", "rectangle", "nested-8-4", "stdin"),
         default="exhaustive",
-        help="enumerate all max-defect m-sets, or the disjoint-pair products",
+        help="enumerate all max-defect m-sets or a structured family",
+    )
+    parser.add_argument(
+        "--sides",
+        type=lambda value: tuple(int(part) for part in value.split(",")),
+        help="comma-separated side lengths for --family rectangle",
     )
     args = parser.parse_args()
-    return scan(args.n, args.d, args.m, args.b, args.max_configs, args.family)
+    return scan(
+        args.n,
+        args.d,
+        args.m,
+        args.b,
+        args.max_configs,
+        args.family,
+        args.sides,
+    )
 
 
 if __name__ == "__main__":
