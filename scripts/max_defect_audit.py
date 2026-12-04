@@ -1,6 +1,10 @@
-"""Enumerate maximum-defect sets (D=E(R)) by growth through
-maximum-defect prefixes (valid if shellability holds), then compute
-max collisions X* and compare with Hamming X_H = C(R)-E(R)."""
+"""Enumerate maximum-defect sets by growth through max-defect prefixes.
+
+This reaches all maximum-defect sets only if shellability holds. It reports the
+collision maximum and checks the one-step collision bound along every generated
+prefix extension; those increment checks inherit the same reachability limit.
+Pass ``--check-dx`` to enable the increment checks.
+"""
 
 import itertools
 import sys
@@ -21,6 +25,7 @@ def C(r):
 
 RMAX = int(sys.argv[1])
 K = int(sys.argv[2])
+CHECK_DX = "--check-dx" in sys.argv
 
 
 def D(s):
@@ -28,10 +33,10 @@ def D(s):
     return len(s) * K - sum(len({w[:q] + w[q + 1 :] for w in s}) for q in range(K))
 
 
-def X(s):
+def X(s, alphabet_size=None):
     """Collision count for a set of K-tuples."""
     syms = set(x for w in s for x in w)
-    N = max(syms) + 2
+    N = max(syms) + 2 if alphabet_size is None else alphabet_size
     m = N - K
     ext = set()
     for u in s:
@@ -65,6 +70,8 @@ def canon(s):
 
 start = (tuple(range(K)),)
 level = {canon(start)}
+dx_transitions = 0
+dx_violations = 0
 for t in range(1, RMAX):
     t0 = time.time()
     nxt = set()
@@ -83,6 +90,25 @@ for t in range(1, RMAX):
                         continue
                     t_val = s + (v,)
                     if D(t_val) == target:
+                        if CHECK_DX:
+                            host_n = max(x for w in t_val for x in w) + 2
+                            child_x = X(t_val, host_n)
+                            same_host_parent_x = X(s, host_n)
+                            slack = (
+                                same_host_parent_x
+                                + 1
+                                + t.bit_length()
+                                - child_x
+                                - 2 * t.bit_count()
+                            )
+                            dx_transitions += 1
+                            if slack < 0:
+                                dx_violations += 1
+                                print(
+                                    f"DX_FAIL t={t} slack={slack} "
+                                    f"parent={s} added={v}",
+                                    flush=True,
+                                )
                         nxt.add(canon(t_val))
     level = nxt
     r = t + 1
@@ -100,3 +126,9 @@ for t in range(1, RMAX):
         f"time {time.time() - t0:.1f}s",
         flush=True,
     )
+    if CHECK_DX:
+        print(
+            f"  prefix collision steps={dx_transitions}, "
+            f"violations={dx_violations}",
+            flush=True,
+        )
