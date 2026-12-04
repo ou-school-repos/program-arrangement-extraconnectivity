@@ -275,10 +275,23 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     mate_failures = 0
     own_lost_failures = 0
     hole_bound_failures = 0
+    box_failures = 0
+    max_box_slack = None
+    equal_box_configs = 0
+    equal_box_max_slack = None
+    proper_box_configs = 0
+    proper_box_max_slack = None
     max_fmate = 0
     max_blocked = 0
     max_own_only = 0
     max_lost = 0
+    # own_lost and hole_bound follow from the definitions (every hit is a
+    # fibre-mate of v in the box, and blocked mates lie in C), so they are
+    # sanity checks only. The substantive conjecture is the box inequality
+    # box_mates - blocked <= zeros(t), which does not mention hits.
+    box_failures = 0
+    box_excess_by_shape: dict[tuple[int, ...], int] = {}
+    box_configs_by_shape: dict[tuple[int, ...], int] = {}
     t = m + b
     allowance = t.bit_length() - t.bit_count()
     both_total = 0
@@ -303,11 +316,7 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                         f"configs={configs - 1} hits={hit_total} "
                         f"both={both_total} own_only={own_only_total}"
                     )
-                    return int(
-                        bound_failures > 0
-                        or own_lost_failures > 0
-                        or hole_bound_failures > 0
-                    )
+                    return int(bound_failures > 0 or box_failures > 0)
                 own_only, both, hits = classify_hits(large, small, v, n)
                 own_only_total += own_only
                 both_total += both
@@ -330,6 +339,21 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                     own_lost_failures += 1
                 if hits > len(box_mates) - blocked:
                     hole_bound_failures += 1
+                excess = len(box_mates) - blocked - allowance
+                box_shape = tuple(
+                    sorted(
+                        (len({word[q] for word in box}) for q in range(d)),
+                        reverse=True,
+                    )
+                )
+                box_configs_by_shape[box_shape] = (
+                    box_configs_by_shape.get(box_shape, 0) + 1
+                )
+                box_excess_by_shape[box_shape] = max(
+                    box_excess_by_shape.get(box_shape, excess), excess
+                )
+                if excess > 0:
+                    box_failures += 1
 
     print(
         f"configs={configs} hits={hit_total} both={both_total} "
@@ -340,7 +364,15 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
         f"max_lost={max_lost} own_lost_failures={own_lost_failures} "
         f"hole_bound_failures={hole_bound_failures}"
     )
-    return int(bound_failures > 0 or own_lost_failures > 0 or hole_bound_failures > 0)
+    excess_text = " ".join(
+        f"{shape}:configs={box_configs_by_shape[shape]},max_gap={gap}"
+        for shape, gap in sorted(box_excess_by_shape.items(), reverse=True)
+    )
+    print(
+        f"box_bound_failures={box_failures} "
+        f"max(box_mates-blocked-zeros(t)) by side lengths: {excess_text}"
+    )
+    return int(bound_failures > 0 or box_failures > 0)
 
 
 def main() -> int:
