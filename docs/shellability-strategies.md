@@ -512,9 +512,9 @@ this target meets `zeros(t) = bit_length(t) − popcount(t)` as below. For other
   the larger slice space `A(6,3)`, own-only hits occur and
   `hits ≤ f_mate(x) − blocked` fails in 4,320 configurations, although
   `hits ≤ zeros(10)=2` still holds. This branch needs an accounting of own-only
-  hits, not only an upper bound on `f_mate(x)`. The leading candidate is to
-  embed `L` in its coordinate box `L′` and charge own-only hits to `L′ ∖ L`; the
-  check below supports this for the `(10,6,5)` shape.
+  hits, not only an upper bound on `f_mate(x)`. Embedding `L` in its coordinate
+  box `L′` and charging own-only hits to `L′ ∖ L` supports the idea in the
+  `(10,6,5)` shape, but the exact valid-box count below is the sharper target.
 
 The witness claim can be checked host-free in slice space. Reproduce with
 
@@ -561,8 +561,8 @@ The 180 sets are those of `A(5,3)` (liftable to `A(7,4)` after adjoining two
 space, so this is bounded evidence for one shape.
 
 **The witness claim fails for a larger slice space.** Repeating the same exact
-scan with all 2,520 maximum-defect 6-sets in `A(6,3)` gives 8,640 admissible
-configurations. There are 12,960 hits, including 4,320 own-only hits; however,
+scan with all 2,520 maximum-defect 6-sets in `A(6,3)` gives 10,800 admissible
+configurations. There are 15,120 hits, including 4,320 own-only hits; however,
 `max_hits = 2 = zeros(10)`, so the original collision bound still holds in every
 configuration. In 4,320 configurations the intermediate estimate
 `hits ≤ f_mate(x) − blocked` fails. For example, take
@@ -660,6 +660,68 @@ finite evidence, not a proof.
 The scan now rejects a shape unless both `(M,b)` and `(M,b+1)` are equality
 pairs. For `M=6` only `b=4` passes, so the earlier `b=1,2,3` rows are not
 maximum-defect shapes and are void.
+
+**Valid-box inequality: exact count.** Write `B = L′`, `S_q = π_q(L)`,
+`s_q = |S_q|`, and `occ(a) = #{q : a ∈ S_q}`. A word of `B` differing from `x`
+in coordinate `q` is a vertex exactly when its new symbol lies in
+`S_q ∖ supp(x)`, so
+
+    box_mates(x) = Σ_q |S_q ∖ supp(x)|
+                 = Σ_q (s_q − 1) − Σ_{a∈supp(x)} (occ(a) − 1).
+
+The subtracted term is the explicit repeat-exclusion: symbols of `supp(x)` that
+reappear in another coordinate are not available. It vanishes only when the
+symbol sets are disjoint. Thus `Σ_q (s_q − 1)` is only an upper bound and is not
+a valid substitute for `box_mates`: the disjoint product
+`{0,1,2}×{3,4,5}×{6,7,8}` has 27 valid words and a vertex of box-degree 6, while
+`bit_length(26) = 5`. Maximum defect is essential to any bound of this form.
+
+**Blocked-mate lemma (proved).** Let `C` and `C ∪ {v}` be maximum-defect of
+sizes `b` and `b+1`. Then
+
+    blocked ≥ popcount(b).
+
+Inserting `v` raises the defect by `E(b+1) − E(b) = popcount(b)` (the
+defect-increment identity), and this is the number of tagged roots `v` shares
+with `C`. In slice space, where `x` and `v` coincide, a point of `C` at distance
+one from `x` determines exactly one shared root, namely the root tagged by its
+differing coordinate, and distinct shared roots give distinct points. Hence the
+number of blocked mates is at least the number of shared roots.
+
+**Arithmetic of the allowance (proved).** Both `(M,b)` and `(M,b+1)` are
+equality pairs. Subtracting their identities gives
+
+    popcount(M+b) = popcount(b) + 1.                                   (1)
+
+If `M = 2^j`, then `M < t < 2M` gives `bit_length(t) = j+1 = bit_length(M−1)+1`.
+If `M` is not a power of two, let `L = bit_length(M)` and suppose `t < 2^L`.
+Write `M = 2^{L−1}+M′` and `t = 2^{L−1}+t′`, where `t′ = M′+b`. The identity
+`E(2^{L−1}+r) = E(2^{L−1}) + r + E(r)` turns the equality `E(t) = E(M)+E(b)+b`
+into `E(t′) = E(M′)+E(b)`. But the two-slice bound gives
+`E(t′) ≥ E(M′)+E(b)+min(M′,b)`, forcing `min(M′,b)=0`. Since `M′ ≥ 1` and
+`b > 0`, this is impossible. Hence `t ≥ 2^L`, and `t < 2M < 2^{L+1}` gives
+`bit_length(t) = L+1 = bit_length(M−1)+1`. In either case
+
+    zeros(t) = bit_length(t) − popcount(t)
+             ≥ bit_length(M−1) − popcount(b).                          (2)
+
+**Reduction.** The blocked-mate lemma and (2) show that the valid-box inequality
+follows from the single bound
+
+    (A)  box_mates(x) ≤ bit_length(M−1).
+
+**Remaining structural lemma (A).** For a maximum-defect `M`-set `L` and
+`x ∈ L`, the valid box has at most `bit_length(M−1)` coordinate-neighbours of
+`x`. The binary expansion `M = Σ 2^{j_i}` should supply one direction per bit,
+and the repeat-exclusions in `box_mates` should prevent any further symbol from
+contributing. For `M = 2^j` this is the full cube, where (A) is an equality.
+
+Status: the exact count, the blocked-mate lemma, (1), and (2) are proved. (A) is
+open and is the only missing ingredient of the valid-box inequality. It is sharp
+in the tight scans, with `box_mates` attaining `bit_length(M−1)`: `M=4` (2),
+`M=6` (3), `M=8` (3), and `M=12` (4); the overlapping `M=6` box of size 6 has
+`box_mates=2 < 3`. This replaces the earlier plan of charging own-only hits to
+`L′ ∖ L`: the count is now a statement about the valid box and `C` alone.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
