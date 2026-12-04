@@ -508,11 +508,13 @@ this target meets `zeros(t) = bit_length(t) − popcount(t)` as below. For other
   `f_dir(x) ≥ popcount(M−1)`, which can exceed `zeros(t)`, so `zeros(M)` is not
   an upper bound on the fibre count. For example `(t,M,a)=(10,6,5)` has
   `zeros(t)=2`, `zeros(M)=1`, `popcount(M−1)=2`; `(21,12,10)` has `2, 2, 3`; and
-  `(26,14,13)` has `2, 1, 3`. The blocked-mate plan is not enough: for `M=6`
-  in the larger slice space `A(6,3)`, own-only hits occur and
+  `(26,14,13)` has `2, 1, 3`. The blocked-mate plan is not enough: for `M=6` in
+  the larger slice space `A(6,3)`, own-only hits occur and
   `hits ≤ f_mate(x) − blocked` fails in 4,320 configurations, although
   `hits ≤ zeros(10)=2` still holds. This branch needs an accounting of own-only
-  hits, not only an upper bound on `f_mate(x)`.
+  hits, not only an upper bound on `f_mate(x)`. The leading candidate is to
+  embed `L` in its coordinate box `L′` and charge own-only hits to `L′ ∖ L`; the
+  check below supports this for the `(10,6,5)` shape.
 
 The witness claim can be checked host-free in slice space. Reproduce with
 
@@ -580,6 +582,19 @@ Reproduce with
 
 The command exits 1 because the proposed unblocked-mate estimate fails; the
 original collision allowance has `bound_failures=0`.
+
+**Hole check for the non-power case.** In the `(10,6,5)` shape, every maximum-
+defect `L` is either its own coordinate box or the full `8`-cube with two
+corners removed: of the 2,520 sets, 1,440 have box size 6 and 1,080 have box
+size 8. Every own-only hit lies in the box `L′` and, since it is not in `L`, in
+`L′ ∖ L`. The scan records `holes_checked = 4,320` and `hole_failures = 0`. This
+supports the proposed accounting — run the power-of-two argument on `L′` and
+charge own-only hits to the hole — but it is a single admissible shape in one
+slice space, not a proof.
+
+The scan now rejects a shape unless both `(M,b)` and `(M,b+1)` are equality
+pairs. For `M=6` only `b=4` passes, so the earlier `b=1,2,3` rows are not
+maximum-defect shapes and are void.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
