@@ -1,8 +1,12 @@
 # Shellability of maximum-defect sets: strategies
 
-Status as of 2026-12-03: open. Neither a general proof nor a counterexample is
-known. This note records two strategies, which results are proved, which results
-have only been checked numerically, and what to do next.
+Status as of 2026-12-03: Strategy 2 now contains a host-independent,
+set-theoretic proof that every maximum-defect set is shellable. The proof is
+written below but is not yet formalized in Lean; finite-host searches remain
+independent checks. The remaining open step for Hamming collision-maximality is
+the local collision increment in Strategy 3. This note records the strategies,
+which results are proved, which are only checked numerically, and what to do
+next.
 
 ## Setting
 
@@ -110,8 +114,8 @@ tight, and this holds for every coordinate `p`:
 The averaging argument ignores this structure, and that is why it fails at the
 sizes listed in Strategy 1.
 
-**Shelling step (open lemma).** Under an induction hypothesis on `k`, a
-maximum-defect slice `S_c` has a vertex `v` that can be removed while keeping
+**Shelling step (proof below).** Under an induction hypothesis on the set size,
+a maximum-defect slice `S_c` has a vertex `v` that can be removed while keeping
 that slice at maximum defect. Removing `v` lowers the slice's defect by
 `popcount(a_c − 1)`. The cross term `R − |π_{−p}(S)|` drops by 1 if `π_{−p}(v)`
 is still covered by another slice; if this projection disappears, the cross term
@@ -120,23 +124,25 @@ stays the same. To show:
 > In every equality configuration from points 1–3, some slice and vertex give a
 > total drop of exactly `popcount(R − 1)`.
 
-This is a finite question about binary arithmetic plus the nesting in point 2.
-It avoids searching arbitrary sets, but the unique-largest-slice case still
-depends on whether a removable vertex's projection is covered by another slice.
-The size partition alone does not determine that coverage.
+The size partition determines which case applies. The two-slice leftover case is
+resolved by the defect-subadditivity argument recorded after the arithmetic
+scan.
 
 **Arithmetic scan.** Reproduce with
-`python3 scripts/check_shelling_slice_arithmetic.py --max-r 64 --pair-check 400`.
+`python3 scripts/check_shelling_slice_arithmetic.py --max-r 128 --pair-check 400`.
 The script checks Lemma B's recursive criterion against `E` for all
 `1 ≤ a ≤ b < 400`, generates equality partitions, and verifies the multi-slice
-equality directly. Excluding single-slice partitions, the classification is:
+equality directly. For leftovers it also checks the characterization
+`0 < M−b < 2^{ν₂(b)}` and the identity
+`E(b+i)−E(b) = i·popcount(b)+E(i)` used in Lemma C. Excluding single-slice
+partitions, the classification is:
 
-| case                                                                | through R=40 | through R=64 |
-| ------------------------------------------------------------------- | -----------: | -----------: |
-| tied-largest configurations with a covered size-compatible deletion |           43 |           63 |
-| unique largest, smaller slice with `popcount(a−1)+1=q`              |           44 |           80 |
-| two slices `(M,b)`, `M>b`, `popcount(M−1)=q`                        |           26 |           49 |
-| unclassified configurations                                         |            0 |            0 |
+| case                                                                | through R=40 | through R=64 | through R=128 |
+| ------------------------------------------------------------------- | -----------: | -----------: | ------------: |
+| tied-largest configurations with a covered size-compatible deletion |           43 |           63 |           127 |
+| unique largest, smaller slice with `popcount(a−1)+1=q`              |           44 |           80 |           192 |
+| two slices `(M,b)`, `M>b`, `popcount(M−1)=q`                        |           26 |           49 |           129 |
+| unclassified configurations                                         |            0 |            0 |             0 |
 
 The first category may use a smaller slice's compatible size; tied largest
 projections ensure coverage.
@@ -178,14 +184,13 @@ maximum part is repeated, the arithmetic drop exists as well.
   `popcount(a−1)+1 = popcount(2a−1)` because `2a−1 = 2(a−1)+1`. Lean:
   `two_equal_slices_drop`.
 
-These results identify a slice size whose covered removal has the required drop;
-they do not by themselves prove shellability. Turning the size into an actual
-vertex also uses that the slice has maximum defect, the inductive shellability
-claim in one fewer coordinate, and projection coverage. The slice defect and
-nesting conclusions follow from equality in the coordinate-split bound; in
-finite hosts they are also checked by `sliceDfail` and `nestfail`. Thus the tied
-case's arithmetic is proved, while its geometric shelling step remains part of
-the induction rather than a consequence of the popcount lemmas alone.
+These results identify a slice size whose covered removal has the required drop.
+They become a shelling step as follows. Equality in the coordinate-split bound
+makes each slice maximum-defect and the projections nested. The induction
+hypothesis supplies a removable vertex in the chosen slice, and nesting (or the
+equality of the largest projections) makes that vertex covered. Thus the tied
+case is settled once the induction is stated over all smaller set sizes and all
+hosts; its arithmetic part is exactly the two drop lemmas above.
 
 **Uncovered-removable source check.** `src/max_defect_exhaustive.cpp` now also
 checks each two-slice leftover directly. For every maximum-defect set and every
@@ -210,16 +215,93 @@ unrestricted search is particularly degenerate at `k=3`, where each slice has
 only two coordinates.
 
 There are no leftover pairs at `R = 6,7,8`, and `A(6,3)` has no maximum-defect
-set at `R = 11`. This is finite-host evidence for the geometric claim, not a
-proof.
+set at `R = 11`. These runs are an independent finite-host check of the
+two-slice statement proved below.
 
-The open lemma therefore reduces to the following two-slice statement. Let `B`
-and `L` be maximum-defect sets in the slice space, `B ⊂ L`, with `|B|=b` and
-`|L|=M` from a leftover pair. Then `L` has a removable vertex outside `B`. The
-smaller projection has size `b` inside the larger slice's `M`-point projection,
-leaving `M−b` uncovered vertices. The open claim is that at least one of them is
-removable from `L` while preserving its maximum defect. The finite arithmetic
-scan does not establish this geometric fact.
+**Two-slice leftovers (proof).** Let `B ⊂ L` be maximum-defect sets in the
+`(k−1)`-coordinate slice space, with `|B|=b < M=|L|` from a leftover pair. Put
+`C = L \ B`, `c = M − b`, and write `D` for the slice-space defect.
+
+*Lemma C (leftover arithmetic).* For a leftover pair `(M,b)`, `b` is even and
+`0 < c < 2^{ν₂(b)}`, where `ν₂(b)` is the exponent of `2` in `b`. Consequently
+`popcount(b+i) = popcount(b)+popcount(i)` for `0 ≤ i ≤ c`, and
+
+    E(b+c) − E(b) = c·popcount(b) + E(c),
+    E(b+c−1) = E(b) + (c−1)·popcount(b) + E(c−1),
+    E(b) + E(M−1) + b = E(R−1),          R = b+M.
+
+*Proof sketch.* Trace `EqPair b M` from Lemma B. Strict inequality is preserved
+by every `shift`, so the trace cannot end at `diag`; it ends at `pow` or `zero`.
+If it ends at `pow`, then `b = P + b₀`, `M = P + 2^j` with `0 < b₀ < 2^j` and
+`P` divisible by `2^{j+1}`. The binary summands in `b−1 = P+(b₀−1)` and
+`R−1 = 2P+2^j+(b₀−1)` have disjoint supports, so
+`popcount(b−1)+1 = popcount(R−1)`, contradicting leftover status. Hence the
+trace ends at `zero`: `b=P`, `M=P+2^j` with `P` divisible by `2^{j+1}`. Thus
+`b` is even, `c=2^j`, and `0<c<2^{ν₂(b)}`. The displayed identities follow from
+the disjoint low bits of `b` and `i ≤ c`. ∎
+
+The low-bit gap is formalized in Lean as `EqPair_leftover_low_block`: from an
+equality pair `b<M`, `popcount(M−1)=popcount(R−1)`, and
+`popcount(b−1)+1≠popcount(R−1)`, it produces `j` with `2^j ∣ b` and
+`M−b<2^j`. Since `2^j` divides `b`, it is at most the largest power of two
+dividing `b`, namely `2^{ν₂(b)}`; hence `M−b<2^{ν₂(b)}`. The remaining row
+identities are checked by the arithmetic script.
+
+*Lemma D (uncovered removable vertex).* There is `u ∈ C` with
+`D(L \ {u}) = E(M−1)`; every `u ∈ C` is uncovered by `B`.
+
+*Proof.* For each slice coordinate `q`, set
+
+    C_q^in  = {u ∈ C : π_q(u) ∈ π_q(B)},
+    C_q^out = C \ C_q^in.
+
+Because `π_q(C_q^in) ⊆ π_q(B)` and `π_q(C_q^out) ∩ π_q(B) = ∅`,
+
+    π_q(L) = π_q(B) ⊔ π_q(C_q^out),
+    π_q(C) = π_q(C_q^in) ⊔ π_q(C_q^out).
+
+Summing over `q` gives the exact identity
+
+    D(L) − D(B) = D(C) + Σ_q |π_q(C_q^in)|.
+
+Also `Σ_q |C_q^in| = Σ_{u∈C} (D(B∪{u}) − D(B))`, and every term is at most
+`E(b+1) − E(b) = popcount(b) = r`. Since `D(C) ≤ E(c)`,
+
+    D(L) − D(B) ≤ D(C) + c·r ≤ E(c) + c·r = D(L) − D(B),
+
+where the last equality is Lemma C. Hence all inequalities are equalities:
+`D(C)=E(c)`, every `u∈C` increases `D(B)` by exactly `r`, and `π_q` is
+injective on each `C_q^in`.
+
+By the outer strong induction on set size (applied inside the same host), the
+maximum-defect set `C` of size `c<R` has a removable vertex `u*`, so
+`D(C\{u*})=E(c−1)`. Injectivity on `C_q^in` persists after deleting `u*`, and
+the exact coordinate identity applied to `B ⊔ (C\{u*})` gives
+
+    D(L\{u*}) = E(b) + E(c−1) + (c−1)·r = E(M−1).
+
+Finally, `u*∉B`, and projection to the slice space is injective on a fixed
+coordinate slice, so `u*` is not covered by `B`. Thus deleting `u*` from `L`
+keeps the cross term unchanged and lowers the total defect to
+`E(b)+E(M−1)+b = E(R−1)`. ∎
+
+**Shelling by induction.** Strong induction on `R`, uniformly over all hosts
+`A(n,k)`, now gives shellability. For `R≥2`, a coordinate splits `S` into at
+least two slices. Equality in the slice identity makes every slice
+maximum-defect and makes the projections nested.
+
+- If the largest slice is tied, use a removable vertex from the smallest slice;
+  its projection is covered by nesting or by the equal largest projections.
+- If the largest slice is unique and a smaller slice has a covered
+  size-compatible drop, use a removable vertex from that smaller slice.
+- If neither applies, the size partition is a two-slice leftover `(M,b)`.
+  Lemma D supplies the required uncovered removable vertex in the larger slice.
+
+In each case the deletion has defect `E(R−1)`, and the induction hypothesis
+applies to the resulting `(R−1)`-set. This proves shellability. The argument is
+set-theoretic; the Lean development currently formalizes the arithmetic
+(Lemma B and the slice-size drops) but not yet Lemmas C and D or the slice
+identity's tightness consequences.
 
 ## Strategy 3: direct one-step collision inequality (finite-host search)
 
@@ -277,16 +359,14 @@ The arithmetic scan above remains an independent check of the statement.
 
 ## Next steps
 
-1. Resolve the remaining coverage/removable-vertex condition in the unique
-   largest-slice cases, specifically the two-slice leftovers `(M,b)` with
-   `b < M < 2T`. The tied-largest arithmetic case is now settled by
-   `smallest_slice_drop` and `two_equal_slices_drop`.
-2. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
-   (Strategy 1). This is independent of Strategy 2.
-3. Optionally package the full equality classification of `E_seq_list_sum_le`.
-   The pieces are now formalized: unique-largest equality has two slices
-   (`E_list_strict_of_unique_max`); three or more slices force a tied maximum
-   (`three_slices_tied`); and the tied arithmetic drops are
-   `smallest_slice_drop` and `two_equal_slices_drop`. The tied geometric step
-   still needs the slice-maximality, induction, and coverage arguments listed
-   above.
+1. Formalize the set-theoretic shelling proof in Lean. The arithmetic pieces
+   (Lemma B, unique-largest strictness, the tied slice-size drops, the
+   three-slice tie, and the leftover low-bit gap) are already proved. Still
+   missing are the slice identity and its tightness consequences, and the
+   defect-subadditivity Lemma D.
+2. Prove or check the local collision increment in Strategy 3. Shellability is
+   no longer the blocking input for the Hamming collision-maximality claim; the
+   remaining open step is the one-step collision inequality.
+3. Write a targeted search over all-pairs fibre structures for `R = 5, 10, 11`
+   (Strategy 1) as an independent check. This is no longer needed for
+   shellability.
