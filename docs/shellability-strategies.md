@@ -426,10 +426,38 @@ counting bound, so `ReducedCollisionBound` is the only remaining assumption:
 
     Σ_{new q} c_q ≤ bit_length(t) − popcount(t).
 
-Both proofs use only the standard axioms. Both files are outside the default
-Lake roots; `CollisionSplitResearch.lean` imports `CollisionIncrementResearch`,
-so compile the latter first (or add the pair to a non-default research Lean
-target).
+Both proofs use only the standard axioms. Build the research modules with
+`cd proofs && lake build Research`; this non-default target is separate from
+`Proofs` and `ProofAudit`.
+
+**Proved on paper: child slices `(2^j,1)`.** Suppose a maximum-defect step
+`S → S ∪ {v}` has, at some coordinate `p`, the parent `S` in a single `p`-slice
+`L` of size `t=2^j`, and `v` in a new `p`-slice. Since `S` lies in one
+`p`-slice, the `p`-deleted projection is injective on `S`, so `S` is
+maximum-defect of size `2^j` in the `(k−1)`-coordinate slice space.
+
+Because `v`'s `p`-symbol is new, its `p`-root is the only root it shares with
+`S` (maximum defect gives `popcount(t)=1` shared roots). Let `u∈L` have that
+`p`-root. For a new coordinate `q≠p`, each hit `w` counted by `c_q` carries
+`v`'s `p`-symbol and is adjacent to some `s∈S`. Since `w` and `s` differ at
+`p`, they differ only there, so `s` is determined by `w` and differs from `u`
+only at `q`. Distinct hits give distinct `s`, hence
+
+    Σ_{new q} c_q ≤ Σ_{q≠p} (|q-fibre of u| − 1).
+
+Removing `u` from the slice-space set `L` lowers its defect by the number
+`f(u)` of non-singleton fibres through `u`, and the defect bound gives
+`f(u) ≥ E(2^j) − E(2^j−1) = popcount(2^j−1) = j`. Let `N` be the number of
+non-singleton fibres. Then `Σ_u f(u) = D(L) + N`, and `N ≤ D(L)`. Since
+`D(L)=E(2^j)=j2^{j−1}`,
+
+    j·2^j ≤ Σ_u f(u) = D(L) + N ≤ 2D(L) = j·2^j.
+
+All inequalities are equalities: every non-singleton fibre is a pair, and
+`f(u)=j` for every `u`. Thus `Σc ≤ j = bit_length(2^j) − popcount(2^j)`, which
+is exactly the required bound. This is proved on paper only, and only for the
+case `(2^j,1)`; smaller slices of size `>1` and the tied-largest three-slice
+cases remain open.
 
 **Background (unchecked).** On `{0,1}^k` the defect is the induced edge count,
 and `E(R)` is the classical maximum (Harper, Bernstein, Hart). Look for
