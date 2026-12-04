@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Search slice space for the large-slice witness lemma.
+
+In the collision-step reduction, fix the coordinate ``p`` at which the parent
+splits into a large slice ``L`` and a smaller slice ``C``. Write ``v`` for the
+added vertex, which joins ``C``, and let ``x`` be the vertex of ``L`` with the
+same ``p``-deleted projection as ``v``. For the power-of-two case (``|L|`` a
+power of two) the counting bound follows from:
+
+    every new-line hit has a witness in ``L``.
+
+Equivalently, if ``w`` is an external vertex on a new direction-``q`` line
+through ``v`` and is adjacent to ``S = L u C``, then the projection of ``w``
+(delete coordinate ``p``) is a vertex of the large slice ``L``. Hits witnessed
+only by ``C`` ("own only") are therefore the obstruction.
+
+This script checks the lemma directly in slice space, where it is a finite
+combinatorial statement independent of any host:
+
+* ``L-bar`` is a maximum-defect set of size ``M`` in ``A(n, d)``;
+* ``C-bar`` is a maximum-defect set of size ``b``, and ``C-bar u {v-bar}`` is a
+  maximum-defect set of size ``b+1``;
+* both are contained in ``L-bar`` (projection nesting);
+* ``v-bar`` shares exactly ``popcount(b)`` roots with ``C-bar``.
+
+The defect is ``D(X) = |X| * d - |roots(X)|`` and the maximum is
+``E(R) = sum_{i < R} popcount(i)``. Each configuration is realised by a full
+host after adjoining two fresh ``p``-symbols, so no host enumeration is needed.
+
+This is bounded evidence, not a proof: the scan is limited to the requested
+symbol count and dimensions.
+
+Usage:
+    python3 scripts/check_slice_witness_lemma.py
+    python3 scripts/check_slice_witness_lemma.py --n 5 --d 4 --m 4 --b 2
+    python3 scripts/check_slice_witness_lemma.py --max-configs 100000
+
+The exit status is 1 if an own-only hit is found, and 0 otherwise.
+"""
+
+from __future__ import annotations
+
+import argparse
+from itertools import combinations, permutations
+from math import comb
+
+
+def e_seq(size: int) -> int:
+    return sum(i.bit_count() for i in range(size))
+
+
+def words(n: int, d: int) -> list[tuple[int, ...]]:
+    return list(permutations(range(n), d))
+
+
+def roots(word: tuple[int, ...]) -> list[tuple[int, ...]]:
+    return [word[:q] + word[q + 1 :] for q in range(len(word))]
+
+
+def defect(size: int, word_set: tuple[tuple[int, ...], ...], d: int) -> int:
+    distinct: set[tuple[int, ...]] = set()
+    for word in word_set:
+        distinct.update(roots(word))
+    return size * d - len(distinct)
+
+
+def hamming_distance_one(a: tuple[int, ...], b: tuple[int, ...]) -> bool:
+    return sum(x != y for x, y in zip(a, b)) == 1
+
+
+def new_directions(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) -> list[int]:
+    return [
+        q
+        for q in range(len(v))
+        if not any(v[:q] + v[q + 1 :] == c[:q] + c[q + 1 :] for c in small)
+    ]
+
+
+def classify_hits(
+    large: tuple[tuple[int, ...], ...],
+    small: tuple[tuple[int, ...], ...],
+    v: tuple[int, ...],
+    n: int,
+) -> tuple[int, int, int]:
+    """Return (own_only, both, hits) for one (L, C, v) configuration."""
+    large_set = set(large)
+    small_set = set(small)
+    own_only = 0
+    both = 0
+    hits = 0
+    for q in new_directions(v, small):
+        for symbol in range(n):
+            candidate = list(v)
+            candidate[q] = symbol
+            w = tuple(candidate)
+            if len(set(w)) < len(w) or w in large_set or w in small_set:
+                continue
+            has_big_witness = any(hamming_distance_one(w, other) for other in large)
+            has_own_witness = any(hamming_distance_one(w, c) for c in small)
+            if not (has_big_witness or has_own_witness):
+                continue
+            hits += 1
+            if has_own_witness and not has_big_witness:
+                own_only += 1
+                print("own-only hit: " f"L={large} C={small} v={v} q={q} w={w}")
+            elif has_big_witness and has_own_witness:
+                both += 1
+    return own_only, both, hits
+
+
+def shared_root_count(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) -> int:
+    v_roots = set(roots(v))
+    return sum(1 for c in small if v_roots & set(roots(c)))
+
+
+def scan(n: int, d: int, m: int, b: int, max_configs: int) -> int:
+    if not (0 < b and b + 1 < m):
+        raise SystemExit("require 0 < b and b + 1 < m")
+    if n < d:
+        raise SystemExit("require n >= d")
+    expected_root_count = b.bit_count()
+
+    alphabet = words(n, d)
+    target_large = e_seq(m)
+    target_small = e_seq(b)
+    target_child = e_seq(b + 1)
+
+    total_needed = comb(len(alphabet), m)
+    print(
+        f"slice space A({n},{d}), |L|={m}, |C|={b}; "
+        f"max-defect {m}-sets <= {comb(len(alphabet), m)}"
+    )
+    if total_needed > 50_000_000:
+        print(
+            f"warning: {total_needed} candidate large sets; "
+            "the scan may take a long time"
+        )
+
+    large_sets = [
+        candidate
+        for candidate in combinations(alphabet, m)
+        if defect(m, candidate, d) == target_large
+    ]
+    print(f"maximum-defect {m}-sets: {len(large_sets)}")
+
+    configs = 0
+    own_only_total = 0
+    both_total = 0
+    hit_total = 0
+    for large in large_sets:
+        for v in large:
+            remainder = [word for word in large if word != v]
+            for small in combinations(remainder, b):
+                if defect(b, small, d) != target_small:
+                    continue
+                child = small + (v,)
+                if defect(b + 1, child, d) != target_child:
+                    continue
+                if shared_root_count(v, small) != expected_root_count:
+                    continue
+                configs += 1
+                if configs > max_configs:
+                    print(f"stopped after {max_configs} configurations")
+                    print(
+                        f"configs={configs - 1} hits={hit_total} "
+                        f"both={both_total} own_only={own_only_total}"
+                    )
+                    return 1 if own_only_total else 0
+                own_only, both, hits = classify_hits(large, small, v, n)
+                own_only_total += own_only
+                both_total += both
+                hit_total += hits
+                if own_only:
+                    return 1
+
+    print(
+        f"configs={configs} hits={hit_total} both={both_total} "
+        f"own_only={own_only_total}"
+    )
+    return 1 if own_only_total else 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--n", type=int, default=5)
+    parser.add_argument("--d", type=int, default=4)
+    parser.add_argument("--m", type=int, default=4)
+    parser.add_argument("--b", type=int, default=2)
+    parser.add_argument("--max-configs", type=int, default=2_000_000)
+    args = parser.parse_args()
+    return scan(args.n, args.d, args.m, args.b, args.max_configs)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
