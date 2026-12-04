@@ -27,6 +27,12 @@
 // each parent with a tight step it prints every step (tight and not) of that
 // parent, up to N parents.
 //
+// When a step joins a smaller slice and the large slice has a power-of-two
+// size, SPLIT_SUMMARY also reports projection_checks (hits examined) and
+// projection_failures (hits with no large-slice witness, equivalently
+// pi_p(w) not in pi_p(L)).  The large-slice witness lemma asserts the latter
+// count is zero.
+//
 // Example: collision_step_exhaustive 6 3 8 --tight=10
 
 #include <algorithm>
@@ -318,6 +324,8 @@ int main(int argc, char **argv) {
     long long tight_transitions = 0;
     long long split_identity_failures = 0;
     long long split_parents_shown = 0;
+    long long projection_checks = 0;
+    long long projection_failures = 0;
     std::map<long long, long long> sum_c_histogram;
     int tight_shown = 0;
     long long maximum_delta = -1000000000;
@@ -454,6 +462,16 @@ int main(int argc, char **argv) {
                                 has_big_witness && has_own_witness;
                         }
                     }
+                    // Large-slice witness lemma, projection form: every hit
+                    // has a witness in the large slice, i.e. own_only == 0.
+                    // The averaging argument supplies the bound only when the
+                    // large slice is a power of two.
+                    if (large_size > 0 &&
+                        (large_size & (large_size - 1)) == 0) {
+                        projection_checks +=
+                            big_only_hits + own_only_hits + both_slice_hits;
+                        projection_failures += own_only_hits;
+                    }
                     line += " SRCp=" + std::to_string(position) + " sizes=(" +
                             std::to_string(large_size) + "," +
                             std::to_string(own_size) +
@@ -522,9 +540,11 @@ int main(int argc, char **argv) {
     }
 
     std::printf("SPLIT_SUMMARY R=%d bound_sum_c=%d identity_failures=%lld "
+                "projection_checks=%lld projection_failures=%lld "
                 "sum_c_histogram:",
                 R, 32 - __builtin_clz(static_cast<unsigned>(R - 1)) - p,
-                split_identity_failures);
+                split_identity_failures, projection_checks,
+                projection_failures);
     for (const auto &entry : sum_c_histogram)
         std::printf(" %lld:%lld", entry.first, entry.second);
     std::printf("\n");
