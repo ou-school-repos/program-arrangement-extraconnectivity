@@ -189,6 +189,75 @@ theorem E_add_min_eq_iff (a b : ℕ) (hab : a ≤ b) :
         rename_i ihEq
         exact (E_eq_shift_iff j a b hTa hab hb).mpr (ihEq (by omega))
 
+private lemma pow_two_mono (i j : ℕ) (h : i ≤ j) : 2 ^ i ≤ 2 ^ j := by
+  induction h with
+  | refl => rfl
+  | @step j _ ih =>
+    calc
+      2 ^ i ≤ 2 ^ j := ih
+      _ ≤ 2 ^ (j + 1) := by rw [pow_succ]; omega
+
+/-- A two-slice equality pair that is a leftover has a low-bit gap. -/
+theorem EqPair_leftover_low_block (a b : ℕ) (ha : 0 < a) (hab : a < b)
+    (heq : E_seq (a + b) = E_seq a + E_seq b + a)
+    (hlast : popcount (b - 1) = popcount (a + b - 1))
+    (hno : popcount (a - 1) + 1 ≠ popcount (a + b - 1)) :
+    ∃ j, 2 ^ j ∣ a ∧ b - a < 2 ^ j := by
+  have hp := (E_add_min_eq_iff a b (Nat.le_of_lt hab)).mp heq
+  induction hp with
+  | zero b => omega
+  | diag a => omega
+  | pow j a hpow =>
+    have hR : a + 2 ^ j - 1 = 2 ^ j + (a - 1) := by omega
+    have hpop := Arrangement.popcount_two_pow_add (j := j) (m := a - 1) (by omega)
+    have : popcount (a + 2 ^ j - 1) = popcount (a - 1) + 1 := by
+      rw [hR, hpop]
+    omega
+  | @shift j a b hTa hab' hb hp ih =>
+    have ha'lt : a - 2 ^ j < b - 2 ^ j := by omega
+    have hsum' : a - 2 ^ j + (b - 2 ^ j) - 1 < 2 ^ (j + 1) := by omega
+    by_cases hzero : a - 2 ^ j = 0
+    · refine ⟨j, ?_, ?_⟩
+      · have haeq : a = 2 ^ j + (a - 2 ^ j) := (Nat.add_sub_of_le hTa).symm
+        rw [haeq, hzero]
+        simp
+      · omega
+    · have ha' : 0 < a - 2 ^ j := by omega
+      have hlastA : popcount (a - 1) = popcount (a - 2 ^ j - 1) + 1 := by
+        have hidx : a - 1 = 2 ^ j + (a - 2 ^ j - 1) := by omega
+        rw [hidx, Arrangement.popcount_two_pow_add (by omega)]
+      have hlastB : popcount (b - 1) = popcount (b - 2 ^ j - 1) + 1 := by
+        have hidx : b - 1 = 2 ^ j + (b - 2 ^ j - 1) := by omega
+        rw [hidx, Arrangement.popcount_two_pow_add (by omega)]
+      have hlastR : popcount (a + b - 1) =
+          popcount (a - 2 ^ j + (b - 2 ^ j) - 1) + 1 := by
+        have hidx : a + b - 1 = 2 ^ (j + 1) +
+            (a - 2 ^ j + (b - 2 ^ j) - 1) := by omega
+        rw [hidx, Arrangement.popcount_two_pow_add (by simpa [pow_succ] using hsum')]
+      have hlast' : popcount (b - 2 ^ j - 1) =
+          popcount (a - 2 ^ j + (b - 2 ^ j) - 1) := by omega
+      have hno' : popcount (a - 2 ^ j - 1) + 1 ≠
+          popcount (a - 2 ^ j + (b - 2 ^ j) - 1) := by omega
+      have heq' : E_seq ((a - 2 ^ j) + (b - 2 ^ j)) =
+          E_seq (a - 2 ^ j) + E_seq (b - 2 ^ j) + (a - 2 ^ j) :=
+        (E_add_min_eq_iff _ _ (Nat.le_of_lt ha'lt)).mpr hp
+      obtain ⟨i, hdiv, hgap⟩ := ih ha' ha'lt heq' hlast' hno'
+      have hpowle : 2 ^ i ≤ a - 2 ^ j := Nat.le_of_dvd ha' hdiv
+      have hij : i < j := by
+        by_contra hnot
+        have hji : j ≤ i := Nat.le_of_not_gt hnot
+        have := pow_two_mono j i hji
+        omega
+      have hdivT : 2 ^ i ∣ 2 ^ j := by
+        obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt hij)
+        rw [pow_add]
+        exact ⟨2 ^ d, by ring⟩
+      have haeq : a = 2 ^ j + (a - 2 ^ j) := (Nat.add_sub_of_le hTa).symm
+      refine ⟨i, ?_, ?_⟩
+      · rw [haeq]
+        exact dvd_add hdivT hdiv
+      omega
+
 /-! ## Multi-slice strictness with a unique largest slice -/
 
 /-- With at least two positive entries, the maximum is below the sum. -/
