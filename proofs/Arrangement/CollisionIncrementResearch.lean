@@ -38,7 +38,7 @@ noncomputable def sharedRoots {n k : ℕ} (S : Finset (ArrVertex n k))
     (v : ArrVertex n k) : ℕ := by
   classical
   exact (Finset.univ.filter (fun q : Fin k =>
-    ∃ u ∈ S, drop_pos u q = drop_pos v q)).card
+    drop_pos v q ∈ S.image (fun w => drop_pos w q))).card
 
 /-- Vertices on `v`'s new coordinate lines that already lie in the external
     boundary of `S`, summed over the coordinates with a new root. -/
@@ -46,7 +46,7 @@ noncomputable def newLineHits {n k : ℕ} (S : Finset (ArrVertex n k))
     (v : ArrVertex n k) : ℕ := by
   classical
   exact (Finset.univ : Finset (Fin k)).sum (fun q =>
-    if ∃ u ∈ S, drop_pos u q = drop_pos v q then 0
+    if drop_pos v q ∈ S.image (fun w => drop_pos w q) then 0
     else ((externalBoundary S) ∩ (rootLine v q \ {v})).card)
 
 /-- Inserting `v` raises the defect by exactly the number of covered roots. -/
@@ -55,13 +55,41 @@ def DefectIncrementIdentity : Prop :=
     v ∉ S →
     arrangementDefect (insert v S) = arrangementDefect S + sharedRoots S v
 
+/-- The defect-increment identity, proved from the root-count identity. -/
+theorem defectIncrementIdentity : DefectIncrementIdentity := by
+  intro n k S v hv
+  have hcard : (insert v S).card = S.card + 1 :=
+    Finset.card_insert_of_notMem hv
+  have hU := sum_unique_roots_insert S v
+  have hleS : sum_unique_roots S ≤ S.card * k :=
+    sum_unique_roots_le_rk S.card S rfl
+  have hleI : sum_unique_roots (insert v S) ≤ (insert v S).card * k :=
+    sum_unique_roots_le_rk (insert v S).card (insert v S) rfl
+  have hshared : sharedRoots S v =
+      (Finset.univ.filter (fun p : Fin k =>
+        drop_pos v p ∈ S.image (fun w => drop_pos w p))).card := by
+    simp [sharedRoots]
+  rw [← hshared] at hU
+  have hcardZ : ((insert v S).card : ℤ) = (S.card : ℤ) + 1 := by
+    exact_mod_cast hcard
+  have hUZ : (sum_unique_roots (insert v S) : ℤ) + (sharedRoots S v : ℤ) =
+      (sum_unique_roots S : ℤ) + (k : ℤ) := by
+    exact_mod_cast hU
+  have hDZ : (arrangementDefect (insert v S) : ℤ) =
+      (arrangementDefect S : ℤ) + (sharedRoots S v : ℤ) := by
+    unfold arrangementDefect
+    rw [Nat.cast_sub hleI, Nat.cast_sub hleS]
+    push_cast
+    rw [hcardZ]
+    nlinarith [hUZ]
+  exact_mod_cast hDZ
+
 /-- Exact per-coordinate split of the collision increment, as checked by
-    `src/collision_step_exhaustive.cpp --split`. -/
+    `src/collision_step_exhaustive.cpp --split`. The split is unconditional
+    apart from `v ∉ S`; it does not use maximum defect. -/
 def CollisionSplitIdentity : Prop :=
-  ∀ (n k t : ℕ) (S : Finset (ArrVertex n k)) (v : ArrVertex n k),
-    S.card = t → v ∉ S →
-    arrangementDefect S = E_seq t →
-    arrangementDefect (insert v S) = E_seq (t + 1) →
+  ∀ (n k : ℕ) (S : Finset (ArrVertex n k)) (v : ArrVertex n k),
+    v ∉ S →
     (cross_collisions (insert v S) : ℤ) - (cross_collisions S : ℤ) =
       (if 1 ≤ sharedRoots S v then (1 : ℤ) else 0) -
         (sharedRoots S v : ℤ) + (newLineHits S v : ℤ)
@@ -144,16 +172,15 @@ theorem cross_collision_step_boundary_identity {n k : ℕ}
 /-- The split identity and the counting bound imply the local collision
     increment bound. -/
 theorem collisionIncrementBound_of_split
-    (hinc : DefectIncrementIdentity)
     (hsplit : CollisionSplitIdentity)
     (hred : ReducedCollisionBound) :
     CollisionIncrementBound := by
   intro n k t S v hS hv hdefS hdefC
   have hshared : sharedRoots S v = popcount t := by
-    have h := hinc n k S v hv
+    have h := defectIncrementIdentity n k S v hv
     have hE : E_seq (t + 1) = E_seq t + popcount t := rfl
     omega
-  have hs := hsplit n k t S v hS hv hdefS hdefC
+  have hs := hsplit n k S v hv
   rw [hshared] at hs
   have hr := hred n k t S v hS hv hdefS hdefC
   have hp_le : popcount t ≤ bit_length t := Arrangement.popcount_le_bit_length t
