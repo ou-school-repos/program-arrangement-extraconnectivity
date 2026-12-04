@@ -228,3 +228,7 @@ dmypy.json
 *.diff
 *.patch
 *.log
+
+# Lean build artifacts written beside sources
+proofs/Arrangement/*.olean
+proofs/Arrangement/*.ilean
