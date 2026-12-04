@@ -56,10 +56,10 @@ count from ``src/max_defect_exhaustive.cpp``.
 symbol sets. This gives a structured family of maximum-defect 12-sets, but is
 not claimed to exhaust all maximum-defect 12-sets.
 
-``--family nested-8-4`` generates a symmetry representative of size-12 sets by splitting one coordinate
-into nested maximum-defect slices of sizes 8 and 4 in three remaining
-coordinates. The 8-slice is a 2-by-2-by-2 product and the 4-slice is a
-contained 2-by-2-by-1 product.
+``--family nested-8-4`` generates a symmetry representative of size-12 sets by
+splitting one coordinate into nested maximum-defect slices of sizes 8 and 4 in
+three remaining coordinates. The 8-slice is a 2-by-2-by-2 product and the
+4-slice is a contained 2-by-2-by-1 product.
 
 The exit status is 1 only if a configuration exceeds the collision allowance
 ``zeros(m+b)`` or violates the box inequality
