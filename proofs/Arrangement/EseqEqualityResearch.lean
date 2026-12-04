@@ -7,7 +7,7 @@ import Arrangement.CrossCollisionsResearch
 **Status: proved, no `sorry`.** This file is deliberately *not* a root of the
 default `Proofs` library, so it does not enter the `ProofAudit` / capstone
 dependency chain. It records Lemma B, which is used conditionally by the
-shellability reduction in `docs/shellability-strategies.md`. -
+shellability reduction in `docs/shellability-strategies.md`.
 
 `E_add_min_le` proves `E(a) + E(b) + min a b ≤ E(a + b)`. Lemma B
 (`docs/shellability-strategies.md`, Strategy 2) characterizes equality.
@@ -236,15 +236,19 @@ theorem E_list_strict_of_unique_max (a : ℕ) (l : List ℕ)
   have hmin : l.foldr max 0 < min a l.sum := lt_min hMa hMS
   omega
 
-/-! ## Tied-largest configurations: the smallest slice gives the drop -/
+/-! ## Multi-slice equality: the smallest slice gives the drop -/
 
 /-- **Smallest-slice drop.** Let `s` be the smallest slice and `l` the other
-    slices, at least two of them (so, by `E_list_strict_of_unique_max`, any
-    equality configuration with three or more slices). If the multi-slice
-    bound is an equality, then the rest `B = Σ l` is a power of two `≥ 2s`,
-    and removing one vertex from the `s`-slice changes `E` by exactly the
-    right amount:
+    slices, at least two of them. If the multi-slice bound is an equality, then
+    the rest `B = Σ l` is a power of two `≥ 2s`, and removing one vertex from
+    the `s`-slice changes `E` by exactly the right amount:
     `popcount (s - 1) + 1 = popcount (R - 1)`, `R = s + Σ l`.
+
+    The maximum of the whole partition is `l.foldr max 0`, because `s` is no
+    larger than every entry of `l`. The statement does not itself assume tied
+    maxima; it applies to every equality configuration with at least three
+    slices, and `E_list_strict_of_unique_max` is what forces at least three
+    slices in the tied case.
 
     Proof: equality forces `E(s + B) = E(s) + E(B) + s`, so `EqPair s B` by
     Lemma B. Since `B ≥ 2s`, the `diag` and `shift` cases are impossible, so
@@ -254,7 +258,8 @@ theorem smallest_slice_drop (s : ℕ) (l : List ℕ) (hs : 0 < s)
     (hge : ∀ x ∈ l, s ≤ x) (hlen : 2 ≤ l.length)
     (heq : E_seq (s + l.sum) + l.foldr max 0 =
       E_seq s + (l.map E_seq).sum + (s + l.sum)) :
-    popcount (s - 1) + 1 = popcount (s + l.sum - 1) := by
+    (∃ j, l.sum = 2 ^ j) ∧
+      popcount (s - 1) + 1 = popcount (s + l.sum - 1) := by
   have h2s : 2 * s ≤ l.sum := by
     match l, hlen with
     | x :: y :: t, _ =>
@@ -276,6 +281,7 @@ theorem smallest_slice_drop (s : ℕ) (l : List ℕ) (hs : 0 < s)
     have : 2 ^ (j + 1) = 2 * 2 ^ j := by rw [pow_succ]; ring
     omega
   | pow j _ hj =>
+    refine ⟨⟨j, rfl⟩, ?_⟩
     have h1 := E_seq_two_pow_add j (t + 1) hj
     have h0 := E_seq_two_pow_add j t (by omega)
     have hs1 : E_seq (t + 1) = E_seq t + popcount t := rfl
