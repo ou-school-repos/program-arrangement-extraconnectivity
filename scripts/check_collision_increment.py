@@ -29,7 +29,7 @@ def main() -> int:
     parser.add_argument(
         "--tight-limit",
         type=int,
-        help="maximum tight witnesses per child size (default: C++ default 20)",
+        help="maximum tight witnesses per child size (default: all tight steps)",
     )
     parser.add_argument(
         "--timeout",

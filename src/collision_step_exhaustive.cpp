@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <string>
 #include <vector>
@@ -152,8 +153,8 @@ void print_slices(const std::vector<int> &parent) {
             ++sizes[vertices[vertex][position]];
         std::vector<int> values;
         values.reserve(sizes.size());
-        for (const auto &entry : sizes)
-            values.push_back(entry.second);
+        std::transform(sizes.begin(), sizes.end(), std::back_inserter(values),
+                       [](const auto &entry) { return entry.second; });
         std::sort(values.begin(), values.end(), std::greater<int>());
         if (position)
             std::printf(";");
