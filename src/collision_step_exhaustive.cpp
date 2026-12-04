@@ -8,9 +8,13 @@
 //
 //   X(S u {v}) - X(S) <= 1 + bit_length(R-1) - 2*popcount(R-1).
 //
-// Usage: collision_step_exhaustive n k R [--all]
+// Usage: collision_step_exhaustive n k R [--all] [--tight[=N]]
 //
-// Example: collision_step_exhaustive 6 3 8
+// `--all` prints up to five violating transitions. `--tight` prints every
+// tight transition, with `--tight=N` limiting the output to the first N. Each
+// record includes root overlaps and parent slice sizes.
+//
+// Example: collision_step_exhaustive 6 3 8 --tight=10
 
 #include <algorithm>
 #include <cstdint>
@@ -40,6 +44,8 @@ long long parent_defect;
 long long parent_roots;
 long long target_delta;
 bool verbose = false;
+bool show_tight = false;
+long long tight_limit = -1;
 
 std::vector<std::vector<int>> vertices;
 std::vector<std::vector<int>> root_id;
@@ -109,29 +115,88 @@ long long collisions(const std::vector<int> &chosen) {
            boundary;
 }
 
+void print_vertex(int vertex) {
+    std::printf("(");
+    for (int position = 0; position < k; ++position)
+        std::printf("%d%s", vertices[vertex][position],
+                    position + 1 == k ? "" : ",");
+    std::printf(")");
+}
+
 void print_set(const std::vector<int> &chosen) {
     for (int vertex : chosen) {
-        std::printf(" (");
-        for (int position = 0; position < k; ++position)
-            std::printf("%d%s", vertices[vertex][position],
-                        position + 1 == k ? "" : ",");
-        std::printf(")");
+        std::printf(" ");
+        print_vertex(vertex);
     }
     std::printf("\n");
+}
+
+// For each deleted coordinate, the number of parent vertices sharing the added
+// vertex's root there. Zero means that projection is new.
+void print_overlap(const std::vector<int> &count, int vertex) {
+    std::printf("overlap=(");
+    for (int position = 0; position < k; ++position) {
+        if (position)
+            std::printf(",");
+        std::printf("%d", count[root_id[position][vertex]]);
+    }
+    std::printf(")");
+}
+
+// Fibre sizes at each coordinate, sorted largest first as size;size;...
+void print_slices(const std::vector<int> &parent) {
+    std::printf("slices=(");
+    for (int position = 0; position < k; ++position) {
+        std::map<int, int> sizes;
+        for (int vertex : parent)
+            ++sizes[vertices[vertex][position]];
+        std::vector<int> values;
+        values.reserve(sizes.size());
+        for (const auto &entry : sizes)
+            values.push_back(entry.second);
+        std::sort(values.begin(), values.end(), std::greater<int>());
+        if (position)
+            std::printf(";");
+        std::printf("[");
+        for (std::size_t i = 0; i < values.size(); ++i)
+            std::printf("%s%d", i ? "," : "", values[i]);
+        std::printf("]");
+    }
+    std::printf(")");
 }
 
 } // namespace
 
 int main(int argc, char **argv) {
     if (argc < 4) {
-        std::fprintf(stderr, "usage: %s n k R [--all]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s n k R [--all] [--tight[=N]]\n",
+                     argv[0]);
         return 2;
     }
 
     n = std::atoi(argv[1]);
     k = std::atoi(argv[2]);
     R = std::atoi(argv[3]);
-    verbose = argc > 4 && std::string(argv[4]) == "--all";
+    for (int arg = 4; arg < argc; ++arg) {
+        const std::string option = argv[arg];
+        if (option == "--all") {
+            verbose = true;
+        } else if (option == "--tight") {
+            show_tight = true;
+        } else if (option.rfind("--tight=", 0) == 0) {
+            show_tight = true;
+            char *end = nullptr;
+            tight_limit = std::strtoll(option.c_str() + 8, &end, 10);
+            if (end == option.c_str() + 8 || *end != '\0' || tight_limit < 0) {
+                std::fprintf(stderr, "invalid tight witness limit: %s\n",
+                             option.c_str());
+                return 2;
+            }
+        } else {
+            std::fprintf(stderr, "unknown option: %s\n", option.c_str());
+            return 2;
+        }
+    }
     parent_size = R - 1;
 
     std::vector<int> prefix;
@@ -212,6 +277,8 @@ int main(int argc, char **argv) {
 
     long long transitions = 0;
     long long violations = 0;
+    long long tight_transitions = 0;
+    int tight_shown = 0;
     long long maximum_delta = -1000000000;
     std::vector<int> best_parent;
     int best_vertex = -1;
@@ -244,6 +311,28 @@ int main(int argc, char **argv) {
             const long long delta = child_x - parent_x;
             ++transitions;
 
+            if (delta == target_delta) {
+                ++tight_transitions;
+                if (show_tight &&
+                    (tight_limit < 0 || tight_shown < tight_limit)) {
+                    ++tight_shown;
+                    std::printf("TIGHT parentX=%lld childX=%lld delta=%lld "
+                                "shared=%d ",
+                                parent_x, child_x, delta, shared);
+                    print_overlap(count, vertex);
+                    std::printf(" ");
+                    print_slices(parent);
+                    std::printf(" parent:");
+                    for (int member : parent) {
+                        std::printf(" ");
+                        print_vertex(member);
+                    }
+                    std::printf(" added: ");
+                    print_vertex(vertex);
+                    std::printf("\n");
+                }
+            }
+
             if (delta > maximum_delta) {
                 maximum_delta = delta;
                 best_parent = parent;
@@ -265,9 +354,9 @@ int main(int argc, char **argv) {
     }
 
     std::printf("RESULT n=%d k=%d R=%d parents=%zu transitions=%lld "
-                "maxDelta=%lld target=%lld violations=%lld\n",
+                "maxDelta=%lld target=%lld tight=%lld violations=%lld\n",
                 n, k, R, parents.size(), transitions, maximum_delta,
-                target_delta, violations);
+                target_delta, tight_transitions, violations);
     if (maximum_delta > -1000000000) {
         std::printf("best parentX=%lld parent:", best_parent_x);
         print_set(best_parent);

@@ -22,6 +22,16 @@ def main() -> int:
     parser.add_argument("k", type=int)
     parser.add_argument("--max-r", type=int, required=True)
     parser.add_argument(
+        "--tight",
+        action="store_true",
+        help="print tight-transition witnesses from the C++ checker",
+    )
+    parser.add_argument(
+        "--tight-limit",
+        type=int,
+        help="maximum tight witnesses per child size (default: C++ default 20)",
+    )
+    parser.add_argument(
         "--timeout",
         type=float,
         default=120,
@@ -33,6 +43,10 @@ def main() -> int:
         parser.error("require n >= k >= 1 and --max-r >= 2")
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
+    if args.tight_limit is not None and args.tight_limit < 0:
+        parser.error("--tight-limit must be nonnegative")
+    if args.tight_limit is not None and not args.tight:
+        parser.error("--tight-limit requires --tight")
 
     root = Path(__file__).resolve().parents[1]
     binary = root / "bin" / "collision_step_exhaustive"
@@ -42,6 +56,10 @@ def main() -> int:
     total_transitions = 0
     for child_size in range(2, args.max_r + 1):
         command = [str(binary), str(args.n), str(args.k), str(child_size)]
+        if args.tight:
+            command.append(
+                "--tight" if args.tight_limit is None else f"--tight={args.tight_limit}"
+            )
         try:
             result = subprocess.run(
                 command,
