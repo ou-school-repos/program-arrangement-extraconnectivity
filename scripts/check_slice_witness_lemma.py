@@ -105,13 +105,14 @@ def classify_hits(
     small: tuple[tuple[int, ...], ...],
     v: tuple[int, ...],
     n: int,
-) -> tuple[int, int, int]:
-    """Return (own_only, both, hits) for one (L, C, v) configuration."""
+) -> tuple[int, int, int, list[tuple[int, ...]]]:
+    """Return (own_only, both, hits, own_only_words) for one configuration."""
     large_set = set(large)
     small_set = set(small)
     own_only = 0
     both = 0
     hits = 0
+    own_only_words: list[tuple[int, ...]] = []
     # Here w is the projection of a host vertex carrying v's p-symbol. The host
     # vertex is in S iff w is in C-bar. A parent vertex of L is adjacent to it
     # iff they differ only at p, i.e. iff w is in L-bar (projected distance 0);
@@ -131,12 +132,13 @@ def classify_hits(
             hits += 1
             if has_own_witness and not has_big_witness:
                 own_only += 1
+                own_only_words.append(w)
                 if own_only <= 1 and verbose_examples[0] > 0:
                     verbose_examples[0] -= 1
                     print(f"own-only hit: L={large} C={small} v={v} q={q} w={w}")
             elif has_big_witness and has_own_witness:
                 both += 1
-    return own_only, both, hits
+    return own_only, both, hits, own_only_words
 
 
 def shared_root_count(v: tuple[int, ...], small: tuple[tuple[int, ...], ...]) -> int:
@@ -174,6 +176,19 @@ def fibre_mates(x: tuple[int, ...], large: tuple[tuple[int, ...], ...]):
     return [other for other in large if other != x and x_roots & set(roots(other))]
 
 
+def coordinate_box(large: tuple[tuple[int, ...], ...]) -> set[tuple[int, ...]]:
+    """Smallest coordinate product containing ``large`` (valid words only)."""
+    per_coordinate = [set() for _ in range(len(large[0]))]
+    for word in large:
+        for q, symbol in enumerate(word):
+            per_coordinate[q].add(symbol)
+    return {
+        tuple(choice)
+        for choice in product(*per_coordinate)
+        if len(set(choice)) == len(per_coordinate)
+    }
+
+
 def product_large_sets(n: int, m: int) -> list[tuple[tuple[int, ...], ...]]:
     """Maximum-defect m-sets built as products of j disjoint symbol pairs.
 
@@ -201,11 +216,20 @@ def product_large_sets(n: int, m: int) -> list[tuple[tuple[int, ...], ...]]:
     return sorted(generated)
 
 
+def is_equality_pair(a: int, b: int) -> bool:
+    """Two-slice equality: E(a+b) = E(a) + E(b) + min(a,b)."""
+    return e_seq(a + b) == e_seq(a) + e_seq(b) + min(a, b)
+
+
 def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     if not (0 < b and b + 1 < m):
         raise SystemExit("require 0 < b and b + 1 < m")
     if n < d:
         raise SystemExit("require n >= d")
+    if not is_equality_pair(m, b):
+        raise SystemExit(f"parent slices (M,b)=({m},{b}) are not an equality pair")
+    if not is_equality_pair(m, b + 1):
+        raise SystemExit(f"child slices (M,a)=({m},{b + 1}) are not an equality pair")
     expected_root_count = b.bit_count()
 
     alphabet = words(n, d)
@@ -251,6 +275,8 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     max_hits = 0
     bound_failures = 0
     mate_failures = 0
+    hole_failures = 0
+    holes_checked = 0
     max_fmate = 0
     max_blocked = 0
     t = m + b
@@ -258,6 +284,8 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
     both_total = 0
     hit_total = 0
     for large in large_sets:
+        box = coordinate_box(large)
+        large_set = set(large)
         for v in large:
             remainder = [word for word in large if word != v]
             for small in combinations(remainder, b):
@@ -276,9 +304,12 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                         f"both={both_total} own_only={own_only_total}"
                     )
                     return int(
-                        own_only_total > 0 or bound_failures > 0 or mate_failures > 0
+                        own_only_total > 0
+                        or bound_failures > 0
+                        or mate_failures > 0
+                        or hole_failures > 0
                     )
-                own_only, both, hits = classify_hits(large, small, v, n)
+                own_only, both, hits, own_only_words = classify_hits(large, small, v, n)
                 own_only_total += own_only
                 both_total += both
                 hit_total += hits
@@ -291,15 +322,25 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int, family: str) -> int:
                 max_blocked = max(max_blocked, blocked)
                 if hits > len(mates) - blocked:
                     mate_failures += 1
+                for word in own_only_words:
+                    holes_checked += 1
+                    if word not in box or word in large_set:
+                        hole_failures += 1
 
     print(
         f"configs={configs} hits={hit_total} both={both_total} "
         f"own_only={own_only_total} max_hits={max_hits} "
         f"allowance=zeros({t})={allowance} bound_failures={bound_failures} "
         f"max_fmate={max_fmate} max_blocked={max_blocked} "
-        f"mate_failures={mate_failures}"
+        f"mate_failures={mate_failures} holes_checked={holes_checked} "
+        f"hole_failures={hole_failures}"
     )
-    return int(own_only_total > 0 or bound_failures > 0 or mate_failures > 0)
+    return int(
+        own_only_total > 0
+        or bound_failures > 0
+        or mate_failures > 0
+        or hole_failures > 0
+    )
 
 
 def main() -> int:
