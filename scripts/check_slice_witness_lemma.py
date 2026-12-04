@@ -24,15 +24,17 @@ combinatorial statement independent of any host:
 * ``v-bar`` shares exactly ``popcount(b)`` roots with ``C-bar``.
 
 The defect is ``D(X) = |X| * d - |roots(X)|`` and the maximum is
-``E(R) = sum_{i < R} popcount(i)``. Each configuration is realised by a full
-host after adjoining two fresh ``p``-symbols, so no host enumeration is needed.
+``E(R) = sum_{i < R} popcount(i)``. Roots are tagged by their deleted
+coordinate, so dropping different coordinates always gives different roots.
+Each configuration is realised by a full host after adjoining two fresh
+``p``-symbols, so no host enumeration is needed.
 
 This is bounded evidence, not a proof: the scan is limited to the requested
 symbol count and dimensions.
 
 Usage:
     python3 scripts/check_slice_witness_lemma.py
-    python3 scripts/check_slice_witness_lemma.py --n 5 --d 4 --m 4 --b 2
+    python3 scripts/check_slice_witness_lemma.py --n 5 --d 3 --m 4 --b 2
     python3 scripts/check_slice_witness_lemma.py --max-configs 100000
 
 The scan reports own-only hits and, separately, configurations whose hit count
@@ -201,7 +203,7 @@ def scan(n: int, d: int, m: int, b: int, max_configs: int) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n", type=int, default=5)
-    parser.add_argument("--d", type=int, default=4)
+    parser.add_argument("--d", type=int, default=3)
     parser.add_argument("--m", type=int, default=4)
     parser.add_argument("--b", type=int, default=2)
     parser.add_argument("--max-configs", type=int, default=2_000_000)
