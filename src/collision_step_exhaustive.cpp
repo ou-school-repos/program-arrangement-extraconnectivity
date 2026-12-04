@@ -27,11 +27,10 @@
 // each parent with a tight step it prints every step (tight and not) of that
 // parent, up to N parents.
 //
-// When a step joins a smaller slice and the large slice has a power-of-two
-// size, SPLIT_SUMMARY also reports projection_checks (hits examined) and
-// projection_failures (hits with no large-slice witness, equivalently
-// pi_p(w) not in pi_p(L)).  The large-slice witness lemma asserts the latter
-// count is zero, so the tool exits nonzero if it is not.
+// Whenever a step joins a smaller slice and the large slice has a power-of-two
+// size, the checker tests every hit for a large-slice witness (equivalently,
+// pi_p(w) in pi_p(L)). The check runs with or without --split; SPLIT_SUMMARY
+// reports its counts and the tool exits nonzero on any failure.
 //
 // Example: collision_step_exhaustive 6 3 8 --tight=10
 
@@ -385,8 +384,7 @@ int main(int argc, char **argv) {
                     const int id = vertex_ids[word];
                     if (external[id >> 6] >> (id & 63) & 1) {
                         ++c[position];
-                        if (show_split)
-                            hit_vertices[position].push_back(id);
+                        hit_vertices[position].push_back(id);
                     }
                 }
                 sum_c += c[position];
@@ -397,6 +395,55 @@ int main(int argc, char **argv) {
             ++sum_c_histogram[sum_c];
             if (delta == target_delta)
                 parent_tight = true;
+
+            // Check the projection form of the large-slice witness lemma even
+            // when diagnostic output is disabled. A hit's p-projection must
+            // occur among the large slice's p-projections.
+            for (int position = 0; position < k; ++position) {
+                std::map<int, int> child_slices;
+                for (int member : parent)
+                    ++child_slices[vertices[member][position]];
+                ++child_slices[vertices[vertex][position]];
+                if (child_slices.size() != 2)
+                    continue;
+                const int own_symbol = vertices[vertex][position];
+                const int own_size = child_slices[own_symbol];
+                int large_symbol = -1;
+                int large_size = 0;
+                for (const auto &[symbol, size] : child_slices)
+                    if (symbol != own_symbol) {
+                        large_symbol = symbol;
+                        large_size = size;
+                    }
+                if (own_size <= 1 || large_size <= own_size ||
+                    (large_size & (large_size - 1)) != 0)
+                    continue;
+
+                for (int q = 0; q < k; ++q) {
+                    if (c[q] < 0)
+                        continue;
+                    for (int hit : hit_vertices[q]) {
+                        ++projection_checks;
+                        const bool projected_to_large = std::any_of(
+                            parent.begin(), parent.end(), [&](int member) {
+                                return vertices[member][position] ==
+                                           large_symbol &&
+                                       root_id[position][member] ==
+                                           root_id[position][hit];
+                            });
+                        if (!projected_to_large) {
+                            ++projection_failures;
+                            if (projection_failures <= 5) {
+                                std::printf(
+                                    "PROJECTION_FAIL p=%d q=%d M=%d a=%d hit=",
+                                    position, q, large_size, own_size);
+                                print_vertex(hit);
+                            }
+                        }
+                    }
+                }
+            }
+
             if (show_split) {
                 std::string line =
                     "SPLIT delta=" + std::to_string(delta) +
@@ -461,16 +508,6 @@ int main(int argc, char **argv) {
                             both_slice_hits +=
                                 has_big_witness && has_own_witness;
                         }
-                    }
-                    // Large-slice witness lemma, projection form: every hit
-                    // has a witness in the large slice, i.e. own_only == 0.
-                    // The averaging argument supplies the bound only when the
-                    // large slice is a power of two.
-                    if (large_size > 0 &&
-                        (large_size & (large_size - 1)) == 0) {
-                        projection_checks +=
-                            big_only_hits + own_only_hits + both_slice_hits;
-                        projection_failures += own_only_hits;
                     }
                     line += " SRCp=" + std::to_string(position) + " sizes=(" +
                             std::to_string(large_size) + "," +
