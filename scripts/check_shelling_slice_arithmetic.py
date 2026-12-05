@@ -21,6 +21,7 @@ Usage:
     python3 scripts/check_shelling_slice_arithmetic.py --brute-force 40
     python3 scripts/check_shelling_slice_arithmetic.py --zeros-table 64
     python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000
+    python3 scripts/check_shelling_slice_arithmetic.py --subcube-partitions 12
 
 ``--zeros-table T`` lists, for each parent size t <= T, the collision-step
 shapes where the added vertex joins the smaller of two slices: parent slices
@@ -36,6 +37,11 @@ the added vertex shares inside the smaller slice.
 ``popcount(M+b) = popcount(b) + 1`` and
 ``bit_length(M+b) = bit_length(M-1) + 1``. Admissible means both ``(M, b)``
 and ``(M, b+1)`` are equality pairs, with ``1 <= b`` and ``b+1 < M``.
+
+``--subcube-partitions N`` asserts that for every ``1 <= j <= N`` the only
+equality partitions of ``2^j`` are the single slice ``(2^j)`` and the two equal
+halves ``(2^(j-1), 2^(j-1))``. This is the arithmetic step in the proof sketch
+that a maximum-defect set of size ``2^j`` is a product of ``j`` pairs.
 
 For partitions with three or more slices the script also asserts the Lean
 theorem ``smallest_slice_drop``: the parts other than the smallest sum to a
@@ -141,6 +147,7 @@ def main() -> int:
     parser.add_argument("--brute-force", type=int, default=40)
     parser.add_argument("--zeros-table", type=int, default=0, metavar="T")
     parser.add_argument("--allowance-check", type=int, default=0, metavar="N")
+    parser.add_argument("--subcube-partitions", type=int, default=0, metavar="N")
     args = parser.parse_args()
     if args.max_r < 2 or args.pair_check < 1:
         parser.error("require --max-r >= 2 and --pair-check >= 1")
@@ -212,6 +219,8 @@ def main() -> int:
         print_zeros_table(args.zeros_table)
     if args.allowance_check:
         check_allowance(args.allowance_check)
+    if args.subcube_partitions:
+        check_power_partitions(args.subcube_partitions)
     return 1 if counts["unclassified"] else 0
 
 
@@ -240,6 +249,16 @@ def check_allowance(limit: int) -> None:
             )
             checked += 1
     print(f"Allowance identity checked for {checked} admissible pairs M <= {limit}.")
+
+
+def check_power_partitions(limit: int) -> None:
+    """Check that powers of two have only the full and equal-half partitions."""
+    for exponent in range(1, limit + 1):
+        size = 1 << exponent
+        parts = set(equality_partitions(size))
+        expected = {(size,), (size // 2, size // 2)}
+        assert parts == expected, (exponent, sorted(parts))
+    print(f"Power-of-two equality partitions checked for 2^1..2^{limit}.")
 
 
 def print_zeros_table(max_t: int) -> None:
