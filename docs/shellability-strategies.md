@@ -782,7 +782,8 @@ layers per set, and every one passes. Reproduce with
         python3 scripts/check_valid_box_bound.py --n 6 --k 3 --m 6 --layer-check
 
 These are set-level checks, and piece 1 is supplied by the paper shellability
-proof, not by the scan. The three pieces remain the proof route, not a proof.
+proof, not by the scan. The subcube and remainder lemmas remain the proof
+route, not a proof.
 
 The set-level candidate-layer count is not the shelling order's own chain.
 `--shelling-peel-check` follows a deterministic removal chain, always deleting
@@ -813,6 +814,37 @@ If `L₀` is a product of `j` pairs and singleton sides, then
 `Σ_q (|S_q(L₀)|−1) = j`. If the remainder adds at most one symbol across all
 projections, then `Σ_q (|S_q(L)|−1) ≤ j+1`, proving (A) for every `x`, whether
 or not `x ∈ L₀`. When `M=2^j`, there is no remainder and the bound is `j`.
+
+**Subcube lemma (proof sketch).** Let `|L| = 2^j` with `D(L) = E(2^j)`, and split
+`L` by the symbols in a coordinate `q`.
+
+1. *Two slice shapes.* Equality in the multi-slice squeeze, Lemma B, and the
+   three-slice classification leave only one slice of size `2^j` or two slices
+   of size `2^{j−1}`. Equivalently, the only equality partitions of `2^j` are
+   `(2^j)` and `(2^{j−1},2^{j−1})`;
+   `check_shelling_slice_arithmetic.py --subcube-partitions 12` checks this
+   through `2^12`.
+2. *The halves pair up.* In the two-slice case the equality consequence
+   `|π_{−q}(L)| = 2^{j−1}` applies. Each half projects injectively to
+   `2^{j−1}` points, and their union is `π_{−q}(L)`, so the two projections
+   coincide. Hence the flip of every word in coordinate `q` (same other
+   coordinates, the other of the two symbols) lies in the other half, and
+   `L = H × {α,β}` with `H` the common projection.
+3. *Induct.* Equality forces every slice to be maximum-defect, so `H` is
+   maximum-defect of size `2^{j−1}` in the remaining coordinates. Iterating
+   gives `j` coordinates with two symbols and every other coordinate constant;
+   injectivity of `L` makes the `j` pairs use disjoint symbols.
+
+This is a proof sketch, not formalized. Step 1 relies on Lemma B and the
+three-slice result, step 2 on the equality consequence
+`|π_{−q}(L)| = max_c a_c`. The partition check covers only the arithmetic in
+step 1.
+
+**Remainder lemma (open).** For non-power `M`, the same slice analysis should
+show that each coordinate contributes either one slice or a two-slice equality
+pair, and that the union of the non-layer projections gains at most one symbol:
+`Σ_q |S_q(L) ∖ S_q(L₀)| ≤ 1`. The scans verify this for every candidate layer
+and along the peel chain, but no proof is recorded.
 
 The allowance arithmetic in (1)–(2) is checked through `M=2000` by
 `python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000`;
