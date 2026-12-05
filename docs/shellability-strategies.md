@@ -820,7 +820,9 @@ or not `x ∈ L₀`. When `M=2^j`, there is no remainder and the bound is `j`.
 **Subcube lemma (proof sketch).** Let `|L| = 2^j` with `D(L) = E(2^j)`, and fix
 a coordinate `q`. Split `L` into slices by the symbol in coordinate `q`.
 
-- The slice sizes form an equality partition of `2^j`. When the partition is
+- For this coordinate, the slice-defect bound plus the cross-term bound gives
+  `D(L) ≤ E(2^j)`. Since `D(L) = E(2^j)`, both bounds are equalities, so the
+  slice sizes form an equality partition of `2^j`. When the partition is
   nontrivial, equality forces exactly two slices of size `2^{j−1}`: the only
   positive equality partitions of `2^j` are `(2^j)` and `(2^{j−1},2^{j−1})`. The
   flag `check_shelling_slice_arithmetic.py --subcube-partitions 12` checks this
@@ -843,9 +845,10 @@ This is a proof sketch, not formalized. Its Lean targets are:
 
 1. the power-of-two equality-partition shape above, checked only through `2^12`
    by `--subcube-partitions`;
-2. the one-coordinate projection bound `|π_{−q}(L)| ≥ max_c |L_{q=c}|`, with
-   equality exactly when all slice projections `π_{−q}(L_{q=c})` coincide — in
-   the two-halves case this forces the `q`-flip to preserve `L`;
+2. the one-coordinate projection bound `|π_{−q}(L)| ≥ max_c |L_{q=c}|`; equality
+   means every slice projection is contained in a largest one. In the two-halves
+   case the projections have equal size, so they coincide and the `q`-flip
+   preserves `L`;
 3. the counting step `D(L) = Σ_q (|L| − |π_{−q}(L)|)`, which is the definition
    `productDefect` in `ProductShellabilityResearch.lean` with
    `productDefect_split` as its splitting form. Summing the per-coordinate
