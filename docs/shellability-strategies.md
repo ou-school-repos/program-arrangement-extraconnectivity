@@ -721,9 +721,10 @@ intended induction is instead on the leading power. For non-power `M`, write
     M = 2^{L−1} + M′,   1 ≤ M′ < 2^{L−1},
 
 so `bit_length(M−1) = L`. One would peel a maximum-defect `2^{L−1}` layer and
-charge the remaining `M′` vertices to at most one further direction, mirroring
-the top-power split already used in the allowance proof. For `M = 2^j` the set
-is the full cube and (A) is an equality with `j = bit_length(M−1)`.
+charge the remaining `M′` vertices to at most one further **mate** (not one
+further direction), mirroring the top-power split already used in the allowance
+proof. For `M = 2^j` the set is the full cube and (A) is an equality with
+`j = bit_length(M−1)`.
 
 Status: the exact count, the blocked-mate lemma, (1), and (2) are proved. (A) is
 open and is the only missing ingredient of the valid-box inequality. It is sharp
@@ -763,16 +764,16 @@ arbitrary `A(n,k)`.
 
 **Top-power layer check (finite evidence).** The peeling route splits into three
 claims: a maximum-defect `2^{L−1}` layer exists; it is a full subcube; and the
-remaining vertices gain symbols in only one coordinate. `--layer-check` tests
-the last two directly by enumerating every maximum-defect `2^{⌊log₂ M⌋}`-subset
-of each emitted set as a candidate layer. Across `A(6,3)` for `M=5,6,7,9,10` and
-the `A(5,3)`, `A(7,3)` rows above:
+remainder adds at most one mate. `--layer-check` tests the last two directly by
+enumerating every maximum-defect `2^{⌊log₂ M⌋}`-subset of each emitted set as a
+candidate layer. Across `A(6,3)` for `M=5,6,7,9,10` and the `A(5,3)`, `A(7,3)`
+rows above:
 
 - every set has at least one maximum-defect layer (`missing_layers=0`);
 - every candidate layer is a full subcube (`non_subcube_layers=0`);
-- for non-power `M`, every candidate layer gains symbols in exactly one
-  coordinate (`worst_any_layer_gain=1`, `bad_layers=0`); for `M=8` the unique
-  layer is all of `L` and gains none.
+- for non-power `M`, every candidate layer adds exactly one symbol in total to
+  the projections (`max_symbol_gain=1`, `worst_best_symbol_gain=1`); for `M=8`
+  the unique layer is all of `L` and adds none.
 
 For `M=5` the layer is unique; for `M=6,7` there are two or three candidate
 layers per set, and every one passes. Reproduce with
@@ -784,6 +785,26 @@ These are set-level checks. They do not settle `x` in the remainder, where the
 box-neighbour count has to be transferred from the layer, and piece 1 is
 supplied by the paper shellability proof, not by the scan. The three pieces
 remain the proof route, not a proof.
+
+The set-level candidate-layer count is not the shelling order's own chain.
+`--shelling-peel-check` follows a deterministic removal chain, always deleting
+the first vertex whose removal preserves maximum defect, until the top-power
+layer remains. It counts new coordinate-symbol pairs, with a per-coordinate
+breakdown. In `A(6,3)`, the `M=5,6,7` scans all find one maximum-defect subcube
+layer per set and exactly one new coordinate-symbol pair in the remainder; no
+scan is missing a removal step. For `M=6`, this includes the `(6,3,2,1)` shape:
+the third symbol is added in an already-used coordinate, so it contributes one
+mate despite adding no new coordinate direction.
+
+Reproduce, for example, with:
+
+    ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
+        python3 scripts/check_valid_box_bound.py --n 6 --k 3 --m 6 \
+            --shelling-peel-check
+
+This tests one deterministic shelling chain per set. It is finite evidence for
+the proposed “at most one extra mate” claim, not a proof for all removal chains
+or all maximum-defect sets.
 
 The allowance arithmetic in (1)–(2) is checked through `M=2000` by
 `python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000`;
