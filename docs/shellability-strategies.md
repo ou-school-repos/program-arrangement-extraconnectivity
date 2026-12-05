@@ -783,7 +783,9 @@ layers per set, and every one passes. Reproduce with
 
 These are set-level checks, and piece 1 is supplied by the paper shellability
 proof, not by the scan. The subcube and remainder lemmas remain the proof route,
-not a proof.
+not a proof. The `A(8,3)` row is not included: `M=4` there is a power case, so
+its zero symbol gain is expected and says nothing about the remainder, while
+`M=8` timed out.
 
 The set-level candidate-layer count is not the shelling order's own chain.
 `--shelling-peel-check` follows a deterministic removal chain, always deleting
@@ -837,14 +839,19 @@ a coordinate `q`. Split `L` into slices by the symbol in coordinate `q`.
   words in `L`, so `L` is the full product of those `j` pairs. Injectivity of
   `L` makes the pairs use disjoint symbols.
 
-This is a proof sketch, not formalized. It needs two Lean-level facts not yet
-packaged: the power-of-two equality-partition shape above, and the cross-root
-bound
+This is a proof sketch, not formalized. Its Lean targets are:
 
-    |π_{−q}(A) ∩ π_{−q}(B)| ≤ min(|A|, |B|)
+1. the power-of-two equality-partition shape above, checked only through `2^12`
+   by `--subcube-partitions`;
+2. the one-coordinate projection bound `|π_{−q}(L)| ≥ max_c |L_{q=c}|`, with
+   equality exactly when all slice projections `π_{−q}(L_{q=c})` coincide — in
+   the two-halves case this forces the `q`-flip to preserve `L`;
+3. the counting step `D(L) = Σ_q (|L| − |π_{−q}(L)|)`, which is the definition
+   `productDefect` in `ProductShellabilityResearch.lean` with
+   `productDefect_split` as its splitting form. Summing the per-coordinate
+   losses against `E(2^j) = j·2^{j−1}` leaves exactly `j` nonconstant
+   coordinates.
 
-together with its equality case, which forces the two projections to coincide
-and drives the squeeze. The partition flag checks only the first arithmetic.
 Ingredients already available include `smallest_slice_drop`,
 `three_slices_tied`, `no_four_slices`, and the projection-split bookkeeping.
 
