@@ -781,10 +781,8 @@ layers per set, and every one passes. Reproduce with
     ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
         python3 scripts/check_valid_box_bound.py --n 6 --k 3 --m 6 --layer-check
 
-These are set-level checks. They do not settle `x` in the remainder, where the
-box-neighbour count has to be transferred from the layer, and piece 1 is
-supplied by the paper shellability proof, not by the scan. The three pieces
-remain the proof route, not a proof.
+These are set-level checks, and piece 1 is supplied by the paper shellability
+proof, not by the scan. The three pieces remain the proof route, not a proof.
 
 The set-level candidate-layer count is not the shelling order's own chain.
 `--shelling-peel-check` follows a deterministic removal chain, always deleting
@@ -805,6 +803,16 @@ Reproduce, for example, with:
 This tests one deterministic shelling chain per set. It is finite evidence for
 the proposed “at most one extra mate” claim, not a proof for all removal chains
 or all maximum-defect sets.
+
+There is no additional transfer lemma for vertices outside the layer. For any
+`x ∈ L`, its coordinate symbol `x_q` belongs to `S_q(L)`, so
+
+    box_mates(x) = Σ_q |S_q(L) ∖ supp(x)| ≤ Σ_q (|S_q(L)| − 1).
+
+If `L₀` is a product of `j` pairs and singleton sides, then
+`Σ_q (|S_q(L₀)|−1) = j`. If the remainder adds at most one symbol across all
+projections, then `Σ_q (|S_q(L)|−1) ≤ j+1`, proving (A) for every `x`, whether
+or not `x ∈ L₀`. When `M=2^j`, there is no remainder and the bound is `j`.
 
 The allowance arithmetic in (1)–(2) is checked through `M=2000` by
 `python3 scripts/check_shelling_slice_arithmetic.py --allowance-check 2000`;
