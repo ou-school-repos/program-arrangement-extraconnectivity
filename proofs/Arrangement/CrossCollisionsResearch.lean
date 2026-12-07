@@ -68,7 +68,7 @@ lemma popcount_zero : popcount 0 = 0 := by
 lemma popcount_div_two (n : ℕ) : popcount n = popcount (n / 2) + n % 2 := by
   cases n with
   | zero => simp [popcount]
-  | succ n => rw [popcount, dif_neg (Nat.succ_ne_zero n)]; omega
+  | succ n => rw [popcount, dite_eq_right (Nat.succ_ne_zero n)]; omega
 
 /-- `bit_length = Nat.size` (per `lean-proof-status.md`).  Expected: `rfl`. -/
 lemma bit_length_eq_size (n : ℕ) : bit_length n = Nat.size n := rfl
@@ -423,7 +423,7 @@ lemma hb_half1_eq_image_shifted (R : ℕ) (m : ℕ) (hm : R = 2 ^ (d - 1) + m) :
   have h_bij : Ico (2 ^ (d - 1)) (2 ^ (d - 1) + m)
       = (range m).map ⟨fun j => 2 ^ (d - 1) + j, fun a b h => by simp only at h; omega⟩ := by
     ext x
-    simp only [mem_Ico, mem_map, mem_range, Function.Embedding.coeFn_mk]
+    simp only [mem_Ico, mem_map, mem_range]
     constructor
     · intro h
       refine ⟨x - 2 ^ (d - 1), by omega, ?_⟩

@@ -471,7 +471,7 @@ theorem card_star_le_card_far (hk : 3 ≤ k) (hS : PartialStar v S) :
     if h : Function.Injective (fun p => g p u) then (⟨fun p => g p u, h⟩ : ArrVertex n k) else v
   have hfval : ∀ u ∈ S, ∀ p, (f u).val p = g p u := by
     intro u hu p
-    exact congrArg (fun x : ArrVertex n k => x.val p) (dif_pos (hginj u hu))
+    exact congrArg (fun x : ArrVertex n k => x.val p) (dite_eq_left (hginj u hu))
   apply Finset.card_le_card_of_injOn f
   · intro u hu
     apply full_mem_far hk hS

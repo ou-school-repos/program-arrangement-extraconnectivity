@@ -2,6 +2,7 @@ import Lake
 open Lake DSL
 
 package «proofs» where
+  allowNonModules := true
   leanOptions := #[
     ⟨`autoImplicit, false⟩,
     ⟨`linter.unusedVariables, true⟩,

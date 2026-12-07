@@ -145,14 +145,14 @@ lemma testBit_two_pow_add {D y : ℕ} (hy : y < 2 ^ D) (q : ℕ) :
     (2 ^ D + y).testBit q = if q = D then true else y.testBit q := by
   by_cases hq : q = D
   · subst hq
-    simp only [if_true]
+    simp only [ite_true]
     have h1 : (2^q + y) / 2^q = 1 := by
       have : 2^q > 0 := Nat.two_pow_pos q
       rw [Nat.add_comm]
       simp [Nat.div_eq_of_lt hy]
     rw [Nat.testBit_eq_decide_div_mod_eq, h1]
     rfl
-  · simp only [hq, if_false]
+  · simp only [hq, ite_false]
     rcases lt_or_gt_of_ne hq with hlt | hgt
     · have h2 : (2^D + y) / 2^q = 2^(D - q) + y / 2^q := by
         have h3 : 2^D = 2^(D - q) * 2^q := by
@@ -203,9 +203,9 @@ lemma popcount_eq_card_testBit {D : ℕ} :
       have hy2 : m = 2^D + (m - 2^D) := by omega
       have ht : m.testBit D = true := by
         nth_rw 1 [hy2]
-        rw [testBit_two_pow_add hy D, if_pos rfl]
+        rw [testBit_two_pow_add hy D, ite_eq_left rfl]
       have hnot : D ∉ Finset.filter (fun p => m.testBit p) (range D) := by simp
-      simp only [ht, if_true, Finset.card_insert_of_notMem hnot]
+      simp only [ht, ite_true, Finset.card_insert_of_notMem hnot]
       have h_pop : popcount m = popcount (m - 2^D) + 1 := by
         nth_rw 1 [hy2]
         exact popcount_two_pow_add hy
@@ -216,7 +216,7 @@ lemma popcount_eq_card_testBit {D : ℕ} :
         intro p hp
         rw [Finset.mem_range] at hp
         nth_rw 1 [hy2]
-        rw [testBit_two_pow_add hy p, if_neg (by omega)]
+        rw [testBit_two_pow_add hy p, ite_eq_right (by omega)]
       rw [h_pop, ih hy, h_filter_eq]
 
 end BitToolbox
@@ -308,19 +308,19 @@ private lemma sum_ball_deg_grow {m D : ℕ} (hm : m < 2 ^ D) :
     apply Finset.sum_congr rfl
     intro p _
     by_cases hm_in : m ^^^ 2 ^ p ∈ Ico (m + 1) (2 ^ D)
-    · rw [if_pos hm_in]
+    · rw [ite_eq_left hm_in]
       have heq : (m ^^^ 2 ^ p) ^^^ 2 ^ p = m := xor_two_pow_involutive m p
       rw [Finset.sum_eq_single_of_mem (f := fun x => if x ^^^ 2 ^ p = m then 1 else 0)
         (m ^^^ 2 ^ p) hm_in]
-      · rw [heq, if_pos rfl]
+      · rw [heq, ite_eq_left rfl]
       · intro j hj hj_ne
         have hj_eq : j ^^^ 2 ^ p ≠ m := by
           intro hc
           have : (j ^^^ 2 ^ p) ^^^ 2 ^ p = m ^^^ 2 ^ p := by rw [hc]
           rw [xor_two_pow_involutive] at this
           exact hj_ne this
-        rw [if_neg hj_eq]
-    · rw [if_neg hm_in]
+        rw [ite_eq_right hj_eq]
+    · rw [ite_eq_right hm_in]
       apply Finset.sum_eq_zero
       intro j hj
       have hj_eq : j ^^^ 2 ^ p ≠ m := by
@@ -329,7 +329,7 @@ private lemma sum_ball_deg_grow {m D : ℕ} (hm : m < 2 ^ D) :
         rw [xor_two_pow_involutive] at this
         subst this
         exact hm_in hj
-      rw [if_neg hj_eq]
+      rw [ite_eq_right hj_eq]
   rw [h_swap]
   congr 1
   apply Finset.filter_congr
@@ -591,7 +591,7 @@ lemma embed_mem_coord_boundary_iff {t d j : ℕ} (hk : d ≤ k) (hnk : k + d ≤
       show embed_cube n k d hk hnk (nat_to_cube d i) p
          = embed_cube n k d hk hnk (nat_to_cube d j) p
       unfold embed_cube nat_to_cube
-      simp only [hpd, dif_pos]
+      simp only [hpd, dite_eq_left]
       rw [heq]
     have hbits_eq : ∀ q : ℕ, q ≠ p.val → i.testBit q = j.testBit q := by
       intro q hqp
@@ -604,8 +604,8 @@ lemma embed_mem_coord_boundary_iff {t d j : ℕ} (hk : d ≤ k) (hnk : k + d ≤
             embed_cube n k d hk hnk (nat_to_cube d j) ⟨q, hqk⟩
               = embed_cube n k d hk hnk (nat_to_cube d i) ⟨q, hqk⟩ := hcong
         unfold embed_cube nat_to_cube at hcong'
-        simp only [hqd, dif_pos] at hcong'
-        by_cases hbj : j.testBit q <;> by_cases hbi : i.testBit q <;> simp_all <;> omega
+        simp only [hqd, dite_eq_left] at hcong'
+        by_cases hbj : j.testBit q <;> by_cases hbi : i.testBit q <;> simp_all
       · push Not at hqd
         have hpow_le : (2:ℕ) ^ d ≤ 2 ^ q := Nat.pow_le_pow_right (by norm_num) hqd
         have hiq : i.testBit q = false :=
@@ -650,7 +650,7 @@ lemma embed_mem_coord_boundary_iff {t d j : ℕ} (hk : d ≤ k) (hnk : k + d ≤
         intro hcontra
         exact q.property (Fin.ext hcontra)
       by_cases hq : q.val.val < d
-      · simp only [hq, dif_pos]
+      · simp only [hq, dite_eq_left]
         have hbit : (nat_to_cube d (j ^^^ 2 ^ p.val)) ⟨q.val.val, hq⟩
                   = (nat_to_cube d j) ⟨q.val.val, hq⟩ := by
           show (j ^^^ 2 ^ p.val).testBit q.val.val = j.testBit q.val.val
@@ -767,7 +767,7 @@ lemma mem_two_boundaries_is_cube {t d : ℕ} (hk : d ≤ k) (hnk : k + d ≤ n)
     show embed_cube n k d hk hnk (nat_to_cube d iq) p
        = embed_cube n k d hk hnk (nat_to_cube d ip) p
     unfold embed_cube nat_to_cube
-    simp only [hpd, dif_pos]
+    simp only [hpd, dite_eq_left]
     cases hbi : ip.testBit p.val <;> cases hbj : iq.testBit p.val <;> simp_all
   have hw_cube : ∃ j, j < 2 ^ d ∧ w = embed_vertex n k d (nat_to_cube d j) hk hnk := by
     refine ⟨ip ^^^ 2 ^ p.val,
@@ -779,7 +779,7 @@ lemma mem_two_boundaries_is_cube {t d : ℕ} (hk : d ≤ k) (hnk : k + d ≤ n)
       show embed_cube n k d hk hnk (nat_to_cube d iq) p
          = embed_cube n k d hk hnk (nat_to_cube d (ip ^^^ 2 ^ p.val)) p
       unfold embed_cube nat_to_cube
-      simp only [hpd, dif_pos]
+      simp only [hpd, dite_eq_left]
       rw [hbitq]
     · have hcp : w.val r = (embed_vertex n k d (nat_to_cube d ip) hk hnk).val r :=
         congr_fun hp_adj ⟨r, hrp⟩
@@ -789,7 +789,7 @@ lemma mem_two_boundaries_is_cube {t d : ℕ} (hk : d ≤ k) (hnk : k + d ≤ n)
       have hrq : r.val ≠ p.val := fun h => hrp (Fin.ext h)
       by_cases hrd : r.val < d
       · unfold embed_cube nat_to_cube
-        simp only [hrd, dif_pos]
+        simp only [hrd, dite_eq_left]
         have hbit : ip.testBit r.val = (ip ^^^ 2 ^ p.val).testBit r.val := by
           rw [testBit_xor_two_pow, decide_eq_false (Ne.symm hrq), Bool.bne_false]
         rw [hbit]
@@ -993,14 +993,14 @@ lemma ball_deg_top {d m j' : ℕ} (hd : 1 ≤ d) (hm : 0 < m)
     by_cases hq : q = d - 1
     · subst hq
       have h1 : (2 ^ (d - 1) + j').testBit (d - 1) = true := by
-        rw [testBit_two_pow_add hj' (d-1), if_pos rfl]
+        rw [testBit_two_pow_add hj' (d-1), ite_eq_left rfl]
       simp only [h1, decide_true, bne_self_eq_false]
       exact (Nat.testBit_eq_false_of_lt hj').symm
     · rw [decide_eq_false (Ne.symm hq), Bool.bne_false]
-      rw [testBit_two_pow_add hj' q, if_neg hq]
+      rw [testBit_two_pow_add hj' q, ite_eq_right hq]
   have ht : (2 ^ (d - 1) + j') ^^^ 2 ^ (d - 1) < 2 ^ (d - 1) + m := by omega
   have hnot : d - 1 ∉ (range (d - 1)).filter (fun p => (2 ^ (d - 1) + j') ^^^ 2 ^ p < 2 ^ (d - 1) + m) := by simp
-  simp only [ht, if_true, Finset.card_insert_of_notMem hnot]
+  simp only [ht, ite_true, Finset.card_insert_of_notMem hnot]
   have h_filter_eq :
       (range (d - 1)).filter (fun p => (2 ^ (d - 1) + j') ^^^ 2 ^ p < 2 ^ (d - 1) + m)
         = (range (d - 1)).filter (fun p => j' ^^^ 2 ^ p < m) := by
@@ -1014,12 +1014,12 @@ lemma ball_deg_top {d m j' : ℕ} (hd : 1 ≤ d) (hm : 0 < m)
       have hy : j' ^^^ 2 ^ p < 2 ^ (d - 1) := xor_two_pow_lt_cube hj' hp
       by_cases hq : q = d - 1
       · subst hq
-        rw [testBit_two_pow_add hy (d - 1), if_pos rfl]
-        rw [testBit_two_pow_add hj' (d - 1), if_pos rfl]
+        rw [testBit_two_pow_add hy (d - 1), ite_eq_left rfl]
+        rw [testBit_two_pow_add hj' (d - 1), ite_eq_left rfl]
         rw [decide_eq_false (show p ≠ d - 1 by omega)]
         rfl
-      · rw [testBit_two_pow_add hy q, if_neg hq]
-        rw [testBit_two_pow_add hj' q, if_neg hq]
+      · rw [testBit_two_pow_add hy q, ite_eq_right hq]
+        rw [testBit_two_pow_add hj' q, ite_eq_right hq]
         rw [testBit_xor_two_pow]
     rw [hp_eq]
     omega
@@ -1046,7 +1046,7 @@ lemma one_le_ball_deg_top {d m j : ℕ} (hd : 1 ≤ d) (hm : 0 < m)
   have hy2 : j = 2 ^ (d - 1) + (j - 2 ^ (d - 1)) := by omega
   have ht1 : j.testBit (d - 1) = true := by
     nth_rw 1 [hy2]
-    rw [testBit_two_pow_add hy (d - 1), if_pos rfl]
+    rw [testBit_two_pow_add hy (d - 1), ite_eq_left rfl]
   have h_eq : j ^^^ 2 ^ (d - 1) = j - 2 ^ (d - 1) := by
     apply Nat.eq_of_testBit_eq
     intro q
@@ -1057,7 +1057,7 @@ lemma one_le_ball_deg_top {d m j : ℕ} (hd : 1 ≤ d) (hm : 0 < m)
       exact (Nat.testBit_eq_false_of_lt hy).symm
     · rw [decide_eq_false (Ne.symm hq), Bool.bne_false]
       nth_rw 1 [hy2]
-      rw [testBit_two_pow_add hy q, if_neg hq]
+      rw [testBit_two_pow_add hy q, ite_eq_right hq]
   rw [h_eq]
   omega
 

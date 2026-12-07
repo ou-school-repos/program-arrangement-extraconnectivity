@@ -90,7 +90,7 @@ lemma popcount_even (m : ℕ) : popcount (2 * m) = popcount m := by
   else
     have h1 : 2 * m ≠ 0 := by omega
     have h_pop : popcount (2 * m) = if h : 2 * m = 0 then 0 else (2 * m) % 2 + popcount ((2 * m) / 2) := by rw [popcount]
-    rw [h_pop, dif_neg h1]
+    rw [h_pop, dite_eq_right h1]
     have h2 : (2 * m) % 2 = 0 := by omega
     have h3 : (2 * m) / 2 = m := by omega
     rw [h2, h3, Nat.zero_add]
@@ -98,7 +98,7 @@ lemma popcount_even (m : ℕ) : popcount (2 * m) = popcount m := by
 lemma popcount_odd (m : ℕ) : popcount (2 * m + 1) = popcount m + 1 := by
   have h1 : 2 * m + 1 ≠ 0 := by omega
   have h_pop : popcount (2 * m + 1) = if h : 2 * m + 1 = 0 then 0 else (2 * m + 1) % 2 + popcount ((2 * m + 1) / 2) := by rw [popcount]
-  rw [h_pop, dif_neg h1]
+  rw [h_pop, dite_eq_right h1]
   have h2 : (2 * m + 1) % 2 = 1 := by omega
   have h3 : (2 * m + 1) / 2 = m := by omega
   rw [h2, h3, Nat.add_comm]
@@ -227,7 +227,7 @@ lemma embedding_is_injective (d : ℕ) (v : Cube d)
   ext
   simp only [embed_cube] at heq
   have hval := Fin.val_eq_of_eq heq
-  by_cases h1 : p1.val < d <;> by_cases h2 : p2.val < d <;> try simp [h1, h2] at hval
+  by_cases h1 : p1.val < d <;> by_cases h2 : p2.val < d <;> simp [h1, h2] at hval
   · by_cases hv1 : v ⟨p1.val, h1⟩ = true <;> by_cases hv2 : v ⟨p2.val, h2⟩ = true <;>
       simp [hv1, hv2] at hval <;> omega
   · by_cases hv1 : v ⟨p1.val, h1⟩ = true <;> simp [hv1] at hval <;> omega
@@ -1341,7 +1341,7 @@ private lemma sym_to_vertex_mem {n k : ℕ} (p : Fin k) (r : {x : Fin k // x ≠
   unfold drop_pos
   ext ⟨x, hx⟩
   dsimp [sym_to_vertex]
-  rw [dif_neg hx]
+  rw [dite_eq_right hx]
 
 private lemma root_fiber_surj {n k : ℕ} (p : Fin k) (r : {x : Fin k // x ≠ p} → Fin n)
     (hinj : Function.Injective r) (w : ArrVertex n k) (hw : w ∈ root_fiber_all p r) :
@@ -1392,7 +1392,7 @@ private lemma sym_to_vertex_inj {n k : ℕ} (p : Fin k) (r : {x : Fin k // x ≠
   have hval := congr_arg Subtype.val h
   have h_at_p := congr_fun hval p
   dsimp [sym_to_vertex] at h_at_p
-  rw [dif_pos rfl, dif_pos rfl] at h_at_p
+  rw [dite_eq_left rfl, dite_eq_left rfl] at h_at_p
   exact h_at_p
 
 lemma root_fiber_card_eq {n k : ℕ} (p : Fin k) (r : {x : Fin k // x ≠ p} → Fin n)
@@ -1834,8 +1834,8 @@ lemma unique_roots_insert {n k : ℕ} (V' : Finset (ArrVertex n k)) (v : ArrVert
   unfold unique_roots
   rw [Finset.image_insert]
   by_cases h : drop_pos v p ∈ V'.image (fun w => drop_pos w p)
-  · rw [Finset.insert_eq_of_mem h, if_pos h, add_zero]
-  · rw [Finset.card_insert_of_notMem h, if_neg h]
+  · rw [Finset.insert_eq_of_mem h, ite_eq_left h, add_zero]
+  · rw [Finset.card_insert_of_notMem h, ite_eq_right h]
 
 lemma sum_unique_roots_insert {n k : ℕ} (V' : Finset (ArrVertex n k)) (v : ArrVertex n k) :
     sum_unique_roots (insert v V') + (Finset.univ.filter (fun p => drop_pos v p ∈ V'.image (fun w => drop_pos w p))).card =
@@ -1898,9 +1898,9 @@ private lemma testBit_xor_two_pow (R p_val q : ℕ) :
     (R ^^^ (1 <<< p_val)).testBit q = if q = p_val then !(R.testBit q) else R.testBit q := by
   rw [Nat.testBit_xor, Nat.testBit_shiftLeft]
   by_cases h : q = p_val
-  · rw [if_pos h]; subst h
+  · rw [ite_eq_left h]; subst h
     simp
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have : (p_val ≤ q && Nat.testBit 1 (q - p_val)) = false := by
       by_cases hle : p_val ≤ q
       · simp [hle]
@@ -1917,7 +1917,7 @@ private lemma testBit_xor_two_pow (R p_val q : ℕ) :
 private lemma lt_implies_testBit_true {i R d p : ℕ} (hi : i < R) (hR : R < 2^d) (hp : p < d)
     (hmatch : ∀ q < d, q ≠ p → i.testBit q = R.testBit q) : R.testBit p = true := by
   by_contra hc
-  have hRp : R.testBit p = false := eq_false_of_ne_true hc
+  have hRp : R.testBit p = false := Bool.eq_false_of_ne_true hc
   have hi_pow : i < 2^d := by omega
   have h_eq : i.testBit p = false → i = R := by
     intro hip
@@ -1933,7 +1933,7 @@ private lemma lt_implies_testBit_true {i R d p : ℕ} (hi : i < R) (hR : R < 2^d
       rw [Nat.testBit_eq_false_of_lt hi_q, Nat.testBit_eq_false_of_lt hR_q]
   have hip : i.testBit p = true := by
     by_contra hc2
-    have : i = R := h_eq (eq_false_of_ne_true hc2)
+    have : i = R := h_eq (Bool.eq_false_of_ne_true hc2)
     omega
   have h_lt : R < i := by
     apply Nat.lt_of_testBit (i := p)
@@ -1978,7 +1978,7 @@ private lemma nat_exists_lt_eq_except_bit (R d p_val : ℕ) (hR : R < 2^d) :
     use R ^^^ (1 <<< p_val)
     refine ⟨xor_two_pow_lt R p_val hbit, ?_⟩
     intro q _ hq_ne
-    rw [testBit_xor_two_pow R p_val q, if_neg hq_ne]
+    rw [testBit_xor_two_pow R p_val q, ite_eq_right hq_ne]
 
 /-- Helper: bits above the representation width are zero. -/
 private lemma testBit_high (R d i : ℕ) (hR : R < 2^d) (hi : d ≤ i) :
@@ -2071,7 +2071,7 @@ private lemma popcount_eq_card_range_filter (R d : ℕ) (hR : R < 2^d) :
     subst hR0
     have : (Finset.range 0).filter (fun i => Nat.testBit 0 i = true) = ∅ := by
       rw [Finset.range_zero, Finset.filter_empty]
-    rw [this, Finset.card_empty, popcount, dif_pos rfl]
+    rw [this, Finset.card_empty, popcount, dite_eq_left rfl]
   | succ d' ih =>
     rw [card_filter_succ]
     have hR_div : R / 2 < 2^d' := by omega
@@ -2079,11 +2079,11 @@ private lemma popcount_eq_card_range_filter (R d : ℕ) (hR : R < 2^d) :
     -- Now: (if testBit 0 then 1 else 0) + popcount(R/2) = popcount R
     if hR0 : R = 0 then
       subst hR0
-      rw [Nat.zero_testBit, popcount, dif_pos rfl]
+      rw [Nat.zero_testBit, popcount, dite_eq_left rfl]
       decide
     else
       -- Unfold popcount R on the RHS
-      conv_rhs => rw [popcount, dif_neg hR0]
+      conv_rhs => rw [popcount, dite_eq_right hR0]
       -- Goal: (if R.testBit 0 = true then 1 else 0) + popcount (R / 2) = R % 2 + popcount (R / 2)
       congr 1
       rw [Nat.testBit_zero]
