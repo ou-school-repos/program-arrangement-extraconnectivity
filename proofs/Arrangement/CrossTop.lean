@@ -1072,15 +1072,14 @@ private lemma sum_Ico_shift_reindex (P a b : ℕ) (f : ℕ → ℕ) :
     constructor
     · rintro ⟨y, hy, rfl⟩
       rw [Finset.mem_Ico] at hy
-      simp only [Function.Embedding.coeFn_mk]
+      change P + a ≤ P + y ∧ P + y < P + b
       omega
     · intro hx
-      use x - P
-      simp only [Function.Embedding.coeFn_mk]
-      rw [Finset.mem_Ico]
-      constructor
-      · omega
-      · omega
+      refine ⟨x - P, ?_, ?_⟩
+      · rw [Finset.mem_Ico]
+        omega
+      · show P + (x - P) = x
+        omega
   rw [← h_bij, Finset.sum_map]
   rfl
 

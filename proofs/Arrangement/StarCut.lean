@@ -150,9 +150,11 @@ lemma ReachIn.single {T : Finset (ArrVertex n k)} {a b : ArrVertex n k}
 
 lemma ReachIn.symm {T : Finset (ArrVertex n k)} {a b : ArrVertex n k}
     (h : ReachIn T a b) : ReachIn T b a := by
-  have hs : Std.Symm (Step T) :=
-    ⟨fun _ _ ⟨ha, hb, hab⟩ => ⟨hb, ha, adj_symm hab⟩⟩
-  exact Relation.ReflTransGen.symmetric hs.symm h
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hbc ih =>
+    obtain ⟨hb, hc, hadj⟩ := hbc
+    exact Relation.ReflTransGen.head ⟨hc, hb, adj_symm hadj⟩ ih
 
 /-! ## The fully differing vertices are connected -/
 
@@ -466,10 +468,10 @@ theorem card_star_le_card_far (hk : 3 ≤ k) (hS : PartialStar v S) :
     · exact absurd hab (hspare u hu a ha _)
     · exact u.property hab
   let f : ArrVertex n k → ArrVertex n k := fun u =>
-    if h : Function.Injective (fun p => g p u) then ⟨fun p => g p u, h⟩ else v
+    if h : Function.Injective (fun p => g p u) then (⟨fun p => g p u, h⟩ : ArrVertex n k) else v
   have hfval : ∀ u ∈ S, ∀ p, (f u).val p = g p u := by
     intro u hu p
-    simp only [f, dif_pos (hginj u hu)]
+    exact congrArg (fun x : ArrVertex n k => x.val p) (dif_pos (hginj u hu))
   apply Finset.card_le_card_of_injOn f
   · intro u hu
     apply full_mem_far hk hS

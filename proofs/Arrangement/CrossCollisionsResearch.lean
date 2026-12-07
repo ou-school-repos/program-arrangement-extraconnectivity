@@ -426,8 +426,11 @@ lemma hb_half1_eq_image_shifted (R : ℕ) (m : ℕ) (hm : R = 2 ^ (d - 1) + m) :
     simp only [mem_Ico, mem_map, mem_range, Function.Embedding.coeFn_mk]
     constructor
     · intro h
-      refine ⟨x - 2 ^ (d - 1), by omega, by omega⟩
+      refine ⟨x - 2 ^ (d - 1), by omega, ?_⟩
+      show 2 ^ (d - 1) + (x - 2 ^ (d - 1)) = x
+      omega
     · rintro ⟨j, hj, rfl⟩
+      change 2 ^ (d - 1) ≤ 2 ^ (d - 1) + j ∧ 2 ^ (d - 1) + j < 2 ^ (d - 1) + m
       omega
   rw [h_bij, Finset.map_eq_image, Finset.image_image]
   rfl

@@ -126,7 +126,7 @@ lemma E_seq_odd (m : ℕ) : E_seq (2 * m + 1) = E_seq m + E_seq (m + 1) + m := b
     arguments and applying the even/odd recurrences. -/
 theorem E_add_min_le (x y : ℕ) : E_seq x + E_seq y + min x y ≤ E_seq (x + y) := by
   induction h : x + y using Nat.strong_induction_on generalizing x y
-  case h n ih =>
+  case ind n ih =>
   subst h
   if hx : x = 0 then
     subst hx; show E_seq 0 + E_seq y + min 0 y ≤ E_seq (0 + y); simp [show E_seq 0 = 0 from rfl]
@@ -227,8 +227,7 @@ lemma embedding_is_injective (d : ℕ) (v : Cube d)
   ext
   simp only [embed_cube] at heq
   have hval := Fin.val_eq_of_eq heq
-  simp at hval
-  by_cases h1 : p1.val < d <;> by_cases h2 : p2.val < d <;> simp [h1, h2] at hval
+  by_cases h1 : p1.val < d <;> by_cases h2 : p2.val < d <;> try simp [h1, h2] at hval
   · by_cases hv1 : v ⟨p1.val, h1⟩ = true <;> by_cases hv2 : v ⟨p2.val, h2⟩ = true <;>
       simp [hv1, hv2] at hval <;> omega
   · by_cases hv1 : v ⟨p1.val, h1⟩ = true <;> simp [hv1] at hval <;> omega
@@ -2031,11 +2030,14 @@ private lemma card_filter_succ (R d : ℕ) :
       constructor
       · rintro ⟨_, rfl, _⟩; rfl
       · intro h; subst h; exact ⟨by omega, rfl, hb⟩
-    · simp only [hb]
-      convert Finset.card_empty
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro x; simp only [Finset.mem_filter, Finset.mem_range, not_and]
-      intro _ h0; rw [h0]; exact hb
+    · have hb0 : R.testBit 0 = false := Bool.eq_false_of_ne_true hb
+      have hE : (Finset.range (d + 1)).filter (fun i => i = 0 ∧ R.testBit i = true) = ∅ := by
+        rw [Finset.eq_empty_iff_forall_notMem]
+        intro x hx
+        simp only [Finset.mem_filter, Finset.mem_range] at hx
+        obtain ⟨_, h0, h1⟩ := hx
+        rw [h0] at h1; exact hb h1
+      rw [hE]; simp [hb0]
   · -- The i≥1 part: biject with range d via i ↦ i-1
     have h_bij : ((Finset.range (d + 1)).filter (fun i => i ≠ 0 ∧ R.testBit i = true)).image (· - 1) =
         (Finset.range d).filter (fun i => (R / 2).testBit i = true) := by

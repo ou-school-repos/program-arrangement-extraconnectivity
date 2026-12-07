@@ -41,8 +41,11 @@ lemma kappa_le_of_isGExtraCut {F : Finset (ArrVertex n k)} {g : ℕ}
 
 lemma ReachIn.mono {T U : Finset (ArrVertex n k)} (hTU : T ⊆ U)
     {x y : ArrVertex n k} (h : ReachIn T x y) : ReachIn U x y :=
-  Relation.ReflTransGen.mono
-    (fun _ _ hab => ⟨hTU hab.1, hTU hab.2.1, hab.2.2⟩) h
+  by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hbc ih =>
+    exact Relation.ReflTransGen.tail ih ⟨hTU hbc.1, hTU hbc.2.1, hbc.2.2⟩
 
 lemma ReachIn.right_mem {T : Finset (ArrVertex n k)} {x y : ArrVertex n k}
     (hx : x ∈ T) (h : ReachIn T x y) : y ∈ T := by
