@@ -167,7 +167,7 @@ lemma rootLine_card {n k : ℕ} (v : ArrVertex n k) (q : Fin k) (hkn : k ≤ n) 
     apply Subtype.ext
     exact v.property hxy
   simpa [rootLine, root_fiber] using
-    root_fiber_card_eq q (drop_pos v q) hinj hkn
+    root_fiber_card_eq' q (drop_pos v q) hinj hkn
 
 lemma coord_boundary_insert_covered {n k : ℕ} (S : Finset (ArrVertex n k))
     (v : ArrVertex n k) (q : Fin k)

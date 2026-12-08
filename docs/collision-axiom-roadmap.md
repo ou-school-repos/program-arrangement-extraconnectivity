@@ -82,7 +82,15 @@ This document describes what a complete mechanized proof of each would require.
    (see "Current Status" above) once the restricted regime is characterized
    mathematically -- it is the sole remaining open hypothesis of the capstone.
    `HBCrossCollisions` requires no further work (done, see above).
-2. The archived recurrence driver remains available for research reference but
+2. Formalize the **symbol-rigidity theorem** proved on paper on 2026-12-08
+   (`docs/shellability-strategies.md`): for every maximum-defect `S` of size
+   `m`, `Σ_q(|π_q(S)|−1) = bit_length(m−1)`. It yields Lemma (A)
+   (`box_mates(x) ≤ bit_length(m−1)`) and the exact remainder lemma, and with
+   the valid-box weighting closes the two-slice collision branch. Still needed:
+   the exact slice identity, its tightness/nesting consequences, a two-slice
+   bit-length lemma, and an equality-partition lemma. `EseqEqualityResearch` is
+   now a `Research` build root and supplies the partition arithmetic.
+3. The archived recurrence driver remains available for research reference but
    is not a work-queue item.
 
 ## External multiplicity excess is not a 4-cycle count

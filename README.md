@@ -38,6 +38,11 @@ the [proof status](docs/lean-proof-status.md) and [paper](paper/paper.pdf).
 - At powers of two, defect has a proven fracture: for $R=2^d$, $D(S)=E(2^d)$ iff
   $S$ is a $d$-box; otherwise $D(S)\le E(2^d)-(d-1)$. At $R=8$, defect $11$ is
   impossible.
+- Symbol rigidity (paper proof, not yet Lean): every maximum-defect set of size
+  $m$ satisfies $\sum_q(|\pi_q(S)|-1)=\operatorname{bit\_length}(m-1)$. This
+  gives the valid-box bound `box_mates(x) ≤ bit_length(m-1)` and the exact
+  non-power remainder lemma; checked on all exhaustive maximum-defect dumps
+  through $A(7,3)$ and most $A(6,3)$ volumes, but not formalized.
 
 ## Quickstart
 

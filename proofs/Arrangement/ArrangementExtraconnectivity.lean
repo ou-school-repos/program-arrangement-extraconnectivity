@@ -1403,6 +1403,11 @@ lemma root_fiber_card_eq {n k : ℕ} (p : Fin k) (r : {x : Fin k // x ≠ p} →
   · intro ⟨s1, hs1⟩ _ ⟨s2, hs2⟩ _ heq
     exact Subtype.ext (sym_to_vertex_inj p r hinj s1 hs1 s2 hs2 heq)
 
+/-- Cardinality of the public root fiber, matching `root_fiber_all`. -/
+lemma root_fiber_card_eq' {n k : ℕ} (p : Fin k) (r : {x : Fin k // x ≠ p} → Fin n)
+    (hinj : Function.Injective r) (hnk : k ≤ n) : (root_fiber p r).card = n - k + 1 := by
+  simpa [root_fiber, root_fiber_all] using root_fiber_card_eq p r hinj hnk
+
 private def unique_roots_set {n k : ℕ} (V' : Finset (ArrVertex n k)) (p : Fin k) :
     Finset ({x : Fin k // x ≠ p} → Fin n) :=
   V'.image (fun v => drop_pos v p)

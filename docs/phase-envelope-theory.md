@@ -229,8 +229,16 @@ $$
 where `X_*` is the maximum collision excess among feasible maximum-defect sets.
 Hamming exactness is equivalent to `X_*=X_H`; it is **not** automatic. The
 existing Lean theorem `eventual_hamming_exact_iff` proves this equivalence under
-the improved threshold. It does not prove that the Hamming ball is
+the improved threshold. It does not itself prove that the Hamming ball is
 collision-maximal for every `R`.
+
+Update (2026-12-08): the written proof now supplies the missing structural
+input. The *symbol-rigidity theorem* in `docs/shellability-strategies.md` gives
+`Σ_q(|π_q(S)|−1) = bit_length(m−1)` for every maximum-defect `S` of size `m`,
+which proves Lemma (A) and the exact non-power remainder lemma. With the
+valid-box weighting this closes the two-slice collision branch and reduces the
+tied-largest three-slice case to the finite Lemma F. The result is checked
+against the exhaustive maximum-defect dumps but is not yet formalized in Lean.
 
 Also, “large `n`” alone is not enough if `k` is fixed below `d`: the Hamming
 pattern then remains infeasible. The maximum-defect conclusion applies to the

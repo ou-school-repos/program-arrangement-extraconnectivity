@@ -146,7 +146,7 @@ theorem E_add_min_eq_iff (a b : ℕ) (hab : a ≤ b) :
   constructor
   · revert a
     induction b using Nat.strong_induction_on with
-    | h b ih =>
+    | ind b ih =>
       intro a hab hEq
       rcases Nat.eq_zero_or_pos a with rfl | ha0
       · exact EqPair.zero b
