@@ -126,7 +126,7 @@ not used subsequently.
 Our explicit bounds coincide structurally at exactly $R=3$. For the Dense Limit
 (Hamming Ball), we have $\Eseq(3) = 2$ and $\Cconst(3) = 3$. For the Sparse
 Limit (Star Graph), a $K_{1,2}$ structure yields defect $D = 2$,
-cross-collisions $X=1$, and a total correction $(X + D) = \binom{3}{2} = 3$. The
+cross-collisions $X=1$, and a total correction $(X + D) = \binom{3}{2} = 3$.
 As abstract graphs, both configurations are a three-vertex path, but their
 embedded root incidences need not agree; in particular, $X$ is not determined
 by the abstract graph. This records an abstract-topology coincidence, not
@@ -134,16 +134,22 @@ uniqueness of embedded extremizers.
 
 \begin{theorem}[Fixed-configuration asymptotic penalty]\label{thm:penalty}
 Fix a connected topology (isomorphism type) on $R$ vertices, embedded as
-$V'_{\mathrm{sub}} \subseteq V(A(n,k))$, with defect shortfall $\Delta D =
+$V'_{\mathrm{sub}} \subseteq V(A(n,k))$, and let $m=n-k$. Assume that
+$V'_{\mathrm{sub}}$ belongs to a fixed realizable configuration family whose
+defect and collision data ($D$, $X$) remain unchanged as the alphabet is
+enlarged (i.e.\ as $m$ grows with $R$ and the embedded pattern fixed), and
+likewise for $V'_{\mathrm{opt}}$. Suppose the defect shortfall is $\Delta D =
 \Eseq(R) - D(V'_{\mathrm{sub}}) > 0$ relative to the Hamming Ball
 $V'_{\mathrm{opt}} = \mathrm{HB}_R$. Then
 	\begin{equation}\label{eq:penalty-asymptotic}
 		\left| \extbd(V'_{\mathrm{sub}}) \right| - \left| \extbd(V'_{\mathrm{opt}}) \right| = \Delta D \cdot (n-k) + O_R(1),
 	\end{equation}
-where the $O_R(1)$ term depends only on the fixed embedded configuration (not
-on $n$ or $k$ once that configuration is realizable).
-Consequently, for a fixed realizable configuration family whose defect and
-collision data remain unchanged as the alphabet is enlarged, there is a
+where the $O_R(1)$ term is the difference of the correction terms
+$X+D$ of the two configurations, a constant under the family hypothesis above.
+Note that $X$ itself need not be dimension-independent in general: for example
+$X(S_j)=m(m-1)\binom{j}{2}$ depends on $m=n-k$ for the configurations
+$S_j$ considered elsewhere, and the theorem does not apply to such families.
+Consequently, under the hypothesis, there is a
 threshold in $n-k$ beyond which that family has larger boundary than the
 Hamming configuration. This is a pointwise comparison of fixed patterns, not
 a uniform statement over patterns that themselves vary with $(n,k)$.
@@ -165,10 +171,10 @@ size:
 
 This formulation isolates the asymptotic behavior. The correction term
 $(X_{\mathrm{opt}} + D_{\mathrm{opt}}) - (X_{\mathrm{sub}} + D_{\mathrm{sub}})$
-is a genuine constant for a fixed embedded configuration: $X$ and $D$ do not
-depend on the ambient dimensions
-$n, k$ once they are large enough to realize it (the same dimension-independence
-exploited in the verification engine, Appendix~\ref{app:engine}). We emphasize
+is a constant under the hypothesis of Theorem~\ref{thm:penalty}, namely that
+the embedded configuration family has $X$ and $D$ unchanged as the alphabet
+grows; this is a hypothesis on the family, not a general fact, since $X$ can grow
+with $m=n-k$ for other families. We emphasize
 that we do \emph{not} claim this correction is always non-negative --- the exact
 sign and magnitude vary by topology, and no dimension-independent bound of the
 form $X(V')+D(V') \le f(R)$ has been established for arbitrary connected
@@ -186,7 +192,8 @@ the specific sub-optimal topology.
 
 To visualize the Fixed-Topology Asymptotic Penalty, we walk through \emph{every}
 achievable defect value for connected $8$-vertex subgraphs in $A(n,k)$, where
-$n$ and $k$ are the graph parameters from Definition~2.2. The Hamming Ball
+$n$ and $k$ are the graph parameters from
+Definition~\ref{def:arrangement}. The Hamming Ball
 ($Q_3$) achieves $D = 12$; the fracture gap (Theorem~\ref{thm:fracture}) forbids
 $D = 11$; and, consistent with Conjecture~\ref{thm:continuity}, every integer
 from $7$ to $10$ occurs in this finite case. The full achievable spectrum is $\{7,\,
@@ -194,9 +201,12 @@ from $7$ to $10$ occurs in this finite case. The full achievable spectrum is $\{
 
 \begin{table}[ht]
 	\centering
-	\caption{Complete defect walk-through for $R=8$ in $A(n,k)$, valid for any
-	$k \ge 3$.  Each row is verified by exhaustive search over all connected
-	$8$-vertex subgraphs.}
+	\caption{Complete defect walk-through for $R=8$ in $A(n,k)$.  All rows require
+	$n>k$; the $Q_3$ rows require $k\ge3$ and $n-k\ge3$ (three independent
+	symbol pairs), and the $K_{1,7}$ row requires $k\ge 7$ (an induced star
+	with seven leaves needs seven distinct coordinates, since leaves changed
+	in a common coordinate are adjacent).  Each row is verified by exhaustive
+	search over all connected $8$-vertex subgraphs.}
 	\label{tab:walkthrough_r8}
 	\begin{tabular}{@{}clcl@{}}
 		\toprule

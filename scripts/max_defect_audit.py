@@ -72,6 +72,7 @@ start = (tuple(range(K)),)
 level = {canon(start)}
 dx_transitions = 0
 dx_violations = 0
+incomplete = False
 for t in range(1, RMAX):
     t0 = time.time()
     nxt = set()
@@ -116,6 +117,7 @@ for t in range(1, RMAX):
             f"R={r}: no maximum-defect prefixes found; audit incomplete",
             flush=True,
         )
+        incomplete = True
         break
     xs = [X(s) for s in level]
     print(
@@ -130,3 +132,6 @@ for t in range(1, RMAX):
             f"  prefix collision steps={dx_transitions}, violations={dx_violations}",
             flush=True,
         )
+
+if incomplete or dx_violations:
+    sys.exit(1)

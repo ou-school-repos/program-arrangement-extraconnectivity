@@ -51,8 +51,10 @@ subtracting the $Rk$ incidences from vertices of $S$ yields
 For a finite family of sets, twice the excess incidence count is at most the
 ordered pair-overlap count: an element of multiplicity $t$ contributes
 $2(t-1)\leq t(t-1)$. Applied to the coordinate boundaries, this gives
-$2X(S)$ no larger than the ordered overlap count. The global witness-pair
-charging injection bounds that count by $2(R^2-R)$, hence
+$2X(S)$ no larger than the ordered overlap count. The global injection of ordered overlaps into ordered source pairs with an
+orientation bit, formalized as \texttt{coordinate\_ordered\_overlap\_le\_global\_bound}
+(via \texttt{tagged\_coordinate\_overlaps\_card\_le}) in
+\texttt{ArrangementExtraconnectivity.lean}, bounds that count by $2(R^2-R)$, hence
 $X(S)\leq R(R-1)$. Substitution gives
 \[
  |N(S)|\geq(Rk-E(R))(m+1)-Rk-R(R-1),

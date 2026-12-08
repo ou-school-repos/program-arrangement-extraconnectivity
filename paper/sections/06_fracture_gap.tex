@@ -13,6 +13,12 @@ symbols in each, fixing all remaining coordinates, and taking every injective
 combination of those choices.  Thus a $d$-box has $2^d$ vertices.
 \end{definition}
 
+\noindent\textbf{Status.} Lemmas~\ref{lem:box-rigidity}
+and~\ref{lem:fracture-arith} and Theorem~\ref{thm:fracture} are not formalized
+in Lean (the Lean files contain only a conjectural statement of the gap), and
+proofs of the lemmas are not included here; the theorem is conditional on them
+and on the defect-fiber inequality below.
+
 \begin{lemma}[Box rigidity]\label{lem:box-rigidity}
 If $B$ is a $d$-box and $w\notin B$, then $w$ shares at most one coordinate
 root with $B$.  If $B$ and $B'$ are distinct $d$-boxes, then
@@ -20,7 +26,9 @@ $|B\cap B'|\le 2^{d-1}$.
 \end{lemma}
 
 \begin{lemma}[Power-of-two partition gap]\label{lem:fracture-arith}
-Let $h=2^{d-1}$.  For every non-balanced partition of $2^d$,
+Let $h=2^{d-1}$.  For every partition of $2^d$ into at least two positive parts other than the
+balanced partition $(h,h)$ (the \emph{non-balanced} partitions; for $(h,h)$
+equality holds with value $\Eseq(2^d)$),
 
 \[
 \sum_i \Eseq(a_i)+2^d-\max_i a_i
@@ -52,7 +60,12 @@ Thus the intermediate values
 $\Eseq(2^d)-d+2,\ldots,\Eseq(2^d)-1$ are impossible.
 \end{theorem}
 
-\begin{proof}
+\noindent The \emph{defect-fiber inequality} used below is the assertion
+that if $S$ is sliced in a coordinate into nonempty fibers of sizes $a_i$ then
+$D(S)\le\sum_i\Eseq(a_i)+|S|-\max_i a_i$. It is assumed here, not proved in
+this paper, and is the left-hand quantity in Lemma~\ref{lem:fracture-arith}.
+
+\begin{proof}[Proof (conditional on the defect-fiber inequality and the lemmas)]
 Induct on $d$.  Slice $S$ in a coordinate with at least two nonempty
 fibers.  The defect-fiber inequality and the partition gap force the split to
 be $(2^{d-1},2^{d-1})$ whenever the defect is above the stated gap.  The

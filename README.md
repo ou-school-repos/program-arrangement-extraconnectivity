@@ -23,8 +23,10 @@ the [proof status](docs/lean-proof-status.md) and [paper](paper/paper.pdf).
 
 ## Recent findings
 
-- In $A(10,5)$ at $R=26$, a binary slice beats the full Star, $298$ to $300$.
-  CP-SAT gives the bracket $34\le\Phi\le298$; the target $297$ is not settled.
+- In $A(10,5)$ at $R=26$, a binary slice beats the full Star, $298$ to $300$. A
+  single CP-SAT diagnostic returned UNKNOWN with internal bound $34$ (not a
+  certificate); the only proved bound is $\Phi\le298$, and the target $297$ is
+  not settled.
 - In $A(6,3)$ at $R=10$, a checked non-Star set gives $\kappa_9\le30$, below the
   Star boundary $36$. This is an upper bound, not an exact result.
 - Exact small profiles include $\Phi_{5,3}(7)=17$ and $\Phi_{5,4}(5)=11$, both

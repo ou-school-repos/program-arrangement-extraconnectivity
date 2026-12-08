@@ -1,10 +1,15 @@
 \section{Characterization Engine Source Code}\label{app:engine}
 
-The $O(R^3 \log R)$ characterization engine that computes exact boundary
-formulas for arbitrary $R$ is listed below (C++17). The engine operates in three
+The evaluation engine, which computes the Hamming-ball candidate's boundary
+formula and checks it against brute-force neighbor enumeration for $R \le 160$, is listed below (C++17). The engine operates in three
 tiers: (1)~analytical evaluation of $\Eseq(R)$ and $\Cconst(R)$ in $O(R)$ time,
-(2)~constructive Hamming Ball computation and formula verification in $O(R^3)$
-time, and (3)~brute-force neighbor enumeration in $O(R^3 \log R)$ time. The full
+(2)~constructive Hamming Ball computation and formula verification in
+$O(R^3)$ time, and (3)~brute-force neighbor enumeration in $O(R^3\log R)$
+time.  The measured wall-clock scaling matches the $R^3\log R$ fit plotted in
+Figure~\ref{fig:complexity}.  If the vertex-capacity factor $K=\Theta(R)$ in
+sorting and deduplication is charged explicitly, both stages become
+$O(R^4\log R)$ in the worst case; this is the accounting in the source
+comments. The full
 source repository is available at
 \href{https://github.com/ou-school-repos/program-arrangement-extraconnectivity}{\texttt{github.com/ou-school-repos/program-arrangement-extraconnectivity}}
 and an excerpt is provided below (\texttt{predict.cpp}).

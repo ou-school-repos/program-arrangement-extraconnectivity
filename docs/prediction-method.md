@@ -76,9 +76,10 @@ v₇ = IJKDEFGH  (binary 111 — positions 0,1,2 flipped)
 
 1. **Build Hamming ball**: $O(R \log R)$
 2. **Anonymous coefficient**: $O(R \cdot R \cdot R) = O(R^3)$
-3. **Named neighbors**: $O(R \cdot R \cdot 2R \cdot R) = O(R^4)$
+3. **Named neighbors**: $O(R \cdot R \cdot 2R \cdot R) = O(R^4)$, with an extra
+   $\log R$ for sorting vertices of capacity $K=\Theta(R)$
 
-Total: **O(R⁴)** — verified to run in microseconds for $R \le 32$.
+Total: **$O(R^4 \log R)$** — verified to run in microseconds for $R \le 32$.
 
 ### Exhaustive search: Ω(R^(R-2))
 
