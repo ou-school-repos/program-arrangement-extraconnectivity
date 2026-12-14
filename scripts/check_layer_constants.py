@@ -36,6 +36,43 @@ def main():
         for w in l2[i + 1 :]:
             share[len(up[v] & up[w])] += 1
     print("L3 shared by L2 pairs:", sorted(share.items()))
+    H = {v for v, d in dist.items() if d >= 3}
+    h_nbrs = {v: set(nbrs(v, n)) & H for v in H}
+    swaps = set()
+    for p in range(k):
+        for q in range(p + 1, k):
+            v = list(u)
+            v[p], v[q] = v[q], v[p]
+            swaps.add(tuple(v))
+    assert swaps <= H
+    high = H - swaps
+    print("H size", len(H), "swap count", len(swaps))
+    print("H-degree histogram", sorted(Counter(map(len, h_nbrs.values())).items()))
+    print("swap H-degrees", sorted(len(h_nbrs[v]) for v in swaps))
+    high_degrees = [len(h_nbrs[v]) for v in high]
+    print(
+        "minimum non-swap H-degree",
+        min(high_degrees) if high_degrees else "no non-swaps",
+    )
+    swap_overlaps = [
+        len(h_nbrs[a] & h_nbrs[b])
+        for i, a in enumerate(sorted(swaps))
+        for b in sorted(swaps)[i + 1 :]
+    ]
+    assert not any(swap_overlaps)
+    print("swap H-neighbourhood overlaps", swap_overlaps)
+    h_codegree = Counter()
+    for i, v in enumerate(sorted(H)):
+        for w in sorted(H)[i + 1 :]:
+            h_codegree[len(h_nbrs[v] & h_nbrs[w])] += 1
+    print("H codegree histogram", sorted(h_codegree.items()))
+    assert max(h_codegree, default=0) <= 4
+
+    if (n, k) == (8, 3):
+        assert len(H) == 230
+        assert sorted(len(h_nbrs[v]) for v in swaps) == [5, 5, 5]
+        assert min(map(len, (h_nbrs[v] for v in high))) == 12
+        assert all(sum(v in h_nbrs[w] for w in swaps) <= 1 for v in high)
     nu = set(nbrs(u, n))
     c = Counter()
     for v in set(permutations(range(n), k)) - {u}:

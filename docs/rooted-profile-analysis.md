@@ -232,27 +232,30 @@ For general `P>21`, write `P=21+x` and let `E` be the largest degree into `Q`
 over all attachment points, whether inside or outside `Q`. Since
 `f(d)=\max(4,20-d)=20-\min(16,d)` is nonincreasing, each singleton residual is
 at least `f(E)`, so the residual sum is at least `5f(E)`. Each of the `x` extra
-projected words adds `+6` to the transversal term and costs at most `-1` from
-`|\partial Q|`, a net `+5`. Therefore
+projected words adds `+6` to the transversal term, but can absorb one point
+from the large-slice boundary and one point from each singleton boundary.
+The net gain is zero before residuals clamp at zero, not `+5`. Therefore
 
-\[ |N|\ge 100+5x+|\partial Q|+5\bigl(20-\min(16,E)\bigr). \]
+\[ |N|\ge 100+5x+|\partial Q|
++5\max(0,20-\min(16,E)-x). \]
 
-If the maximum `E` is attained inside `Q`, the `P=21` max-degree argument
-applies and gives the result plus `5x`. If the maximum is attained at an outside
-projection `w`, apply the outside-root layered bound at `w`. Running the
-`root_in_Q=False` check over `e=0,\dots,20` with residual `5(20-\min(16,e))` and
-`x=1,\dots,5` gives totals from 303 to 349 at `x=1`, all at least 298; larger
-`x` only increases the bound.
+If the maximum `E` is attained inside `Q`, use the `P=21` max-degree bound on
+`|∂Q|` and subtract the extra-word absorption as above. If it is
+attained at an outside projection `w` in `A(9,4)`, apply the outside-root
+layered bound there. The corrected `root_in_Q=False` calculation uses residual
+`5*max(0,20-min(16,e)-x)` for every `x=1,...,5`; its totals range from 298 to
+344 at `x=1`, all at least 298. The full `x` loop passes, with zero margin at
+`e=10`.
 
 There is one untested-root case: a singleton projection `w` containing the big
 slice's fixed symbol `s_1`. Then `w` is not a vertex of the big slice graph
-`A(9,4)`, so the layered bound does not apply. It is easy directly: `Q`-words
-avoid `s_1`, so any `Q`-neighbour of `w` must change the coordinate holding
-`s_1`. Hence `e<=5`, `w` never lies in `\partial Q`, and each such singleton
-contributes at least `20-\min(16,5)=15`. For one extra projection this gives at
-least `106+144+75=325`. If such a projection sets the maximum `E`, then `E<=5`
-and every attachment point has degree at most 5, so the same residual floor `75`
-and `|\partial Q|\ge 144` give at least `100+5x+144+75\ge324` for every `x\ge1`.
+`A(9,4)`, so the layered bound does not apply. Directly, `Q`-words avoid
+`s_1`, so any `Q`-neighbour of `w` must change the coordinate holding `s_1`.
+Hence `e<=5`, `w` never lies in `\partial Q`, and each singleton contributes
+at least 15 before extra-word absorption. For one extra projection the bound is
+`105+144+5*14=319`. If such a projection sets the maximum `E`, then `E<=5`
+and every attachment point has degree at most 5, so
+`100+5x+144+5*max(0,15-x)=319` for every `x=1,...,5`.
 
 ## Remaining gaps and the degree-augmented slice DP
 

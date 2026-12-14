@@ -111,12 +111,14 @@ def degree_augmented_slice_lower_bound(m, k, R, part, terms, P, root_bounds, del
     inside_degree_cap = min((k - 1) * m, delta)
     absorption = [extra]
     for a in part[1:]:
-        # At most ``extra`` source points of this slice lie outside Q.  Points
+        # At most ``extra`` source points of this slice lie outside Q. Points
         # inside Q have at most delta neighbours in Q; outside points use the
-        # per-line clique bound above.
+        # per-line clique bound above. Since the outside cap may be smaller
+        # than delta, only its positive gain can increase the absorption
+        # upper bound: the slice could have no source points outside Q.
         absorption.append(
             a * inside_degree_cap
-            + min(a, extra) * (per_vertex_cap - inside_degree_cap)
+            + min(a, extra) * max(0, per_vertex_cap - inside_degree_cap)
             + extra
         )
 

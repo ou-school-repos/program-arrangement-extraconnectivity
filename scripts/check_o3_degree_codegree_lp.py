@@ -28,9 +28,20 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 
-def solve_for_lh(num_swaps: int, h: int):
-    """Minimise the H-boundary for num_swaps swaps and h non-swaps."""
-    amax = min(10, h)
+def solve_for_lh(
+    num_swaps: int,
+    h: int,
+    low_degree: int = 10,
+    high_degree: int = 17,
+):
+    """Minimise H-boundary from two degree classes and a codegree cap.
+
+    The low vertices have degree ``low_degree``, pairwise disjoint
+    neighbourhoods, and are not adjacent to one another. The high vertices
+    have degree at least ``high_degree``. Every pair has at most four common
+    H-neighbours, except low-low pairs, whose codegree is zero.
+    """
+    amax = min(low_degree, h)
     nX = amax + 1  # low vertices by a = # high neighbours
     nY = 2 * h  # high vertices by (c in {0,1}, d in 0..h-1)
     nL = h + 1  # boundary vertices in low neighbourhoods, by # high neighbours b
@@ -86,13 +97,13 @@ def solve_for_lh(num_swaps: int, h: int):
     co[HH()] = -2
     add(co, 0, 0)
 
-    # Boundary vertices adjacent to a swap: |B_L| = 10l - p.
+    # Boundary vertices adjacent to a low vertex: |B_L|=low_degree*l-p.
     co = {Lb(b): 1 for b in range(nL)}
     for a in range(1, nX):
         co[X(a)] = a
-    add(co, 10 * num_swaps, 10 * num_swaps)
+    add(co, low_degree * num_swaps, low_degree * num_swaps)
 
-    # High external incidences = 17h - sum (c+d) Y[c,d].
+    # High external incidences = high_degree*h - sum (c+d) Y[c,d].
     co = {}
     for b in range(1, nL):
         co[Lb(b)] = b
@@ -101,7 +112,7 @@ def solve_for_lh(num_swaps: int, h: int):
     for c in range(2):
         for d in range(h):
             co[Y(c, d)] = co.get(Y(c, d), 0) + (c + d)
-    add(co, 17 * h, 17 * h)
+    add(co, high_degree * h, high_degree * h)
 
     # Wedge / common-neighbour budget:
     #   sum_v C(deg_O(v), 2) <= 4 (l*h + C(h,2)).
@@ -137,13 +148,13 @@ def solve_for_lh(num_swaps: int, h: int):
     return res
 
 
-def main():
+def solve_table(max_s: int, max_low: int, low_degree: int, high_degree: int):
     bounds = {}
-    for s in range(27):
+    for s in range(max_s + 1):
         best = None
-        for num_swaps in range(min(6, s) + 1):
+        for num_swaps in range(min(max_low, s) + 1):
             h = s - num_swaps
-            res = solve_for_lh(num_swaps, h)
+            res = solve_for_lh(num_swaps, h, low_degree, high_degree)
             if res.status != 0:
                 raise RuntimeError(
                     f"LP not solved to optimality at s={s}, swaps={num_swaps}: "
@@ -156,8 +167,13 @@ def main():
             val = ceil(res.mip_dual_bound - 1e-7)
             best = val if best is None else min(best, val)
         bounds[s] = best
-    print("O3 H-boundary LP lower bounds h(0..26):")
-    print([bounds[s] for s in range(27)])
+    return [bounds[s] for s in range(max_s + 1)]
+
+
+def main():
+    bounds = solve_table(26, 6, 10, 17)
+    print("A(9,4) O3 H-boundary LP lower bounds h(0..26):")
+    print(bounds)
     expected = [
         0,
         10,
@@ -187,8 +203,46 @@ def main():
         33,
         32,
     ]
-    assert [bounds[s] for s in range(27)] == expected
+    assert bounds == expected
     print("matches the table used in check_rooted_profile_bound.py.")
+
+    # A(8,3) has three exceptional swap vertices in H. Direct BFS verifies
+    # their H-degree is 5, their H-neighbourhoods are disjoint, and all other
+    # H-vertices have degree at least 12. The same degree/codegree LP then
+    # gives an outward-boundary table for the next rooted lift.
+    bounds83 = solve_table(26, 3, 5, 12)
+    print("A(8,3) O3 H-boundary LP lower bounds h83(0..26):")
+    print(bounds83)
+    expected83 = [
+        0,
+        5,
+        10,
+        12,
+        13,
+        14,
+        13,
+        14,
+        14,
+        14,
+        14,
+        14,
+        13,
+        13,
+        12,
+        12,
+        11,
+        11,
+        10,
+        10,
+        9,
+        8,
+        8,
+        7,
+        6,
+        6,
+        5,
+    ]
+    assert bounds83 == expected83
 
 
 if __name__ == "__main__":

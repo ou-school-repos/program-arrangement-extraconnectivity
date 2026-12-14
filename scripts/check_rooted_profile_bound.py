@@ -195,45 +195,43 @@ def main():
         "PROVED" if ok_distinct else "NOT CLOSED",
     )
 
-    # Root outside Q: P>21 check with x extra projections, x=1..5.
-    # General max-degree reduction: let E be the largest degree into Q over
-    # all attachment points (inside or outside Q).  Each singleton residual is
-    # at least f(E)=20-min(16,E), so the residual sum is >= 5*f(E).
-    # If the maximum is attained inside Q, this is the P=21 case plus 5x.
-    # Otherwise apply the outside-root layered bound at that w.  Each extra
-    # projected word adds +6 to the transversal term and costs at most -1 from
-    # |dQ|, a net +5, so x=1 is the worst case.
+    # Root outside Q: P>21 check with x extra projections, x=1..5. Each extra
+    # word adds 6 to the transversal term, but can absorb one point from the
+    # large-slice boundary and one from each singleton boundary. The net gain
+    # is zero before residual terms clamp at 0.
     print(
         "\nRoot outside Q (P>21 check): "
-        "100 + 5x + max(144, layered_outside) + 5*(20-min(16,e))"
+        "100 + 5x + max(144,layered) "
+        "+ 5*max(0,20-min(16,e)-x)"
     )
     print("e  layered_outside  used_lb  residual  total(x=1)  status")
     ok_outside = True
     for e in range(degree + 1):
         lb, split = rooted_layered_lower(k, m, depth, 21, e, root_in_Q=False)
         used = max(144, lb)
-        residual = 5 * (degree - min(16, e))
-        total = 100 + 5 * 1 + used + residual
+        singleton_floor = degree - min(16, e)
+        residual = 5 * singleton_floor
+        total = 100 + 5 + used + 5 * max(0, singleton_floor - 1)
         flag = "OK" if total >= 298 else "SHORT"
         if flag != "OK":
             ok_outside = False
         print(f"{e:2d} {lb:14d} {used:8d} {residual:9d} {total:11d}  {flag}")
-    # Check every x=1..5 (the net gain is +5 per extra projection).
+    # Check every x=1..5 with the loss of up to x absorptions in each slice.
     for x in range(1, 6):
         for e in range(degree + 1):
             lb, _ = rooted_layered_lower(k, m, depth, 21, e, root_in_Q=False)
             used = max(144, lb)
             residual = 5 * (degree - min(16, e))
-            if 100 + 5 * x + used + residual < 298:
+            if 100 + 5 * x + used + 5 * max(0, degree - min(16, e) - x) < 298:
                 ok_outside = False
     print("outside-root check:", "PASSES" if ok_outside else "FAILS")
 
     # Special case: an outside projection w containing the big slice's fixed
     # symbol s1 is not a vertex of A(9,4), so the layered bound does not apply.
     # Q-words avoid s1, so every Q-neighbour of w must change s1's coordinate:
-    # e <= 5, w is not in dQ, and each singleton contributes at least 15.
-    # For x=1 extra projection the total is at least 106 + 144 + 75 = 325.
-    s1_total_x1 = (100 + 6) + 144 + 5 * (degree - min(16, 5))
+    # e <= 5, w is not in dQ, and each singleton contributes at least 15
+    # before extra projection words absorb points from its boundary.
+    s1_total_x1 = (100 + 5) + 144 + 5 * max(0, degree - min(16, 5) - 1)
     print(
         "outside projection containing s1: e<=5, w not in dQ, "
         f"total(x=1) >= {s1_total_x1}"
@@ -241,7 +239,7 @@ def main():
     if s1_total_x1 < 298:
         ok_outside = False
     for x in range(1, 6):
-        if 100 + 5 * x + 144 + 5 * (degree - min(16, 5)) < 298:
+        if 100 + 5 * x + 144 + 5 * max(0, degree - min(16, 5) - x) < 298:
             ok_outside = False
 
     # The older partial-star bound (all remaining points allowed to absorb W(A)).

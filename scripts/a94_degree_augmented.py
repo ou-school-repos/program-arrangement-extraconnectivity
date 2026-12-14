@@ -3,8 +3,9 @@
 
 For a partition of R into A(8,3)-slices with largest slice Q1 (size a1) of
 maximum internal degree delta, |dQ1| >= max(L83[a1], g83(a1, delta)) with the
-rooted layered bound g83 (A(8,3) constants from check_layer_constants.py:
-L1 = 15-d, B_min(3,5,d), shadow 5*t2 - C(t2,2) - t3, h >= 0).  Absorption
+rooted layered bound g83 (A(8,3) constants from check_layer_constants.py and
+the degree/codegree LP: L1 = 15-d, B_min(3,5,d), shadow
+5*t2 - C(t2,2) - t3, and the nontrivial h83(t3) table). Absorption
 by the other slices uses degree_augmented_slice_lower_bound.  Prints the
 improved A(9,4) profile and, fed forward, the A(10,5) R=26 plain-slice bound.
 Usage: a94_degree_augmented.py [Rmax=26]
@@ -23,13 +24,45 @@ from slice_induction_bound import (
     verts,
 )
 
+# Dual-bound table from check_o3_degree_codegree_lp.py, using the verified
+# A(8,3) H-structure in check_layer_constants.py 8 3.
+H83_BOUND = (
+    0,
+    5,
+    10,
+    12,
+    13,
+    14,
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13,
+    13,
+    12,
+    12,
+    11,
+    11,
+    10,
+    10,
+    9,
+    8,
+    8,
+    7,
+    6,
+    6,
+    5,
+)
+
 
 def lifted_profiles(Rmax: int):
     """Return (old L list, new A(8,3), new A(9,4)) proved profiles."""
     m = 5
     L = make_bounds(m, 5, Rmax)
 
-    def lift(prev, k, c3):
+    def lift(prev, k, c3, h_bound=None):
         """Degree-augmented profile of A(m+k,k) from slices in A(m+k-1,k-1)."""
         sd = (k - 1) * m  # slice-graph degree
         depth = [b_min(k - 1, m, d)[0] for d in range(sd + 1)]
@@ -42,8 +75,12 @@ def lifted_profiles(Rmax: int):
             best = 10**9
             for t2 in range(t + 1):
                 t3 = t - t2
-                sh = max(0, c3 * t2 - comb(t2, 2) - t3) if c3 else 0
-                best = min(best, (sd - d) + max(0, depth[d] - t2) + sh)
+                shadow = max(0, c3 * t2 - comb(t2, 2) - t3) if c3 else 0
+                outward = h_bound[t3] if h_bound is not None else 0
+                best = min(
+                    best,
+                    (sd - d) + max(0, depth[d] - t2) + max(shadow, outward),
+                )
             return best
 
         def root_bound(a, d):
@@ -83,7 +120,7 @@ def lifted_profiles(Rmax: int):
         return out
 
     new83 = lift(L[2], 3, 0)
-    new94 = lift(new83, 4, 5)
+    new94 = lift(new83, 4, 5, H83_BOUND)
     return L, new83, new94
 
 
