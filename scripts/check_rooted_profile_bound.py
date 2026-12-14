@@ -31,7 +31,9 @@ def b_min(k: int, m: int, d: int) -> tuple[int, tuple[int, ...], tuple[int, ...]
     cells = [(p, a) for p in range(k) for a in range(m)]
     best = 10**9
     best_rows = best_cols = None
-    choose = combinations(cells, d) if d <= k * m // 2 else combinations(cells, k * m - d)
+    choose = (
+        combinations(cells, d) if d <= k * m // 2 else combinations(cells, k * m - d)
+    )
     for chosen in choose:
         if d <= k * m // 2:
             rows = [0] * k

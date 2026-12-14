@@ -284,9 +284,9 @@ general theorem behind it yet.
 `scripts/check_flat_decomposition.py` verifies, on random clustered sets in
 A(6,3), A(7,4), A(10,5): `(k-1) D = sum_F (2b - rho - c)` and
 `X = sum_F (rho c - b - delta) - sum_w C(mu_w - 1, 2)` over 2-flats F (boards of
-A(m+2,2)), with mu_w the number of distinct lines through w meeting S.
-Hence Phi_{10,5}(26) = 298 iff `sum_F psi(B_F) <= 352 + sum_w C(mu_w-1,2)`,
-psi(B) = 6(2b-rho-c)/4 + rho c - b - delta.
+A(m+2,2)), with mu*w the number of distinct lines through w meeting S. Hence
+Phi*{10,5}(26) = 298 iff `sum_F psi(B_F) <= 352 + sum_w C(mu_w-1,2)`, psi(B) =
+6(2b-rho-c)/4 + rho c - b - delta.
 
 Size scope: `check_model_vs_exact.py 5 2 10` shows the first model mismatch at
 R=10 = |V|/2 (exact 8, model 9); A(4,2) fails from R=7 (half is 6). Hypothesis

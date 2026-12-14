@@ -39,6 +39,7 @@ def verts(n: int, k: int) -> int:
 
 def partitions(R: int, maxpart: int, maxlen: int):
     """Nonincreasing partitions of R into at most maxlen parts <= maxpart."""
+
     def rec(rem, mx, left, cur):
         if rem == 0:
             yield tuple(cur)
@@ -124,7 +125,11 @@ def main():
     for (name, mm, kk), vals in exact.items():
         B = make_bounds(mm, kk, len(vals))[kk]
         got = [B[R] for R in range(1, len(vals) + 1)]
-        assert all(g is not None and g <= e for g, e in zip(got, vals)), (name, got, vals)
+        assert all(g is not None and g <= e for g, e in zip(got, vals)), (
+            name,
+            got,
+            vals,
+        )
         print(f"{name} bound={got} exact={vals}")
 
 

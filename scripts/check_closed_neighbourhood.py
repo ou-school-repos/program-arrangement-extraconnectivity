@@ -4,7 +4,6 @@ a vertex of full degree and |Q| = k*m+1 equals N[u], and
 Checks the closed form by direct BFS for several (n,k).  Usage: no args.
 """
 
-from itertools import permutations
 from math import comb
 
 
