@@ -21,13 +21,22 @@ exhaustive scans of [3]^4 for sizes <= 7):
 Reports, per partition, number of abstract configurations, realisations, and the
 minimum boundary; boundary <= 297 would be a counterexample to Phi=298.
 """
+
 import itertools
 import sys
 import time
 from collections import Counter
 
 N, K, R = 10, 5, 26
-PARTS = [(16, 9, 1), (16, 8, 2), (13, 12, 1), (12, 12, 2), (10, 8, 8), (9, 9, 8), (8, 8, 8, 2)]
+PARTS = [
+    (16, 9, 1),
+    (16, 8, 2),
+    (13, 12, 1),
+    (12, 12, 2),
+    (10, 8, 8),
+    (9, 9, 8),
+    (8, 8, 8, 2),
+]
 
 
 def E(r):
@@ -38,7 +47,7 @@ W4 = list(itertools.product(range(3), repeat=4))
 
 
 def pdef(S):
-    return sum(len(S) - len({w[:q] + w[q + 1:] for w in S}) for q in range(4))
+    return sum(len(S) - len({w[:q] + w[q + 1 :] for w in S}) for q in range(4))
 
 
 def grow(maxsize):
@@ -59,10 +68,14 @@ def gens():
     """Generators of the symmetry group of [3]^4 acting on words."""
     g = []
     for p in range(3):
-        g.append(lambda w, p=p: w[:p] + (w[p + 1], w[p]) + w[p + 2:])
+        g.append(lambda w, p=p: w[:p] + (w[p + 1], w[p]) + w[p + 2 :])
     for p in range(4):
-        for (a, b) in ((0, 1), (1, 2)):
-            g.append(lambda w, p=p, a=a, b=b: w[:p] + ((b if w[p] == a else a if w[p] == b else w[p]),) + w[p + 1:])
+        for a, b in ((0, 1), (1, 2)):
+            g.append(
+                lambda w, p=p, a=a, b=b: w[:p]
+                + ((b if w[p] == a else a if w[p] == b else w[p]),)
+                + w[p + 1 :]
+            )
     return g
 
 
@@ -93,7 +106,7 @@ def boundary(S):
         for i in range(K):
             for y in range(N):
                 if y not in used:
-                    w = v[:i] + (y,) + v[i + 1:]
+                    w = v[:i] + (y,) + v[i + 1 :]
                     if w not in Ss:
                         nb.add(w)
     return len(nb)
@@ -135,7 +148,7 @@ def realisations(words):
 
 def run_partition(part, fam, reps):
     a1 = part[0]
-    best, dist, nabs, nreal = 10 ** 9, Counter(), 0, 0
+    best, dist, nabs, nreal = 10**9, Counter(), 0, 0
     witness = None
 
     def choose(i, L, chosen):
@@ -164,21 +177,32 @@ def run_partition(part, fam, reps):
 
 
 def pdef_full(words):
-    return sum(len(words) - len({w[:q] + w[q + 1:] for w in words}) for q in range(K))
+    return sum(len(words) - len({w[:q] + w[q + 1 :] for w in words}) for q in range(K))
 
 
 def main():
     t0 = time.time()
     want = [tuple(map(int, a.split(","))) for a in sys.argv[1:]] or PARTS
     fam = grow(max(p[0] for p in want))
-    print("family sizes:", {r: len(v) for r, v in fam.items() if r in {x for p in want for x in p}}, f"{time.time()-t0:.0f}s", flush=True)
+    print(
+        "family sizes:",
+        {r: len(v) for r, v in fam.items() if r in {x for p in want for x in p}},
+        f"{time.time() - t0:.0f}s",
+        flush=True,
+    )
     reps = {a: orbit_reps(sorted(fam[a], key=sorted)) for a in {p[0] for p in want}}
     print("orbit reps of L:", {a: len(v) for a, v in reps.items()}, flush=True)
-    overall = 10 ** 9
+    overall = 10**9
     for part in want:
         best, dist, nabs, nreal, wit = run_partition(part, fam, reps)
         overall = min(overall, best)
-        print(f"{part}: abstract={nabs} realisations={nreal} min boundary={best} X_max={650-330-best if nreal else None} dist(low5)={dict(sorted(dist.items())[:5])}  {time.time()-t0:.0f}s", flush=True)
+        print(
+            f"{part}: abstract={nabs} realisations={nreal} "
+            f"min boundary={best} X_max={650 - 330 - best if nreal else None} "
+            f"dist(low5)={dict(sorted(dist.items())[:5])}  "
+            f"{time.time() - t0:.0f}s",
+            flush=True,
+        )
     print("OVERALL min boundary over D=55 region 2:", overall)
 
 

@@ -10,6 +10,7 @@
     Enumerate T by edge count e(T) and report boundary distribution.
 Does NOT assume shellability or the classification.
 """
+
 import itertools
 from collections import Counter
 
@@ -24,6 +25,7 @@ def E(r):
 def partitions(total, parts_min, maxpart=None):
     """Partitions of total into >= parts_min parts, nonincreasing."""
     maxpart = maxpart or total
+
     def rec(rem, mx, cur):
         if rem == 0:
             if len(cur) >= parts_min:
@@ -31,6 +33,7 @@ def partitions(total, parts_min, maxpart=None):
             return
         for a in range(min(rem, mx), 0, -1):
             yield from rec(rem - a, a, cur + [a])
+
     yield from rec(total, maxpart, [])
 
 
@@ -62,7 +65,7 @@ def boundary(S):
         for i in range(K):
             for y in range(N):
                 if y not in used:
-                    w = v[:i] + (y,) + v[i + 1:]
+                    w = v[:i] + (y,) + v[i + 1 :]
                     if w not in Ss:
                         nb.add(w)
     return len(nb)
@@ -81,7 +84,10 @@ def main():
         for T in by_e[e]:
             Ts = set(T)
             dist[boundary([embed(x) for x in cube if x not in Ts])] += 1
-        print(f"e(T)={e} -> D={D}: {len(by_e[e])} sets, boundary distribution {dict(sorted(dist.items()))}")
+        print(
+            f"e(T)={e} -> D={D}: {len(by_e[e])} sets, "
+            f"boundary distribution {dict(sorted(dist.items()))}"
+        )
 
 
 if __name__ == "__main__":
