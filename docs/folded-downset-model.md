@@ -100,6 +100,84 @@ for which `F(C₁T)=31`. Thus saturation is not necessary for a one-step objecti
 increase; the weaker “some coordinate is good” formulation remains the relevant
 possible repair.
 
+### Realisation-aware carryover is too restrictive
+
+For
+`T={(0,2,2),(1,2,0),(1,2,3),(2,1,0),(2,1,2),(2,3,2),(3,1,3),(3,2,3),(3,3,0)}` in
+`A(6,3)`, exact colouring search gives `F(T)=45`, `N_K(T)=40`, and two optimal
+realisations up to a global symbol permutation. In both optimal realisations,
+compressing any coordinate and assigning the new symbols the old coordinate's
+real symbols in frequency order makes at least one word noninjective. Yet
+reoptimising after compression gives `F(C₀T)=35`, `F(C₁T)=38`, and `F(C₂T)=38`.
+
+So an optimal colouring of `T` need not extend to a useful colouring of any
+`C_pT`; another colouring after compression can lower the value substantially.
+This rules out the direct carryover proof strategy on this set, while leaving
+the “some good coordinate exists after recolouring” lemma open.
+
+### A naive narrow-reduction merge can raise the boundary
+
+Already in `A(5,3)` (`m=2`), the five-point set
+
+```text
+S = {(2,4,0), (3,2,4), (4,1,0), (4,1,2), (4,3,0)}.
+```
+
+has four symbols in coordinate `q=1`, with singleton slices at symbols 2 and 3.
+Merging the slice at 3 onto 2 preserves size but raises the boundary from 21
+to 22. Other merges lower it, so a useful reduction must choose the merge
+carefully; this check is in `scripts/check_narrow_merge.py`.
+
+There is also a tie-free example in `A(6,3)` (`m=3`):
+
+```text
+S = {(0,3,2), (0,4,3), (1,2,5), (1,3,0), (1,4,0),
+     (2,0,3), (2,3,4), (4,5,2), (5,1,0), (5,3,2)}.
+```
+
+In coordinate `q=2`, the support has five symbols, and its two uniquely smallest
+slices are the singletons at symbols 4 and 5. Relabelling either singleton onto
+the other symbol preserves all ten vertices, but raises the boundary from 64 to
+65 in both directions. Thus the plain “merge the two smallest slices” move is
+not universally boundary-nonincreasing; a narrow-reduction proof needs
+additional structure or a repair step.
+
+### Rules that fail, and a base-case failure of Lemma C\*
+
+- **Averaging over coordinates is false.** In `A(6,3)` (`m=3`), the set
+  `T={000,030,200,203,230,330,332}` has `F(T)=30`; frequency compression gives
+  `F(C₀T)=30`, `F(C₁T)=30`, `F(C₂T)=31`, so `Σ_p(F(C_pT)−F(T))=+1`. The side
+  sizes are `(3,2,3)`, so no coordinate is saturated.
+- **Largest `N_K` drop is false at `m=2`.** In `A(5,3)`, the optimal 7-set
+  `T={000,001,010,011,100,101,120}` has `F(T)=17=Φ_{A(5,3)}(7)` and `N_K(T)=14`.
+  Compressing coordinates 0,1,2 drops `N_K` by 0,1,0; the largest-drop
+  coordinate `p=1` gives `C₁T={000,001,010,011,100,101,110}`, which is
+  unrealisable (`F=None`) because `110,101,011` force three distinct nonzero
+  symbols while only `m=2` are free. Coordinates 0 and 2 are realisable and
+  neutral (`F=17`). An equivalent example is `T={000,002,010,022,100,102,110}`;
+  the CLI in `scripts/check_compression_rules.py` accepts arbitrary such inputs.
+- **Smallest folding-cost increase is false too.** In `A(5,3)`,
+  `T={000,120,200,202,210,211,220,222}` has `V(T)=19`; compressing 0,1,2 gives
+  `V=20,19,None` with folding increases `1,2,∞`. The smallest increase (`p=0`)
+  has no `N_K` drop and raises `V`. So the selection rule must balance the `N_K`
+  drop against the folding change; choosing `p` to minimise `V(C_pT)` (the
+  margin `ΔN_K−ΔΛ`) works by definition whenever a good coordinate exists.
+- **The good-coordinate lemma itself fails in `A(4,2)`.** Take
+  `T={(0,0),(0,1),(1,0),(1,2),(2,1),(2,2)}` (`m=2`, `q=3`). It is realisable,
+  not a down-set, and optimal: `F(T)=5=Φ_{A(4,2)}(6)` by brute force over all
+  6-subsets of the 12-vertex graph. Every coordinate compression in every symbol
+  order yields side sizes 2 and 3, requiring 5 real symbols for an injective
+  realisation in `A(4,2)` (`n=4`), so `F(C_pT)=None`. A down-set of size 6 still
+  attains 5, so the model conjecture is unaffected here, but Lemma C\* cannot
+  hold as stated for all `m≥2`.
+
+In random samples with `n≥5` (about 3,900 sets across `A(5,3)`, `A(6,3)`,
+`A(5,2)`, `A(6,2)`, plus 900 in `A(7,4)`) a good coordinate always existed. In a
+larger `A(5,3)` sample (3,522 sets) the largest-`N_K`-drop rule failed 179 times
+and the smallest-`κ` rule failed once. Fixing one optimal realisation and
+compressing mechanically also fails often (see the `A(6,3)` example above and
+`scripts/check_compression_counterexamples.py`).
+
 ### A nine-point `A(6,3)` counterexample
 
 The adversarial search `advfull.py` (seed 5) gives the abstract narrow set
@@ -140,43 +218,32 @@ do not require a saturated side.
 
 ## Enumerator cross-check against an independent model
 
-After the down-set enumeration bug was fixed, `build/fold_model` was compared with
-an independent Python enumerator and kappa solver on cells whose box `[q]^k` is
-closest to A(10,5)'s `[6]^5`:
+After the down-set enumeration bug was fixed, `build/fold_model` was compared
+with an independent Python enumerator and kappa solver on cells whose box
+`[q]^k` is closest to A(10,5)'s `[6]^5`:
 
-- `fold_model 9 4 21` (box `[6]^4`), R = 4..21:
-  56 68 76 84 88 99 106 113 116 123 126 129 128 139 146 153 156 163, an exact match.
-- `fold_model 9 5 16` (box `[5]^5`), R = 4..16:
-  60 73 83 93 100 112 121 130 136 145 151 157 160, an exact match.
+- `fold_model 9 4 21` (box `[6]^4`), R = 4..21: 56 68 76 84 88 99 106 113 116
+  123 126 129 128 139 146 153 156 163, an exact match.
+- `fold_model 9 5 16` (box `[5]^5`), R = 4..16: 60 73 83 93 100 112 121 130 136
+  145 151 157 160, an exact match.
 
-This supports the enumerator and kappa code, so the conditional model value 298 at
-A(10,5), R=26 is not an artifact of the earlier bug. It still rests on the
-unproved folded-compression conjecture and the narrow reduction.
-A seed-free run (no `UB26`) also returned `R=26 model=298 (N_K=298 + kappa=0)`.
-
-## Rules for choosing a compression coordinate that fail
-
-Reproduced by `scripts/check_compression_rules.py` (reuses `F`, `compress`):
-
-- **Averaging (sum over p of the F-gain is <= 0) is false.** A(6,3),
-  `T = {000, 030, 200, 203, 230, 330, 332}`: `F(T) = 30`; compressing p=0 and
-  p=1 gives 30 and 30, p=2 gives 31, so the gains sum to +1. A good coordinate
-  (p=0 or p=1) still exists, so the "some p is good" form is not contradicted.
-- **Always the same coordinate** fails (earlier counterexamples).
-- **Largest drop in N_K** is reported to fail at m=2 (an A(5,3) 7-point set
-  whose chosen compression is unrealisable). Not reproduced here: the
-  reporting scripts were not available.
-
-Consequence: a proof of "some coordinate is good" cannot use a counting rule
-over coordinates. It must choose p from an optimal realisation, e.g. by the
-change in the two-coordinate corner cost Lambda_{p,r} summed over r.
+This supports the enumerator and kappa code, so the conditional model value 298
+at A(10,5), R=26 is not an artifact of the earlier bug. It still rests on the
+unproved folded-compression conjecture and the narrow reduction. A seed-free run
+(no `UB26`) also returned `R=26 model=298 (N_K=298 + kappa=0)`.
 
 ## Proof skeleton (reduction, from collaborator notes; unverified)
 
 Folded-compression conjecture follows from two lemmas plus a free termination
-argument: (N) for m >= 2 optima are attained by narrow sets; (C*) for a
+argument: (N) for m >= 2 optima are attained by narrow sets; (C\*) for a
 non-down-set T with frequency-ordered labels some compression C_p changes T with
 V(C_p T) <= V(T) and C_p T realisable. W(T) = sum of coordinates under frequency
 labels strictly decreases, so the process ends at a down-set, where kappa_gen
-equals the model's kappa. Lemma N is untested; start with the k=2 base case of
-C* and an adversarial test of merging the two smallest slices at m >= 2.
+equals the model's kappa.
+
+Status: the plain `C*` statement fails at `A(4,2)` (above), and the naive "merge
+the two smallest slices" move for `N` can raise the boundary (above), so both
+lemmas need a repair. In `A(5,3)` and larger cells a good coordinate still
+existed in every sample; the right selection rule must combine the `N_K` drop
+with the change in two-coordinate corner cost `Lambda_{p,r}`, not use a counting
+rule over coordinates.
