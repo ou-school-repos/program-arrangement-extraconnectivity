@@ -153,14 +153,15 @@ For a coordinate partition `a_i`, write `U = Σ E(a_i) + 26 − max(a_i)`. The
 exact slice identity gives
 `D = U − (Σ_i (E(a_i)−D(S_i)) + |π_{-q}(S)|−max(a_i))`. At `D=54`, the eight
 partitions with `U=54` therefore force all slices to be maximum-defect and their
-projections to nest inside the largest slice. The classified-shape enumeration
-in `scripts/a10_5_d54_tight_slices.py` finds minimum boundary 311 across these
-cases (conditional on the maximum-defect classification). Its per-partition
-minima are `(24,1,1): 318`, `(17,8,1): 311`, `(16,8,1,1): 312`,
-`(15,10,1): 311`, `(14,11,1): 311`, `(12,12,1,1): 312`, `(9,8,8,1): 319`,
-and `(8,8,8,1,1): 322`. The binary-slice case has minimum boundary 310, from
-the six-point-complement enumeration above. Thus the fully tight D=54 region
-has overall floor 310 and `X ≤ 16`.
+projections to nest inside the largest slice. Rerunning the shared-symbol
+enumeration in `scripts/a10_5_d54_tight_slices.py` (4,090 abstract
+configurations, 92,414 injective real-symbol realisations) finds minimum
+boundary 311 across these cases (conditional on the maximum-defect
+classification). Its per-partition minima are `(24,1,1): 318`, `(17,8,1): 311`,
+`(16,8,1,1): 312`, `(15,10,1): 311`, `(14,11,1): 311`, `(12,12,1,1): 312`,
+`(9,8,8,1): 319`, and `(8,8,8,1,1): 322`. The binary-slice case has minimum
+boundary 310, from the six-point-complement enumeration above. Thus the fully
+tight D=54 region has overall floor 310 and `X ≤ 16`.
 
 The remaining D=54 multi-slice cases are exactly the seven partitions with
 `U=55`. Their total slack is one: either one slice has defect `E(a_i)−1` and the
