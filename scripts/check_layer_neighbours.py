@@ -29,8 +29,10 @@ def main():
             if w not in dist:
                 dist[w] = dist[v] + 1
                 dq.append(w)
+
     def ham(a, b):
         return sum(x != y for x, y in zip(a, b))
+
     c3 = Counter()
     for x, d in dist.items():
         if d == 2:

@@ -5,6 +5,7 @@ A(9,4) over symbols 0..8 containing u=(0,1,2,3).  Five singletons: u x {4..8}.
 deg_Q(u) = number of Q-neighbours of u.  Random Q with prescribed degree d.
 Usage: check_concentrated_identity.py trials [seed]
 """
+
 import random
 import sys
 from itertools import permutations

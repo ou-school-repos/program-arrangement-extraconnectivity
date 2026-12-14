@@ -141,8 +141,8 @@ disjoint, so \[ |\partial Q|\ge (20-d)+\max\bigl(0,B_{\min}(d)-t_2\bigr)+E_3,
   \hline h(s)&0&10&20&27&30&31&33&35&36&36&37 . \end{array} \] Hence
   `E_3\ge h(t_3)`; the script also computes `h(s)` through `s=21` for the
   outside-root check below. The table is non-monotone for `s>10` (`37,36,35`);
-  this is legitimate for a lower bound on the outward boundary of large sets
-  in `H`, and the dual-bound computation makes it rigorous.
+  this is legitimate for a lower bound on the outward boundary of large sets in
+  `H`, and the dual-bound computation makes it rigorous.
 
   The LP fixes non-swap `H`-degree at exactly 17, whereas the true fact is "at
   least 17". This is valid by truncation: from each non-swap vertex keep any 17
@@ -161,17 +161,17 @@ For the concentrated case the exact target is `|\partial Q|\ge 98+4d`. Using the
 proved recursion value `L_{9,4}(21)=144` for `d\le 11`, the layered bound for
 `d=12,\dots,18`, and the exact values for `d=19,20` gives:
 
-| `d` | target `98+4d` | lower bound on `|\partial Q|` | slack | total `200+lb-4d` |
-| --: | -------------: | --------------------------------: | ----: | -----------------: |
-|  12 |            146 |                               169 |    23 |                321 |
-|  13 |            150 |                               177 |    27 |                325 |
-|  14 |            154 |                               180 |    26 |                324 |
-|  15 |            158 |                               183 |    25 |                323 |
-|  16 |            162 |                               184 |    22 |                320 |
-|  17 |            166 |                               187 |    21 |                319 |
-|  18 |            170 |                               184 |    14 |                312 |
-|  19 |            174 |                               187 |    13 |                311 |
-|  20 |            178 |                               180 |     2 |                300 |
+| `d` | target `98+4d` | lower bound on ` | \partial Q |   ` | slack | total `200+lb-4d` |
+| --: | -------------: | ---------------: | ---------: | --: | ----- | ----------------- |
+|  12 |            146 |              169 |         23 | 321 |
+|  13 |            150 |              177 |         27 | 325 |
+|  14 |            154 |              180 |         26 | 324 |
+|  15 |            158 |              183 |         25 | 323 |
+|  16 |            162 |              184 |         22 | 320 |
+|  17 |            166 |              187 |         21 | 319 |
+|  18 |            170 |              184 |         14 | 312 |
+|  19 |            174 |              187 |         13 | 311 |
+|  20 |            178 |              180 |          2 | 300 |
 
 For `d\le 11`, `L_{9,4}(21)=144\ge98+4d` and `200+144-4d\ge300`. Thus the
 concentrated case is proved with 14–27 units of slack for `d=12,\dots,18`.
@@ -181,9 +181,9 @@ concentrated case is proved with 14–27 units of slack for `d=12,\dots,18`.
 For arbitrary attachment points `u_1,\dots,u_5\in Q` with `P=21`, the
 per-singleton bound is \[ |\partial\{u_j\}\setminus P|\ge\max(4,20-\deg_Q(u_j))
 =20-\min(16,\deg_Q(u_j))=:f(\deg_Q(u_j)). \] The function `f(d)` is
-nonincreasing in `d`. Let `\Delta=\max_{v\in Q}\deg_Q(v)`; then
-`f(\deg_Q(u_j))\ge f(\Delta)` and
-\[ \sum_{j=1}^5 f(\deg_Q(u_j))\ge5f(\Delta). \] Choose `v\in Q` with `\deg_Q(v)=\Delta`. The
+nonincreasing in `d`. Let `\Delta=\max_{v\in
+Q}\deg_Q(v)`; then `f(\deg_Q(u_j))\ge f(\Delta)` and \[ \sum_{j=1}^5
+f(\deg_Q(u_j))\ge5f(\Delta). \] Choose `v\in Q` with `\deg_Q(v)=\Delta`. The
 one-root layered bound only needs a root of degree `\Delta` in `Q`; it does not
 need the root to be a singleton attachment or to be maximum degree. Applying it
 at `v` gives the old target \[ |\partial Q|+\sum_{j=1}^5f(\deg_Q(u_j))
@@ -195,19 +195,16 @@ the same one-root table and max-degree reduction.
 ## Root outside `Q`: the general `P>21` reduction
 
 The layered bound does not require the root to lie in `Q`. For a root
-`w\notin Q`, put `e=|N(w)\cap Q|`. Then `Q` has `e` points in `L1` and
-`t=21-e` points outside `N[w]`, split as `t_2+t_3`. The only guaranteed
-boundary point in layers `<=1` is `w` itself when `e>0`; if `e=0`, then `w` is
-not adjacent to `Q` and contributes no boundary point. Thus
-`L_1=\mathbf 1_{e>0}`, and
+`w\notin Q`, put `e=|N(w)\cap Q|`. Then `Q` has `e` points in `L1` and `t=21-e`
+points outside `N[w]`, split as `t_2+t_3`. The only guaranteed boundary point in
+layers `<=1` is `w` itself when `e>0`; if `e=0`, then `w` is not adjacent to `Q`
+and contributes no boundary point. Thus `L_1=\mathbf 1_{e>0}`, and
 
-\[
-|\partial Q|\ge \mathbf 1_{e>0}+\max(0,B_{\min}(e)-t_2)
-+\max\bigl(\operatorname{shadow}(t_2,t_3),h(t_3)\bigr).
-\]
+\[ |\partial Q|\ge \mathbf 1_{e>0}+\max(0,B_{\min}(e)-t_2)
++\max\bigl(\operatorname{shadow}(t_2,t_3),h(t_3)\bigr). \]
 
-`scripts/check_rooted_profile_bound.py` has a `root_in_Q` flag implementing
-both cases.
+`scripts/check_rooted_profile_bound.py` has a `root_in_Q` flag implementing both
+cases.
 
 For general `P>21`, write `P=21+x` and let `E` be the largest degree into `Q`
 over all attachment points, whether inside or outside `Q`. Since
@@ -216,16 +213,14 @@ at least `f(E)`, so the residual sum is at least `5f(E)`. Each of the `x` extra
 projected words adds `+6` to the transversal term and costs at most `-1` from
 `|\partial Q|`, a net `+5`. Therefore
 
-\[
-|N|\ge 100+5x+|\partial Q|+5\bigl(20-\min(16,E)\bigr).
-\]
+\[ |N|\ge 100+5x+|\partial Q|+5\bigl(20-\min(16,E)\bigr). \]
 
 If the maximum `E` is attained inside `Q`, the `P=21` max-degree argument
-applies and gives the result plus `5x`. If the maximum is attained at an
-outside projection `w`, apply the outside-root layered bound at `w`. Running
-the `root_in_Q=False` check over `e=0,\dots,20` with residual
-`5(20-\min(16,e))` and `x=1,\dots,5` gives totals from 303 to 349 at `x=1`, all
-at least 298; larger `x` only increases the bound.
+applies and gives the result plus `5x`. If the maximum is attained at an outside
+projection `w`, apply the outside-root layered bound at `w`. Running the
+`root_in_Q=False` check over `e=0,\dots,20` with residual `5(20-\min(16,e))` and
+`x=1,\dots,5` gives totals from 303 to 349 at `x=1`, all at least 298; larger
+`x` only increases the bound.
 
 There is one untested-root case: a singleton projection `w` containing the big
 slice's fixed symbol `s_1`. Then `w` is not a vertex of the big slice graph
@@ -234,18 +229,15 @@ avoid `s_1`, so any `Q`-neighbour of `w` must change the coordinate holding
 `s_1`. Hence `e<=5`, `w` never lies in `\partial Q`, and each such singleton
 contributes at least `20-\min(16,5)=15`. For one extra projection this gives at
 least `106+144+75=325`. If such a projection sets the maximum `E`, then `E<=5`
-and every attachment point has degree at most 5, so the same residual floor
-`75` and `|\partial Q|\ge 144` give at least `100+5x+144+75\ge324` for every
-`x\ge1`.
+and every attachment point has degree at most 5, so the same residual floor `75`
+and `|\partial Q|\ge 144` give at least `100+5x+144+75\ge324` for every `x\ge1`.
 
 ## Remaining gaps
 
-- **Other slice partitions:** the slice DP's next minimisers include `(16,8,2)`,
-  `(13,12,1)`, `(12,12,2)`, `(10,8,8)`, `(9,9,8)` and `(8,8,8,2)`. They all live
-  in `A(9,4)`, so the same local facts carry over. For `(16,8,2)` the 8-slice is
-  a maximum-defect set inside the 16-slice projection, reducing absorption to
-  the cube-like structure. A uniform rooted layer inequality covering all
-  partitions would avoid extending this case by case.
+- **Other slice partitions:** the remaining slice DP minimisers are `(13,12,1)`,
+  `(12,12,2)`, `(10,8,8)`, `(9,9,8)` and `(8,8,8,2)`. They all live in `A(9,4)`,
+  so the same local facts carry over. A uniform rooted layer inequality covering
+  all partitions would avoid extending this case by case.
 
 The uniform principle behind these calculations is a layer-by-layer
 Kruskal–Katona-type count around a root in `A(n,k)`: consecutive graph-distance
@@ -290,32 +282,30 @@ listed partitions are `(16,8,2)`, `(13,12,1)`, `(12,12,2)`, `(10,8,8)`,
 
 ## Analytic resolution of the tight `(16,8,2)` partition
 
-Again assume the maximum-defect classification for the slice equality case.
-Then `P=16`, the large slice is the full binary 4-box `Q`, and the other slices
-are maximum-defect subsets `B,C⊆Q` of sizes 8 and 2. The 8-set is a 3-subcube
-of `Q`, and the 2-set is a cube edge.
+Again assume the maximum-defect classification for the slice equality case. Then
+`P=16`, the large slice is the full binary 4-box `Q`, and the other slices are
+maximum-defect subsets `B,C⊆Q` of sizes 8 and 2. The 8-set is a 3-subcube of
+`Q`, and the 2-set is a cube edge.
 
-The exact embedded Hamming-ball formula in `A(9,4)` gives
-`|∂Q|=128`, `|∂B|=88`, and `|∂C|=34`. The cube boundary of `B` inside `Q` has
-8 points, all using the one box symbol opposite the fixed side of the
-3-subcube. Thus the 8-slice symbol can absorb all 8 if it is the spare symbol,
-giving residual 80; if it is that opposite box symbol, it absorbs none and the
-residual is 88.
+The exact embedded Hamming-ball formula in `A(9,4)` gives `|∂Q|=128`, `|∂B|=88`,
+and `|∂C|=34`. The cube boundary of `B` inside `Q` has 8 points, all using the
+one box symbol opposite the fixed side of the 3-subcube. Thus the 8-slice symbol
+can absorb all 8 if it is the spare symbol, giving residual 80; if it is that
+opposite box symbol, it absorbs none and the residual is 88.
 
 The edge `C` uses both symbols on its edge coordinate and one symbol on each of
 the other three coordinates. Its cube boundary has six points, two for each
 other coordinate. If the fixed symbol of `C` is the spare host symbol, all six
 are absorbed and its residual is 28. If it is one of the three unused opposite
-box symbols, exactly two boundary points are incompatible and its residual is
-30. The two non-large slice symbols must be distinct, so they cannot both use
+box symbols, exactly two boundary points are incompatible and its residual
+is 30. The two non-large slice symbols must be distinct, so they cannot both use
 the spare symbol. Consequently the sum of the two residuals is at least
-`80+30=110`; the alternative assignment has residual at least `88+28=116`.
-The transversal term is `6·16−26=70`, hence
+`80+30=110`; the alternative assignment has residual at least `88+28=116`. The
+transversal term is `6·16−26=70`, hence
 
 ```text
 |N(S)| ≥ 70 + 128 + 110 = 308.
 ```
 
 This matches the conditional enumerated minimum. The remaining listed tight
-partitions are `(13,12,1)`, `(12,12,2)`, `(10,8,8)`, `(9,9,8)`, and
-`(8,8,8,2)`.
+partitions are `(13,12,1)`, `(12,12,2)`, `(10,8,8)`, `(9,9,8)`, and `(8,8,8,2)`.

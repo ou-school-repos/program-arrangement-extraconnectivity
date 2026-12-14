@@ -59,7 +59,9 @@ def main():
 
     print(
         "layer x Hamming distance:",
-        dict(sorted(Counter((dist[i], ham_to_u(v)) for i, v in enumerate(verts)).items())),
+        dict(
+            sorted(Counter((dist[i], ham_to_u(v)) for i, v in enumerate(verts)).items())
+        ),
     )
 
     L2 = [i for i in range(V) if dist[i] == 2]
@@ -81,12 +83,16 @@ def main():
             ov_hist[ov] += 1
             max_ov = max(max_ov, ov)
     assert max_ov == 1
-    print("pairwise L2 L3-neighbourhood intersection max:", max_ov, "hist:", dict(sorted(ov_hist.items())))
+    print(
+        "pairwise L2 L3-neighbourhood intersection max:",
+        max_ov,
+        "hist:",
+        dict(sorted(ov_hist.items())),
+    )
 
     L2mask = sum(1 << i for i in L2)
     swaps = [i for i in L3 if ham_to_u(verts[i]) == 2]
     assert len(swaps) == 6
-    swaps_set = set(swaps)
     deg32 = Counter((adjmask[i] & L2mask).bit_count() for i in L3)
     assert deg32 == Counter({1: 120, 2: 480, 3: 240, 10: 6})
     print("L3 -> L2 degree distribution:", dict(sorted(deg32.items())))
@@ -99,7 +105,9 @@ def main():
     for i in range(len(swaps)):
         for j in range(i + 1, len(swaps)):
             assert (swap_hsets[i] & swap_hsets[j]) == 0
-    print("swaps: count 6, H-degree 10, pairwise nonadjacent, H-neighbourhoods disjoint")
+    print(
+        "swaps: count 6, H-degree 10, pairwise nonadjacent, H-neighbourhoods disjoint"
+    )
 
     Hdegrees = Counter((adjmask[i] & Hmask).bit_count() for i in H)
     assert Hdegrees[10] == 6 and min(d for d in Hdegrees if d != 10) >= 17
@@ -116,7 +124,12 @@ def main():
             if c > max_common:
                 max_common = c
     assert max_common == 4
-    print("pair common H-neighbours max:", max_common, "hist:", dict(sorted(common_hist.items())))
+    print(
+        "pair common H-neighbours max:",
+        max_common,
+        "hist:",
+        dict(sorted(common_hist.items())),
+    )
     print("all rooted layer-structure assertions passed.")
 
 

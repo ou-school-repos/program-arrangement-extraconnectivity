@@ -28,9 +28,8 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 
-def solve_for_lh(l: int, h: int):
-    """Minimise the H-boundary for l swaps and h non-swaps."""
-    s = l + h
+def solve_for_lh(num_swaps: int, h: int):
+    """Minimise the H-boundary for num_swaps swaps and h non-swaps."""
     amax = min(10, h)
     nX = amax + 1  # low vertices by a = # high neighbours
     nY = 2 * h  # high vertices by (c in {0,1}, d in 0..h-1)
@@ -68,7 +67,7 @@ def solve_for_lh(l: int, h: int):
         hi.append(hval)
 
     # Number of low and high vertices.
-    add({X(a): 1 for a in range(nX)}, l, l)
+    add({X(a): 1 for a in range(nX)}, num_swaps, num_swaps)
     add({Y(c, d): 1 for c in range(2) for d in range(h)} if h else {}, h, h)
 
     # Number p of low-high edges: sum a X[a] = sum c Y[c,d].
@@ -91,7 +90,7 @@ def solve_for_lh(l: int, h: int):
     co = {Lb(b): 1 for b in range(nL)}
     for a in range(1, nX):
         co[X(a)] = a
-    add(co, 10 * l, 10 * l)
+    add(co, 10 * num_swaps, 10 * num_swaps)
 
     # High external incidences = 17h - sum (c+d) Y[c,d].
     co = {}
@@ -116,12 +115,12 @@ def solve_for_lh(l: int, h: int):
         co[Lb(b)] = comb(1 + b, 2)
     for b in range(1, nM + 1):
         co[Mb(b)] = comb(b, 2)
-    add(co, -np.inf, 4 * (l * h + comb(h, 2)))
+    add(co, -np.inf, 4 * (num_swaps * h + comb(h, 2)))
 
     lb = np.zeros(N)
     ub = np.full(N, np.inf)
     for a in range(nX):
-        ub[X(a)] = l
+        ub[X(a)] = num_swaps
     if h:
         for c in range(2):
             for d in range(h):
@@ -142,22 +141,46 @@ def main():
     bounds = {}
     for s in range(22):
         best = None
-        for l in range(min(6, s) + 1):
-            h = s - l
-            res = solve_for_lh(l, h)
+        for num_swaps in range(min(6, s) + 1):
+            h = s - num_swaps
+            res = solve_for_lh(num_swaps, h)
             if res.status != 0:
-                raise RuntimeError(f"LP not solved to optimality at s={s}, l={l}: {res.message}")
+                raise RuntimeError(
+                    f"LP not solved to optimality at s={s}, swaps={num_swaps}: "
+                    f"{res.message}"
+                )
             if res.mip_dual_bound is None:
-                raise RuntimeError(f"no dual bound at s={s}, l={l}")
-            # The dual bound is a rigorous lower bound; ceil gives an integer lower bound.
+                raise RuntimeError(f"no dual bound at s={s}, swaps={num_swaps}")
+            # The dual bound is a rigorous lower bound; ceil gives an integer
+            # lower bound.
             val = ceil(res.mip_dual_bound - 1e-7)
             best = val if best is None else min(best, val)
         bounds[s] = best
     print("O3 H-boundary LP lower bounds h(0..21):")
     print([bounds[s] for s in range(22)])
     expected = [
-        0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37,
-        37, 37, 37, 37, 37, 37, 36, 36, 36, 35, 35,
+        0,
+        10,
+        20,
+        27,
+        30,
+        31,
+        33,
+        35,
+        36,
+        36,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        36,
+        36,
+        36,
+        35,
+        35,
     ]
     assert [bounds[s] for s in range(22)] == expected
     print("matches the table used in check_rooted_profile_bound.py.")
