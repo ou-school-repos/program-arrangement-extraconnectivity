@@ -161,8 +161,8 @@ For the concentrated case the exact target is `|\partial Q|\ge 98+4d`. Using the
 proved recursion value `L_{9,4}(21)=144` for `d\le 11`, the layered bound for
 `d=12,\dots,18`, and the exact values for `d=19,20` gives:
 
-| `d` | target `98+4d` | lower bound on ` | \partial Q |   ` | slack | total `200+lb-4d` |
-| --: | -------------: | ---------------: | ---------: | --: | ----- | ----------------- |
+| `d` | target `98+4d` | lower bound on the boundary of `Q` | slack | total `200+lb-4d` |
+| --: | -------------: | -------------------------------: | -----: | -----------------: |
 |  12 |            146 |              169 |         23 | 321 |
 |  13 |            150 |              177 |         27 | 325 |
 |  14 |            154 |              180 |         26 | 324 |
@@ -252,8 +252,9 @@ maximum internal degree of `Q_1`. The rooted layered bound gives
 The extra `P-a_1` projection words outside `Q_1` absorb at most `P-a_1` further
 points per slice. Combining this degree absorption with the exact incidence
 allocation and minimising over `Delta` reduces the residue from 482 pairs across
-95 partitions to 407 pairs across 81 partitions. The worst survivors remain
-star-well pairs such as `(21,1^5), P=22` with bound 264; the two-slice overlap
+95 partitions to 406 pairs across 81 partitions after also removing the
+separately closed `(21,1^5), P=21` case. The worst survivors remain star-well
+pairs such as `(21,1^5), P=22` with bound 264; the two-slice overlap
 `(13,13), P=13` has bound 296. All remaining pairs still need additional
 relative-isoperimetric or symbol-absorption lemmas. The `(16,9,1)` and
 `(16,8,2)` derivations below are re-derivations of already closed `D=55` cases,

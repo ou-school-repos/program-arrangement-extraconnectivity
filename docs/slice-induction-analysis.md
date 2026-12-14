@@ -98,13 +98,14 @@ The rooted layered bound controls `|dQ_1|`; smaller slices absorb at most
 `a_i * 4 min(4, Delta+1) + (P-a_1)` boundary points by the coordinate-clique
 argument, and the exact incidence allocation is retained. Minimising over
 `Delta` reduces the 482 sub-298 `(partition,P)` pairs (95 partitions) of the
-plain recursion to 407 pairs across 81 partitions. The worst survivors are
-star-well pairs such as `(21,1^5), P=22` with bound 264; the two-slice overlap
-`(13,13), P=13` has bound 296. Thus the generic degree bound still leaves a
-genuine residue requiring the symbol-level absorption identities (as for
-`(21,1^5)`) or relative-isoperimetry arguments. The extension of the `O3`
-degree/codegree LP table through `s=26` supports all slice sizes and
-outside-root placements used here.
+plain recursion to 406 pairs across 81 partitions after the separately proved
+`(21,1^5), P=21` case is removed. The worst survivors are star-well pairs such
+as `(21,1^5), P=22` with bound 264; the two-slice overlap `(13,13), P=13` has
+bound 296. Thus the generic degree bound still leaves a genuine residue
+requiring the symbol-level absorption identities (as for `(21,1^5)`) or
+relative-isoperimetry arguments. The extension of the `O3` degree/codegree LP
+table through `s=26` supports all slice sizes and outside-root placements used
+here.
 
 ## Why the relaxation is not tight at R=26
 
