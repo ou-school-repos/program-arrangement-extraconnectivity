@@ -14,8 +14,6 @@ word. Those are the next unresolved cases after this run.
 
 from __future__ import annotations
 
-from itertools import product
-
 import enumerate_d55_tight_slices as tight
 
 PARTITIONS = (

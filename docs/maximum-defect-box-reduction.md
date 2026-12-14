@@ -146,3 +146,21 @@ unconditional; D=55 conditional on the classification). Observed `X` is 10, 12,
 ≤15 at `δ = 0,1,2` against the target `X ≤ 10+6δ` = 10, 16, 22: the conjectured
 tradeoff has slack growing with δ. The next case, `D=54`, has slack-1 slice
 structure and is not yet enumerated.
+
+## Update 2026-12-14: the fully tight D=54 slice cases
+
+For a coordinate partition `a_i`, write
+`U = Σ E(a_i) + 26 − max(a_i)`. The exact slice identity gives
+`D = U − (Σ_i (E(a_i)−D(S_i)) + |π_{-q}(S)|−max(a_i))`.
+At `D=54`, the eight partitions with `U=54` therefore force all slices to be
+maximum-defect and their projections to nest inside the largest slice. The
+classified-shape enumeration in `scripts/a10_5_d54_tight_slices.py` finds
+minimum boundary 311 across these cases (conditional on the maximum-defect
+classification); per partition the minima are 318, 311, 312, 311, 311, 312,
+319, and 322 in the order listed by that script. The binary-slice case has
+minimum boundary 310, from the six-point-complement enumeration above.
+
+The remaining D=54 multi-slice cases are exactly the seven partitions with
+`U=55`. Their total slack is one: either one slice has defect `E(a_i)−1` and
+the projected slices still nest, or every slice has maximum defect and their
+union has one extra projected word. These one-unit-slack cases remain open.

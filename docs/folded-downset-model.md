@@ -64,5 +64,5 @@ injective realisations of `T ⊆ [m+1]^k` in `A(n,k)` and tests the compression
 - **Weaker statement holds in all samples:** for every sampled non-compressed
   optimal set there is some coordinate `p` with `F(C_p T) ≤ F(T)` (A(5,3) R≤7:
   344 sets; A(6,3) R≤7: 115 sets; 0 exceptions). A proof of the conjecture would
-  need this "some good coordinate always exists" lemma, with termination from the
-  usual compression potential. Random sampling only; not exhaustive.
+  need this "some good coordinate always exists" lemma, with termination from
+  the usual compression potential. Random sampling only; not exhaustive.

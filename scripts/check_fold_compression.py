@@ -115,7 +115,8 @@ def main():
                 if stuck <= 3:
                     print("NO GOOD COORDINATE", sorted(T), "F(T)=", f0, "moves", moves)
     print(
-        f"A({n},{k}) R<={R}: checked {checked} (T,p) pairs, compression raised F in {bad}; "
+        f"A({n},{k}) R<={R}: checked {checked} (T,p) pairs, "
+        f"compression raised F in {bad}; "
         f"{sets} non-compressed sets, {stuck} with NO non-increasing coordinate"
     )
 

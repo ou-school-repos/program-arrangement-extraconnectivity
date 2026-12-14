@@ -84,21 +84,49 @@ def realize(shape, pools):
 
 
 def realize_large(shape):
-    """Canonical L embeddings; reserve symbol 9 for its fifth-coordinate label."""
+    """Canonical L embeddings, modulo free-symbol relabelling.
+
+    Fix the all-zero point to (0,1,2,3) and its fifth-coordinate label to 9.
+    The remaining five symbols may be globally permuted, so restricted-growth
+    assignments enumerate one representative of each equality pattern.
+    """
     labels_by_coord = [sorted({w[p] for w in shape}) for p in range(4)]
-    choices = []
-    for p, labels in enumerate(labels_by_coord):
-        if 0 not in labels:
+    if any(0 not in labels for labels in labels_by_coord):
+        return
+    nodes = [
+        (p, value)
+        for p, labels in enumerate(labels_by_coord)
+        for value in labels
+        if value
+    ]
+    node_index = {node: i for i, node in enumerate(nodes)}
+    assigned = []
+    used_by_coord = [set() for _ in range(4)]
+
+    def rec(i, max_color):
+        if i == len(nodes):
+            maps = [
+                {
+                    value: (p if value == 0 else assigned[node_index[(p, value)]])
+                    for value in labels_by_coord[p]
+                }
+                for p in range(4)
+            ]
+            words = tuple(sorted(tuple(maps[p][w[p]] for p in range(4)) for w in shape))
+            if all(len(set(w)) == 4 for w in words):
+                yield words
             return
-        choices.append((p, labels, tuple(permutations(range(4, 9), len(labels) - 1))))
-    for assignments in product(*(c[2] for c in choices)):
-        maps = []
-        for p, labels, _ in choices:
-            vals = iter(assignments[p])
-            maps.append({label: (p if label == 0 else next(vals)) for label in labels})
-        words = tuple(sorted(tuple(maps[p][w[p]] for p in range(4)) for w in shape))
-        if all(len(set(w)) == 4 for w in words):
-            yield words
+        p, _value = nodes[i]
+        for color in range(4, min(max_color + 2, 9)):
+            if color in used_by_coord[p]:
+                continue
+            assigned.append(color)
+            used_by_coord[p].add(color)
+            yield from rec(i + 1, max(max_color, color))
+            used_by_coord[p].remove(color)
+            assigned.pop()
+
+    yield from rec(0, 3)
 
 
 def boundary(words, index, adj):
