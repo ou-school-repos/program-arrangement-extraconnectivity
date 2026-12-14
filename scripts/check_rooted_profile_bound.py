@@ -12,7 +12,8 @@ If the root is in Q (root_in_Q=True):
     boundary in L1: 20-d missing neighbours of u,
     points to place: t = 20-d.
 If the root is outside Q (root_in_Q=False), let e=|N(w) cap Q|:
-    the only guaranteed boundary point in L<=1 is w itself (L1 term = 1),
+    the only guaranteed boundary point in L<=1 is w itself, provided e>0
+    (if e=0 then w is not adjacent to Q, so L1 = 0),
     points to place: t = 21-e.
 
 The L2 and H terms are unchanged:
@@ -72,8 +73,28 @@ def b_min(k: int, m: int, d: int) -> tuple[int, tuple[int, ...], tuple[int, ...]
 # is outside Q and t=21-e can exceed 10).  The exact table is checked by
 # scripts/check_o3_degree_codegree_lp.py using the solver dual bound.
 O3_H_BOUND = (
-    0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37,
-    37, 37, 37, 37, 37, 37, 36, 36, 36, 35, 35,
+    0,
+    10,
+    20,
+    27,
+    30,
+    31,
+    33,
+    35,
+    36,
+    36,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    36,
+    36,
+    36,
+    35,
+    35,
 )
 
 
@@ -95,7 +116,7 @@ def rooted_layered_lower(
         l1 = degree - d
         t = a - 1 - d
     else:
-        l1 = 1
+        l1 = 1 if d > 0 else 0
         t = a - d
     if t < 0 or t >= len(O3_H_BOUND):
         raise ValueError(f"layered table does not cover t={t}")
@@ -140,7 +161,7 @@ def main():
         flag = "OK" if lb >= target and total >= 298 else "SHORT"
         if flag != "OK":
             ok_conc = False
-        print(f"{d:2d} {target:6d} {lb:10d} {lb-target:6d} {total:12d}  {flag}")
+        print(f"{d:2d} {target:6d} {lb:10d} {lb - target:6d} {total:12d}  {flag}")
     print("concentrated case:", "PROVED" if ok_conc else "NOT CLOSED")
 
     # Distinct attachment points / old per-singleton target min(178,98+5d).
@@ -164,25 +185,59 @@ def main():
         total = 100 + exact + 5 * (degree - min(16, d))
         if total < 298:
             ok_distinct = False
-    print("distinct attachment points (P=21), via max-degree reduction:",
-          "PROVED" if ok_distinct else "NOT CLOSED")
+    print(
+        "distinct attachment points (P=21), via max-degree reduction:",
+        "PROVED" if ok_distinct else "NOT CLOSED",
+    )
 
-    # Root outside Q: P>21 check with one extra projection w, L1=1.
-    # For the common outside projection with residuals 100-4e, the worst base
-    # after the extra projection is 105 + |dQ| (106 if w is not in dQ, so
-    # subtracting 1 is safe); include the global floor L_{9,4}(21)=144.
-    print("\nRoot outside Q (P>21 check): 105 + max(144, layered_outside) + (100-4e)")
-    print("e  layered_outside  used_lb  total  status")
+    # Root outside Q: P>21 check with x extra projections, x=1..5.
+    # General max-degree reduction: let E be the largest degree into Q over
+    # all attachment points (inside or outside Q).  Each singleton residual is
+    # at least f(E)=20-min(16,E), so the residual sum is >= 5*f(E).
+    # If the maximum is attained inside Q, this is the P=21 case plus 5x.
+    # Otherwise apply the outside-root layered bound at that w.  Each extra
+    # projected word adds +6 to the transversal term and costs at most -1 from
+    # |dQ|, a net +5, so x=1 is the worst case.
+    print(
+        "\nRoot outside Q (P>21 check): "
+        "100 + 5x + max(144, layered_outside) + 5*(20-min(16,e))"
+    )
+    print("e  layered_outside  used_lb  residual  total(x=1)  status")
     ok_outside = True
     for e in range(degree + 1):
         lb, split = rooted_layered_lower(k, m, depth, 21, e, root_in_Q=False)
         used = max(144, lb)
-        total = 105 + used + (100 - 4 * e)
+        residual = 5 * (degree - min(16, e))
+        total = 100 + 5 * 1 + used + residual
         flag = "OK" if total >= 298 else "SHORT"
         if flag != "OK":
             ok_outside = False
-        print(f"{e:2d} {lb:14d} {used:8d} {total:6d}  {flag}")
+        print(f"{e:2d} {lb:14d} {used:8d} {residual:9d} {total:11d}  {flag}")
+    # Check every x=1..5 (the net gain is +5 per extra projection).
+    for x in range(1, 6):
+        for e in range(degree + 1):
+            lb, _ = rooted_layered_lower(k, m, depth, 21, e, root_in_Q=False)
+            used = max(144, lb)
+            residual = 5 * (degree - min(16, e))
+            if 100 + 5 * x + used + residual < 298:
+                ok_outside = False
     print("outside-root check:", "PASSES" if ok_outside else "FAILS")
+
+    # Special case: an outside projection w containing the big slice's fixed
+    # symbol s1 is not a vertex of A(9,4), so the layered bound does not apply.
+    # Q-words avoid s1, so every Q-neighbour of w must change s1's coordinate:
+    # e <= 5, w is not in dQ, and each singleton contributes at least 15.
+    # For x=1 extra projection the total is at least 106 + 144 + 75 = 325.
+    s1_total_x1 = (100 + 6) + 144 + 5 * (degree - min(16, 5))
+    print(
+        "outside projection containing s1: e<=5, w not in dQ, "
+        f"total(x=1) >= {s1_total_x1}"
+    )
+    if s1_total_x1 < 298:
+        ok_outside = False
+    for x in range(1, 6):
+        if 100 + 5 * x + 144 + 5 * (degree - min(16, 5)) < 298:
+            ok_outside = False
 
     # The older partial-star bound (all remaining points allowed to absorb W(A)).
     print("\nFor comparison, the older partial-star bound (t2=t not split):")
