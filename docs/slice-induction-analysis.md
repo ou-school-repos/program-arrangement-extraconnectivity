@@ -195,3 +195,8 @@ becomes `... 73 72 76 76 76 76 80 81 82 82` for R=17..26 (old `72 72 73 74 75 76
 77 79 78`; fold model for R=17..21: `73 72 78 80 83`), matching the model through
 R=18. With it A(9,4) is `... 135 141 148 156 160 160 166 168 174 176` and the
 A(10,5) R=26 residue is 317 pairs / 61 partitions.
+
+`singleton_star_v2.py --lift` feeds the lifted A(9,4) profile into the (a,1^r)
+bound (with the other agents' sharpened extra-word absorption): (25,1) closes at
+306, and (24..20,1^r) stay >=298 (20,1^6 at exactly 298); (19,1^7) and below remain
+short (291, 283, ...).

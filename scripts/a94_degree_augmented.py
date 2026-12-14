@@ -24,8 +24,8 @@ from slice_induction_bound import (
 )
 
 
-def main():
-    Rmax = int(sys.argv[1]) if len(sys.argv) > 1 else 26
+def lifted_profiles(Rmax: int):
+    """Return (old L list, new A(8,3), new A(9,4)) proved profiles."""
     m = 5
     L = make_bounds(m, 5, Rmax)
 
@@ -83,9 +83,15 @@ def main():
         return out
 
     new83 = lift(L[2], 3, 0)
+    new94 = lift(new83, 4, 5)
+    return L, new83, new94
+
+
+def main():
+    Rmax = int(sys.argv[1]) if len(sys.argv) > 1 else 26
+    L, new83, new94 = lifted_profiles(Rmax)
     print("old A(8,3):", L[3][1 : Rmax + 1])
     print("new A(8,3):", new83[1 : Rmax + 1])
-    new94 = lift(new83, 4, 5)
     print("old A(9,4):", L[4][1 : Rmax + 1])
     print("new A(9,4):", new94[1 : Rmax + 1])
 
