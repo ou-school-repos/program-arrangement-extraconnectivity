@@ -38,19 +38,20 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
 - Reproduces exact profiles: A(6,3) R≤7, A(5,3) R≤7, A(6,4) R≤6 (including the
   non-Hamming values 24 and 27 at A(6,4), and 14,15,17 at A(5,3)).
 - Reproduces the earlier model values for A(8,4), R≤17 (…, 96, 105).
-- **A(10,5), R=26: model minimum is 298 (corrected run, 2026-12-14).** An earlier
-  version of this note reported the same value from "3.0M down-sets"; that
-  enumeration was buggy (the candidate list was truncated by length after child
-  calls reordered it, so it missed and duplicated down-sets and never visited the
-  radius-1 ball), and that claim was withdrawn. After the fix (list saved and
-  restored; per-size counts now match an independent Python count in `[5]^3` and
-  `[5]^4`) the full run visits 393,175,911 down-sets (`kappa` evaluated on 488,235
-  after pruning with the proved bound `kappa >= min sum C(r_c,2)`) and finds
-  nothing below the incumbent 298, which the binary slice (kappa=0) attains. So
-  the open 297 question is closed _conditional on the conjecture_. Runtime about
-  one hour single-threaded: `build/fold_model 10 5 26 UB26=298`.
-- **D=54, A(10,5), R=26:** the two-symbol `Q_5` stratum has minimum boundary 310.
-  The eight fully tight multi-slice partitions have minimum 311
+- **A(10,5), R=26: model minimum is 298 (corrected run, 2026-12-14).** An
+  earlier version of this note reported the same value from "3.0M down-sets";
+  that enumeration was buggy (the candidate list was truncated by length after
+  child calls reordered it, so it missed and duplicated down-sets and never
+  visited the radius-1 ball), and that claim was withdrawn. After the fix (list
+  saved and restored; per-size counts now match an independent Python count in
+  `[5]^3` and `[5]^4`) the full run visits 393,175,911 down-sets (`kappa`
+  evaluated on 488,235 after pruning with the proved bound
+  `kappa >= min sum C(r_c,2)`) and finds nothing below the incumbent 298, which
+  the binary slice (kappa=0) attains. So the open 297 question is closed
+  _conditional on the conjecture_. Runtime about one hour single-threaded:
+  `build/fold_model 10 5 26 UB26=298`.
+- **D=54, A(10,5), R=26:** the two-symbol `Q_5` stratum has minimum
+  boundary 310. The eight fully tight multi-slice partitions have minimum 311
   (`scripts/a10_5_d54_tight_slices.py`). The seven `U=55` partitions with one
   unit of slack are the remaining D=54 cases.
 
@@ -81,8 +82,8 @@ injective realisations of `T ⊆ [m+1]^k` in `A(n,k)` and tests the compression
 
 ### An unsaturated one-step counterexample, and the saturated full-compression failure
 
-The one-step objective can increase even when **no coordinate is saturated**.
-In A(6,3), take
+The one-step objective can increase even when **no coordinate is saturated**. In
+A(6,3), take
 
 ```text
 T = {(0,1,0), (0,1,2), (0,1,3), (0,3,3), (1,0,0), (1,1,0), (1,1,2)}.
@@ -95,9 +96,9 @@ Frequency compression in coordinate 1 uses symbol order `(1,0,3,2)` and gives
 C₁T = {(0,0,3), (0,1,0), (0,1,2), (0,1,3), (1,0,0), (1,1,0), (1,1,2)},
 ```
 
-for which `F(C₁T)=31`. Thus saturation is not necessary for a one-step
-objective increase; the weaker “some coordinate is good” formulation remains
-the relevant possible repair.
+for which `F(C₁T)=31`. Thus saturation is not necessary for a one-step objective
+increase; the weaker “some coordinate is good” formulation remains the relevant
+possible repair.
 
 ### A nine-point `A(6,3)` counterexample
 
@@ -127,12 +128,28 @@ Compressing the coordinates in the order `(0,1,2)` produces the down-set
 
 which has no injective realisation in `A(6,3)` (`V=None`). The order `(1,2,0)`
 produces a realisable down-set with `V=35`, so a good order exists for this set,
-but the canonical order does not. The second and third coordinates use
-`m+1 = 4` symbols, consistent with the guess that failures require a large
-side. This is the `m=3, k=3` failure; the same adversarial search found none in
-`A(7,4)` (`m=3, k=4`) or `A(7,3)` (`m=4`). In 50 additional adversarial
-full-compression runs on `A(6,3)` (10 restarts per seed), 35 found unrealizable
-compressed sets, and every corresponding source set had a four-symbol
-coordinate. This supports the saturation hypothesis for **unrealizability**,
-but it remains finite evidence. The seven-point example above shows that
-one-step objective increases do not require a saturated side.
+but the canonical order does not. The second and third coordinates use `m+1 = 4`
+symbols, consistent with the guess that failures require a large side. This is
+the `m=3, k=3` failure; the same adversarial search found none in `A(7,4)`
+(`m=3, k=4`) or `A(7,3)` (`m=4`). In 50 additional adversarial full-compression
+runs on `A(6,3)` (10 restarts per seed), 35 found unrealizable compressed sets,
+and every corresponding source set had a four-symbol coordinate. This supports
+the saturation hypothesis for **unrealizability**, but it remains finite
+evidence. The seven-point example above shows that one-step objective increases
+do not require a saturated side.
+
+## Enumerator cross-check against an independent model
+
+After the down-set enumeration bug was fixed, `build/fold_model` was compared with
+an independent Python enumerator and kappa solver on cells whose box `[q]^k` is
+closest to A(10,5)'s `[6]^5`:
+
+- `fold_model 9 4 21` (box `[6]^4`), R = 4..21:
+  56 68 76 84 88 99 106 113 116 123 126 129 128 139 146 153 156 163, an exact match.
+- `fold_model 9 5 16` (box `[5]^5`), R = 4..16:
+  60 73 83 93 100 112 121 130 136 145 151 157 160, an exact match.
+
+This supports the enumerator and kappa code, so the conditional model value 298 at
+A(10,5), R=26 is not an artifact of the earlier bug. It still rests on the
+unproved folded-compression conjecture and the narrow reduction.
+A seed-free run (no `UB26`) also returned `R=26 model=298 (N_K=298 + kappa=0)`.

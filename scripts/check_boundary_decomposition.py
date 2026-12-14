@@ -14,6 +14,7 @@ For S subset of A(n,k), R=|S|, m=n-k, with t_L = |S cap L| over lines L:
 The check computes |N| by brute force and Y directly from its definition, and
 asserts the identity, Y >= 0, and (reported) the Star and Hamming-ball splits.
 """
+
 import itertools
 import random
 import sys
@@ -21,8 +22,8 @@ import sys
 
 def lines_through(v, p, n):
     """Points of A(n,k) on the line through v in direction p (incl. v)."""
-    used = set(v[:p] + v[p + 1:])
-    return [v[:p] + (s,) + v[p + 1:] for s in range(n) if s not in used]
+    used = set(v[:p] + v[p + 1 :])
+    return [v[:p] + (s,) + v[p + 1 :] for s in range(n) if s not in used]
 
 
 def decompose(S, n, k):
@@ -33,11 +34,11 @@ def decompose(S, n, k):
     t = {}
     for v in S:
         for p in range(k):
-            t[(p, v[:p] + v[p + 1:])] = t.get((p, v[:p] + v[p + 1:]), 0) + 1
+            t[(p, v[:p] + v[p + 1 :])] = t.get((p, v[:p] + v[p + 1 :]), 0) + 1
     line_term = sum((c - 1) * (c - m - 1) for c in t.values())
     IN = 0
     for v in S:
-        d = [t[(p, v[:p] + v[p + 1:])] - 1 for p in range(k)]
+        d = [t[(p, v[:p] + v[p + 1 :])] - 1 for p in range(k)]
         IN += sum(d[p] * d[q] for p, q in itertools.combinations(range(k), 2))
     P3 = INV = 0
     for u, v in itertools.combinations(S, 2):
@@ -46,7 +47,7 @@ def decompose(S, n, k):
             P3 += 1
         elif len(diff) == 2:
             p, q = diff
-            for mid in (u[:p] + (v[p],) + u[p + 1:], u[:q] + (v[q],) + u[q + 1:]):
+            for mid in (u[:p] + (v[p],) + u[p + 1 :], u[:q] + (v[q],) + u[q + 1 :]):
                 if len(set(mid)) < k:
                     INV += 1
     # boundary and Y by definition
@@ -58,23 +59,41 @@ def decompose(S, n, k):
                     ext.add(w)
     Y = 0
     for w in ext:
-        a = [t.get((p, w[:p] + w[p + 1:]), 0) for p in range(k)]
+        a = [t.get((p, w[:p] + w[p + 1 :]), 0) for p in range(k)]
         pos = sum(1 for x in a if x > 0)
-        Y += sum(a[p] * a[q] for p, q in itertools.combinations(range(k), 2)) - max(pos - 1, 0)
+        Y += sum(a[p] * a[q] for p, q in itertools.combinations(range(k), 2)) - max(
+            pos - 1, 0
+        )
     N = len(ext)
     rhs = R * (k * m + 1 - R) + line_term + IN + 2 * P3 + INV + Y
-    return dict(N=N, line=line_term, IN=IN, P3=P3, INV=INV, Y=Y, rhs=rhs, const=R * (k * m + 1 - R))
+    return dict(
+        N=N,
+        line=line_term,
+        IN=IN,
+        P3=P3,
+        INV=INV,
+        Y=Y,
+        rhs=rhs,
+        const=R * (k * m + 1 - R),
+    )
 
 
 def nbrs(v, n):
     used = set(v)
-    return [v[:p] + (s,) + v[p + 1:] for p in range(len(v)) for s in range(n) if s not in used]
+    return [
+        v[:p] + (s,) + v[p + 1 :]
+        for p in range(len(v))
+        for s in range(n)
+        if s not in used
+    ]
 
 
 def main():
     n, k = 10, 5
     base = tuple(range(k))
-    star = [base] + [base[:p] + (s,) + base[p + 1:] for p in range(k) for s in range(k, n)]
+    star = [base] + [
+        base[:p] + (s,) + base[p + 1 :] for p in range(k) for s in range(k, n)
+    ]
     hb = [tuple(2 * q + ((x >> q) & 1) for q in range(k)) for x in range(26)]
     for name, S in (("Star", star), ("Hamming ball 26", hb)):
         d = decompose(S, n, k)
@@ -90,7 +109,11 @@ def main():
         S = {tuple(rng.sample(range(n2), k2))}
         while len(S) < R:
             v = rng.choice(sorted(S))
-            S.add(rng.choice(nbrs(v, n2)) if rng.random() < 0.8 else tuple(rng.sample(range(n2), k2)))
+            S.add(
+                rng.choice(nbrs(v, n2))
+                if rng.random() < 0.8
+                else tuple(rng.sample(range(n2), k2))
+            )
         d = decompose(sorted(S), n2, k2)
         bad += d["N"] != d["rhs"]
         negY += d["Y"] < 0
