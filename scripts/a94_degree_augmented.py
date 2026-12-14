@@ -28,54 +28,64 @@ def main():
     Rmax = int(sys.argv[1]) if len(sys.argv) > 1 else 26
     m = 5
     L = make_bounds(m, 5, Rmax)
-    L83 = L[3]
-    depth = [b_min(3, m, d)[0] for d in range(16)]
 
-    @lru_cache(maxsize=None)
-    def g83(a, d):
-        t = a - 1 - d
-        if t < 0:
-            return None
-        best = 10**9
-        for t2 in range(t + 1):
-            t3 = t - t2
-            sh = max(0, 5 * t2 - comb(t2, 2) - t3)
-            best = min(best, (15 - d) + max(0, depth[d] - t2) + sh)
-        return best
+    def lift(prev, k, c3):
+        """Degree-augmented profile of A(m+k,k) from slices in A(m+k-1,k-1)."""
+        sd = (k - 1) * m  # slice-graph degree
+        depth = [b_min(k - 1, m, d)[0] for d in range(sd + 1)]
 
-    def root_bound(a, d):
-        g = g83(a, d)
-        return L83[a] if g is None else max(L83[a], g)
+        @lru_cache(maxsize=None)
+        def g(a, d):
+            t = a - 1 - d
+            if t < 0:
+                return None
+            best = 10**9
+            for t2 in range(t + 1):
+                t3 = t - t2
+                sh = max(0, c3 * t2 - comb(t2, 2) - t3) if c3 else 0
+                best = min(best, (sd - d) + max(0, depth[d] - t2) + sh)
+            return best
 
-    # A(9,4): partitions into <=9 slices of A(8,3) (n=9 symbols)
-    new94 = [None] * (Rmax + 1)
-    n, k = 9, 4
-    maxV = verts(n - 1, k - 1)
-    for R in range(1, Rmax + 1):
-        best = 10**9
-        for part in partitions(R, min(R, maxV), n):
-            terms = [L83[a] for a in part]
-            if any(v is None for v in terms):
+        def root_bound(a, d):
+            v = g(a, d)
+            return prev[a] if v is None else max(prev[a], v)
+
+        out = [None] * (Rmax + 1)
+        n = m + k
+        maxV = verts(n - 1, k - 1)
+        for R in range(1, Rmax + 1):
+            if R > verts(n, k):
                 continue
-            for P in range(part[0], R + 1):
-                plain = slice_lower_bound(m, k, R, part, terms, P)
-                if plain is None:
+            best = 10**9
+            for part in partitions(R, min(R, maxV), n):
+                terms = [prev[a] for a in part]
+                if any(v is None for v in terms):
                     continue
-                aug = min(
-                    (
-                        v
-                        for d in range(0, min(15, part[0] - 1) + 1)
-                        if (
-                            v := degree_augmented_slice_lower_bound(
-                                m, k, R, part, terms, P, root_bound, d
+                for P in range(part[0], R + 1):
+                    plain = slice_lower_bound(m, k, R, part, terms, P)
+                    if plain is None:
+                        continue
+                    aug = min(
+                        (
+                            v
+                            for d in range(0, min(sd, part[0] - 1) + 1)
+                            if (
+                                v := degree_augmented_slice_lower_bound(
+                                    m, k, R, part, terms, P, root_bound, d
+                                )
                             )
-                        )
-                        is not None
-                    ),
-                    default=plain,
-                )
-                best = min(best, max(plain, aug))
-        new94[R] = best
+                            is not None
+                        ),
+                        default=plain,
+                    )
+                    best = min(best, max(plain, aug))
+            out[R] = best
+        return out
+
+    new83 = lift(L[2], 3, 0)
+    print("old A(8,3):", L[3][1 : Rmax + 1])
+    print("new A(8,3):", new83[1 : Rmax + 1])
+    new94 = lift(new83, 4, 5)
     print("old A(9,4):", L[4][1 : Rmax + 1])
     print("new A(9,4):", new94[1 : Rmax + 1])
 

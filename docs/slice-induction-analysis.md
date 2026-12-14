@@ -188,3 +188,10 @@ with slices of size >=2, (a,1^r) with a<=18, (25,1)-type, (16,10), (13,13).
 Soundness rests on the BFS constants of `check_layer_constants.py` and on the
 generic absorption argument; the h(t3) LP term is not yet ported (h>=0), so a
 further lift is available.
+
+Chained one more level (A(8,3) from A(7,2) slices; `check_layer_constants.py 7 2`
+gives L2->L3 degree 0 or 1, so the shadow term is dropped there): proved A(8,3)
+becomes `... 73 72 76 76 76 76 80 81 82 82` for R=17..26 (old `72 72 73 74 75 76 78
+77 79 78`; fold model for R=17..21: `73 72 78 80 83`), matching the model through
+R=18. With it A(9,4) is `... 135 141 148 156 160 160 166 168 174 176` and the
+A(10,5) R=26 residue is 317 pairs / 61 partitions.
