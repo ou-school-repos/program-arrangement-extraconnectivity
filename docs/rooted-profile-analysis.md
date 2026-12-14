@@ -1,109 +1,203 @@
 # Rooted profile bounds for the degree-aware slice analysis
 
 Status 2026-12-14. Analytic bounds for the attachment-degree refinement of the
-slice recursion. The concentrated one-root cases are proved; the multi-root and
-moderate-degree cases remain open.
+slice recursion. The concentrated one-root `(21,1^5)` case with `P=21` is now
+proved for every root degree `d`; distinct attachment points, `P>21`, and other
+slice partitions remain open.
 
-## Lemma R: full and one-short stars
+## Lemma R: top rooted stars in `A(9,4)`
 
-Let `A(n,k)` have `m=n-k`, and let `u` be a vertex. Its degree is `km`.
+Let `A(9,4)` have `k=4`, `m=5`, degree `km=20`; let `u` be a root and `C=N[u]`
+the closed star, with `|C|=21`.
 
-- **Full degree (`d=km`).** If `|Q|=km+1` and `u` has all `km` neighbours in
-  `Q`, then `Q=N[u]`, and `|∂Q| = C(k,2) m(m+1)`. Indeed `N[u]` has `km+1`
-  vertices, so `Q=N[u]`; a boundary vertex is obtained by changing two
-  coordinates with distinct symbols outside `supp(u)`, giving `C(k,2)m(m+1)`.
-- **One short (`d=km−1`) in `A(9,4)` (`k=4, m=5`).** Write `u` for the root,
-  delete one of its 20 neighbours `v`, and add one extra vertex `x∉N[u]`.
-  Let `Q_0=C∖{v}` where `C=N[u]`. Direct counting of the external neighbours
-  of the 19 remaining leaves gives `|∂Q_0|=178`: the union of their external
-  neighbour sets has size `177` (the 180 boundary vertices of `C` minus the
-  three adjacent only to `v`), and the missing leaf `v` is the 178th boundary
-  vertex.
+- **`d=20`.** If a 21-set `Q` contains all 20 neighbours of `u`, then `Q=N[u]=C`
+  and
+  \[
+  |\partial Q|=\binom{k}{2}m(m+1)=180.
+  \]
+  A boundary word changes two coordinates of `u` to distinct outside symbols
+  (and includes the 60 displacement/swap-type words), giving `6·5·6=180`.
+- **`d=19`.** Write `Q=(C\setminus\{v\})\cup\{x\}`. The exact local minimum is
+  **187**, attained when `x` is at graph distance 2 from `u` (for example
+  `(0,1,4,5)`); the lower bound also follows from the general `r=1` count below:
+  `180+7·1-5·0=187`. Fixing `v` by the stabiliser of `u` and checking all 3003
+  choices of `x` verifies that no smaller value occurs; the older hand-sketch
+  bound `≥178` is superseded and dropped.
 
-  Now add `x`:
-  - If `x∉∂Q_0`, then every vertex of `∂Q_0` stays in `∂Q`, so
-    `|∂Q|≥|∂Q_0|=178`.
-  - If `x∈∂Q_0`, then `x` lies at Hamming distance 2 from `u`. In `A(9,4)`,
-    changing either of the two coordinates where `x` agrees with `u` to any of
-    the 5 symbols outside `supp(x)` produces `2·5=10` distinct neighbours of
-    `x` at Hamming distance 3 from `u`. Those are outside `N[u]∪∂Q_0`, hence
-    are new boundary vertices. Thus
-    `|∂Q|≥178−1+10=187`.
+### General `r=20-d` top-degree count: the `6r` versus `7r` discrepancy
 
-  Therefore `|∂Q|≥178` for every `d=19` set. The exact local minimum is 187
-  (attained when `x` is at Hamming distance 2 from `u`); the 178 bound is
-  sufficient for the bottleneck but is not tight.
+Let `V` be the `r` omitted neighbours of `u`, and `X` the `r` extra points of
+`Q` outside `C`. Partition `\partial Q` by graph-distance layers from `u`.
 
-## Correct arithmetic for the `(21,1^5)` split
+- **L1:** the `r` omitted leaves are boundary: `+r`.
+- **L2:** the union `W(N(u)\setminus V)` of external neighbours of the remaining
+  leaves loses at most `3r+\binom r2` vertices of the 180 boundary vertices of
+  `C`: each omitted leaf kills its three private boundary neighbours, and a pair
+  of omitted leaves can kill at most one further boundary vertex shared by
+  exactly that pair. Thus
+  \[
+  |W(N(u)\setminus V)|\ge 180-3r-\binom r2.
+  \]
+  The points of `X\cap L2` remove at most `|X\cap L2|` of these from the L2
+  boundary.
+- **H = layers ≥ 3:** every `x\in X` has at least 10 neighbours in `H`
+  (graph-distance layers 3 and above), and any two vertices of `H` have at
+  most 4 common neighbours in `H`. Hence their union has size at least
+  `10r-4\binom r2`; removing the at most `|X\cap H|` occupied points leaves at
+  least `10r-4\binom r2-|X\cap H|` boundary vertices in `H`.
 
-For `P=21`, `R=26`, `m=5`, the transversal term is `(m+1)P−R=6·21−26=100`.
-Each of the five singleton slices has residual at least
-`20−min(16,deg_Q(u))`, which is at least 4 when `deg_Q(u)≥19`. Thus
+Adding the three layers and using `|X\cap L2|+|X\cap H|=|X|=r` gives
+\[
+|\partial Q|
+\ge r+\bigl(180-3r-\tbinom r2-|X\cap L2|\bigr)
+   +\bigl(10r-4\tbinom r2-|X\cap H|\bigr)
+=180+7r-5\tbinom r2.
+\]
+The `r=2` count explicitly is `180-7+2+16-2=189`: at most 7 lost boundary
+vertices, 2 omitted leaves, at least `20-4=16` H-neighbours, and the two extra
+points are charged only once across the disjoint L2/H parts. For `r=3` this
+gives `180-12+3+18-3=186`.
 
-```text
-|N| = 100  +  |∂Q|  +  5·(20 − min(16, deg_Q(u))) .
-      └┬┘      └┬┘       └──────────┬──────────┘
-   transversal  large slice    singleton residuals
-```
+The weaker formula `180+6r-5\binom r2` results from bounding both
+`|X\cap L2|` and `|X\cap H|` by `r`: that subtracts `r` twice, losing one per
+extra point. Since `X\cap L2` and `X\cap H` form a partition of `X`, the valid
+and sharper count is `180+7r-5\binom r2` (for `r=1` it gives 187).
 
-- `deg_Q(u)=20`: `100+180+5·4=300`.
-- `deg_Q(u)≥19`: using the proved bound `|∂Q|≥178` gives at least
-  `100+178+20=298` (using the exact 187 gives 307).
+## Correct arithmetic for the concentrated `(21,1^5)` split
 
-The earlier shortcut `180+5·4=300` omitted the transversal term 100; the
-decomposition above is the correct one. The tight case `d=19` giving exactly
-298 would require a 21-set attaining `|∂Q|=178`; the exact minimum is 187, so
-the 178 bound is not sharp.
+For `P=21`, `R=26`, `m=5`, the transversal term is `(m+1)P-R=6·21-26=100`.
+Each of the five singleton slices attached at `u\in Q` contributes at least
+`20-\min(16,\deg_Q(u))`. Thus
+\[
+|N| = 100 + |\partial Q| + 5\bigl(20-\min(16,\deg_Q(u))\bigr).
+\]
+The earlier shortcut `180+5·4=300` omitted the transversal 100; the full
+groups are `100` (transversal) `+180` (or rooted boundary) `+20` (singleton
+residuals), giving 300 in the degree-20 case.
 
-## Partial-star bound (`scripts/check_rooted_profile_bound.py`)
+## Graph-distance layers around a root in `A(9,4)`
 
-Let `A=Q∩N(u)`, `|A|=d`, with `d_p` neighbours of `u` in direction `p` and
-`d^α` using symbol `α∈[n]∖supp(u)`. The external neighbours of `A` outside
-`N[u]` form a union `W(A)` of sets of size `(k−1)m`; two sets intersect in one
-vertex exactly when their directions and symbols both differ, and triple
-intersections are empty. Hence
+Verified by `scripts/check_rooted_layer_structure.py`. All layer statements use
+**graph distance**, not Hamming distance.
 
+- Layer sizes around `u`: `1, 20, 180, 846, 1748, 226, 3` for layers `0..6`.
+- `L2` has 180 vertices. Each has **10 or 11** neighbours in `L3`: 120 have 10
+  and 60 have 11. (The earlier claim "exactly 10" is false; `≥10` is what the
+  bounds use.) Any two distinct `L2` vertices share **at most 1** neighbour in
+  `L3` (not 2).
+- `L3` contains the six pure swaps of two coordinates of `u`; they have Hamming
+  distance 2 but graph distance 3, so they are not in `L2`. Each swap has 10
+  neighbours in `L2` and 10 in `L4`, and no `L3` neighbours; non-swaps in `L3`
+  have 1, 2 or 3 neighbours in `L2` respectively 120, 480, 240 times (and 12
+  in `L3`, 5–7 in `L4`). Thus the maximum `L3→L2` degree is 10, not 3; the
+  swaps must be handled separately.
+- Let `H = layers ≥ 3`. In `H`, the six swaps have degree 10 (all neighbours in
+  `L4`), the swaps are mutually nonadjacent and their `H`-neighbourhoods are
+  pairwise disjoint, and every non-swap vertex of `H` has degree at least 17.
+  Any two vertices of `H` have at most 4 common neighbours in `H`.
+
+## Partial-star bound (`B_min`)
+
+Let `A=Q\cap N(u)`, `|A|=d`, with `d_p` neighbours in coordinate direction `p`
+and `d^\alpha` using outside symbol `\alpha`. The external neighbours of `A`
+outside `N[u]` form a union `W(A)` of sets of size `(k-1)m`; two sets intersect
+in one vertex exactly when directions and symbols both differ, and there are no
+triple intersections. Hence
 \[
 |W(A)|=d(k-1)m-\binom d2+\sum_p\binom{d_p}2+\sum_\alpha\binom{d^\alpha}2
 \ge B_{\min}(d),
 \]
+where `B_min(d)` minimises over `0-1` `k×m` patterns with `d` ones. For
+`A(9,4)`:
+`B_min(0..20)=0,15,29,42,54,66,78,89,99,109,118,127,135,143,150,156,162,168,173,177,180`.
 
-where `B_min(d)` is the minimum over `0-1` `k×m` patterns with `d` ones. Since
-`Q` has `a-1-d` points outside `N[u]` that can absorb at most that many
-vertices of `W(A)`,
+## Two-layer rooted bound around `u`
 
+Let `Q` have size 21, root degree `d`, `t=20-d`, and split
+`t=t2+t3` with `t2=|Q\cap L2|`, `t3=|Q\cap H|`. The three boundary parts in
+`L1`, `L2`, `H` are disjoint, so
 \[
-|\partial Q|\ge (km-d)+\max\bigl(0,\ B_{\min}(d)-(a-1-d)\bigr).
+|\partial Q|\ge (20-d)+\max\bigl(0,B_{\min}(d)-t_2\bigr)+E_3,
 \]
+where `E_3=|\partial Q\cap H|`.
 
-For `A(9,4)`:
-`B_min(0..20) = 0,15,29,42,54,66,78,89,99,109,118,127,135,143,150,156,162,168,173,177,180`.
+- **`L2` shadow of `O2`:** every `L2` vertex has at least 10 neighbours in `L3`,
+  and pairwise intersections are at most 1, so
+  \[
+  |N(O2)\cap L3|\ge 10t_2-\binom{t_2}{2}.
+  \]
+  At most `t3` occupied points can remove vertices, so
+  \[
+  E_3\ge \operatorname{shadow}(t_2,t_3)
+     :=\max\bigl(0,\ 10t_2-\tbinom{t_2}{2}-t_3\bigr).
+  \]
+- **`O3` outward boundary:** from the degree/codegree facts in `H` one gets a
+  lower bound `h(s)` for the external `H`-boundary of any `s`-element
+  `O3\subset H`, `s\le 10`. A finite degree/codegree LP
+  (`scripts/check_o3_degree_codegree_lp.py`) uses: at most `l=6` swap vertices,
+  each with degree 10, mutually nonadjacent and with disjoint
+  `H`-neighbourhoods; non-swaps have degree `≥17`; pairs involving a non-swap
+  have at most 4 common `H`-neighbours; and pairs of swaps have no common
+  neighbours. Minimising over `l` and integer degree profiles gives
+  \[
+  \begin{array}{c|rrrrrrrrrrr}
+  s&0&1&2&3&4&5&6&7&8&9&10\\ \hline
+  h(s)&0&10&20&27&30&31&33&35&36&36&37 .
+  \end{array}
+  \]
+  Hence `E_3\ge h(t_3)`.
+- Combining the two valid lower bounds (they may overlap, so take the larger):
+  \[
+  |\partial Q|\ge (20-d)+\max(0,B_{\min}(d)-t_2)
+     +\max\bigl(\operatorname{shadow}(t_2,t_3),h(t_3)\bigr).
+  \]
 
-## Degree 18 and 17: no decreasing `180−2r` law
+### Targets and result
 
-Let `r=20−d` be the number of missing neighbours of `u` in a 21-set `Q`.
-The partial-star bound gives `|∂Q|≥173` at `d=18` and `≥168` at `d=17`.
-A linear law `180−2r` would predict 176 and 174, while local computations of
-the exact rooted values for `A(9,4)` give roughly 192–193 at `d=18` and 195 at
-`d=17`, i.e. **above** 180, not below it. So no such linear decreasing law
-emerges: the
-high-degree rooted boundary stays above the star boundary for small `r`, and
-only drops to the unrooted value 163 once the root degree falls to about 5.
+For the `(21,1^5)` split with `P=21`, the target is
+\[
+|\partial Q|\ge 198-5\bigl(20-\min(16,d)\bigr)=\min(178,98+5d).
+\]
+For `d=10,\dots,18` these targets are
+`148,153,158,163,168,173,178,178,178`.
 
-What is needed for the bottleneck is a uniform lower bound
-`|∂Q|≥178` for all 21-sets in `A(9,4)` with a vertex of degree `d≥16`
-(equivalently `r≤4`). The `d=19` proof above handles `r=1`; `r=2,3,4`
-(`d=18,17,16`) remain to be proved analytically. Once that is proved, the
-total `100+178+20=298` closes the concentrated one-root `(21,1^5)` case.
+Evaluating the bound in `scripts/check_rooted_profile_bound.py` and minimising
+over all splits `t2+t3=20-d` gives:
+
+| `d` | target | layered `|\partial Q|` lower bound | worst `(t2,t3)` | total `100+lb+singletons` |
+|---:|---:|---:|---:|---:|
+| 10 | 148 | 157 | (4,6) | 307 |
+| 11 | 153 | 163 | (4,5) | 308 |
+| 12 | 158 | 169 | (4,4) | 309 |
+| 13 | 163 | 177 | (3,4) | 312 |
+| 14 | 168 | 180 | (3,3) | 310 |
+| 15 | 173 | 183 | (3,2) | 308 |
+| 16 | 178 | 184 | (2,2) | 304 |
+| 17 | 178 | 187 | (2,1) | 307 |
+| 18 | 178 | 184 | (1,1) | 304 |
+
+For `d\le 9`, `\min(16,d)=d` and the proved slice-recursion value
+`L_{9,4}(21)=144` gives `100+144+5(20-d)\ge 299`. For `d=19,20`, the exact
+values 187 and 180 give 307 and 300. Therefore the concentrated one-root
+`(21,1^5)` case with `P=21` has total at least 298 for every root degree `d`.
 
 ## Remaining gaps
 
-Even after the uniform rooted bound `|∂Q|≥178` for `d≥16`:
+- **Distinct attachment points:** the five singleton slices may project to
+  different `u_1,\dots,u_5\in Q`. The needed multi-root inequality is
+  \[
+  |\partial Q|+\sum_{j=1}^5\bigl(20-\min(16,\deg_Q(u_j))\bigr)\ge 198,
+  \]
+  and the one-root argument controls only coincident attachments.
+- **`P>21`:** singletons may project outside the large slice's projection; every
+  extra projected word costs `m+1=6` in the transversal term, but these splits
+  must still be bounded.
+- **Other slice partitions:** the slice DP's next minimisers include
+  `(16,9,1)`, `(16,8,2)`, `(13,12,1)`, `(12,12,2)` and further partitions; each
+  requires the same rooted/layered treatment, and the slice DP should be rerun
+  with this rooted bound substituted.
 
-- the **multi-root inequality** for arbitrary attachment points
-  `u_1,…,u_5∈Q`,
-  `|∂Q|+Σ_j(20−min(16,deg_Q(u_j)))≥198`,
-  is still needed; one root does not control five distinct attachment points;
-- singletons may project outside `Q`, making `P>21`, a different split;
-- other slice-size partitions near the top `(16,9,1)`, `(16,8,2)`,
-  `(13,12,1)`, `(12,12,2)` each need their own rooted analysis.
+The uniform principle behind these calculations is a layer-by-layer
+Kruskal–Katona-type count around a root in `A(n,k)`: consecutive graph-distance
+layers control the shadow, and degree/codegree facts control the outward
+boundary of points in higher layers.

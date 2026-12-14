@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Degree/codegree LP lower bound for the outward H-boundary of O3.
+
+For O3 subset H = graph-distance layers >= 3 around u in A(9,4), |O3| = s <= 10,
+we only use the verified local facts:
+  * l swaps in O3 (0 <= l <= 6), each has H-degree 10, swaps are independent and
+    their H-neighbourhoods are pairwise disjoint;
+  * every non-swap in H has H-degree >= 17;
+  * any two vertices of H have at most 4 common neighbours in H, while two
+    swaps have no common H-neighbour.
+
+Let h=s-l non-swaps.  For each swap let a_i be its number of neighbours in O3
+(only non-swap neighbours are possible), and for each non-swap let c_j in {0,1}
+indicate whether it has a swap neighbour (at most one, by disjointness) and d_j
+be its number of non-swap neighbours in O3.  Boundary vertices in H adjacent to
+a swap are distinct (disjoint swap H-neighbourhoods); write B_L for their
+number, and B_H for boundary vertices adjacent only to non-swaps.
+
+The LP constraints are the degree balances and the common-neighbour (wedge)
+bound 4*(l*h + C(h,2)), since pairs of swaps have zero common neighbours.
+It minimises |B_L|+|B_H|.  The resulting table h(s) is used in
+scripts/check_rooted_profile_bound.py.
+"""
+
+from math import comb
+
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, milp
+
+
+def solve_for_lh(l: int, h: int):
+    """Minimise the H-boundary for l swaps and h non-swaps."""
+    s = l + h
+    amax = min(10, h)
+    nX = amax + 1  # low vertices by a = # high neighbours
+    nY = 2 * h  # high vertices by (c in {0,1}, d in 0..h-1)
+    nL = h + 1  # boundary vertices in low neighbourhoods, by # high neighbours b
+    nM = h  # boundary vertices only high, by degree b=1..h
+    N = nX + nY + nL + nM + 1  # last variable: number of high-high edges
+
+    def X(a):
+        return a
+
+    def Y(c, d):
+        return nX + c * h + d
+
+    def Lb(b):
+        return nX + nY + b
+
+    def Mb(b):
+        return nX + nY + nL + (b - 1)
+
+    def HH():
+        return N - 1
+
+    c_obj = np.zeros(N)
+    c_obj[nX + nY : nX + nY + nL + nM] = 1.0
+    rows = []
+    lo = []
+    hi = []
+
+    def add(coef, lval, hval):
+        row = np.zeros(N)
+        for i, v in coef.items():
+            row[i] += v
+        rows.append(row)
+        lo.append(lval)
+        hi.append(hval)
+
+    # Number of low and high vertices.
+    add({X(a): 1 for a in range(nX)}, l, l)
+    add({Y(c, d): 1 for c in range(2) for d in range(h)} if h else {}, h, h)
+
+    # Number p of low-high edges: sum a X[a] = sum c Y[c,d].
+    co = {X(a): a for a in range(1, nX)}
+    if h:
+        for d in range(h):
+            co[Y(1, d)] = co.get(Y(1, d), 0) - 1
+    add(co, 0, 0)
+
+    # Number of high vertices with a low neighbour is p <= h.
+    if h:
+        add({Y(1, d): 1 for d in range(h)}, 0, h)
+
+    # High-high degree sum equals twice the number of high-high edges.
+    co = {Y(c, d): d for c in range(2) for d in range(h)}
+    co[HH()] = -2
+    add(co, 0, 0)
+
+    # Boundary vertices adjacent to a swap: |B_L| = 10l - p.
+    co = {Lb(b): 1 for b in range(nL)}
+    for a in range(1, nX):
+        co[X(a)] = a
+    add(co, 10 * l, 10 * l)
+
+    # High external incidences = 17h - sum (c+d) Y[c,d].
+    co = {}
+    for b in range(1, nL):
+        co[Lb(b)] = b
+    for b in range(1, nM + 1):
+        co[Mb(b)] = b
+    for c in range(2):
+        for d in range(h):
+            co[Y(c, d)] = co.get(Y(c, d), 0) + (c + d)
+    add(co, 17 * h, 17 * h)
+
+    # Wedge / common-neighbour budget:
+    #   sum_v C(deg_O(v), 2) <= 4 (l*h + C(h,2)).
+    co = {}
+    for a in range(nX):
+        co[X(a)] = comb(a, 2)
+    for c in range(2):
+        for d in range(h):
+            co[Y(c, d)] = comb(c + d, 2)
+    for b in range(nL):
+        co[Lb(b)] = comb(1 + b, 2)
+    for b in range(1, nM + 1):
+        co[Mb(b)] = comb(b, 2)
+    add(co, -np.inf, 4 * (l * h + comb(h, 2)))
+
+    lb = np.zeros(N)
+    ub = np.full(N, np.inf)
+    for a in range(nX):
+        ub[X(a)] = l
+    if h:
+        for c in range(2):
+            for d in range(h):
+                ub[Y(c, d)] = h
+    ub[HH()] = 100
+
+    res = milp(
+        c_obj,
+        integrality=np.ones(N),
+        bounds=Bounds(lb, ub),
+        constraints=LinearConstraint(np.array(rows), np.array(lo), np.array(hi)),
+        options={"time_limit": 5},
+    )
+    return res
+
+
+def main():
+    bounds = {}
+    for s in range(11):
+        best = None
+        for l in range(min(6, s) + 1):
+            h = s - l
+            res = solve_for_lh(l, h)
+            if not res.success:
+                raise RuntimeError(f"LP failed at s={s}, l={l}: {res.message}")
+            val = int(round(res.fun))
+            best = val if best is None else min(best, val)
+        bounds[s] = best
+    print("O3 H-boundary LP lower bounds h(0..10):")
+    print([bounds[s] for s in range(11)])
+    expected = [0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37]
+    assert [bounds[s] for s in range(11)] == expected
+    print("matches the table used in check_rooted_profile_bound.py.")
+
+
+if __name__ == "__main__":
+    main()
