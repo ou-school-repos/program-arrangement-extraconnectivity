@@ -169,3 +169,22 @@ recursion value for large root degree: for `a=21` (recursion 75) it gives
 the gain applies only to sets with a high-degree vertex; a matching
 small-degree isoperimetric bound is still missing. The full lift needs the
 degree-augmented DP at the A(9,4) level (not done).
+
+## Degree-augmented lift at A(9,4) (`scripts/a94_degree_augmented.py`)
+
+Applying the degree-augmented slice bound to A(9,4) (slices in A(8,3), rooted
+bound `g83` above with `h>=0`, minimised over the largest slice's maximum
+degree) raises the proved A(9,4) profile for R=9..26 to
+
+`98 104 111 116 122 126 129 128 135 139 148 155 159 159 166 168 172 176`
+
+(old `95 102 109 116 122 126 129 128 135 139 143 145 144 152 157 162 163 168`),
+e.g. R=21: 144 -> 159 (fold model 163), R=25: 163 -> 172 (model 179),
+R=26: 168 -> 176 (model 186). Every new value is below the fold-model upper
+bound. Fed forward, the A(10,5) R=26 degree-augmented residue drops from
+406 pairs / 81 partitions to 330 pairs / 63 partitions (the (a,1^r), a=19..24,
+shapes among them are closed by `singleton_star_v2.py`). Remaining: partitions
+with slices of size >=2, (a,1^r) with a<=18, (25,1)-type, (16,10), (13,13).
+Soundness rests on the BFS constants of `check_layer_constants.py` and on the
+generic absorption argument; the h(t3) LP term is not yet ported (h>=0), so a
+further lift is available.
