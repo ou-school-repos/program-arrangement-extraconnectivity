@@ -176,8 +176,11 @@ def extra_budget_bound(part, P, terms, root_bound):
     if x < 0 or x > R - a0:
         return None
     r = s - 1
-    M0 = min(r, 5)
-    M1 = min(r, 6)
+    # Every extra projection word lies in at least one small slice. It cannot
+    # absorb that source slice's boundary, so subtract one from the raw count
+    # of small-slice labels it could avoid.
+    M0 = max(0, min(r, 5) - 1)
+    M1 = max(0, min(r, 6) - 1)
     delta = M1 - M0
     quota = (k - 1) * P
     qact = max(0, quota - (n - s) * P)

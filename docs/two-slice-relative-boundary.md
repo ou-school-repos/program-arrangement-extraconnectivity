@@ -1,13 +1,16 @@
 # Relative boundary for the `(16,10)` slice pair
 
-This note isolates one of the four states left by
-`scripts/combined_slice_residue.py` for `A(10,5)`, `R=26`. The pair is `(16,10)`
-with projection-union size `P=16`.
+This note records the remaining local issue for `A(10,5)`, `R=26`. The
+source-slice refinement in `scripts/combined_slice_residue.py` closes the three
+`(18,2,2,1⁴)` cases; only `(16,10)` with projection-union size `P=16` survives
+that bound.
 
-The other three states from that bound are `(18,2,2,1⁴)` with `P=24,25,26` and
-respective lower bounds `297,296,295`. They remain open. Thus the exact box
-argument below closes a structural subcase of one survivor, not the full
-residue.
+The refinement is simple. Each extra projection word lies in at least one small
+slice, so it cannot absorb that source slice's boundary. In the symbol budget,
+reduce both per-word caps by one: from `min(r,5), min(r,6)` to
+`max(0,min(r,5)−1), max(0,min(r,6)−1)`. This remains valid if a word belongs to
+several small slices, since subtracting only one source is conservative. The
+full recurrence then reports just the `(16,10), P=16` state below 298.
 
 ## Exact reduction
 
@@ -120,9 +123,9 @@ The exact slice identity therefore gives
        = 336−x ≥ 328.
 ```
 
-This closes all three `(18,2,2,1⁴)` projection sizes if the 18-slice is
-maximum-defect. It does not handle non-maximum-defect 18-slices; the DP's
-unconditional residual still includes those.
+This independently closes all three `(18,2,2,1⁴)` projection sizes when the
+18-slice is maximum-defect. The source-slice refinement above is stronger for
+the capstone: it closes these cases without assuming that structure.
 
 ## Remaining local issue
 
@@ -139,3 +142,24 @@ boundary is 128 or 129. The defect formula alone does not rule this out: the
 collision term can compensate for a defect below its maximum. This is the
 specific obstruction; the box argument should not be extrapolated to arbitrary
 `Q` without an additional inequality.
+
+There is a sharper near-equality form. Put
+`δ_Q=|∂Q|−128`, `δ_B=|∂B|−104`, and
+`a=|∂B∩Q|=|N(B)∩(Q\\B)|`. Then
+
+```text
+|N(S)| = 302 + δ_Q + δ_B − a.
+```
+
+A counterexample below 298 would therefore require either `a≥5` and
+`δ_Q+δ_B=0`, or `a=6` and `δ_Q+δ_B=1`. All other cases already give 298.
+Equivalently, it is enough to prove the relative stability inequality
+
+```text
+|N(B)∩(Q\\B)| ≤ 4 + (|∂Q|−128) + (|∂B|−104).
+```
+
+Equality occurs for the standard initial segment `B={0,…,9}` in the binary
+`Q₄`: its cube boundary is the six-point complement, so
+`|∂B|=4·25+6=106`; also `|∂Q|=128` and all six points of `Q\\B` lie in
+`∂B`.
