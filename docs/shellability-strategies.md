@@ -1,11 +1,16 @@
 # Shellability of maximum-defect sets: strategies
 
-Status as of 2026-12-08: Strategy 2 contains a host-independent, set-theoretic
-proof that every maximum-defect set is shellable. An independent line-by-line
-check found no false step and no counterexample; two expositional repairs were
-noted (Section "Independent check", below). The proof is not yet formalized in
-Lean, and the exact slice identity/tightness consequences and Lemma D remain
-prose-only.
+Status as of 2026-12-13: shellability now has a second, shorter proof via the
+classification in [maximum-defect-classification.md](maximum-defect-classification.md).
+Every maximum-defect set is either a binary ball or a ternary lift of one, and
+both shapes shell by removing a binary-order maximum. This route replaces the
+two-slice/Lemma F analysis by the classical edge-isoperimetric equality case,
+and it recovers symbol rigidity as a corollary rather than assuming it. It is
+paper-level, not Lean.
+
+The 2026-12-08 proof remains below: Strategy 2 contains a host-independent,
+set-theoretic argument, checked line by line with no false step; the exact slice
+identity/tightness consequences and Lemma D are prose-only.
 
 The local collision increment in Strategy 3 is substantially advanced. A
 **symbol-rigidity theorem** (proved below) gives, for every maximum-defect set

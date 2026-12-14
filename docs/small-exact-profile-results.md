@@ -155,8 +155,10 @@ prefix chain needs a rise of `E(t+1) - E(t) = popcount(t)`. Hence a new
 coordinate can appear only when `t` is a power of two, and a shellable
 maximum-defect `R`-set has at most $\lceil\log_2 R\rceil$ active coordinates.
 
-So for `R <= 32` the remaining conditions are shellability and correctness of
-the audit program. This argument is not formalized in Lean.
+So for `R <= 32` shellability is now supplied by the classification in
+[maximum-defect-classification.md](maximum-defect-classification.md); the
+remaining audit condition is correctness and completeness of the audit program.
+The shellability argument is not formalized in Lean.
 
 Consequently, the Lean eventual-profile theorem reduces equality
 $\Phi(R)=H(R,n,k)$ for gate-open cells with $m+1>R(R-1)$ to collision

@@ -1,6 +1,6 @@
 # Lean 4 proof status
 
-Status reviewed 2026-12-08. This file distinguishes proved boundary statements
+Status reviewed 2026-12-13. This file distinguishes proved boundary statements
 from the still-open exact profile and extra-connectivity questions.
 
 ## Current capstone
@@ -81,6 +81,16 @@ formalized**: it needs the exact slice identity, its tightness/nesting
 consequences, a two-slice bit-length lemma, and an equality-partition lemma. The
 tied-largest three-slice collision case reduces to Lemma F (existence of a
 favourable shared-root coordinate), supported by finite scans but unproved.
+
+A 2026-12-13 structure theorem in
+[`maximum-defect-classification.md`](maximum-defect-classification.md) classifies
+all maximum-defect sets: they are either binary balls `I_m` in `Q_d` or ternary
+lifts `Q_{j-1}×{0,1} ∪ I_a×{2}`. The classification proves every maximum-defect
+set is shellable, which removes the shellability hypothesis behind the `R ≤ 32`
+collision audit, and it proves the equality half of the power-of-two fracture
+theorem. It is paper-level and not formalized; its inputs are the equality case
+of the classical hypercube edge-isoperimetric theorem and the arithmetic lemmas,
+and it recovers symbol rigidity as a corollary.
 
 ## Remaining research targets
 

@@ -97,21 +97,65 @@ The natural approach is to show that the vertex-isoperimetric inequality for
 H(k,n) implies the weighted inequality for A(n,k). However, this transfer is not
 straightforward — it is the core open problem, not a minor technical step.
 
-The difficulty: for V' ⊆ A(n,k), the fiber structure in A(n,k) is a
-**restriction** of the fiber structure in H(k,n), but the restriction is not
-benign. In H(k,n), each root at position p has fiber size (n−1)!/(n−k+1)!. In
-A(n,k), each root has the same full fiber size (since the root is a (k−1)-tuple
-of distinct symbols, extending it with a fresh symbol at position p gives n−k+1
-choices). So the fiber sizes are actually identical — the difference is in which
-vertices of those fibers are **present in V'**.
+The transfer has an exact correction term. For a fixed root (the entries outside
+coordinate `p`), the Hamming graph has `n` choices in coordinate `p`, while the
+arrangement graph has only `n-k+1`: the `k-1` symbols already in the root are
+forbidden. Thus an arrangement boundary is the Hamming boundary with its
+noninjective vertices removed.
 
-The injectivity constraint creates a coupling between coordinates that does not
-exist in H(k,n): moving a vertex at position p changes its root at every other
-position q ≠ p. This "coordinate tangling" is the source of the X/D interaction
-that the weighted potential must resolve. A clean transfer inequality would need
-to quantify how much the injectivity constraint can degrade the boundary below
-the H(k,n) optimum, and show that this degradation is exactly compensated by the
-(m+1)D term. No such inequality is currently known.
+Write `Inj` for the injective tuples, `∂_H(S)` for the external vertex boundary
+in `H(k,n)`, and
+
+```text
+f_ij(x) = x with coordinate i replaced by x_j    (i ≠ j).
+Bad(S) = ⋃_{i<j} (f_ij(S) ∪ f_ji(S)).
+```
+
+Every `f_ij(x)` has exactly one repeated pair, at coordinates `{i,j}`.
+Conversely, every noninjective Hamming neighbor of an injective `x` is obtained
+this way. The image sets for different unordered coordinate pairs are disjoint,
+since the repeated pair is identifiable from the image. Since `A(n,k)` is the
+induced subgraph of `H(k,n)` on `Inj`, for every `S ⊆ Inj` we have the exact
+identity
+
+```text
+∂_A(S) = ∂_H(S) ∩ Inj = ∂_H(S) \ Bad(S),
+|∂_A(S)| = |∂_H(S)| - Σ_{i<j} |f_ij(S) ∪ f_ji(S)|.
+```
+
+Consequently Bollobás–Leader's Hamming-graph isoperimetric bound gives
+
+```text
+|∂_A(S)| ≥ φ_H(|S|) - Σ_{i<j} |f_ij(S) ∪ f_ji(S)|,
+```
+
+where `φ_H(R)` is the Hamming-graph vertex-boundary profile. This is an exact
+transfer reduction, but it is not yet a useful profile bound: the correction
+term depends on how `S` meets each symbol-identification map, and can be large.
+
+The correction has a useful slice form. Fix an unordered coordinate pair `{i,j}`
+and an injective assignment `u` to the remaining `k-2` coordinates. Let
+`S_{ij,u}` be the ordered pairs `(a,b)` completing `u` to a member of `S`, with
+`a` at `i` and `b` at `j`. Let `P_i(u)` and `P_j(u)` be its two coordinate
+projections. The noninjective neighbors with repeated pair `{i,j}` and remaining
+tuple `u` are indexed exactly by the symbols appearing in either projection.
+Hence
+
+```text
+|Bad(S)| = Σ_{i<j} Σ_{u injective on the other k-2 coordinates}
+             |P_i(u) ∪ P_j(u)|.
+```
+
+This reduces the transfer correction to a sum of local two-coordinate support
+unions. It also exposes the obstruction: a large projection union creates many
+forbidden Hamming neighbors, while the same pairs `(a,b)` constrain the Hamming
+boundary of the `u`-slice. A useful transfer inequality must couple these two
+effects slice by slice rather than bound the support unions alone.
+
+Bounding that term sharply, jointly with the Hamming boundary deficit of `S`, is
+the remaining problem. It is the same kind of coupled tradeoff that appears as
+`X` versus `D` in the arrangement-graph identity; treating the two terms
+independently loses the compensation needed for a sharp result.
 
 **What the Cheng et al. literature provides:** Cheng, Lipták, and Tian
 \cite{cheng2022extraconnectivity} computed small-g extraconnectivity cases (g
