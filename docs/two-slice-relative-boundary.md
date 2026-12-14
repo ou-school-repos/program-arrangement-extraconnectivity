@@ -1,0 +1,141 @@
+# Relative boundary for the `(16,10)` slice pair
+
+This note isolates one of the four states left by
+`scripts/combined_slice_residue.py` for `A(10,5)`, `R=26`. The pair is `(16,10)`
+with projection-union size `P=16`.
+
+The other three states from that bound are `(18,2,2,1⁴)` with `P=24,25,26` and
+respective lower bounds `297,296,295`. They remain open. Thus the exact box
+argument below closes a structural subcase of one survivor, not the full
+residue.
+
+## Exact reduction
+
+Let `Q` and `B` be the two slices, of sizes 16 and 10, in `A(9,4)`. Since
+`P=|Q|=16`, the projection pool is exactly `Q`, and `B` is a subset of `Q`. The
+slice identity gives
+
+```text
+|N(S)| = 70 + |∂Q| + |∂B \ Q|.
+```
+
+Here `70=6·16−26`; the large-slice boundary is disjoint from `Q` by definition.
+The generic profile bounds `|∂Q|≥128` and `|∂B|≥104`, together with
+`|∂B∩Q|≤|Q\B|=6`, give 296. Thus only two additional units of relative boundary
+are missing from the size-only argument.
+
+## Exact formula inside a binary box
+
+More generally, let `Q` be an embedded binary `k`-box in `A(n,k)`, formed from
+pairwise disjoint symbol pairs, and let `B⊆Q`. For each coordinate `p`, let
+`π_p(B)` delete that coordinate. Since `m=n-k`, a fixed occupied coordinate line
+has exactly `m-1` valid replacements outside its binary pair: the other `k-1`
+coordinates use `k-1` symbols, and the pair uses two, leaving `n-(k-1)-2=m-1`
+symbols. Therefore
+
+```text
+|∂_{A(n,k)} B \ Q| = (m−1) · Σ_p |π_p(B)|.
+|∂_{A(n,k)} B| = (m−1) · Σ_p |π_p(B)| + |∂_{Q_k} B|.
+```
+
+Indeed, the available replacements are the same for either endpoint of a fixed
+line, so an occupied line contributes `m−1` distinct external neighbours.
+Contributions from different coordinates are disjoint: an external neighbour of
+a box point has a unique coordinate whose symbol is outside that coordinate's
+pair. The remaining neighbours lie inside the box and are exactly `∂_{Q_k}B`.
+
+For the present case, `Q=Q₄⊂A(9,4)`, so `m−1=4`. Let `C=Q₄\\B`, hence `|C|=6`.
+There are eight `p`-parallel lines for each `p`, and a line misses `π_p(B)`
+exactly when both its endpoints lie in `C`. Consequently
+
+```text
+Σ_p |π_p(B)| = 32 − e_{Q₄}(C) ≥ 32 − 7 = 25,
+```
+
+In general, if `|C|=t`, the same count gives `Σ_p|π_p(B)|=k·2^{k−1}−e_{Q_k}(C)`,
+hence `|∂B\\Q|≥(m−1)(k·2^{k−1}−E_k(t))`, where `E_k(t)` is the maximum number of
+edges induced by `t` vertices in `Q_k`.
+
+The bound `e_{Q₄}(C)≤7` follows by splitting `C` across one coordinate. If the
+two parts have sizes `a` and `6−a`, their internal edges contribute at most
+`E₃(a)+E₃(6−a)` and the crossing edges at most `min(a,6−a)`. The elementary
+3-cube bounds for sizes 0 through 6 are `E₃(t)≤(0,0,1,2,4,5,7)`; they follow by
+the same coordinate split from the square bounds `E₂(t)≤(0,0,1,2,4)`.
+Substitution for `a=0,1,2,3` gives at most 7 in every case. Therefore
+`|∂B\\Q|≥4·25=100`, and
+
+```text
+|N(S)| ≥ 70 + 128 + 100 = 298.
+```
+
+The `128` is exact from the same formula applied to `B=Q₄`: each of the four
+projections has size eight and `∂_{Q₄}Q₄=∅`.
+
+This closes the `(16,10), P=16` case whenever the 16-slice is a binary 4-box. It
+is an exact counting argument; no enumeration of 10-subsets is needed.
+
+## The three `(18,2,2,1⁴)` survivors when the large slice is maximum-defect
+
+There is a similar exact reduction for the other surviving shape, conditional on
+its 18-slice `Q` being maximum-defect. Since `18=16+2` and the slice has four
+coordinates, the maximum-defect classification forces the Type-II shape
+
+```text
+Q = ({a,b} × {0,1}³) ∪ ({c} × {000,001})
+```
+
+up to coordinate and symbol relabelling. Its symbol sets are disjoint, so it
+sits in the 24-point box `E={a,b,c}×{0,1}³`.
+
+The rectangular-box formula gives 140 neighbours of `Q` outside `E`: the
+projection sizes of `Q` are `8,10,10,9`, and the four outside-box weights are
+`3,4,4,4`. The six points of `E\\Q` are all adjacent to `Q` along the first
+coordinate, so
+
+```text
+|∂Q| = 140 + 6 = 146.
+```
+
+Also, every vertex of `A(9,4)` has at most five neighbours in `Q`. For a vertex
+in one of the full layers `a,b`, it is either in `Q` (then at most one neighbour
+in the other full layer, at most one in the partial layer, and three binary
+flips) or has a non-binary coordinate (then only that coordinate can be changed
+into `Q`, giving at most two neighbours). For first-coordinate symbol `c`,
+changing that coordinate reaches at most three points of `Q`, while a non-edge
+binary suffix can be changed into the partial edge in at most one way. A symbol
+outside `{a,b,c}` can only be changed in the first coordinate, again giving at
+most three. Thus the uniform bound is five.
+
+In the partition `(18,2,2,1⁴)`, the six smaller slices have sizes `2,2,1,1,1,1`;
+their total boundary in `A(9,4)` is at least `2·34+4·20=148`. At most `5·8=40`
+of these boundary points can lie in `Q`, because the smaller slices contain
+eight source points and each has at most five neighbours in `Q`. Write
+`x=P−18∈{6,7,8}`. Each extra projection word can absorb boundary points from at
+most six of the six small slices, so the extra pool absorbs at most `6x` more.
+The large slice has at least `146−x` boundary points left after the extra pool.
+The exact slice identity therefore gives
+
+```text
+|N(S)| ≥ (6P−26) + (146−x) + (148−40−6x)
+       = 336−x ≥ 328.
+```
+
+This closes all three `(18,2,2,1⁴)` projection sizes if the 18-slice is
+maximum-defect. It does not handle non-maximum-defect 18-slices; the DP's
+unconditional residual still includes those.
+
+## Remaining local issue
+
+For a general 16-slice `Q`, the available size-only estimates give `|∂Q|≥128`
+and `|∂B\\Q|≥104−6=98`. Hence every case with `|∂Q|≥130` is already closed. The
+unresolved part of this slice pair is reduced to proving the relative inequality
+
+```text
+|∂Q| + |∂B \\ Q| ≥ 228
+```
+
+for `|Q|=16`, `B⊆Q`, `|B|=10`, when `Q` is not the binary-box case above and its
+boundary is 128 or 129. The defect formula alone does not rule this out: the
+collision term can compensate for a defect below its maximum. This is the
+specific obstruction; the box argument should not be extrapolated to arbitrary
+`Q` without an additional inequality.
