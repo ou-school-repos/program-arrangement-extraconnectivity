@@ -80,10 +80,20 @@ and the slice formula gives the identity
 
 \[ |N(S)|=100+|\partial Q|+(100-4d)=200+|\partial Q|-4d. \]
 
-Thus the concentrated target is `|\partial Q|>=98+4d` with no cap at 16. For
-comparison, the separate per-singleton bound still useful for distinct roots is
-`|\partial\{u\}\setminus P|\ge\max(4,20-\deg_Q(u))`; the concentrated identity
-is sharper by using the exact symbol partition.
+Thus the concentrated target is
+
+$$
+|\partial Q| \ge 98+4d,
+$$
+
+with no cap at 16. For distinct roots, the separate per-singleton bound is
+
+$$
+|\partial\{u\} \setminus P| \ge \max(4,20-\deg_Q(u)).
+$$
+
+The concentrated identity is sharper because it uses the exact symbol
+partition.
 
 ## Graph-distance layers around a root in `A(9,4)`
 
@@ -178,19 +188,31 @@ concentrated case is proved with 14–27 units of slack for `d=12,\dots,18`.
 
 ### Distinct attachment points and max-degree reduction
 
-For arbitrary attachment points `u_1,\dots,u_5\in Q` with `P=21`, the
-per-singleton bound is \[ |\partial\{u_j\}\setminus P|\ge\max(4,20-\deg_Q(u_j))
-=20-\min(16,\deg_Q(u_j))=:f(\deg_Q(u_j)). \] The function `f(d)` is
-nonincreasing in `d`. Let `\Delta=\max_{v\in
-Q}\deg_Q(v)`; then `f(\deg_Q(u_j))\ge f(\Delta)` and \[ \sum_{j=1}^5
-f(\deg_Q(u_j))\ge5f(\Delta). \] Choose `v\in Q` with `\deg_Q(v)=\Delta`. The
-one-root layered bound only needs a root of degree `\Delta` in `Q`; it does not
-need the root to be a singleton attachment or to be maximum degree. Applying it
-at `v` gives the old target \[ |\partial Q|+\sum_{j=1}^5f(\deg_Q(u_j))
-\ge\Phi(\Delta)+5f(\Delta)\ge198, \] because the committed layered table meets
-`|\partial Q|\ge\min(178,98+5d)` for `d=10,\dots,18` (with `d\le9` and `d=19,20`
-covered as before). Hence distinct attachment points for `P=21` also follow from
-the same one-root table and max-degree reduction.
+For arbitrary attachment points `u_1,...,u_5` in `Q` with `P=21`, each
+singleton has residual boundary at least
+
+$$
+f(\deg_Q(u_j)) = \max(4,20-\deg_Q(u_j))
+= 20-\min(16,\deg_Q(u_j)).
+$$
+
+Let `Delta = max_{v in Q} deg_Q(v)`. Since `f` is nonincreasing,
+
+$$
+\sum_{j=1}^5 f(\deg_Q(u_j)) \ge 5f(\Delta).
+$$
+
+Choose `v` of degree `Delta` and apply the one-root layered bound at `v`. The
+root need not be one of the singleton attachment points. The table proves
+`|∂Q| >= min(178,98+5d)` for `d=10,...,18`; `d<=9` and `d=19,20`
+are covered separately. Hence
+
+$$
+|\partial Q| + \sum_{j=1}^5 f(\deg_Q(u_j)) \ge 198.
+$$
+
+which covers distinct attachment points for `P=21` by the same max-degree
+reduction.
 
 ## Root outside `Q`: the general `P>21` reduction
 

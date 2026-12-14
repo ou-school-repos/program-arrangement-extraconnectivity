@@ -129,3 +129,26 @@ isoperimetric profile** `min |∂Q ∖ P|` over pairs `Q ⊆ P` (including incid
 data), which is richer than slice sizes. In particular, the size-only slice DP
 cannot prove 298 and route 1 needs that two-level state or an LP over local
 overlap types (route 2).
+
+## Joint-coordinate concentration (new reduction, not yet in Lean)
+
+The slice bound may be applied in any of the 5 coordinates, so a set `S` with
+`|S|=26` in `A(10,5)` is open only if **every** coordinate's slice partition is
+among the survivors of `scripts/degree_augmented_dp.py 298`. Those survivors
+(81 partitions) all have largest part `>=13`. Hence in every coordinate `p`
+some symbol `c_p` occupies `a_p>=13` points. Two facts follow:
+
+* If `a_p+a_q>26` the symbols differ, because no vertex repeats a symbol and
+  `alpha_i(p)+alpha_i(q)<=|S|`. So for `a_p>=14` the centre
+  `c=(c_1,...,c_5)` is a legal vertex.
+* `sum_v d_H(v,c)=sum_p (26-a_p)<=65`, so `S` sits in a Hamming-concentrated
+  neighbourhood of `c` (mean distance `<=2.5`; the Star has `a_p=21`, mean `~1`).
+
+This turns the open problem into a bounded-radius problem around a centre,
+which is where exact local identities (the `(21,1^5)` count, the two-vertex
+bound of `scripts/singleton_star_v2.py`) apply. Restricting the A(9,4) slice
+recursion to partitions with largest part `>=12..14` does *not* raise
+`L_{9,4}(21..25)` (163 stays at R=25): the recursion minimum is attained at
+large-part partitions already, so the loss really is the big-slice regime.
+`scripts/singleton_star_v2.py` closes `(a,1^r)` for `a=19..24`; open there:
+`(25,1)` (297, needs `Phi_{9,4}(25)>=164` at max degree ~10) and `a<=18`.
