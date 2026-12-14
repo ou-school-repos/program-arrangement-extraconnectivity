@@ -1,9 +1,10 @@
 # Shellability of maximum-defect sets: strategies
 
 Status as of 2026-12-13: shellability now has a second, shorter proof via the
-classification in [maximum-defect-classification.md](maximum-defect-classification.md).
-Every maximum-defect set is either a binary ball or a ternary lift of one, and
-both shapes shell by removing a binary-order maximum. This route replaces the
+classification in
+[maximum-defect-classification.md](maximum-defect-classification.md). Every
+maximum-defect set is either a binary ball or a ternary lift of one, and both
+shapes shell by removing a binary-order maximum. This route replaces the
 two-slice/Lemma F analysis by the classical edge-isoperimetric equality case,
 and it recovers symbol rigidity as a corollary rather than assuming it. It is
 paper-level, not Lean.

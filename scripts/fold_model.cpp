@@ -1,0 +1,337 @@
+// Folded down-set model for the arrangement-graph vertex profile.
+//
+//   Phi_model(R) = min over down-sets T of [m+1]^k, |T|=R, of  N_K(T) +
+//   kappa(T)
+//
+// N_K is the vertex boundary in the Hamming graph K_{m+1}^k; kappa(T) is the
+// minimum folding cost: nonzero abstract symbols (p,a) get one of m real
+// colours (symbols the base word does not use) such that symbols sharing a word
+// of T, or a coordinate, differ (hard), and each external corner w (mu(w)>=2
+// lines meeting T) whose nonzero entries repeat a colour costs mu(w)-1.
+// "<= Phi_A" holds always (each coloured down-set is a real set; identity
+// |N_A| = |N_K| + Lambda, see scripts/check_folding_identity.py).  Equality is
+// the folded-compression CONJECTURE (unproved), so a minimum here is a
+// conditional lower bound only.
+//
+// Every down-set is visited once, up to coordinate permutation (arm lengths
+// nonincreasing).  Boundary is maintained incrementally.
+//
+// Build: g++ -O2 -o build/fold_model scripts/fold_model.cpp
+// Usage: fold_model n k RMAX [UB_R=value ...]   e.g.  fold_model 10 5 26
+// UB26=298
+//   UB_R seeds the incumbent for size R; the output then says whether the model
+//   found anything strictly below it (counterexample to that bound).
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <iterator>
+#include <numeric>
+#include <string>
+#include <vector>
+using namespace std;
+static int n_, k_, m_, q_, RMAX, NW;
+static vector<int> pw;
+static vector<char> inT;
+static vector<int> mu, lineCnt;
+static int nb = 0, sz = 0;
+static vector<int> cells; // cells of T in insertion order
+static vector<int> addable;
+static long long nodes = 0, leavesEval = 0;
+static vector<int> best, bestNK, bestKappa;
+static vector<vector<int>> bestSet;
+static vector<char> hasUB;
+static int lineId(int w, int p) {
+    int hi = w / pw[p + 1], lo = w % pw[p];
+    return p * pw[k_ - 1] + hi * pw[p] + lo;
+}
+static void addCell(int c) {
+    inT[c] = 1;
+    if (mu[c] >= 1)
+        nb--;
+    for (int p = 0; p < k_; p++) {
+        int L = lineId(c, p);
+        if (lineCnt[L]++ == 0) {
+            int base = c - ((c / pw[p]) % q_) * pw[p];
+            for (int a = 0; a < q_; a++) {
+                int w = base + a * pw[p];
+                if (++mu[w] == 1 && !inT[w])
+                    nb++;
+            }
+        }
+    }
+    sz++;
+    cells.push_back(c);
+}
+static void delCell(int c) {
+    for (int p = k_ - 1; p >= 0; p--) {
+        int L = lineId(c, p);
+        if (--lineCnt[L] == 0) {
+            int base = c - ((c / pw[p]) % q_) * pw[p];
+            for (int a = 0; a < q_; a++) {
+                int w = base + a * pw[p];
+                if (--mu[w] == 0 && !inT[w])
+                    nb--;
+            }
+        }
+    }
+    if (mu[c] >= 1)
+        nb++;
+    inT[c] = 0;
+    sz--;
+    cells.pop_back();
+}
+static bool eligible(int u) { // u not in T; all prerequisites present
+    if (inT[u])
+        return false;
+    int nzc = 0, nzp = -1;
+    for (int p = 0; p < k_; p++) {
+        int x = (u / pw[p]) % q_;
+        if (x > 0) {
+            nzc++;
+            nzp = p;
+            if (!inT[u - pw[p]])
+                return false;
+        }
+    }
+    if (nzc == 1 && nzp > 0 && !inT[(u / pw[nzp]) % q_ * pw[nzp - 1]])
+        return false; // arms nonincreasing
+    return true;
+}
+// ---- folding cost ---------------------------------------------------------
+static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
+    vector<int> side(k_, 1);
+    for (int c : cells)
+        for (int p = 0; p < k_; p++)
+            side[p] = max(side[p], (c / pw[p]) % q_ + 1);
+    vector<int> off(k_ + 1, 0);
+    for (int p = 0; p < k_; p++)
+        off[p + 1] = off[p] + side[p] - 1;
+    int N = off[k_];
+    if (N <= m_)
+        return 0 < cutoff ? 0 : -1;
+    auto sid = [&](int p, int a) { return off[p] + a - 1; };
+    vector<vector<char>> hard(N, vector<char>(N, 0));
+    for (int p = 0; p < k_; p++)
+        for (int a = 1; a < side[p]; a++)
+            for (int b = a + 1; b < side[p]; b++)
+                hard[sid(p, a)][sid(p, b)] = hard[sid(p, b)][sid(p, a)] = 1;
+    for (int c : cells) {
+        vector<int> nz;
+        for (int p = 0; p < k_; p++) {
+            int x = (c / pw[p]) % q_;
+            if (x)
+                nz.push_back(sid(p, x));
+        }
+        for (size_t i = 0; i < nz.size(); i++)
+            for (size_t j = i + 1; j < nz.size(); j++)
+                hard[nz[i]][nz[j]] = hard[nz[j]][nz[i]] = 1;
+    }
+    // corners: box words not in T with mu>=2 and >=2 nonzero entries
+    vector<pair<vector<int>, int>> corners;
+    vector<int> x(k_, 0);
+    long long vol = accumulate(side.begin(), side.end(), 1LL,
+                               [](long long a, long long b) { return a * b; });
+    for (long long t = 0; t < vol; t++) {
+        long long r = t;
+        int w = 0;
+        for (int p = 0; p < k_; p++) {
+            x[p] = r % side[p];
+            r /= side[p];
+            w += x[p] * pw[p];
+        }
+        if (inT[w] || mu[w] < 2)
+            continue;
+        vector<int> nz;
+        for (int p = 0; p < k_; p++)
+            if (x[p])
+                nz.push_back(sid(p, x[p]));
+        if (nz.size() >= 2)
+            corners.push_back({nz, mu[w] - 1});
+    }
+    vector<int> deg(N, 0);
+    for (int i = 0; i < N; i++)
+        for (int j = 0; j < N; j++)
+            deg[i] += hard[i][j];
+    vector<int> order(N);
+    for (int i = 0; i < N; i++)
+        order[i] = i;
+    sort(order.begin(), order.end(),
+         [&](int a, int b) { return deg[a] > deg[b]; });
+    vector<int> pos(N);
+    for (int i = 0; i < N; i++)
+        pos[order[i]] = i;
+    vector<vector<int>> byLast(
+        N); // corner indices checked when last symbol coloured
+    for (size_t ci = 0; ci < corners.size(); ci++) {
+        const auto &nz = corners[ci].first;
+        int last = *max_element(nz.begin(), nz.end(),
+                                [&](int a, int b) { return pos[a] < pos[b]; });
+        byLast[last].push_back((int)ci);
+    }
+    vector<int> col(N, -1);
+    int bestK = cutoff; // want < cutoff
+    bool found = false;
+    // recursive lambda via std::function-free manual stack
+    struct Rec {
+        static void go(int i, int cost, int maxc, int m, int Nn,
+                       vector<int> &orderRef, vector<int> &colRef,
+                       vector<vector<char>> &hardRef,
+                       vector<vector<int>> &byLastRef,
+                       vector<pair<vector<int>, int>> &cornersRef,
+                       int &bestKRef, bool &foundRef) {
+            if (cost >= bestKRef)
+                return;
+            if (i == Nn) {
+                bestKRef = cost;
+                foundRef = true;
+                return;
+            }
+            int v = orderRef[i];
+            for (int c = 0; c < min(m, maxc + 2); c++) {
+                bool ok = true;
+                for (int u = 0; u < Nn && ok; u++)
+                    if (hardRef[v][u] && colRef[u] == c)
+                        ok = false;
+                if (!ok)
+                    continue;
+                colRef[v] = c;
+                int add = 0;
+                for (int ci : byLastRef[v]) {
+                    const auto &nz = cornersRef[ci].first;
+                    bool dup = false;
+                    for (size_t a = 0; a < nz.size() && !dup; a++)
+                        for (size_t b = a + 1; b < nz.size(); b++)
+                            if (colRef[nz[a]] == colRef[nz[b]]) {
+                                dup = true;
+                                break;
+                            }
+                    if (dup)
+                        add += cornersRef[ci].second;
+                }
+                go(i + 1, cost + add, max(maxc, c), m, Nn, orderRef, colRef,
+                   hardRef, byLastRef, cornersRef, bestKRef, foundRef);
+                colRef[v] = -1;
+            }
+        }
+    };
+    Rec::go(0, 0, -1, m_, N, order, col, hard, byLast, corners, bestK, found);
+    return found ? bestK : -1;
+}
+static void leaf() {
+    int r = sz;
+    if (r > RMAX)
+        return;
+    if (nb >= best[r])
+        return;
+    leavesEval++;
+    int kap = kappaMin(best[r] - nb);
+    if (kap >= 0 && nb + kap < best[r]) {
+        best[r] = nb + kap;
+        bestNK[r] = nb;
+        bestKappa[r] = kap;
+        bestSet[r] = cells;
+    }
+}
+static void dfs(int last) {
+    nodes++;
+    if (sz >= 1)
+        leaf();
+    if (sz == RMAX)
+        return;
+    vector<int> cand;
+    copy_if(addable.begin(), addable.end(), back_inserter(cand),
+            [&](int c) { return c > last; });
+    sort(cand.begin(), cand.end());
+    for (int c : cand) {
+        // remove c from addable, add c, push newly eligible covers
+        addable.erase(find(addable.begin(), addable.end(), c));
+        addCell(c);
+        size_t before = addable.size();
+        vector<int> consider;
+        for (int p = 0; p < k_; p++)
+            if ((c / pw[p]) % q_ + 1 < q_)
+                consider.push_back(c + pw[p]);
+        {
+            int nzc = 0, nzp = -1;
+            for (int p = 0; p < k_; p++)
+                if ((c / pw[p]) % q_) {
+                    nzc++;
+                    nzp = p;
+                }
+            if (nzc == 1 && nzp + 1 < k_) {
+                int t = (c / pw[nzp]) % q_;
+                consider.push_back(t * pw[nzp + 1]);
+            }
+        }
+        sort(consider.begin(), consider.end());
+        consider.erase(unique(consider.begin(), consider.end()),
+                       consider.end());
+        for (int u : consider)
+            if (eligible(u) &&
+                find(addable.begin(), addable.end(), u) == addable.end())
+                addable.push_back(u);
+        dfs(c);
+        addable.resize(before);
+        delCell(c);
+        addable.push_back(c);
+    }
+}
+int main(int argc, char **argv) {
+    if (argc < 4) {
+        fprintf(stderr, "usage: n k RMAX [UB<R>=<val>...]\n");
+        return 2;
+    }
+    n_ = atoi(argv[1]);
+    k_ = atoi(argv[2]);
+    RMAX = atoi(argv[3]);
+    m_ = n_ - k_;
+    q_ = m_ + 1;
+    pw.assign(k_ + 2, 1);
+    for (int i = 1; i < k_ + 2; i++)
+        pw[i] = pw[i - 1] * q_;
+    NW = pw[k_];
+    inT.assign(NW, 0);
+    mu.assign(NW, 0);
+    lineCnt.assign(k_ * pw[k_ - 1] + 1, 0);
+    best.assign(RMAX + 1, 1 << 29);
+    bestNK.assign(RMAX + 1, -1);
+    bestKappa.assign(RMAX + 1, -1);
+    bestSet.assign(RMAX + 1, {});
+    hasUB.assign(RMAX + 1, 0);
+    for (int i = 4; i < argc; i++) {
+        int R, v;
+        if (sscanf(argv[i], "UB%d=%d", &R, &v) == 2 && R <= RMAX) {
+            best[R] = v;
+            hasUB[R] = 1;
+        }
+    }
+    addCell(0);
+    for (int p = 0; p < k_; p++) {
+        int u = pw[p];
+        if (q_ > 1 && eligible(u))
+            addable.push_back(u);
+    }
+    dfs(0);
+    printf("A(%d,%d) model, q=%d  (nodes=%lld, kappa evaluations=%lld)\n", n_,
+           k_, q_, nodes, leavesEval);
+    for (int r = 1; r <= RMAX; r++) {
+        if (best[r] >= (1 << 29)) {
+            printf("R=%2d no set\n", r);
+            continue;
+        }
+        if (hasUB[r] && bestNK[r] < 0) {
+            printf("R=%2d nothing below incumbent %d\n", r, best[r]);
+            continue;
+        }
+        printf("R=%2d model=%d  (N_K=%d + kappa=%d)%s cells:", r, best[r],
+               bestNK[r], bestKappa[r], hasUB[r] ? "  BELOW INCUMBENT" : "");
+        for (int c : bestSet[r]) {
+            printf(" ");
+            for (int p = 0; p < k_; p++)
+                printf("%d", (c / pw[p]) % q_);
+        }
+        printf("\n");
+    }
+    return 0;
+}

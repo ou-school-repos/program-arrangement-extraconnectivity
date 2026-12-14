@@ -50,10 +50,7 @@ def shell_step(S, k: int) -> bool:
     for v in S:
         s = 0
         for p in range(k):
-            if any(
-                u != v and all(u[r] == v[r] for r in range(k) if r != p)
-                for u in S
-            ):
+            if any(u != v and all(u[r] == v[r] for r in range(k) if r != p) for u in S):
                 s += 1
         if s == q and defect(S - {v}, k) == E(m - 1):
             return True
@@ -128,8 +125,7 @@ def check_dump(path: str) -> int:
     kinds = Counter(classify(S, k) for S in sets)
     not_shellable = sum(not shell_step(S, k) for S in sets)
     print(
-        f"  {path}: sets={len(sets)} kinds={dict(kinds)} "
-        f"not-shellable={not_shellable}"
+        f"  {path}: sets={len(sets)} kinds={dict(kinds)} not-shellable={not_shellable}"
     )
     return not_shellable + sum(v for kind, v in kinds.items() if kind.endswith("fail"))
 

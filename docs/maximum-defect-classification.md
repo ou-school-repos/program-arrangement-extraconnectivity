@@ -10,9 +10,9 @@ lift of a binary ball.
 
 The proof depends on three inputs:
 
-1. The arithmetic lemmas in
-   `proofs/Arrangement/EseqEqualityResearch.lean`: `E_add_min_eq_iff`,
-   `three_slices_tied`, `smallest_slice_drop`, `no_four_slices`.
+1. The arithmetic lemmas in `proofs/Arrangement/EseqEqualityResearch.lean`:
+   `E_add_min_eq_iff`, `three_slices_tied`, `smallest_slice_drop`,
+   `no_four_slices`.
 2. The exact coordinate-slice identity and its tightness consequences: each
    slice is maximum-defect, the slice projections are nested in a largest one,
    and the slice sizes form an equality partition. This is paper prose in
@@ -42,8 +42,8 @@ A vertex `v ∈ S` lowers the defect by
     s(v) = #{q : the q-fibre through v meets S ∖ {v}}.
 
 Since `D(S−v) ≤ E(m−1)`, every vertex of a maximum-defect set satisfies
-`s(v) ≥ popcount(m−1)`. Thus `S` is **shellable** if either `m = 1`, or some
-`v` has `s(v) = popcount(m−1)` and `S ∖ {v}` is shellable.
+`s(v) ≥ popcount(m−1)`. Thus `S` is **shellable** if either `m = 1`, or some `v`
+has `s(v) = popcount(m−1)` and `S ∖ {v}` is shellable.
 
 A **box** is a Cartesian product of symbol sets in a chosen set of coordinates,
 with all other coordinates fixed. A **`d`-box** has `d` coordinates with exactly
@@ -52,10 +52,10 @@ two symbols each.
 ## 2. The deletion identity
 
 Let `B` be a box of size `M`, with side sizes `s_1, …, s_k` (inactive
-coordinates have `s_q = 1`). For `T ⊆ B`, put `S = B ∖ T` and `t = |T|`.
-For a coordinate `q`, let `f_q(T)` be the number of full `q`-fibres of `B`
-contained in `T`. A `q`-root survives in `S` exactly when its fibre is not fully
-deleted, so
+coordinates have `s_q = 1`). For `T ⊆ B`, put `S = B ∖ T` and `t = |T|`. For a
+coordinate `q`, let `f_q(T)` be the number of full `q`-fibres of `B` contained
+in `T`. A `q`-root survives in `S` exactly when its fibre is not fully deleted,
+so
 
     |π_{−q}(S)| = |π_{−q}(B)| − f_q(T).
 
@@ -80,7 +80,7 @@ becomes
 `S` is isomorphic, under an automorphism of `Q_d`, to the binary initial segment
 `I_m = {0, 1, …, m−1}`.
 
-*Proof.* Put `T = Q_d ∖ S`, `t = 2^d − m`. By (3), `D(S) = E(m)` is equivalent
+_Proof._ Put `T = Q_d ∖ S`, `t = 2^d − m`. By (3), `D(S) = E(m)` is equivalent
 to `e(T) = E(t)`. By the Harper–Lindsey–Bernstein–Hart equality case, this holds
 exactly when `T` is a binary initial segment `I_t`. The complement of `I_t` in
 `Q_d` is a final segment, and the bitwise complement automorphism sends it to
@@ -88,10 +88,9 @@ exactly when `T` is a binary initial segment `I_t`. The complement of `I_t` in
 
 A separate short argument gives the **power-of-two lemma**:
 
-**Corollary 2.** If `|S| = 2^r` and `D(S) = E(2^r)`, then `S` is a full
-`r`-box.
+**Corollary 2.** If `|S| = 2^r` and `D(S) = E(2^r)`, then `S` is a full `r`-box.
 
-*Proof.* Suppose a coordinate has three symbols. Slice there. The equality
+_Proof._ Suppose a coordinate has three symbols. Slice there. The equality
 partition has sizes `a ≤ b = b` with `2b = 2^j`, so `m = 2^j + a` with
 `1 ≤ a ≤ 2^{j−1}`. This lies strictly between `2^j` and `2^{j+1}`, so it is
 never a power of two, contradiction. Hence no coordinate has three symbols.
@@ -117,9 +116,9 @@ exactly one of the following:
 
 Conversely, every set of type (I) or (II) has defect `E(m)`.
 
-*Proof.* Let `s_q = |π_q(S)|`. `no_four_slices` gives `s_q ≤ 3`: a coordinate
-with four or more symbols would split `S` into four or more nonempty slices,
-and the slice equality would be an equality partition with four parts.
+_Proof._ Let `s_q = |π_q(S)|`. `no_four_slices` gives `s_q ≤ 3`: a coordinate
+with four or more symbols would split `S` into four or more nonempty slices, and
+the slice equality would be an equality partition with four parts.
 
 If no coordinate has three symbols, every active side is 2. Theorem 1 applied to
 the active box gives `S ≅ I_m`; since `I_m` uses exactly `d` active coordinates,
@@ -129,17 +128,17 @@ Suppose coordinate `q` has three symbols. Slice at `q`, with slice sizes
 `a_1 ≤ a_2 ≤ a_3`. Equality in the slice identity makes every slice
 maximum-defect and makes every slice projection lie inside the largest slice's
 projection. `three_slices_tied` forces `a_2 = a_3 =: b`, and
-`smallest_slice_drop` forces `2b = 2^j`, so `b = 2^{j−1}`. The two `b`-slices are
-maximum-defect of power-of-two size, hence full `(j−1)`-boxes by Corollary 2.
-Their projections have size `b` and are contained in the largest one, so the two
-full cubes coincide as projections. The `a_1`-slice is maximum-defect and its
-projection lies inside this common cube; projection is injective on the slice,
-so it is a maximum-defect set inside `Q_{j−1}` and hence, by Theorem 1, a binary
-ball `I_{a_1}`. This is type (II) with `a = a_1`.
+`smallest_slice_drop` forces `2b = 2^j`, so `b = 2^{j−1}`. The two `b`-slices
+are maximum-defect of power-of-two size, hence full `(j−1)`-boxes by
+Corollary 2. Their projections have size `b` and are contained in the largest
+one, so the two full cubes coincide as projections. The `a_1`-slice is
+maximum-defect and its projection lies inside this common cube; projection is
+injective on the slice, so it is a maximum-defect set inside `Q_{j−1}` and
+hence, by Theorem 1, a binary ball `I_{a_1}`. This is type (II) with `a = a_1`.
 
 The construction also shows that every other coordinate has exactly the two
-symbols of the common cube. Therefore no second coordinate has three symbols,
-so the side pattern is `(3, 2, …, 2)` with `j−1` twos, as claimed in type (II).
+symbols of the common cube. Therefore no second coordinate has three symbols, so
+the side pattern is `(3, 2, …, 2)` with `j−1` twos, as claimed in type (II).
 
 For the converse, type (I) is Theorem 1. For type (II), slice at the ternary
 coordinate: the slice defects are `E(b) + E(b) + E(a)`, the cross term is
@@ -152,7 +151,7 @@ using the binary identity `E(2b+a) = E(2b) + E(a) + a` for `a ≤ b`. ∎
 **Corollary (symbol rigidity).** For every maximum-defect `S` of size `m`,
 `Σ_q(|π_q(S)| − 1) = bit_length(m−1)`.
 
-*Proof.* Type (I) has `d = bit_length(m−1)` active sides, all of size 2, so the
+_Proof._ Type (I) has `d = bit_length(m−1)` active sides, all of size 2, so the
 sum is `d`. Type (II) has one side of size 3 and `j−1` sides of size 2, so the
 sum is `j+1`; and `m−1 = 2^j + (a−1)` with `0 ≤ a−1 < 2^{j−1}`, so
 `bit_length(m−1) = j+1`. Inactive coordinates contribute 0. ∎
@@ -161,19 +160,19 @@ sum is `j+1`; and `m−1 = 2^j + (a−1)` with `0 ≤ a−1 < 2^{j−1}`, so
 
 **Theorem 4.** Every maximum-defect set is shellable.
 
-*Proof.* Induct on `m`.
+_Proof._ Induct on `m`.
 
-*Type (I).* Let `S = I_m ⊂ Q_d`. The largest vertex `u = m−1` has exactly
-`popcount(m−1)` neighbours inside `S`: clearing a 1-bit gives a smaller number in
-`I_m`, while setting a 0-bit gives a number at least `m`, hence outside `I_m`.
-Every fibre of `Q_d` is an edge, so `s(u) = popcount(m−1)`. Removing `u` leaves
-`I_{m−1}`, which is shellable by induction.
+_Type (I)._ Let `S = I_m ⊂ Q_d`. The largest vertex `u = m−1` has exactly
+`popcount(m−1)` neighbours inside `S`: clearing a 1-bit gives a smaller number
+in `I_m`, while setting a 0-bit gives a number at least `m`, hence outside
+`I_m`. Every fibre of `Q_d` is an edge, so `s(u) = popcount(m−1)`. Removing `u`
+leaves `I_{m−1}`, which is shellable by induction.
 
-*Type (II).* Let `S = Q_j ⊔ I_a` with `m = 2^j + a`, `1 ≤ a ≤ 2^{j−1}`.
-First shell the binary ball `I_a` in the third ternary layer. For `v ∈ I_a`, the
+_Type (II)._ Let `S = Q_j ⊔ I_a` with `m = 2^j + a`, `1 ≤ a ≤ 2^{j−1}`. First
+shell the binary ball `I_a` in the third ternary layer. For `v ∈ I_a`, the
 ternary fibre through `v` contains the two full-slice vertices with the same
-projection together with `v`, so it contributes 1. Every other fibre through
-`v` meets `S` only in the third layer, so it contributes exactly what the
+projection together with `v`, so it contributes 1. Every other fibre through `v`
+meets `S` only in the third layer, so it contributes exactly what the
 corresponding fibre of `I_a` contributes. Hence
 
     s_S(v) = 1 + s_{I_a}(v).
@@ -193,10 +192,10 @@ full cube `Q_j`, which is `I_{2^j}` and is shellable by the type (I) argument. �
 fracture theorem in `paper/sections/06_fracture_gap.tex`.
 
 **Secondary-gap equality.** If `|S| = 2^d − 1` and `D(S) = E(2^d−1)`, then `S`
-is a `d`-box with one vertex removed. Type (II) would require
-`2^d−1 = 2^j + a` with `1 ≤ a ≤ 2^{j−1}`; for `j = d−1` this gives
-`a = 2^{d−1}−1 > 2^{d−2}`, and for `j ≤ d−2` it gives `a ≥ 2^{d−1}−1 > 2^{j−1}`.
-So only type (I) occurs, and `I_{2^d−1}` is `Q_d` minus its last vertex.
+is a `d`-box with one vertex removed. Type (II) would require `2^d−1 = 2^j + a`
+with `1 ≤ a ≤ 2^{j−1}`; for `j = d−1` this gives `a = 2^{d−1}−1 > 2^{d−2}`, and
+for `j ≤ d−2` it gives `a ≥ 2^{d−1}−1 > 2^{j−1}`. So only type (I) occurs, and
+`I_{2^d−1}` is `Q_d` minus its last vertex.
 
 **Five-active-coordinate cap.** The cap for `R ≤ 32` recorded in
 `small-exact-profile-results.md` followed from shellability. It now follows
@@ -207,13 +206,13 @@ conditional on shellability of maximum-defect sets. That hypothesis is now
 proved. The remaining audit assumptions are the correctness/completeness of the
 extension search and its symbol canonicalizer.
 
-**The `A(10,5)`, `R = 26` maximum-defect stratum.** Here `m = 26`, `d = 5`.
-Type (II) would need `26 = 2^j + a` with `1 ≤ a ≤ 2^{j−1}`: `j = 4` gives
-`a = 10 > 8`, and smaller `j` gives `a > 2^{j−1}`. So every 26-set with
-`D = 57` is a binary ball `I_26` in `Q_5`. The standard embedding with disjoint
-symbol pairs has boundary 298; the 2026-12-08 complement scan of the extremal
-6-point complements also gives 298 in every case. Thus any 26-set with boundary
-at most 297 must have `D ≤ 56`.
+**The `A(10,5)`, `R = 26` maximum-defect stratum.** Here `m = 26`, `d = 5`. Type
+(II) would need `26 = 2^j + a` with `1 ≤ a ≤ 2^{j−1}`: `j = 4` gives
+`a = 10 > 8`, and smaller `j` gives `a > 2^{j−1}`. So every 26-set with `D = 57`
+is a binary ball `I_26` in `Q_5`. The standard embedding with disjoint symbol
+pairs has boundary 298; the 2026-12-08 complement scan of the extremal 6-point
+complements also gives 298 in every case. Thus any 26-set with boundary at most
+297 must have `D ≤ 56`.
 
 ## 7. The power-of-two fracture gap
 
@@ -223,7 +222,7 @@ paper's reliance on box rigidity.
 **Theorem 5.** Let `|S| = 2^d`. If `S` is not a `d`-box, then
 `D(S) ≤ E(2^d) − (d−1)`.
 
-*Proof.* Induct on `d`. Slice `S` at a coordinate with at least two nonempty
+_Proof._ Induct on `d`. Slice `S` at a coordinate with at least two nonempty
 fibres, of sizes `a_1, …, a_s` and maximum `h'`. The defect-fibre inequality
 (Lemma 5.1 together with `|π_{−p}(S)| ≥ max a_i`, already proved) gives
 
@@ -260,21 +259,21 @@ The classification and shellability were checked exhaustively in small boxes.
 All maximum-defect sets in each listed box admit a one-step shelling and match
 type (I) or (II).
 
-| Host | `m` | maximum-defect sets | types | not shellable |
-| --- | --: | ------------------: | ----- | ------------: |
-| `Q_3` | 1–8 | 8, 12, 24, 6, 24, 12, 8, 1 | I | 0 |
-| `Q_4` | 1–16 | 16, 32, 96, 24, 192, 96, 64, 8, 64, 96, 192, 24, 96, 32, 16, 1 | I | 0 |
-| `[3]×Q_1` | 1–6 | 6, 9, 14, 3, 6, 1 | I, II | 0 |
-| `[3]×Q_2` | 1–12 | 12, 24, 64, 15, 96, 40, 24, 3, 12, 12, 12, 1 | I, II | 0 |
+| Host      |  `m` |                                            maximum-defect sets | types | not shellable |
+| --------- | ---: | -------------------------------------------------------------: | ----- | ------------: |
+| `Q_3`     |  1–8 |                                     8, 12, 24, 6, 24, 12, 8, 1 | I     |             0 |
+| `Q_4`     | 1–16 | 16, 32, 96, 24, 192, 96, 64, 8, 64, 96, 192, 24, 96, 32, 16, 1 | I     |             0 |
+| `[3]×Q_1` |  1–6 |                                              6, 9, 14, 3, 6, 1 | I, II |             0 |
+| `[3]×Q_2` | 1–12 |                   12, 24, 64, 15, 96, 40, 24, 3, 12, 12, 12, 1 | I, II |             0 |
 
 In `A(6,3)`, exhaustive maximum-defect dumps give:
 
 | `R` | maximum-defect sets | type (I) | type (II) | not one-step shellable |
 | --: | ------------------: | -------: | --------: | ---------------------: |
-| 6 | 2,520 | 2,160 | 360 | 0 |
-| 7 | 720 | 720 | 0 | 0 |
-| 8 | 90 | 90 | 0 | 0 |
-| 10 | 1,080 | 0 | 1,080 | 0 |
+|   6 |               2,520 |    2,160 |       360 |                      0 |
+|   7 |                 720 |      720 |         0 |                      0 |
+|   8 |                  90 |       90 |         0 |                      0 |
+|  10 |               1,080 |        0 |     1,080 |                      0 |
 
 For `R = 10` every set has side sizes `(2,2,3)` and slice sizes `(2,4,4)`, as
 type (II) with `j = 3`, `a = 2` predicts.
