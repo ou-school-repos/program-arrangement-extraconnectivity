@@ -1,9 +1,16 @@
 # Rooted profile bounds for the degree-aware slice analysis
 
-Status 2026-12-14. Analytic bounds for the attachment-degree refinement of the
-slice recursion. The concentrated one-root `(21,1^5)` case with `P=21` is now
-proved for every root degree `d`; distinct attachment points, `P>21`, and other
-slice partitions remain open.
+Status 2026-12-14. Bounds for the attachment-degree refinement of the slice
+recursion. The `(21,1^5)` case with `P=21` is proved for every root degree `d`,
+including distinct attachment points (by the max-degree reduction below). The
+`P>21` case and the other slice partitions remain open.
+
+**Nature of the proof.** This is a finite local-structure argument in `A(9,4)`,
+not a purely algebraic proof: it uses the exact layer sizes `1,20,180,846,1748,
+226,3`, degree/codegree counts and the six swap vertices (checked by
+`scripts/check_rooted_layer_structure.py`), together with the computed
+`B_min(d)` table and the `h(s)` degree/codegree LP table
+(`scripts/check_o3_degree_codegree_lp.py`). None of it is Lean-formalised.
 
 ## Lemma R: top rooted stars in `A(9,4)`
 
@@ -178,24 +185,50 @@ over all splits `t2+t3=20-d` gives:
 
 For `d\le 9`, `\min(16,d)=d` and the proved slice-recursion value
 `L_{9,4}(21)=144` gives `100+144+5(20-d)\ge 299`. For `d=19,20`, the exact
-values 187 and 180 give 307 and 300. Therefore the concentrated one-root
-`(21,1^5)` case with `P=21` has total at least 298 for every root degree `d`.
+values 187 and 180 give 307 and 300. Therefore the one-root `(21,1^5)` case
+with `P=21` has total at least 298 for every root degree `d`.
+
+### Max-degree reduction: distinct attachment points for `P=21`
+
+For `P=21`, all five singleton slices project into `Q`. Let
+`u_1,\dots,u_5\in Q` be their attachment points and let `\Delta=\max_{v\in Q}
+\deg_Q(v)`. The singleton residual
+\[
+f(d)=20-\min(16,d)
+\]
+is nonincreasing in `d`, so `f(\deg_Q(u_j))\ge f(\Delta)` for every `j`, and
+\[
+\sum_{j=1}^5 f(\deg_Q(u_j))\ge 5f(\Delta).
+\]
+Choose a vertex `v\in Q` with `\deg_Q(v)=\Delta`. The one-root bound above only
+assumes that the chosen root has degree `d` in `Q`; it does not assume that the
+root is the maximum-degree vertex. Applying it at `v` gives
+\[
+|\partial Q|\ge \Phi(\Delta),
+\]
+where `\Phi(d)` is the one-root layered lower bound at degree `d`. Hence
+\[
+|\partial Q|+\sum_{j=1}^5 f(\deg_Q(u_j))
+\ge \Phi(\Delta)+5f(\Delta)\ge 198
+\]
+because the one-root table proves `\Phi(d)+5f(d)\ge 198` for every `d`. Thus
+the multi-root inequality for `P=21` follows from the one-root bounds and
+max-degree reduction; distinct attachment points are not a separate gap.
 
 ## Remaining gaps
 
-- **Distinct attachment points:** the five singleton slices may project to
-  different `u_1,\dots,u_5\in Q`. The needed multi-root inequality is
-  \[
-  |\partial Q|+\sum_{j=1}^5\bigl(20-\min(16,\deg_Q(u_j))\bigr)\ge 198,
-  \]
-  and the one-root argument controls only coincident attachments.
-- **`P>21`:** singletons may project outside the large slice's projection; every
-  extra projected word costs `m+1=6` in the transversal term, but these splits
-  must still be bounded.
+- **`P>21`:** singletons may project outside the large slice's projection.
+  This is **not** automatically easier: a singleton at a new projection
+  `w\notin Q` costs `m+1=6` in the transversal term and removes `w` from
+  `\partial Q` (`-1`), but it can still absorb up to `\min(16,\deg_Q(w))` from
+  the pool, the same cap as before. The net is only about `+5` if no new
+  structure appears; if `w` is adjacent to many vertices of `Q`, then `Q` is
+  forced to be star-like, a case that needs its own check.
 - **Other slice partitions:** the slice DP's next minimisers include
-  `(16,9,1)`, `(16,8,2)`, `(13,12,1)`, `(12,12,2)` and further partitions; each
-  requires the same rooted/layered treatment, and the slice DP should be rerun
-  with this rooted bound substituted.
+  `(16,9,1)`, `(16,8,2)`, `(13,12,1)`, `(12,12,2)`, `(10,8,8)`, `(9,9,8)`
+  and `(8,8,8,2)`. They all live in `A(9,4)`, so the same local facts carry
+  over. The immediate next case is `(16,9,1)`; a uniform rooted layer
+  inequality covering all partitions would avoid extending this case by case.
 
 The uniform principle behind these calculations is a layer-by-layer
 Kruskal–Katona-type count around a root in `A(n,k)`: consecutive graph-distance
