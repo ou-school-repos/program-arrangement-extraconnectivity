@@ -153,3 +153,30 @@ This supports the enumerator and kappa code, so the conditional model value 298 
 A(10,5), R=26 is not an artifact of the earlier bug. It still rests on the
 unproved folded-compression conjecture and the narrow reduction.
 A seed-free run (no `UB26`) also returned `R=26 model=298 (N_K=298 + kappa=0)`.
+
+## Rules for choosing a compression coordinate that fail
+
+Reproduced by `scripts/check_compression_rules.py` (reuses `F`, `compress`):
+
+- **Averaging (sum over p of the F-gain is <= 0) is false.** A(6,3),
+  `T = {000, 030, 200, 203, 230, 330, 332}`: `F(T) = 30`; compressing p=0 and
+  p=1 gives 30 and 30, p=2 gives 31, so the gains sum to +1. A good coordinate
+  (p=0 or p=1) still exists, so the "some p is good" form is not contradicted.
+- **Always the same coordinate** fails (earlier counterexamples).
+- **Largest drop in N_K** is reported to fail at m=2 (an A(5,3) 7-point set
+  whose chosen compression is unrealisable). Not reproduced here: the
+  reporting scripts were not available.
+
+Consequence: a proof of "some coordinate is good" cannot use a counting rule
+over coordinates. It must choose p from an optimal realisation, e.g. by the
+change in the two-coordinate corner cost Lambda_{p,r} summed over r.
+
+## Proof skeleton (reduction, from collaborator notes; unverified)
+
+Folded-compression conjecture follows from two lemmas plus a free termination
+argument: (N) for m >= 2 optima are attained by narrow sets; (C*) for a
+non-down-set T with frequency-ordered labels some compression C_p changes T with
+V(C_p T) <= V(T) and C_p T realisable. W(T) = sum of coordinates under frequency
+labels strictly decreases, so the process ends at a down-set, where kappa_gen
+equals the model's kappa. Lemma N is untested; start with the k=2 base case of
+C* and an adversarial test of merging the two smallest slices at m >= 2.
