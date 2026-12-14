@@ -38,16 +38,17 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
 - Reproduces exact profiles: A(6,3) R≤7, A(5,3) R≤7, A(6,4) R≤6 (including the
   non-Hamming values 24 and 27 at A(6,4), and 14,15,17 at A(5,3)).
 - Reproduces the earlier model values for A(8,4), R≤17 (…, 96, 105).
-- **A(10,5), R=26: PENDING (earlier claim retracted 2026-12-14).** An earlier
-  version of this note reported a model minimum of 298 from "3.0M down-sets".
-  That enumeration was buggy: the candidate list was truncated by length after
-  child calls reordered it, so the DFS missed and duplicated down-sets (it never
-  visited the radius-1 ball; its counts of down-sets of size 6..9 in `[5]^3` were
-  14,21,30,43 against the true 13,22,38,64). The enumerator is fixed (list is
-  saved and restored; counts now match an independent Python count in `[5]^3`
-  and `[5]^4`), a proved lower bound `kappa >= min sum C(r_c,2)` prunes leaves,
-  and the full run (about 5e8 down-sets) is the only valid evidence. Do not cite
-  a 298 model minimum until `build/fold_a105_r26.txt` reports it.
+- **A(10,5), R=26: model minimum is 298 (corrected run, 2026-12-14).** An earlier
+  version of this note reported the same value from "3.0M down-sets"; that
+  enumeration was buggy (the candidate list was truncated by length after child
+  calls reordered it, so it missed and duplicated down-sets and never visited the
+  radius-1 ball), and that claim was withdrawn. After the fix (list saved and
+  restored; per-size counts now match an independent Python count in `[5]^3` and
+  `[5]^4`) the full run visits 393,175,911 down-sets (`kappa` evaluated on 488,235
+  after pruning with the proved bound `kappa >= min sum C(r_c,2)`) and finds
+  nothing below the incumbent 298, which the binary slice (kappa=0) attains. So
+  the open 297 question is closed _conditional on the conjecture_. Runtime about
+  one hour single-threaded: `build/fold_model 10 5 26 UB26=298`.
 - **D=54, A(10,5), R=26:** the two-symbol `Q_5` stratum has minimum boundary 310.
   The eight fully tight multi-slice partitions have minimum 311
   (`scripts/a10_5_d54_tight_slices.py`). The seven `U=55` partitions with one
