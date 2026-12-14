@@ -163,3 +163,28 @@ Equality occurs for the standard initial segment `B={0,…,9}` in the binary
 `Q₄`: its cube boundary is the six-point complement, so
 `|∂B|=4·25+6=106`; also `|∂Q|=128` and all six points of `Q\\B` lie in
 `∂B`.
+
+The same target has a line-incidence form. For `S⊆A(9,4)`, let `L(S)` be its
+number of occupied coordinate lines and
+`I(S)=Σ_{L:S∩L≠∅}(6−|S∩L|)`. Since each point lies on four lines,
+`I(S)=20|S|−6D(S)`, where `D(S)=Σ_L(|S∩L|−1)`. Also
+`|∂S|=I(S)−X(S)`, with `X(S)` the excess multiplicity of external boundary
+points. For nested `B⊆Q`, this gives the exact identity
+
+```text
+|∂Q| + |∂B \ Q| = I(Q)+I(B)−X(Q)−X(B)−a,
+a = |∂B∩Q|.
+```
+
+Using `D(Q)≤E(16)=32` and `D(B)≤E(10)=15`, put
+`u=32−D(Q)` and `v=15−D(B)`. Then
+
+```text
+|∂Q| + |∂B \ Q| = 238 + 6(u+v) − [X(Q)+X(B)+a].
+```
+
+Thus the remaining theorem is the line-overlap inequality
+`X(Q)+X(B)+a≤10+6(u+v)`. It asks that every unit of overlap beyond the
+binary-box/initial-segment equality case be paid for by six units of defect
+deficit. This is a more local algebraic target than comparing the two full
+neighbourhoods directly.
