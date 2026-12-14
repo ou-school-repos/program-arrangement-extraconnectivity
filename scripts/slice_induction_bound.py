@@ -30,7 +30,10 @@ Usage:
 
 from __future__ import annotations
 
+from functools import lru_cache
 from math import factorial
+
+from check_rooted_profile_bound import b_min, rooted_layered_lower
 
 
 def verts(n: int, k: int) -> int:
@@ -75,6 +78,74 @@ def slice_lower_bound(m, k, R, part, terms, P):
     return (m + 1) * P - R + base + max(0, quota - freecap)
 
 
+def degree_augmented_slice_lower_bound(m, k, R, part, terms, P, root_bounds, delta):
+    """Slice lower bound strengthened by the largest slice's root degree.
+
+    Let Q_1 be a largest slice, of size a_1, and let delta be its maximum
+    internal degree. ``root_bounds(a_1, delta)`` is a proved lower bound on
+    |dQ_1| in the slice graph A(n-1,k-1). For a smaller slice of size a_i,
+    boundary points absorbed by Q_1 are bounded using the coordinate-clique
+    fact: on each of the k-1 coordinate lines, the intersection with Q_1 is a
+    clique of size at most delta+1, and at most m-1 compatible symbols avoid
+    both slice symbols. Thus each vertex of Q_i contributes at most
+    (k-1)*min(m-1, delta+1) absorbed points. The extra P-a_1 projection words
+    outside Q_1 absorb at most P-a_1 additional boundary points of each slice.
+
+    The rest is the exact incidence-vector minimisation of
+    ``slice_lower_bound``, with the absorption of each slice capped by the
+    minimum of the incidence bound and the degree bound.
+    """
+    n = m + k
+    largest = part[0]
+    extra = P - largest
+    if extra < 0 or R > (m + 1) * P:
+        return None
+
+    root_phi = (
+        root_bounds(largest, delta)
+        if callable(root_bounds)
+        else root_bounds[largest, delta]
+    )
+    phi = [root_phi, *terms[1:]]
+    per_vertex_cap = (k - 1) * min(m - 1, delta + 1)
+    inside_degree_cap = min((k - 1) * m, delta)
+    absorption = [extra]
+    for a in part[1:]:
+        # At most ``extra`` source points of this slice lie outside Q.  Points
+        # inside Q have at most delta neighbours in Q; outside points use the
+        # per-line clique bound above.
+        absorption.append(
+            a * inside_degree_cap
+            + min(a, extra) * (per_vertex_cap - inside_degree_cap)
+            + extra
+        )
+
+    # For slice i let slack_i = P - f_i - a_i; its residual is
+    # max(0, phi_i - min(slack_i, absorption_i))
+    # = max(floor_i, c_i + f_i), with c_i=phi_i-P+a_i and
+    # floor_i=max(0,phi_i-absorption_i). Since c_i=-t_i, the residual is
+    # b_i + max(0, f_i - u_i), where b_i=max(floor_i, c_i) and
+    # u_i=min(P-a_i, max(0, b_i - c_i)).
+    active = 0
+    freecap = 0
+    for a, value, cap in zip(part, phi, absorption):
+        c = value - P + a
+        floor = max(0, value - cap)
+        b = max(floor, c)
+        u = min(P - a, max(0, b - c))
+        active += b
+        freecap += u
+
+    quota = (k - 1) * P
+    if quota > n * P - R:
+        return None
+    # Inactive symbols have capacity P each and zero cost. Therefore the
+    # minimum active incidence sum is max(0, quota - (n-s)P); beyond the
+    # zero-cost capacities u_i, each extra active incidence costs one unit.
+    active_quota = max(0, quota - (n - len(part)) * P)
+    return (m + 1) * P - R + active + max(0, active_quota - freecap)
+
+
 def make_bounds(m: int, kmax: int, Rmax: int):
     """L[k][R] is a proved lower bound on Phi_{m+k,k}(R)."""
     L = [None] * (kmax + 1)
@@ -115,6 +186,53 @@ def main():
         n = m + k
         print(f"A({n},{k}) proved lower bounds:", [L[k][R] for R in range(1, Rmax + 1)])
     print("L(A(10,5), R=26) =", L[5][26])
+
+    # Degree-augmented bound for A(10,5), R=26. This still ranges only over
+    # integer partitions, projection sizes, root degrees, and the proved local
+    # rooted-layer bound; it does not enumerate vertex sets.
+    m, k, R = 5, 5, 26
+    n = m + k
+    depth = tuple(b_min(k - 1, m, d)[0] for d in range((k - 1) * m + 1))
+
+    @lru_cache(maxsize=None)
+    def root_bound(a, delta):
+        layered, _ = rooted_layered_lower(k - 1, m, depth, a, delta, root_in_Q=True)
+        return max(L[k - 1][a], layered)
+
+    survivors = []
+    all_pairs = 0
+    old_survivors = 0
+    for part in partitions(R, min(R, verts(n - 1, k - 1)), n):
+        terms = [L[k - 1][a] for a in part]
+        if any(value is None for value in terms):
+            continue
+        for P in range(part[0], R + 1):
+            all_pairs += 1
+            old_val = slice_lower_bound(m, k, R, part, terms, P)
+            if old_val is not None and old_val < 298:
+                old_survivors += 1
+            best = (10**9, None)
+            for delta in range(min((k - 1) * m, part[0] - 1) + 1):
+                bound = degree_augmented_slice_lower_bound(
+                    m, k, R, part, terms, P, root_bound, delta
+                )
+                if bound is not None and bound < best[0]:
+                    best = (bound, delta)
+            if best[0] < 298:
+                survivors.append((best[0], part, P, best[1]))
+    survivors.sort()
+    survivor_parts = {item[1] for item in survivors}
+    print(
+        "Plain slice bound A(10,5), R=26:",
+        f"{old_survivors} of {all_pairs} (partition,P) pairs below 298",
+    )
+    print(
+        "Degree-augmented A(10,5), R=26:",
+        f"{len(survivors)} of {all_pairs} (partition,P) pairs below 298 "
+        f"({len(survivor_parts)} partitions)",
+    )
+    print("Survivors (bound, partition, P, Delta):")
+    print(survivors[:30])
 
     # Sanity checks against exact small profiles: bound must not exceed exact.
     exact = {

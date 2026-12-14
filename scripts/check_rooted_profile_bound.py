@@ -69,8 +69,8 @@ def b_min(k: int, m: int, d: int) -> tuple[int, tuple[int, ...], tuple[int, ...]
 
 
 # Lower bounds on |partial_H O3| for O3 subset H = layers >= 3, |O3| = s.
-# Minima of the degree/codegree LP from the note (s=0..21 needed when the root
-# is outside Q and t=21-e can exceed 10).  The exact table is checked by
+# Minima of the degree/codegree LP from the note (s=0..26 covers all
+# A(10,5), R=26 slice sizes and outside-root placements).  The exact table is checked by
 # scripts/check_o3_degree_codegree_lp.py using the solver dual bound.
 O3_H_BOUND = (
     0,
@@ -95,6 +95,11 @@ O3_H_BOUND = (
     36,
     35,
     35,
+    34,
+    34,
+    33,
+    33,
+    32,
 )
 
 

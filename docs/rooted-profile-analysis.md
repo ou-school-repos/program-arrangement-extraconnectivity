@@ -232,12 +232,32 @@ least `106+144+75=325`. If such a projection sets the maximum `E`, then `E<=5`
 and every attachment point has degree at most 5, so the same residual floor `75`
 and `|\partial Q|\ge 144` give at least `100+5x+144+75\ge324` for every `x\ge1`.
 
-## Remaining gaps
+## Remaining gaps and the degree-augmented slice DP
 
-- **Other slice partitions:** the remaining slice DP minimisers are `(13,12,1)`,
-  `(12,12,2)`, `(10,8,8)`, `(9,9,8)` and `(8,8,8,2)`. They all live in `A(9,4)`,
-  so the same local facts carry over. A uniform rooted layer inequality covering
-  all partitions would avoid extending this case by case.
+The genuine remaining list is not the `D=55` tight-partition list from the
+defect enumeration (those cases are already closed conditionally). It consists
+of every `(partition, P)` pair where the proved slice bound at `A(10,5), R=26`
+is below 298. With the plain recursion there are 482 such pairs across 95
+partitions.
+
+`scripts/slice_induction_bound.py` now evaluates a degree-augmented bound.
+For a partition with largest slice `Q_1` of size `a_1`, let `Delta` be the
+maximum internal degree of `Q_1`. The rooted layered bound gives
+`|dQ_1| >= g(a_1, Delta)`, so the largest slice contributes at least
+`max(Phi_{9,4}(a_1), g(a_1, Delta))` before absorption. For any smaller slice
+`Q_i`, each vertex contributes at most
+`(k-1) min(m-1, Delta+1) = 4 min(4, Delta+1)` absorbed boundary points inside
+`Q_1`: every coordinate line meets `Q_1` in a clique of size at most
+`Delta+1`, and at most `m-1=4` compatible symbols avoid both slice symbols.
+The extra `P-a_1` projection words outside `Q_1` absorb at most `P-a_1` further
+points per slice. Combining this degree absorption with the exact incidence
+allocation and minimising over `Delta` reduces the residue from 482 pairs across
+95 partitions to 407 pairs across 81 partitions. The worst survivors remain
+star-well pairs such as `(21,1^5), P=22` with bound 264; the two-slice overlap
+`(13,13), P=13` has bound 296. All remaining pairs still need additional
+relative-isoperimetric or symbol-absorption lemmas. The `(16,9,1)` and
+`(16,8,2)` derivations below are re-derivations of already closed `D=55` cases,
+not open items.
 
 The uniform principle behind these calculations is a layer-by-layer
 Kruskal–Katona-type count around a root in `A(n,k)`: consecutive graph-distance
@@ -276,9 +296,8 @@ formula now gives
 |N(S)| = 70 + 128 + 92 + 17 = 307.
 ```
 
-This removes `(16,9,1)` from the remaining tight-partition cases. The next
-listed partitions are `(16,8,2)`, `(13,12,1)`, `(12,12,2)`, `(10,8,8)`,
-`(9,9,8)`, and `(8,8,8,2)`.
+This re-derives the already-closed conditional minimum for `(16,9,1)`; it is
+not part of the open residue above.
 
 ## Analytic resolution of the tight `(16,8,2)` partition
 
@@ -307,5 +326,5 @@ transversal term is `6·16−26=70`, hence
 |N(S)| ≥ 70 + 128 + 110 = 308.
 ```
 
-This matches the conditional enumerated minimum. The remaining listed tight
-partitions are `(13,12,1)`, `(12,12,2)`, `(10,8,8)`, `(9,9,8)`, and `(8,8,8,2)`.
+This matches the conditional enumerated minimum for the already-closed
+`(16,8,2)` case; it is not part of the open residue above.

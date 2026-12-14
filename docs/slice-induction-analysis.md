@@ -60,6 +60,52 @@ partition and `P`. The base `k=1` is `A(n,1)=K_n`, with `Φ(R)=n−R`.
 - Sanity checks: the recursive bound never exceeds the exact profiles; it is
   tight at `A(6,3), R=7` (25) but loses already at `A(5,3), R=5` (12 vs 14).
 
+## Exact small profiles and the folded-model comparison
+
+The exact `A(7,2)` profile (proved by integer programming) is
+
+```text
+R = 1..21:
+10 14 17 16 19 18 20 19 18 20 19 18 | 20 19 18 20 19 18 19 18 17
+```
+
+The slice recursion is identical through `R=12` and lower from `R=13` onward
+(`19 18 17 16 17 16 15 14 14`). Feeding the exact `A(7,2)` values into the
+recursion leaves all `A(8,3)` bounds through `R=21` unchanged, so the loss
+arises at the `A(8,3)` slice step rather than at the base.
+
+For `A(8,3)` the proved recursion lower bound and the folded-model upper bound
+agree closely at small `R` and separate later:
+
+```text
+R      1-8              9-16            17-21
+rec    15 24 32 36 42   54 58 61 60    72 72 73 74 75
+       46 49 48         64 68 70 69
+fold   15 24 32 36 42   55 58 61 60    73 72 78 80 83
+       43 46 49 48     66 68 71 70
+```
+
+The integer-programming run for `A(8,3)` did not prove useful lower bounds
+past `R=2`; its best sets are upper bounds only. The gap at `R=17..21` is
+therefore unresolved as an exact profile statement.
+
+## Degree-augmented slice DP at `A(10,5), R=26`
+
+`scripts/slice_induction_bound.py` adds a max-degree/rooted-layer refinement
+to the top-level slice bound. For each partition and projection size `P`, let
+`Q_1` be a largest slice of size `a_1` and `Delta` its maximum internal degree.
+The rooted layered bound controls `|dQ_1|`; smaller slices absorb at most
+`a_i * 4 min(4, Delta+1) + (P-a_1)` boundary points by the coordinate-clique
+argument, and the exact incidence allocation is retained. Minimising over
+`Delta` reduces the 482 sub-298 `(partition,P)` pairs (95 partitions) of the
+plain recursion to 407 pairs across 81 partitions. The worst survivors are
+star-well pairs such as `(21,1^5), P=22` with bound 264; the two-slice overlap
+`(13,13), P=13` has bound 296. Thus the generic degree bound still leaves a
+genuine residue requiring the symbol-level absorption identities (as for
+`(21,1^5)`) or relative-isoperimetry arguments. The extension of the `O3`
+degree/codegree LP table through `s=26` supports all slice sizes and
+outside-root placements used here.
+
 ## Why the relaxation is not tight at R=26
 
 The bound 263 is attained by the partition `(21,1,1,1,1,1)` with `P=21`: one

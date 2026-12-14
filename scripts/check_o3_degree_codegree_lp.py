@@ -139,7 +139,7 @@ def solve_for_lh(num_swaps: int, h: int):
 
 def main():
     bounds = {}
-    for s in range(22):
+    for s in range(27):
         best = None
         for num_swaps in range(min(6, s) + 1):
             h = s - num_swaps
@@ -156,8 +156,8 @@ def main():
             val = ceil(res.mip_dual_bound - 1e-7)
             best = val if best is None else min(best, val)
         bounds[s] = best
-    print("O3 H-boundary LP lower bounds h(0..21):")
-    print([bounds[s] for s in range(22)])
+    print("O3 H-boundary LP lower bounds h(0..26):")
+    print([bounds[s] for s in range(27)])
     expected = [
         0,
         10,
@@ -181,8 +181,13 @@ def main():
         36,
         35,
         35,
+        34,
+        34,
+        33,
+        33,
+        32,
     ]
-    assert [bounds[s] for s in range(22)] == expected
+    assert [bounds[s] for s in range(27)] == expected
     print("matches the table used in check_rooted_profile_bound.py.")
 
 
