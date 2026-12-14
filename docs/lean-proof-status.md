@@ -72,14 +72,14 @@ behind the written shellability proof.
 
 A 2026-12-08 proof review established a new paper lemma, **symbol rigidity**:
 
-\[ \sum_q (|\pi_q(S)|-1) = \operatorname{bit\_length}(m-1) \]
+\[ \sum_q (|\pi_q(S)|-1) = \operatorname{bit_length}(m-1) \]
 
 for every maximum-defect `S` of size `m`. It gives Lemma (A)
 (`box_mates(x) ≤ bit_length(m-1)`) and the exact non-power remainder lemma as
 corollaries, and it eliminates the large-slice-witness route. It is **not yet
 formalized**: it needs the exact slice identity, its tightness/nesting
-consequences, a two-slice bit-length lemma, and an equality-partition lemma.
-The tied-largest three-slice collision case reduces to Lemma F (existence of a
+consequences, a two-slice bit-length lemma, and an equality-partition lemma. The
+tied-largest three-slice collision case reduces to Lemma F (existence of a
 favourable shared-root coordinate), supported by finite scans but unproved.
 
 ## Remaining research targets

@@ -482,8 +482,8 @@ case `(2^j,1)`.
 and the valid-box weighting replaces the fibre-mate injection. The power-of-two
 branch no longer needs the large-slice witness (`own_only = 0`). For the
 tied-largest three-slice collision case, the same box argument goes through once
-one has a shared-root coordinate `p` at which `v`'s child slice is not the unique
-largest; all checked transitions satisfy this (Lemma F, below).
+one has a shared-root coordinate `p` at which `v`'s child slice is not the
+unique largest; all checked transitions satisfy this (Lemma F, below).
 
 For the remaining unique-largest two-slice cases, `--split` reports the source
 of each hit when the child slice sizes are `(M,a)` with `1<a<M` and `v` lies in
@@ -594,13 +594,13 @@ large-slice witness is not guaranteed for non-power-of-two `M`, and the
 blocked-mate injection alone cannot prove the collision bound in this case.
 
 **Update (2026-12-08).** This is a weighting failure, not a mathematical one.
-Replace fibre-mates inside `L` by valid coordinate-box mates of `x`. The own-only
-hit `(5,4,2)` is exactly a box mate outside `L`. Symbol rigidity gives
+Replace fibre-mates inside `L` by valid coordinate-box mates of `x`. The
+own-only hit `(5,4,2)` is exactly a box mate outside `L`. Symbol rigidity gives
 `box_mates(x) ≤ bit_length(M−1)`, and the blocked-mate lemma then yields the
 allowance with one unit of slack in the three-slice tied case. The intermediate
 inequality `hits ≤ f_mate − blocked` is genuinely false at `M=6` (4,320
-configurations in `A(6,3)`), but the final bound has zero failures.
-Reproduce with
+configurations in `A(6,3)`), but the final bound has zero failures. Reproduce
+with
 
     ./bin/max_defect_exhaustive 6 3 6 --dump-max | \
         python3 scripts/check_slice_witness_lemma.py --n 6 --d 3 --m 6 --b 4 --family stdin
@@ -752,33 +752,33 @@ proof. For `M = 2^j` the set is the full cube and (A) is an equality with
 `j = bit_length(M−1)`.
 
 Status: the exact count, the blocked-mate lemma, (1), and (2) are proved, and
-(A) is now proved by the symbol-rigidity theorem below. The bound is sharp in the
-tight scans, with `box_mates` attaining `bit_length(M−1)`: `M=4` (2), `M=5` (3),
-`M=6` (3), `M=8` (3), and `M=12` (4); the overlapping `M=6` box of size 6 has
-`box_mates=2 < 3`. This replaces the earlier plan of charging own-only hits to
-`L′ ∖ L`: the count is now a statement about the valid box and `C` alone.
+(A) is now proved by the symbol-rigidity theorem below. The bound is sharp in
+the tight scans, with `box_mates` attaining `bit_length(M−1)`: `M=4` (2), `M=5`
+(3), `M=6` (3), `M=8` (3), and `M=12` (4); the overlapping `M=6` box of size 6
+has `box_mates=2 < 3`. This replaces the earlier plan of charging own-only hits
+to `L′ ∖ L`: the count is now a statement about the valid box and `C` alone.
 
 ### Symbol rigidity: Lemma (A) and the remainder lemma, proved
 
-Define the *side excess* of `S` by
+Define the _side excess_ of `S` by
 
     S(S) = Σ_q (|π_q(S)| − 1).
 
 **Theorem (symbol rigidity).** If `S ⊆ A(n,k)` is maximum-defect of size `m`,
 then `S(S) = bit_length(m − 1)` (with both sides `0` for `m = 1`).
 
-*Proof.* Strong induction on `m + k`. For `k = 1`, maximum defect forces
+_Proof._ Strong induction on `m + k`. For `k = 1`, maximum defect forces
 `m ∈ {1,2,3}` and the identity is immediate. For `k ≥ 2`, fix a coordinate `q`
 and let the `q`-slice sizes be `a_1 ≥ … ≥ a_s ≥ 1`.
 
-If `s = 1`, then the `q`-component of the defect vanishes, `S` is
-maximum-defect in the `(k−1)`-coordinate slice space, and the claim follows from
-the induction hypothesis.
+If `s = 1`, then the `q`-component of the defect vanishes, `S` is maximum-defect
+in the `(k−1)`-coordinate slice space, and the claim follows from the induction
+hypothesis.
 
-If `s ≥ 2`, the tightness consequences of the slice identity give:
-every slice is maximum-defect; `|π_{−q}(S)| = a_1`; and every slice projection
-`π_{−q}(S_c)` lies inside the largest one `π_{−q}(L)`. Hence
-`π_r(S) = π_r(L)` for every `r ≠ q`, so
+If `s ≥ 2`, the tightness consequences of the slice identity give: every slice
+is maximum-defect; `|π_{−q}(S)| = a_1`; and every slice projection `π_{−q}(S_c)`
+lies inside the largest one `π_{−q}(L)`. Hence `π_r(S) = π_r(L)` for every
+`r ≠ q`, so
 
     S(S) = (s − 1) + S'(L),
 
@@ -793,8 +793,8 @@ the two-slice bit-length lemma (diagonal, power, and shift cases). For `s = 3`,
 `smallest_slice_drop` gives a tail sum `a_1 + a_2 = 2^j` and
 `popcount(a_3 − 1) + 1 = popcount(m − 1)`; the two-slice case applied to
 `(a_1,a_2)` gives `bit_length(a_1 − 1) = j − 1`, and `m = 2^j + a_3` with
-`a_3 ≤ 2^{j−1}` gives `bit_length(m − 1) = j + 1`. For `s ≥ 4`,
-`no_four_slices` excludes the case. ∎
+`a_3 ≤ 2^{j−1}` gives `bit_length(m − 1) = j + 1`. For `s ≥ 4`, `no_four_slices`
+excludes the case. ∎
 
 The arithmetic inputs are the Lean-proved `E_add_min_eq_iff`,
 `three_slices_tied`, `smallest_slice_drop`, and `no_four_slices`; the two-slice
@@ -816,9 +816,9 @@ for non-power `m` and `0` for power-of-two `m`, with no subcube hypothesis on
                  = bit_length(m − 1).
 
 This is sharp: equality holds for every maximum-defect set in all exhaustive
-scans, and the non-power example `m = 18` in `A(10,5)` attains it. In
-particular the power-of-two branch no longer needs the unproved large-slice
-witness lemma (`own_only = 0`).
+scans, and the non-power example `m = 18` in `A(10,5)` attains it. In particular
+the power-of-two branch no longer needs the unproved large-slice witness lemma
+(`own_only = 0`).
 
 The finite scans below are retained as regression checks; they are no longer the
 proof route.
@@ -996,14 +996,15 @@ The arithmetic scan above remains an independent check of the statement.
 ## Independent check of Strategy 2 (2026-12-08)
 
 A line-by-line independent check found no false step and no counterexample. All
-boundary cases (`R=1,2`, powers of two, ties) check out, and the case analysis is
-exhaustive. Three fixes/clarifications should be folded into any formalization:
+boundary cases (`R=1,2`, powers of two, ties) check out, and the case analysis
+is exhaustive. Three fixes/clarifications should be folded into any
+formalization:
 
 1. In Lemma D, the final justification "projection is injective on a fixed
    slice, so `u*` is not covered by `B`" is imprecise. The correct reason is
    `u* ∈ C = L \ B = L \ π_{−p}(S_small)`, so `u*` is not a projection of the
    smaller slice.
-2. In the tied-largest case, choose a largest slice *distinct* from the chosen
+2. In the tied-largest case, choose a largest slice _distinct_ from the chosen
    smallest slice; this is always possible when at least two maximal slices
    exist.
 3. After deleting `u*`, note `M−1 ≥ b` (from `c = M−b ≥ 1`) so the cross term

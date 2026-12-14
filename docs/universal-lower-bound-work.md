@@ -153,7 +153,7 @@ tight, so the row is now A(6,3) R=2–6, all tight.
 
 Scope note: the A(6,3) row's "—" non-tight entry only reflects R=2–6; R=7+ was
 never tested and may still be non-tight, as seen in the analogous A(6,2) row
-(n−k=4).  Do not read the row as a statement about R≥7.
+(n−k=4). Do not read the row as a statement about R≥7.
 
 A(8,2) R=2, R=5, and R=6 were run to fill the previous gap:
 

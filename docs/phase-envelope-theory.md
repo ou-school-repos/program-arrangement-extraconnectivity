@@ -233,7 +233,7 @@ the improved threshold. It does not itself prove that the Hamming ball is
 collision-maximal for every `R`.
 
 Update (2026-12-08): the written proof now supplies the missing structural
-input. The *symbol-rigidity theorem* in `docs/shellability-strategies.md` gives
+input. The _symbol-rigidity theorem_ in `docs/shellability-strategies.md` gives
 `Σ_q(|π_q(S)|−1) = bit_length(m−1)` for every maximum-defect `S` of size `m`,
 which proves Lemma (A) and the exact non-power remainder lemma. With the
 valid-box weighting this closes the two-slice collision branch and reduces the
