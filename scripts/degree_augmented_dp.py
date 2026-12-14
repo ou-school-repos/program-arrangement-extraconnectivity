@@ -11,13 +11,15 @@ x = P - a_1 extra projected words (outside the big slice Q_1).  Exact formula
     since g applies at a vertex attaining E, and |P \\ Q_1| = x;
   * for i>=2, each x in Q_i has at most min(16, E + x) compatible P-neighbours
     (4 of its 20 neighbours use symbol i; deg_P <= deg_Q1 + x), so
-    |dQ_i \\ P| >= max(0, L(a_i) - a_i*min(16, E+x)),
+    |dQ_i \\ P| >= max(0, L(a_i) - min(a_i*min(16, E+x), P - a_i)),
+    the second cap because dQ_i cap P lies in P minus Q_i,
     with L = proved slice-recursion lower bound on Phi_{9,4}.
 
 bound(partition) = min over E in [0,min(20,a_1)] and x in [0, 26-a_1].
 Prints partitions whose bound is still < 298 (the genuine residue).
 Usage: degree_augmented_dp.py [target=298]
 """
+
 import sys
 
 from check_rooted_profile_bound import b_min, rooted_layered_lower
@@ -72,7 +74,7 @@ def main():
                 cap = min(16, E + x)
                 tot = 6 * P - R + base - x
                 for a in small:
-                    tot += max(0, L[a] - a * cap)
+                    tot += max(0, L[a] - min(a * cap, P - a))
                 if newP is None or tot < newP[0]:
                     newP = (tot, E)
             val = max(cap_old, newP[0])
@@ -80,12 +82,19 @@ def main():
                 best = (val, newP[1], x, cap_old)
         if best is None:
             continue
-        oldmin = min(slice_lower_bound(5, 5, R, part, terms, a1 + xx) or 10**9 for xx in range(0, R - a1 + 1))
+        oldmin = min(
+            slice_lower_bound(5, 5, R, part, terms, a1 + xx) or 10**9
+            for xx in range(0, R - a1 + 1)
+        )
         rows.append((best[0], part, best[1], best[2], oldmin))
     rows.sort()
     bad = [r for r in rows if r[0] < target]
-    print(f"{len(rows)} partitions of {R} into <=10 parts; {len(bad)} with bound < {target}")
-    print(f"plain recursion (same L): {sum(1 for r in rows if r[4] < target)} partitions < {target}")
+    print(
+        f"{len(rows)} partitions of {R} into <=10 parts; {len(bad)} with bound < {target}"
+    )
+    print(
+        f"plain recursion (same L): {sum(1 for r in rows if r[4] < target)} partitions < {target}"
+    )
     for tot, part, E, x, _ in bad[:25]:
         print(f"  bound {tot:4d}  part {part}  (E={E}, x={x})")
     print("lowest overall:", rows[0][:2])
