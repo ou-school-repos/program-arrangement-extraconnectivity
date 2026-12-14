@@ -2,43 +2,34 @@
 """Rooted layered boundary bounds for A(9,4) and the (21,1^5) bottleneck.
 
 For A(n,k), m=n-k, let u be a root.  Write d for the number of neighbours of u
-in Q, A = Q cap N(u), and t = 20-d for the remaining points of a 21-set Q in
-A(9,4).  Split those points by graph distance from u:
+in Q, A = Q cap N(u), and t for the remaining points of a 21-set Q in A(9,4)
+outside N[u].  Split those points by graph distance from u:
 
     O2 = Q cap L2,     |O2| = t2,
     O3 = Q cap H,      |O3| = t3,   H = layers >= 3,   t2+t3 = t.
 
-Three disjoint parts of dQ lie in L1, L2 and H:
+If the root is in Q (root_in_Q=True):
+    boundary in L1: 20-d missing neighbours of u,
+    points to place: t = 20-d.
+If the root is outside Q (root_in_Q=False), let e=|N(w) cap Q|:
+    the only guaranteed boundary point in L<=1 is w itself (L1 term = 1),
+    points to place: t = 21-e.
 
-* L1: the 20-d missing neighbours of u.
-* L2: W(A) = external neighbours of A outside N[u], with |W(A)| >= B_min(d).
-  Only the t2 points of O2 can absorb W(A), so the L2 part is at least
-  max(0, B_min(d)-t2).
-* H: this contains both the L3-shadow of O2 and the outward H-boundary of O3.
-
-Every L2 vertex has at least 10 neighbours in L3 and two L2 vertices share at
-most one L3-neighbour (verified by check_rooted_layer_structure.py).  Hence
-
-    |N(O2) cap L3| >= 10*t2 - C(t2,2),
-
-and after removing at most t3 occupied points,
-
-    shadow(O2) >= max(0, 10*t2 - C(t2,2) - t3).
-
-For O3, the local degree/codegree inequalities in docs/rooted-profile-analysis.md
-give the following lower bounds h(s) on its outward boundary in H:
-
-    s:       0   1   2   3   4   5   6   7   8   9  10
-    h(s):    0  10  20  27  30  31  33  35  36  36  37
-
+The L2 and H terms are unchanged:
+* L2: W(A) = external neighbours of A outside N[u], |W(A)| >= B_min(d); only
+  the t2 points of O2 can absorb W(A), so L2 boundary >= max(0, B_min(d)-t2).
+* The L3-shadow of O2 is at least 10*t2 - C(t2,2), and after removing at most
+  t3 occupied points gives max(0, 10*t2 - C(t2,2) - t3).
+* The outward H-boundary of O3 is at least h(t3) from the degree/codegree LP.
 Thus
 
-    |dQ| >= (20-d) + max(0, B_min(d)-t2)
-                     + max(shadow(O2), h(t3)).
+    |dQ| >= L1 + max(0, B_min(d)-t2)
+                   + max(shadow(t2,t3), h(t3)).
 
-The script also evaluates the partial-star bound used earlier and the exact
-top cases d=19,20.  No set search is performed: all quantities are analytic
-local bounds or the minima of the stated degree/codegree inequalities.
+For the concentrated (21,1^5), P=21 case there is also an exact identity:
+    |N(S)| = 200 + |dQ| - 4*d,
+so the target is |dQ| >= 98+4d, sharper than the old distinct-root target
+min(178, 98+5d).
 """
 
 from __future__ import annotations
@@ -76,30 +67,42 @@ def b_min(k: int, m: int, d: int) -> tuple[int, tuple[int, ...], tuple[int, ...]
     return best, best_rows, best_cols
 
 
-# Lower bounds on |partial_H O3| for O3 subset H = layers >= 3, |O3| = s <= 10.
-# These are the minima of the degree/codegree LP from the note, using:
-#   - a swap vertex has H-degree 10, all in L4; the six H-neighbourhoods of
-#     swaps are pairwise disjoint and swaps are mutually nonadjacent;
-#   - every non-swap vertex of H has H-degree >= 17;
-#   - any two vertices of H have at most 4 common neighbours in H.
-O3_H_BOUND = (0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37)
+# Lower bounds on |partial_H O3| for O3 subset H = layers >= 3, |O3| = s.
+# Minima of the degree/codegree LP from the note (s=0..21 needed when the root
+# is outside Q and t=21-e can exceed 10).  The exact table is checked by
+# scripts/check_o3_degree_codegree_lp.py using the solver dual bound.
+O3_H_BOUND = (
+    0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37,
+    37, 37, 37, 37, 37, 37, 36, 36, 36, 35, 35,
+)
 
 
-def rooted_layered_lower(k: int, m: int, depth: list[int], a: int, d: int) -> tuple[int, tuple[int, int]]:
-    """Minimise the layered bound over t2+t3 = a-1-d.
+def rooted_layered_lower(
+    k: int,
+    m: int,
+    depth: list[int],
+    a: int,
+    d: int,
+    root_in_Q: bool = True,
+) -> tuple[int, tuple[int, int]]:
+    """Minimise the layered bound over t2+t3.
 
-    Returns (bound, (worst_t2, worst_t3)) for A(n,k) with root degree d in a
-    set of size a.  Here a=21 and k=4,m=5 for the bottleneck.
+    d is deg_Q(root) if root_in_Q, otherwise d=|N(root) cap Q|.
+    Returns (bound, (worst_t2, worst_t3)).
     """
     degree = k * m
-    t = a - 1 - d
+    if root_in_Q:
+        l1 = degree - d
+        t = a - 1 - d
+    else:
+        l1 = 1
+        t = a - d
     if t < 0 or t >= len(O3_H_BOUND):
-        raise ValueError("layered table only covers 0 <= t <= 10")
+        raise ValueError(f"layered table does not cover t={t}")
     best = 10**9
     best_split = (0, 0)
     for t2 in range(t + 1):
         t3 = t - t2
-        l1 = degree - d
         l2 = max(0, depth[d] - t2)
         shadow = max(0, 10 * t2 - comb(t2, 2) - t3)
         e3 = max(shadow, O3_H_BOUND[t3])
@@ -117,37 +120,69 @@ def main():
     print("B_min(d) for A(9,4), d=0..20:")
     print(depth)
 
-    print("\n(21,1^5), P=21 bottleneck in A(10,5):")
-    print("target for |dQ| is min(178, 98+5d) for d=10..18")
+    # Concentrated (21,1^5), P=21: exact identity |N|=200+|dQ|-4d.
+    print("\nConcentrated (21,1^5), P=21 (exact identity |N|=200+|dQ|-4d):")
+    print("target for |dQ| is 98+4d")
+    print("d  target  lower_bound  slack  total=200+lb-4d")
+    ok_conc = True
+    for d in range(degree + 1):
+        lb_layered, split = rooted_layered_lower(k, m, depth, 21, d, root_in_Q=True)
+        if d <= 11:
+            lb = max(144, lb_layered)  # proved slice-recursion value for A(9,4), R=21
+        elif d == 19:
+            lb = max(187, lb_layered)  # exact local value
+        elif d == 20:
+            lb = max(180, lb_layered)  # exact local value
+        else:
+            lb = lb_layered
+        target = 98 + 4 * d
+        total = 200 + lb - 4 * d
+        flag = "OK" if lb >= target and total >= 298 else "SHORT"
+        if flag != "OK":
+            ok_conc = False
+        print(f"{d:2d} {target:6d} {lb:10d} {lb-target:6d} {total:12d}  {flag}")
+    print("concentrated case:", "PROVED" if ok_conc else "NOT CLOSED")
+
+    # Distinct attachment points / old per-singleton target min(178,98+5d).
+    print("\nDistinct attachment points (old per-singleton target min(178,98+5d)):")
     print("d  target  layered_lb  worst(t2,t3)  total_using_100+lb+singletons")
-    ok = True
+    ok_distinct = True
     for d in range(10, 19):
-        lb, split = rooted_layered_lower(k, m, depth, 21, d)
+        lb, split = rooted_layered_lower(k, m, depth, 21, d, root_in_Q=True)
         target = min(178, 98 + 5 * d)
         singleton = 5 * (degree - min(16, d))
         total = 100 + lb + singleton
         flag = "OK" if lb >= target and total >= 298 else "SHORT"
         if flag != "OK":
-            ok = False
+            ok_distinct = False
         print(f"{d:2d} {target:6d} {lb:10d} {str(split):>12} {total:8d}  {flag}")
-
-    print("\nd <= 9: proved slice-recursion value L_{9,4}(21)=144")
-    for d in range(10):
-        singleton = 5 * (degree - min(16, d))
-        total = 100 + 144 + singleton
+    for d in range(0, 10):
+        total = 100 + 144 + 5 * (degree - min(16, d))
         if total < 298:
-            ok = False
-        print(f"d={d:2d} total={total:3d}")
-
-    print("\nTop rooted cases (exact local values):")
+            ok_distinct = False
     for d, exact in ((20, 180), (19, 187)):
         total = 100 + exact + 5 * (degree - min(16, d))
-        print(f"d={d:2d} |dQ|={exact:3d} total={total:3d}")
         if total < 298:
-            ok = False
+            ok_distinct = False
+    print("distinct attachment points (P=21), via max-degree reduction:",
+          "PROVED" if ok_distinct else "NOT CLOSED")
 
-    print("\n(21,1^5), P=21 concentrated one-root case:",
-          "PROVED" if ok else "NOT CLOSED")
+    # Root outside Q: P>21 check with one extra projection w, L1=1.
+    # For the common outside projection with residuals 100-4e, the worst base
+    # after the extra projection is 105 + |dQ| (106 if w is not in dQ, so
+    # subtracting 1 is safe); include the global floor L_{9,4}(21)=144.
+    print("\nRoot outside Q (P>21 check): 105 + max(144, layered_outside) + (100-4e)")
+    print("e  layered_outside  used_lb  total  status")
+    ok_outside = True
+    for e in range(degree + 1):
+        lb, split = rooted_layered_lower(k, m, depth, 21, e, root_in_Q=False)
+        used = max(144, lb)
+        total = 105 + used + (100 - 4 * e)
+        flag = "OK" if total >= 298 else "SHORT"
+        if flag != "OK":
+            ok_outside = False
+        print(f"{e:2d} {lb:14d} {used:8d} {total:6d}  {flag}")
+    print("outside-root check:", "PASSES" if ok_outside else "FAILS")
 
     # The older partial-star bound (all remaining points allowed to absorb W(A)).
     print("\nFor comparison, the older partial-star bound (t2=t not split):")

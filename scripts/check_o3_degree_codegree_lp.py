@@ -22,7 +22,7 @@ It minimises |B_L|+|B_H|.  The resulting table h(s) is used in
 scripts/check_rooted_profile_bound.py.
 """
 
-from math import comb
+from math import ceil, comb
 
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
@@ -140,20 +140,26 @@ def solve_for_lh(l: int, h: int):
 
 def main():
     bounds = {}
-    for s in range(11):
+    for s in range(22):
         best = None
         for l in range(min(6, s) + 1):
             h = s - l
             res = solve_for_lh(l, h)
-            if not res.success:
-                raise RuntimeError(f"LP failed at s={s}, l={l}: {res.message}")
-            val = int(round(res.fun))
+            if res.status != 0:
+                raise RuntimeError(f"LP not solved to optimality at s={s}, l={l}: {res.message}")
+            if res.mip_dual_bound is None:
+                raise RuntimeError(f"no dual bound at s={s}, l={l}")
+            # The dual bound is a rigorous lower bound; ceil gives an integer lower bound.
+            val = ceil(res.mip_dual_bound - 1e-7)
             best = val if best is None else min(best, val)
         bounds[s] = best
-    print("O3 H-boundary LP lower bounds h(0..10):")
-    print([bounds[s] for s in range(11)])
-    expected = [0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37]
-    assert [bounds[s] for s in range(11)] == expected
+    print("O3 H-boundary LP lower bounds h(0..21):")
+    print([bounds[s] for s in range(22)])
+    expected = [
+        0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37,
+        37, 37, 37, 37, 37, 37, 36, 36, 36, 35, 35,
+    ]
+    assert [bounds[s] for s in range(22)] == expected
     print("matches the table used in check_rooted_profile_bound.py.")
 
 
