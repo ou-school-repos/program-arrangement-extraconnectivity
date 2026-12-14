@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Enumerate the fully tight multi-slice cases for D=54 in A(10,5), R=26.
 
-For these eight partitions the slice-arithmetic ceiling is exactly 54. Thus
-D=54 forces every slice to have maximum defect and forces the union of the
-projected slices to have size equal to the largest slice. Enumeration uses
-the classified binary-ball/ternary-lift slice shapes, so this check is
-conditional on that classification.
+The eight listed partitions have arithmetic ceiling exactly 54. Every slice
+must therefore be maximum-defect, and the projected slices must nest inside
+the largest slice. This reuses the restricted-growth real-symbol labeller in
+``a10_5_d55_region2.py``, which allows symbols to be shared across coordinates.
 
-The partitions with arithmetic ceiling 55 have one unit of slack and are not
-covered here; they allow either one defect-one slice or one extra projected
-word. Those are the next unresolved cases after this run.
+The seven partitions with ceiling 55 have one unit of slack and are not
+covered: they allow either one defect-one slice or one extra projected word.
 """
 
 from __future__ import annotations
 
-import enumerate_d55_tight_slices as tight
+import time
+
+import a10_5_d55_region2 as region2
 
 PARTITIONS = (
     (24, 1, 1),
@@ -29,19 +29,34 @@ PARTITIONS = (
 
 
 def main() -> None:
-    index, adj = tight.graph_data()
+    start = time.time()
+    fam = region2.grow(max(max(part) for part in PARTITIONS))
+    largest_sizes = {max(part) for part in PARTITIONS}
+    reps = {
+        size: region2.orbit_reps(sorted(fam[size], key=sorted))
+        for size in largest_sizes
+    }
+    print(
+        "max-defect family sizes:",
+        {size: len(fam[size]) for size in sorted({x for p in PARTITIONS for x in p})},
+        "largest-slice orbit reps:",
+        {size: len(rows) for size, rows in reps.items()},
+        flush=True,
+    )
     overall = 10**9
     for part in PARTITIONS:
-        total, counts, best = tight.one_partition(part, index, adj, target_defect=54)
-        max_x = 650 - 6 * 54 - best if total else None
+        best, dist, nabs, nreal, _ = region2.run_partition(
+            part, fam, reps, target_defect=54
+        )
+        overall = min(overall, best)
         print(
-            f"{part}: count={total} min_boundary={best if total else 'none'} "
-            f"max_X={max_x} distribution={dict(sorted(counts.items()))}",
+            f"{part}: abstract={nabs} realisations={nreal} "
+            f"min boundary={best} X_max={650 - 6 * 54 - best} "
+            f"distribution={dict(sorted(dist.items()))} "
+            f"elapsed={time.time() - start:.0f}s",
             flush=True,
         )
-        if total:
-            overall = min(overall, best)
-    print("overall min boundary in fully tight D=54 cases:", overall)
+    print("overall minimum boundary in fully tight D=54 cases:", overall)
 
 
 if __name__ == "__main__":

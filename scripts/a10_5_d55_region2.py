@@ -146,7 +146,7 @@ def realisations(words):
     yield from rec(0, -1)
 
 
-def run_partition(part, fam, reps):
+def run_partition(part, fam, reps, target_defect=55):
     a1 = part[0]
     best, dist, nabs, nreal = 10**9, Counter(), 0, 0
     witness = None
@@ -165,7 +165,7 @@ def run_partition(part, fam, reps):
         for rest in choose(1, L, []):
             slices = [L] + rest
             words = [(si,) + b for si, B in enumerate(slices) for b in sorted(B)]
-            assert len(words) == R and pdef_full(words) == 55
+            assert len(words) == R and pdef_full(words) == target_defect
             nabs += 1
             for real in realisations(words):
                 nreal += 1
