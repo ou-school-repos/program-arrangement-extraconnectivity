@@ -1,6 +1,6 @@
 # Folded down-set model (conjectural lower bound for the profile)
 
-Status 2026-12-13. Computational and conditional; nothing here is a Lean
+Status 2026-12-14. Computational and conditional; nothing here is a Lean
 theorem.
 
 ## Folding identity (proved)
@@ -38,9 +38,20 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
 - Reproduces exact profiles: A(6,3) R≤7, A(5,3) R≤7, A(6,4) R≤6 (including the
   non-Hamming values 24 and 27 at A(6,4), and 14,15,17 at A(5,3)).
 - Reproduces the earlier model values for A(8,4), R≤17 (…, 96, 105).
-- **A(10,5), R=26: the model minimum is 298** (a binary slice, κ=0). It visits
-  3.0M down-sets in about 1.4 s and finds nothing at 297 or below. So the open
-  297 question is closed _conditional on the conjecture_.
+- **A(10,5), R=26: PENDING (earlier claim retracted 2026-12-14).** An earlier
+  version of this note reported a model minimum of 298 from "3.0M down-sets".
+  That enumeration was buggy: the candidate list was truncated by length after
+  child calls reordered it, so the DFS missed and duplicated down-sets (it never
+  visited the radius-1 ball; its counts of down-sets of size 6..9 in `[5]^3` were
+  14,21,30,43 against the true 13,22,38,64). The enumerator is fixed (list is
+  saved and restored; counts now match an independent Python count in `[5]^3`
+  and `[5]^4`), a proved lower bound `kappa >= min sum C(r_c,2)` prunes leaves,
+  and the full run (about 5e8 down-sets) is the only valid evidence. Do not cite
+  a 298 model minimum until `build/fold_a105_r26.txt` reports it.
+- **D=54, A(10,5), R=26:** the two-symbol `Q_5` stratum has minimum boundary 310.
+  The eight fully tight multi-slice partitions have minimum 311
+  (`scripts/a10_5_d54_tight_slices.py`). The seven `U=55` partitions with one
+  unit of slack are the remaining D=54 cases.
 
 ## What is not established
 
@@ -66,3 +77,61 @@ injective realisations of `T ⊆ [m+1]^k` in `A(n,k)` and tests the compression
   344 sets; A(6,3) R≤7: 115 sets; 0 exceptions). A proof of the conjecture would
   need this "some good coordinate always exists" lemma, with termination from
   the usual compression potential. Random sampling only; not exhaustive.
+
+### An unsaturated one-step counterexample, and the saturated full-compression failure
+
+The one-step objective can increase even when **no coordinate is saturated**.
+In A(6,3), take
+
+```text
+T = {(0,1,0), (0,1,2), (0,1,3), (0,3,3), (1,0,0), (1,1,0), (1,1,2)}.
+```
+
+Its coordinate support sizes are `(2,3,3)` while `m+1=4`, and `F(T)=30`.
+Frequency compression in coordinate 1 uses symbol order `(1,0,3,2)` and gives
+
+```text
+C₁T = {(0,0,3), (0,1,0), (0,1,2), (0,1,3), (1,0,0), (1,1,0), (1,1,2)},
+```
+
+for which `F(C₁T)=31`. Thus saturation is not necessary for a one-step
+objective increase; the weaker “some coordinate is good” formulation remains
+the relevant possible repair.
+
+### A nine-point `A(6,3)` counterexample
+
+The adversarial search `advfull.py` (seed 5) gives the abstract narrow set
+`T ⊆ [4]^3`
+
+```text
+(0,2,3) (1,2,1) (2,1,1) (2,2,0) (2,2,1)
+(2,2,2) (3,2,0) (3,2,2) (3,2,3)
+```
+
+with `V(T)=37` and `N_K(T)=34`. One realisation in `A(6,3)` is
+
+```text
+(0,4,2) (1,4,3) (2,0,3) (2,4,1) (2,4,3)
+(2,4,5) (3,4,1) (3,4,2) (3,4,5)
+```
+
+with boundary 37.
+
+Compressing the coordinates in the order `(0,1,2)` produces the down-set
+
+```text
+(0,0,0) (0,0,1) (0,0,2) (0,0,3) (0,1,0)
+(1,0,0) (1,0,1) (1,0,2) (1,0,3)
+```
+
+which has no injective realisation in `A(6,3)` (`V=None`). The order `(1,2,0)`
+produces a realisable down-set with `V=35`, so a good order exists for this set,
+but the canonical order does not. The second and third coordinates use
+`m+1 = 4` symbols, consistent with the guess that failures require a large
+side. This is the `m=3, k=3` failure; the same adversarial search found none in
+`A(7,4)` (`m=3, k=4`) or `A(7,3)` (`m=4`). In 50 additional adversarial
+full-compression runs on `A(6,3)` (10 restarts per seed), 35 found unrealizable
+compressed sets, and every corresponding source set had a four-symbol
+coordinate. This supports the saturation hypothesis for **unrealizability**,
+but it remains finite evidence. The seven-point example above shows that
+one-step objective increases do not require a saturated side.

@@ -218,11 +218,39 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
     Rec::go(0, 0, -1, m_, N, order, col, hard, byLast, corners, bestK, found);
     return found ? bestK : -1;
 }
+// Proved lower bound (docs/folding-transfer.md): with e = sum of (side-1) nonzero
+// symbols coloured by m colours, kappa >= min sum_c C(r_c,2), r_1+..+r_m = e,
+// since two same-coloured nonzero symbols (different coordinates, not sharing a
+// word of T) make the two-nonzero word a non-injective corner outside T.
+static int kappaLB(int e) {
+    if (e <= m_) return 0;
+    int qq = e / m_, ss = e % m_;
+    return ss * ((qq + 1) * qq / 2) + (m_ - ss) * (qq * (qq - 1) / 2);
+}
+static int sideExcess() {
+    vector<int> side(k_, 1);
+    for (int c : cells)
+        for (int p = 0; p < k_; p++) side[p] = max(side[p], (c / pw[p]) % q_ + 1);
+    int e = 0;
+    for (int p = 0; p < k_; p++) e += side[p] - 1;
+    return e;
+}
+static int paretoCap = -1;
+static vector<int> paretoMinNK(4096, 1 << 29);
+static long long paretoCount = 0;
+static long long sizeCount[64];
 static void leaf() {
+    if (paretoCap >= 0 && sz == RMAX && nb <= paretoCap) {
+        int kap = kappaMin(1 << 20);
+        paretoCount++;
+        if (kap >= 0 && kap < 4096 && nb < paretoMinNK[kap]) paretoMinNK[kap] = nb;
+    }
     int r = sz;
     if (r > RMAX)
         return;
     if (nb >= best[r])
+        return;
+    if (nb + kappaLB(sideExcess()) >= best[r])
         return;
     leavesEval++;
     int kap = kappaMin(best[r] - nb);
@@ -235,6 +263,7 @@ static void leaf() {
 }
 static void dfs(int last) {
     nodes++;
+    if (sz < 64) sizeCount[sz]++;
     if (sz >= 1)
         leaf();
     if (sz == RMAX)
@@ -244,10 +273,12 @@ static void dfs(int last) {
             [&](int c) { return c > last; });
     sort(cand.begin(), cand.end());
     for (int c : cand) {
-        // remove c from addable, add c, push newly eligible covers
+        // remove c from addable, add c, push newly eligible covers.  The list
+        // is saved and restored wholesale: child calls reorder it, so
+        // truncating by length would drop the wrong elements.
+        const vector<int> saved = addable;
         addable.erase(find(addable.begin(), addable.end(), c));
         addCell(c);
-        size_t before = addable.size();
         vector<int> consider;
         for (int p = 0; p < k_; p++)
             if ((c / pw[p]) % q_ + 1 < q_)
@@ -272,9 +303,8 @@ static void dfs(int last) {
                 find(addable.begin(), addable.end(), u) == addable.end())
                 addable.push_back(u);
         dfs(c);
-        addable.resize(before);
+        addable = saved;
         delCell(c);
-        addable.push_back(c);
     }
 }
 int main(int argc, char **argv) {
@@ -306,13 +336,15 @@ int main(int argc, char **argv) {
             hasUB[R] = 1;
         }
     }
-    addCell(0);
+    if (getenv("PARETO")) paretoCap = atoi(getenv("PARETO"));
+  addCell(0);
     for (int p = 0; p < k_; p++) {
         int u = pw[p];
         if (q_ > 1 && eligible(u))
             addable.push_back(u);
     }
     dfs(0);
+    if (getenv("COUNTS")) { for (int r = 1; r <= RMAX && r < 64; r++) printf("count[%d]=%lld\n", r, sizeCount[r]); }
     printf("A(%d,%d) model, q=%d  (nodes=%lld, kappa evaluations=%lld)\n", n_,
            k_, q_, nodes, leavesEval);
     for (int r = 1; r <= RMAX; r++) {
@@ -333,5 +365,9 @@ int main(int argc, char **argv) {
         }
         printf("\n");
     }
-    return 0;
+    if (paretoCap >= 0) {
+    printf("Pareto (R=%d, N_K<=%d, %lld sets): kappa -> min N_K, and N_K+kappa\n", RMAX, paretoCap, paretoCount);
+    for (int kp = 0; kp < 4096; kp++) if (paretoMinNK[kp] < (1 << 29)) printf("  kappa=%3d  min N_K=%3d  sum=%3d\n", kp, paretoMinNK[kp], kp + paretoMinNK[kp]);
+  }
+  return 0;
 }
