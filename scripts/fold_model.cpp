@@ -234,10 +234,7 @@ static int sideExcess() {
     for (int c : cells)
         for (int p = 0; p < k_; p++)
             side[p] = max(side[p], (c / pw[p]) % q_ + 1);
-    int e = 0;
-    for (int p = 0; p < k_; p++)
-        e += side[p] - 1;
-    return e;
+    return accumulate(side.begin(), side.end(), 0) - k_;
 }
 static int paretoCap = -1;
 static vector<int> paretoMinNK(4096, 1 << 29);

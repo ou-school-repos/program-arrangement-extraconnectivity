@@ -168,8 +168,21 @@ additional structure or a repair step.
   6-subsets of the 12-vertex graph. Every coordinate compression in every symbol
   order yields side sizes 2 and 3, requiring 5 real symbols for an injective
   realisation in `A(4,2)` (`n=4`), so `F(C_pT)=None`. A down-set of size 6 still
-  attains 5, so the model conjecture is unaffected here, but Lemma C\* cannot
-  hold as stated for all `m≥2`.
+  attains 5, but Lemma C\* cannot hold as stated for all `m≥2`.
+- **The down-set profile formula itself fails at `A(4,2), R=7`.** Exhausting all
+  20 down-sets of `[3]^2` with the exact realization checker gives no realizable
+  down-set of size 7 (the largest realizable down-set has size 6). This has a
+  short explanation: the only size-7 Ferrers shapes in a `3×3` box are `(3,3,1)`
+  and `(3,2,2)`, up to transposition. The first has two full rows. Their
+  distinct row symbols would each have to differ from all three column symbols,
+  but with four real symbols there is only one symbol outside the column
+  alphabet. The transposed shape gives the same contradiction. But the
+  seven-point set `S={(0,1),(0,2),(0,3),(1,2),(1,3),(2,1),(2,3)}` in `A(4,2)`
+  has boundary 4, and exhaustive search over all 7-subsets gives
+  `Φ_{A(4,2)}(7)=4`. It is narrow, with three symbols in each coordinate, so the
+  obstruction is entirely compression/normal-form rather than narrowness.
+  Therefore the claimed down-set formula needs an exception or a different
+  normal form even after Lemma N; it is not just C\* that fails at this cell.
 
 In random samples with `n≥5` (about 3,900 sets across `A(5,3)`, `A(6,3)`,
 `A(5,2)`, `A(6,2)`, plus 900 in `A(7,4)`) a good coordinate always existed. In a
@@ -247,3 +260,18 @@ lemmas need a repair. In `A(5,3)` and larger cells a good coordinate still
 existed in every sample; the right selection rule must combine the `N_K` drop
 with the change in two-coordinate corner cost `Lambda_{p,r}`, not use a counting
 rule over coordinates.
+
+## Refutation of the conjecture at A(4,2) (m=2, k=2)
+
+`scripts/check_model_vs_exact.py 4 2 9` (exact brute force vs `fold_model`):
+exact profile 4 5 5 4 5 5 4 4 3; the model agrees for R<=6 but has **no
+realisable down-set** for R=7,8,9. E.g. R=7: the narrow set
+`{01,02,03,12,13,21,23}` has boundary 4 = Phi(7), while both size-7 down-sets in
+`[3]^2` (shapes (3,3,1), (3,2,2)) have two full rows or columns and would need
+more than n=4 symbols. So the folded-compression conjecture is **false in
+general at m=2**; the failure is a small-cell effect (n close to m+k). `A(5,2)`
+shows no mismatch for R<=8. Any proof route must restrict scope (e.g. n large
+relative to R, or m>=3) or use a richer normal form than down-sets. This does
+not by itself affect the A(10,5), R=26 value, where realisable down-sets exist
+(298 attained with kappa=0), but it means the lower-bound direction there has
+no general theorem behind it yet.
