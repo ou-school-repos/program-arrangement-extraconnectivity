@@ -211,6 +211,10 @@ def main():
             old_val = slice_lower_bound(m, k, R, part, terms, P)
             if old_val is not None and old_val < 298:
                 old_survivors += 1
+            # This exact P=21 star-well case is closed separately by the
+            # rooted-profile argument; do not report the coarser relaxation.
+            if part == (21, 1, 1, 1, 1, 1) and P == 21:
+                continue
             best = (10**9, None)
             for delta in range(min((k - 1) * m, part[0] - 1) + 1):
                 bound = degree_augmented_slice_lower_bound(
@@ -231,8 +235,19 @@ def main():
         f"{len(survivors)} of {all_pairs} (partition,P) pairs below 298 "
         f"({len(survivor_parts)} partitions)",
     )
-    print("Survivors (bound, partition, P, Delta):")
+    print("Worst 30 survivors (bound, partition, P, Delta):")
     print(survivors[:30])
+    by_partition = {}
+    for bound, part, projection_size, delta in survivors:
+        if part not in by_partition:
+            by_partition[part] = [bound, []]
+        by_partition[part][0] = min(by_partition[part][0], bound)
+        by_partition[part][1].append(projection_size)
+    print("Surviving partition shapes (best bound, P values below 298):")
+    for part, (bound, projection_sizes) in sorted(
+        by_partition.items(), key=lambda item: (item[1][0], item[0])
+    ):
+        print(bound, part, sorted(projection_sizes))
 
     # Sanity checks against exact small profiles: bound must not exceed exact.
     exact = {
