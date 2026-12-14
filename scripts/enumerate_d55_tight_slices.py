@@ -126,7 +126,7 @@ def graph_data():
     return index, adj
 
 
-def one_partition(part, index, adj):
+def one_partition(part, index, adj, target_defect=55):
     largest = max(part)
     rest = list(part)
     rest.remove(largest)
@@ -143,6 +143,7 @@ def one_partition(part, index, adj):
                 continue
             seen_large.add(large)
             pools = tuple(tuple(sorted({w[p] for w in large})) for p in range(4))
+            large_words = set(large)
             # A slice of size largest is the full L. Smaller slices range over
             # every classified maximum-defect shape nested coordinatewise in L.
             layer_options = []
@@ -151,7 +152,11 @@ def one_partition(part, index, adj):
                 for sh in shapes(size):
                     if defect(sh) != E(size):
                         raise AssertionError((size, sh))
-                    opts.update(realize(sh, pools))
+                    opts.update(
+                        candidate
+                        for candidate in realize(sh, pools)
+                        if set(candidate) <= large_words
+                    )
                 layer_options.append(tuple(sorted(opts)))
             if any(not opts for opts in layer_options):
                 continue
@@ -177,7 +182,7 @@ def one_partition(part, index, adj):
                     d = K * R - sum(
                         len({w[:p] + w[p + 1 :] for w in parent}) for p in range(K)
                     )
-                    if d != 55:
+                    if d != target_defect:
                         continue
                     b = boundary(parent, index, adj)
                     total += 1

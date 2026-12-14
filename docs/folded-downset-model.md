@@ -50,3 +50,19 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
   them.
 - Reproduce:
   `g++ -O2 -o build/fold_model scripts/fold_model.cpp && build/fold_model 10 5 26 UB26=298`.
+
+## Compression with folding: single-coordinate compression is not monotone (2026-12-14)
+
+`scripts/check_fold_compression.py` takes `F(T)` = minimum exact boundary over
+injective realisations of `T ⊆ [m+1]^k` in `A(n,k)` and tests the compression
+`C_p` (push each line in direction `p` to an initial segment).
+
+- **Naive lemma `F(C_p T) ≤ F(T)` is false**, even for optimal `T`: in A(5,3), a
+  7-set with `F=17=Φ(7)` has `F(C_p T)=18` for some `p`, and some compressions
+  are not realisable at all (`F=None`). Consistent with the paper's guarded
+  symbol-shift failure.
+- **Weaker statement holds in all samples:** for every sampled non-compressed
+  optimal set there is some coordinate `p` with `F(C_p T) ≤ F(T)` (A(5,3) R≤7:
+  344 sets; A(6,3) R≤7: 115 sets; 0 exceptions). A proof of the conjecture would
+  need this "some good coordinate always exists" lemma, with termination from the
+  usual compression potential. Random sampling only; not exhaustive.
