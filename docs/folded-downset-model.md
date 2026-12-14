@@ -26,7 +26,8 @@ sharing a word of `T` or a coordinate must differ; a corner with a repeated
 colour costs `μ-1`). Then `Φ_A(R) ≤ min_T N_K(T) + κ(T)` is a theorem (each
 coloured down-set is a real set). **Conjecture (unproved):** equality for
 `m ≥ 2`. It fails for `m = 1` (A(5,4), R=5: model 12, exact 11), where wide sets
-win.
+win, and also at `A(4,2), R=7` for `m = 2` (see the refutation section below),
+so the general `m ≥ 2` statement is false as written.
 
 For every down-set, every valid coloring has toll at least
 `min Σ_c binom(r_c,2)`, where `r_c` counts nonzero symbol nodes of color `c`; in
@@ -60,7 +61,9 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
 - The narrow reduction (an optimal set exists with ≤ m+1 symbols per coordinate
   when m ≥ 2) and compression-with-folding (T may be taken to be a down-set at
   no cost increase) are the two missing lemmas. Only finite agreement supports
-  them.
+  them, and the down-set formula itself is refuted at `A(4,2), R=7`, so any
+  proof needs a restricted scope (for example `m ≥ 3` or `n` large relative to
+  `R`) or a richer normal form.
 - Reproduce:
   `g++ -O2 -o build/fold_model scripts/fold_model.cpp && build/fold_model 10 5 26 UB26=298`.
 
@@ -273,5 +276,5 @@ general at m=2**; the failure is a small-cell effect (n close to m+k). `A(5,2)`
 shows no mismatch for R<=8. Any proof route must restrict scope (e.g. n large
 relative to R, or m>=3) or use a richer normal form than down-sets. This does
 not by itself affect the A(10,5), R=26 value, where realisable down-sets exist
-(298 attained with kappa=0), but it means the lower-bound direction there has
-no general theorem behind it yet.
+(298 attained with kappa=0), but it means the lower-bound direction there has no
+general theorem behind it yet.
