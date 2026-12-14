@@ -152,3 +152,20 @@ recursion to partitions with largest part `>=12..14` does *not* raise
 large-part partitions already, so the loss really is the big-slice regime.
 `scripts/singleton_star_v2.py` closes `(a,1^r)` for `a=19..24`; open there:
 `(25,1)` (297, needs `Phi_{9,4}(25)>=164` at max degree ~10) and `a<=18`.
+
+## A(8,3) layer constants (groundwork for the rooted lift one level down)
+
+`scripts/check_layer_constants.py 8 3` (BFS from a root): layers
+`1,15,90,213,17`; every L2 vertex has 5 or 6 L3-neighbours (60 with 5, 30 with
+6); two L2 vertices share at most one L3 neighbour; two vertices have at most 4
+common neighbours (adjacent) or 2 (non-adjacent). So the A(9,4) argument ports
+with `L1=15-d`, `B_min(3,5,d)` (`0,10,19,27,35,42,49,56,62,67,72,77,81,85,88,90`),
+shadow `5 t2 - C(t2,2) - t3`, and `h(t3)>=0` (no LP yet).
+
+With that, the root-degree layered bound in A(8,3) exceeds the proved
+recursion value for large root degree: for `a=21` (recursion 75) it gives
+72, 80, 83, 86, 88, 90 at `d=10..15`; for `a=25` (recursion 79) it gives
+72, 76, 84, 89 at `d=12..15`. For `d<=9` it is weaker than the recursion, so
+the gain applies only to sets with a high-degree vertex; a matching
+small-degree isoperimetric bound is still missing. The full lift needs the
+degree-augmented DP at the A(9,4) level (not done).
