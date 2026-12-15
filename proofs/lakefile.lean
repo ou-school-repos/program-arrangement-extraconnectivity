@@ -45,6 +45,7 @@ lean_lib «Research» where
     `Arrangement.CollisionIncrementResearch,
     `Arrangement.CollisionSplitResearch,
     `Arrangement.EseqEqualityResearch,
+    `Arrangement.SliceArithmeticResearch,
   ]
 
 lean_lib Refuted where
