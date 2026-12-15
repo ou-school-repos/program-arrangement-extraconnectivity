@@ -55,6 +55,15 @@ lift. The stability lemma for 18-sets therefore needs the lifted/combined
 A(9,4)-level bound (the same residue-finder run one level down), which is not
 yet implemented as a state lister.
 
+Update: `list_low_combined_a94.py 18 148` (combined/lifted bound over A(8,3)
+slices) leaves only five states: (8,8,2) P=8 (144) and P=9 (147), (8,8,1,1) P=9
+(146), (9,9) P=9 (146), (10,8) P=10 (146). So an 18-set with |dQ| <= 147 has
+every coordinate in one of these two-big-slice shapes (3, 4 or 2 symbols per
+coordinate), consistent with the ternary lift (3x2x2x2 + 2). Remaining step:
+classify the 18-sets whose four coordinates all lie in these states (finite,
+structural), which would give the stability lemma without the maximum-defect
+classification.
+
 ## Open items
 
 * Stability for non-maximum-defect 18-slices (step 8), or a direct proof that
