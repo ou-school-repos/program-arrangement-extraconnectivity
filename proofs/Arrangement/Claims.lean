@@ -12,6 +12,7 @@ import Arrangement.AlphabetFreeze
 import Arrangement.DefectCollisionHull
 import Arrangement.HullFixedK
 import Arrangement.HullK2
+import Arrangement.EdgeCollision
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -180,6 +181,32 @@ theorem slopeThreshold_linear_lower_on_powers {k a : ℕ}
     (hk : 2 ≤ k) (ha : 2 * k ≤ a) :
     3 * a ^ k ≤ 4 * k * slopeThreshold k (a ^ k) :=
   three_mul_pow_le_four_mul_slopeThreshold hk ha
+
+/-- **Adjacent pairs never collide.** Counting ordered adjacent pairs inside `V`
+(`adjOrdered V = 2·e₁(V)` by symmetry), `X(V) + a(V) ≤ R² − R`. -/
+theorem collisions_avoid_adjacent_pairs {n k : ℕ} (V : Finset (ArrVertex n k)) :
+    cross_collisions V + adjOrdered V ≤ V.card * V.card - V.card :=
+  cross_collisions_add_adjOrdered_le V
+
+/-- **Defect is dominated by induced edges.** `2·D(V) ≤ a(V)`: vertices sharing a
+coordinate root are pairwise adjacent, and the coordinate fibers are disjoint. -/
+theorem defect_le_induced_edges {n k R : ℕ} (V : Finset (ArrVertex n k))
+    (hV : V.card = R) : 2 * DefectVal R V ≤ adjOrdered V :=
+  two_mul_defect_le_adjOrdered V R hV
+
+/-- **Defect and collisions share the quadratic budget.** `X + 2D ≤ R² − R`. -/
+theorem collisions_add_two_defect_le {n k R : ℕ} (V : Finset (ArrVertex n k))
+    (hV : V.card = R) :
+    cross_collisions V + 2 * DefectVal R V ≤ R * R - R :=
+  cross_collisions_add_two_mul_defect_le V R hV
+
+/-- **Unconditional boundary lower bound with a quadratic error.**
+`R·k·m ≤ |∂V| + (m−1)·D(V) + (R²−R)` in every `A(n,k)`. -/
+theorem boundary_lower_edge_collision {n k R : ℕ} (V : Finset (ArrVertex n k))
+    (hV : V.card = R) (hnk : k ≤ n) :
+    R * k * (n - k) ≤
+      external_neighbors V + (n - k - 1) * DefectVal R V + (R * R - R) :=
+  boundary_lower_of_edge_collision V R hV hnk
 
 /-- **Sharp `k = 2` root–collision envelope.** Every `W ⊆ A(n,2)` satisfies
 `4·X(W) + 4·|W| ≤ (sum_unique_roots W)²`. -/
