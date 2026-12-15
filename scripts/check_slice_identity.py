@@ -8,7 +8,6 @@ Usage: check_slice_identity.py [n=10] [k=5] [trials=300] [seed=1]
 
 import random
 import sys
-from itertools import permutations
 
 
 def nbrs(v, n):
