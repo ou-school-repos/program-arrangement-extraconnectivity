@@ -226,6 +226,64 @@ theorem cappedBoundLabel_le_external_neighbors {N K R P : ℕ}
   omega
 
 
+
+/-- Label-dependent capped recursion whose profile hypothesis is supplied
+directly on each actual slice boundary, allowing slice-specific improvements
+(for example, a degree-forced boundary lower bound). -/
+theorem cappedBoundLabel_le_external_neighbors_of_slice_bound {N K R P : ℕ}
+    (S : Finset (ArrVertex (N + 1) (K + 1)))
+    (hS : S.card = R)
+    (hP : P = (projectionPool S).card)
+    (φ : ℕ → ℕ)
+    (hφ : ∀ s : Fin (N + 1), 0 < (sliceAt S s).card →
+      φ (sliceAt S s).card ≤ (sliceBoundary s (sliceAt S s)).card)
+    (cap : Fin (N + 1) → ℕ)
+    (hcap : ∀ s : Fin (N + 1),
+      (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card ≤ cap s) :
+    cappedBoundLabel N K R P (fun s => (sliceAt S s).card) φ cap ≤
+      external_neighbors S := by
+  subst P
+  let a : Fin (N + 1) → ℕ := fun s => (sliceAt S s).card
+  let f : Fin (N + 1) → ℕ := fun s => symbolIncidence S s
+  let phi : Fin (N + 1) → ℕ := fun s => if a s = 0 then 0 else φ (a s)
+  have hf : ∀ s, f s ≤ (projectionPool S).card - a s := by
+    intro s
+    exact incidence_le_avoidCapacity S s
+  have hquota : K * (projectionPool S).card ≤ ∑ s, f s := by
+    rw [sum_symbolIncidence S]
+  have hsum_res := sum_slice_residual_lower_bound
+    (phi := phi) (P := fun _ => (projectionPool S).card)
+    (a := a) (f := f) (cap := cap)
+    (q := K * (projectionPool S).card) hf hquota
+  have hsum_le :
+      (∑ s : Fin (N + 1),
+        slice_residual (phi s) (projectionPool S).card (a s) (f s)
+          (cap s)) ≤
+      ∑ s : Fin (N + 1), (sliceBdryOutside S s).card := by
+    apply Finset.sum_le_sum
+    intro s _
+    have hphi_s : phi s ≤ (sliceBoundary s (sliceAt S s)).card := by
+      dsimp only [phi, a]
+      by_cases ha0 : (sliceAt S s).card = 0
+      · simp [ha0]
+      · simp only [ha0, ↓reduceIte]
+        exact hφ s (Nat.pos_of_ne_zero ha0)
+    exact slice_residual_le_sliceBdryOutside_of_cap (s := s) (S := S)
+      (phi_s := phi s) (cap := cap s) rfl hphi_s (hcap s)
+  have hid := slice_identity S
+  rw [hS] at hid
+  dsimp only [cappedBoundLabel]
+  change (N + 1 - K) * (projectionPool S).card - R +
+      (∑ s : Fin (N + 1),
+        slice_residual_base (phi s) (projectionPool S).card (a s)
+          (cap s)) +
+      max 0 (K * (projectionPool S).card -
+        ∑ s : Fin (N + 1),
+          slice_residual_useful (phi s) (projectionPool S).card (a s)
+            (slice_residual_base (phi s) (projectionPool S).card (a s)
+              (cap s))) ≤ external_neighbors S
+  omega
+
 end
 
 end Arrangement
