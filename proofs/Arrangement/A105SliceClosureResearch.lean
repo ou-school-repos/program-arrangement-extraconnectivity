@@ -1,4 +1,5 @@
 import Arrangement.PlainRecursionResearch
+import Arrangement.A94StateUniquenessResearch
 import Arrangement.BoxShadowResearch
 import Mathlib.Tactic
 
@@ -265,6 +266,305 @@ theorem box_slice_state_external_neighbors_ge_298
   have hbox := boxOutsideBoundary_ge_100 S1 hS1 hdisj1 B1 hBsub hBcard
   exact two_slice_external_neighbors_ge_298 S s0 s1 hs01 hS hs0card hs1card
     hzero hP hQbd (by omega)
+
+
+
+lemma restrictFinset_subset_of_subset {m k : ℕ} (s : Fin (m + 1))
+    (Q1 Q2 : Finset (ArrVertex (m + 1) k))
+    (hQ12 : Q1 ⊆ Q2)
+    (hQ1 : ∀ q ∈ Q1, Avoids s q) (hQ2 : ∀ q ∈ Q2, Avoids s q) :
+    restrictFinset s Q1 hQ1 ⊆ restrictFinset s Q2 hQ2 := by
+  intro x hx
+  obtain ⟨q, hq, hrem⟩ := exists_of_mem_restrictFinset s Q1 hQ1 hx
+  have hq2 := hQ12 hq
+  have hmem := removeWord_mem_restrictFinset s Q2 hQ2 hq2
+  have hproveq : removeWord s q (hQ2 q hq2) = x := by
+    rw [← hrem]
+  rw [hproveq] at hmem
+  exact hmem
+
+/-- Discharges the binary-box representation of the 16-slice and the
+avoided-symbol condition for the second slice slot from the `A(9,4)` profile
+bound `external_neighbors ≤ 131`. -/
+theorem box_restriction_and_avoid_of_boundary_le131
+    (S : Finset (ArrVertex 10 5)) (s0 s1 : Fin 10) (hs01 : s0 ≠ s1)
+    (hs0card : (sliceAt S s0).card = 16)
+    (hs1card : (sliceAt S s1).card = 10)
+    (hP : (projectionPool S).card = 16)
+    (hbd : external_neighbors
+      (restrictFinset s0 (sliceAt S s0)
+        (fun q hq => sliceAt_avoids S s0 hq)) ≤ 131) :
+    ∃ (S0 : Fin 4 → Finset (Fin 9))
+      (hS0 : ∀ p : Fin 4, (S0 p).card = 2)
+      (hdisj0 : ∀ p q : Fin 4, p ≠ q → Disjoint (S0 p) (S0 q)),
+      restrictFinset s0 (sliceAt S s0)
+          (fun q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0 ∧
+       (∀ q ∈ sliceAt S s0, Avoids s1 q) := by
+  let Q0 := sliceAt S s0
+  let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
+    fun q hq => sliceAt_avoids S s0 hq
+  let Q := restrictFinset s0 Q0 hQ0avoid
+  have hQcard : Q.card = 16 := by
+    dsimp only [Q]
+    rw [card_restrictFinset, hs0card]
+  have hQeq : Q0 = projectionPool S := by
+    apply Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s0)
+    rw [hs0card, hP]
+  have hbox := binary_box_of_boundary_le131 Q hQcard hbd
+  let S0 : Fin 4 → Finset (Fin 9) := fun p => coordSymbols Q p
+  have hS0 : ∀ p : Fin 4, (S0 p).card = 2 := hbox.1
+  have hdisj0 : ∀ p q : Fin 4, p ≠ q → Disjoint (S0 p) (S0 q) := hbox.2.1
+  have hQmem := hbox.2.2
+  have hQbox : Q = boxOf S0 hS0 hdisj0 := by
+    rw [boxOf_eq_symbolBox S0 hS0 hdisj0]
+    ext v
+    simp only [symbolBox, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact hQmem v
+  let B0 := sliceAt S s1
+  have hB0sub : B0 ⊆ Q0 := by
+    intro b hb
+    have hmemP : b ∈ projectionPool S := sliceAt_subset_pool S s1 hb
+    rw [hQeq]
+    exact hmemP
+  have hBavoid0 : ∀ b ∈ B0, Avoids s0 b :=
+    fun b hb => sliceAt_avoids S s0 (hB0sub hb)
+  let B' := restrictFinset s0 B0 hBavoid0
+  have hB'card : B'.card = 10 := by
+    dsimp only [B']
+    rw [card_restrictFinset, hs1card]
+  have hB'sub : B' ⊆ Q :=
+    restrictFinset_subset_of_subset s0 B0 Q0 hB0sub hBavoid0 hQ0avoid
+  have hB'subbox : B' ⊆ boxOf S0 hS0 hdisj0 := by
+    rw [← hQbox]
+    exact hB'sub
+  let s1' : Fin 9 := removeSym s0 s1 (Ne.symm hs01)
+  have hB'avoid : ∀ b ∈ B', ∀ p : Fin 4, b.val p ≠ s1' := by
+    intro x hx p
+    obtain ⟨b, hb, hrem⟩ := exists_of_mem_restrictFinset s0 B0 hBavoid0 hx
+    have hbAvoid1 : Avoids s1 b := sliceAt_avoids S s1 hb
+    have hbEq : addWord s0 x = b := by
+      have h := addWord_removeWord s0 b (hBavoid0 b hb)
+      rw [hrem] at h
+      exact h
+    intro hxp
+    apply hbAvoid1 p
+    have hbval : b.val p = addSym s0 (x.val p) := by
+      rw [← hbEq]
+      rfl
+    rw [hbval, hxp]
+    exact addSym_removeSym s0 s1 (Ne.symm hs01)
+  have hs1'not : ∀ p : Fin 4, s1' ∉ S0 p :=
+    box_avoids_symbol_of_ten_subset S0 hS0 hdisj0 B' s1' hB'subbox hB'card hB'avoid
+  have hQavoid1 : ∀ q ∈ sliceAt S s0, Avoids s1 q := by
+    intro q0 hq0 p
+    have hq0avoid0 : Avoids s0 q0 := hQ0avoid q0 hq0
+    let q := removeWord s0 q0 hq0avoid0
+    have hqQ : q ∈ Q := by
+      dsimp only [Q]
+      exact removeWord_mem_restrictFinset s0 Q0 hQ0avoid hq0
+    have hqbox : q ∈ boxOf S0 hS0 hdisj0 := by
+      rw [← hQbox]
+      exact hqQ
+    have hqcoord : q.val p ∈ S0 p := by
+      have hqbox' := hqbox
+      rw [boxOf_eq_symbolBox S0 hS0 hdisj0] at hqbox'
+      exact (Finset.mem_filter.mp hqbox').2 p
+    have hq0eq : q0 = addWord s0 q := by
+      have h := addWord_removeWord s0 q0 hq0avoid0
+      exact h.symm
+    intro hq0p
+    have hq0val : q0.val p = addSym s0 (q.val p) := by
+      rw [hq0eq]
+      rfl
+    have heq' : addSym s0 (q.val p) = s1 := by
+      rw [← hq0val]
+      exact hq0p
+    have hqeqs1' : q.val p = s1' := by
+      apply addSym_injective s0
+      calc
+        addSym s0 (q.val p) = s1 := heq'
+        _ = addSym s0 s1' := (addSym_removeSym s0 s1 (Ne.symm hs01)).symm
+    exact hs1'not p (hqeqs1' ▸ hqcoord)
+  exact ⟨S0, hS0, hdisj0, hQbox, hQavoid1⟩
+
+
+
+/-- Reparametrizing a binary box after deleting its other avoided symbol still
+gives a binary box. -/
+theorem restrict_box_other_symbol
+    (S : Finset (ArrVertex 10 5)) (s0 s1 : Fin 10) (hs01 : s0 ≠ s1)
+    (hs0card : (sliceAt S s0).card = 16)
+    (hQavoid1 : ∀ q ∈ sliceAt S s0, Avoids s1 q)
+    (S0 : Fin 4 → Finset (Fin 9))
+    (hS0 : ∀ p : Fin 4, (S0 p).card = 2)
+    (hdisj0 : ∀ p q : Fin 4, p ≠ q → Disjoint (S0 p) (S0 q))
+    (hQbox0 : restrictFinset s0 (sliceAt S s0)
+        (fun q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0) :
+    ∃ (S1 : Fin 4 → Finset (Fin 9))
+      (hS1 : ∀ p : Fin 4, (S1 p).card = 2)
+      (hdisj1 : ∀ p q : Fin 4, p ≠ q → Disjoint (S1 p) (S1 q)),
+      restrictFinset s1 (sliceAt S s0) hQavoid1 = boxOf S1 hS1 hdisj1 := by
+  let Q0 := sliceAt S s0
+  let hQ0avoid0 : ∀ q ∈ Q0, Avoids s0 q :=
+    fun q hq => sliceAt_avoids S s0 hq
+  let Q := restrictFinset s0 Q0 hQ0avoid0
+  let Q1 := restrictFinset s1 Q0 hQavoid1
+  have hQ1card : Q1.card = 16 := by
+    dsimp only [Q1]
+    rw [card_restrictFinset, hs0card]
+  let s1' : Fin 9 := removeSym s0 s1 (Ne.symm hs01)
+  have hs1'not : ∀ p : Fin 4, s1' ∉ S0 p := by
+    intro p hp
+    have hp' := mem_S_eq_symAt S0 hS0 p hp
+    let b : Bool := if s1' = symAt S0 hS0 p true then true else false
+    have hsym_b : symAt S0 hS0 p b = s1' := by
+      dsimp only [b]
+      split_ifs with h
+      · exact h.symm
+      · rcases hp' with h0 | h1
+        · exact h0.symm
+        · exact False.elim (h h1)
+    let v0 : Cube4 := fun _ => b
+    have hqcoord : (boxWord S0 hS0 hdisj0 v0).val p = s1' := by
+      change symAt S0 hS0 p b = s1'
+      exact hsym_b
+    have hqQbox : boxWord S0 hS0 hdisj0 v0 ∈ boxOf S0 hS0 hdisj0 := by
+      unfold boxOf
+      exact Finset.mem_image.mpr ⟨v0, Finset.mem_univ _, rfl⟩
+    have hqQ : boxWord S0 hS0 hdisj0 v0 ∈ Q := by
+      change boxWord S0 hS0 hdisj0 v0 ∈
+        restrictFinset s0 (sliceAt S s0) (fun q hq => sliceAt_avoids S s0 hq)
+      rw [hQbox0]
+      exact hqQbox
+    obtain ⟨q0, hq0, hrem⟩ :=
+      exists_of_mem_restrictFinset s0 Q0 hQ0avoid0 hqQ
+    have hq0eq : q0 = addWord s0 (boxWord S0 hS0 hdisj0 v0) := by
+      have h := addWord_removeWord s0 q0 (hQ0avoid0 q0 hq0)
+      rw [hrem] at h
+      exact h.symm
+    have hq0p : q0.val p = s1 := by
+      have hval : q0.val p = addSym s0 ((boxWord S0 hS0 hdisj0 v0).val p) := by
+        rw [hq0eq]
+        rfl
+      rw [hval, hqcoord]
+      exact addSym_removeSym s0 s1 (Ne.symm hs01)
+    exact (hQavoid1 q0 hq0) p hq0p
+  let mapSym : Fin 9 → Fin 9 := fun a =>
+    if h : addSym s0 a ≠ s1 then removeSym s1 (addSym s0 a) h else 0
+  have hcoord : ∀ p : Fin 4, (coordSymbols Q1 p).card ≤ 2 := by
+    intro p
+    have hsub : coordSymbols Q1 p ⊆ (S0 p).image mapSym := by
+      intro x hx
+      unfold coordSymbols at hx
+      rw [Finset.mem_image] at hx
+      obtain ⟨v, hvQ1, rfl⟩ := hx
+      unfold Q1 at hvQ1
+      obtain ⟨q0, hq0, hremv⟩ :=
+        exists_of_mem_restrictFinset s1 Q0 hQavoid1 hvQ1
+      have hq0avoid0 : Avoids s0 q0 := hQ0avoid0 q0 hq0
+      let q := removeWord s0 q0 hq0avoid0
+      have hqQ : q ∈ Q := by
+        dsimp only [Q]
+        exact removeWord_mem_restrictFinset s0 Q0 hQ0avoid0 hq0
+      have hqcoord : q.val p ∈ S0 p := by
+        have hqbox := hqQ
+        change q ∈ restrictFinset s0 (sliceAt S s0)
+          (fun q hq => sliceAt_avoids S s0 hq) at hqbox
+        rw [hQbox0] at hqbox
+        have hqbox' := hqbox
+        rw [boxOf_eq_symbolBox S0 hS0 hdisj0] at hqbox'
+        exact (Finset.mem_filter.mp hqbox').2 p
+      have hq0eq : q0 = addWord s0 q := by
+        have h := addWord_removeWord s0 q0 hq0avoid0
+        exact h.symm
+      have hvval : v.val p = mapSym (q.val p) := by
+        have hq0avoid1 : Avoids s1 q0 := hQavoid1 q0 hq0
+        have hvval2 : v.val p = removeSym s1 (q0.val p) (hq0avoid1 p) := by
+          have hc := congrArg (fun w : ArrVertex 9 4 => w.val p) hremv
+          exact hc.symm
+        have hq0val : q0.val p = addSym s0 (q.val p) := by
+          rw [hq0eq]
+          rfl
+        have hadd_ne : addSym s0 (q.val p) ≠ s1 := by
+          intro heq
+          have hqeqs1' : q.val p = s1' := by
+            apply addSym_injective s0
+            calc
+              addSym s0 (q.val p) = s1 := heq
+              _ = addSym s0 s1' := (addSym_removeSym s0 s1 (Ne.symm hs01)).symm
+          exact hs1'not p (hqeqs1' ▸ hqcoord)
+        have hrm : removeSym s1 (q0.val p) (hq0avoid1 p) =
+            removeSym s1 (addSym s0 (q.val p)) hadd_ne :=
+          (removeSym_eq_iff s1 (q0.val p) (addSym s0 (q.val p))
+            (hq0avoid1 p) hadd_ne).mpr hq0val
+        have hmap : mapSym (q.val p) =
+            removeSym s1 (addSym s0 (q.val p)) hadd_ne := by
+          dsimp only [mapSym]
+          rw [dif_pos hadd_ne]
+        rw [hmap]
+        exact hvval2.trans hrm
+      rw [Finset.mem_image]
+      exact ⟨q.val p, hqcoord, hvval.symm⟩
+    calc
+      (coordSymbols Q1 p).card ≤ ((S0 p).image mapSym).card :=
+        Finset.card_le_card hsub
+      _ ≤ (S0 p).card := Finset.card_image_le
+      _ = 2 := hS0 p
+  have hbox1 := eq_symbolBox_of_coordSymbols_card_le_two Q1 hQ1card hcoord
+  let S1 : Fin 4 → Finset (Fin 9) := fun p => coordSymbols Q1 p
+  have hS1 : ∀ p : Fin 4, (S1 p).card = 2 := hbox1.1
+  have hdisj1 : ∀ p q : Fin 4, p ≠ q → Disjoint (S1 p) (S1 q) := hbox1.2.1
+  have hQ1box : Q1 = boxOf S1 hS1 hdisj1 := by
+    rw [boxOf_eq_symbolBox S1 hS1 hdisj1]
+    ext v
+    simp only [symbolBox, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact hbox1.2.2 v
+  exact ⟨S1, hS1, hdisj1, hQ1box⟩
+
+
+
+/-- Box-branch closure for the `(16,10), P=16` state with all box and
+avoided-symbol hypotheses discharged from the `A(9,4)` boundary bound
+`|∂Q| ≤ 131`. -/
+theorem box_slice_state_of_boundary_le131_ge_298
+    (S : Finset (ArrVertex 10 5)) (s0 s1 : Fin 10) (hs01 : s0 ≠ s1)
+    (hS : S.card = 26)
+    (hs0card : (sliceAt S s0).card = 16)
+    (hs1card : (sliceAt S s1).card = 10)
+    (hzero : ∀ s : Fin 10, s ≠ s0 → s ≠ s1 → sliceAt S s = ∅)
+    (hP : (projectionPool S).card = 16)
+    (hbd : external_neighbors
+      (restrictFinset s0 (sliceAt S s0)
+        (fun q hq => sliceAt_avoids S s0 hq)) ≤ 131) :
+    298 ≤ external_neighbors S := by
+  obtain ⟨S0, hS0, hdisj0, hQrestrict0, hQavoid1⟩ :=
+    box_restriction_and_avoid_of_boundary_le131 S s0 s1 hs01
+      hs0card hs1card hP hbd
+  obtain ⟨S1, hS1, hdisj1, hQrestrict1⟩ :=
+    restrict_box_other_symbol S s0 s1 hs01 hs0card hQavoid1
+      S0 hS0 hdisj0 hQrestrict0
+  let B1 : Finset (ArrVertex 9 4) :=
+    restrictFinset s1 (sliceAt S s1) (fun q hq => sliceAt_avoids S s1 hq)
+  have hB1card : B1.card = 10 := by
+    dsimp only [B1]
+    rw [card_restrictFinset, hs1card]
+  have hQeq : sliceAt S s0 = projectionPool S := by
+    apply Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s0)
+    rw [hs0card, hP]
+  have hB0subQ0 : sliceAt S s1 ⊆ sliceAt S s0 := by
+    intro b hb
+    rw [hQeq]
+    exact sliceAt_subset_pool S s1 hb
+  have hB1sub : B1 ⊆ boxOf S1 hS1 hdisj1 := by
+    have hsub := restrictFinset_subset_of_subset s1 (sliceAt S s1) (sliceAt S s0)
+      hB0subQ0 (fun q hq => sliceAt_avoids S s1 hq) hQavoid1
+    rw [hQrestrict1] at hsub
+    exact hsub
+  exact box_slice_state_external_neighbors_ge_298 S s0 s1 hs01 hS
+    hs0card hs1card hzero hP hQavoid1
+    S0 hS0 hdisj0 hQrestrict0
+    S1 hS1 hdisj1 hQrestrict1
+    B1 rfl hB1sub hB1card
 
 
 end

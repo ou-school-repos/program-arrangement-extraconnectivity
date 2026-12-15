@@ -769,6 +769,92 @@ theorem outsideBoundary_empty_ge_128 (S : Fin 4 → Finset (Fin 9))
   omega
 
 
+
+lemma boxOf_eq_symbolBox (S : Fin 4 → Finset (Fin 9))
+    (hS : ∀ p : Fin 4, (S p).card = 2)
+    (hdisj : ∀ p q : Fin 4, p ≠ q → Disjoint (S p) (S q)) :
+    boxOf S hS hdisj = symbolBox S := by
+  apply Finset.eq_of_subset_of_card_le (boxOf_subset_symbolBox S hS hdisj)
+  rw [card_boxOf]
+  calc (symbolBox S).card ≤ ∏ p : Fin 4, (S p).card := card_symbolBox_le S
+    _ = ∏ _p : Fin 4, 2 := Finset.prod_congr rfl (fun p _ => hS p)
+    _ = 16 := by norm_num
+
+lemma card_cube_fixed_bit (p : Fin 4) (b : Bool) :
+    (Finset.univ.filter (fun v : Cube4 => v p = b)).card = 8 := by
+  fin_cases p <;> cases b <;> decide
+
+/-- A 10-point subset of the box cannot avoid a symbol that belongs to one of
+the coordinate pairs. -/
+lemma box_avoids_symbol_of_ten_subset (S : Fin 4 → Finset (Fin 9))
+    (hS : ∀ p : Fin 4, (S p).card = 2)
+    (hdisj : ∀ p q : Fin 4, p ≠ q → Disjoint (S p) (S q))
+    (B : Finset (ArrVertex 9 4)) (a : Fin 9)
+    (hBsub : B ⊆ boxOf S hS hdisj) (hBcard : B.card = 10)
+    (havoid : ∀ b ∈ B, ∀ p : Fin 4, b.val p ≠ a) :
+    ∀ p : Fin 4, a ∉ S p := by
+  intro p hp
+  let H : Finset Cube4 :=
+    Finset.univ.filter (fun v => boxWord S hS hdisj v ∈ B)
+  have hHimg : H.image (boxWord S hS hdisj) = B := by
+    ext x
+    constructor
+    · intro hx
+      rw [Finset.mem_image] at hx
+      obtain ⟨v, hv, rfl⟩ := hx
+      exact (Finset.mem_filter.mp hv).2
+    · intro hx
+      have hxbox : x ∈ boxOf S hS hdisj := hBsub hx
+      unfold boxOf at hxbox
+      rw [Finset.mem_image] at hxbox
+      obtain ⟨v, _, rfl⟩ := hxbox
+      rw [Finset.mem_image]
+      refine ⟨v, ?_, rfl⟩
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
+  have hHcard : H.card = 10 := by
+    have hc := congrArg Finset.card hHimg
+    rw [Finset.card_image_of_injective _ (boxWord_injective S hS hdisj)] at hc
+    omega
+  have hmem_pair := mem_S_eq_symAt S hS p hp
+  have hHle8 : H.card ≤ 8 := by
+    rcases hmem_pair with ha0 | ha1
+    · have hsub : H ⊆ Finset.univ.filter (fun v : Cube4 => v p = true) := by
+        intro v hv
+        rw [Finset.mem_filter] at hv
+        have hb : boxWord S hS hdisj v ∈ B := hv.2
+        have hne : (boxWord S hS hdisj v).val p ≠ a := havoid _ hb p
+        have hvbit : (boxWord S hS hdisj v).val p = symAt S hS p (v p) := rfl
+        rw [Finset.mem_filter]
+        refine ⟨Finset.mem_univ _, ?_⟩
+        cases hvp : v p
+        · exfalso
+          apply hne
+          rw [hvbit, hvp]
+          exact ha0.symm
+        · rfl
+      calc H.card ≤ (Finset.univ.filter (fun v : Cube4 => v p = true)).card :=
+            Finset.card_le_card hsub
+        _ = 8 := card_cube_fixed_bit p true
+    · have hsub : H ⊆ Finset.univ.filter (fun v : Cube4 => v p = false) := by
+        intro v hv
+        rw [Finset.mem_filter] at hv
+        have hb : boxWord S hS hdisj v ∈ B := hv.2
+        have hne : (boxWord S hS hdisj v).val p ≠ a := havoid _ hb p
+        have hvbit : (boxWord S hS hdisj v).val p = symAt S hS p (v p) := rfl
+        rw [Finset.mem_filter]
+        refine ⟨Finset.mem_univ _, ?_⟩
+        cases hvp : v p
+        · rfl
+        · exfalso
+          apply hne
+          rw [hvbit, hvp]
+          exact ha1.symm
+      calc H.card ≤ (Finset.univ.filter (fun v : Cube4 => v p = false)).card :=
+            Finset.card_le_card hsub
+        _ = 8 := card_cube_fixed_bit p false
+  omega
+
+
 end BoxShadow
 
 end
