@@ -791,5 +791,52 @@ theorem plain_state_14_12_ge_298
   rw [hplainEq] at hplain
   exact hge.trans hplain
 
+
+def target1511 : List ℕ := [15, 11, 0, 0, 0, 0, 0, 0, 0, 0]
+
+lemma plainBound_1511_ge_298 :
+    (List.range 12).all (fun i =>
+      decide (298 ≤ plainBoundListFull 9 4 26 (15 + i) target1511 phi94small)) = true := by
+  decide
+
+/-- The `(15,11)` two-slice state also clears `298` by plain recursion. -/
+theorem plain_state_15_11_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target1511) :
+    298 ≤ external_neighbors S := by
+  let a : Fin 10 → ℕ := fun s => (sliceAt S s).card
+  let P := (projectionPool S).card
+  have hPle : P ≤ 26 := by
+    dsimp only [P, projectionPool]
+    exact (Finset.card_image_le (s := S) (f := projLast)).trans_eq hS
+  have hPge : 15 ≤ P := by
+    have hmem15 : (15 : ℕ) ∈ sortedSliceList 9 a := by
+      rw [hpart]
+      simp [target1511]
+    rw [mem_sortedSliceList_iff] at hmem15
+    obtain ⟨s, hs⟩ := hmem15
+    dsimp only [a] at hs
+    have hle := Finset.card_le_card (sliceAt_subset_pool S s)
+    dsimp only [P]
+    omega
+  have hmem : P - 15 ∈ List.range 12 := by
+    rw [List.mem_range]
+    omega
+  have hcheck := List.all_eq_true.mp plainBound_1511_ge_298 (P - 15) hmem
+  have hPsub : 15 + (P - 15) = P := by omega
+  rw [hPsub] at hcheck
+  have hge : 298 ≤ plainBoundListFull 9 4 26 P target1511 phi94small := by
+    simpa using hcheck
+  have hplainEq : plainBound 9 4 26 P a phi94small =
+      plainBoundListFull 9 4 26 P target1511 phi94small := by
+    dsimp only [a]
+    rw [plainBound_eq_listFull, ← hpart]
+    exact (plainBoundListFull_perm 9 4 26 P phi94small
+      (sortedSliceList_perm 9 (fun s : Fin 10 => (sliceAt S s).card))).symm
+  have hplain := plainBound_A10_5_le_external_neighbors S hS
+  dsimp only [a, P] at hplainEq
+  rw [hplainEq] at hplain
+  exact hge.trans hplain
+
 end
 end Arrangement
