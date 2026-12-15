@@ -77,8 +77,9 @@ The lower profile values used here are independently reproducible with
   distance layers and check the degree, shadow, swap, and codegree facts used by
   the rooted bounds.
 - `scripts/check_o3_degree_codegree_lp.py` checks the outward-boundary tables
-  for the two outer layers. Its current solver-based dual-bound checks are
-  reproducible numerical certificates, not yet exact rational/Lean proofs.
+  for the two outer layers. `scripts/verify_o3_exact_duals.py` verifies 270
+  rational dual certificates using exact `Fraction` arithmetic, with no solver
+  required. The solver is only needed to regenerate candidate duals.
 - `scripts/check_rooted_profile_bound.py` combines those constants with the
   two-layer root count.
 - `scripts/check_slice_identity.py` checks the exact slice identity on random
@@ -92,10 +93,8 @@ The lower profile values used here are independently reproducible with
 
 ## Remaining work before claiming a theorem
 
-1. Turn the rooted-layer LP outputs into exact, checkable dual certificates (and
-   make the finite layer calculations part of the proof artifact).
-2. Audit every hypothesis in the slice and absorption inequalities against the
+1. Audit every hypothesis in the slice and absorption inequalities against the
    written proof, not only against a second implementation.
-3. Formalize the slice identity, the plain recursion, the rooted inequalities,
+2. Formalize the slice identity, the plain recursion, the rooted inequalities,
    and the final finite arithmetic in Lean. Until then, the result is a strongly
    checked computer-assisted proof route, not a completed formal capstone.

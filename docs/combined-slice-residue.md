@@ -12,6 +12,8 @@ state, `(16,10), P=16`, which is closed separately by plain recursion (see
   degree-5 swap vertices in `H={distance>=3}`.
 - `scripts/check_o3_degree_codegree_lp.py` certifies the `A(9,4)` and
   `A(8,3)` outward `H`-boundary LP tables by dual bounds.
+- `scripts/verify_o3_exact_duals.py` independently verifies the 270 stored
+  rational dual certificates with exact arithmetic; it does not call a solver.
 - `scripts/a94_degree_augmented.py` and
   `scripts/combined_slice_residue.py` evaluate the proved recurrences.
 
