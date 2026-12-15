@@ -199,7 +199,8 @@ theorem cross_collisions_mapVertex {f : Fin n → Fin m} {U : Finset (Fin n)}
       have hgw : g w = w' := by
         apply Subtype.ext
         funext r
-        simp only [g, w]
+        dsimp only [g]
+        rw [mapVertex_apply hf hkm w hwU]
         exact hsf r
       have hwDom : w ∈ Dom := by
         simp [Dom, hwU]
@@ -221,21 +222,19 @@ theorem cross_collisions_mapVertex {f : Fin n → Fin m} {U : Finset (Fin n)}
     apply Finset.sum_congr rfl
     intro w hw
     have hwU : SymbolsIn U w := by simpa [Dom] using hw
-    have hG : G = V.image g := rfl
-    rw [← hG]
     change mult (V.image (mapVertex (k := k) f hf hkm))
         (mapVertex (k := k) f hf hkm w) - 1 = mult V w - 1
     rw [mult_mapVertex_eq hf hkm V hVU w hwU]
   have hVsum : cross_collisions V = ∑ w ∈ Dom, (mult V w - 1) := by
     rw [cross_collisions_eq_sum]
-    apply Finset.sum_subset (Finset.subset_univ Dom)
-    intro x _ hx
-    have hnot : ¬ SymbolsIn U x := by simpa [Dom] using hx
-    have hlt : mult V x < 2 := by
-      by_contra hge
-      have hge2 : 2 ≤ mult V x := by omega
-      exact hnot (symbolsIn_of_mult_ge_two hVU x hge2)
-    omega
+    exact (Finset.sum_subset (Finset.subset_univ Dom) (by
+      intro x _ hx
+      have hnot : ¬ SymbolsIn U x := by simpa [Dom] using hx
+      have hlt : mult V x < 2 := by
+        by_contra hge
+        have hge2 : 2 ≤ mult V x := by omega
+        exact hnot (symbolsIn_of_mult_ge_two hVU x hge2)
+      omega)).symm
   rw [hGsum, hDomMap, hDomEq]
   exact hVsum.symm
 
@@ -268,35 +267,45 @@ lemma symbolsIn_usedSymbols {n k : ℕ} (V : Finset (ArrVertex n k))
 
 /-- **Freezing.** Every `R`-set in an arbitrarily large alphabet can be relabeled
 into `A(k*R,k)` without changing its root count or its cross-collision count. -/
-theorem exists_relabel_to_kR {n k R : ℕ} (V : Finset (ArrVertex n k))
-    (hcard : V.card = R) :
+theorem exists_relabel_to_kR {n k R : ℕ} (hk : 0 < k)
+    (V : Finset (ArrVertex n k)) (hcard : V.card = R) :
     ∃ W : Finset (ArrVertex (k * R) k),
       W.card = R ∧
       sum_unique_roots W = sum_unique_roots V ∧
       cross_collisions W = cross_collisions V := by
   classical
   by_cases hR0 : R = 0
-  · have hVempty : V = ∅ := Finset.card_eq_zero.mp (by omega)
+  · have hVcard0 : V.card = 0 := by omega
+    have hVempty : V = ∅ := Finset.card_eq_zero.mp hVcard0
     subst V
-    refine ⟨∅, by simp, ?_, ?_⟩ <;> simp [sum_unique_roots, unique_roots, cross_collisions,
-      total_coord_edges, coord_boundary]
+    have hX0 {m : ℕ} : cross_collisions (∅ : Finset (ArrVertex m k)) = 0 := by
+      rw [cross_collisions_eq_sum]
+      apply Finset.sum_eq_zero
+      intro w _
+      have hm : mult (∅ : Finset (ArrVertex m k)) w = 0 := by
+        unfold mult
+        simp [coord_boundary]
+      simp [hm]
+    refine ⟨∅, by simp [hR0], ?_, ?_⟩
+    · rfl
+    · rw [hX0, hX0]
   · have hRpos : 0 < R := Nat.pos_of_ne_zero hR0
     let U := usedSymbols V
     have hUle : U.card ≤ k * R := by
       rw [Nat.mul_comm]
       exact (usedSymbols_card_le V).trans (by rw [hcard])
-    have hkm : k ≤ k * R := by
-      have hk0 : 0 < k ∨ k = 0 := Nat.eq_zero_or_pos k
-      rcases hk0 with hkpos | rfl
-      · exact Nat.le_mul_of_pos_right k hRpos
-      · simp
-    let e : U ≃ Fin U.card := Fintype.equivFin U
+    have hkm : k ≤ k * R := Nat.le_mul_of_pos_right k hRpos
+    have hkR : 0 < k * R := Nat.mul_pos hk hRpos
+    let e : U ≃ Fin U.card := Finset.equivFinOfCardEq rfl
     let f : Fin n → Fin (k * R) := fun a =>
-      if ha : a ∈ U then Fin.castLE hUle (e ⟨a, ha⟩) else 0
+      if ha : a ∈ U then Fin.castLE hUle (e ⟨a, ha⟩) else ⟨0, hkR⟩
     have hfU : Set.InjOn f (U : Set (Fin n)) := by
       intro a ha b hb hab
-      simp only [f, ha, hb, dite_true] at hab
-      have he : e ⟨a, ha⟩ = e ⟨b, hb⟩ := Fin.castLE_injective hUle hab
+      have haU : a ∈ U := by simpa using ha
+      have hbU : b ∈ U := by simpa using hb
+      dsimp only [f] at hab
+      simp only [haU, hbU, ↓reduceDIte] at hab
+      have he : e ⟨a, haU⟩ = e ⟨b, hbU⟩ := Fin.castLE_injective hUle hab
       have := e.injective he
       exact congrArg Subtype.val this
     let W := V.image (mapVertex (k := k) f hfU hkm)

@@ -8,6 +8,7 @@ import Arrangement.A105HammingCut
 import Arrangement.PenaltyExact
 import Arrangement.Phase
 import Arrangement.AlphabetLocalization
+import Arrangement.AlphabetFreeze
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 
@@ -152,6 +153,18 @@ theorem alphabet_localization {n n' k : ℕ} (h : n ≤ n')
     sum_unique_roots (V.image (embedVertex h)) = sum_unique_roots V ∧
     cross_collisions (V.image (embedVertex h)) = cross_collisions V :=
   ⟨sum_unique_roots_embed h V, cross_collisions_embed h V⟩
+
+/-- **Freezing the defect–collision hull.** For `k > 0`, every `R`-set in any
+`A(n,k)` relabels into `A(k·R,k)` with the same root count (hence defect) and
+the same cross-collision count. Thus the hull `C_{n,k,R}` depends only on
+`(k,R)` once `n ≥ k·R`. -/
+theorem alphabet_hull_freezes {n k R : ℕ} (hk : 0 < k)
+    (V : Finset (ArrVertex n k)) (hcard : V.card = R) :
+    ∃ W : Finset (ArrVertex (k * R) k),
+      W.card = R ∧
+      sum_unique_roots W = sum_unique_roots V ∧
+      cross_collisions W = cross_collisions V :=
+  exists_relabel_to_kR hk V hcard
 
 /-! ## §2 Unconditional boundary sandwich -/
 
