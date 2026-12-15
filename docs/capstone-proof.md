@@ -1,86 +1,151 @@
-# Capstone route for Phi_{10,5}(26) = 298: single index of every ingredient
+# Capstone route for Phi_{10,5}(26) = 298
 
-Status: **not a finished proof.** This file lists each inequality the
-slice-DP route uses, what certifies it, and what has and has not been checked.
-Superseded claims (net `+5` per extra word, the `6r` count, "(19,1^7) closed",
-the folded-compression conjecture, the narrow reduction) are not used.
+Status: every `(partition, P)` slice state at `A(10,5), R=26` now has a proved
+lower bound at least `298`, conditional on the finite local checks and the
+computational evaluations indexed below. The result is a paper/computational
+finite local-structure proof, not a Lean-formalised proof. Superseded claims
+(net `+5` per extra word, the `6r` count, "(19,1^7) closed", the
+folded-compression conjecture, and the narrow reduction) are not used.
 
 ## Route
 
-For `S` in `A(10,5)`, `|S|=26`, slice by any coordinate: partition `lambda` of
-26 into symbol classes, `P` = number of distinct projection words.
+For `S` in `A(10,5)`, `|S|=26`, slice by any coordinate. Let the symbol-class
+partition be `lambda`, and let `P` be the number of distinct projection words.
+The exact slice identity is
 
-1. **Slice identity** (exact): `|N(S)| = (m+1)P - R + sum_i |dQ_i \ P|`, `m=5`.
-   Code: `slice_induction_bound.slice_lower_bound`. Lean: not yet.
-2. **Plain recursion** `L_{n,k}(R)` from slices one level down (proved lower
-   bounds; base `A(7,2)`). Code: `slice_induction_bound.make_bounds`.
-3. **Rooted layered bound** at a maximum-degree vertex: `L1`, `B_min`, shadow
-   `c3*t2 - C(t2,2) - t3`, outward `h(t3)` LP table. Constants certified by
-   `check_layer_constants.py n k` (BFS) and `check_o3_degree_codegree_lp.py`
-   (dual bounds); `check_rooted_profile_bound.py`.
-4. **Degree-augmented lift** of the A(8,3) and A(9,4) profiles:
-   `a94_degree_augmented.py`, `combined_slice_residue.build_profiles`.
-5. **Combined state bound** (global max degree `e`, exact incidence allocation,
-   extra-word symbol budget, source-slice correction):
-   `combined_slice_residue.py` leaves 4 states, 2 partitions.
-6. **Separately closed states**: `(21,1^5), P=21` (concentrated identity,
-   `rooted-profile-analysis.md`); `(a,1^r)` via `singleton_star_v2.py --lift`.
-7. **(16,10), P=16**: at A(9,4), R=16 the only plain state <=131 is (8,8), P=8
-   (`list_low_slice_states.py 5 4 16 133`), forcing a binary 4-box; box count
-   gives 70+128+100 = 298, non-box gives 70+132+96 = 298.
-8. **(18,2,2,1^4), P=24..26**: closed only conditionally on the 18-slice being
-   the maximum-defect ternary lift (`two-slice-relative-boundary.md`, bounds
-   328-330). **Open:** non-maximum-defect 18-slices (need |dQ| >= 147 stability,
-   suggested by annealing: values 146, 148 only).
+```text
+|N(S)| = (m+1)P - R + sum_i |dQ_i \ P|,     m=5, R=26.
+```
+
+The proof proceeds in these steps.
+
+1. **Plain recursion.** Lower bounds `L_{n,k}(R)` for slices one level down,
+   starting from exact small-level bounds. The recursion uses only the slice
+   identity and exact symbol/projection incidence constraints ("active" and
+   "inactive" symbols have capacities `P-a_i` and `P`). Code:
+   `slice_induction_bound.make_bounds`; independent check:
+   `check_plain_recursion_independent.py`.
+2. **Rooted layered bound.** At a vertex of internal `Q`-degree `d`, the
+   graph-distance layers give layer `L1`, the degree lower bound
+   `B_min(k-1,m,d)`, the shadow term
+   `max(0, c3*t2 - C(t2,2) - t3)`, and the outward `H`-boundary LP table
+   `h(t3)`. Local constants are certified by BFS in
+   `check_layer_constants.py n k` and by dual-bound integer programming in
+   `check_o3_degree_codegree_lp.py`.
+3. **Degree-augmented lift.** Applying the rooted bound to the largest slice
+   and the incidence-clique absorption cap to the smaller slices lifts the
+   `A(8,3)` and `A(9,4)` profiles. Code: `a94_degree_augmented.py`,
+   `combined_slice_residue.build_profiles`. The resulting proved profiles are
+
+   ```text
+   A(8,3): 15 24 32 36 43 46 49 48 55 58 61 60 66 68 71 70
+           73 72 76 76 76 76 80 81 82 82
+   A(9,4): 20 34 47 56 68 76 84 88 99 104 112 116 123 126 129 128
+           139 144 152 156 163 166 169 168 177 180
+   ```
+
+   (These values are lower bounds; they stay at or below the fold-model upper
+   bounds at every size.)
+4. **Global maximum-degree bound.** For a fixed largest slice `Q_1` of size
+   `a_1` and `P=a_1+x`, let `e` be the maximum number of neighbours in `Q_1`
+   over all injective `(k-1)`-tuples. A smaller slice of size `b` absorbs at
+   most `b*min(c,e)+x` boundary points, where
+   `c=max((k-1)(m-1),m)` and the `x` term accounts for extra projection words.
+   The largest slice contributes `G(e)`, the minimum over the valid inside-root,
+   outside-root, and exceptional cases. For `e<=m+1=6`, the unconditional base
+   profile remains an admissible candidate (a projection tuple containing the
+   large slice's fixed symbol is outside the `A(9,4)` host and has `Q`-degree
+   at most `6`). The exact incidence allocation is minimised over `e`.
+5. **Extra-word symbol budget.** If there are `r` small slices, an extra
+   projection word avoiding the large slice's symbol can be absorbed into at
+   most `min(r,5)` small-slice boundaries; one containing that symbol can be
+   absorbed into at most `min(r,6)`. Since every extra word is itself a
+   projection of at least one small slice, it cannot absorb that source slice's
+   boundary. Subtracting one source is conservative, giving caps
+
+   ```text
+   M0 = max(0, min(r,5) - 1),   M1 = max(0, min(r,6) - 1).
+   ```
+
+   An exact small DP over active incidences and the aggregate budget
+   `M0*x + (M1-M0)*f_1` minimises the residual. Code:
+   `combined_slice_residue.py`.
+
+The combined calculation gives
+
+```text
+Plain recursion survivors: 482 of 30295 (partition,P) pairs
+Ordinary combined survivors: 9 pairs across 4 partitions
+After source-corrected extra-word budget: 1 pair across 1 partition
+(296, (16, 10), 16)
+```
+
+The remaining state `(16,10), P=16` is closed by plain recursion alone, as
+follows.
+
+## Closing `(16,10), P=16` by plain recursion
+
+Here the projection pool is the 16-point large slice itself, so for the
+10-point small slice `B subset Q`,
+
+```text
+|N(S)| = 70 + |dQ| + |d(B) \ Q|,     Q in A(9,4), |Q|=16, |B|=10.
+```
+
+Using plain recursion at `A(9,4), R=16`, the only state with bound at most
+`131` is `(8,8), P=8` with bound `128` (verified by
+`list_low_slice_states.py 5 4 16 131`). Thus if `|dQ|<=131`, every coordinate
+of `Q` uses exactly two symbols, each eight times; the four symbol pairs must
+be disjoint, so `Q` is an embedded binary 4-box `Q_4`.
+
+* **Box case.** Let `C=Q_4 \ B`, `|C|=6`. For each coordinate line, an
+  occupied line contributes `m-1=4` external neighbours, and a line is
+  unoccupied exactly when both its box endpoints lie in `C`. Hence
+
+  ```text
+  |d(B) \ Q_4| = 4 * sum_p |pi_p(B)| = 4*(32 - e_{Q_4}(C)).
+  ```
+
+  The maximum number of cube edges induced by six vertices of `Q_4` is `7`
+  (split by one coordinate and use the elementary 3-cube and 2-cube bounds),
+  so `sum_p |pi_p(B)| >= 25` and `|d(B)\Q_4| >= 100`. Also `|dQ_4|=128`, giving
+
+  ```text
+  |N(S)| >= 70 + 128 + 100 = 298.
+  ```
+
+* **Non-box case.** Since the only state `<=131` forces the box, any non-box
+  `Q` has `|dQ|>=132`. Plain recursion gives `|d(B)|>=102` at `A(9,4), R=10`;
+  at most the six points of `Q\B` can absorb `B`'s boundary inside `Q`.
+  Therefore
+
+  ```text
+  |N(S)| >= 70 + 132 + (102-6) = 298.
+  ```
+
+This closes `(16,10), P=16` without the lifted profiles, the
+maximum-defect classification, or the folded-compression/narrow reductions.
+
+The separate star state `(21,1^5), P=21` is covered by the rooted concentration
+argument in `rooted-profile-analysis.md` (and the current combined bound also
+reaches at least `298`); all other states are at or above `298` by the
+combined bound.
 
 ## Verification status
 
-| Check | Script | Result |
-|---|---|---|
-| Profile vs annealing, A(8,3), A(9,4), R=2..26 | `regress_profile_vs_anneal.py` | 0 violations |
-| Per-state gate, A(10,5) R=26, star seeds | `regress_state_bound_a105.py` | 0 violations, margin >= 7 |
-| Same, Hamming-ball seeds (N=298) | `... 5 ball` | 0 violations, margin 0 at (13,13), (14,12) |
-| (16,10) box family | `... box` | min N = 298 |
-| (18,2,2,1^4) lift family | `... lift` | min N = 390 (random small slices) |
-| Slice identity (step 1) exact on 300 random sets each, A(10,5), A(9,4) | `check_slice_identity.py` | 0 failures |
-| Plain recursion (step 2) reimplemented from the identity: L_{9,4} and 482 pairs / 95 partitions reproduced | `check_plain_recursion_independent.py` | matches |
-| Rooted A(8,3) layered bound vs exhaustive ball subsets, d=0..15 | `check_rooted83_ball.py` | equal at every d |
-| Rooted A(8,3) bound beyond the ball (annealed, a=8..26, d=5..15) | `check_rooted83_anneal.py` | 0 violations; tight at a=17,d=15 (94 vs 94) |
-| Independent reimplementation of step 5 (combined bound; plain part only is done) | -- | **not done** |
-| Lean | -- | **not done** (slice identity, plain recursion first) |
+| Check | Script / run | Result |
+| --- | --- | --- |
+| Exact slice identity on random sets, `A(10,5)` and `A(9,4)` | `check_slice_identity.py` | 0 failures |
+| Plain recursion independently reimplemented from the identity | `check_plain_recursion_independent.py` | matches; 482 pairs / 95 partitions reproduced |
+| Rooted `A(8,3)` bound vs exhaustive ball subsets, `d=0..15` | `check_rooted83_ball.py` | equal at every `d` |
+| Rooted `A(8,3)` bound beyond the ball (annealed) | `check_rooted83_anneal.py` | 0 violations; tight at `a=17,d=15` |
+| Profile vs annealing, `A(8,3)` and `A(9,4)`, `R=2..26` | `regress_profile_vs_anneal.py` | 0 violations |
+| Per-state gate, `A(10,5) R=26`, star/ball/box seeds | `regress_state_bound_a105.py` | 0 violations; ball seeds hit `N=298` with zero slack at `(13,13)`, `(14,12)` |
+| Per-state lift family, `(18,2,2,1^4)`-type states | `regress_state_bound_a105.py ... lift` | 0 violations (light sample: 112 states) |
+| Independent reimplementation of combined bound | `independent_combined.py` | matches all 30,295 canonical per-state values exactly; same 1 survivor |
+| Lean formalisation | — | not done (slice identity and plain recursion first) |
 
-## Finding: the 18-slice residue is not a single state
-
-`list_low_slice_states.py 5 4 18 147` (plain recursion, A(9,4)) lists many
-states with bound <= 147, e.g. (13,1^5) P=13..16 at 139, (14,1^4) at 142,
-(8,8,1,1) at 142, (12,2,1^4) at 144, (9,9) at 144, (10,8) at 146. Unlike R=16
-(only (8,8), P=8 below 132), the plain recursion does **not** force the ternary
-lift. The stability lemma for 18-sets therefore needs the lifted/combined
-A(9,4)-level bound (the same residue-finder run one level down), which is not
-yet implemented as a state lister.
-
-Update: `list_low_combined_a94.py 18 148` (combined/lifted bound over A(8,3)
-slices) leaves only five states: (8,8,2) P=8 (144) and P=9 (147), (8,8,1,1) P=9
-(146), (9,9) P=9 (146), (10,8) P=10 (146). So an 18-set with |dQ| <= 147 has
-every coordinate in one of these two-big-slice shapes (3, 4 or 2 symbols per
-coordinate), consistent with the ternary lift (3x2x2x2 + 2). Remaining step:
-classify the 18-sets whose four coordinates all lie in these states (finite,
-structural), which would give the stability lemma without the maximum-defect
-classification.
-
-Structural consequence (immediate from the five states): in each coordinate p
-two symbols `a_p,b_p` carry >= 16 of the 18 points (all of them for (9,9) and
-(10,8)), so at most 2 points leave `{a_p,b_p}` per coordinate. Hence an 18-set
-with |dQ| <= 147 has a *core* C = S ∩ prod_p {a_p,b_p}, a subset of a 2x2x2x2
-box, with |C| >= 18 - 8 = 10, and at most 8 exceptional points. The exact
-classification then reduces to subsets C of the 16-box (about 2^16 up to the
-cube's symmetry) plus <= 8 exceptional points each lying one or two flips from
-the box; this finite search is not yet implemented.
-
-## Open items
-
-* Stability for non-maximum-defect 18-slices (step 8), or a direct proof that
-  `|dQ| >= 147` implies the ternary lift.
-* Independent reimplementation of the combined bound, diffed state by state.
-* Passing the gates is evidence, not proof; the code's per-state values must be
-  re-derived by hand before the 298 claim is made.
+Passing these finite checks is computational evidence plus the written
+inequalities; it is not a Lean certificate. The mathematical proof rests on
+the exact slice identity, the proved recurrences, the BFS-checked layer
+constants, the LP dual-bound tables, and the finite state coverage above.

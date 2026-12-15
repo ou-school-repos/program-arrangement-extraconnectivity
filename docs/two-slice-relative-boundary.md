@@ -1,5 +1,12 @@
 # Relative boundary for the `(16,10)` slice pair
 
+Status note: this note contains local derivations made before the final
+plain-recursion closure. The top-level `(18,2,2,1⁴)` states are closed by the
+source-slice correction in `scripts/combined_slice_residue.py`; the `(16,10),
+P=16` state is closed by the plain-recursion binary-box argument recorded in
+`docs/capstone-proof.md`. The sections below are retained as supporting local
+calculations and are not additional hypotheses of the capstone.
+
 This note records the remaining local issue for `A(10,5)`, `R=26`. The
 source-slice refinement in `scripts/combined_slice_residue.py` closes the three
 `(18,2,2,1⁴)` cases; only `(16,10)` with projection-union size `P=16` survives
@@ -143,31 +150,28 @@ collision term can compensate for a defect below its maximum. This is the
 specific obstruction; the box argument should not be extrapolated to arbitrary
 `Q` without an additional inequality.
 
-There is a sharper near-equality form. Put
-`δ_Q=|∂Q|−128`, `δ_B=|∂B|−104`, and
+There is a sharper near-equality form. Put `δ_Q=|∂Q|−128`, `δ_B=|∂B|−104`, and
 `a=|∂B∩Q|=|N(B)∩(Q\\B)|`. Then
 
 ```text
 |N(S)| = 302 + δ_Q + δ_B − a.
 ```
 
-A counterexample below 298 would therefore require either `a≥5` and
-`δ_Q+δ_B=0`, or `a=6` and `δ_Q+δ_B=1`. All other cases already give 298.
-Equivalently, it is enough to prove the relative stability inequality
+A counterexample below 298 would therefore require either `a≥5` and `δ_Q+δ_B=0`,
+or `a=6` and `δ_Q+δ_B=1`. All other cases already give 298. Equivalently, it is
+enough to prove the relative stability inequality
 
 ```text
 |N(B)∩(Q\\B)| ≤ 4 + (|∂Q|−128) + (|∂B|−104).
 ```
 
-Equality occurs for the standard initial segment `B={0,…,9}` in the binary
-`Q₄`: its cube boundary is the six-point complement, so
-`|∂B|=4·25+6=106`; also `|∂Q|=128` and all six points of `Q\\B` lie in
-`∂B`.
+Equality occurs for the standard initial segment `B={0,…,9}` in the binary `Q₄`:
+its cube boundary is the six-point complement, so `|∂B|=4·25+6=106`; also
+`|∂Q|=128` and all six points of `Q\\B` lie in `∂B`.
 
 The same target has a line-incidence form. For `S⊆A(9,4)`, let `L(S)` be its
-number of occupied coordinate lines and
-`I(S)=Σ_{L:S∩L≠∅}(6−|S∩L|)`. Since each point lies on four lines,
-`I(S)=20|S|−6D(S)`, where `D(S)=Σ_L(|S∩L|−1)`. Also
+number of occupied coordinate lines and `I(S)=Σ_{L:S∩L≠∅}(6−|S∩L|)`. Since each
+point lies on four lines, `I(S)=20|S|−6D(S)`, where `D(S)=Σ_L(|S∩L|−1)`. Also
 `|∂S|=I(S)−X(S)`, with `X(S)` the excess multiplicity of external boundary
 points. For nested `B⊆Q`, this gives the exact identity
 
@@ -176,8 +180,7 @@ points. For nested `B⊆Q`, this gives the exact identity
 a = |∂B∩Q|.
 ```
 
-Using `D(Q)≤E(16)=32` and `D(B)≤E(10)=15`, put
-`u=32−D(Q)` and `v=15−D(B)`. Then
+Using `D(Q)≤E(16)=32` and `D(B)≤E(10)=15`, put `u=32−D(Q)` and `v=15−D(B)`. Then
 
 ```text
 |∂Q| + |∂B \ Q| = 238 + 6(u+v) − [X(Q)+X(B)+a].
@@ -196,20 +199,20 @@ There is an equivalent formulation that removes the defect variables. Put
 Z_Q(C) = |(N(Q) \\ Q) \\ (N(Q\\C) \\ Q)|.
 ```
 
-Because `N(B)\\Q` is contained in `N(Q)\\Q`,
-`|∂Q|+|∂B\\Q|=2|∂Q|−Z_Q(C)`. The unresolved pair therefore reduces exactly to
-`Z_Q(C)≤2|∂Q|−228`. In the only undecided range this says:
+Because `N(B)\\Q` is contained in `N(Q)\\Q`, `|∂Q|+|∂B\\Q|=2|∂Q|−Z_Q(C)`. The
+unresolved pair therefore reduces exactly to `Z_Q(C)≤2|∂Q|−228`. In the only
+undecided range this says:
 
 ```text
 |∂Q|=128  =>  Z_Q(C)≤28,
 |∂Q|=129  =>  Z_Q(C)≤30.
 ```
 
-Each lost boundary vertex is adjacent to `Q` but has no neighbour in `B`, so
-all its neighbours in `Q` lie in the six-set `C`. For the binary 4-box, a lost
+Each lost boundary vertex is adjacent to `Q` but has no neighbour in `B`, so all
+its neighbours in `Q` lie in the six-set `C`. For the binary 4-box, a lost
 vertex lies on a coordinate line whose two box points both belong to `C`; each
-such cube edge contributes four lost vertices. Hence
-`Z_Q(C)=4e_{Q_4}(C)≤28`. The remaining structural question is whether a
-16-set with boundary 128 or 129 can have a six-point set `C` shielding more
-than 28 or 30 outer-boundary vertices, respectively. This is the same relative
-stability problem in a form that may admit a direct shadow or codegree bound.
+such cube edge contributes four lost vertices. Hence `Z_Q(C)=4e_{Q_4}(C)≤28`.
+The remaining structural question is whether a 16-set with boundary 128 or 129
+can have a six-point set `C` shielding more than 28 or 30 outer-boundary
+vertices, respectively. This is the same relative stability problem in a form
+that may admit a direct shadow or codegree bound.
