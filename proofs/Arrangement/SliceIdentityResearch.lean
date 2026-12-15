@@ -726,6 +726,31 @@ theorem extSet_filter_unoccupied_eq (S : Finset (ArrVertex n (k + 1))) :
     exact Finset.mem_filter.mpr
       ⟨(unoccupiedPoolExt_subset_extSet S) hw, hw'.2⟩
 
+/-- The external boundary splits into disjoint parts according to whether the
+last-coordinate slice symbol is occupied by the original set. -/
+theorem extSet_partition_by_last_symbol (S : Finset (ArrVertex n (k + 1))) :
+    extSet S = unoccupiedPoolExt S ∪
+      (extSet S).filter (fun w => lastSym w ∈ occupiedLastSymbols S) := by
+  rw [← extSet_filter_unoccupied_eq]
+  ext w
+  simp only [Finset.mem_union, Finset.mem_filter]
+  constructor
+  · intro hw
+    by_cases ho : lastSym w ∈ occupiedLastSymbols S
+    · exact Or.inr ⟨hw, ho⟩
+    · exact Or.inl ⟨hw, ho⟩
+  · rintro (⟨hw, _⟩ | ⟨hw, _⟩) <;> exact hw
+
+/-- The two parts of `extSet_partition_by_last_symbol` are disjoint because
+they occupy disjoint last-coordinate symbol classes. -/
+theorem disjoint_unoccupied_occupied_extSet (S : Finset (ArrVertex n (k + 1))) :
+    Disjoint (unoccupiedPoolExt S)
+      ((extSet S).filter (fun w => lastSym w ∈ occupiedLastSymbols S)) := by
+  rw [← extSet_filter_unoccupied_eq]
+  apply Finset.disjoint_left.mpr
+  intro w hw₁ hw₂
+  exact (Finset.mem_filter.mp hw₁).2 (Finset.mem_filter.mp hw₂).2
+
 /-- Exact slice identity in `A(n, k+1)`:
 the external boundary equals the pool lifts outside `S`, plus the boundary of
 every last-coordinate slice outside the projection pool. -/
