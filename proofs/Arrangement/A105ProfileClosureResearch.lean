@@ -156,6 +156,89 @@ theorem plain_state_26_ge_298
   apply plain_state_target_ge_298 S hS target26 26 (by simp [target26]) hpart
   simpa only [target26] using cert26
 
+
+/-- Sorted slice targets of support size at most three whose plain bound
+clears 298 for every feasible projection-pool size. -/
+def closedTargets3 : List (ℕ × List ℕ) := [
+  (26, [26, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (20, [20, 6, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (20, [20, 3, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (19, [19, 7, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (19, [19, 5, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (19, [19, 4, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (18, [18, 8, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (18, [18, 7, 1, 0, 0, 0, 0, 0, 0, 0]),
+  (18, [18, 6, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (18, [18, 5, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (18, [18, 4, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (17, [17, 9, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (17, [17, 7, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (17, [17, 6, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (17, [17, 5, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (16, [16, 8, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (16, [16, 7, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (16, [16, 6, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (16, [16, 5, 5, 0, 0, 0, 0, 0, 0, 0]),
+  (15, [15, 11, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (15, [15, 9, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (15, [15, 8, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (15, [15, 7, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (15, [15, 6, 5, 0, 0, 0, 0, 0, 0, 0]),
+  (14, [14, 12, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (14, [14, 10, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (14, [14, 9, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (14, [14, 8, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (14, [14, 7, 5, 0, 0, 0, 0, 0, 0, 0]),
+  (14, [14, 6, 6, 0, 0, 0, 0, 0, 0, 0]),
+  (13, [13, 13, 0, 0, 0, 0, 0, 0, 0, 0]),
+  (13, [13, 12, 1, 0, 0, 0, 0, 0, 0, 0]),
+  (13, [13, 11, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (13, [13, 10, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (13, [13, 9, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (13, [13, 8, 5, 0, 0, 0, 0, 0, 0, 0]),
+  (13, [13, 7, 6, 0, 0, 0, 0, 0, 0, 0]),
+  (12, [12, 12, 2, 0, 0, 0, 0, 0, 0, 0]),
+  (12, [12, 11, 3, 0, 0, 0, 0, 0, 0, 0]),
+  (12, [12, 10, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (12, [12, 9, 5, 0, 0, 0, 0, 0, 0, 0]),
+  (12, [12, 8, 6, 0, 0, 0, 0, 0, 0, 0]),
+  (12, [12, 7, 7, 0, 0, 0, 0, 0, 0, 0]),
+  (11, [11, 11, 4, 0, 0, 0, 0, 0, 0, 0]),
+  (11, [11, 10, 5, 0, 0, 0, 0, 0, 0, 0]),
+  (11, [11, 9, 6, 0, 0, 0, 0, 0, 0, 0]),
+  (11, [11, 8, 7, 0, 0, 0, 0, 0, 0, 0]),
+  (10, [10, 10, 6, 0, 0, 0, 0, 0, 0, 0]),
+  (10, [10, 9, 7, 0, 0, 0, 0, 0, 0, 0]),
+  (10, [10, 8, 8, 0, 0, 0, 0, 0, 0, 0]),
+  (9, [9, 9, 8, 0, 0, 0, 0, 0, 0, 0])
+]
+
+def checkClosedTargets3 : Bool :=
+  closedTargets3.all fun p =>
+    decide (p.1 ∈ p.2) &&
+    (List.range (27 - p.1)).all fun i =>
+      decide (298 ≤ plainBoundListFull 9 4 26 (p.1 + i) p.2 phi94ext)
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 2000000 in
+lemma checkClosedTargets3_true : checkClosedTargets3 = true := by
+  decide
+
+/-- Any `A(10,5), R=26` set whose sorted slice list is one of the checked
+support-at-most-three targets has at least 298 external neighbours. -/
+theorem plain_state_closed3_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (a : ℕ) (target : List ℕ) (hmt : (a, target) ∈ closedTargets3)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target) :
+    298 ≤ external_neighbors S := by
+  have hall := List.all_eq_true.mp checkClosedTargets3_true (a, target) hmt
+  have hboth : decide (a ∈ target) = true ∧
+      (List.range (27 - a)).all (fun i =>
+        decide (298 ≤ plainBoundListFull 9 4 26 (a + i) target phi94ext)) = true := by
+    simpa using hall
+  have hAmem : a ∈ target := of_decide_eq_true hboth.1
+  exact plain_state_target_ge_298 S hS target a hAmem hpart hboth.2
+
 end
 
 end Arrangement
