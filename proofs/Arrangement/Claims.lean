@@ -155,6 +155,21 @@ theorem profile_lower_of_score_bound {n k R B : ℕ} (hnk : k ≤ n)
   rw [← hprof]
   omega
 
+/-- **Root–collision suppression.** Every set satisfies
+`2·X(V) ≤ (sum_unique_roots V)²`. -/
+theorem root_collision_suppression {n k : ℕ} (V : Finset (ArrVertex n k)) :
+    2 * cross_collisions V ≤ sum_unique_roots V * sum_unique_roots V :=
+  two_mul_cross_collisions_le_sq_roots V
+
+/-- **Universal diagonal lower bound.** For `k ≥ 2`, the frozen defect-0
+diagonal matching forces
+`R² − R ≤ X_max + μ*·D_max`. -/
+theorem slopeThreshold_diagonal_lower {k R : ℕ} (hk : 2 ≤ k) :
+    R * R - R ≤
+      collisionMax k R (maxRealizedDefect k R) +
+        slopeThreshold k R * maxRealizedDefect k R :=
+  charging_le_top_add_slopeThreshold_mul hk
+
 /-- **Alphabet localization.** Embedding a set into a larger alphabet
 (`A(n,k) ↪ A(n',k)`, `n ≤ n'`) leaves both the root count (hence the defect) and
 the cross-collision count unchanged. A vertex reached from `V` through two
