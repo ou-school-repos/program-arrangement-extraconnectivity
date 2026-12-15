@@ -6,7 +6,8 @@ Mirrors the Lean definitions exactly:
   IsBox d S = exists J (|J|=d) and P with |P p|=2 on J, |P p|=1 off J,
               S = { injective v : v_p in P p for all p }
 and checks, for every 2^d-subset S:
-  (defect S == E(2^d)  <->  IsBox d S)  and  (not IsBox -> defect + max(d-1,0) <= E(2^d)).
+  (defect S == E(2^d)  <->  IsBox d S)  and
+  (not IsBox -> defect + max(d-1,0) <= E(2^d)).
 A failure means the Lean Prop (or the paper claim) is wrong as stated.
 """
 
