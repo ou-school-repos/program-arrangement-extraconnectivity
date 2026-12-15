@@ -288,6 +288,14 @@ $$
  \kappa_g(A(n,k))\ge \min_{g+1\le r\le |V(A(n,k))|/2}\Phi_{n,k}(r). \tag{8}
 $$
 
+This reduction is now formalized in `Arrangement.ExtraConnectivity` as
+`gExtraCut_has_small_component` and `boundary_profile_le_gExtraCut`: every
+valid cut has a surviving component of size `r` with `g+1 <= r`,
+`2*r <= |V|`, and `Phi_{n,k}(r) <= |F|`. The Lean result states the witness
+component form, which avoids introducing a separate finite minimum operator;
+the displayed minimum follows by taking the minimum over those admissible
+sizes.
+
 For an upper bound, a candidate `S` must satisfy more than having small
 `|N(S)|`: after deleting `N(S)`, the component `S` and every other surviving
 component must each have at least `g+1` vertices. A residual-connectivity lemma

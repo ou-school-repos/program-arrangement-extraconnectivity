@@ -6,6 +6,7 @@
 -/
 
 import Arrangement.StarCut
+import Arrangement.Capstone
 import Mathlib.Data.ENat.Lattice
 
 set_option autoImplicit false
@@ -114,6 +115,82 @@ lemma componentIn_eq_right {S F T : Finset (ArrVertex n k)}
       exact Or.inr hy
     · exact ReachIn.mono (by rw [hT]; exact Finset.subset_union_right)
         (hFconn x hx y hy)
+
+/-! ## Every valid cut contains a component boundary -/
+
+/-- The external boundary of a component of the surviving graph is contained
+in the deleted cut: otherwise an outside neighbor would join that component. -/
+lemma boundary_component_subset_cut (F : Finset (ArrVertex n k))
+    {x : ArrVertex n k} (_hx : x ∈ Finset.univ \ F) :
+    boundary (componentIn (Finset.univ \ F) x) ⊆ F := by
+  classical
+  let T := Finset.univ \ F
+  let C := componentIn T x
+  intro w hw
+  simp only [boundary, Finset.mem_filter, Finset.mem_univ, true_and] at hw
+  obtain ⟨hwC, u, huC, hadj⟩ := hw
+  have huT : u ∈ T := (Finset.mem_filter.mp huC).1
+  have hxu : ReachIn T x u := (Finset.mem_filter.mp huC).2
+  by_contra hwF
+  have hwT : w ∈ T := Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hwF⟩
+  have huw : ReachIn T u w := ReachIn.single huT hwT hadj
+  have hxw : ReachIn T x w := hxu.trans huw
+  apply hwC
+  change w ∈ componentIn T x
+  exact Finset.mem_filter.mpr ⟨hwT, hxw⟩
+
+/-- An extra cut has a surviving component of admissible size at most half
+the graph, and the component's external boundary is no larger than the cut. -/
+theorem gExtraCut_has_small_component {F : Finset (ArrVertex n k)} {g : ℕ}
+    (hcut : IsGExtraCut F g) :
+    ∃ C : Finset (ArrVertex n k),
+      g + 1 ≤ C.card ∧
+      2 * C.card ≤ Fintype.card (ArrVertex n k) ∧
+      boundary C ⊆ F := by
+  classical
+  obtain ⟨x, hx, y, hy, hsep⟩ := hcut.1
+  let T := Finset.univ \ F
+  let Cx := componentIn T x
+  let Cy := componentIn T y
+  have hxT : x ∈ T := hx
+  have hyT : y ∈ T := hy
+  have hCx : g + 1 ≤ Cx.card := hcut.2 x hx
+  have hCy : g + 1 ≤ Cy.card := hcut.2 y hy
+  have hyNotCx : y ∉ Cx := by
+    intro hyCx
+    exact hsep (Finset.mem_filter.mp hyCx).2
+  have hdisj : Disjoint Cx Cy := by
+    rw [Finset.disjoint_left]
+    intro z hzCx hzCy
+    have hxz : ReachIn T x z := (Finset.mem_filter.mp hzCx).2
+    have hyz : ReachIn T y z := (Finset.mem_filter.mp hzCy).2
+    exact hsep (hxz.trans (ReachIn.symm hyz))
+  have hsum : Cx.card + Cy.card ≤ Fintype.card (ArrVertex n k) := by
+    calc
+      Cx.card + Cy.card = (Cx ∪ Cy).card := (Finset.card_union_of_disjoint hdisj).symm
+      _ ≤ Fintype.card (ArrVertex n k) := Finset.card_le_univ _
+  by_cases hsmall : Cx.card ≤ Cy.card
+  · refine ⟨Cx, hCx, ?_, ?_⟩
+    · omega
+    · exact boundary_component_subset_cut F hxT
+  · refine ⟨Cy, hCy, ?_, ?_⟩
+    · omega
+    · exact boundary_component_subset_cut F hyT
+
+/-- Profile lower bounds transfer to every valid extra cut through one of its
+smaller surviving components. -/
+theorem boundary_profile_le_gExtraCut {F : Finset (ArrVertex n k)} {g : ℕ}
+    (hcut : IsGExtraCut F g) :
+    ∃ r : ℕ, g + 1 ≤ r ∧
+      2 * r ≤ Fintype.card (ArrVertex n k) ∧
+      boundary_profile r n k ≤ F.card := by
+  obtain ⟨C, hsize, hhalf, hboundary⟩ := gExtraCut_has_small_component hcut
+  refine ⟨C.card, hsize, hhalf, ?_⟩
+  calc
+    boundary_profile C.card n k ≤ external_neighbors C :=
+      boundary_profile_le C rfl
+    _ = (boundary C).card := (card_boundary C).symm
+    _ ≤ F.card := Finset.card_le_card hboundary
 
 /-- A partial-star boundary is a valid `g`-extra cut whenever both residual
 components are at least `g + 1`. -/
