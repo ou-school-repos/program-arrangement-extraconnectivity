@@ -201,7 +201,7 @@ lemma singleton_slice_cap_le_two
     have hwQ : w ∈ Q := removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hqQ0
     have hmap_le : (sliceBoundary s Qs ∩ projectionPool S).card ≤
         (Q.filter (fun u => arr_adjacent w u)).card := by
-      let dummy : V72 := dummy72' 
+      let dummy : V72 := dummy72'
       let f : ArrVertex 8 2 → V72 := fun x =>
         if h : Avoids s0 x then removeWord s0 x h else dummy
       apply Finset.card_le_card_of_injOn f
@@ -1037,10 +1037,10 @@ theorem A72_six_set_degree_ge4_boundary_ge_21
   have hsum : 6 ≤ (firstVals Q).card + (secondVals Q).card := by
     dsimp only [L1, L2] at hL1s hL2p hdegEq
     omega
-  have hass := external_neighbors_ge_of_vals Q
-  rw [hQcard] at hass
+  have hash := external_neighbors_ge_of_vals Q
+  rw [hQcard] at hash
   exact (vals_bound6_ge_21 (firstVals Q).card (secondVals Q).card
-    hp1 hs1 hple hsle hprod hsum).trans hass
+    hp1 hs1 hple hsle hprod hsum).trans hash
 
 lemma sliceBoundary_inter_pool_le_three_mul
     (S : Finset (ArrVertex 8 3)) (s0 s : Fin 8)

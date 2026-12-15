@@ -272,9 +272,9 @@ lemma mem_allowedPairs {v : ArrVertex n k} {i j : Fin k} {x y : Fin n} :
       exact hnot (Or.inr ⟨x, hs, rfl, hxy⟩)
   · rintro ⟨hx, hy, hnt, hnii⟩
     refine ⟨⟨hx, hy⟩, ?_⟩
-    rintro (h | ⟨a, ha, hax, hay⟩)
+    rintro (h | ⟨a, ha, hex, hay⟩)
     · exact hnt h
-    · have hxa : x = a := hax.symm
+    · have hxa : x = a := hex.symm
       have hya : y = a := hay.symm
       exact hnii ⟨hxa.trans hya.symm, hxa ▸ ha⟩
 

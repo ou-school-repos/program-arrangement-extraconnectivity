@@ -31,6 +31,15 @@ def IsGExtraCut (F : Finset (ArrVertex n k)) (g : ℕ) : Prop :=
   ∀ x ∈ Finset.univ \ F,
       g + 1 ≤ (componentIn (Finset.univ \ F) x).card
 
+/-- The structural conclusion of a fault-resilience theorem: after deleting
+`F`, either the remainder is connected, or one component contains all but at
+most `g` surviving vertices. -/
+def HasLargeComponentRemainder (F : Finset (ArrVertex n k)) (g : ℕ) : Prop :=
+  (∀ x ∈ Finset.univ \ F, ∀ y ∈ Finset.univ \ F,
+      ReachIn (Finset.univ \ F) x y) ∨
+  ∃ z ∈ Finset.univ \ F,
+      ((Finset.univ \ F) \ componentIn (Finset.univ \ F) z).card ≤ g
+
 /-- Minimum `g`-extra-cut size. The value is `∞` when no valid cut exists. -/
 noncomputable def kappa (g n k : ℕ) : ℕ∞ :=
   ⨅ F : Finset (ArrVertex n k), ⨅ _ : IsGExtraCut F g, (F.card : ℕ∞)
@@ -53,6 +62,69 @@ lemma ReachIn.right_mem {T : Finset (ArrVertex n k)} {x y : ArrVertex n k}
   induction h with
   | refl => exact hx
   | tail _ hstep ih => exact hstep.2.1
+
+/-- A fault-resilience conclusion with at most `g` vertices outside one
+component rules out a `(g+1)`-extra cut. -/
+theorem not_isGExtraCut_of_largeComponentRemainder
+    {F : Finset (ArrVertex n k)} {g : ℕ}
+    (hres : HasLargeComponentRemainder F g) : ¬ IsGExtraCut F g := by
+  classical
+  intro hcut
+  obtain ⟨x, hx, y, hy, hsep⟩ := hcut.1
+  let T := Finset.univ \ F
+  rcases hres with hconn | ⟨z, hz, hsmall⟩
+  · exact hsep (hconn x hx y hy)
+  · let C := componentIn T z
+    have hzT : z ∈ T := hz
+    have hnotboth : ¬ (x ∈ C ∧ y ∈ C) := by
+      intro hxy
+      have hxReach : ReachIn T z x := (Finset.mem_filter.mp hxy.1).2
+      have hyReach : ReachIn T z y := (Finset.mem_filter.mp hxy.2).2
+      exact hsep (ReachIn.symm hxReach |>.trans hyReach)
+    have houtside : x ∉ C ∨ y ∉ C := by
+      by_cases hxC : x ∈ C
+      · exact Or.inr (fun hyC => hnotboth ⟨hxC, hyC⟩)
+      · exact Or.inl hxC
+    have hwitness : ∃ w, w ∉ C ∧ w ∈ T := by
+      rcases houtside with hxout | hyout
+      · exact ⟨x, hxout, hx⟩
+      · exact ⟨y, hyout, hy⟩
+    obtain ⟨w, hw, hwT⟩ := hwitness
+    have hcompSub : componentIn T w ⊆ T \ C := by
+      intro v hv
+      have hvT : v ∈ T := (Finset.mem_filter.mp hv).1
+      have hwv : ReachIn T w v := (Finset.mem_filter.mp hv).2
+      refine Finset.mem_sdiff.mpr ⟨hvT, ?_⟩
+      intro hvC
+      have hzv : ReachIn T z v := (Finset.mem_filter.mp hvC).2
+      have hzw : ReachIn T z w := hzv.trans (ReachIn.symm hwv)
+      exact hw (Finset.mem_filter.mpr ⟨hwT, hzw⟩)
+    have hcard : (componentIn T w).card ≤ g := by
+      calc
+        (componentIn T w).card ≤ (T \ C).card := Finset.card_le_card hcompSub
+        _ ≤ g := by simpa [T, C] using hsmall
+    have hlarge : g + 1 ≤ (componentIn T w).card := by
+      simpa [T] using hcut.2 w (by simpa [T] using hwT)
+    omega
+
+/-- A fault-resilience theorem gives a lower bound on extra-connectivity:
+if every deletion set of size at most `B` leaves either a connected graph or
+one component with at most `g` vertices outside it, then no `g`-extra cut has
+size at most `B`. -/
+theorem kappa_ge_of_fault_resilience {g B : ℕ}
+    (hres : ∀ F : Finset (ArrVertex n k), F.card ≤ B →
+      HasLargeComponentRemainder F g) :
+    ((B + 1 : ℕ) : ℕ∞) ≤ kappa g n k := by
+  unfold kappa
+  apply le_iInf
+  intro F
+  apply le_iInf
+  intro hcut
+  have hgt : B < F.card := by
+    by_contra hnot
+    have hle : F.card ≤ B := Nat.le_of_not_gt hnot
+    exact not_isGExtraCut_of_largeComponentRemainder (hres F hle) hcut
+  exact_mod_cast (Nat.succ_le_of_lt hgt)
 
 lemma ReachIn.stays_left {S F T : Finset (ArrVertex n k)}
     (hT : T = S ∪ F) (hno : ∀ x ∈ S, ∀ y ∈ F, ¬ arr_adjacent x y)

@@ -33,6 +33,7 @@ lean_lib «Proofs» where
     `Arrangement.StarCut,
     `Arrangement.ExtraConnectivity,
     `Arrangement.FullStarBasic,
+    `Arrangement.PartialStarLinearUpper,
     `Arrangement.A43Connectivity,
     `Arrangement.A43ExtraConnectivity,
     `Arrangement.A105HammingCut,
@@ -64,6 +65,7 @@ lean_lib «Research» where
     `Arrangement.RootedLayerArithmeticResearch,
     `Arrangement.RootedBoundsResearch,
     `Arrangement.PlainRecursionResearch,
+    `Arrangement.FaultResilienceArithmeticResearch,
   ]
 
 lean_lib Refuted where

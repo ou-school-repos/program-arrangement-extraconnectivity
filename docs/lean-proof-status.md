@@ -23,19 +23,19 @@ The theorem is designed to remain valid in those cases.
 
 ## Main proved components
 
-| Component                          | Lean declaration                                                            | Status                                                                |
-| ---------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Popcount partition inequality      | `E_add_min_le`, `E_seq_list_sum_le`                                         | Proved                                                                |
-| Arrangement vertices and adjacency | `ArrVertex`, `arr_adjacent`                                                 | Proved definitions/instances                                          |
-| Defect bound                       | `sum_unique_roots_lower_bound`                                              | Proved                                                                |
-| Coordinate-fiber identity          | `total_coord_edges_eq`                                                      | Proved                                                                |
-| Collision charging bound           | `cross_collision_bound_factor_one` and `restricted_lower_bound_up_to_error` | Proved                                                                |
-| Hamming witness and evaluation     | `hamming_ball_subset`, `hamming_ball_eval`, `hb_cross_collisions_closed`    | Proved                                                                |
-| Fixed-volume boundary capstone     | `arrangement_boundary_sandwich`                                             | Proved, additive-error sandwich                                       |
-| Exact penalty identities           | `Arrangement/PenaltyExact.lean`                                             | Proved                                                                |
-| Pairwise phase comparisons         | `Arrangement/Phase.lean`                                                    | Proved from exact penalty identity; family signatures remain separate |
-| Partial-star residual components   | `Arrangement.StarCut.star_cut_two_components`                               | Proved: two connected residual pieces and `\|S\| ≤ \|W\|`             |
-| `g`-extra-cut corollary            | `Arrangement.ExtraConnectivity.star_boundary_isGExtraCut`                   | Proved: the partial-star boundary is a valid `g`-extra cut            |
+| Component                          | Lean declaration                                                                         | Status                                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Popcount partition inequality      | `E_add_min_le`, `E_seq_list_sum_le`                                                      | Proved                                                                    |
+| Arrangement vertices and adjacency | `ArrVertex`, `arr_adjacent`                                                              | Proved definitions/instances                                              |
+| Defect bound                       | `sum_unique_roots_lower_bound`                                                           | Proved                                                                    |
+| Coordinate-fiber identity          | `total_coord_edges_eq`                                                                   | Proved                                                                    |
+| Collision charging bound           | `cross_collision_bound_factor_one` and `restricted_lower_bound_up_to_error`              | Proved                                                                    |
+| Hamming witness and evaluation     | `hamming_ball_subset`, `hamming_ball_eval`, `hb_cross_collisions_closed`                 | Proved                                                                    |
+| Fixed-volume boundary capstone     | `arrangement_boundary_sandwich`                                                          | Proved, additive-error sandwich                                           |
+| Exact penalty identities           | `Arrangement/PenaltyExact.lean`                                                          | Proved                                                                    |
+| Pairwise phase comparisons         | `Arrangement/Phase.lean`                                                                 | Proved from exact penalty identity; family signatures remain separate     |
+| Partial-star residual components   | `Arrangement.StarCut.star_cut_two_components`                                            | Proved: two connected residual pieces and `\|S\| ≤ \|W\|`                 |
+| `g`-extra-cut corollary            | `Arrangement.ExtraConnectivity.star_boundary_isGExtraCut`                                | Proved: the partial-star boundary is a valid `g`-extra cut                |
 | `A(10,5)` Hamming-ball cut         | `Arrangement.A105.hamming_boundary_isGExtraCut`, `Arrangement.A105.kappa_le_hamming_cut` | Proved: valid cut of size `298`, giving `κ_g(A(10,5)) ≤ 298` for `g ≤ 25` |
 
 Build with `make lean` from the repository root. The legacy conditional
@@ -66,11 +66,10 @@ hypotheses.
   full-star bound to `Arrangement.A105.kappa_le_hamming_cut`:
   `κ_g(A(10,5)) ≤ 298`. No matching lower bound for `A(10,5)` is proved, so
   exactness at `298` is not claimed. The general schema
-  `kappa_eq_of_cut_of_profile_lower` makes the remaining lower-bound
-  obligation an explicit profile hypothesis; the A(10,5) instance is
+  `kappa_eq_of_cut_of_profile_lower` makes the remaining lower-bound obligation
+  an explicit profile hypothesis; the A(10,5) instance is
   `Arrangement.A105.kappa_eq_298_A10_5_of_profile_lower`. Pointwise profile
-  lower bounds transfer via
-  `ExtraConnectivity.kappa_ge_iInf_profile_lower`, and
+  lower bounds transfer via `ExtraConnectivity.kappa_ge_iInf_profile_lower`, and
   `kappa_ge_hamming_sandwich_lower` gives an explicit unconditional lower bound
   from the proved Hamming sandwich. The first unconditional exact
   extra-connectivity value is now proved for `A(4,3)`:
