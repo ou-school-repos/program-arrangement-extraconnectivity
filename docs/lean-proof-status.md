@@ -63,8 +63,11 @@ hypotheses.
   `kappa_eq_of_star_boundary_of_profile_lower` (and its full-star forms
   `kappa_eq_fullStar_formula_of_profile_lower` and
   `kappa_eq_A10_5_of_profile_lower`) makes the remaining lower-bound obligation
-  an explicit profile hypothesis. The written proof's stronger numerical lower
-  bound `|W| ≥ k(k-1)m`, unconditional exact lower bounds for `κ_g`, and
+  an explicit profile hypothesis. Pointwise profile lower bounds transfer via
+  `ExtraConnectivity.kappa_ge_iInf_profile_lower`, and
+  `kappa_ge_hamming_sandwich_lower` gives an explicit unconditional lower bound
+  from the proved Hamming sandwich. The written proof's stronger numerical
+  lower bound `|W| ≥ k(k-1)m`, matching exact lower bounds for `κ_g`, and
   non-star families are still not in Lean.
 - The full characterization of intermediate `(D,X,budget)` phases is not
   formalized in Lean.
