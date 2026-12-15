@@ -12,6 +12,12 @@ def phi94ext : ℕ → ℕ
   | 18 => 141
   | 19 => 143
   | 20 => 145
+  | 21 => 144
+  | 22 => 152
+  | 23 => 157
+  | 24 => 162
+  | 25 => 163
+  | 26 => 168
   | a => phi94small a
 
 lemma phi94ext_sound : ∀ a, 0 < a → phi94ext a ≤ boundary_profile a 9 4 := by
@@ -23,6 +29,12 @@ lemma phi94ext_sound : ∀ a, 0 < a → phi94ext a ≤ boundary_profile a 9 4 :=
   · exact profile_94_eighteen_ge_141
   · exact profile_94_nineteen_ge_143
   · exact profile_94_twenty_ge_145
+  · exact profile_94_twentyone_ge_144
+  · exact profile_94_twentytwo_ge_152
+  · exact profile_94_twentythree_ge_157
+  · exact profile_94_twentyfour_ge_162
+  · exact profile_94_twentyfive_ge_163
+  · exact profile_94_twentysix_ge_168
   · exact phi94small_sound a ha
 
 theorem plainBound_improved_A10_5_le_external_neighbors
@@ -129,6 +141,20 @@ theorem plain_state_20_6_ge_298
     298 ≤ external_neighbors S := by
   apply plain_state_target_ge_298 S hS target206 20 (by simp [target206]) hpart
   simpa only [target206] using cert206
+
+
+def target26 : List ℕ := [26, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+lemma cert26 : (List.range (27 - 26)).all (fun i =>
+    decide (298 ≤ plainBoundListFull 9 4 26 (26 + i) target26 phi94ext)) = true := by
+  decide
+
+theorem plain_state_26_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target26) :
+    298 ≤ external_neighbors S := by
+  apply plain_state_target_ge_298 S hS target26 26 (by simp [target26]) hpart
+  simpa only [target26] using cert26
 
 end
 

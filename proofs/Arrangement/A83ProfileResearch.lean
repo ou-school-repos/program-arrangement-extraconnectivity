@@ -1434,6 +1434,9 @@ def phi83better : ℕ → ℕ
   | 21 => 75
   | 22 => 76
   | 23 => 78
+  | 24 => 77
+  | 25 => 77
+  | 26 => 76
   | a => phi83 a
 
 set_option maxRecDepth 1000000 in
@@ -1534,6 +1537,48 @@ lemma profile_83_twentythree_ge_78 : 78 ≤ boundary_profile 23 8 3 := by
   · intro a ha haR
     omega
 
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check83_24_77 : checkProfile 7 2 24 24 77 phi72 = true := by
+  decide
+
+lemma profile_83_twentyfour_ge_77 : 77 ≤ boundary_profile 24 8 3 := by
+  apply profile_lower_of_check (N := 7) (K := 2) (R := 24)
+    (maxSlice := 24) (target := 77) (φ := phi72) phi72_sound check83_24_77
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check83_25_77 : checkProfile 7 2 25 25 77 phi72 = true := by
+  decide
+
+lemma profile_83_twentyfive_ge_77 : 77 ≤ boundary_profile 25 8 3 := by
+  apply profile_lower_of_check (N := 7) (K := 2) (R := 25)
+    (maxSlice := 25) (target := 77) (φ := phi72) phi72_sound check83_25_77
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check83_26_76 : checkProfile 7 2 26 26 76 phi72 = true := by
+  decide
+
+lemma profile_83_twentysix_ge_76 : 76 ≤ boundary_profile 26 8 3 := by
+  apply profile_lower_of_check (N := 7) (K := 2) (R := 26)
+    (maxSlice := 26) (target := 76) (φ := phi72) phi72_sound check83_26_76
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
 lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 8 3 := by
   intro a ha
   unfold phi83better
@@ -1548,6 +1593,9 @@ lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 
   · exact profile_83_twentyone_ge_75
   · exact profile_83_twentytwo_ge_76
   · exact profile_83_twentythree_ge_78
+  · exact profile_83_twentyfour_ge_77
+  · exact profile_83_twentyfive_ge_77
+  · exact profile_83_twentysix_ge_76
   · exact phi83_sound a ha
 
 def check94thirteen : Bool := checkProfile 8 3 13 13 123 phi83better
@@ -1691,6 +1739,58 @@ theorem profile_94_twentythree_ge_157 :
     norm_num [Nat.descFactorial]
   · intro a ha haR
     omega
+
+def check94twentyfour : Bool := checkProfile 8 3 24 24 162 phi83better
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check94twentyfour_true : check94twentyfour = true := by decide
+
+theorem profile_94_twentyfour_ge_162 :
+    162 ≤ boundary_profile 24 9 4 := by
+  apply profile_lower_of_check (N := 8) (K := 3) (R := 24)
+    (maxSlice := 24) (target := 162) (φ := phi83better)
+    phi83better_sound check94twentyfour_true
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+def check94twentyfive : Bool := checkProfile 8 3 25 25 163 phi83better
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check94twentyfive_true : check94twentyfive = true := by decide
+
+theorem profile_94_twentyfive_ge_163 :
+    163 ≤ boundary_profile 25 9 4 := by
+  apply profile_lower_of_check (N := 8) (K := 3) (R := 25)
+    (maxSlice := 25) (target := 163) (φ := phi83better)
+    phi83better_sound check94twentyfive_true
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+def check94twentysix : Bool := checkProfile 8 3 26 26 168 phi83better
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check94twentysix_true : check94twentysix = true := by decide
+
+theorem profile_94_twentysix_ge_168 :
+    168 ≤ boundary_profile 26 9 4 := by
+  apply profile_lower_of_check (N := 8) (K := 3) (R := 26)
+    (maxSlice := 26) (target := 168) (φ := phi83better)
+    phi83better_sound check94twentysix_true
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
 
 end
 
