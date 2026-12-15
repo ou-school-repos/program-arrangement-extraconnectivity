@@ -6,7 +6,10 @@ import Arrangement.ArrangementExtraconnectivity
 Cross-collisions only involve symbols already present in the set: a vertex
 reached from `V` through two different coordinates uses only symbols occurring
 in `V`. Hence embedding `A(n,k) ↪ A(n',k)` (`n ≤ n'`) leaves the defect and the
-cross-collision count unchanged, and the defect–collision hull stabilizes.
+cross-collision count unchanged. This proves monotonicity of feasible defect-
+collision data under alphabet enlargement. Proving stabilization for fixed
+volume once `n ≥ k·R` additionally requires relabeling each set into a bounded
+alphabet; that converse is not proved in this module.
 -/
 
 namespace Arrangement
@@ -157,9 +160,11 @@ lemma mult_lt_two_of_not_range (h : n ≤ n') (V : Finset (ArrVertex n k))
     rfl
 
 /-- **Alphabet localization.** Embedding a set into a larger alphabet leaves the
-cross-collision count unchanged. Together with `sum_unique_roots_embed`, both
-the defect and the collision count of a set are intrinsic: the defect–collision
-hull `C_{n,k,R}(d)` stabilizes once `n ≥ k·R`. -/
+cross-collision count unchanged. Together with `sum_unique_roots_embed`, this
+shows that the defect and collision count are preserved under the embedding.
+It implies monotonicity of feasible defect-collision data in the alphabet size;
+the converse needed for stabilization at `n ≥ k·R` is a separate relabeling
+lemma. -/
 theorem cross_collisions_embed (h : n ≤ n') (V : Finset (ArrVertex n k)) :
     cross_collisions (V.image (embedVertex h)) = cross_collisions V := by
   rw [cross_collisions_eq_sum, cross_collisions_eq_sum]
