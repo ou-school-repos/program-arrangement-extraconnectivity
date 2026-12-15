@@ -118,6 +118,9 @@ residuals plus the quota overflow beyond total useful capacity. This isolates
 one DP step in Lean; it does not formalize the graph-theoretic absorption
 hypotheses or the finite rooted/LP tables above.
 
+For the parameterized theorem schema, the fixed-versus-general ingredient
+map, and the formalization roadmap, see `docs/general-slice-roadmap.md`.
+
 ## Remaining work before claiming a theorem
 
 1. Audit every hypothesis in the slice and absorption inequalities against the
