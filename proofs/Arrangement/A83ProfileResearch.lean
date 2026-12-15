@@ -1431,6 +1431,7 @@ def phi83better : ℕ → ℕ
   | 18 => 72
   | 19 => 73
   | 20 => 74
+  | 21 => 75
   | a => phi83 a
 
 set_option maxRecDepth 1000000 in
@@ -1489,6 +1490,20 @@ lemma profile_83_twenty_ge_74 : 74 ≤ boundary_profile 20 8 3 := by
   · intro a ha haR
     omega
 
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check83_21_75 : checkProfile 7 2 21 21 75 phi72 = true := by
+  decide
+
+lemma profile_83_twentyone_ge_75 : 75 ≤ boundary_profile 21 8 3 := by
+  apply profile_lower_of_check (N := 7) (K := 2) (R := 21)
+    (maxSlice := 21) (target := 75) (φ := phi72) phi72_sound check83_21_75
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
 lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 8 3 := by
   intro a ha
   unfold phi83better
@@ -1500,6 +1515,7 @@ lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 
   · exact profile_83_eighteen_ge_72
   · exact profile_83_nineteen_ge_73
   · exact profile_83_twenty_ge_74
+  · exact profile_83_twentyone_ge_75
   · exact phi83_sound a ha
 
 def check94thirteen : Bool := checkProfile 8 3 13 13 123 phi83better
@@ -1584,6 +1600,24 @@ theorem profile_94_twenty_ge_145 :
   apply profile_lower_of_check (N := 8) (K := 3) (R := 20)
     (maxSlice := 20) (target := 145) (φ := phi83better)
     phi83better_sound check94twenty_true
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+
+def check94twentyone : Bool := checkProfile 8 3 21 21 144 phi83better
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check94twentyone_true : check94twentyone = true := by decide
+
+theorem profile_94_twentyone_ge_144 :
+    144 ≤ boundary_profile 21 9 4 := by
+  apply profile_lower_of_check (N := 8) (K := 3) (R := 21)
+    (maxSlice := 21) (target := 144) (φ := phi83better)
+    phi83better_sound check94twentyone_true
   · apply exists_card_arrVertex_of_le
     rw [card_arrVertex]
     norm_num [Nat.descFactorial]
