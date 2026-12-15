@@ -45,6 +45,7 @@ For `S` in `A(10,5)`, `|S|=26`, slice by any coordinate: partition `lambda` of
 | Slice identity (step 1) exact on 300 random sets each, A(10,5), A(9,4) | `check_slice_identity.py` | 0 failures |
 | Plain recursion (step 2) reimplemented from the identity: L_{9,4} and 482 pairs / 95 partitions reproduced | `check_plain_recursion_independent.py` | matches |
 | Rooted A(8,3) layered bound vs exhaustive ball subsets, d=0..15 | `check_rooted83_ball.py` | equal at every d |
+| Rooted A(8,3) bound beyond the ball (annealed, a=8..26, d=5..15) | `check_rooted83_anneal.py` | 0 violations; tight at a=17,d=15 (94 vs 94) |
 | Independent reimplementation of step 5 (combined bound; plain part only is done) | -- | **not done** |
 | Lean | -- | **not done** (slice identity, plain recursion first) |
 
