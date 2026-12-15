@@ -265,6 +265,85 @@ theorem plainBound_eq_occupied {N K : ℕ} (hK : K ≤ N + 1) (R P : ℕ)
         rw [hmaxeq]
   simpa [occ, S, U] using hmain
 
+/-- When the number of occupied slices is at most the empty-slice threshold
+`N+1-K`, the exact occupied-slice formula has a nonnegative pool coefficient
+and no max term. -/
+theorem plainBound_eq_few_occupied_slices {N K : ℕ} (hK : K ≤ N + 1)
+    (R P : ℕ) (a : Fin (N + 1) → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s)
+    (hPool : R ≤ (N + 1 - K) * P)
+    (ht : (occupiedSlices a).card ≤ N + 1 - K) :
+    (plainBound N K R P a φ : ℤ) =
+      ((((N + 1 - K - (occupiedSlices a).card) * P +
+        (∑ s ∈ occupiedSlices a, φ (a s)) +
+        (∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s))) : ℕ) : ℤ)) := by
+  rw [plainBound_eq_occupied hK R P a φ hR hPool]
+  have hcoeff : (((N + 1 : ℕ) : ℤ) - (K : ℤ) -
+      ((occupiedSlices a).card : ℕ)) =
+      ((N + 1 - K - (occupiedSlices a).card : ℕ) : ℤ) := by omega
+  have hmax : max
+      ((∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s)) : ℕ) : ℤ)
+      (((K : ℤ) - ((N + 1 : ℕ) : ℤ) +
+        ((occupiedSlices a).card : ℤ)) * (P : ℤ)) =
+      ((∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s)) : ℕ) : ℤ) := by
+    apply max_eq_left
+    have hKcard : K + (occupiedSlices a).card ≤ N + 1 := by omega
+    have harg : (K : ℤ) - ((N + 1 : ℕ) : ℤ) +
+        ((occupiedSlices a).card : ℤ) ≤ 0 := by
+      have h : (K : ℤ) + ((occupiedSlices a).card : ℤ) ≤
+          ((N + 1 : ℕ) : ℤ) := by exact_mod_cast hKcard
+      linarith
+    have hargprod : ((K : ℤ) - ((N + 1 : ℕ) : ℤ) +
+        ((occupiedSlices a).card : ℤ)) * (P : ℤ) ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg harg (by positivity)
+    exact le_trans hargprod (Int.natCast_nonneg _)
+  rw [hcoeff, hmax]
+  push_cast
+  ring
+
+/-- When more than `N+1-K` slices are occupied, the negative pool
+coefficient is absorbed by the useful-capacity max. This is the exact
+many-slice branch, with all subtraction kept in `ℕ` inside the final max. -/
+theorem plainBound_eq_many_occupied_slices {N K : ℕ} (hK : K ≤ N + 1)
+    (R P : ℕ) (a : Fin (N + 1) → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s)
+    (hPool : R ≤ (N + 1 - K) * P)
+    (ht : N + 1 - K < (occupiedSlices a).card) :
+    (plainBound N K R P a φ : ℤ) =
+      (((∑ s ∈ occupiedSlices a, φ (a s)) +
+        max 0 ((∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s))) -
+          ((occupiedSlices a).card - (N + 1 - K)) * P) : ℕ) : ℤ) := by
+  rw [plainBound_eq_occupied hK R P a φ hR hPool]
+  have hcoeff : (((N + 1 : ℕ) : ℤ) - (K : ℤ) -
+      ((occupiedSlices a).card : ℕ)) =
+      -(((occupiedSlices a).card - (N + 1 - K) : ℕ) : ℤ) := by omega
+  have hmaxarg : ((K : ℤ) - ((N + 1 : ℕ) : ℤ) +
+      ((occupiedSlices a).card : ℤ)) =
+      ((occupiedSlices a).card - (N + 1 - K) : ℕ) := by omega
+  rw [hcoeff, hmaxarg]
+  set U := ∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s))
+  set d := (occupiedSlices a).card - (N + 1 - K)
+  push_cast
+  rw [show (((occupiedSlices a).card - (N + 1 - K) : ℕ) : ℤ) = d by rfl]
+  by_cases hUD : U ≤ d * P
+  · have hsub : U - d * P = 0 := Nat.sub_eq_zero_of_le hUD
+    rw [hsub]
+    have hcmp : (U : ℤ) ≤ (d : ℤ) * (P : ℤ) := by exact_mod_cast hUD
+    rw [max_eq_right hcmp]
+    simp
+  · have hle : d * P ≤ U := by omega
+    have hsub : ((U - d * P : ℕ) : ℤ) =
+        (U : ℤ) - (d : ℤ) * (P : ℤ) := by
+      rw [Nat.cast_sub hle]
+      simp [Nat.cast_mul]
+    rw [hsub]
+    have hcmp : max (U : ℤ) ((d : ℤ) * (P : ℤ)) = (U : ℤ) :=
+      max_eq_left (by exact_mod_cast hle)
+    rw [hcmp]
+    simp only [max_eq_right (by omega : (0 : ℤ) ≤
+      (U : ℤ) - (d : ℤ) * (P : ℤ))]
+    ring
+
 
 lemma nat_cast_sub_le (x y : ℕ) :
     (x : ℤ) - (y : ℤ) ≤ ((x - y : ℕ) : ℤ) := by

@@ -133,6 +133,31 @@ theorem plainBound_two_branch_lower {N K : ℕ} (hK : K ≤ N + 1)
       ≤ (plainBound N K R P a φ : ℤ) :=
   plainBound_ge_max_occupied_and_pool hK R P a φ hR
 
+/-- Exact few-slice branch of the occupied-slice formula. With at most
+`N+1-K` active slices, the pool coefficient is nonnegative and the max term
+collapses to useful absorption. -/
+theorem plainBound_few_slices_exact {N K : ℕ} (hK : K ≤ N + 1)
+    (R P : ℕ) (a : Fin (N + 1) → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s) (hPool : R ≤ (N + 1 - K) * P)
+    (ht : (occupiedSlices a).card ≤ N + 1 - K) :
+    (plainBound N K R P a φ : ℤ) =
+      ((((N + 1 - K - (occupiedSlices a).card) * P +
+        (∑ s ∈ occupiedSlices a, φ (a s)) +
+        (∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s))) : ℕ) : ℤ)) :=
+  plainBound_eq_few_occupied_slices hK R P a φ hR hPool ht
+
+/-- Exact many-slice branch. Above the threshold `N+1-K`, excess slice
+count subtracts pool capacity from the useful-absorption term. -/
+theorem plainBound_many_slices_exact {N K : ℕ} (hK : K ≤ N + 1)
+    (R P : ℕ) (a : Fin (N + 1) → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s) (hPool : R ≤ (N + 1 - K) * P)
+    (ht : N + 1 - K < (occupiedSlices a).card) :
+    (plainBound N K R P a φ : ℤ) =
+      (((∑ s ∈ occupiedSlices a, φ (a s)) +
+        max 0 ((∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s))) -
+          ((occupiedSlices a).card - (N + 1 - K)) * P) : ℕ) : ℤ) :=
+  plainBound_eq_many_occupied_slices hK R P a φ hR hPool ht
+
 /-- **Analytic `A(9,4)` two-piece envelope bound.** For every `R ≥ 27` and
 every pool size `P` (no cap on `P` or `R`), a 9-slice state with every slice
 size at most `min(22,P)` and a child profile satisfying `φ 1 ≥ 15`,
@@ -161,6 +186,18 @@ theorem A94_external_neighbors_ge_157_of_slice_cap
     (hcap22 : ∀ s : Fin 9, (sliceAt S s).card ≤ 22) :
     157 ≤ external_neighbors S :=
   Arrangement.A94_external_neighbors_ge_157_of_slice_cap S hcard27 hcap22
+
+/-- **One-slice telescope.** For a set in `A(n,k+1)`, its ambient external
+boundary plus its volume dominates the child-slice volume times `n-k`, plus
+the boundary of that slice within its fixed-symbol alphabet. This is the
+analytic tool for heavy slices; it does not by itself rule them out, since a
+separate lower bound on the child slice boundary is still needed. -/
+theorem one_slice_telescope {n k : ℕ} (S : Finset (ArrVertex n (k + 1)))
+    (s : Fin n) (hk : k < n) :
+    external_neighbors S + S.card ≥
+      (n - k) * (sliceAt S s).card +
+        (sliceBoundary s (sliceAt S s)).card :=
+  Arrangement.external_neighbors_add_card_ge_slice_boundary S s hk
 
 /-- **Conditional `A(9,4)` profile bound (vacuous; prefer the minimizer form
 below).** Its hypothesis, that *every* `R`-set obeys the cap `a_s ≤ 22`, is
