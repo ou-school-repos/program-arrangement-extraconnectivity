@@ -353,7 +353,7 @@ none of the theorems above depends on them. Statuses:
 
 | Claim | Paper | Status |
 | --- | --- | --- |
-| `PowerOfTwoFractureGap` | Thm `fracture` | paper-proved; Lean: open |
+| `PowerOfTwoFractureGap` | Thm `fracture` | paper-proved; Lean: open; `IsBox`/`defect` and both halves brute-forced on 12 small `(n,k,d)` cases by `scripts/check_fracture_gap_isbox.py` |
 | `PartitionGapArithmetic` | Lem `fracture-arith` | paper-proved; brute-forced for `d ≤ 5` by `scripts/check_claims_arithmetic.py`; Lean: open |
 | `SecondaryFractureGap` | Conj `secondary-gap` | **conjecture** |
 | `EDelange` | Thm `delange` (Trollope, Delange) | cited classical result |

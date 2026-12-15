@@ -162,9 +162,10 @@ theorem A94_external_neighbors_ge_157_of_slice_cap
     157 ≤ external_neighbors S :=
   Arrangement.A94_external_neighbors_ge_157_of_slice_cap S hcard27 hcap22
 
-/-- **Conditional `A(9,4)` profile bound.** If every `R`-set in `A(9,4)`
-obeys the slice cap `a_s ≤ 22` and an `R`-set exists, then
-`Φ_{9,4}(R) ≥ 157`.  This does not remove heavy slices `> 22`. -/
+/-- **Conditional `A(9,4)` profile bound (vacuous; prefer the minimizer form
+below).** Its hypothesis, that *every* `R`-set obeys the cap `a_s ≤ 22`, is
+unsatisfiable for `R ≥ 27`: a set concentrated in one last-symbol slice
+violates it for `R ≤ 336`, and pigeonhole violates it for `R > 198`. -/
 theorem boundary_profile_9_4_ge_157_of_slice_cap
     {R : ℕ} (hex : ∃ V : Finset (ArrVertex 9 4), V.card = R)
     (hcard27 : 27 ≤ R)
@@ -173,5 +174,19 @@ theorem boundary_profile_9_4_ge_157_of_slice_cap
     157 ≤ boundary_profile R 9 4 :=
   Arrangement.boundary_profile_9_4_ge_157_of_slice_cap hex hcard27 hcap22
 
+
+/-- **Conditional `A(9,4)` profile bound, minimizer form.** If every
+boundary-minimizing `R`-set (`R ≥ 27`) has all slices `≤ 22`, then
+`Φ_{9,4}(R) ≥ 157`.  Ruling out heavy-slice minimizers is the remaining step
+toward an unconditional middle-range bound. -/
+theorem boundary_profile_9_4_ge_157_of_minimizer_cap
+    {R : ℕ} (hex : ∃ V : Finset (ArrVertex 9 4), V.card = R)
+    (hcard27 : 27 ≤ R)
+    (hcap22 : ∀ S : Finset (ArrVertex 9 4), S.card = R →
+      external_neighbors S = boundary_profile R 9 4 →
+      ∀ s : Fin 9, (sliceAt S s).card ≤ 22) :
+    157 ≤ boundary_profile R 9 4 :=
+  Arrangement.boundary_profile_9_4_ge_157_of_minimizer_slice_cap hex hcard27
+    hcap22
 
 end Arrangement.ClaimsResearch

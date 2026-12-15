@@ -68,7 +68,13 @@ theorem A94_external_neighbors_ge_157_of_pool_cap
 
 /-- Conditional profile form: if every `R`-set in `A(9,4)` obeys the slice cap
 (and such an `R`-set exists), then the `A(9,4)` boundary profile is at least
-`157`.  Global elimination of heavy slices `> 22` remains a separate task. -/
+`157`.
+
+**Caution: the hypothesis is unsatisfiable for `R ≥ 27`.** For
+`27 ≤ R ≤ 336` an `R`-set whose members all end in one symbol has a slice of
+size `R > 22`; for `R > 198` nine slices of size `≤ 22` cannot hold `R`
+vertices.  Use `boundary_profile_9_4_ge_157_of_minimizer_slice_cap` below, which
+asks for the cap only on boundary minimizers. -/
 theorem boundary_profile_9_4_ge_157_of_slice_cap
     {R : ℕ} (hex : ∃ V : Finset (ArrVertex 9 4), V.card = R)
     (hcard27 : 27 ≤ R)
@@ -78,6 +84,23 @@ theorem boundary_profile_9_4_ge_157_of_slice_cap
   obtain ⟨S, hS, hprof⟩ := boundary_profile_attained hex
   have hge := A94_external_neighbors_ge_157_of_slice_cap S (by omega)
     (hcap22 S hS)
+  rw [hprof] at hge
+  exact hge
+
+/-- Profile form with the cap required only of boundary **minimizers**: if every
+minimum-boundary `R`-set in `A(9,4)` has all slices `≤ 22`, then
+`Φ_{9,4}(R) ≥ 157`.  This is the satisfiable form; discharging its hypothesis
+(ruling out minimizers with a heavy slice) is the remaining task. -/
+theorem boundary_profile_9_4_ge_157_of_minimizer_slice_cap
+    {R : ℕ} (hex : ∃ V : Finset (ArrVertex 9 4), V.card = R)
+    (hcard27 : 27 ≤ R)
+    (hcap22 : ∀ S : Finset (ArrVertex 9 4), S.card = R →
+      external_neighbors S = boundary_profile R 9 4 →
+      ∀ s : Fin 9, (sliceAt S s).card ≤ 22) :
+    157 ≤ boundary_profile R 9 4 := by
+  obtain ⟨S, hS, hprof⟩ := boundary_profile_attained hex
+  have hge := A94_external_neighbors_ge_157_of_slice_cap S (by omega)
+    (hcap22 S hS hprof)
   rw [hprof] at hge
   exact hge
 
