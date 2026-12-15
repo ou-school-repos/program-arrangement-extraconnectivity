@@ -5,7 +5,7 @@ Anneals low-boundary 26-sets (and checks every visited set with |N|<=CAP).
 For each set and each coordinate, computes the slice state (partition, P) and
 asserts |N(S)| >= the combined state bound of combined_slice_residue.
 The separately proved (21,1^5),P=21 state is skipped (the DP excludes it).
-Usage: regress_state_bound_a105.py [restarts=4] [steps=20000] [seed=1] [cap=330]
+Usage: regress_state_bound_a105.py [restarts=4] [steps=20000] [seed=1] [cap=330] [ball]
 """
 
 import math
@@ -116,6 +116,7 @@ def main():
     sb = make_state_bound()
     V, adj = graph()
     nv = len(V)
+    idx = {v: i for i, v in enumerate(V)}
     seen, viol, minN = Counter(), [], 10**9
     tight = {}
 
@@ -132,8 +133,16 @@ def main():
     for _ in range(restarts):
         # Start from the closed neighbourhood of a vertex (|N| = 300): near
         # the optimum, where an unsound state bound would be violated.
-        c0 = rng.randrange(nv)
-        S = [c0, *adj[c0]]
+        if len(sys.argv) > 5 and sys.argv[5] == "ball":
+            # Binary Hamming ball (boundary 298) under a random relabelling.
+            sym = rng.sample(range(N), N)
+            S = [
+                idx[tuple(sym[K + p] if (i >> p) & 1 else sym[p] for p in range(K))]
+                for i in range(R)
+            ]
+        else:
+            c0 = rng.randrange(nv)
+            S = [c0, *adj[c0]]
         ss = set(S)
         cur = nbd(adj, S)
         minN = min(minN, cur)
