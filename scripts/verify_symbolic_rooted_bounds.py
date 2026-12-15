@@ -133,10 +133,12 @@ def main() -> None:
             table.append(min(vals))
         assert table == expected, (fam, table, expected)
         print(
-            f"PASS: {fam} symbolic split minima reproduce {len(expected)} expected entries"
+            f"PASS: {fam} symbolic split minima reproduce "
+            f"{len(expected)} expected entries"
         )
     print(
-        f"PASS: symbolic O3 formula matches all {checked} committed dual certificate values"
+        f"PASS: symbolic O3 formula matches all {checked} "
+        f"committed dual certificate values"
     )
 
 

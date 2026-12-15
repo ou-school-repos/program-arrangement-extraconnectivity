@@ -1,4 +1,4 @@
-# A computer-assisted route to \(\Phi_{10,5}(26)=298\)
+# A computer-assisted route to \(\Phi\_{10,5}(26)=298\)
 
 Status: **not yet a formal proof**. The current slice argument leaves one state,
 and the proof of that state is elementary once its recursion residue is
@@ -118,8 +118,8 @@ residuals plus the quota overflow beyond total useful capacity. This isolates
 one DP step in Lean; it does not formalize the graph-theoretic absorption
 hypotheses or the finite rooted/LP tables above.
 
-For the parameterized theorem schema, the fixed-versus-general ingredient
-map, and the formalization roadmap, see `docs/general-slice-roadmap.md`.
+For the parameterized theorem schema, the fixed-versus-general ingredient map,
+and the formalization roadmap, see `docs/general-slice-roadmap.md`.
 
 ## Remaining work before claiming a theorem
 
