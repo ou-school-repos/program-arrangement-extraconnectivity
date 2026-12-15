@@ -690,6 +690,68 @@ theorem outsideBoundary_ge_100 (S : Fin 4 → Finset (Fin 9))
   omega
 
 
+
+/-- Outside-box boundary of a 10-point subset of the 16-point box. -/
+def boxOutsideBoundary (S : Fin 4 → Finset (Fin 9))
+    (hS : ∀ p : Fin 4, (S p).card = 2)
+    (hdisj : ∀ p q : Fin 4, p ≠ q → Disjoint (S p) (S q))
+    (B : Finset (ArrVertex 9 4)) : Finset (ArrVertex 9 4) :=
+  Finset.univ.filter (fun w =>
+    w ∉ boxOf S hS hdisj ∧ w ∉ B ∧ ∃ b ∈ B, arr_adjacent b w)
+
+/-- Any 10-point subset of an arbitrary pairwise-disjoint binary 4-box has at
+least 100 outside-box neighbours. -/
+theorem boxOutsideBoundary_ge_100 (S : Fin 4 → Finset (Fin 9))
+    (hS : ∀ p : Fin 4, (S p).card = 2)
+    (hdisj : ∀ p q : Fin 4, p ≠ q → Disjoint (S p) (S q))
+    (B : Finset (ArrVertex 9 4))
+    (hBsub : B ⊆ boxOf S hS hdisj) (hBcard : B.card = 10) :
+    100 ≤ (boxOutsideBoundary S hS hdisj B).card := by
+  let H : Finset Cube4 :=
+    Finset.univ.filter (fun v => boxWord S hS hdisj v ∈ B)
+  have hHimg : H.image (boxWord S hS hdisj) = B := by
+    ext x
+    constructor
+    · intro hx
+      rw [Finset.mem_image] at hx
+      obtain ⟨v, hv, rfl⟩ := hx
+      exact (Finset.mem_filter.mp hv).2
+    · intro hx
+      have hxbox : x ∈ boxOf S hS hdisj := hBsub hx
+      unfold boxOf at hxbox
+      rw [Finset.mem_image] at hxbox
+      obtain ⟨v, _, rfl⟩ := hxbox
+      rw [Finset.mem_image]
+      refine ⟨v, ?_, rfl⟩
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
+  have hHcard : H.card = 10 := by
+    have hc := congrArg Finset.card hHimg
+    rw [Finset.card_image_of_injective _ (boxWord_injective S hS hdisj)] at hc
+    omega
+  let C : Finset Cube4 := Finset.univ \ H
+  have hHsub : H ⊆ (Finset.univ : Finset Cube4) := Finset.subset_univ _
+  have hCcard : C.card = 6 := by
+    change (Finset.univ \ H).card = 6
+    have hcard := Finset.card_sdiff_add_card_eq_card hHsub
+    have huniv : (Finset.univ : Finset Cube4).card = 16 := by
+      simp [Cube4, Cube]
+    omega
+  have hHC : Finset.univ \ C = H := by
+    ext v
+    simp only [C, Finset.mem_sdiff, Finset.mem_univ, true_and, not_not]
+  have hCimg : (Finset.univ \ C).image (boxWord S hS hdisj) = B := by
+    rw [hHC]
+    exact hHimg
+  have hEq : outsideBoundary S hS hdisj C =
+      boxOutsideBoundary S hS hdisj B := by
+    ext w
+    rw [mem_outsideBoundary_iff]
+    simp only [boxOutsideBoundary, Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [hCimg]
+  rw [← hEq]
+  exact outsideBoundary_ge_100 S hS hdisj hCcard
+
+
 end BoxShadow
 
 end
