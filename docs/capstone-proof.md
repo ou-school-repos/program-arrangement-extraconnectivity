@@ -64,6 +64,15 @@ classify the 18-sets whose four coordinates all lie in these states (finite,
 structural), which would give the stability lemma without the maximum-defect
 classification.
 
+Structural consequence (immediate from the five states): in each coordinate p
+two symbols `a_p,b_p` carry >= 16 of the 18 points (all of them for (9,9) and
+(10,8)), so at most 2 points leave `{a_p,b_p}` per coordinate. Hence an 18-set
+with |dQ| <= 147 has a *core* C = S ∩ prod_p {a_p,b_p}, a subset of a 2x2x2x2
+box, with |C| >= 18 - 8 = 10, and at most 8 exceptional points. The exact
+classification then reduces to subsets C of the 16-box (about 2^16 up to the
+cube's symmetry) plus <= 8 exceptional points each lying one or two flips from
+the box; this finite search is not yet implemented.
+
 ## Open items
 
 * Stability for non-maximum-defect 18-slices (step 8), or a direct proof that
