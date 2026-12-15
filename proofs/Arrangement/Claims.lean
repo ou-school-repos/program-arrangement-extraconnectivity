@@ -10,6 +10,8 @@ import Arrangement.Phase
 import Arrangement.AlphabetLocalization
 import Arrangement.AlphabetFreeze
 import Arrangement.DefectCollisionHull
+import Arrangement.HullFixedK
+import Arrangement.HullK2
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -171,6 +173,38 @@ theorem slopeThreshold_diagonal_lower {k R : ℕ} (hk : 2 ≤ k) :
       collisionMax k R (maxRealizedDefect k R) +
         slopeThreshold k R * maxRealizedDefect k R :=
   charging_le_top_add_slopeThreshold_mul hk
+
+/-- Along perfect-power volumes `R=a^k`, the finite-hull slope is at least a
+constant multiple of `R/k` once the product box has enough symbols. -/
+theorem slopeThreshold_linear_lower_on_powers {k a : ℕ}
+    (hk : 2 ≤ k) (ha : 2 * k ≤ a) :
+    3 * a ^ k ≤ 4 * k * slopeThreshold k (a ^ k) :=
+  three_mul_pow_le_four_mul_slopeThreshold hk ha
+
+/-- **Sharp `k = 2` root–collision envelope.** Every `W ⊆ A(n,2)` satisfies
+`4·X(W) + 4·|W| ≤ (sum_unique_roots W)²`. -/
+theorem k2_root_collision_envelope {n : ℕ} (W : Finset (ArrVertex n 2)) :
+    4 * cross_collisions W + 4 * W.card ≤
+      sum_unique_roots W * sum_unique_roots W :=
+  four_mul_collisions_add_card_le_sq_roots_k2 W
+
+/-- **Exact square-volume top defect at `k = 2`.** For `a ≥ 2`,
+`D_max(2,a²) = 2a² − 2a`. -/
+theorem maxRealizedDefect_two_square {a : ℕ} (ha : 2 ≤ a) :
+    maxRealizedDefect 2 (a * a) = 2 * (a * a) - 2 * a :=
+  maxRealizedDefect_two_sq ha
+
+/-- **Exact square-volume maximum-defect collisions at `k = 2`.** For `a ≥ 2`,
+`collisionMax(2,a²,2a²−2a) = 0`. -/
+theorem collisionMax_two_square {a : ℕ} (ha : 2 ≤ a) :
+    collisionMax 2 (a * a) (2 * (a * a) - 2 * a) = 0 :=
+  collisionMax_two_sq ha
+
+/-- **Exact square-volume slope threshold at `k = 2`.** For `a ≥ 2`,
+`μ*(2,a²) = a(a+1)/2`. -/
+theorem slopeThreshold_two_square {a : ℕ} (ha : 2 ≤ a) :
+    slopeThreshold 2 (a * a) = a * (a + 1) / 2 :=
+  slopeThreshold_two_sq ha
 
 /-- **Alphabet localization.** Embedding a set into a larger alphabet
 (`A(n,k) ↪ A(n',k)`, `n ≤ n'`) leaves both the root count (hence the defect) and

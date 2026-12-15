@@ -36,6 +36,24 @@ def hull(R, k=2):
     return best
 
 
+def hull_fast_k2(R):
+    """O(R^3) exact projection-triple scan for the frozen k=2 hull.
+
+    A triple (p, q, c) = (|P0|, |P1|, |P0 cap P1|) is realized exactly when
+    0 <= c <= min(p, q), max(p, q) <= R <= p*q - c.
+    """
+    best = {}
+    for p in range(1, R + 1):
+        for q in range(1, R + 1):
+            for c in range(0, min(p, q) + 1):
+                if R <= p * q - c:
+                    d = 2 * R - (p + q)
+                    x = p * q - c - R
+                    if best.get(d, -1) < x:
+                        best[d] = x
+    return best
+
+
 def slope_threshold(best):
     dmax = max(best)
     mu = 0
@@ -48,8 +66,10 @@ def slope_threshold(best):
 
 
 def main():
-    for R in range(1, int(sys.argv[1]) + 1 if len(sys.argv) > 1 else 4):
+    max_brute = int(sys.argv[1]) if len(sys.argv) > 1 else 4
+    for R in range(1, max_brute + 1):
         best = hull(R)
+        fast = hull_fast_k2(R)
         pred = {d: (2 * R - d) ** 2 // 4 - R for d in best}
         ok = all(best[d] == pred[d] for d in best)
         print(
@@ -58,8 +78,25 @@ def main():
             dict(sorted(best.items())),
             "closed form ok:",
             ok,
+            "fast matches brute:",
+            fast == best,
             "slopeThreshold:",
             slope_threshold(best),
+        )
+    print("square-volume slopeThreshold(2, a^2) via O(R^3) scan:")
+    for a in range(2, 11):
+        R = a * a
+        got = slope_threshold(hull_fast_k2(R))
+        want = a * (a + 1) // 2
+        print(
+            "a =",
+            a,
+            "R =",
+            R,
+            "slopeThreshold =",
+            got,
+            "formula ok:",
+            got == want,
         )
 
 
