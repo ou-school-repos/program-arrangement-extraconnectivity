@@ -4,7 +4,8 @@ Status: residual-component theorem formalized as
 `Arrangement.StarCut.star_cut_two_components`, and the `kappa_g` corollary
 formalized as `Arrangement.ExtraConnectivity.star_boundary_isGExtraCut` and
 `kappa_le_star_boundary`; all are in the proof audit. The stronger numerical
-bound `|W| >= k(k-1)m` and the full-star boundary count remain paper-only.
+bound `|W| >= k(k-1)m` remains paper-only; the full-star boundary count is
+formalized in `Arrangement.FullStar.card_boundary_fullStar`.
 Checked computationally on small cells as described below. Novelty has not been
 checked against the literature.
 
@@ -87,6 +88,11 @@ factors `n-1 >= k`, `n-2 >= k-1` and `n-k = m`. Therefore
 `|W| >= |D| >= k(k-1)m >= 2km >= km+1`. QED.
 
 ## Full Star boundary
+
+The formula below is formalized in Lean as
+`Arrangement.FullStar.card_boundary_fullStar`, and gives the parameterized
+upper bound `Arrangement.FullStar.kappa_le_fullStar_formula` (with the
+`A(10,5)` instance `kappa_le_fullStar_A10_5`).
 
 For `S = N[v]`, a vertex with `h = 2`, differing at positions `i,j`, is adjacent
 to `S` exactly when it is not the transposition: if, say, `x_i != j`, then

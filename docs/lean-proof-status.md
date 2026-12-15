@@ -56,9 +56,12 @@ hypotheses.
   profile theorem alone does not automatically give an extra-connectivity
   theorem; component-size and valid-cut conditions must also be handled.
 - `κ_g` is defined in Lean and the partial-star boundary corollary is proved
-  (`star_boundary_isGExtraCut`, `kappa_le_star_boundary`). The written proof's
-  stronger numerical lower bound `|W| ≥ k(k-1)m`, the full-star boundary
-  formula, and non-star families are not in Lean.
+  (`star_boundary_isGExtraCut`, `kappa_le_star_boundary`). The full-star
+  boundary formula is now formalized (`FullStar.card_boundary_fullStar`), giving
+  the parameterized upper bound `FullStar.kappa_le_fullStar_formula` and its
+  `A(10,5)` instance `FullStar.kappa_le_fullStar_A10_5`. The written proof's
+  stronger numerical lower bound `|W| ≥ k(k-1)m`, exact lower bounds for `κ_g`,
+  and non-star families are still not in Lean.
 - The full characterization of intermediate `(D,X,budget)` phases is not
   formalized in Lean.
 
@@ -102,8 +105,9 @@ the arithmetic lemmas, and it recovers symbol rigidity as a corollary.
 3. Classify the phase transitions among Hamming, folded-box, Star, and hybrid
    patterns. Pairwise crossings are affine in `n-k` once a family's defect and
    collision counts are known, but these observed families are not exhaustive.
-4. Formalize the full-star boundary count and connect it to the already-proved
-   partial-star `g`-extra-cut corollary. Non-star families remain open.
+4. Prove lower bounds matching the partial-star/full-star upper bounds, or find
+   non-star families that improve them. The full-star boundary count itself is
+   now formalized.
 
 ## Reproducibility
 

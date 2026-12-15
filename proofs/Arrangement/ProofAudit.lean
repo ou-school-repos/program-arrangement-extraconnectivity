@@ -38,3 +38,6 @@ assert_no_sorry Arrangement.ExtraConnectivity.boundary_profile_le_gExtraCut
 assert_no_sorry Arrangement.FullStar.fullStar_partialStar
 assert_no_sorry Arrangement.FullStar.card_fullStar
 assert_no_sorry Arrangement.FullStar.kappa_le_fullStar
+assert_no_sorry Arrangement.FullStar.card_boundary_fullStar
+assert_no_sorry Arrangement.FullStar.kappa_le_fullStar_formula
+assert_no_sorry Arrangement.FullStar.kappa_le_fullStar_A10_5
