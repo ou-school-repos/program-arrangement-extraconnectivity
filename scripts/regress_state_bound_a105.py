@@ -155,6 +155,47 @@ def main():
             check(S, n)
         print("box family min |N|:", lo)
         restarts = 0
+    if len(sys.argv) > 5 and sys.argv[5] == "lift":
+        # (18,2,2,1^4): Q = ternary lift ({a,b} x {0,1}^3) + ({c} x {000,001})
+        # at last symbol 9; small slices at distinct symbols, words drawn
+        # from Q and its A(9,4)-boundary.
+        f = [(0, 1, 2), (3, 4), (5, 6), (7, 8)]
+        Q = [
+            (f[0][i0], f[1][i1], f[2][i2], f[3][i3])
+            for i0 in range(2)
+            for i1 in range(2)
+            for i2 in range(2)
+            for i3 in range(2)
+        ] + [(2, 3, 5, 7), (2, 3, 5, 8)]
+        Qs = set(Q)
+        pool = list(Qs)
+        for q in Q:
+            for p in range(4):
+                for y in range(9):
+                    if y not in q:
+                        w = q[:p] + (y,) + q[p + 1 :]
+                        if w not in Qs:
+                            pool.append(w)
+        base = [idx[q + (9,)] for q in Q]
+        lo = 10**9
+        for _ in range(restarts * steps):
+            sizes = [2, 2, 1, 1, 1, 1]
+            syms = rng.sample(range(9), 6)
+            S = list(base)
+            ok = True
+            for sz, sy in zip(sizes, syms):
+                ws = rng.sample(pool, sz)
+                if any(sy in w for w in ws) or len(set(ws)) < sz:
+                    ok = False
+                    break
+                S += [idx[w + (sy,)] for w in ws]
+            if not ok or len(set(S)) != R:
+                continue
+            n = nbd(adj, S)
+            lo = min(lo, n)
+            check(S, n)
+        print("lift family min |N|:", lo)
+        restarts = 0
     for _ in range(restarts):
         # Start from the closed neighbourhood of a vertex (|N| = 300): near
         # the optimum, where an unsound state bound would be violated.
