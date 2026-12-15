@@ -374,41 +374,41 @@ lemma starPairFn_inj_of_allowed {v : ArrVertex n k} {i j : Fin k} {x y : Fin n}
   simp only [starPairFn] at hpq
   by_cases hpi : p = i
   · subst p
-    rw [if_pos rfl] at hpq
+    rw [ite_eq_left rfl] at hpq
     by_cases hqi : q = i
     · exact hqi.symm
-    · rw [if_neg hqi] at hpq
+    · rw [ite_eq_right hqi] at hpq
       by_cases hqj : q = j
       · subst q
-        rw [if_pos rfl] at hpq
+        rw [ite_eq_left rfl] at hpq
         exact absurd hpq hx_ne_y
-      · rw [if_neg hqj] at hpq
+      · rw [ite_eq_right hqj] at hpq
         exact absurd (hx_vq q hpq) hqj
-  · rw [if_neg hpi] at hpq
+  · rw [ite_eq_right hpi] at hpq
     by_cases hpj : p = j
     · subst p
-      rw [if_pos rfl] at hpq
+      rw [ite_eq_left rfl] at hpq
       by_cases hqi : q = i
       · subst q
-        rw [if_pos rfl] at hpq
+        rw [ite_eq_left rfl] at hpq
         exact absurd hpq.symm hx_ne_y
-      · rw [if_neg hqi] at hpq
+      · rw [ite_eq_right hqi] at hpq
         by_cases hqj : q = j
         · subst q
           rfl
-        · rw [if_neg hqj] at hpq
+        · rw [ite_eq_right hqj] at hpq
           exact absurd (hy_vq q hpq) hqi
-    · rw [if_neg hpj] at hpq
+    · rw [ite_eq_right hpj] at hpq
       by_cases hqi : q = i
       · subst q
-        rw [if_pos rfl] at hpq
+        rw [ite_eq_left rfl] at hpq
         exact absurd (hx_vq p hpq.symm) hpj
-      · rw [if_neg hqi] at hpq
+      · rw [ite_eq_right hqi] at hpq
         by_cases hqj : q = j
         · subst q
-          rw [if_pos rfl] at hpq
+          rw [ite_eq_left rfl] at hpq
           exact absurd (hy_vq p hpq.symm) hpi
-        · rw [if_neg hqj] at hpq
+        · rw [ite_eq_right hqj] at hpq
           exact v.property hpq
 
 /-- Total map from parameters to a word, falling back to `v` off valid
@@ -465,7 +465,7 @@ lemma boundary_mem_fullStarWordOf {v : ArrVertex n k}
       simp [hij, hx_ne_vi]
     · by_cases hpj : p = j
       · subst p
-        simp [hpi, hij.symm, hy_ne_vj]
+        simp [hpi, hy_ne_vj]
       · simp [hpi, hpj]
   have hw_not_full : w ∉ fullStar v := by
     rw [mem_fullStar]
@@ -515,8 +515,7 @@ lemma boundary_mem_fullStarWordOf {v : ArrVertex n k}
           · by_cases hpj : p = j
             · subst p
               rw [replace_same]
-              have hneq : v.val j ≠ y := (Ne.symm hy_ne_vj)
-              simp [hpi, hneq]
+              simp [hpi]
             · rw [replace_other v j y hy_sp hpj]
               simp [hpi, hpj]
         rw [hfilter]
@@ -565,7 +564,7 @@ lemma diff_fullStarWordOf_of_mem {v : ArrVertex n k}
     simp [hij, hxne]
   · by_cases hpj : p = z.1.2
     · subst p
-      simp [hpi, hij.symm, hyne]
+      simp [hpi, hyne]
     · simp [hpi, hpj]
 
 lemma allowed_of_boundary_diff_pair {v w u : ArrVertex n k} {i j : Fin k}
@@ -715,7 +714,7 @@ lemma pair_eq_of_lt_eq {k : ℕ} {a b c d : Fin k}
 
 /-- The parameters with the right word are an exact bijection onto the
 boundary of the full star. -/
-theorem card_boundary_fullStar (hk : 3 ≤ k) (hkn : k < n)
+theorem card_boundary_fullStar (_hk : 3 ≤ k) (_hkn : k < n)
     (v : ArrVertex n k) :
     (boundary (fullStar v)).card =
       Nat.choose k 2 * (n - k) * (n - k + 1) := by
