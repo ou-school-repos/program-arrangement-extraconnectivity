@@ -36,6 +36,7 @@ The theorem is designed to remain valid in those cases.
 | Pairwise phase comparisons         | `Arrangement/Phase.lean`                                                    | Proved from exact penalty identity; family signatures remain separate |
 | Partial-star residual components   | `Arrangement.StarCut.star_cut_two_components`                               | Proved: two connected residual pieces and `\|S\| ≤ \|W\|`             |
 | `g`-extra-cut corollary            | `Arrangement.ExtraConnectivity.star_boundary_isGExtraCut`                   | Proved: the partial-star boundary is a valid `g`-extra cut            |
+| `A(10,5)` Hamming-ball cut         | `Arrangement.A105.hamming_boundary_isGExtraCut`, `Arrangement.A105.kappa_le_hamming_cut` | Proved: valid cut of size `298`, giving `κ_g(A(10,5)) ≤ 298` for `g ≤ 25` |
 
 Build with `make lean` from the repository root. The legacy conditional
 exact-minimum interfaces and the disproved universal/restricted zero-error
@@ -59,7 +60,12 @@ hypotheses.
   (`star_boundary_isGExtraCut`, `kappa_le_star_boundary`). The full-star
   boundary formula is now formalized (`FullStar.card_boundary_fullStar`), giving
   the parameterized upper bound `FullStar.kappa_le_fullStar_formula` and its
-  `A(10,5)` instance `FullStar.kappa_le_fullStar_A10_5`. The exactness schema
+  `A(10,5)` instance `FullStar.kappa_le_fullStar_A10_5`. For `A(10,5)`, the
+  size-26 Hamming-ball set gives a valid `g`-extra cut of size `298` for every
+  `g ≤ 25` (`Arrangement.A105.hamming_boundary_isGExtraCut`), improving the
+  full-star bound to `Arrangement.A105.kappa_le_hamming_cut`:
+  `κ_g(A(10,5)) ≤ 298`. No matching lower bound for `A(10,5)` is proved, so
+  exactness at `298` is not claimed. The exactness schema
   `kappa_eq_of_star_boundary_of_profile_lower` (and its full-star forms
   `kappa_eq_fullStar_formula_of_profile_lower` and
   `kappa_eq_A10_5_of_profile_lower`) makes the remaining lower-bound obligation

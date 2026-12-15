@@ -3,6 +3,7 @@ import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
 import Arrangement.FullStarBasic
 import Arrangement.A43ExtraConnectivity
+import Arrangement.A105HammingCut
 
 /-!
 # Public theorem trust audit
@@ -52,3 +53,5 @@ assert_no_sorry Arrangement.A43.checkDeletions_true
 assert_no_sorry Arrangement.A43.deletion_connected
 assert_no_sorry Arrangement.A43.boundary_profile_ge_three
 assert_no_sorry Arrangement.A43.kappa_zero_A43
+assert_no_sorry Arrangement.A105.hamming_boundary_isGExtraCut
+assert_no_sorry Arrangement.A105.kappa_le_hamming_cut

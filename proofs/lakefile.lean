@@ -35,6 +35,7 @@ lean_lib «Proofs» where
     `Arrangement.FullStarBasic,
     `Arrangement.A43Connectivity,
     `Arrangement.A43ExtraConnectivity,
+    `Arrangement.A105HammingCut,
     `Arrangement.ProofAudit,
   ]
 
