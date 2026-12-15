@@ -9,7 +9,7 @@ in `V`. Hence embedding `A(n,k) ↪ A(n',k)` (`n ≤ n'`) leaves the defect and 
 cross-collision count unchanged. This proves monotonicity of feasible defect-
 collision data under alphabet enlargement. Proving stabilization for fixed
 volume once `n ≥ k·R` additionally requires relabeling each set into a bounded
-alphabet; that converse is not proved in this module.
+alphabet; that converse is proved separately in `AlphabetFreeze`.
 -/
 
 namespace Arrangement
@@ -146,7 +146,7 @@ lemma mult_lt_two_of_not_range (h : n ≤ n') (V : Finset (ArrVertex n k))
     obtain ⟨v', hv', r', hr'⟩ := mult_ge_two_symbols _ w' hlt r
     obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hv'
     rw [← hr']
-    simp only [embedVertex, Fin.coe_castLE]
+    simp only [embedVertex, Fin.val_castLE]
     exact (v.1 r').isLt
   refine hw' ⟨fun r => ⟨(w'.1 r).val, hsym r⟩, ?_⟩ ?_
   · intro a b hab
@@ -163,8 +163,8 @@ lemma mult_lt_two_of_not_range (h : n ≤ n') (V : Finset (ArrVertex n k))
 cross-collision count unchanged. Together with `sum_unique_roots_embed`, this
 shows that the defect and collision count are preserved under the embedding.
 It implies monotonicity of feasible defect-collision data in the alphabet size;
-the converse needed for stabilization at `n ≥ k·R` is a separate relabeling
-lemma. -/
+the converse needed for stabilization at `n ≥ k·R` is proved in
+`AlphabetFreeze.exists_relabel_to_kR`. -/
 theorem cross_collisions_embed (h : n ≤ n') (V : Finset (ArrVertex n k)) :
     cross_collisions (V.image (embedVertex h)) = cross_collisions V := by
   rw [cross_collisions_eq_sum, cross_collisions_eq_sum]

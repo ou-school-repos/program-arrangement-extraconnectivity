@@ -9,6 +9,7 @@ import Arrangement.PenaltyExact
 import Arrangement.Phase
 import Arrangement.AlphabetLocalization
 import Arrangement.AlphabetFreeze
+import Arrangement.AlphabetFreeze
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 
@@ -145,9 +146,8 @@ theorem profile_lower_of_score_bound {n k R B : ℕ} (hnk : k ≤ n)
 (`A(n,k) ↪ A(n',k)`, `n ≤ n'`) leaves both the root count (hence the defect) and
 the cross-collision count unchanged. A vertex reached from `V` through two
 coordinates only uses symbols already in `V`. So `D` and `X` are intrinsic to the
-set, and the defect–collision hull `C_{n,k,R}(d)` is nondecreasing in `n`. (That
-it freezes for `n ≥ k·R` additionally needs a relabeling argument, not formalized
-here.) -/
+set, and the defect–collision hull `C_{n,k,R}(d)` is nondecreasing in `n`.
+Stabilization for `n ≥ k·R` is `alphabet_hull_freezes` below. -/
 theorem alphabet_localization {n n' k : ℕ} (h : n ≤ n')
     (V : Finset (ArrVertex n k)) :
     sum_unique_roots (V.image (embedVertex h)) = sum_unique_roots V ∧
@@ -162,6 +162,17 @@ theorem alphabet_hull_freezes {n k R : ℕ} (hk : 0 < k)
     (V : Finset (ArrVertex n k)) (hcard : V.card = R) :
     ∃ W : Finset (ArrVertex (k * R) k),
       W.card = R ∧
+      sum_unique_roots W = sum_unique_roots V ∧
+      cross_collisions W = cross_collisions V :=
+  exists_relabel_to_kR hk V hcard
+
+/-- **Alphabet freezing.** Every `R`-set of `A(n,k)`, for any `n`, is realized in
+`A(k·R,k)` with the same root count (hence defect) and cross-collision count.
+With `alphabet_localization` (the converse inclusion), the defect–collision hull
+`C_{n,k,R}` is independent of `n` for `n ≥ k·R`. -/
+theorem alphabet_freezing {n k R : ℕ} (hk : 0 < k)
+    (V : Finset (ArrVertex n k)) (hcard : V.card = R) :
+    ∃ W : Finset (ArrVertex (k * R) k), W.card = R ∧
       sum_unique_roots W = sum_unique_roots V ∧
       cross_collisions W = cross_collisions V :=
   exists_relabel_to_kR hk V hcard
