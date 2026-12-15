@@ -65,6 +65,10 @@ Items 1–4, 6, 7 are **general theory** (Part I); 5 and 8 are finite instances
    geometric compression** in `A(4,2)`: 5 → 7 (§10).
 9. **Paper-level claims** (fracture gap, A000788 asymptotics, conjectures)
    stated as unasserted `Prop`s with a status table (`PaperLevel`).
+10. **Conditional theorems** (Part III): `d`-boxes have zero cross-collisions
+    (proved), and a power-of-two ladder giving the exact profile at `R = 2^d`
+    once the alphabet slack exceeds `R² − R`, *assuming*
+    `PowerOfTwoFractureGap`.
 -/
 
 namespace Arrangement.Claims
@@ -479,6 +483,121 @@ def CrossCollisionDensityBound : Prop :=
       + 2 ^ (bit_length (R - 1) + 1)
 
 end PaperLevel
+
+/-! # Part III. Conditional theorems (proved from stated paper-level hypotheses)
+
+Unlike `PaperLevel`, these *are* theorems. Their hypotheses name exactly what
+remains unproved. -/
+
+namespace Conditional
+
+open PaperLevel
+
+/-- **A `d`-box has zero cross-collisions.** The coordinate boundaries of a box
+are pairwise disjoint: a vertex reached from the box by changing coordinate `p`
+agrees with a member off `p`, and, if also reached by changing `q ≠ p`, agrees
+with another member at `p`; then every coordinate lies in its allowed pool, so it
+is in the box. -/
+theorem IsBox.cross_collisions_eq_zero {n k d : ℕ} {B : Finset (ArrVertex n k)}
+    (h : IsBox d B) : cross_collisions B = 0 := by
+  obtain ⟨J, P, -, -, -, hmem⟩ := h
+  have hsame : ∀ (w v : ArrVertex n k) (p : Fin k),
+      drop_pos w p = drop_pos v p → ∀ r : Fin k, r ≠ p → w.1 r = v.1 r := by
+    intro w v p hd r hr
+    exact congrFun hd ⟨r, hr⟩
+  have hdisj : ∀ p ∈ (Finset.univ : Finset (Fin k)),
+      ∀ q ∈ (Finset.univ : Finset (Fin k)), p ≠ q →
+        Disjoint (coord_boundary B p) (coord_boundary B q) := by
+    intro p _ q _ hpq
+    rw [Finset.disjoint_left]
+    intro w hp hq
+    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ,
+      true_and] at hp hq
+    obtain ⟨hwB, v, hv, hdv⟩ := hp
+    obtain ⟨-, u, hu, hdu⟩ := hq
+    apply hwB
+    rw [hmem w]
+    intro r
+    by_cases hr : r = p
+    · subst hr
+      rw [hsame w u q hdu r hpq]
+      exact (hmem u).1 hu r
+    · rw [hsame w v p hdv r hr]
+      exact (hmem v).1 hv r
+  have hcard := Finset.card_biUnion hdisj (t := fun p => coord_boundary B p)
+  rw [← external_neighbors_eq_coord_union] at hcard
+  unfold cross_collisions total_coord_edges
+  omega
+
+/-- **Power-of-two ladder (conditional).** Assume the power-of-two fracture gap
+(`PowerOfTwoFractureGap`, paper-proved, not yet in Lean). If `B` is a `d`-box with
+`2^d` vertices and the alphabet slack satisfies
+`R² − R < max(1, d−1)·(n−k+1)` for `R = 2^d`, then `B` minimizes the boundary over all `2^d`-sets and
+`Φ + (n−k+1)·E(2^d) = R·k·(n−k)`. -/
+theorem power_of_two_ladder (hgap : PowerOfTwoFractureGap)
+    {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
+    (hB : IsBox d B) (hcard : B.card = 2 ^ d)
+    (hslack : 2 ^ d * 2 ^ d - 2 ^ d < max 1 (d - 1) * (n - k + 1)) :
+    (∀ S : Finset (ArrVertex n k), S.card = 2 ^ d →
+        external_neighbors B ≤ external_neighbors S) ∧
+      boundary_profile (2 ^ d) n k = external_neighbors B ∧
+      boundary_profile (2 ^ d) n k + (n - k + 1) * E_seq (2 ^ d) =
+        2 ^ d * k * (n - k) := by
+  have hBdef : defect B = E_seq (2 ^ d) := ((hgap n k d B hcard).1).2 hB
+  have hBid := score_identity B hcard hnk
+  have hX0 := IsBox.cross_collisions_eq_zero hB
+  have hBdef' : 2 ^ d * k - sum_unique_roots B = E_seq (2 ^ d) := by
+    unfold defect at hBdef
+    rwa [hcard] at hBdef
+  have hmin : ∀ S : Finset (ArrVertex n k), S.card = 2 ^ d →
+      external_neighbors B ≤ external_neighbors S := by
+    intro S hS
+    have hSid := score_identity S hS hnk
+    have hXS := cross_collision_bound_factor_one S
+    rw [hS] at hXS
+    by_cases hbox : IsBox d S
+    · have hSdef : defect S = E_seq (2 ^ d) := ((hgap n k d S hS).1).2 hbox
+      have hSX0 := IsBox.cross_collisions_eq_zero hbox
+      have hSdef' : 2 ^ d * k - sum_unique_roots S = E_seq (2 ^ d) := by
+        unfold defect at hSdef
+        rwa [hS] at hSdef
+      rw [hSdef', hSX0] at hSid
+      rw [hBdef', hX0] at hBid
+      omega
+    · have hgp := (hgap n k d S hS).2 hbox
+      have hne : 2 ^ d * k - sum_unique_roots S ≠ E_seq (2 ^ d) := by
+        intro h
+        apply hbox
+        refine ((hgap n k d S hS).1).1 ?_
+        unfold defect
+        rwa [hS]
+      have hlow := defect_bound (2 ^ d) S hS
+      have hgp' : (2 ^ d * k - sum_unique_roots S) + max 1 (d - 1) ≤
+          E_seq (2 ^ d) := by
+        unfold defect at hgp
+        rw [hS] at hgp
+        omega
+      rw [hBdef', hX0] at hBid
+      have hmul : (n - k + 1) * ((2 ^ d * k - sum_unique_roots S) + max 1 (d - 1)) ≤
+          (n - k + 1) * E_seq (2 ^ d) := Nat.mul_le_mul_left _ hgp'
+      have hexp : (n - k + 1) * ((2 ^ d * k - sum_unique_roots S) + max 1 (d - 1)) =
+          (n - k + 1) * (2 ^ d * k - sum_unique_roots S) +
+            (n - k + 1) * max 1 (d - 1) := by ring
+      have hcomm : (n - k + 1) * max 1 (d - 1) = max 1 (d - 1) * (n - k + 1) := by
+        ring
+      omega
+  have hex : ∃ V : Finset (ArrVertex n k), V.card = 2 ^ d := ⟨B, hcard⟩
+  have hprof : boundary_profile (2 ^ d) n k = external_neighbors B := by
+    apply le_antisymm (boundary_profile_le B hcard)
+    obtain ⟨S, hS, hSeq⟩ := boundary_profile_attained hex
+    rw [← hSeq]
+    exact hmin S hS
+  refine ⟨hmin, hprof, ?_⟩
+  rw [hprof]
+  rw [hBdef', hX0] at hBid
+  omega
+
+end Conditional
 
 /-! ## Open problems
 
