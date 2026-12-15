@@ -115,3 +115,4 @@ assert_no_sorry Arrangement.exists_relabel_to_kR
 assert_no_sorry Arrangement.sum_unique_roots_mapVertex
 assert_no_sorry Arrangement.cross_collisions_mapVertex
 assert_no_sorry Arrangement.Claims.profile_lower_of_frozen_bound
+assert_no_sorry Arrangement.Claims.exact_profile_at_slopeThreshold_of_witness
