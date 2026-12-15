@@ -7,10 +7,10 @@ from the still-open exact profile and extra-connectivity questions.
 
 `Arrangement/Claims.lean` restates every public result of the default build by
 its full type (each is discharged by the existing declaration, so the digest
-cannot drift from the proofs), lists the open problems as unassumed `Prop`s,
-and is covered by `ProofAudit.lean`. `Arrangement/ClaimsResearch.lean` does the
-same for the `Research` library and the `Refuted` counterexample. Read those
-two files first; this document is the long-form commentary.
+cannot drift from the proofs), lists the open problems as unassumed `Prop`s, and
+is covered by `ProofAudit.lean`. `Arrangement/ClaimsResearch.lean` does the same
+for the `Research` library and the `Refuted` counterexample. Read those two
+files first; this document is the long-form commentary.
 
 ## Current capstone
 
