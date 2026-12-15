@@ -53,6 +53,54 @@ unconditional base profile remains admissible because an outside tuple
 containing the large slice's fixed symbol is outside the `A(9,4)` host and has
 `Q`-degree at most `6`. The exact incidence allocation is minimised over `e`.
 
+## Why the absorption caps are upper bounds
+
+For each slice `Q_i`, write `a_i=|Q_i|`, and let `f_i` count words in the
+projection pool `P` containing its slice label. Every projection word has
+length `k-1`, so `sum_i f_i=(k-1)P`; an active slice has `f_i<=P-a_i`, since its
+own words all avoid its label. The boundary of `Q_i` inside its slice graph
+has at least `Phi(a_i)` points. At most `P-f_i-a_i` of them can lie in `P`, so
+their residual contribution is at least
+
+```text
+max(0, Phi(a_i) - (P - f_i - a_i)).
+```
+
+If `Q_1` has maximum internal degree `Delta`, a source point in
+`Q_i intersect Q_1` absorbs at most `Delta` points of `Q_1`. A source point
+outside `Q_1` and not containing the large-slice label has at most
+`(k-1)*min(m-1, Delta+1)` neighbors in `Q_1`: there are `k-1` coordinate
+lines, each has at most `Delta+1` points of `Q_1`, and the label exclusions
+leave at most `m-1` candidates per line. If the source contains the
+large-slice label, only its one label-removing line can reach `Q_1`, with at
+most `min(m,Delta+1)` candidates. For the used `m=5`, `k=4,5` this last cap is
+no larger than `(k-1)*min(m-1,Delta+1)`. Thus for a slice of size `b`, its
+absorption into `Q_1` is at most
+
+```text
+b*min(Delta,(k-1)*5)
++ min(b,x)*max(0,(k-1)*min(4,Delta+1)-min(Delta,(k-1)*5)),
+```
+
+where `x=P-|Q_1|`. At most `x` further boundary points can be absorbed by the
+extra projection words `P\\Q_1`, since these are distinct words. This yields
+the `degree_augmented_slice_lower_bound` cap. The global-`e` cap follows by
+replacing each source point's `Q_1` degree by the maximum `e` over all tuples
+and using the uniform line/label cap `max(4(k-1),5)`.
+
+The finite incidence minimisation is exact for this relaxation. For an active
+slice, put `c_i=phi_i-P+a_i`, `floor_i=max(0,phi_i-C_i)`, and
+`b_i=max(c_i,floor_i)`, where `C_i` is its absorption cap. Its residual is
+`b_i+max(0,f_i-u_i)`, with
+`u_i=min(P-a_i,max(0,b_i-c_i))`. The inactive labels have zero cost and
+capacity `P` each. Since `sum_i f_i=(k-1)P`, the active labels must carry at
+least `max(0,(k-1)P-(n-s)P)` incidences. All active incidence totals between
+zero and their summed capacities are attainable in this relaxed integer
+allocation, so its minimum residual is the sum of the `b_i` plus the excess of
+that required active quota over `sum_i u_i`, floored at zero. This is the
+closed expression used by `unified_slice_bound` and
+`degree_augmented_slice_lower_bound`.
+
 ## Extra-word symbol budget with source correction
 
 For `r` small slices, an extra projection word avoiding the large slice's
