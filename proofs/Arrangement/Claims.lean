@@ -408,6 +408,7 @@ none of the theorems above depends on them. Statuses:
 | `ENoLinearRecurrence` | Cor `transcend` | paper-proved; Lean: open |
 | `ETwoRegular` | Prop `mahler` (consequence) | paper-proved; checked `m < 2048`; Lean: open |
 | `CrossCollisionDensityBound` | Prop `sup-density` | paper-proved; checked `R < 4096`; Lean: open |
+| `StarVsHammingClassification` | full-star vs embedded Hamming ball at `R = k·m+1` | checked `k ≤ 40`, `m ≤ 400` (11,711 embeddable pairs) by `scripts/check_star_vs_hamming.py`; Lean: open |
 
 Not formalized at all (need definitions absent from Lean): the multiplicity
 conjecture (needs isomorphism classes of connected subgraphs), defect continuity
@@ -481,6 +482,19 @@ def CrossCollisionDensityBound : Prop :=
   ∀ R : ℕ, 1 ≤ R →
     1 ≤ (4 * E_seq R : ℤ) - R * (2 * bit_length (R - 1) + 1)
       + 2 ^ (bit_length (R - 1) + 1)
+
+/-- **Full-star versus embedded Hamming ball at volume `R = k·(n−k)+1`.**
+Among all `A(n,k)` where the Hamming ball of volume `k·(n−k)+1` embeds, its
+boundary is at most the full-star boundary exactly at `A(10,5)` and `A(11,5)`.
+The closed forms are `|∂star| = C(k,2)·m·(m+1)` and
+`hamming_profile R n k`; this is a certified scan target, not yet a paper
+theorem or Lean proof. -/
+def StarVsHammingClassification : Prop :=
+  ∀ n k : ℕ, 3 ≤ k → k < n →
+    can_embed_hypercube (k * (n - k) + 1) n k →
+      (hamming_profile (k * (n - k) + 1) n k ≤
+          Nat.choose k 2 * (n - k) * (n - k + 1) ↔
+        (n = 10 ∧ k = 5) ∨ (n = 11 ∧ k = 5))
 
 end PaperLevel
 
