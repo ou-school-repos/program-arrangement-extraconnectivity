@@ -48,6 +48,7 @@ lean_lib «Research» where
     `Arrangement.SliceArithmeticResearch,
     `Arrangement.SliceIdentityResearch,
     `Arrangement.SliceCertificateResearch,
+    `Arrangement.CubeEdgeIsoperimetryResearch,
   ]
 
 lean_lib Refuted where
