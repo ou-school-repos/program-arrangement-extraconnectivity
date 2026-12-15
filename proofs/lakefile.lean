@@ -54,6 +54,7 @@ lean_lib «Research» where
     `Arrangement.CubeEdgeIsoperimetryResearch,
     `Arrangement.BinaryBoxResearch,
     `Arrangement.BoxShadowResearch,
+    `Arrangement.A105SliceClosureResearch,
     `Arrangement.A94StateUniquenessResearch,
     `Arrangement.RootedLayerArithmeticResearch,
     `Arrangement.RootedBoundsResearch,

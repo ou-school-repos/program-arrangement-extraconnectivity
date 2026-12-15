@@ -752,6 +752,23 @@ theorem boxOutsideBoundary_ge_100 (S : Fin 4 → Finset (Fin 9))
   exact outsideBoundary_ge_100 S hS hdisj hCcard
 
 
+
+lemma goodEdgeKeys_empty : goodEdgeKeys (∅ : Finset Cube4) = edgeKeys := by
+  ext ku
+  rw [mem_goodEdgeKeys_iff, mem_edgeKeys_iff]
+  simp
+
+theorem outsideBoundary_empty_ge_128 (S : Fin 4 → Finset (Fin 9))
+    (hS : ∀ p : Fin 4, (S p).card = 2)
+    (hdisj : ∀ p q : Fin 4, p ≠ q → Disjoint (S p) (S q)) :
+    128 ≤ (outsideBoundary S hS hdisj ∅).card := by
+  have hle := candidateFinset_card_le_outsideBoundary S hS hdisj (∅ : Finset Cube4)
+  have hcard := card_candidateFinset S hS hdisj (∅ : Finset Cube4)
+  have hgood : (goodEdgeKeys (∅ : Finset Cube4)).card = 32 := by
+    rw [goodEdgeKeys_empty, card_edgeKeys]
+  omega
+
+
 end BoxShadow
 
 end
