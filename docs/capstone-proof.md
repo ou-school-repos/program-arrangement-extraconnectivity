@@ -91,6 +91,23 @@ The lower profile values used here are independently reproducible with
   `scripts/regress_state_bound_a105.py` are bug-finding regressions only. Their
   passing does not prove a universal inequality.
 
+The O3 LP is a relaxation of the graph count. For a chosen set `O3`, separate
+the `l` swap vertices from its `h` non-swaps. Each swap has exactly 10 H-neighbors;
+each non-swap has at least 17. The variables count O3 vertices by their
+internal degrees and boundary vertices by how many low/high vertices meet
+them. The low-side incidence balance is exact; the high-side balance is the
+inequality `total high incidences >= 17*h`, so no truncation or symmetry
+assumption about selected internal edges is needed. The number of low-high
+internal edges is at most `h`, because swap H-neighbourhoods are disjoint. The
+high-high internal edge count is at most `C(h,2)`. Finally, count wedges
+centered in O3: every pair of O3-vertices has at most four common H-neighbours,
+and a swap pair has none, so the total wedge count is at most
+`4*(l*h + C(h,2))`. Any actual O3 and its external H-boundary therefore induce
+a feasible integer point of this model. Relaxing its variables to nonnegative
+reals can only lower the minimum boundary. The stored dual vectors certify
+lower bounds for that relaxation; the verifier checks their signs, all
+coefficient inequalities, and their objectives exactly.
+
 ## Remaining work before claiming a theorem
 
 1. Audit every hypothesis in the slice and absorption inequalities against the

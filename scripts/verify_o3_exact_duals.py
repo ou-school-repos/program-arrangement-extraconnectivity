@@ -137,9 +137,11 @@ def make_model(num_swaps: int, high_count: int, low_degree: int, high_degree: in
     for c in range(2):
         for d in range(h):
             coeff[y(c, d)] = coeff.get(y(c, d), 0) + c + d
-    row(coeff, high_degree * h)
+    high_incidence = [coeff.get(j, 0) for j in range(nvars)]
 
-    inequalities = []
+    # Total high-side incidence is at least high_degree*h. Store it as
+    # -incidence <= -high_degree*h, without assuming it can be truncated.
+    inequalities = [([-v for v in high_incidence], -high_degree * h)]
     coeff = {y(1, d): 1 for d in range(h)}
     inequalities.append(([coeff.get(j, 0) for j in range(nvars)], h))
 

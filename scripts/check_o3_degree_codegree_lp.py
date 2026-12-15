@@ -112,7 +112,10 @@ def solve_for_lh(
     for c in range(2):
         for d in range(h):
             co[Y(c, d)] = co.get(Y(c, d), 0) + (c + d)
-    add(co, high_degree * h, high_degree * h)
+    # Each high vertex has at least high_degree H-neighbours. Keep this as a
+    # lower-bound inequality; forcing equality would need a separate argument
+    # that preserves the internal-edge bookkeeping.
+    add(co, high_degree * h, np.inf)
 
     # Wedge / common-neighbour budget:
     #   sum_v C(deg_O(v), 2) <= 4 (l*h + C(h,2)).
