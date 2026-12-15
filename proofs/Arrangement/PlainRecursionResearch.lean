@@ -232,7 +232,7 @@ lemma sliceBoundary_card_eq_external_neighbors_restrict {m k : ℕ}
       have hyR' : y ∈ restrictFinset s Q hQ := hyR
       unfold restrictFinset at hyR'
       rw [Finset.mem_image] at hyR'
-      obtain ⟨q', hq', heq⟩ := hyR' 
+      obtain ⟨q', hq', heq⟩ := hyR'
       refine ⟨q'.1, q'.2, ?_⟩
       have hqAvoid : Avoids s q'.1 := hQ q'.1 q'.2
       have heq' : removeWord s q'.1 hqAvoid = y := heq
@@ -333,10 +333,10 @@ lemma sliceAt_subset_pool {n k : ℕ} (S : Finset (ArrVertex n (k + 1))) (s : Fi
 lemma sliceAt_avoids {n k : ℕ} (S : Finset (ArrVertex n (k + 1))) (s : Fin n)
     {q : ArrVertex n k} (hq : q ∈ sliceAt S s) : Avoids s q := by
   obtain ⟨v, hv, hlast, rfl⟩ := mem_sliceAt.mp hq
-  have hav := avoids_iff_appendLast_projLast v
+  have havoid := avoids_iff_appendLast_projLast v
   -- v = appendLast (projLast v) (lastSym v) avoids its last symbol
   have hlen : lastSym v = s := hlast
-  simpa [hlen] using hav
+  simpa [hlen] using havoid
 
 lemma sliceAt_subset_avoidFilter {n k : ℕ} (S : Finset (ArrVertex n (k + 1)))
     (s : Fin n) :
@@ -512,5 +512,3 @@ theorem plainBound_le_external_neighbors {N K R P : ℕ}
 end
 
 end Arrangement
-
-

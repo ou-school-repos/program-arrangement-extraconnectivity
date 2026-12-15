@@ -27,11 +27,32 @@ def _load(name: str, path: Path):
     return mod
 
 
-verify = _load("verify_o3_exact_duals", Path(__file__).with_name("verify_o3_exact_duals.py"))
+verify = _load(
+    "verify_o3_exact_duals", Path(__file__).with_name("verify_o3_exact_duals.py")
+)
 
 BMIN_94 = [
-    0, 15, 29, 42, 54, 66, 78, 89, 99, 109, 118,
-    127, 135, 143, 150, 156, 162, 168, 173, 177, 180,
+    0,
+    15,
+    29,
+    42,
+    54,
+    66,
+    78,
+    89,
+    99,
+    109,
+    118,
+    127,
+    135,
+    143,
+    150,
+    156,
+    162,
+    168,
+    173,
+    177,
+    180,
 ]
 
 
@@ -44,31 +65,31 @@ def bmin(k: int, m: int, d: int) -> int:
     return d * (k - 1) * m - comb(d, 2) + f_bal(k, d) + f_bal(m, d)
 
 
-def o3_num(m: int, k: int, l: int, h: int, r: int, p: int, q: int) -> int:
+def o3_num(m: int, k: int, swaps: int, h: int, r: int, p: int, q: int) -> int:
     low_degree = (k - 2) * m
     high_degree = k * m - 3
     cod = max(m - 1, 2)
     return (
-        p * low_degree * l
+        p * low_degree * swaps
         + (r - 1) * high_degree * h
-        - cod * (l * h + comb(h, 2))
+        - cod * (swaps * h + comb(h, 2))
         - h * comb(r, 2)
         - (p + 1 - q) * h
-        - l * comb(q, 2)
+        - swaps * comb(q, 2)
     )
 
 
-def o3_split_bound(m: int, k: int, l: int, h: int, max_r: int = 60) -> int:
+def o3_split_bound(m: int, k: int, swaps: int, h: int, max_r: int = 60) -> int:
     low_degree = (k - 2) * m
     high_degree = k * m - 3
-    candidates = [low_degree * l - h]
-    if l == 0 and h == 1:
+    candidates = [low_degree * swaps - h]
+    if swaps == 0 and h == 1:
         candidates.append(high_degree)
     for r in range(2, max_r + 1):
         den = comb(r, 2)
         for p in range(1, r):
             for q in range(1, p + 2):
-                num = o3_num(m, k, l, h, r, p, q)
+                num = o3_num(m, k, swaps, h, r, p, q)
                 candidates.append(-((-num) // den))
     return max(candidates)
 
@@ -85,7 +106,10 @@ def main() -> None:
     print("PASS: balanced-pair closed form and BMin A(9,4) table verified")
 
     certs = json.loads(
-        Path(__file__).with_name("data").joinpath("o3_dual_certificates.json").read_text()
+        Path(__file__)
+        .with_name("data")
+        .joinpath("o3_dual_certificates.json")
+        .read_text()
     )
     families = (
         ("a94", 5, 4, 26, 6, 10, 17, verify.EXPECTED_94),
@@ -96,18 +120,24 @@ def main() -> None:
         table = []
         for s in range(max_s + 1):
             vals = []
-            for l in range(min(max_l, s) + 1):
-                h = s - l
-                cert = certs[f"{fam}:{s}:{l}"]
-                _, integer_lb = verify.verify_one(l, h, low_degree, high_degree, cert)
-                sym = o3_split_bound(m, k, l, h)
-                assert sym == integer_lb, (fam, s, l, h, integer_lb, sym)
+            for swaps in range(min(max_l, s) + 1):
+                h = s - swaps
+                cert = certs[f"{fam}:{s}:{swaps}"]
+                _, integer_lb = verify.verify_one(
+                    swaps, h, low_degree, high_degree, cert
+                )
+                sym = o3_split_bound(m, k, swaps, h)
+                assert sym == integer_lb, (fam, s, swaps, h, integer_lb, sym)
                 vals.append(sym)
                 checked += 1
             table.append(min(vals))
         assert table == expected, (fam, table, expected)
-        print(f"PASS: {fam} symbolic split minima reproduce {len(expected)} expected entries")
-    print(f"PASS: symbolic O3 formula matches all {checked} committed dual certificate values")
+        print(
+            f"PASS: {fam} symbolic split minima reproduce {len(expected)} expected entries"
+        )
+    print(
+        f"PASS: symbolic O3 formula matches all {checked} committed dual certificate values"
+    )
 
 
 if __name__ == "__main__":
