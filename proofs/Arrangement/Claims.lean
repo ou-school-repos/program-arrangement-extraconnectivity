@@ -42,6 +42,9 @@ slice/profile arithmetic behind `A(10,5)` and the shellability inputs) and the
 
 ## Headline findings (read this as the abstract)
 
+Items 1–4, 6, 7 are **general theory** (Part I); 5 and 8 are finite instances
+(Part II).
+
 1. **Defect bound.** `R` vertices lose at most `E(R)` roots; this is tight and
    `E` is superadditive (§1).
 2. **Boundary sandwich.** The least `R`-vertex boundary lies within an explicit
@@ -51,13 +54,13 @@ slice/profile arithmetic behind `A(10,5)` and the shellability inputs) and the
    defect and the profile is an exact formula in their collision count (§3).
 4. **Extra-connectivity upper bounds** from stars: linear in `g`, and an exact
    closed form for the full star (§4).
-5. **Exact value** `κ₀(A(4,3)) = 3` (§5) and `κ_g(A(10,5)) ≤ 298`, where the
-   Hamming ball beats the full star (300) (§6).
+5. **Exact value** `κ₀(A(4,3)) = 3` (§7) and `κ_g(A(10,5)) ≤ 298`, where the
+   Hamming ball beats the full star (300) (§8).
 6. **Reductions.** `κ_g` lower bounds follow from boundary-profile lower
-   bounds, or from fault-resilience statements (§7).
+   bounds, or from fault-resilience statements (§5).
 7. **Penalty / phase comparison.** An exact identity prices a defect deficit at
    `ΔD·(n−k+1)` of boundary, giving the paper's asymptotic penalty theorem and
-   a large-alphabet dominance result (§8).
+   a large-alphabet dominance result (§6).
 8. **Star–slice crossover** at `A(10,5)`: 300 vs 298 (§9), and **failure of
    geometric compression** in `A(4,2)`: 5 → 7 (§10).
 9. **Paper-level claims** (fracture gap, A000788 asymptotics, conjectures)
@@ -67,6 +70,11 @@ slice/profile arithmetic behind `A(10,5)` and the shellability inputs) and the
 namespace Arrangement.Claims
 
 open Arrangement
+
+/-! # Part I. General theory (all `n`, `k`, `R`)
+
+Every statement in this part is quantified over arbitrary `n`, `k`, and volume
+`R` (subject only to the stated gates). -/
 
 /-! ## §1 Defect framework -/
 
@@ -205,29 +213,7 @@ theorem kappa_full_star_upper {n k : ℕ} (hk : 3 ≤ k) (hkn : k < n)
     kappa g n k ≤ ((Nat.choose k 2 * (n - k) * (n - k + 1) : ℕ) : ℕ∞) :=
   FullStar.kappa_le_fullStar_formula hk hkn v g hg
 
-/-! ## §5 First unconditional exact value -/
-
-/-- **`κ₀(A(4,3)) = 3`.** Upper bound from a star; lower bound from a
-kernel-checked certificate that deleting any ≤ 2 vertices leaves `A(4,3)`
-connected. -/
-theorem kappa_zero_A_4_3 : kappa 0 4 3 = (3 : ℕ∞) :=
-  A43.kappa_zero_A43
-
-/-! ## §6 `A(10,5)`: the Hamming ball beats the full star -/
-
-/-- **The size-26 Hamming-ball boundary is a valid `g`-extra cut** in `A(10,5)`
-for every `g ≤ 25`. -/
-theorem A_10_5_hamming_is_extra_cut (g : ℕ) (hg : g ≤ 25) :
-    IsGExtraCut (boundary A105.W) g :=
-  A105.hamming_boundary_isGExtraCut g hg
-
-/-- **`κ_g(A(10,5)) ≤ 298` for `g ≤ 25`**; the full-star bound is
-`C(5,2)·5·6 = 300`. Exactness at 298 is *not* claimed (see `OpenProblems`). -/
-theorem kappa_A_10_5_le_298 (g : ℕ) (hg : g ≤ 25) :
-    kappa g 10 5 ≤ (298 : ℕ∞) :=
-  A105.kappa_le_hamming_cut g hg
-
-/-! ## §7 Reductions: lower bounds on `κ_g` -/
+/-! ## §5 Reductions: lower bounds on `κ_g` -/
 
 /-- **Profile ⇒ `κ_g` lower bound.** A uniform lower bound `LB` on
 `boundary_profile r` for all admissible component sizes `r` bounds `κ_g`. -/
@@ -262,7 +248,7 @@ theorem kappa_lower_of_fault_resilience {n k g B : ℕ}
     ((B + 1 : ℕ) : ℕ∞) ≤ kappa g n k :=
   kappa_ge_of_fault_resilience hres
 
-/-! ## §8 Penalty and phase comparison (paper Theorem "asymptotic penalty") -/
+/-! ## §6 Penalty and phase comparison (paper Theorem "asymptotic penalty") -/
 
 /-- **Exact penalty identity.** If `V₁` has `ΔD` more distinct roots than `V₂`,
 then `|∂V₁| + X(V₁) = |∂V₂| + X(V₂) + ΔD·(n−k+1)`. This is the unconditional
@@ -315,6 +301,33 @@ theorem equal_defect_more_collisions_wins {n k R : ℕ}
     external_neighbors V₂ ≤ external_neighbors V₁ ↔
       cross_collisions V₁ ≤ cross_collisions V₂ :=
   equal_defect_collision_order V₁ V₂ h₁ h₂ hnk hU
+
+/-! # Part II. Finite instances
+
+Results about specific `A(n,k)`: certificates and worked examples of the general
+theory, not general theorems. -/
+
+/-! ## §7 First unconditional exact value -/
+
+/-- **`κ₀(A(4,3)) = 3`.** Upper bound from a star; lower bound from a
+kernel-checked certificate that deleting any ≤ 2 vertices leaves `A(4,3)`
+connected. -/
+theorem kappa_zero_A_4_3 : kappa 0 4 3 = (3 : ℕ∞) :=
+  A43.kappa_zero_A43
+
+/-! ## §8 `A(10,5)`: the Hamming ball beats the full star -/
+
+/-- **The size-26 Hamming-ball boundary is a valid `g`-extra cut** in `A(10,5)`
+for every `g ≤ 25`. -/
+theorem A_10_5_hamming_is_extra_cut (g : ℕ) (hg : g ≤ 25) :
+    IsGExtraCut (boundary A105.W) g :=
+  A105.hamming_boundary_isGExtraCut g hg
+
+/-- **`κ_g(A(10,5)) ≤ 298` for `g ≤ 25`**; the full-star bound is
+`C(5,2)·5·6 = 300`. Exactness at 298 is *not* claimed (see `OpenProblems`). -/
+theorem kappa_A_10_5_le_298 (g : ℕ) (hg : g ≤ 25) :
+    kappa g 10 5 ≤ (298 : ℕ∞) :=
+  A105.kappa_le_hamming_cut g hg
 
 /-! ## §9 Star–slice crossover at `A(10,5)`, `R = 26` -/
 
@@ -450,14 +463,6 @@ bound is `298 ≤ Φ_{10,5}(r)` for all `26 ≤ r`-range sizes. The `R = 26` cas
 reduced to a finite residual in `ClaimsResearch.lean`. -/
 def kappa_A_10_5_eq_298 : Prop :=
   ∀ g : ℕ, g ≤ 25 → kappa g 10 5 = (298 : ℕ∞)
-
-/-- **Sandwich is not sharp enough to classify extremizers.** Whether
-`boundary_profile R n k = hamming_profile R n k` throughout the eventual regime
-reduces (by `eventual_hamming_exact_iff_collisions`) to a collision-minimality
-statement for maximum-defect sets. -/
-def hamming_exact_in_eventual_regime : Prop :=
-  ∀ R n k : ℕ, can_embed_hypercube R n k → R * R - R < n - k + 1 →
-    boundary_profile R n k = hamming_profile R n k
 
 end OpenProblems
 
