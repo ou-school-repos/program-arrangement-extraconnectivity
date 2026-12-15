@@ -99,3 +99,4 @@ assert_no_sorry Arrangement.Claims.score_identity
 assert_no_sorry Arrangement.Claims.profile_lower_of_score_bound
 assert_no_sorry Arrangement.Claims.Conditional.IsBox.cross_collisions_eq_zero
 assert_no_sorry Arrangement.Claims.Conditional.power_of_two_ladder
+assert_no_sorry Arrangement.Claims.alphabet_localization

@@ -24,6 +24,7 @@ lean_lib «Proofs» where
     `Arrangement.ArrDefs,
     `Arrangement.HypercubeEdges,
     `Arrangement.ArrangementExtraconnectivity,
+    `Arrangement.AlphabetLocalization,
     `Arrangement.PenaltyExact,
     `Arrangement.Phase,
     `Arrangement.InternalPairs,

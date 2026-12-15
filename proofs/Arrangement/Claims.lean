@@ -7,6 +7,7 @@ import Arrangement.A43ExtraConnectivity
 import Arrangement.A105HammingCut
 import Arrangement.PenaltyExact
 import Arrangement.Phase
+import Arrangement.AlphabetLocalization
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 
@@ -138,6 +139,19 @@ theorem profile_lower_of_score_bound {n k R B : ℕ} (hnk : k ≤ n)
   have hb := hB V hV
   rw [← hprof]
   omega
+
+/-- **Alphabet localization.** Embedding a set into a larger alphabet
+(`A(n,k) ↪ A(n',k)`, `n ≤ n'`) leaves both the root count (hence the defect) and
+the cross-collision count unchanged. A vertex reached from `V` through two
+coordinates only uses symbols already in `V`. So `D` and `X` are intrinsic to the
+set, and the defect–collision hull `C_{n,k,R}(d)` is nondecreasing in `n`. (That
+it freezes for `n ≥ k·R` additionally needs a relabeling argument, not formalized
+here.) -/
+theorem alphabet_localization {n n' k : ℕ} (h : n ≤ n')
+    (V : Finset (ArrVertex n k)) :
+    sum_unique_roots (V.image (embedVertex h)) = sum_unique_roots V ∧
+    cross_collisions (V.image (embedVertex h)) = cross_collisions V :=
+  ⟨sum_unique_roots_embed h V, cross_collisions_embed h V⟩
 
 /-! ## §2 Unconditional boundary sandwich -/
 
