@@ -8,15 +8,12 @@ independent reimplementation of it.
 
 from __future__ import annotations
 
-import math
-import random
 from collections import Counter, defaultdict
 from functools import lru_cache
-from itertools import permutations
 
 from a94_degree_augmented import lifted_profiles
 from check_rooted_profile_bound import b_min, rooted_layered_lower
-from combined_slice_residue import M, extra_budget_bound, unified_slice_bound
+from combined_slice_residue import M, extra_budget_bound
 from slice_induction_bound import degree_augmented_slice_lower_bound, slice_lower_bound
 
 N, K, R = 10, 5, 26
