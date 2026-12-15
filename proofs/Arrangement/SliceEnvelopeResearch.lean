@@ -506,7 +506,7 @@ theorem envelope_le_plainBound {N K : ℕ} (hK : K ≤ N + 1)
   linarith
 
 /-- Pool-shifted form of the analytic child-envelope theorem: when there are
-at most `K` empty slices, the plain recursion gains the extra term
+at least `K` empty slices, the plain recursion gains the extra term
 `(N+1-K-t)P` for the empty slices. -/
 theorem envelope_pool_le_plainBound {N K : ℕ} (hK : K ≤ N + 1)
     (R P : ℕ) (a : Fin (N + 1) → ℕ) (φ : ℕ → ℕ)
