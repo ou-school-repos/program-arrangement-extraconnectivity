@@ -1427,7 +1427,37 @@ def phi83better : ℕ → ℕ
   | 5 => 43
   | 9 => 55
   | 13 => 66
+  | 17 => 57
+  | 18 => 57
   | a => phi83 a
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check83_17_57 : checkProfile 7 2 17 17 57 phi72 = true := by
+  decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check83_18_57 : checkProfile 7 2 18 18 57 phi72 = true := by
+  decide
+
+lemma profile_83_seventeen_ge_57 : 57 ≤ boundary_profile 17 8 3 := by
+  apply profile_lower_of_check (N := 7) (K := 2) (R := 17)
+    (maxSlice := 17) (target := 57) (φ := phi72) phi72_sound check83_17_57
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+lemma profile_83_eighteen_ge_57 : 57 ≤ boundary_profile 18 8 3 := by
+  apply profile_lower_of_check (N := 7) (K := 2) (R := 18)
+    (maxSlice := 18) (target := 57) (φ := phi72) phi72_sound check83_18_57
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
 
 lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 8 3 := by
   intro a ha
@@ -1436,6 +1466,8 @@ lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 
   · exact profile_83_five_ge_43
   · exact profile_83_nine_ge_55
   · exact profile_83_thirteen_ge_66
+  · exact profile_83_seventeen_ge_57
+  · exact profile_83_eighteen_ge_57
   · exact phi83_sound a ha
 
 def check94thirteen : Bool := checkProfile 8 3 13 13 123 phi83better
@@ -1449,6 +1481,24 @@ theorem profile_94_thirteen_ge_123 :
   apply profile_lower_of_check (N := 8) (K := 3) (R := 13)
     (maxSlice := 13) (target := 123) (φ := phi83better)
     phi83better_sound check94thirteen_true
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+
+def check94eighteen : Bool := checkProfile 8 3 18 18 141 phi83better
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check94eighteen_true : check94eighteen = true := by decide
+
+theorem profile_94_eighteen_ge_141 :
+    141 ≤ boundary_profile 18 9 4 := by
+  apply profile_lower_of_check (N := 8) (K := 3) (R := 18)
+    (maxSlice := 18) (target := 141) (φ := phi83better)
+    phi83better_sound check94eighteen_true
   · apply exists_card_arrVertex_of_le
     rw [card_arrVertex]
     norm_num [Nat.descFactorial]
