@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Reproduce the plain-recursion residue count for A(10,5), R=26.
 
-Uses the certified A(9,4) profile table copied in independent_bound_audit.py
-and parses the explicit ``closedTargetsAll`` list from the Lean module. This
-checks arithmetic state coverage only; it does not enumerate graph sets.
+Uses the exact ``phi94ext`` values from the Lean module and parses its explicit
+``closedTargetsAll`` list. This checks arithmetic state coverage only; it does
+not enumerate graph sets.
 """
 
 from __future__ import annotations
@@ -12,10 +12,44 @@ import ast
 import re
 from pathlib import Path
 
-from independent_bound_audit import PHI94, partitions
+from independent_bound_audit import partitions
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN_FILE = ROOT / "proofs/Arrangement/A105ProfileClosureResearch.lean"
+
+# Exact values of phi94ext in A105ProfileClosureResearch.lean, including its
+# fallback phi94small for sizes 1..16. Keep this separate from
+# independent_bound_audit.PHI94: that is the stronger rooted/combined Python
+# profile and is not the profile consumed by Lean's plainBound certificates.
+LEAN_PHI94EXT = [
+    None,
+    20,
+    34,
+    47,
+    56,
+    67,
+    76,
+    84,
+    88,
+    95,
+    102,
+    109,
+    116,
+    123,
+    126,
+    129,
+    128,
+    135,
+    141,
+    143,
+    145,
+    144,
+    152,
+    157,
+    162,
+    163,
+    168,
+]
 
 
 def closed_targets() -> set[tuple[int, tuple[int, ...]]]:
@@ -33,7 +67,7 @@ def plain_bound(part: tuple[int, ...], pool_size: int) -> int:
     bases: list[int] = []
     useful: list[int] = []
     for size in sizes:
-        phi = PHI94[size] if size else 0
+        phi = LEAN_PHI94EXT[size] if size else 0
         base = max(0, phi + size - pool_size)
         capacity = pool_size - size
         usable = min(capacity, pool_size + base - phi - size)

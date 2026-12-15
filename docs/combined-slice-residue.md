@@ -37,6 +37,14 @@ After source-corrected extra-word symbol budget: 1 pair across 1 partition
 (296, (16, 10), 16)
 ```
 
+These are outputs of the Python state evaluators, not yet a Lean theorem
+covering every slice state. The exceptional `(16,10), P=16` state does have a
+separate Lean closure in `A105SliceClosureResearch.lean`; what remains missing
+is a formal bridge showing that every actual set in one of the other states is
+bounded by this combined evaluator (or by the corresponding rooted and budget
+lemmas). Thus this table is strong proof evidence and a roadmap for closing
+`hres`, but does not itself discharge `A105ResidualBridgeResearch.hres`.
+
 ## Global-maximum-degree bound
 
 For the largest slice `Q_1` of size `a_1` and `P=a_1+x`, let `e` be the

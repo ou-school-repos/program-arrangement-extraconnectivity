@@ -29,38 +29,41 @@ relaxation, one must couple it to the occupied-slice overlap terms.
 
 ## What the current finite state audit says
 
-The certified lower profile used by the plain recursion is `phi94ext` in
-`proofs/Arrangement/A105ProfileClosureResearch.lean`. An arithmetic enumeration
-of its plain bound at \(R=26\) finds:
+The certified lower profile used by the Lean plain recursion is `phi94ext` in
+`proofs/Arrangement/A105ProfileClosureResearch.lean`. Recomputing the omitted
+states with exactly that table gives:
 
 - 88 sorted slice-size shapes are omitted from `closedTargetsAll`;
-- 31 of those nevertheless clear 298 under the plain bound for every feasible
-  projection-pool size \(P\);
-- the remaining 57 shapes have 307 \((\text{shape},P)\) states whose plain lower
-  bound is below 298.
+- all 88 have at least one feasible projection-pool size \(P\) with plain bound
+  below 298;
+- there are 461 sub-298 \((\text{shape},P)\) states in total.
 
 These are exact evaluations of a relaxation using the certified profile entries,
-not boundary values of actual sets. The weakest states are:
+not boundary values of actual sets. The previous 31/57/307 counts came from
+`scripts/independent_bound_audit.py`'s stronger Python profile, not from Lean's
+`phi94ext`; they should not be described as the plain-recursion audit. The
+separate rooted/combined Python pipeline is recorded in
+`docs/combined-slice-residue.md` and has not been wired into the Lean residual
+theorem. The weakest plain states using `phi94ext` are:
 
 | Slice sizes    | \(P\) | Plain lower bound | Deficit to 298 |
 | -------------- | ----: | ----------------: | -------------: |
-| \((21,1^5)\)   |    21 |               263 |             35 |
-| \((20,2,1^4)\) |    20 |               270 |             28 |
-| \((22,1^4)\)   |    22 |               272 |             26 |
-| \((20,1^6)\)   |    20 |               276 |             22 |
-| \((21,2,1^3)\) |    21 |               278 |             20 |
-| \((19,3,1^4)\) |    19 |               279 |             19 |
+| \((21,1^5)\)   |    21 |               244 |             54 |
+| \((22,1^4)\)   |    22 |               258 |             40 |
+| \((20,2,1^4)\) |    20 |               259 |             39 |
+| \((21,2,1^3)\) |    21 |               259 |             39 |
+| \((20,1^6)\)   |    20 |               265 |             33 |
+| \((23,1^3)\)   |    23 |               269 |             29 |
 
 Reproduce the enumeration with `python3 scripts/audit_plain_residual_a105.py`.
-It reads the explicit target list and uses the certified profile table copied in
-`scripts/independent_bound_audit.py`; it audits arithmetic state coverage, not
-graph subsets.
+It reads the explicit target list and uses a copy of Lean's `phi94ext` table; it
+audits arithmetic state coverage, not graph subsets.
 
 No concrete set below boundary 298 is recorded here. The state enumeration does
-not search for such sets, so it does not falsify the benchmark either. The 31
-easy omissions should be added to the plain-closed list if that list is used as
-a proof interface; the 57 shapes and 307 low states are the actual
-plain-recursion residue identified by this audit.
+not search for such sets, so it does not falsify the benchmark either. The 88
+shapes and 461 low states are the plain-recursion residue identified by this
+audit. Stronger Python rooted/combined bounds may reduce that residue, but their
+separate numerical output is not itself a Lean proof of `hres`.
 
 ## What is proved and what is open
 
