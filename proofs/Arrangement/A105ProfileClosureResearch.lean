@@ -1,0 +1,135 @@
+import Arrangement.A83ProfileResearch
+import Mathlib.Tactic
+
+namespace Arrangement
+open Finset
+noncomputable section
+open Classical
+
+def phi94ext : ℕ → ℕ
+  | 13 => 123
+  | 17 => 135
+  | 18 => 141
+  | 19 => 143
+  | 20 => 145
+  | a => phi94small a
+
+lemma phi94ext_sound : ∀ a, 0 < a → phi94ext a ≤ boundary_profile a 9 4 := by
+  intro a ha
+  unfold phi94ext
+  split
+  · exact profile_94_thirteen_ge_123
+  · exact profile_94_seventeen_ge_135
+  · exact profile_94_eighteen_ge_141
+  · exact profile_94_nineteen_ge_143
+  · exact profile_94_twenty_ge_145
+  · exact phi94small_sound a ha
+
+theorem plainBound_improved_A10_5_le_external_neighbors
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26) :
+    plainBound 9 4 26 (projectionPool S).card
+      (fun s : Fin 10 => (sliceAt S s).card) phi94ext ≤ external_neighbors S :=
+  plainBound_le_external_neighbors (N := 9) (K := 4) (R := 26)
+    S hS rfl phi94ext (by intro a ha; exact phi94ext_sound a ha)
+
+/-- Generic plain-recursion closure for a single sorted slice target whose
+plain bound certificate is checked for all feasible projection-pool sizes. -/
+lemma plain_state_target_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (target : List ℕ) (a : ℕ)
+    (hAmem : a ∈ target)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target)
+    (hcert : (List.range (27 - a)).all (fun i =>
+      decide (298 ≤ plainBoundListFull 9 4 26 (a + i) target phi94ext)) = true) :
+    298 ≤ external_neighbors S := by
+  let sl : Fin 10 → ℕ := fun s => (sliceAt S s).card
+  let P := (projectionPool S).card
+  have hPle : P ≤ 26 := by
+    dsimp only [P, projectionPool]
+    exact (Finset.card_image_le (s := S) (f := projLast)).trans_eq hS
+  have hPge : a ≤ P := by
+    have hmemA : a ∈ sortedSliceList 9 sl := by rw [hpart]; exact hAmem
+    rw [mem_sortedSliceList_iff] at hmemA
+    obtain ⟨s, hs⟩ := hmemA
+    dsimp only [sl, P] at hs ⊢
+    have hle := Finset.card_le_card (sliceAt_subset_pool S s)
+    omega
+  have hmem : P - a ∈ List.range (27 - a) := by
+    rw [List.mem_range]
+    omega
+  have hcheck := List.all_eq_true.mp hcert (P - a) hmem
+  have hPsub : a + (P - a) = P := by omega
+  rw [hPsub] at hcheck
+  have hge : 298 ≤ plainBoundListFull 9 4 26 P target phi94ext := by
+    simpa using hcheck
+  have hplainEq : plainBound 9 4 26 P sl phi94ext =
+      plainBoundListFull 9 4 26 P target phi94ext := by
+    dsimp only [sl]
+    rw [plainBound_eq_listFull, ← hpart]
+    exact (plainBoundListFull_perm 9 4 26 P phi94ext
+      (sortedSliceList_perm 9 (fun s : Fin 10 => (sliceAt S s).card))).symm
+  have hplain := plainBound_improved_A10_5_le_external_neighbors S hS
+  dsimp only [P] at hplainEq
+  rw [hplainEq] at hplain
+  exact hge.trans hplain
+
+def target1313 : List ℕ := [13, 13, 0, 0, 0, 0, 0, 0, 0, 0]
+def target179 : List ℕ := [17, 9, 0, 0, 0, 0, 0, 0, 0, 0]
+def target188 : List ℕ := [18, 8, 0, 0, 0, 0, 0, 0, 0, 0]
+def target197 : List ℕ := [19, 7, 0, 0, 0, 0, 0, 0, 0, 0]
+def target206 : List ℕ := [20, 6, 0, 0, 0, 0, 0, 0, 0, 0]
+
+lemma cert1313 : (List.range (27 - 13)).all (fun i =>
+    decide (298 ≤ plainBoundListFull 9 4 26 (13 + i) target1313 phi94ext)) = true := by
+  decide
+lemma cert179 : (List.range (27 - 17)).all (fun i =>
+    decide (298 ≤ plainBoundListFull 9 4 26 (17 + i) target179 phi94ext)) = true := by
+  decide
+lemma cert188 : (List.range (27 - 18)).all (fun i =>
+    decide (298 ≤ plainBoundListFull 9 4 26 (18 + i) target188 phi94ext)) = true := by
+  decide
+lemma cert197 : (List.range (27 - 19)).all (fun i =>
+    decide (298 ≤ plainBoundListFull 9 4 26 (19 + i) target197 phi94ext)) = true := by
+  decide
+lemma cert206 : (List.range (27 - 20)).all (fun i =>
+    decide (298 ≤ plainBoundListFull 9 4 26 (20 + i) target206 phi94ext)) = true := by
+  decide
+
+theorem plain_state_13_13_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target1313) :
+    298 ≤ external_neighbors S := by
+  apply plain_state_target_ge_298 S hS target1313 13 (by simp [target1313]) hpart
+  simpa only [target1313] using cert1313
+
+theorem plain_state_17_9_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target179) :
+    298 ≤ external_neighbors S := by
+  apply plain_state_target_ge_298 S hS target179 17 (by simp [target179]) hpart
+  simpa only [target179] using cert179
+
+theorem plain_state_18_8_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target188) :
+    298 ≤ external_neighbors S := by
+  apply plain_state_target_ge_298 S hS target188 18 (by simp [target188]) hpart
+  simpa only [target188] using cert188
+
+theorem plain_state_19_7_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target197) :
+    298 ≤ external_neighbors S := by
+  apply plain_state_target_ge_298 S hS target197 19 (by simp [target197]) hpart
+  simpa only [target197] using cert197
+
+theorem plain_state_20_6_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target206) :
+    298 ≤ external_neighbors S := by
+  apply plain_state_target_ge_298 S hS target206 20 (by simp [target206]) hpart
+  simpa only [target206] using cert206
+
+end
+
+end Arrangement

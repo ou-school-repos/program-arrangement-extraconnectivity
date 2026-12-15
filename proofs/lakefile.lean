@@ -57,6 +57,8 @@ lean_lib «Research» where
     `Arrangement.BoxShadowResearch,
     `Arrangement.A105SliceClosureResearch,
     `Arrangement.A72NeighborhoodResearch,
+    `Arrangement.A83ProfileResearch,
+    `Arrangement.A105ProfileClosureResearch,
     `Arrangement.A94StateUniquenessResearch,
     `Arrangement.RootedLayerArithmeticResearch,
     `Arrangement.RootedBoundsResearch,
