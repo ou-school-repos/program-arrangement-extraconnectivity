@@ -1433,6 +1433,7 @@ def phi83better : ℕ → ℕ
   | 20 => 74
   | 21 => 75
   | 22 => 76
+  | 23 => 78
   | a => phi83 a
 
 set_option maxRecDepth 1000000 in
@@ -1519,6 +1520,20 @@ lemma profile_83_twentytwo_ge_76 : 76 ≤ boundary_profile 22 8 3 := by
   · intro a ha haR
     omega
 
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check83_23_78 : checkProfile 7 2 23 23 78 phi72 = true := by
+  decide
+
+lemma profile_83_twentythree_ge_78 : 78 ≤ boundary_profile 23 8 3 := by
+  apply profile_lower_of_check (N := 7) (K := 2) (R := 23)
+    (maxSlice := 23) (target := 78) (φ := phi72) phi72_sound check83_23_78
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
 lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 8 3 := by
   intro a ha
   unfold phi83better
@@ -1532,6 +1547,7 @@ lemma phi83better_sound : ∀ a, 0 < a → phi83better a ≤ boundary_profile a 
   · exact profile_83_twenty_ge_74
   · exact profile_83_twentyone_ge_75
   · exact profile_83_twentytwo_ge_76
+  · exact profile_83_twentythree_ge_78
   · exact phi83_sound a ha
 
 def check94thirteen : Bool := checkProfile 8 3 13 13 123 phi83better
@@ -1652,6 +1668,24 @@ theorem profile_94_twentytwo_ge_152 :
   apply profile_lower_of_check (N := 8) (K := 3) (R := 22)
     (maxSlice := 22) (target := 152) (φ := phi83better)
     phi83better_sound check94twentytwo_true
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+
+def check94twentythree : Bool := checkProfile 8 3 23 23 157 phi83better
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 4000000 in
+lemma check94twentythree_true : check94twentythree = true := by decide
+
+theorem profile_94_twentythree_ge_157 :
+    157 ≤ boundary_profile 23 9 4 := by
+  apply profile_lower_of_check (N := 8) (K := 3) (R := 23)
+    (maxSlice := 23) (target := 157) (φ := phi83better)
+    phi83better_sound check94twentythree_true
   · apply exists_card_arrVertex_of_le
     rw [card_arrVertex]
     norm_num [Nat.descFactorial]
