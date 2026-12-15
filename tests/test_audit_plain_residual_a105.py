@@ -7,17 +7,21 @@ import subprocess
 import sys
 
 
-def main() -> int:
-    """Run the C++ subcommands and check the logged arithmetic findings."""
-    binary = "./bin/audit_plain_residual_a105"
-    completed = subprocess.run(
-        [binary, "plain-residue"],
+def run(binary: str, *arguments: str) -> str:
+    """Run an audit subcommand and return stdout."""
+    return subprocess.run(
+        [binary, *arguments],
         check=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-    )
-    lines = completed.stdout.splitlines()
+    ).stdout
+
+
+def main() -> int:
+    """Run the C++ subcommands and check the logged arithmetic findings."""
+    binary = "./bin/audit_plain_residual_a105"
+    lines = run(binary, "plain-residue").splitlines()
     expected_prefixes = (
         "closedTargetsAll entries: 1673",
         "omitted shapes: 88",
@@ -29,65 +33,21 @@ def main() -> int:
         if not any(line == prefix or line.startswith(prefix) for line in lines):
             raise AssertionError(f"missing expected audit line: {prefix!r}")
 
-    envelope = subprocess.run(
-        [binary, "a94-envelope"],
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    ).stdout
+    envelope = run(binary, "a94-envelope")
     if "overall minimum=157" not in envelope or "threshold 149: PASS" not in envelope:
         raise AssertionError("two-piece A94 envelope audit mismatch")
 
-    recursive = subprocess.run(
-        [binary, "a94-recursive"],
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    ).stdout
-    if "A(9,4) R=27 min=248" not in recursive:
-        raise AssertionError("recursive A94 profile audit mismatch")
-    if "A(9,4) R=33 min=271" not in recursive:
-        raise AssertionError("recursive A94 endpoint audit mismatch")
+    recursive = run(binary, "a94-recursive")
+    if "A(9,4) R=27 min=173" not in recursive:
+        raise AssertionError("recursive A94 profile audit R=27 mismatch")
+    if "A(9,4) R=33 min=194" not in recursive:
+        raise AssertionError("recursive A94 profile audit R=33 mismatch")
 
-    window = subprocess.run(
-        [binary, "a105-window"],
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    ).stdout
+    window = run(binary, "a105-window")
     if "R=32 compatible states=1121 sub-298=4 min=292" not in window:
         raise AssertionError("A105 transition-window audit mismatch")
     if "R=33 compatible states=888 sub-298=0 min=311" not in window:
         raise AssertionError("A105 post-transition audit mismatch")
-
-    # The two-piece envelope check and the post-cascade window are arithmetic
-    # guidance, not Lean proofs; keep their status lines under regression.
-    envelope = subprocess.run(
-        [binary, "a94-envelope"],
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    if "overall minimum=157" not in envelope.stdout:
-        raise AssertionError("unexpected two-piece envelope minimum")
-    if "threshold 149: PASS" not in envelope.stdout:
-        raise AssertionError("two-piece envelope threshold did not pass")
-
-    window = subprocess.run(
-        [binary, "a105-window"],
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    if "R=33 compatible states=888 sub-298=0" not in window.stdout:
-        raise AssertionError("unexpected post-cascade R=33 audit line")
-    if "R=32 compatible states=1121 sub-298=4" not in window.stdout:
-        raise AssertionError("unexpected post-cascade R=32 audit line")
 
     print("plain-residual audit regression: PASS")
     return 0

@@ -113,11 +113,16 @@ int plain_bound(int slice_count, int child_degree, int volume,
     int base_sum = 0;
     int useful_sum = 0;
     for (const int size : parts) {
-        const auto it = profile.find(size);
-        if (it == profile.end())
-            throw std::runtime_error("missing profile value for slice " +
-                                     std::to_string(size));
-        const int phi = it->second;
+        // `plainBoundListFull` explicitly assigns profile value zero to an
+        // empty slice, even when the supplied profile function is nonzero at 0.
+        int phi = 0;
+        if (size != 0) {
+            const auto it = profile.find(size);
+            if (it == profile.end())
+                throw std::runtime_error("missing profile value for slice " +
+                                         std::to_string(size));
+            phi = it->second;
+        }
         const int base =
             std::max(clipped_sub(phi + size, pool), clipped_sub(phi, pool));
         const int useful =
@@ -404,8 +409,8 @@ Profile plain_recursion_profile(int slice_count, int child_degree, int max_size,
 
 void audit_a94_large_recursive(const Profile &phi83better) {
     constexpr int max_size = 33;
-    Profile phi61;
-    for (int size = 0; size <= max_size; ++size)
+    Profile phi61{{0, 0}};
+    for (int size = 1; size <= max_size; ++size)
         phi61.emplace(size, std::max(0, 6 - size));
     const Profile phi72 = plain_recursion_profile(7, 1, max_size, phi61);
     Profile phi83 = plain_recursion_profile(8, 2, max_size, phi72);

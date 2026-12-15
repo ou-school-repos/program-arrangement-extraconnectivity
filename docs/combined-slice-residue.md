@@ -78,11 +78,11 @@ finite check is not itself that Lean proof.
 For the unrestricted `A(9,4)` sizes 27–33, setting child-profile values above
 26 to zero is too weak: the resulting minima are only 129–135. Recursing the
 plain bound from the exact `A(6,1)` profile instead gives computed lower
-profiles `A(7,2): 15,14,13,12,11,10,9` and `A(8,3):
-113,112,115,114,117,116,119` on sizes 27–33. The resulting `A(9,4)` minima
-are 248, 252, 258, 262, 265, 264, and 271. This supports the proposed
-unrestricted-size reduction arithmetically; a Lean soundness bridge for these
-extended recurrences remains to be written.
+profiles `A(7,2): 9,8,7,6,5,4,3` and `A(8,3):
+81,80,83,84,85,85,87` on sizes 27–33. The resulting `A(9,4)` minima are
+173, 177, 181, 186, 190, 189, and 194. This still clears the proposed
+unrestricted threshold 173 (tightly at R=27) arithmetically; a Lean soundness
+bridge for these extended recurrences remains to be written.
 
 Finally, the `A(10,5)` window audit assumes every remainder slice has size at
 most 26 and that the sum of its `phi94ext` slice lower bounds is at most 297.
