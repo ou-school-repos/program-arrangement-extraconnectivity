@@ -685,6 +685,111 @@ theorem slice_state_16_10_P16_ge_298
       hs0card hs1card hzero hP hge
 
 
-end
 
+def phi94small : ℕ → ℕ
+  | 1 => 20
+  | 2 => 34
+  | 3 => 47
+  | 4 => 56
+  | 5 => 67
+  | 6 => 76
+  | 7 => 84
+  | 8 => 88
+  | 9 => 95
+  | 10 => 102
+  | 11 => 109
+  | 12 => 116
+  | 13 => 122
+  | 14 => 126
+  | 15 => 129
+  | 16 => 128
+  | _ => 0
+
+def checkAll94small : Bool :=
+  (List.range 16).all fun i =>
+    let R := i + 1
+    checkProfile 8 3 R R (phi94small R) phi83
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 1000000 in
+lemma checkAll94small_true : checkAll94small = true := by decide
+
+lemma phi94small_zero_of_gt {a : ℕ} (ha : 16 < a) : phi94small a = 0 := by
+  unfold phi94small; split <;> omega
+
+lemma phi94small_lower {R : ℕ} (hR1 : 1 ≤ R) (hR26 : R ≤ 16) :
+    phi94small R ≤ boundary_profile R 9 4 := by
+  have hmem : R - 1 ∈ List.range 16 := by rw [List.mem_range]; omega
+  have hcheck := List.all_eq_true.mp checkAll94small_true (R - 1) hmem
+  have hReq : R - 1 + 1 = R := by omega
+  rw [hReq] at hcheck
+  apply profile_lower_of_check (N := 8) (K := 3) (R := R)
+    (maxSlice := R) (target := phi94small R) (φ := phi83) phi83_sound hcheck
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+    omega
+  · intro a ha haR; omega
+
+lemma phi94small_sound : ∀ a, 0 < a → phi94small a ≤ boundary_profile a 9 4 := by
+  intro a ha
+  by_cases ha16 : a ≤ 16
+  · exact phi94small_lower (by omega) ha16
+  · rw [phi94small_zero_of_gt (by omega)]; exact Nat.zero_le _
+
+
+theorem plainBound_A10_5_le_external_neighbors
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26) :
+    plainBound 9 4 26 (projectionPool S).card
+      (fun s : Fin 10 => (sliceAt S s).card) phi94small ≤ external_neighbors S :=
+  plainBound_le_external_neighbors (N := 9) (K := 4) (R := 26)
+    S hS rfl phi94small (by intro a ha; exact phi94small_sound a ha)
+
+def target1412 : List ℕ := [14, 12, 0, 0, 0, 0, 0, 0, 0, 0]
+
+lemma plainBound_1412_ge_298 :
+    (List.range 13).all (fun i =>
+      decide (298 ≤ plainBoundListFull 9 4 26 (14 + i) target1412 phi94small)) = true := by
+  decide
+
+/-- The `(14,12)` two-slice state already clears `298` by plain recursion. -/
+theorem plain_state_14_12_ge_298
+    (S : Finset (ArrVertex 10 5)) (hS : S.card = 26)
+    (hpart : sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card) = target1412) :
+    298 ≤ external_neighbors S := by
+  let a : Fin 10 → ℕ := fun s => (sliceAt S s).card
+  let P := (projectionPool S).card
+  have hPle : P ≤ 26 := by
+    dsimp only [P, projectionPool]
+    exact (Finset.card_image_le (s := S) (f := projLast)).trans_eq hS
+  have hPge : 14 ≤ P := by
+    have hmem14 : (14 : ℕ) ∈ sortedSliceList 9 a := by
+      rw [hpart]
+      simp [target1412]
+    rw [mem_sortedSliceList_iff] at hmem14
+    obtain ⟨s, hs⟩ := hmem14
+    dsimp only [a] at hs
+    have hle := Finset.card_le_card (sliceAt_subset_pool S s)
+    dsimp only [P]
+    omega
+  have hmem : P - 14 ∈ List.range 13 := by
+    rw [List.mem_range]
+    omega
+  have hcheck := List.all_eq_true.mp plainBound_1412_ge_298 (P - 14) hmem
+  have hPsub : 14 + (P - 14) = P := by omega
+  rw [hPsub] at hcheck
+  have hge : 298 ≤ plainBoundListFull 9 4 26 P target1412 phi94small := by
+    simpa using hcheck
+  have hplainEq : plainBound 9 4 26 P a phi94small =
+      plainBoundListFull 9 4 26 P target1412 phi94small := by
+    dsimp only [a]
+    rw [plainBound_eq_listFull, ← hpart]
+    exact (plainBoundListFull_perm 9 4 26 P phi94small
+      (sortedSliceList_perm 9 (fun s : Fin 10 => (sliceAt S s).card))).symm
+  have hplain := plainBound_A10_5_le_external_neighbors S hS
+  dsimp only [a, P] at hplainEq
+  rw [hplainEq] at hplain
+  exact hge.trans hplain
+
+end
 end Arrangement
