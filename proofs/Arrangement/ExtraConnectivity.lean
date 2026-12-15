@@ -192,6 +192,22 @@ theorem boundary_profile_le_gExtraCut {F : Finset (ArrVertex n k)} {g : ℕ}
     _ = (boundary C).card := (card_boundary C).symm
     _ ≤ F.card := Finset.card_le_card hboundary
 
+/-- If a constant `LB` lower-bounds every admissible component profile value
+`Phi_{n,k}(r)` for `g+1 <= r` and `2r <= |V(A(n,k))|`, then `LB` lower-bounds
+the minimum `g`-extra-cut size `kappa_g`. -/
+theorem kappa_ge_of_profile_lower {g : ℕ} {LB : ℕ}
+    (hprof : ∀ r : ℕ, g + 1 ≤ r →
+      2 * r ≤ Fintype.card (ArrVertex n k) →
+      LB ≤ boundary_profile r n k) :
+    (LB : ℕ∞) ≤ kappa g n k := by
+  unfold kappa
+  apply le_iInf
+  intro F
+  apply le_iInf
+  intro hcut
+  obtain ⟨r, hr1, hr2, hbound⟩ := boundary_profile_le_gExtraCut hcut
+  exact_mod_cast (hprof r hr1 hr2).trans hbound
+
 /-- A partial-star boundary is a valid `g`-extra cut whenever both residual
 components are at least `g + 1`. -/
 theorem star_boundary_isGExtraCut
@@ -240,5 +256,19 @@ theorem kappa_le_star_boundary
     (hS : PartialStar v S) (g : ℕ) (hg : g + 1 ≤ S.card) :
     kappa g n k ≤ ((boundary S).card : ℕ∞) :=
   kappa_le_of_isGExtraCut (star_boundary_isGExtraCut hk hkn hS g hg)
+
+/-- Exact `g`-extra-connectivity from a valid partial-star cut and matching
+lower bounds on the admissible fixed-volume profiles. -/
+theorem kappa_eq_of_star_boundary_of_profile_lower
+    (hk : 3 ≤ k) (hkn : k < n)
+    {v : ArrVertex n k} {S : Finset (ArrVertex n k)}
+    (hS : PartialStar v S) (g : ℕ) (hg : g + 1 ≤ S.card)
+    (hprof : ∀ r : ℕ, g + 1 ≤ r →
+      2 * r ≤ Fintype.card (ArrVertex n k) →
+      (boundary S).card ≤ boundary_profile r n k) :
+    kappa g n k = ((boundary S).card : ℕ∞) := by
+  apply le_antisymm
+  · exact kappa_le_star_boundary hk hkn hS g hg
+  · exact kappa_ge_of_profile_lower hprof
 
 end Arrangement.ExtraConnectivity

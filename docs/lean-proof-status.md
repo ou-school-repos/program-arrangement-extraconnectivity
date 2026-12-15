@@ -59,9 +59,13 @@ hypotheses.
   (`star_boundary_isGExtraCut`, `kappa_le_star_boundary`). The full-star
   boundary formula is now formalized (`FullStar.card_boundary_fullStar`), giving
   the parameterized upper bound `FullStar.kappa_le_fullStar_formula` and its
-  `A(10,5)` instance `FullStar.kappa_le_fullStar_A10_5`. The written proof's
-  stronger numerical lower bound `|W| ≥ k(k-1)m`, exact lower bounds for `κ_g`,
-  and non-star families are still not in Lean.
+  `A(10,5)` instance `FullStar.kappa_le_fullStar_A10_5`. The exactness schema
+  `kappa_eq_of_star_boundary_of_profile_lower` (and its full-star forms
+  `kappa_eq_fullStar_formula_of_profile_lower` and
+  `kappa_eq_A10_5_of_profile_lower`) makes the remaining lower-bound obligation
+  an explicit profile hypothesis. The written proof's stronger numerical lower
+  bound `|W| ≥ k(k-1)m`, unconditional exact lower bounds for `κ_g`, and
+  non-star families are still not in Lean.
 - The full characterization of intermediate `(D,X,budget)` phases is not
   formalized in Lean.
 
