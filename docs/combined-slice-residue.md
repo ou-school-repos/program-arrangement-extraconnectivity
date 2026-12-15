@@ -73,7 +73,7 @@ outside `Q_1` and not containing the large-slice label has at most
 lines, each has at most `Delta+1` points of `Q_1`, and the label exclusions
 leave at most `m-1` candidates per line. If the source contains the
 large-slice label, only its one label-removing line can reach `Q_1`, with at
-most `min(m,Delta+1)` candidates. For the used `m=5`, `k=4,5` this last cap is
+most `min(m,Delta+1)` candidates. For the used `m=5`, `k=3,4,5` this last cap is
 no larger than `(k-1)*min(m-1,Delta+1)`. Thus for a slice of size `b`, its
 absorption into `Q_1` is at most
 

@@ -578,7 +578,7 @@ def compute_profiles():
                     9, 4, R, lam, P, lifted83, g83_in, 15
                 )
                 new = global_e_ordinary_state_bound(
-                    9, 4, R, lam, P, lifted83, G83, e_max=min(12, lam[0])
+                    9, 4, R, lam, P, lifted83, G83, e_max=min(15, lam[0])
                 )
                 vals = [z for z in (old, new) if z is not None]
                 if not vals:

@@ -61,6 +61,7 @@ def main():
             v[p], v[q] = v[q], v[p]
             swaps.add(tuple(v))
     assert swaps <= H
+    assert all(b not in h_nbrs[a] for a in swaps for b in swaps if a != b)
     high = H - swaps
     print("H size", len(H), "swap count", len(swaps))
     h_degree_histogram = Counter(map(len, h_nbrs.values()))
@@ -78,6 +79,7 @@ def main():
         for b in sorted(swaps)[i + 1 :]
     ]
     assert not any(swap_overlaps)
+    assert all(sum(v in h_nbrs[w] for w in swaps) <= 1 for v in H)
     print("swap H-neighbourhood overlaps", swap_overlaps)
     h_codegree = Counter()
     for i, v in enumerate(sorted(H)):
@@ -89,6 +91,7 @@ def main():
     if (n, k) == (9, 4):
         assert len(H) == 2823 and len(swaps) == 6
         assert swap_degrees == [10] * 6
+        assert all(sum(v in h_nbrs[w] for w in swaps) <= 1 for v in H)
         assert min(high_degrees) == 17
         assert h_degree_histogram == Counter(
             {10: 6, 17: 240, 18: 480, 19: 120, 20: 1977}
@@ -97,6 +100,7 @@ def main():
         assert len(H) == 230
         assert len(swaps) == 3
         assert swap_degrees == [5, 5, 5]
+        assert all(b not in h_nbrs[a] for a in swaps for b in swaps if a != b)
         assert min(map(len, (h_nbrs[v] for v in high))) == 12
         assert all(sum(v in h_nbrs[w] for w in swaps) <= 1 for v in high)
     nu = set(nbrs(u, n))

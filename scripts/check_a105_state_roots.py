@@ -45,7 +45,10 @@ def state_roots(S):
         for sym, Q in groups.items():
             if len(Q) != largest:
                 continue
-            host = [a for a in range(N) if a != sym]
+            # The global e in the proof ranges over all injective projections,
+            # including tuples containing the large-slice label. Such tuples
+            # can have larger Q-neighbourhood degree than tuples in Q's host.
+            host = range(N)
             multiplicity = Counter()
             for q in Q:
                 for w in neighbors(q, host):
