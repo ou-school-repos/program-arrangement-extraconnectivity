@@ -95,3 +95,5 @@ assert_no_sorry Arrangement.Claims.large_alphabet_defect_dominates
 assert_no_sorry Arrangement.Claims.equal_defect_more_collisions_wins
 assert_no_sorry Arrangement.Claims.A_10_5_star_slice_crossover
 assert_no_sorry Arrangement.Claims.compression_can_increase_boundary
+assert_no_sorry Arrangement.Claims.score_identity
+assert_no_sorry Arrangement.Claims.profile_lower_of_score_bound

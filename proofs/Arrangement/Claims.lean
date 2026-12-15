@@ -104,6 +104,37 @@ theorem collision_charging {n k : ℕ} (V : Finset (ArrVertex n k)) :
     cross_collisions V ≤ V.card * V.card - V.card :=
   cross_collision_bound_factor_one V
 
+/-- **Exact defect–collision score identity.** With defect
+`D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies
+`|∂V| + (n−k+1)·D(V) + X(V) = R·k·(n−k)`. Hence
+`Φ = R·k·m − max_V ((m+1)·D(V) + X(V))`: the profile is a baseline minus the
+best defect–collision score. -/
+theorem score_identity {n k R : ℕ} (V : Finset (ArrVertex n k))
+    (hV : V.card = R) (hnk : k ≤ n) :
+    external_neighbors V + (n - k + 1) * (R * k - sum_unique_roots V) +
+        cross_collisions V = R * k * (n - k) := by
+  have hid := boundary_identity V hnk
+  have hU := sum_unique_roots_le_rk R V hV
+  rw [hV] at hid
+  obtain ⟨D, hD⟩ := Nat.exists_eq_add_of_le hU
+  rw [hD, Nat.add_sub_cancel_left]
+  rw [hD] at hid
+  nlinarith [hid]
+
+/-- **Certified-bound interface.** Any upper bound `B` on the defect–collision
+score of all `R`-sets gives the profile lower bound `R·k·m ≤ Φ + B`. Defect-
+and collision-budget theorems plug in here; no extremizer needs to be known. -/
+theorem profile_lower_of_score_bound {n k R B : ℕ} (hnk : k ≤ n)
+    (hex : ∃ V : Finset (ArrVertex n k), V.card = R)
+    (hB : ∀ V : Finset (ArrVertex n k), V.card = R →
+      (n - k + 1) * (R * k - sum_unique_roots V) + cross_collisions V ≤ B) :
+    R * k * (n - k) ≤ boundary_profile R n k + B := by
+  obtain ⟨V, hV, hprof⟩ := boundary_profile_attained hex
+  have h := score_identity V hV hnk
+  have hb := hB V hV
+  rw [← hprof]
+  omega
+
 /-! ## §2 Unconditional boundary sandwich -/
 
 /-- **Global lower bound** for every vertex set, no embedding gate needed. -/
