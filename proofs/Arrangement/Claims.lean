@@ -81,15 +81,17 @@ namespace Arrangement.Claims
 open Arrangement
 
 /-- The arrangement graph `A(n,k)`: vertices are `ArrVertex n k` and two
-vertices are adjacent exactly when they differ in one coordinate. -/
-def Ank (n k : ℕ) : SimpleGraph (ArrVertex n k) where
-  Adj := arr_adjacent
-  symm := ⟨by
-    intro u v h
-    simpa [arr_adjacent, ne_comm] using h⟩
-  loopless := ⟨by
-    intro u h
-    simp [arr_adjacent] at h⟩
+vertices are adjacent exactly when they differ in one coordinate. This is the
+same graph as `Arrangement.Ank` in `ArrDefs.lean`. -/
+abbrev Ank (n k : ℕ) : SimpleGraph (ArrVertex n k) :=
+  _root_.Ank n k
+
+/-- **Paper adjacency characterization.** For injective tuples, differing in
+exactly one coordinate is equivalent to agreeing away from some coordinate `p`
+and replacing `u`'s symbol at `p` by one unused by `u`. -/
+theorem ank_adj_iff_replace {n k : ℕ} (u v : ArrVertex n k) :
+    (Ank n k).Adj u v ↔ arr_adjacent_replace u v :=
+  _root_.Ank_adj_iff_replace u v
 
 /-! # Part I. General theory (all `n`, `k`, `R`)
 
