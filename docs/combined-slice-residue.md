@@ -114,7 +114,7 @@ arithmetic behind the plain recursion:
   `plainBound >= max (sum phi) ((N+1-K-t)P + sum max (phi q) (P-q))`;
   unlike keeping absorption separate, this needs no upper bound on `phi`.
 - `plainBound_8_3_ge_157` is the analytic `A(9,4)` middle-range bound on
-  `plainBound` (not yet instantiated at the graph-level boundary theorem):
+  `plainBound`:
   for every `R >= 27` and every `P`, if the nine slice sizes satisfy
   `a_s <= min(22,P)` and `phi(1)>=15`, `phi(2)>=24`,
   `phi(q)>=2q+26` for `3<=q<=22`, then `plainBound 8 3 R P a phi >= 157`.
@@ -137,6 +137,23 @@ envelope profile at that state; the absorption refinement has no failures on
 the checked states.  The analytic theorem above now proves this `plainBound` inequality for all
 `R >= 27` and all `P`, under the stated slice-size and envelope hypotheses; the finite C++ sweep remains as independent arithmetic
 corroboration and sharpness evidence rather than the proof.
+
+
+`proofs/Arrangement/SliceProfileBridgeResearch.lean` connects this arithmetic
+bound to actual sets in `A(9,4)` using `plainBound_le_external_neighbors` and
+`phi83better_sound`:
+
+- `A94_external_neighbors_ge_157_of_slice_cap`: any `S ⊆ A(9,4)` with
+  `|S| ≥ 27` and every slice size at most `22` has `|∂S| ≥ 157`.  The
+  projection-pool cap `a_s ≤ P` is automatic from `sliceAt_subset_pool`.
+- `A94_external_neighbors_ge_157_of_pool_cap`: if `|projectionPool S| ≤ 22`,
+  the slice cap is automatic.
+- `boundary_profile_9_4_ge_157_of_slice_cap`: if every `R`-set in `A(9,4)`
+  obeys the slice cap and an `R`-set exists, then `Φ_{9,4}(R) ≥ 157`.
+
+The remaining gap is the heavy-slice case `a_s > 22`; the graph-level theorem
+is thus a slice-cap bridge, not yet the unrestricted `A(9,4)` middle-range
+profile theorem.
 
 ## Global-maximum-degree bound
 

@@ -7,6 +7,7 @@ import Arrangement.ProductShellabilityResearch
 import Arrangement.A83ProfileResearch
 import Arrangement.A105ResidualBridgeResearch
 import Arrangement.SliceEnvelopeResearch
+import Arrangement.SliceProfileBridgeResearch
 import Arrangement.refuted.RestrictedCounterexample
 
 /-!
@@ -139,10 +140,10 @@ size at most `min(22,P)` and a child profile satisfying `φ 1 ≥ 15`,
 157`.
 
 **Scope.** This is a statement about the arithmetic function `plainBound`
-only. It is *not* yet connected to the graph-level `A(9,4)` boundary theorem,
-and it does not cover slice states with a slice larger than 22 or `P`, or a
-child profile failing the envelope inequalities. It is a proved arithmetic
-core, not a proof of the middle-range profile bound. -/
+under the slice-cap (`a_s ≤ 22`, `a_s ≤ P`) and child-envelope hypotheses.
+The graph-level slice-cap bridge for `A(9,4)` is stated below; eliminating
+heavy slices `> 22` and proving the unrestricted middle-range profile bound
+remain separate tasks. -/
 theorem A94_two_piece_envelope_lower (R P : ℕ) (a : Fin 9 → ℕ) (φ : ℕ → ℕ)
     (hR : R = ∑ s, a s) (hR27 : 27 ≤ R)
     (hcap22 : ∀ s, a s ≤ 22) (hcapP : ∀ s, a s ≤ P)
@@ -150,6 +151,27 @@ theorem A94_two_piece_envelope_lower (R P : ℕ) (a : Fin 9 → ℕ) (φ : ℕ �
     (hφ3 : ∀ q, 3 ≤ q → q ≤ 22 → 2 * q + 26 ≤ φ q) :
     (157 : ℤ) ≤ (plainBound 8 3 R P a φ : ℤ) :=
   plainBound_8_3_ge_157 R P a φ hR hR27 hcap22 hcapP hφ1 hφ2 hφ3
+
+
+/-- **Graph-level `A(9,4)` slice-cap bridge.** If `S ⊆ A(9,4)` has at least
+27 vertices and every last-symbol slice of `S` has at most 22 vertices, then
+`|∂S| ≥ 157`.  The projection-pool cap is automatic. -/
+theorem A94_external_neighbors_ge_157_of_slice_cap
+    (S : Finset (ArrVertex 9 4)) (hcard27 : 27 ≤ S.card)
+    (hcap22 : ∀ s : Fin 9, (sliceAt S s).card ≤ 22) :
+    157 ≤ external_neighbors S :=
+  Arrangement.A94_external_neighbors_ge_157_of_slice_cap S hcard27 hcap22
+
+/-- **Conditional `A(9,4)` profile bound.** If every `R`-set in `A(9,4)`
+obeys the slice cap `a_s ≤ 22` and an `R`-set exists, then
+`Φ_{9,4}(R) ≥ 157`.  This does not remove heavy slices `> 22`. -/
+theorem boundary_profile_9_4_ge_157_of_slice_cap
+    {R : ℕ} (hex : ∃ V : Finset (ArrVertex 9 4), V.card = R)
+    (hcard27 : 27 ≤ R)
+    (hcap22 : ∀ S : Finset (ArrVertex 9 4), S.card = R →
+      ∀ s : Fin 9, (sliceAt S s).card ≤ 22) :
+    157 ≤ boundary_profile R 9 4 :=
+  Arrangement.boundary_profile_9_4_ge_157_of_slice_cap hex hcard27 hcap22
 
 
 end Arrangement.ClaimsResearch

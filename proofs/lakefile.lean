@@ -67,6 +67,7 @@ lean_lib «Research» where
     `Arrangement.RootedBoundsResearch,
     `Arrangement.PlainRecursionResearch,
     `Arrangement.SliceEnvelopeResearch,
+    `Arrangement.SliceProfileBridgeResearch,
     `Arrangement.FaultResilienceArithmeticResearch,
     `Arrangement.FiberCascadeResearch,
     `Arrangement.ProductShellabilityResearch,
