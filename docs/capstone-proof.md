@@ -42,6 +42,7 @@ For `S` in `A(10,5)`, `|S|=26`, slice by any coordinate: partition `lambda` of
 | Same, Hamming-ball seeds (N=298) | `... 5 ball` | 0 violations, margin 0 at (13,13), (14,12) |
 | (16,10) box family | `... box` | min N = 298 |
 | (18,2,2,1^4) lift family | `... lift` | min N = 390 (random small slices) |
+| Slice identity (step 1) exact on 300 random sets each, A(10,5), A(9,4) | `check_slice_identity.py` | 0 failures |
 | Independent reimplementation of step 5 | -- | **not done** |
 | Lean | -- | **not done** (slice identity, plain recursion first) |
 
