@@ -4,6 +4,7 @@ disjoint projections) and slopeThreshold(2, a*a) = a(a+1)/2.
 
 Definitions follow Lean: D = R*k - sum_p |pi_p(S)|, X = total_coord_edges - ext.
 """
+
 import itertools
 import sys
 
@@ -18,7 +19,7 @@ def hull(R, k=2):
         coord = 0
         ext = set()
         for p in range(k):
-            proj = {v[:p] + v[p + 1:] for v in S}
+            proj = {v[:p] + v[p + 1 :] for v in S}
             roots += len(proj)
             cb = set()
             for q in proj:
@@ -51,8 +52,15 @@ def main():
         best = hull(R)
         pred = {d: (2 * R - d) ** 2 // 4 - R for d in best}
         ok = all(best[d] == pred[d] for d in best)
-        print(R, "hull", dict(sorted(best.items())), "closed form ok:", ok,
-              "slopeThreshold:", slope_threshold(best))
+        print(
+            R,
+            "hull",
+            dict(sorted(best.items())),
+            "closed form ok:",
+            ok,
+            "slopeThreshold:",
+            slope_threshold(best),
+        )
 
 
 if __name__ == "__main__":

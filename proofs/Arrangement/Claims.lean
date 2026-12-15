@@ -12,6 +12,7 @@ import Arrangement.AlphabetFreeze
 import Arrangement.DefectCollisionHull
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
 # Claims: the statements this project proves
@@ -32,6 +33,7 @@ slice/profile arithmetic behind `A(10,5)` and the shellability inputs) and the
 | --- | --- |
 | `ArrVertex n k` | injective `k`-sequences over `n` symbols: vertices of `A(n,k)` |
 | `arr_adjacent` | two vertices differ in exactly one position |
+| `Ank n k` | the arrangement graph `A(n,k)`: `ArrVertex n k` with adjacency `arr_adjacent` |
 | `external_neighbors V` | vertices outside `V` adjacent to some member (vertex boundary) |
 | `boundary_profile R n k` | `Φ_{n,k}(R)`: least `external_neighbors` over `R`-subsets |
 | `E_seq R` | `E(R)`, cumulative popcount (OEIS A000788): max defect of `R` vertices |
@@ -77,6 +79,17 @@ Items 1–4, 6, 7 are **general theory** (Part I); 5 and 8 are finite instances
 namespace Arrangement.Claims
 
 open Arrangement
+
+/-- The arrangement graph `A(n,k)`: vertices are `ArrVertex n k` and two
+vertices are adjacent exactly when they differ in one coordinate. -/
+def Ank (n k : ℕ) : SimpleGraph (ArrVertex n k) where
+  Adj := arr_adjacent
+  symm := ⟨by
+    intro u v h
+    simpa [arr_adjacent, ne_comm] using h⟩
+  loopless := ⟨by
+    intro u h
+    simp [arr_adjacent] at h⟩
 
 /-! # Part I. General theory (all `n`, `k`, `R`)
 
