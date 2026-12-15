@@ -5,6 +5,10 @@ import Arrangement.FullStarBasic
 import Arrangement.PartialStarLinearUpper
 import Arrangement.A43ExtraConnectivity
 import Arrangement.A105HammingCut
+import Arrangement.PenaltyExact
+import Arrangement.Phase
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 /-!
 # Claims: the statements this project proves
@@ -51,6 +55,13 @@ slice/profile arithmetic behind `A(10,5)` and the shellability inputs) and the
    Hamming ball beats the full star (300) (§6).
 6. **Reductions.** `κ_g` lower bounds follow from boundary-profile lower
    bounds, or from fault-resilience statements (§7).
+7. **Penalty / phase comparison.** An exact identity prices a defect deficit at
+   `ΔD·(n−k+1)` of boundary, giving the paper's asymptotic penalty theorem and
+   a large-alphabet dominance result (§8).
+8. **Star–slice crossover** at `A(10,5)`: 300 vs 298 (§9), and **failure of
+   geometric compression** in `A(4,2)`: 5 → 7 (§10).
+9. **Paper-level claims** (fracture gap, A000788 asymptotics, conjectures)
+   stated as unasserted `Prop`s with a status table (`PaperLevel`).
 -/
 
 namespace Arrangement.Claims
@@ -250,6 +261,180 @@ theorem kappa_lower_of_fault_resilience {n k g B : ℕ}
       HasLargeComponentRemainder F g) :
     ((B + 1 : ℕ) : ℕ∞) ≤ kappa g n k :=
   kappa_ge_of_fault_resilience hres
+
+/-! ## §8 Penalty and phase comparison (paper Theorem "asymptotic penalty") -/
+
+/-- **Exact penalty identity.** If `V₁` has `ΔD` more distinct roots than `V₂`,
+then `|∂V₁| + X(V₁) = |∂V₂| + X(V₂) + ΔD·(n−k+1)`. This is the unconditional
+core of the paper's fixed-configuration asymptotic penalty theorem: no
+dimension-independence of `X` is needed. -/
+theorem penalty_identity {n k R ΔD : ℕ} (V₁ V₂ : Finset (ArrVertex n k))
+    (h₁ : V₁.card = R) (h₂ : V₂.card = R) (hnk : k ≤ n)
+    (hU : sum_unique_roots V₁ = sum_unique_roots V₂ + ΔD) :
+    external_neighbors V₁ + cross_collisions V₁ =
+      external_neighbors V₂ + cross_collisions V₂ + ΔD * (n - k + 1) :=
+  penalty_exact V₁ V₂ h₁ h₂ hnk hU
+
+/-- **Penalty in defect form**, matching the paper's `eq:penalty-expansion`:
+`|∂V₁| + (X₁ + D₁) = |∂V₂| + (X₂ + D₂) + ΔD·(n−k)` with `D = R·k − U`. The
+asymptotic statement `ΔD·(n−k) + O_R(1)` follows when `X₁+D₁` and `X₂+D₂` are
+constant along the family. -/
+theorem penalty_defect_form {n k R ΔD : ℕ} (V₁ V₂ : Finset (ArrVertex n k))
+    (h₁ : V₁.card = R) (h₂ : V₂.card = R) (hnk : k ≤ n)
+    (hU : sum_unique_roots V₁ = sum_unique_roots V₂ + ΔD) :
+    external_neighbors V₁ + (cross_collisions V₁ + (R * k - sum_unique_roots V₁))
+      = external_neighbors V₂ + (cross_collisions V₂ + (R * k - sum_unique_roots V₂))
+        + ΔD * (n - k) :=
+  penalty_defect V₁ V₂ h₁ h₂ hnk hU
+
+/-- **Phase threshold.** A higher-defect set has no larger boundary iff its
+collision advantage pays for the defect gap. -/
+theorem higher_defect_wins_threshold {n k R ΔD : ℕ}
+    (V₁ V₂ : Finset (ArrVertex n k))
+    (h₁ : V₁.card = R) (h₂ : V₂.card = R) (hnk : k ≤ n)
+    (hU : sum_unique_roots V₁ = sum_unique_roots V₂ + ΔD) :
+    external_neighbors V₂ ≤ external_neighbors V₁ ↔
+      cross_collisions V₁ ≤ cross_collisions V₂ + ΔD * (n - k + 1) :=
+  higher_defect_wins_iff V₁ V₂ h₁ h₂ hnk hU
+
+/-- **Large-alphabet dominance.** Once `R² − R < n − k + 1`, any set with strictly
+more distinct roots than `V₂` has strictly larger boundary. -/
+theorem large_alphabet_defect_dominates {n k R ΔD : ℕ}
+    (V₁ V₂ : Finset (ArrVertex n k))
+    (h₁ : V₁.card = R) (h₂ : V₂.card = R) (hnk : k ≤ n)
+    (hU : sum_unique_roots V₁ = sum_unique_roots V₂ + ΔD)
+    (hpos : 1 ≤ ΔD) (hlarge : R * R - R < n - k + 1) :
+    external_neighbors V₂ < external_neighbors V₁ :=
+  higher_defect_strictly_wins_global V₁ V₂ h₁ h₂ hnk hU hpos hlarge
+
+/-- **Equal defect:** more cross-collisions means no larger boundary. -/
+theorem equal_defect_more_collisions_wins {n k R : ℕ}
+    (V₁ V₂ : Finset (ArrVertex n k))
+    (h₁ : V₁.card = R) (h₂ : V₂.card = R) (hnk : k ≤ n)
+    (hU : sum_unique_roots V₁ = sum_unique_roots V₂) :
+    external_neighbors V₂ ≤ external_neighbors V₁ ↔
+      cross_collisions V₁ ≤ cross_collisions V₂ :=
+  equal_defect_collision_order V₁ V₂ h₁ h₂ hnk hU
+
+/-! ## §9 Star–slice crossover at `A(10,5)`, `R = 26` -/
+
+/-- **Crossover.** The full star (26 vertices) has boundary 300, while the
+26-vertex Hamming ball ("slice") has boundary 298: the star is not minimal. -/
+theorem A_10_5_star_slice_crossover (v : ArrVertex 10 5) :
+    (boundary (FullStar.fullStar v)).card = 300 ∧
+    (boundary A105.W).card = 298 := by
+  refine ⟨?_, (StarCut.card_boundary A105.W).trans A105.W_eval⟩
+  rw [FullStar.card_boundary_fullStar (by norm_num) (by norm_num) v]
+  decide
+
+/-! ## §10 Failure of geometric compression (paper Theorem `nogo`) -/
+
+/-- The vertex `[a, b]` of `A(4,2)` (symbols `0..3`). -/
+def v42 (a b : Fin 4) (h : a ≠ b) : ArrVertex 4 2 :=
+  ⟨![a, b], by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp_all⟩
+
+/-- **Shifting symbol `3 → 1` can increase the boundary.** In `A(4,2)`, with
+symbols renamed `1..4 ↦ 0..3`: `V' = {[4,3],[1,3]}` has boundary 5, and the
+compressed set `{[4,1],[1,3]}` has boundary 7. -/
+theorem compression_can_increase_boundary :
+    ∃ V W : Finset (ArrVertex 4 2),
+      external_neighbors V = 5 ∧ external_neighbors W = 7 := by
+  refine ⟨{v42 3 2 (by decide), v42 0 2 (by decide)},
+          {v42 3 0 (by decide), v42 0 2 (by decide)}, ?_, ?_⟩ <;> decide
+
+/-! ## Paper-level claims (stated, not asserted)
+
+Results the paper proves on paper, or conjectures, or cites, that have no Lean
+proof here. Each is a `Prop` so that its exact meaning is machine-checked
+(it typechecks against the real definitions) but **nothing is assumed**:
+none of the theorems above depends on them. Statuses:
+
+| Claim | Paper | Status |
+| --- | --- | --- |
+| `PowerOfTwoFractureGap` | Thm `fracture` | paper-proved; Lean: open |
+| `PartitionGapArithmetic` | Lem `fracture-arith` | paper-proved; brute-forced for `d ≤ 5` by `scripts/check_claims_arithmetic.py`; Lean: open |
+| `SecondaryFractureGap` | Conj `secondary-gap` | **conjecture** |
+| `EDelange` | Thm `delange` (Trollope, Delange) | cited classical result |
+| `ENoLinearRecurrence` | Cor `transcend` | paper-proved; Lean: open |
+| `ETwoRegular` | Prop `mahler` (consequence) | paper-proved; checked `m < 2048`; Lean: open |
+| `CrossCollisionDensityBound` | Prop `sup-density` | paper-proved; checked `R < 4096`; Lean: open |
+
+Not formalized at all (need definitions absent from Lean): the multiplicity
+conjecture (needs isomorphism classes of connected subgraphs), defect continuity
+(shape class unspecified in the paper), partial defect classification, the
+full OGF/Mahler identities as power-series statements, and the diagnosability
+corollary `t_g = κ_g + g + 1` (a cited external result, and the paper itself
+notes the sandwich does not determine `κ_g`).
+-/
+
+namespace PaperLevel
+
+/-- Defect `D(S) = |S|·k − Σ_p |π_p(S)|`. -/
+def defect {n k : ℕ} (S : Finset (ArrVertex n k)) : ℕ :=
+  S.card * k - sum_unique_roots S
+
+/-- A `d`-box: choose `d` coordinates with two allowed symbols each, fix the
+rest to one symbol, and take every injective combination. -/
+def IsBox {n k : ℕ} (d : ℕ) (S : Finset (ArrVertex n k)) : Prop :=
+  ∃ (J : Finset (Fin k)) (P : Fin k → Finset (Fin n)),
+    J.card = d ∧ (∀ p, p ∈ J → (P p).card = 2) ∧
+    (∀ p, p ∉ J → (P p).card = 1) ∧
+    ∀ v : ArrVertex n k, v ∈ S ↔ ∀ p, v.1 p ∈ P p
+
+/-- **Power-of-two fracture gap and equality** (paper Thm `fracture`).
+A `2^d`-set has maximum defect `E(2^d)` iff it is a `d`-box; otherwise its
+defect is at most `E(2^d) − (d−1)`, so the band below the maximum is empty. -/
+def PowerOfTwoFractureGap : Prop :=
+  ∀ (n k d : ℕ) (S : Finset (ArrVertex n k)), S.card = 2 ^ d →
+    (defect S = E_seq (2 ^ d) ↔ IsBox d S) ∧
+    (¬ IsBox d S → defect S + (d - 1) ≤ E_seq (2 ^ d))
+
+/-- **Power-of-two partition gap** (paper Lem `fracture-arith`), additive form:
+every partition of `2^d` into ≥ 2 parts other than `(h,h)`, `h = 2^(d-1)`,
+loses at least `d − 1` against `E(2^d)`. -/
+def PartitionGapArithmetic : Prop :=
+  ∀ (d : ℕ) (l : List ℕ), 1 ≤ d → (∀ a ∈ l, 0 < a) → 2 ≤ l.length →
+    l.sum = 2 ^ d → l ≠ [2 ^ (d - 1), 2 ^ (d - 1)] →
+    (l.map E_seq).sum + 2 ^ d + (d - 1) ≤ E_seq (2 ^ d) + l.foldr max 0
+
+/-- **Secondary fracture gap** (paper Conj `secondary-gap`). **Open.** -/
+def SecondaryFractureGap : Prop :=
+  ∀ (n k d : ℕ) (S : Finset (ArrVertex n k)), 3 ≤ d → S.card = 2 ^ d - 1 →
+    E_seq (2 ^ d - 2) + 2 ≤ defect S →
+    ∃ B : Finset (ArrVertex n k), IsBox d B ∧ ∃ v ∈ B, S = B.erase v
+
+/-- **Trollope–Delange formula** (paper Thm `delange`): a continuous,
+nowhere-differentiable, 1-periodic `Φ` with
+`E(R) = ½·R·log₂R + R·Φ(log₂R)` for all `R ≥ 1`. Cited, not reproved. -/
+def EDelange : Prop :=
+  ∃ Φ : ℝ → ℝ, Continuous Φ ∧ Function.Periodic Φ 1 ∧
+    (∀ x, ¬ DifferentiableAt ℝ Φ x) ∧
+    ∀ R : ℕ, 1 ≤ R →
+      (E_seq R : ℝ) = (1 / 2) * R * Real.logb 2 R + R * Φ (Real.logb 2 R)
+
+/-- **No linear recurrence** (paper Cor `transcend`): `E` satisfies no linear
+recurrence with constant coefficients, even eventually. -/
+def ENoLinearRecurrence : Prop :=
+  ¬ ∃ (r : ℕ) (c : Fin r → ℚ) (N : ℕ), 1 ≤ r ∧ ∀ m ≥ N,
+    (E_seq (m + r) : ℚ) = ∑ i : Fin r, c i * E_seq (m + i)
+
+/-- **Two-regular recursion** underlying the Mahler equation (paper Prop
+`mahler`): `E(2m) = 2E(m) + m` and `E(2m+1) = 2E(m) + m + popcount m`. -/
+def ETwoRegular : Prop :=
+  ∀ m : ℕ, E_seq (2 * m) = 2 * E_seq m + m ∧
+    E_seq (2 * m + 1) = 2 * E_seq m + m + popcount m
+
+/-- **Cross-collision density bound** (paper Prop `sup-density`): with
+`d = ⌈log₂ R⌉`, `f(R) = 4E(R) − R(2d+1) + 2^(d+1) ≥ 1`, hence
+`X(HB_R) = (R − f(R))/2 < R/2`. -/
+def CrossCollisionDensityBound : Prop :=
+  ∀ R : ℕ, 1 ≤ R →
+    1 ≤ (4 * E_seq R : ℤ) - R * (2 * bit_length (R - 1) + 1)
+      + 2 ^ (bit_length (R - 1) + 1)
+
+end PaperLevel
 
 /-! ## Open problems
 
