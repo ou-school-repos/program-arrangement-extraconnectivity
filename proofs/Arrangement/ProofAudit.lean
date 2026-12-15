@@ -5,6 +5,7 @@ import Arrangement.FullStarBasic
 import Arrangement.PartialStarLinearUpper
 import Arrangement.A43ExtraConnectivity
 import Arrangement.A105HammingCut
+import Arrangement.Claims
 
 /-!
 # Public theorem trust audit
@@ -62,3 +63,28 @@ assert_no_sorry Arrangement.A43.kappa_zero_A43
 assert_no_sorry Arrangement.A105.hamming_boundary_isGExtraCut
 assert_no_sorry Arrangement.A105.kappa_le_hamming_cut
 assert_no_sorry Arrangement.A105.kappa_eq_298_A10_5_of_profile_lower
+
+-- Claims.lean digest
+assert_no_sorry Arrangement.Claims.E_superadditive
+assert_no_sorry Arrangement.Claims.defect_bound
+assert_no_sorry Arrangement.Claims.coordinate_fiber_identity
+assert_no_sorry Arrangement.Claims.collision_charging
+assert_no_sorry Arrangement.Claims.global_boundary_lower_bound
+assert_no_sorry Arrangement.Claims.hamming_witness_exists
+assert_no_sorry Arrangement.Claims.boundary_sandwich
+assert_no_sorry Arrangement.Claims.boundary_first_order
+assert_no_sorry Arrangement.Claims.eventual_minimizer_has_max_defect
+assert_no_sorry Arrangement.Claims.eventual_profile_identity
+assert_no_sorry Arrangement.Claims.eventual_hamming_exact_iff_collisions
+assert_no_sorry Arrangement.Claims.star_residual_two_components
+assert_no_sorry Arrangement.Claims.star_boundary_is_extra_cut
+assert_no_sorry Arrangement.Claims.kappa_linear_upper
+assert_no_sorry Arrangement.Claims.full_star_boundary_card
+assert_no_sorry Arrangement.Claims.kappa_full_star_upper
+assert_no_sorry Arrangement.Claims.kappa_zero_A_4_3
+assert_no_sorry Arrangement.Claims.A_10_5_hamming_is_extra_cut
+assert_no_sorry Arrangement.Claims.kappa_A_10_5_le_298
+assert_no_sorry Arrangement.Claims.kappa_lower_of_profile
+assert_no_sorry Arrangement.Claims.kappa_exact_of_cut_and_profile
+assert_no_sorry Arrangement.Claims.kappa_lower_from_sandwich
+assert_no_sorry Arrangement.Claims.kappa_lower_of_fault_resilience

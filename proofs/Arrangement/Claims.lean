@@ -1,0 +1,279 @@
+import Arrangement.EventualProfile
+import Arrangement.StarCut
+import Arrangement.ExtraConnectivity
+import Arrangement.FullStarBasic
+import Arrangement.PartialStarLinearUpper
+import Arrangement.A43ExtraConnectivity
+import Arrangement.A105HammingCut
+
+/-!
+# Claims: the statements this project proves
+
+A reader-facing digest of the default `Proofs` library. Every theorem here
+restates a result *by its full type* and discharges it with the existing
+declaration, so the compiler checks that the digest says what the proofs prove.
+Nothing is assumed: there are no axioms and no `sorry`, and `ProofAudit.lean`
+re-checks that each claim here has no `sorryAx` in its dependency closure.
+
+Companion file `ClaimsResearch.lean` covers the `Research` library (exact
+slice/profile arithmetic behind `A(10,5)` and the shellability inputs) and the
+`Refuted` library (statements shown false).
+
+## Vocabulary (defined elsewhere; read these first)
+
+| Name | Meaning |
+| --- | --- |
+| `ArrVertex n k` | injective `k`-sequences over `n` symbols: vertices of `A(n,k)` |
+| `arr_adjacent` | two vertices differ in exactly one position |
+| `external_neighbors V` | vertices outside `V` adjacent to some member (vertex boundary) |
+| `boundary_profile R n k` | `Φ_{n,k}(R)`: least `external_neighbors` over `R`-subsets |
+| `E_seq R` | `E(R)`, cumulative popcount (OEIS A000788): max defect of `R` vertices |
+| `sum_unique_roots V` | `Σ_p |π_p(V)|`, distinct roots after dropping coordinate `p` |
+| `C_constant R` | internal collision constant of the Hamming ball |
+| `can_embed_hypercube R n k` | embedding gate `k + ⌈log₂ R⌉ ≤ n ∧ ⌈log₂ R⌉ ≤ k` |
+| `hamming_profile R n k` | `(R·k − E(R))(n−k) − C(R)`: boundary of the embedded Hamming ball |
+| `sandwich_error R` | `E(R) + R² − R`, volume-only additive error |
+| `ExtraConnectivity.IsGExtraCut F g` | `F` disconnects the graph and every surviving component has `≥ g+1` vertices |
+| `ExtraConnectivity.kappa g n k` | `κ_g(A(n,k))`: least size of a `g`-extra cut (`ℕ∞`) |
+
+## Headline findings (read this as the abstract)
+
+1. **Defect bound.** `R` vertices lose at most `E(R)` roots; this is tight and
+   `E` is superadditive (§1).
+2. **Boundary sandwich.** The least `R`-vertex boundary lies within an explicit
+   volume-only error of the Hamming-ball value, which is attained (§2). The
+   *exact* Hamming claim is **false** (see `ClaimsResearch.lean`, §R4).
+3. **Eventual regime.** When `R² − R < n − k + 1`, minimizers have maximum
+   defect and the profile is an exact formula in their collision count (§3).
+4. **Extra-connectivity upper bounds** from stars: linear in `g`, and an exact
+   closed form for the full star (§4).
+5. **Exact value** `κ₀(A(4,3)) = 3` (§5) and `κ_g(A(10,5)) ≤ 298`, where the
+   Hamming ball beats the full star (300) (§6).
+6. **Reductions.** `κ_g` lower bounds follow from boundary-profile lower
+   bounds, or from fault-resilience statements (§7).
+-/
+
+namespace Arrangement.Claims
+
+open Arrangement
+
+/-! ## §1 Defect framework -/
+
+/-- **Superadditivity of A000788.** Splitting `x + y` into two parts loses at
+least `min x y` defect to the interface. -/
+theorem E_superadditive (x y : ℕ) :
+    E_seq x + E_seq y + min x y ≤ E_seq (x + y) :=
+  E_add_min_le x y
+
+/-- **Defect bound.** Any `R` vertices of `A(n,k)` retain at least
+`R·k − E(R)` distinct coordinate roots in total. -/
+theorem defect_bound {n k : ℕ} (R : ℕ) (V : Finset (ArrVertex n k))
+    (hR : V.card = R) :
+    sum_unique_roots V ≥ R * k - E_seq R :=
+  sum_unique_roots_lower_bound R V hR
+
+/-- **Coordinate-fiber identity.** Boundary-edge count plus `|V|k` equals the
+root count times `n − k + 1`. -/
+theorem coordinate_fiber_identity {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n) :
+    total_coord_edges V + V.card * k =
+      sum_unique_roots V * (n - k) + sum_unique_roots V :=
+  total_coord_edges_eq V hnk
+
+/-- **Collision charging.** Cross-collisions never exceed `R² − R`. -/
+theorem collision_charging {n k : ℕ} (V : Finset (ArrVertex n k)) :
+    cross_collisions V ≤ V.card * V.card - V.card :=
+  cross_collision_bound_factor_one V
+
+/-! ## §2 Unconditional boundary sandwich -/
+
+/-- **Global lower bound** for every vertex set, no embedding gate needed. -/
+theorem global_boundary_lower_bound {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n) :
+    (V.card * k - E_seq V.card) * (n - k + 1) - V.card * k -
+        2 * (V.card * V.card - V.card) ≤ external_neighbors V :=
+  external_neighbors_lower_bound_global V hnk
+
+/-- **Hamming witness.** On the embedding range some `R`-set has boundary
+exactly `hamming_profile R n k`. -/
+theorem hamming_witness_exists (R n k : ℕ) (h : can_embed_hypercube R n k) :
+    ∃ V : Finset (ArrVertex n k), V.card = R ∧
+      external_neighbors V = hamming_profile R n k :=
+  hamming_witness R n k h
+
+/-- **Capstone: the Hamming sandwich.** On the embedding range,
+`Φ ≤ H ≤ Φ + E(R) + R² − R`, and `H` is attained. This is *not* an exact
+isoperimetric theorem. -/
+theorem boundary_sandwich (R n k : ℕ) (h : can_embed_hypercube R n k) :
+    boundary_profile R n k ≤ hamming_profile R n k ∧
+    hamming_profile R n k ≤ boundary_profile R n k + sandwich_error R ∧
+    (∃ V : Finset (ArrVertex n k), V.card = R ∧
+      external_neighbors V = hamming_profile R n k) :=
+  arrangement_boundary_sandwich R n k h
+
+/-- **First-order profile.** `Φ` is within `sandwich_error R` of the linear
+Hamming term `(R·k − E(R))(n−k)`. -/
+theorem boundary_first_order (R n k : ℕ) (h : can_embed_hypercube R n k) :
+    boundary_profile R n k ≤ (R * k - E_seq R) * (n - k) ∧
+    (R * k - E_seq R) * (n - k) ≤ boundary_profile R n k + sandwich_error R :=
+  boundary_profile_first_order R n k h
+
+/-! ## §3 Eventual regime (`R² − R < n − k + 1`) -/
+
+/-- In the eventual regime every boundary minimizer has **maximum defect**. -/
+theorem eventual_minimizer_has_max_defect {n k : ℕ} (R : ℕ)
+    (h : can_embed_hypercube R n k) (hlarge : R * R - R < n - k + 1)
+    (V : Finset (ArrVertex n k)) (hV : V.card = R)
+    (hmin : external_neighbors V = boundary_profile R n k) :
+    sum_unique_roots V = R * k - E_seq R :=
+  eventual_max_defect R h hlarge V hV hmin
+
+/-- **Exact profile identity** in the eventual regime. -/
+theorem eventual_profile_identity {n k : ℕ} (R : ℕ)
+    (h : can_embed_hypercube R n k) (hlarge : R * R - R < n - k + 1)
+    (V : Finset (ArrVertex n k)) (hV : V.card = R)
+    (hmin : external_neighbors V = boundary_profile R n k) :
+    boundary_profile R n k + R * k + cross_collisions V =
+      (R * k - E_seq R) * (n - k + 1) :=
+  eventual_profile_formula R h hlarge V hV hmin
+
+/-- **Characterization of Hamming exactness**: the Hamming ball is optimal iff no
+maximum-defect set has fewer cross-collisions than a Hamming-valued one. -/
+theorem eventual_hamming_exact_iff_collisions {n k : ℕ} (R : ℕ)
+    (h : can_embed_hypercube R n k) (hlarge : R * R - R < n - k + 1) :
+    boundary_profile R n k = hamming_profile R n k ↔
+      ∀ V : Finset (ArrVertex n k), V.card = R →
+        sum_unique_roots V = R * k - E_seq R →
+        ∀ W : Finset (ArrVertex n k), W.card = R →
+          external_neighbors W = hamming_profile R n k →
+          sum_unique_roots W = R * k - E_seq R →
+          cross_collisions V ≤ cross_collisions W :=
+  eventual_hamming_exact_iff R h hlarge
+
+/-! ## §4 Extra-connectivity: star upper bounds -/
+
+open ExtraConnectivity StarCut
+
+/-- **Star residual structure.** Deleting the boundary of a partial star leaves
+two connected pieces with no edges between them and `|S| ≤ |far S|`. -/
+theorem star_residual_two_components {n k : ℕ} {v : ArrVertex n k}
+    {S : Finset (ArrVertex n k)} (hk : 3 ≤ k) (hkn : k < n)
+    (hS : PartialStar v S) :
+    (∀ x ∈ S, ∀ y ∈ S, ReachIn S x y) ∧
+    (∀ x ∈ far S, ∀ y ∈ far S, ReachIn (far S) x y) ∧
+    (∀ x ∈ S, ∀ y ∈ far S, ¬ arr_adjacent x y) ∧
+    Disjoint S (far S) ∧
+    S ∪ far S = Finset.univ \ boundary S ∧
+    S.Nonempty ∧
+    S.card ≤ (far S).card :=
+  star_cut_two_components hk hkn hS
+
+/-- **A partial-star boundary is a `g`-extra cut** whenever `g + 1 ≤ |S|`. -/
+theorem star_boundary_is_extra_cut {n k : ℕ} {v : ArrVertex n k}
+    {S : Finset (ArrVertex n k)} (hk : 3 ≤ k) (hkn : k < n)
+    (hS : PartialStar v S) (g : ℕ) (hg : g + 1 ≤ S.card) :
+    IsGExtraCut (boundary S) g :=
+  star_boundary_isGExtraCut hk hkn hS g hg
+
+/-- **Linear-in-`g` upper bound:** `κ_g(A(n,k)) ≤ (g+1)·k·(n−k)`. -/
+theorem kappa_linear_upper {n k : ℕ} (v : ArrVertex n k) (hk : 3 ≤ k)
+    (hkn : k < n) (g : ℕ) (hg : g + 1 ≤ k * (n - k) + 1) :
+    kappa g n k ≤ ((g + 1) * k * (n - k) : ℕ∞) :=
+  PartialStarLinearUpper.kappa_le_linear_partial_star v hk hkn g hg
+
+/-- **Full-star boundary formula:** `|∂ star(v)| = C(k,2)·(n−k)·(n−k+1)`. -/
+theorem full_star_boundary_card {n k : ℕ} (hk : 3 ≤ k) (hkn : k < n)
+    (v : ArrVertex n k) :
+    (boundary (FullStar.fullStar v)).card =
+      Nat.choose k 2 * (n - k) * (n - k + 1) :=
+  FullStar.card_boundary_fullStar hk hkn v
+
+/-- **Full-star upper bound:** `κ_g ≤ C(k,2)(n−k)(n−k+1)` for `g ≤ k(n−k)`. -/
+theorem kappa_full_star_upper {n k : ℕ} (hk : 3 ≤ k) (hkn : k < n)
+    (v : ArrVertex n k) (g : ℕ) (hg : g ≤ k * (n - k)) :
+    kappa g n k ≤ ((Nat.choose k 2 * (n - k) * (n - k + 1) : ℕ) : ℕ∞) :=
+  FullStar.kappa_le_fullStar_formula hk hkn v g hg
+
+/-! ## §5 First unconditional exact value -/
+
+/-- **`κ₀(A(4,3)) = 3`.** Upper bound from a star; lower bound from a
+kernel-checked certificate that deleting any ≤ 2 vertices leaves `A(4,3)`
+connected. -/
+theorem kappa_zero_A_4_3 : kappa 0 4 3 = (3 : ℕ∞) :=
+  A43.kappa_zero_A43
+
+/-! ## §6 `A(10,5)`: the Hamming ball beats the full star -/
+
+/-- **The size-26 Hamming-ball boundary is a valid `g`-extra cut** in `A(10,5)`
+for every `g ≤ 25`. -/
+theorem A_10_5_hamming_is_extra_cut (g : ℕ) (hg : g ≤ 25) :
+    IsGExtraCut (boundary A105.W) g :=
+  A105.hamming_boundary_isGExtraCut g hg
+
+/-- **`κ_g(A(10,5)) ≤ 298` for `g ≤ 25`**; the full-star bound is
+`C(5,2)·5·6 = 300`. Exactness at 298 is *not* claimed (see `OpenProblems`). -/
+theorem kappa_A_10_5_le_298 (g : ℕ) (hg : g ≤ 25) :
+    kappa g 10 5 ≤ (298 : ℕ∞) :=
+  A105.kappa_le_hamming_cut g hg
+
+/-! ## §7 Reductions: lower bounds on `κ_g` -/
+
+/-- **Profile ⇒ `κ_g` lower bound.** A uniform lower bound `LB` on
+`boundary_profile r` for all admissible component sizes `r` bounds `κ_g`. -/
+theorem kappa_lower_of_profile {n k g LB : ℕ}
+    (hprof : ∀ r : ℕ, g + 1 ≤ r → 2 * r ≤ Fintype.card (ArrVertex n k) →
+      LB ≤ boundary_profile r n k) :
+    (LB : ℕ∞) ≤ kappa g n k :=
+  kappa_ge_of_profile_lower hprof
+
+/-- **Exactness schema.** A `g`-extra cut `F` whose size is below every
+admissible profile value realizes `κ_g`. -/
+theorem kappa_exact_of_cut_and_profile {n k g : ℕ}
+    {F : Finset (ArrVertex n k)} (hcut : IsGExtraCut F g)
+    (hprof : ∀ r : ℕ, g + 1 ≤ r → 2 * r ≤ Fintype.card (ArrVertex n k) →
+      F.card ≤ boundary_profile r n k) :
+    kappa g n k = (F.card : ℕ∞) :=
+  kappa_eq_of_cut_of_profile_lower hcut hprof
+
+/-- **Unconditional lower bound** on `κ_g` from the Hamming sandwich. -/
+theorem kappa_lower_from_sandwich (g n k : ℕ) (hnk : k ≤ n) :
+    (⨅ r : {r : ℕ // g + 1 ≤ r ∧ 2 * r ≤ Fintype.card (ArrVertex n k)},
+        (max 0 (((r.1 * k - E_seq r.1) * (n - k)) -
+          sandwich_error r.1) : ℕ∞)) ≤ kappa g n k :=
+  kappa_ge_hamming_sandwich_lower g n k hnk
+
+/-- **Fault-resilience ⇒ `κ_g` lower bound.** If every fault set of size `≤ B`
+leaves a connected remainder or one containing all but `≤ g` survivors, then
+`κ_g ≥ B + 1`. -/
+theorem kappa_lower_of_fault_resilience {n k g B : ℕ}
+    (hres : ∀ F : Finset (ArrVertex n k), F.card ≤ B →
+      HasLargeComponentRemainder F g) :
+    ((B + 1 : ℕ) : ℕ∞) ≤ kappa g n k :=
+  kappa_ge_of_fault_resilience hres
+
+/-! ## Open problems
+
+Stated as `Prop`s, **not** axioms or hypotheses of anything above. Each is open:
+no proof and no refutation is known here.
+-/
+
+namespace OpenProblems
+
+/-- **Exactness at `A(10,5)`.** The Hamming-ball cut size 298 equals `κ_g` for
+every `g ≤ 25`. The upper bound is `kappa_A_10_5_le_298`; the missing lower
+bound is `298 ≤ Φ_{10,5}(r)` for all `26 ≤ r`-range sizes. The `R = 26` case is
+reduced to a finite residual in `ClaimsResearch.lean`. -/
+def kappa_A_10_5_eq_298 : Prop :=
+  ∀ g : ℕ, g ≤ 25 → kappa g 10 5 = (298 : ℕ∞)
+
+/-- **Sandwich is not sharp enough to classify extremizers.** Whether
+`boundary_profile R n k = hamming_profile R n k` throughout the eventual regime
+reduces (by `eventual_hamming_exact_iff_collisions`) to a collision-minimality
+statement for maximum-defect sets. -/
+def hamming_exact_in_eventual_regime : Prop :=
+  ∀ R n k : ℕ, can_embed_hypercube R n k → R * R - R < n - k + 1 →
+    boundary_profile R n k = hamming_profile R n k
+
+end OpenProblems
+
+end Arrangement.Claims

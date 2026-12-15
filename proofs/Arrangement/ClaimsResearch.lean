@@ -1,0 +1,119 @@
+import Arrangement.Claims
+import Arrangement.EseqEqualityResearch
+import Arrangement.CubeEdgeIsoperimetryResearch
+import Arrangement.BinaryBoxResearch
+import Arrangement.CollisionSplitResearch
+import Arrangement.ProductShellabilityResearch
+import Arrangement.A83ProfileResearch
+import Arrangement.A105ResidualBridgeResearch
+import Arrangement.refuted.RestrictedCounterexample
+
+/-!
+# ClaimsResearch: results outside the default build
+
+Companion to `Claims.lean`. Same convention: each claim restates a result by its
+full type and is discharged by the existing declaration. Build with
+`lake build Research` (this file is a root of the `Research` library).
+
+* §R1 arithmetic of A000788 (equality cases / rigidity inputs)
+* §R2 cube edge-isoperimetry and box uniqueness
+* §R3 exact collision / projection identities
+* §R4 refutations: the exact Hamming claim is false (`Refuted` library)
+* §R5 exact small profiles and the `A(10,5)` reduction
+
+**Trust note.** The §R4 refutations use `native_decide` in
+`refuted/*Counterexample.lean` (finite check on `A(11,6)`). They are kernel-sound
+only modulo the compiler (`Lean.ofReduceBool`); everything else here is not.
+-/
+
+namespace Arrangement.ClaimsResearch
+
+open Arrangement
+
+/-! ## §R1 A000788 arithmetic -/
+
+/-- **Equality case of superadditivity** (`Lemma B`): for `a ≤ b`, the interface
+loss `min a b = a` is exact iff `(a,b)` is an `EqPair`. -/
+theorem E_superadditive_equality_iff (a b : ℕ) (hab : a ≤ b) :
+    E_seq (a + b) = E_seq a + E_seq b + a ↔ EqPair a b :=
+  E_add_min_eq_iff a b hab
+
+/-- **No four slices attain equality**: a maximum-defect set cannot split into
+`≥ 4` slices with every term tight (shellability input). -/
+theorem no_four_tight_slices (s t : ℕ) (l : List ℕ) (hs : 0 < s) (hst : s ≤ t)
+    (htl : ∀ x ∈ l, t ≤ x) (hlen : 2 ≤ l.length)
+    (heq : E_seq (s + (t :: l).sum) + (t :: l).foldr max 0 =
+      E_seq s + ((t :: l).map E_seq).sum + (s + (t :: l).sum)) : False :=
+  no_four_slices s t l hs hst htl hlen heq
+
+/-! ## §R2 Cube edge-isoperimetry and boxes -/
+
+/-- **Hypercube edge-isoperimetric bound** (Harper-type), via the recursive
+`edgeBound d`. -/
+theorem cube_edge_isoperimetry {d : ℕ} (C : Finset (Cube d)) :
+    orderedCubeEdges C ≤ edgeBound d C.card :=
+  orderedCubeEdges_le_edgeBound C
+
+/-- Any 6 vertices of `Q₄` span at most 7 edges. -/
+theorem Q4_six_vertices_at_most_seven_edges (C : Finset Cube4)
+    (hC : C.card = 6) : cubeEdges C ≤ 7 :=
+  cube4_six_edges_le_seven C hC
+
+/-- **Binary-box rigidity.** A 16-set in `A(n,4)` using ≤ 2 symbols per
+coordinate is exactly a product box of pairwise-disjoint symbol pairs. -/
+theorem binary_box_rigidity {n : ℕ} (Q : Finset (ArrVertex n 4))
+    (hcard : Q.card = 16)
+    (hcoord : ∀ p : Fin 4, (coordSymbols Q p).card ≤ 2) :
+    let S : Fin 4 → Finset (Fin n) := fun p => coordSymbols Q p
+    (∀ p, (S p).card = 2) ∧
+      (∀ p q : Fin 4, p ≠ q → Disjoint (S p) (S q)) ∧
+      (∀ v : ArrVertex n 4, v ∈ Q ↔ ∀ p, v.1 p ∈ S p) :=
+  eq_symbolBox_of_coordSymbols_card_le_two Q hcard hcoord
+
+/-! ## §R3 Exact identities -/
+
+/-- **Projection-loss split.** Collapse of `S` under `π` decomposes exactly over
+a sub-block `B`, its complement, and the interface image. -/
+theorem projection_loss_decomposition
+    {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (π : α → β) (S B : Finset α) (hBS : B ⊆ S) :
+    let C := S \ B
+    let I := C.filter (fun x => π x ∈ B.image π)
+    S.card - (S.image π).card =
+      (B.card - (B.image π).card) +
+        (C.card - (C.image π).card) + (I.image π).card :=
+  projection_loss_split π S B hBS
+
+/-- **One-step collision split identity**: exact change in cross-collisions when
+one vertex is inserted. -/
+theorem collision_split_identity : CollisionSplitIdentity :=
+  collisionSplitIdentity
+
+/-! ## §R4 Refutations -/
+
+/-- **The exact embedding-gated Hamming bound is false.** The full star in
+`A(11,6)` (31 vertices, boundary 450) has `450 < 476`, the Hamming value, while
+satisfying the gate. This is why the capstone is a sandwich, not an equality. -/
+theorem exact_hamming_bound_fails :
+    ¬ ∀ R n k : ℕ, refuted.RestrictedLowerBound R n k :=
+  not_forall_restricted_lower_bound
+
+/-! ## §R5 Exact small profiles and the `A(10,5)` reduction -/
+
+/-- `Φ_{8,3}(5) ≥ 43`, a closed exact lower bound by slice recursion. -/
+theorem profile_A_8_3_five : 43 ≤ boundary_profile 5 8 3 :=
+  profile_83_five_ge_43
+
+/-- **Reduction of `A(10,5)` at `R = 26` to a finite residual.** If every
+26-set whose sorted slice profile is *not* closed by the plain-recursion table
+has boundary `≥ 298`, then `Φ_{10,5}(26) ≥ 298`. -/
+theorem A_10_5_profile_26_of_residual
+    (hres : ∀ S : Finset (ArrVertex 10 5), S.card = 26 →
+      (∀ a : ℕ,
+        (a, sortedSliceList 9 (fun s : Fin 10 => (sliceAt S s).card)) ∉
+          closedTargetsAll) →
+      298 ≤ external_neighbors S) :
+    298 ≤ boundary_profile 26 10 5 :=
+  boundary_profile_26_10_5_ge_298_of_residual hres
+
+end Arrangement.ClaimsResearch

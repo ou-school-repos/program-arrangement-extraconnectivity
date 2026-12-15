@@ -37,6 +37,7 @@ lean_lib «Proofs» where
     `Arrangement.A43Connectivity,
     `Arrangement.A43ExtraConnectivity,
     `Arrangement.A105HammingCut,
+    `Arrangement.Claims,
     `Arrangement.ProofAudit,
   ]
 
@@ -68,6 +69,8 @@ lean_lib «Research» where
     `Arrangement.SliceEnvelopeResearch,
     `Arrangement.FaultResilienceArithmeticResearch,
     `Arrangement.FiberCascadeResearch,
+    `Arrangement.ProductShellabilityResearch,
+    `Arrangement.ClaimsResearch,
   ]
 
 lean_lib Refuted where
