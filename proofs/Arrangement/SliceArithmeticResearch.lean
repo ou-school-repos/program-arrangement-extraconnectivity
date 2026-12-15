@@ -58,4 +58,31 @@ theorem sum_incidence_excess_lower_bound
   rw [Finset.sum_add_distrib] at hsum
   omega
 
+/-- Summing the exact per-slice allocation identity yields the global
+base-residual plus quota-overflow lower bound used in the slice relaxation. -/
+theorem sum_slice_residual_lower_bound
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (phi P a f cap : ι → ℕ) (q : ℕ)
+    (hf : ∀ i, f i ≤ P i - a i)
+    (hquota : q ≤ ∑ i, f i) :
+    (∑ i, slice_residual (phi i) (P i) (a i) (f i) (cap i)) ≥
+      (∑ i, slice_residual_base (phi i) (P i) (a i) (cap i)) +
+        max 0 (q - ∑ i, slice_residual_useful (phi i) (P i) (a i)
+          (slice_residual_base (phi i) (P i) (a i) (cap i))) := by
+  have hsum :
+      (∑ i, slice_residual (phi i) (P i) (a i) (f i) (cap i)) =
+        (∑ i, slice_residual_base (phi i) (P i) (a i) (cap i)) +
+          ∑ i, max 0 (f i - slice_residual_useful (phi i) (P i) (a i)
+            (slice_residual_base (phi i) (P i) (a i) (cap i))) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    exact slice_residual_allocation_identity (phi i) (P i) (a i) (f i)
+      (cap i) (hf i)
+  have hexcess := sum_incidence_excess_lower_bound f
+    (fun i => slice_residual_useful (phi i) (P i) (a i)
+      (slice_residual_base (phi i) (P i) (a i) (cap i))) q hquota
+  rw [hsum]
+  omega
+
 end Arrangement

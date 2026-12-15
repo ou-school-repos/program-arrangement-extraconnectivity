@@ -108,6 +108,16 @@ reals can only lower the minimum boundary. The stored dual vectors certify lower
 bounds for that relaxation; the verifier checks their signs, all coefficient
 inequalities, and their objectives exactly.
 
+## Formalized arithmetic bridge
+
+`proofs/Arrangement/SliceArithmeticResearch.lean` proves the natural-number
+arithmetic behind the incidence-allocation relaxation. In particular,
+`sum_slice_residual_lower_bound` combines the exact per-slice residual identity
+with the global incidence-quota inequality, yielding the sum of the baseline
+residuals plus the quota overflow beyond total useful capacity. This isolates
+one DP step in Lean; it does not formalize the graph-theoretic absorption
+hypotheses or the finite rooted/LP tables above.
+
 ## Remaining work before claiming a theorem
 
 1. Audit every hypothesis in the slice and absorption inequalities against the
