@@ -49,6 +49,7 @@ lean_lib «Research» where
     `Arrangement.CollisionSplitResearch,
     `Arrangement.EseqEqualityResearch,
     `Arrangement.SliceArithmeticResearch,
+    `Arrangement.SliceAbsorptionResearch,
     `Arrangement.SliceIdentityResearch,
     `Arrangement.SliceCertificateResearch,
     `Arrangement.CubeEdgeIsoperimetryResearch,
