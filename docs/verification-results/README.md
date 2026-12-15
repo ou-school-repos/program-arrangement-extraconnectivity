@@ -14,6 +14,7 @@ does not replace a proof or certify unrecorded hypotheses.
   binary). It reads the profile definitions and `closedTargetsAll` directly from
   the Lean source. It checks the A(10,5) plain-residue arithmetic, the A(9,4)
   middle-range arithmetic, the two-piece linear lower-envelope check, recursive
-  plain profiles through A(9,4) sizes 27–33, and the A(10,5) post-cascade window
-  R=27–42. It does not verify graph-level rooted, absorption, or
-  component-gluing lemmas.
+  plain profiles through A(9,4) sizes 27–33, the A(10,5) post-cascade window
+  R=27–42, and the `envelope-sharpness` checks for the proved general analytic
+  slice-envelope inequalities in `SliceEnvelopeResearch.lean`. It does not
+  verify graph-level rooted, absorption, or component-gluing lemmas.

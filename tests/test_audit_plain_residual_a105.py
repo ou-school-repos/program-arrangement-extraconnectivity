@@ -49,6 +49,14 @@ def main() -> int:
     if "R=33 compatible states=888 sub-298=0 min=311" not in window:
         raise AssertionError("A105 post-transition audit mismatch")
 
+    sharpness = run(binary, "envelope-sharpness")
+    if "states checked: 276180" not in sharpness:
+        raise AssertionError("linear-envelope sharpness count mismatch")
+    if "minimum slack (exact - analytic): 0" not in sharpness:
+        raise AssertionError("linear-envelope sharpness soundness mismatch")
+    if "analytic minimum: 157 at R=27 (12,12,1,1,1), P=12" not in sharpness:
+        raise AssertionError("piecewise-envelope sharpeness minimum mismatch")
+
     print("plain-residual audit regression: PASS")
     return 0
 

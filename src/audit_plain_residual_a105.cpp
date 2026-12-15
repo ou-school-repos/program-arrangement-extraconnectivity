@@ -515,10 +515,195 @@ void audit_a105_window(const Profile &profile) {
     }
 }
 
+void audit_envelope_sharpness(const Profile &phi83better) {
+    // Part 1: test the general linear-envelope corollary on small abstract
+    // slice systems.  The Lean theorems are envelope_le_plainBound and
+    // envelope_pool_le_plainBound.  Here we only check the arithmetic.
+    std::size_t linear_states = 0;
+    std::size_t linear_equalities = 0;
+    int linear_min_slack = 1'000'000;
+    int linear_max_slack = 0;
+    int linear_worst_volume = 0;
+    int linear_worst_part = 0;
+    int linear_worst_pool = 0;
+    for (int slice_count = 3; slice_count <= 6; ++slice_count) {
+        for (int child_degree = 1; child_degree < slice_count; ++child_degree) {
+            for (int alpha = 0; alpha <= 3; ++alpha) {
+                for (int beta = 0; beta <= 4; ++beta) {
+                    Profile profile{{0, 0}};
+                    for (int q = 1; q <= 12; ++q)
+                        profile.emplace(q, alpha * q + beta);
+                    std::vector<int> parts;
+                    for (int volume = 1; volume <= 12; ++volume) {
+                        for_each_partition(
+                            volume, volume, slice_count, parts,
+                            [&](const std::vector<int> &part) {
+                                const int occupied =
+                                    static_cast<int>(part.size());
+                                const int last_pool = std::min(volume, 12);
+                                for (int pool = part.front(); pool <= last_pool;
+                                     ++pool) {
+                                    const int bound = plain_bound(
+                                        slice_count, child_degree, volume,
+                                        padded(part, slice_count), pool,
+                                        profile);
+                                    int analytic =
+                                        alpha * volume + beta * occupied;
+                                    if (child_degree + occupied <=
+                                        slice_count) {
+                                        analytic += (slice_count -
+                                                     child_degree - occupied) *
+                                                    pool;
+                                    }
+                                    ++linear_states;
+                                    const int slack = bound - analytic;
+                                    if (slack < 0)
+                                        throw std::runtime_error(
+                                            "linear envelope bound exceeds "
+                                            "plainBound");
+                                    if (slack == 0) {
+                                        ++linear_equalities;
+                                    } else {
+                                        if (slack > linear_max_slack) {
+                                            linear_max_slack = slack;
+                                            linear_worst_volume = volume;
+                                            linear_worst_part = part.front();
+                                            linear_worst_pool = pool;
+                                        }
+                                    }
+                                    linear_min_slack =
+                                        std::min(linear_min_slack, slack);
+                                }
+                            });
+                    }
+                }
+            }
+        }
+    }
+    std::cout
+        << "\nGeneral linear-envelope sharpness check (small cases)\n"
+        << "states checked: " << linear_states << '\n'
+        << "minimum slack (exact - analytic): " << linear_min_slack << '\n'
+        << "states with sharp equality: " << linear_equalities << '\n'
+        << "largest positive gap: " << linear_max_slack
+        << " at R=" << linear_worst_volume
+        << " first-part=" << linear_worst_part << " P=" << linear_worst_pool
+        << '\n'
+        << "arithmetic soundness: PASS (Lean theorem gives the inequality)\n";
+
+    // Part 2: test the piecewise A(9,4) envelope bound obtained from
+    // phi(1) >= 15, phi(2) >= 24, phi(q) >= 2q+26 for q >= 3, together with
+    // the absorption refinement for P <= 31.  This is the candidate short
+    // analytic bound for R=27..38.
+    constexpr int slice_count = 9;
+    constexpr int child_degree = 3;
+    constexpr int target = 149;
+    Profile envelope_profile{{0, 0}};
+    for (int size = 1; size <= 22; ++size) {
+        const int envelope = size == 1 ? 15 : (size == 2 ? 24 : 2 * size + 26);
+        envelope_profile.emplace(size, envelope);
+        const auto it = phi83better.find(size);
+        if (it == phi83better.end() || envelope > it->second)
+            throw std::runtime_error(
+                "piecewise envelope is not a lower bound on phi83better");
+    }
+    std::vector<int> parts;
+    std::size_t piece_states = 0;
+    int piece_min = 1'000'000;
+    int piece_min_exact = 1'000'000;
+    int piece_min_env_exact = 1'000'000;
+    std::vector<int> piece_arg;
+    int piece_arg_pool = 0;
+    int piece_arg_volume = 0;
+    bool absorption_ok = true;
+    std::size_t absorption_failures = 0;
+    for (int volume = 27; volume <= 38; ++volume) {
+        for_each_partition(
+            volume, 22, slice_count, parts, [&](const std::vector<int> &part) {
+                int t = 0;
+                int u = 0;
+                int w = 0;
+                for (const int size : part) {
+                    if (size > 0)
+                        ++t;
+                    if (size == 1)
+                        ++u;
+                    if (size == 2)
+                        ++w;
+                }
+                const int first_pool =
+                    minimum_feasible_pool(volume, part.front(), 6);
+                for (int pool = first_pool; pool <= 31; ++pool) {
+                    const auto padded_part = padded(part, slice_count);
+                    const int exact =
+                        plain_bound(slice_count, child_degree, volume,
+                                    padded_part, pool, phi83better);
+                    const int env_exact =
+                        plain_bound(slice_count, child_degree, volume,
+                                    padded_part, pool, envelope_profile);
+                    const int env_sum = 2 * volume + 26 * t - 13 * u - 6 * w;
+                    const int u_lower =
+                        u * std::max(0, pool - 16) + w * std::max(0, pool - 26);
+                    int u_actual = 0;
+                    for (const int size : padded_part) {
+                        if (size == 0)
+                            continue;
+                        const int phi = phi83better.at(size);
+                        u_actual += std::max(0, pool - size - phi);
+                    }
+                    if (u_lower > u_actual) {
+                        absorption_ok = false;
+                        ++absorption_failures;
+                    }
+                    const int pool_term_a =
+                        (child_degree - slice_count + t) * pool;
+                    const int analytic =
+                        (slice_count - child_degree - t) * pool + env_sum +
+                        std::max(u_lower, pool_term_a);
+                    if (analytic > exact || analytic > env_exact)
+                        throw std::runtime_error(
+                            "piecewise A94 envelope bound exceeds plainBound");
+                    ++piece_states;
+                    if (analytic < piece_min) {
+                        piece_min = analytic;
+                        piece_min_exact = exact;
+                        piece_min_env_exact = env_exact;
+                        piece_arg = part;
+                        piece_arg_pool = pool;
+                        piece_arg_volume = volume;
+                    }
+                }
+            });
+    }
+    std::cout << "\nA(9,4) R=27..38 piecewise-envelope analytic bound\n"
+              << "envelope pointwise check on 1..22: PASS\n"
+              << "absorption refinement on checked states: "
+              << (absorption_ok ? "PASS" : "FAIL") << " ("
+              << absorption_failures << " failures)\n"
+              << "states checked (P<=31): " << piece_states << '\n'
+              << "analytic minimum: " << piece_min
+              << " at R=" << piece_arg_volume << " (";
+    for (std::size_t i = 0; i < piece_arg.size(); ++i) {
+        if (i != 0)
+            std::cout << ',';
+        std::cout << piece_arg[i];
+    }
+    std::cout << "), P=" << piece_arg_pool
+              << " (exact plainBound with envelope there: "
+              << piece_min_env_exact
+              << "; with phi83better: " << piece_min_exact << ")\n"
+              << "threshold " << target << ": "
+              << (piece_min >= target ? "PASS" : "FAIL")
+              << " (finite arithmetic only; Lean proof still required)\n";
+    if (!absorption_ok || piece_min < target)
+        throw std::runtime_error(
+            "piecewise-envelope sharpness arithmetic check failed");
+}
+
 void usage(const char *program) {
     std::cerr << "usage: " << program
               << " [all|plain-residue|a94-middle|a94-envelope|a94-large|a94-"
-                 "recursive|a105-window]"
+                 "recursive|a105-window|envelope-sharpness]"
                  " [A105ProfileClosureResearch.lean]"
                  " [A105SliceClosureResearch.lean]"
                  " [A83ProfileResearch.lean]"
@@ -580,9 +765,12 @@ int main(int argc, char **argv) {
             audit_a94_large_recursive(phi83better);
         if (mode == "all" || mode == "a105-window")
             audit_a105_window(phi94ext);
+        if (mode == "all" || mode == "envelope-sharpness")
+            audit_envelope_sharpness(phi83better);
         if (mode != "all" && mode != "plain-residue" && mode != "a94-middle" &&
             mode != "a94-envelope" && mode != "a94-large" &&
-            mode != "a94-recursive" && mode != "a105-window")
+            mode != "a94-recursive" && mode != "a105-window" &&
+            mode != "envelope-sharpness")
             throw std::runtime_error("unknown audit mode: " + mode);
     } catch (const std::exception &error) {
         std::cerr << "audit failed: " << error.what() << '\n';

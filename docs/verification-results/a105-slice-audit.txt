@@ -80,3 +80,17 @@ A(10,5) post-cascade arithmetic window (Lean phi94ext)
   R=40 compatible states=126 sub-298=0 min=370 at (20,20), P=20
   R=41 compatible states=92 sub-298=0 min=373 at (21,20), P=21
   R=42 compatible states=60 sub-298=0 min=372 at (21,21), P=21
+
+General linear-envelope sharpness check (small cases)
+states checked: 276180
+minimum slack (exact - analytic): 0
+states with sharp equality: 205295
+largest positive gap: 48 at R=12 first-part=8 P=12
+arithmetic soundness: PASS (Lean theorem gives the inequality)
+
+A(9,4) R=27..38 piecewise-envelope analytic bound
+envelope pointwise check on 1..22: PASS
+absorption refinement on checked states: PASS (0 failures)
+states checked (P<=31): 1163563
+analytic minimum: 157 at R=27 (12,12,1,1,1), P=12 (exact plainBound with envelope there: 157; with phi83better: 177)
+threshold 149: PASS (finite arithmetic only; Lean proof still required)

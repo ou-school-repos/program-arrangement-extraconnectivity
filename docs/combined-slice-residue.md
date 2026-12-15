@@ -91,6 +91,40 @@ Under those explicit constraints, plain recursion has no sub-298 states for
 constraints depend on the unproved component cascade, so this is not yet a
 profile theorem on those volumes.
 
+## General analytic slice-envelope theorem
+
+`proofs/Arrangement/SliceEnvelopeResearch.lean` now proves the partition-free
+arithmetic behind the plain recursion:
+
+- `plainBound_eq_occupied` rewrites `plainBound` in terms of the number `t` of
+  nonempty slices, the total child-profile value `S` on nonempty slices, and
+  the useful absorption `U` on nonempty slices:
+  `plainBound = (N+1-K-t)P + S + max U ((K-(N+1)+t)P)`.
+- `envelope_le_plainBound` derives a closed parent lower bound from any
+  pointwise child envelope
+  `phi(q) >= alpha*q + beta + (if q=1 then delta1 else if q=2 then delta2 else 0)`.
+- `envelope_pool_le_plainBound` adds the empty-slice pool term
+  `(N+1-K-t)P` when `K+t <= N+1`.
+- `envelope_deficit_le_plainBound` handles piecewise envelopes that exceed a
+  linear baseline on large slices but sit slightly below it at sizes 1 and 2.
+- `plainBound_lower_of_envelope_and_absorption` combines a profile bound with
+  a lower bound on the useful-absorption term.
+
+These are general inequalities; they do not enumerate partitions or pools.  The
+C++ auditor's `envelope-sharpness` mode tests their arithmetic on small cases:
+for 276,180 small `(slice_count, K, R, P, partition)` states with linear child
+profiles, the exact plain bound is never below the analytic bound, with minimum
+slack 0 and 205,295 sharp equality states.
+
+For the piecewise `A(9,4)` envelope `phi(1)=15`, `phi(2)=24`,
+`phi(q)=2q+26` (`3<=q<=22`), the same mode evaluates the short closed-form
+lower bound over the 1,163,563 feasible `R=27..38`, `P<=31` states.  Its minimum
+is 157 at `(12,12,1,1,1)`, `P=12`, matching the exact plain bound for the
+envelope profile at that state; the absorption refinement has no failures on
+the checked states.  This supplies the precise short inequality to formalize
+for the `A(9,4)` middle range, but the C++ check itself is still finite
+arithmetic evidence, not that Lean instantiation.
+
 ## Global-maximum-degree bound
 
 For the largest slice `Q_1` of size `a_1` and `P=a_1+x`, let `e` be the
