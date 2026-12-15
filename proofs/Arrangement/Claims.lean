@@ -234,7 +234,9 @@ theorem eventual_profile_identity {n k : ℕ} (R : ℕ)
   eventual_profile_formula R h hlarge V hV hmin
 
 /-- **Characterization of Hamming exactness**: the Hamming ball is optimal iff no
-maximum-defect set has fewer cross-collisions than a Hamming-valued one. -/
+maximum-defect set has *more* cross-collisions than a Hamming-valued one
+(collisions are subtracted from the boundary, so the minimizer maximizes them
+among maximum-defect sets). -/
 theorem eventual_hamming_exact_iff_collisions {n k : ℕ} (R : ℕ)
     (h : can_embed_hypercube R n k) (hlarge : R * R - R < n - k + 1) :
     boundary_profile R n k = hamming_profile R n k ↔
