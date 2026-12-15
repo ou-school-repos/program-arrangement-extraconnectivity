@@ -9,11 +9,11 @@ Usage: list_low_combined_a94.py [R=18] [target=148]
 import sys
 
 from combined_slice_residue import (
+    build_profiles,
     g83_inside,
     root_bound_83,
     unified_slice_bound,
 )
-from combined_slice_residue import build_profiles
 from slice_induction_bound import (
     degree_augmented_slice_lower_bound,
     partitions,

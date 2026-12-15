@@ -7,8 +7,8 @@ Asserts rooted83(d+1, d, inside) <= exact min |dQ| for every d = 0..15
 
 from itertools import combinations
 
-from combined_slice_residue import rooted83
 from check_concentrated_identity import nbrs
+from combined_slice_residue import rooted83
 
 
 def main():

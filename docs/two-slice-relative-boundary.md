@@ -2,10 +2,10 @@
 
 Status note: this note contains local derivations made before the final
 plain-recursion closure. The top-level `(18,2,2,1⁴)` states are closed by the
-source-slice correction in `scripts/combined_slice_residue.py`; the `(16,10),
-P=16` state is closed by the plain-recursion binary-box argument recorded in
-`docs/capstone-proof.md`. The sections below are retained as supporting local
-calculations and are not additional hypotheses of the capstone.
+source-slice correction in `scripts/combined_slice_residue.py`; the
+`(16,10), P=16` state is closed by the plain-recursion binary-box argument
+recorded in `docs/capstone-proof.md`. The sections below are retained as
+supporting local calculations and are not additional hypotheses of the capstone.
 
 This note records the remaining local issue for `A(10,5)`, `R=26`. The
 source-slice refinement in `scripts/combined_slice_residue.py` closes the three

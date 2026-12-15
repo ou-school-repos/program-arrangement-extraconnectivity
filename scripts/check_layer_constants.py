@@ -90,7 +90,9 @@ def main():
         assert len(H) == 2823 and len(swaps) == 6
         assert swap_degrees == [10] * 6
         assert min(high_degrees) == 17
-        assert h_degree_histogram == Counter({10: 6, 17: 240, 18: 480, 19: 120, 20: 1977})
+        assert h_degree_histogram == Counter(
+            {10: 6, 17: 240, 18: 480, 19: 120, 20: 1977}
+        )
     elif (n, k) == (8, 3):
         assert len(H) == 230
         assert len(swaps) == 3

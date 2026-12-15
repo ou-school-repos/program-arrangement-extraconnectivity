@@ -223,12 +223,12 @@ def extra_bound(part, P, terms):
                     need = max(0, min(phi, slack) - qcap)
                     useful = min(x, need)
                     opts.append((fi, useful, residual))
-                nd = {}
+                and = {}
                 for (fs, us), cost in dp.items():
                     for fi, use, residual in opts:
                         key = (fs + fi, us + use)
-                        nd[key] = min(nd.get(key, 10**9), cost + residual)
-                dp = nd
+                        and[key] = min(and.get(key, 10**9), cost + residual)
+                dp = and
             extra_budget = m0 * x + delta * f0
             for (fs, us), cost in dp.items():
                 active = f0 + fs

@@ -3,9 +3,10 @@
 import sys
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+from functools import lru_cache
+
 import combined_slice_residue as mod
 import independent_bound_audit as ind
-from functools import lru_cache
 
 
 @lru_cache(None)

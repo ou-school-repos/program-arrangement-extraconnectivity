@@ -6,6 +6,7 @@ fonction = "fonction"
 normale = "normale"
 thm = "thm"
 ba = "ba"
+thr = "thr"
 
 -Iinclude = "-Iinclude"
 

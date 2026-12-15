@@ -136,7 +136,11 @@ def solve_for_lh(
         for c in range(2):
             for d in range(h):
                 ub[Y(c, d)] = h
-    ub[HH()] = 100
+    # HH is the number of edges induced by the h non-swap vertices in O3.
+    # The unconditional simple cap is C(h, 2); a fixed cap such as 100 would
+    # exclude possible configurations once h is large and could invalidate a
+    # lower-bound relaxation.
+    ub[HH()] = comb(h, 2)
 
     res = milp(
         c_obj,

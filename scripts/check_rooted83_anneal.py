@@ -10,8 +10,8 @@ import math
 import random
 import sys
 
-from combined_slice_residue import rooted83
 from check_concentrated_identity import nbrs
+from combined_slice_residue import rooted83
 
 N, K = 8, 3
 

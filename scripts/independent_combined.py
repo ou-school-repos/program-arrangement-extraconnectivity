@@ -105,8 +105,9 @@ def state_feasible(n: int, k: int, R: int, lam: tuple[int, ...], P: int) -> bool
     return True
 
 
-def plain_state_bound(n: int, k: int, R: int, lam: tuple[int, ...], P: int,
-                      profile: list[int]) -> int | None:
+def plain_state_bound(
+    n: int, k: int, R: int, lam: tuple[int, ...], P: int, profile: list[int]
+) -> int | None:
     if not state_feasible(n, k, R, lam, P):
         return None
     m = n - k
@@ -143,7 +144,9 @@ def b_min(k: int, m: int, d: int) -> int:
     """
     cells = [(p, a) for p in range(k) for a in range(m)]
     best = 10**9
-    choose = combinations(cells, d) if d <= k * m // 2 else combinations(cells, k * m - d)
+    choose = (
+        combinations(cells, d) if d <= k * m // 2 else combinations(cells, k * m - d)
+    )
     for chosen in choose:
         if d <= k * m // 2:
             rows = [0] * k
@@ -170,17 +173,73 @@ def b_min(k: int, m: int, d: int) -> int:
 
 # O3 outward-H-boundary LP tables (dual, rounded up) from the certificates.
 O3_H_BOUND_94 = (
-    0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37, 37, 37, 37, 37, 37, 37,
-    36, 36, 36, 35, 35, 34, 34, 33, 33, 32,
+    0,
+    10,
+    20,
+    27,
+    30,
+    31,
+    33,
+    35,
+    36,
+    36,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    36,
+    36,
+    36,
+    35,
+    35,
+    34,
+    34,
+    33,
+    33,
+    32,
 )
 O3_H_BOUND_83 = (
-    0, 5, 10, 12, 13, 14, 13, 14, 14, 14, 14, 14, 13, 13, 12, 12, 11, 11,
-    10, 10, 9, 8, 8, 7, 6, 6, 5,
+    0,
+    5,
+    10,
+    12,
+    13,
+    14,
+    13,
+    14,
+    14,
+    14,
+    14,
+    14,
+    13,
+    13,
+    12,
+    12,
+    11,
+    11,
+    10,
+    10,
+    9,
+    8,
+    8,
+    7,
+    6,
+    6,
+    5,
 )
 
 
-def rooted_layered_in(a: int, d: int, degree: int, b_table: tuple[int, ...],
-                      shadow_degree: int, h_table: tuple[int, ...]) -> int | None:
+def rooted_layered_in(
+    a: int,
+    d: int,
+    degree: int,
+    b_table: tuple[int, ...],
+    shadow_degree: int,
+    h_table: tuple[int, ...],
+) -> int | None:
     """Root lies in Q, with deg_Q(root) = d.  Returns min over t2+t3 = a-1-d."""
     if d < 0 or d > min(degree, a - 1):
         return None
@@ -200,8 +259,14 @@ def rooted_layered_in(a: int, d: int, degree: int, b_table: tuple[int, ...],
     return best
 
 
-def rooted_layered_out(a: int, d: int, degree: int, b_table: tuple[int, ...],
-                       shadow_degree: int, h_table: tuple[int, ...]) -> int | None:
+def rooted_layered_out(
+    a: int,
+    d: int,
+    degree: int,
+    b_table: tuple[int, ...],
+    shadow_degree: int,
+    h_table: tuple[int, ...],
+) -> int | None:
     """Root lies outside Q, with |N(root) cap Q| = d."""
     if d < 0 or d > min(degree, a):
         return None
@@ -284,7 +349,12 @@ def degree_augmented_state_bound(
             U = a * Delta + min(a, x) * max(0, pvc - Delta) + x
             widths.append(U)
         res = incidence_min(
-            n, k, lam, P, profile, widths=widths,
+            n,
+            k,
+            lam,
+            P,
+            profile,
+            widths=widths,
             a1_value=max(profile[a1], gv),
         )
         val = (m + 1) * P - R + res
@@ -482,9 +552,7 @@ def compute_profiles():
         best = 10**9
         for lam in partitions(R, max_len=8):
             for P in range(lam[0], R + 1):
-                v = degree_augmented_state_bound(
-                    8, 3, R, lam, P, plain72, g72, 10
-                )
+                v = degree_augmented_state_bound(8, 3, R, lam, P, plain72, g72, 10)
                 if v is not None and v < best:
                     best = v
         lifted83.append(best)
@@ -494,9 +562,7 @@ def compute_profiles():
         best = 10**9
         for lam in partitions(R, max_len=9):
             for P in range(lam[0], R + 1):
-                v = degree_augmented_state_bound(
-                    9, 4, R, lam, P, lifted83, g83_in, 15
-                )
+                v = degree_augmented_state_bound(9, 4, R, lam, P, lifted83, g83_in, 15)
                 if v is not None and v < best:
                     best = v
         lifted94.append(best)
@@ -591,12 +657,26 @@ def main():
                 ordinary_survivors.append((ordinary, lam, P))
 
             bud_unc = global_e_symbol_budget_state_bound(
-                10, 5, 26, lam, P, final94, G94,
-                source_correction=False, e_max=min(20, lam[0])
+                10,
+                5,
+                26,
+                lam,
+                P,
+                final94,
+                G94,
+                source_correction=False,
+                e_max=min(20, lam[0]),
             )
             bud_src = global_e_symbol_budget_state_bound(
-                10, 5, 26, lam, P, final94, G94,
-                source_correction=True, e_max=min(20, lam[0])
+                10,
+                5,
+                26,
+                lam,
+                P,
+                final94,
+                G94,
+                source_correction=True,
+                e_max=min(20, lam[0]),
             )
             # Canonical definition: budget is only applied on ordinary survivors.
             if ordinary < 298 and bud_src is not None:
@@ -627,20 +707,28 @@ def main():
     budget_source_survivors.sort()
 
     print()
-    print(f"Plain recursion survivors: {len(plain_survivors)} of {len(state_values)} "
-          f"(partition,P) pairs, {len(set(x[1] for x in plain_survivors))} partitions")
-    print(f"Ordinary combined survivors: {len(ordinary_survivors)} pairs across "
-          f"{len(set(x[1] for x in ordinary_survivors))} partitions")
+    print(
+        f"Plain recursion survivors: {len(plain_survivors)} of {len(state_values)} "
+        f"(partition,P) pairs, {len(set(x[1] for x in plain_survivors))} partitions"
+    )
+    print(
+        f"Ordinary combined survivors: {len(ordinary_survivors)} pairs across "
+        f"{len(set(x[1] for x in ordinary_survivors))} partitions"
+    )
     for x in ordinary_survivors:
         print("  ", x)
-    print(f"After extra-word symbol budget (no source correction): "
-          f"{len(budget_no_source_survivors)} pairs across "
-          f"{len(set(x[1] for x in budget_no_source_survivors))} partitions")
+    print(
+        f"After extra-word symbol budget (no source correction): "
+        f"{len(budget_no_source_survivors)} pairs across "
+        f"{len(set(x[1] for x in budget_no_source_survivors))} partitions"
+    )
     for x in budget_no_source_survivors:
         print("  ", x)
-    print(f"After extra-word symbol budget (source-slice correction): "
-          f"{len(budget_source_survivors)} pairs across "
-          f"{len(set(x[1] for x in budget_source_survivors))} partitions")
+    print(
+        f"After extra-word symbol budget (source-slice correction): "
+        f"{len(budget_source_survivors)} pairs across "
+        f"{len(set(x[1] for x in budget_source_survivors))} partitions"
+    )
     for x in budget_source_survivors:
         print("  ", x)
 
