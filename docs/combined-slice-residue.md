@@ -42,8 +42,32 @@ covering every slice state. The exceptional `(16,10), P=16` state does have a
 separate Lean closure in `A105SliceClosureResearch.lean`; what remains missing
 is a formal bridge showing that every actual set in one of the other states is
 bounded by this combined evaluator (or by the corresponding rooted and budget
-lemmas). Thus this table is strong proof evidence and a roadmap for closing
-`hres`, but does not itself discharge `A105ResidualBridgeResearch.hres`.
+lemmas). Thus this table is proof-development evidence and a roadmap for
+closing `hres`, but does not itself discharge
+`A105ResidualBridgeResearch.hres`.
+
+## Keep the two residue audits distinct
+
+There are two different enumerations in the repository. The Python combined
+pipeline above uses the stronger rooted, degree, and source-corrected symbol
+budget relaxations and reports one remaining state, `(16,10), P=16`. The
+Lean-backed plain-recursion audit instead evaluates `phi94ext` against
+`closedTargetsAll`: it has 88 omitted partition shapes and 461 sub-298
+`(partition,P)` states. It does not apply the combined relaxations. Its
+reproducible C++ output is in
+[`docs/verification-results/a105-slice-audit.txt`](verification-results/a105-slice-audit.txt),
+and the focused plain-residue run is logged in
+[`docs/logs/audit_plain_residual_a105.log`](logs/audit_plain_residual_a105.log).
+These counts are not competing answers to the same calculation and must not
+be substituted for one another.
+
+The same C++ arithmetic audit checks the proposed `A(9,4)` plain slice bound
+for volumes 27–38, with each child slice capped at 22 and the exact
+`phi83better` table read from Lean. Across 1,141,567 feasible `(partition,P)`
+states with `P <= 31`, the minimum is 173, so the arithmetic threshold 149
+passes. This is only a finite arithmetic check of the stated recurrence; the
+Lean graph-level slice theorem and the fiber-cascade hypotheses are still
+needed before it yields a component-remainder result.
 
 ## Global-maximum-degree bound
 

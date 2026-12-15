@@ -53,7 +53,18 @@ make bin/predict
 
 make lean/cache && make lean         # formal verification
 make test                            # C++/Python regression suite
+make audit/plain-residual            # A(10,5), R=26 residue audit + logged output
 ```
 
 The connected-pattern search is not an unrestricted-profile certificate. See the
 [project summary](docs/project-summary.md) for methods and open questions.
+
+## Logging computational results
+
+- Deterministic audit outputs cited by notes or papers are persisted under
+  `docs/logs/`; see [`docs/logs/README.md`](docs/logs/README.md).
+- Structured certificates/tables live in `scripts/data/`.
+- Local build/lint noise stays in the gitignored `.tmp/` directory.
+- Use `scripts/run_logged.sh <name> -- <command>` for a new logged run; the
+  helper mirrors output, atomically updates `docs/logs/<name>.log`, and
+  preserves the command's exit status.

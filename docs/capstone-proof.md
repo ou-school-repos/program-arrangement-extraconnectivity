@@ -55,9 +55,12 @@ theorem. The weakest plain states using `phi94ext` are:
 | \((20,1^6)\)   |    20 |               265 |             33 |
 | \((23,1^3)\)   |    23 |               269 |             29 |
 
-Reproduce the enumeration with `python3 scripts/audit_plain_residual_a105.py`.
-It reads the explicit target list and uses a copy of Lean's `phi94ext` table; it
-audits arithmetic state coverage, not graph subsets.
+Reproduce the enumeration with `make audit/plain-residual` (or
+`./bin/audit_plain_residual_a105`). The C++ auditor reads the explicit target
+list and parses Lean's `phi94small`/`phi94ext` definitions directly, so the
+profile cannot drift from the Lean source. It audits arithmetic state coverage,
+not graph subsets. `make audit/plain-residual` also writes the output to
+`docs/logs/audit_plain_residual_a105.log`.
 
 No concrete set below boundary 298 is recorded here. The state enumeration does
 not search for such sets, so it does not falsify the benchmark either. The 88

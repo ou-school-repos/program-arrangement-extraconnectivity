@@ -115,9 +115,9 @@ $(TEST_BINS): bin/test_%: tests/test_%.cpp
 -include $(TEST_BINS:=.d)
 
 
-LINT_SRCS_CPP ?= $(shell git ls-files '*.cpp' '*.c' '*.cc' '*.h' '*.hpp')
+LINT_SRCS_CPP ?= $(shell git ls-files '*.cpp' '*.c' '*.cc' '*.h' '*.hpp' | grep -v '^scripts/archive/' || true)
 LINT_SRCS_CLANG ?= $(filter-out paper/predict_core_sample.cpp,$(LINT_SRCS_CPP))
-LINT_SRCS_PY ?= $(shell git ls-files '*.py')
+LINT_SRCS_PY ?= $(shell git ls-files '*.py' | grep -v '^scripts/archive/' || true)
 LINT_SRCS_PRETTIER ?= $(shell git ls-files .clang-format '*.json' '.*.y*ml' '*.md')
 LINT_SRCS_SH ?= $(shell git ls-files '*.sh')
 
@@ -179,7 +179,8 @@ _check/default: format lint
 .PHONY: test
 test: bin/predict bin/arrangement bin/pattern_catalogue \
 	bin/validate_extra_cut_naive bin/validate_extra_cut_bitmap \
-	bin/exact_profile_naive bin/envelope_sweep $(TEST_BINS) ##H @Test Run fast test suites
+	bin/exact_profile_naive bin/envelope_sweep \
+	bin/audit_plain_residual_a105 $(TEST_BINS) ##H @Test Run fast test suites
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test suite
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -208,9 +209,20 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	./bin/test_pattern_catalogue
 	./bin/test_envelope_sweep ./bin/envelope_sweep
+	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	# Begin test
+	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+	python3 tests/test_audit_plain_residual_a105.py
 	# End of tests
 	@$(call print_success,Tests complete.)
 
+
+
+.PHONY: audit/plain-residual
+audit/plain-residual: bin/audit_plain_residual_a105 ##H @Audit Run and log the A(10,5) R=26 plain-residue audit
+	@$(call print_info,Auditing A(10,5) R=26 plain-recursion residue)
+	@scripts/run_logged.sh audit_plain_residual_a105 -- ./bin/audit_plain_residual_a105
+	@$(call print_success,Audit logged to docs/logs/audit_plain_residual_a105.log)
 
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -230,6 +242,22 @@ _lean/cache:	##H @Lean Download pre-built Mathlib cache
 	@$(call print_info,Fetching Mathlib cache)
 	cd proofs && lake exe cache get
 	@$(call print_success,Mathlib cache downloaded.)
+
+# Deterministic, committed arithmetic audit snapshots live under
+# docs/verification-results; .tmp remains for ephemeral build diagnostics.
+.PHONY: audit-a105-slices
+audit-a105-slices: bin/a105_slice_audit ##H @Lean Audit A105 plain residue and A94 middle-range arithmetic
+	@mkdir -p docs/verification-results
+	./bin/a105_slice_audit \
+		proofs/Arrangement/A105ProfileClosureResearch.lean \
+		proofs/Arrangement/A105SliceClosureResearch.lean \
+		proofs/Arrangement/A83ProfileResearch.lean \
+		proofs/Arrangement/A94StateUniquenessResearch.lean \
+		| tee docs/verification-results/a105-slice-audit.txt
+
+bin/a105_slice_audit: scripts/a105_slice_audit.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o $@ $<
 
 .PHONY: _lean/docs-setup
 _lean/docs/setup:	##H @Lean Fetch doc-gen4 dep (run once)

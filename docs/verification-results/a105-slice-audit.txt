@@ -1,0 +1,38 @@
+Profiles parsed directly from Lean definitions.
+A(10,5), R=26 plain-bound audit (Lean phi94ext)
+closedTargetsAll entries: 1673
+omitted shapes: 88
+omitted shapes with no sub-298 feasible state: 0
+sub-298 feasible (shape,P) states: 461
+weakest states (bound, partition, P, deficit):
+  244  (21,1,1,1,1,1)  P=21  deficit=54
+  249  (21,1,1,1,1,1)  P=22  deficit=49
+  254  (21,1,1,1,1,1)  P=23  deficit=44
+  258  (22,1,1,1,1)  P=22  deficit=40
+  259  (20,2,1,1,1,1)  P=20  deficit=39
+  259  (20,2,1,1,1,1)  P=21  deficit=39
+  259  (21,1,1,1,1,1)  P=24  deficit=39
+  259  (21,2,1,1,1)  P=21  deficit=39
+  263  (20,2,1,1,1,1)  P=22  deficit=35
+  263  (21,2,1,1,1)  P=22  deficit=35
+  263  (22,1,1,1,1)  P=23  deficit=35
+  264  (21,1,1,1,1,1)  P=25  deficit=34
+  265  (20,1,1,1,1,1,1)  P=20  deficit=33
+  265  (20,1,1,1,1,1,1)  P=21  deficit=33
+  265  (20,1,1,1,1,1,1)  P=22  deficit=33
+
+A(9,4) middle-range plain-bound check (Lean phi83better)
+  R=27 min=173 at (20,2,1,1,1,1,1), P=20
+  R=28 min=177 at (16,8,1,1,1,1), P=16
+  R=29 min=181 at (22,1,1,1,1,1,1,1), P=22
+  R=30 min=186 at (22,2,2,1,1,1,1), P=22
+  R=31 min=190 at (16,12,1,1,1), P=16
+  R=32 min=189 at (16,12,1,1,1,1), P=16
+  R=33 min=195 at (16,13,1,1,1,1), P=16
+  R=34 min=197 at (16,14,1,1,1,1), P=16
+  R=35 min=199 at (16,16,1,1,1), P=16
+  R=36 min=198 at (16,16,1,1,1,1), P=16
+  R=37 min=205 at (17,16,1,1,1,1), P=17
+  R=38 min=208 at (17,17,1,1,1,1), P=17
+states checked with P<=31: 1141567
+arithmetic threshold 149: PASS (finite arithmetic only; Lean proof still required)

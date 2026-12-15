@@ -66,6 +66,7 @@ lean_lib «Research» where
     `Arrangement.RootedBoundsResearch,
     `Arrangement.PlainRecursionResearch,
     `Arrangement.FaultResilienceArithmeticResearch,
+    `Arrangement.FiberCascadeResearch,
   ]
 
 lean_lib Refuted where
