@@ -2,6 +2,7 @@ import Arrangement.A72NeighborhoodResearch
 import Arrangement.SliceAbsorptionResearch
 import Arrangement.A94StateUniquenessResearch
 import Mathlib.Tactic
+import Mathlib.Data.Fintype.Fin
 
 namespace Arrangement
 open Finset
@@ -530,6 +531,472 @@ theorem profile_83_five_ge_43 : 43 ≤ boundary_profile 5 8 3 := by
     exists_card_arrVertex_of_le (by rw [hcard]; norm_num)
   obtain ⟨S, hS, hprof⟩ := boundary_profile_attained hex
   have hge := A83_five_set_ge_43 S hS
+  rw [hprof] at hge
+  exact hge
+
+
+lemma sum_fin8_eq_three_add (s0 s1 s2 : Fin 8)
+    (h01 : s0 ≠ s1) (h02 : s0 ≠ s2) (h12 : s1 ≠ s2)
+    (f : Fin 8 → ℕ) (c : ℕ)
+    (hother : ∀ s : Fin 8, s ≠ s0 → s ≠ s1 → s ≠ s2 → f s = c) :
+    ∑ s : Fin 8, f s = f s0 + f s1 + f s2 + 5 * c := by
+  let U : Finset (Fin 8) := Finset.univ
+  have h1 : ∑ s ∈ U, f s = f s0 + ∑ s ∈ U.erase s0, f s := by
+    rw [← Finset.add_sum_erase U f (Finset.mem_univ s0)]
+  have hs1mem : s1 ∈ U.erase s0 := by
+    rw [Finset.mem_erase]; exact ⟨h01.symm, Finset.mem_univ s1⟩
+  have h2 : ∑ s ∈ U.erase s0, f s =
+      f s1 + ∑ s ∈ (U.erase s0).erase s1, f s := by
+    rw [← Finset.add_sum_erase (U.erase s0) f hs1mem]
+  let U2 := (U.erase s0).erase s1
+  have hs2mem : s2 ∈ U2 := by
+    rw [Finset.mem_erase, Finset.mem_erase]
+    exact ⟨h12.symm, h02.symm, Finset.mem_univ s2⟩
+  have h3 : ∑ s ∈ U2, f s = f s2 + ∑ s ∈ U2.erase s2, f s := by
+    rw [← Finset.add_sum_erase U2 f hs2mem]
+  let R := U2.erase s2
+  have hRcard : R.card = 5 := by
+    dsimp only [R, U2, U]
+    rw [Finset.card_erase_of_mem hs2mem]
+    have hs1mem' : s1 ∈ (Finset.univ : Finset (Fin 8)).erase s0 := hs1mem
+    rw [Finset.card_erase_of_mem hs1mem']
+    have hs0mem : s0 ∈ (Finset.univ : Finset (Fin 8)) := Finset.mem_univ s0
+    rw [Finset.card_erase_of_mem hs0mem]
+    simp
+  have hRsum : ∑ s ∈ R, f s = 5 * c := by
+    have hconst : ∑ s ∈ R, f s = ∑ _s ∈ R, c := by
+      apply Finset.sum_congr rfl
+      intro s hs
+      rw [Finset.mem_erase, Finset.mem_erase, Finset.mem_erase] at hs
+      exact hother s hs.2.2.1 hs.2.1 hs.1
+    rw [hconst, Finset.sum_const, hRcard]
+    simp [Nat.mul_comm]
+  calc
+    ∑ s : Fin 8, f s = ∑ s ∈ U, f s := by rfl
+    _ = f s0 + ∑ s ∈ U.erase s0, f s := h1
+    _ = f s0 + (f s1 + ∑ s ∈ U2, f s) := by rw [h2]
+    _ = f s0 + (f s1 + (f s2 + ∑ s ∈ R, f s)) := by rw [h3]
+    _ = f s0 + f s1 + f s2 + 5 * c := by rw [hRsum]; omega
+
+/-- Data extracted from a `(4,4,1)` sorted slice partition in `A(8,3)`. -/
+lemma exists_slice_sizes_4_4_1
+    (S : Finset (ArrVertex 8 3)) (hS : S.card = 9)
+    (hpart : sortedSliceList 7 (fun s : Fin 8 => (sliceAt S s).card) =
+      [4, 4, 1, 0, 0, 0, 0, 0]) :
+    ∃ s0 s1 s2 : Fin 8,
+      s0 ≠ s1 ∧ s0 ≠ s2 ∧ s1 ≠ s2 ∧
+      (sliceAt S s0).card = 4 ∧ (sliceAt S s1).card = 4 ∧
+      (sliceAt S s2).card = 1 ∧
+      (∀ s : Fin 8, s ≠ s0 → s ≠ s1 → s ≠ s2 →
+        (sliceAt S s).card = 0) := by
+  let a : Fin 8 → ℕ := fun s => (sliceAt S s).card
+  have hsum : ∑ s, a s = 9 := by
+    dsimp only [a]
+    rw [sum_sliceAt_card, hS]
+  have h4countList : List.count (4 : ℕ) (sortedSliceList 7 a) = 2 := by
+    rw [hpart]; decide
+  have h4count : List.count (4 : ℕ) (List.ofFn a) = 2 := by
+    rw [← (sortedSliceList_perm 7 a).count_eq]
+    exact h4countList
+  rw [List.count_ofFn] at h4count
+  have hfilter4 : (Finset.univ.filter (fun s : Fin 8 => a s = 4)).card = 2 := by
+    simpa using h4count
+  obtain ⟨s0, s1, hs01, hset4⟩ := Finset.card_eq_two.mp hfilter4
+  have hs0mem : s0 ∈ Finset.univ.filter (fun s : Fin 8 => a s = 4) := by
+    rw [hset4]; simp
+  have hs1mem : s1 ∈ Finset.univ.filter (fun s : Fin 8 => a s = 4) := by
+    rw [hset4]; simp
+  have hs0 : a s0 = 4 := (Finset.mem_filter.mp hs0mem).2
+  have hs1 : a s1 = 4 := (Finset.mem_filter.mp hs1mem).2
+  have h1countList : List.count (1 : ℕ) (sortedSliceList 7 a) = 1 := by
+    rw [hpart]; decide
+  have h1count : List.count (1 : ℕ) (List.ofFn a) = 1 := by
+    rw [← (sortedSliceList_perm 7 a).count_eq]
+    exact h1countList
+  rw [List.count_ofFn] at h1count
+  have hfilter1 : (Finset.univ.filter (fun s : Fin 8 => a s = 1)).card = 1 := by
+    simpa using h1count
+  obtain ⟨s2, hset1⟩ := Finset.card_eq_one.mp hfilter1
+  have hs2mem : s2 ∈ Finset.univ.filter (fun s : Fin 8 => a s = 1) := by
+    rw [hset1]; simp
+  have hs2 : a s2 = 1 := (Finset.mem_filter.mp hs2mem).2
+  have hs02 : s0 ≠ s2 := by intro h; rw [h] at hs0; omega
+  have hs12 : s1 ≠ s2 := by intro h; rw [h] at hs1; omega
+  -- sum on remaining five labels is 0
+  have hsumRest : ∑ s ∈ ((Finset.univ : Finset (Fin 8)).erase s0 |>.erase s1 |>.erase s2), a s = 0 := by
+    let U : Finset (Fin 8) := Finset.univ
+    have h1 : ∑ s ∈ U, a s = a s0 + ∑ s ∈ U.erase s0, a s := by
+      rw [← Finset.add_sum_erase U a (Finset.mem_univ s0)]
+    have hs1mem : s1 ∈ U.erase s0 := by
+      rw [Finset.mem_erase]; exact ⟨hs01.symm, Finset.mem_univ s1⟩
+    have h2 : ∑ s ∈ U.erase s0, a s = a s1 + ∑ s ∈ (U.erase s0).erase s1, a s := by
+      rw [← Finset.add_sum_erase (U.erase s0) a hs1mem]
+    let U2 := (U.erase s0).erase s1
+    have hs2mem : s2 ∈ U2 := by
+      rw [Finset.mem_erase, Finset.mem_erase]
+      exact ⟨hs12.symm, hs02.symm, Finset.mem_univ s2⟩
+    have h3 : ∑ s ∈ U2, a s = a s2 + ∑ s ∈ U2.erase s2, a s := by
+      rw [← Finset.add_sum_erase U2 a hs2mem]
+    have htotal : a s0 + (a s1 + (a s2 + ∑ s ∈ U2.erase s2, a s)) = 9 := by
+      rw [← h3, ← h2, ← h1]
+      exact hsum
+    have hrest : ∑ s ∈ U2.erase s2, a s = 0 := by omega
+    simpa [U, U2] using hrest
+  refine ⟨s0, s1, s2, hs01, hs02, hs12, hs0, hs1, hs2, ?_⟩
+  intro s hs0ne hs1ne hs2ne
+  have hsR : s ∈ ((Finset.univ : Finset (Fin 8)).erase s0 |>.erase s1 |>.erase s2) := by
+    rw [Finset.mem_erase, Finset.mem_erase, Finset.mem_erase]
+    exact ⟨hs2ne, hs1ne, hs0ne, Finset.mem_univ _⟩
+  have hle : a s ≤ ∑ t ∈ ((Finset.univ : Finset (Fin 8)).erase s0 |>.erase s1 |>.erase s2), a t :=
+    Finset.single_le_sum (fun t _ => Nat.zero_le _) hsR
+  dsimp only [a] at hle hsumRest ⊢
+  omega
+
+/-- General slice-boundary cap under maximum internal degree at most 2 in the
+restricted largest slice. -/
+lemma sliceBoundary_inter_pool_le_two_mul
+    (S : Finset (ArrVertex 8 3)) (s0 s : Fin 8)
+    (hcard0 : (sliceAt S s0).card = 4)
+    (hP4 : (projectionPool S).card = 4)
+    (hmax : ∀ v ∈ restrictFinset s0 (sliceAt S s0)
+      (fun q hq => sliceAt_avoids S s0 hq),
+      ((restrictFinset s0 (sliceAt S s0)
+        (fun q hq => sliceAt_avoids S s0 hq)).filter
+          (fun w => arr_adjacent v w)).card ≤ 2) :
+    (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card ≤
+      2 * (sliceAt S s).card := by
+  let Q0 := sliceAt S s0
+  let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
+    fun q hq => sliceAt_avoids S s0 hq
+  let Q := restrictFinset s0 Q0 hQ0avoid
+  have hQeqPool : Q0 = projectionPool S := by
+    apply Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s0)
+    rw [hcard0, hP4]
+  let Qs := sliceAt S s
+  let g : ArrVertex 8 2 → Finset V72 := fun b =>
+    if hb : Avoids s0 b then
+      Q.filter (fun u => arr_adjacent (removeWord s0 b hb) u)
+    else ∅
+  let T : Finset V72 := Qs.biUnion g
+  have hTcard : T.card ≤ 2 * Qs.card := by
+    calc
+      T.card ≤ ∑ b ∈ Qs, (g b).card := Finset.card_biUnion_le
+      _ ≤ ∑ _b ∈ Qs, 2 := by
+        apply Finset.sum_le_sum
+        intro b hb
+        have hbPool : b ∈ projectionPool S := sliceAt_subset_pool S s hb
+        have hbQ0 : b ∈ Q0 := by rw [hQeqPool]; exact hbPool
+        have hbavoid : Avoids s0 b := sliceAt_avoids S s0 hbQ0
+        dsimp only [g]
+        rw [dif_pos hbavoid]
+        have hwbQ : removeWord s0 b hbavoid ∈ Q :=
+          removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hbQ0
+        exact hmax (removeWord s0 b hbavoid) hwbQ
+      _ = 2 * Qs.card := by simp [Nat.mul_comm]
+  have hmap_le : (sliceBoundary s Qs ∩ projectionPool S).card ≤ T.card := by
+    let dummy : V72 := dummy72'
+    let f : ArrVertex 8 2 → V72 := fun x =>
+      if h : Avoids s0 x then removeWord s0 x h else dummy
+    apply Finset.card_le_card_of_injOn f
+    · intro x hx
+      have hxI := Finset.mem_inter.mp hx
+      have hxB : x ∈ sliceBoundary s Qs := hxI.1
+      have hxPool : x ∈ projectionPool S := hxI.2
+      have hxQ0 : x ∈ Q0 := by rw [hQeqPool]; exact hxPool
+      have hxavoid0 : Avoids s0 x := sliceAt_avoids S s0 hxQ0
+      have hx'Q : f x ∈ Q := by
+        dsimp only [f]
+        rw [dif_pos hxavoid0]
+        exact removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hxQ0
+      have hxBdata := mem_sliceBoundary_iff.mp hxB
+      obtain ⟨b, hbQs, hbadj⟩ := hxBdata.2.2
+      have hbPool : b ∈ projectionPool S := sliceAt_subset_pool S s hbQs
+      have hbQ0 : b ∈ Q0 := by rw [hQeqPool]; exact hbPool
+      have hbavoid0 : Avoids s0 b := sliceAt_avoids S s0 hbQ0
+      have hxadj_map : arr_adjacent (removeWord s0 b hbavoid0)
+          (removeWord s0 x hxavoid0) := by
+        have h := (arr_adjacent_avoidEquiv s0 b x hbavoid0 hxavoid0).mpr hbadj
+        exact h
+      have hxmemT : f x ∈ T := by
+        dsimp only [T]
+        rw [Finset.mem_biUnion]
+        refine ⟨b, hbQs, ?_⟩
+        dsimp only [g]
+        rw [dif_pos hbavoid0]
+        exact Finset.mem_filter.mpr ⟨hx'Q, by
+          dsimp only [f]; rw [dif_pos hxavoid0]; exact hxadj_map⟩
+      exact hxmemT
+    · intro x hx y hy heq
+      have hxI := Finset.mem_inter.mp hx
+      have hyI := Finset.mem_inter.mp hy
+      have hxPool : x ∈ projectionPool S := hxI.2
+      have hyPool : y ∈ projectionPool S := hyI.2
+      have hxavoid0 : Avoids s0 x := by
+        have hxQ0 : x ∈ Q0 := by rw [hQeqPool]; exact hxPool
+        exact sliceAt_avoids S s0 hxQ0
+      have hyavoid0 : Avoids s0 y := by
+        have hyQ0 : y ∈ Q0 := by rw [hQeqPool]; exact hyPool
+        exact sliceAt_avoids S s0 hyQ0
+      dsimp only [f] at heq
+      rw [dif_pos hxavoid0, dif_pos hyavoid0] at heq
+      calc
+        x = addWord s0 (removeWord s0 x hxavoid0) :=
+          (addWord_removeWord s0 x hxavoid0).symm
+        _ = addWord s0 (removeWord s0 y hyavoid0) := by rw [heq]
+        _ = y := addWord_removeWord s0 y hyavoid0
+  exact hmap_le.trans hTcard
+
+lemma sliceBdryOutside_eq_boundary_of_pool_eq
+    (S : Finset (ArrVertex 8 3)) (s : Fin 8)
+    (hPeq : projectionPool S = sliceAt S s) :
+    sliceBdryOutside S s = sliceBoundary s (sliceAt S s) := by
+  unfold sliceBdryOutside
+  rw [hPeq]
+  ext x
+  constructor
+  · intro hx; exact (Finset.mem_sdiff.mp hx).1
+  · intro hx
+    rw [Finset.mem_sdiff]
+    refine ⟨hx, ?_⟩
+    intro hxQ
+    have hxb := mem_sliceBoundary_iff.mp hx
+    exact hxb.2.1 hxQ
+
+
+
+lemma sliceBdryOutside_card_ge_profile_sub_P
+    (S : Finset (ArrVertex 8 3)) (s : Fin 8) (φ : ℕ) (P : ℕ)
+    (hP : P = (projectionPool S).card)
+    (hφ : φ ≤ (sliceBoundary s (sliceAt S s)).card) :
+    max 0 (φ - P) ≤ (sliceBdryOutside S s).card := by
+  let B := sliceBoundary s (sliceAt S s)
+  have hInt : (projectionPool S ∩ B).card ≤ P := by
+    rw [hP]
+    exact Finset.card_le_card Finset.inter_subset_left
+  have hcard : (sliceBdryOutside S s).card =
+      B.card - (projectionPool S ∩ B).card := by
+    dsimp only [sliceBdryOutside, B]
+    exact Finset.card_sdiff
+  have hphiB : φ ≤ B.card := by simpa only [B] using hφ
+  omega
+
+/-- Special closure of the `(4,4,1), P=4` slice state in `A(8,3)`: at least
+`55` external neighbours. -/
+theorem A83_state_9_4_4_1_P4_ge_55
+    (S : Finset (ArrVertex 8 3)) (hS : S.card = 9)
+    (hpart : sortedSliceList 7 (fun s : Fin 8 => (sliceAt S s).card) =
+      [4, 4, 1, 0, 0, 0, 0, 0])
+    (hP4 : (projectionPool S).card = 4) :
+    55 ≤ external_neighbors S := by
+  obtain ⟨s0, s1, s2, hs01, hs02, hs12, hs0card, hs1card, hs2card, hothers⟩ :=
+    exists_slice_sizes_4_4_1 S hS hpart
+  have hs0ne : sliceAt S s0 ≠ ∅ := by
+    intro h; rw [h] at hs0card; simp at hs0card
+  have hs1ne : sliceAt S s1 ≠ ∅ := by
+    intro h; rw [h] at hs1card; simp at hs1card
+  have hs2ne : sliceAt S s2 ≠ ∅ := by
+    intro h; rw [h] at hs2card; simp at hs2card
+  let Q0 := sliceAt S s0
+  let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
+    fun q hq => sliceAt_avoids S s0 hq
+  let Q := restrictFinset s0 Q0 hQ0avoid
+  have hQcard : Q.card = 4 := by
+    dsimp only [Q]
+    rw [card_restrictFinset, hs0card]
+  have hPeq : projectionPool S = sliceAt S s0 := by
+    apply (Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s0) ?_).symm
+    rw [hs0card, hP4]
+  have hφall : ∀ s : Fin 8, 0 < (sliceAt S s).card →
+      phi72 (sliceAt S s).card ≤ (sliceBoundary s (sliceAt S s)).card := by
+    intro s hpos
+    exact (phi72_sound _ hpos).trans
+      (profile_le_sliceBoundary s (sliceAt S s)
+        (fun q hq => sliceAt_avoids S s hq))
+  by_cases hmax : ∀ v ∈ Q,
+      (Q.filter (fun w => arr_adjacent v w)).card ≤ 2
+  · let cap : Fin 8 → ℕ := fun s =>
+      if s = s0 then 0 else 2 * (sliceAt S s).card
+    have hcap : ∀ s : Fin 8,
+        (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card ≤ cap s := by
+      intro s
+      dsimp only [cap]
+      by_cases hss0 : s = s0
+      · subst s
+        simp only [ite_true]
+        exact le_of_eq (large_slice_cap_zero S s0 hPeq)
+      · simp only [hss0, ite_false]
+        exact sliceBoundary_inter_pool_le_two_mul S s0 s hs0card hP4 hmax
+    have hbound := cappedBoundLabel_le_external_neighbors_of_slice_bound
+      (N := 7) (K := 2) (R := 9) (P := 4) S hS hP4.symm phi72 hφall cap hcap
+    let a : Fin 8 → ℕ := fun s => (sliceAt S s).card
+    let base : Fin 8 → ℕ := fun s =>
+      slice_residual_base
+        (if a s = 0 then 0 else phi72 (a s)) 4 (a s) (cap s)
+    have hbaseSum : 40 ≤ ∑ s : Fin 8, base s := by
+      have hsplit := sum_fin8_eq_three_add s0 s1 s2 hs01 hs02 hs12 base 0 (by
+        intro s hs0ne hs1ne hs2ne
+        have hz : a s = 0 := hothers s hs0ne hs1ne hs2ne
+        dsimp only [base, cap]
+        rw [hz]
+        simp [slice_residual_base, hs0ne])
+      rw [hsplit]
+      have hbase0 : base s0 = 16 := by
+        simp [base, a, cap, hs0card, hs0ne, slice_residual_base, phi72]
+      have hbase1 : base s1 = 16 := by
+        have hs10 : s1 ≠ s0 := Ne.symm hs01
+        simp [base, a, cap, hs1card, hs1ne, hs10, slice_residual_base, phi72]
+      have hbase2 : base s2 = 8 := by
+        have hs20 : s2 ≠ s0 := Ne.symm hs02
+        simp [base, a, cap, hs2card, hs2ne, hs20, slice_residual_base, phi72]
+      rw [hbase0, hbase1, hbase2]
+    have hval : 55 ≤ cappedBoundLabel 7 2 9 4
+        (fun s : Fin 8 => (sliceAt S s).card) phi72 cap := by
+      unfold cappedBoundLabel
+      dsimp only
+      change 55 ≤ (7 + 1 - 2) * 4 - 9 +
+        (∑ s : Fin 8, base s) +
+        max 0 (2 * 4 - ∑ s : Fin 8,
+          slice_residual_useful
+            (if (sliceAt S s).card = 0 then 0 else phi72 (sliceAt S s).card)
+            4 ((sliceAt S s).card)
+            (slice_residual_base
+              (if (sliceAt S s).card = 0 then 0 else phi72 (sliceAt S s).card)
+              4 ((sliceAt S s).card) (cap s)))
+      omega
+    exact hval.trans hbound
+  · push_neg at hmax
+    obtain ⟨v, hvQ, hvdeg_not⟩ := hmax
+    have hvdeg : 3 ≤ (Q.filter (fun w => arr_adjacent v w)).card := by omega
+    have hQout : 20 ≤ external_neighbors Q :=
+      A72_four_set_degree_ge3_boundary_ge_20 Q hQcard v hvQ hvdeg
+    have hslice0 : 20 ≤ (sliceBoundary s0 (sliceAt S s0)).card := by
+      rw [sliceBoundary_card_eq_external_neighbors_restrict s0 Q0 hQ0avoid]
+      exact hQout
+    have hout0 : 20 ≤ (sliceBdryOutside S s0).card := by
+      rw [sliceBdryOutside_eq_boundary_of_pool_eq S s0 hPeq]
+      exact hslice0
+    have hPeq1 : projectionPool S = sliceAt S s1 := by
+      apply (Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s1) ?_).symm
+      rw [hP4, hs1card]
+    have hslice1 : phi72 4 ≤ (sliceBoundary s1 (sliceAt S s1)).card := by
+      have h := hφall s1 (by rw [hs1card]; norm_num)
+      rwa [hs1card] at h
+    have hout1 : 16 ≤ (sliceBdryOutside S s1).card := by
+      rw [sliceBdryOutside_eq_boundary_of_pool_eq S s1 hPeq1]
+      simpa [phi72] using hslice1
+    have hslice2 : phi72 1 ≤ (sliceBoundary s2 (sliceAt S s2)).card := by
+      have h := hφall s2 (by rw [hs2card]; norm_num)
+      rwa [hs2card] at h
+    have hout2 : 6 ≤ (sliceBdryOutside S s2).card := by
+      have h := sliceBdryOutside_card_ge_profile_sub_P S s2 (phi72 1) 4 hP4.symm hslice2
+      simpa [phi72] using h
+    have hsumOutside : (∑ s : Fin 8, (sliceBdryOutside S s).card) =
+        (sliceBdryOutside S s0).card + (sliceBdryOutside S s1).card +
+          (sliceBdryOutside S s2).card := by
+      have hsplit := sum_fin8_eq_three_add s0 s1 s2 hs01 hs02 hs12
+        (fun s => (sliceBdryOutside S s).card) 0 (by
+          intro s hs0ne hs1ne hs2ne
+          have hzero := hothers s hs0ne hs1ne hs2ne
+          have hsliceEmpty : sliceAt S s = ∅ := Finset.card_eq_zero.mp hzero
+          rw [sliceBdryOutside, hsliceEmpty, sliceBoundary_empty83]
+          simp)
+      simpa using hsplit
+    have hid := slice_identity S
+    rw [hS, hP4] at hid
+    rw [hsumOutside] at hid
+    omega
+
+
+def target83nine : List ℕ := [4, 4, 1, 0, 0, 0, 0, 0]
+
+def check83nineExcept : Bool :=
+  (sortedLists 9 8 9).all fun l =>
+    (List.range 10).all fun P =>
+      (!listLeP l P) ||
+      (decide (l = target83nine) && decide (P = 4)) ||
+      decide (55 ≤ plainBoundListFull 7 2 9 P l phi72)
+
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 2000000 in
+lemma check83nineExcept_true : check83nineExcept = true := by decide
+
+/-- Every 9-point subset of `A(8,3)` has at least `55` external neighbours. -/
+theorem A83_nine_set_ge_55 (S : Finset (ArrVertex 8 3)) (hS : S.card = 9) :
+    55 ≤ external_neighbors S := by
+  let P := (projectionPool S).card
+  let a : Fin 8 → ℕ := fun s => (sliceAt S s).card
+  have hsumA : (∑ s, a s) = 9 := by
+    dsimp only [a]
+    rw [sum_sliceAt_card, hS]
+  have hmaxA : ∀ s, a s ≤ 9 := by
+    intro s
+    dsimp only [a]
+    calc
+      (sliceAt S s).card ≤ (S.filter (fun v => lastSym v = s)).card := by
+        unfold sliceAt
+        exact Finset.card_image_le
+      _ ≤ S.card := Finset.card_filter_le _ _
+      _ = 9 := hS
+  have hmemList : sortedSliceList 7 a ∈ sortedLists 9 8 9 :=
+    sortedSliceList_mem 7 9 a hsumA hmaxA
+  have hPle9 : P ≤ 9 := by
+    dsimp only [P, projectionPool]
+    exact (Finset.card_image_le (s := S) (f := projLast)).trans_eq hS
+  have hPmem : P ∈ List.range 10 := by
+    rw [List.mem_range]
+    omega
+  have hleP : listLeP (sortedSliceList 7 a) P = true := by
+    rw [listLeP_eq_true_iff]
+    intro x hx
+    rw [mem_sortedSliceList_iff] at hx
+    obtain ⟨s, rfl⟩ := hx
+    dsimp only [P, a]
+    exact Finset.card_le_card (sliceAt_subset_pool S s)
+  have hall := List.all_eq_true.mp check83nineExcept_true
+  have hrow := hall (sortedSliceList 7 a) hmemList
+  have hrow2 := List.all_eq_true.mp hrow P hPmem
+  have hguard : (!listLeP (sortedSliceList 7 a) P) = false := by
+    simp [hleP]
+  have hrow2' : ((decide (sortedSliceList 7 a = target83nine) && decide (P = 4)) ||
+      decide (55 ≤ plainBoundListFull 7 2 9 P (sortedSliceList 7 a) phi72)) = true := by
+    simpa [hguard, Bool.false_or] using hrow2
+  by_cases hspecial : sortedSliceList 7 a = target83nine ∧ P = 4
+  · obtain ⟨hlist, hP4⟩ := hspecial
+    dsimp only [P] at hP4
+    exact A83_state_9_4_4_1_P4_ge_55 S hS hlist hP4
+  · have hdec55 : 55 ≤ plainBoundListFull 7 2 9 P (sortedSliceList 7 a) phi72 := by
+      by_cases hleft : (decide (sortedSliceList 7 a = target83nine) &&
+          decide (P = 4)) = true
+      · have hboth : decide (sortedSliceList 7 a = target83nine) = true ∧
+            decide (P = 4) = true := by simpa using hleft
+        exact False.elim (hspecial
+          ⟨of_decide_eq_true hboth.1, of_decide_eq_true hboth.2⟩)
+      · have hright : decide (55 ≤
+            plainBoundListFull 7 2 9 P (sortedSliceList 7 a) phi72) = true := by
+          cases hR : decide (55 ≤
+              plainBoundListFull 7 2 9 P (sortedSliceList 7 a) phi72)
+          · simp [hleft, hR] at hrow2'
+          · rfl
+        exact of_decide_eq_true hright
+    have hplain_eq : plainBound 7 2 9 P a phi72 =
+        plainBoundListFull 7 2 9 P (sortedSliceList 7 a) phi72 := by
+      rw [plainBound_eq_listFull]
+      exact (plainBoundListFull_perm 7 2 9 P phi72 (sortedSliceList_perm 7 a)).symm
+    have hplain := plainBound_le_external_neighbors (N := 7) (K := 2) (R := 9)
+      (P := P) S hS rfl phi72 (by
+        intro x hx
+        exact phi72_sound x hx)
+    rw [hplain_eq] at hplain
+    exact hdec55.trans hplain
+
+theorem profile_83_nine_ge_55 : 55 ≤ boundary_profile 9 8 3 := by
+  have hcard : Fintype.card (ArrVertex 8 3) = 336 := by
+    set_option maxRecDepth 10000 in
+    decide
+  have hex : ∃ V : Finset (ArrVertex 8 3), V.card = 9 :=
+    exists_card_arrVertex_of_le (by rw [hcard]; norm_num)
+  obtain ⟨S, hS, hprof⟩ := boundary_profile_attained hex
+  have hge := A83_nine_set_ge_55 S hS
   rw [hprof] at hge
   exact hge
 
