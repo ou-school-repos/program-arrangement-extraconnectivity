@@ -176,24 +176,28 @@ def main():
                         w = q[:p] + (y,) + q[p + 1 :]
                         if w not in Qs:
                             pool.append(w)
+        pool = list(set(pool))
         base = [idx[q + (9,)] for q in Q]
         lo = 10**9
+        checked = 0
         for _ in range(restarts * steps):
             sizes = [2, 2, 1, 1, 1, 1]
             syms = rng.sample(range(9), 6)
             S = list(base)
             ok = True
             for sz, sy in zip(sizes, syms):
-                ws = rng.sample(pool, sz)
-                if any(sy in w for w in ws) or len(set(ws)) < sz:
+                cand = [w for w in pool if sy not in w]
+                if len(cand) < sz:
                     ok = False
                     break
-                S += [idx[w + (sy,)] for w in ws]
+                S += [idx[w + (sy,)] for w in rng.sample(cand, sz)]
             if not ok or len(set(S)) != R:
                 continue
+            checked += 1
             n = nbd(adj, S)
             lo = min(lo, n)
             check(S, n)
+        print("lift family sets checked:", checked)
         print("lift family min |N|:", lo)
         restarts = 0
     for _ in range(restarts):

@@ -45,6 +45,16 @@ For `S` in `A(10,5)`, `|S|=26`, slice by any coordinate: partition `lambda` of
 | Independent reimplementation of step 5 | -- | **not done** |
 | Lean | -- | **not done** (slice identity, plain recursion first) |
 
+## Finding: the 18-slice residue is not a single state
+
+`list_low_slice_states.py 5 4 18 147` (plain recursion, A(9,4)) lists many
+states with bound <= 147, e.g. (13,1^5) P=13..16 at 139, (14,1^4) at 142,
+(8,8,1,1) at 142, (12,2,1^4) at 144, (9,9) at 144, (10,8) at 146. Unlike R=16
+(only (8,8), P=8 below 132), the plain recursion does **not** force the ternary
+lift. The stability lemma for 18-sets therefore needs the lifted/combined
+A(9,4)-level bound (the same residue-finder run one level down), which is not
+yet implemented as a state lister.
+
 ## Open items
 
 * Stability for non-maximum-defect 18-slices (step 8), or a direct proof that
