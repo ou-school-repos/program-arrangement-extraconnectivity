@@ -37,6 +37,51 @@ crossover results are instances of the broader unresolved profile problem,
 not a universal safe-range criterion. The boundary profile alone does not
 determine extra-connectivity without a separate cut/component reduction.
 
+At volume $26$, the current verified conclusions are upper bounds only:
+the displayed set gives $\Phi_{10,5}(26)\le 298$, and its verified residual
+component structure gives $\kappa_{25}(A(10,5))\le 298$.  Neither matching
+lower bound is proved here.  In particular, residual slice states remain open;
+$298$ is a benchmark for further work, not an exactness theorem.
+
+\paragraph{A conjectural map of possible regimes.}
+The following table records a research hypothesis, not a classification.  Its
+rows are possible mechanisms, not disjoint parameter regions; their boundaries
+and even the completeness of the candidate families are unknown.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.14\linewidth}p{0.18\linewidth}p{0.22\linewidth}p{0.31\linewidth}}
+\toprule
+Possible regime & Rough setting & Candidate geometry & Status and known limitation \\
+\midrule
+Large slack & Fixed small volume as $m=n-k$ grows & Hamming balls or binary boxes & The paper proves a Hamming comparison with additive error and an embedding witness. Exact optimality is not proved uniformly. \\
+Star--ball competition & Volumes near $1+km$ & Stars, low-radius balls, hybrids & The full-Star boundary and the $A(10,5)$ Hamming-ball cut are computed. At $R=26$, only the upper bound $\Phi_{10,5}(26)\le298$ is established. \\
+Transition & Moderate slack and volumes where candidate boundaries cross & Mixed or folded boxes and hybrids & Exact construction counts can be useful, but no optimality theorem reduces arbitrary sets to these shapes. The unresolved slice-overlap term is central. \\
+Mesoscopic concentration & Volumes larger than small boxes but below a fixed positive density & Unions or lifts of coordinate slices; junta-like structure & Structural possibilities only. No arrangement-specific stability or projection theorem here proves this description. \\
+Macroscopic tail & Volume comparable to the graph size & Expansion-controlled sets & Spectral or entropy bounds may help. No bound in this paper closes the required $A(10,5)$ interval from $r=27$ to $15120$. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exact slice identity explains why a scalar recurrence is not yet available.
+For occupied last-coordinate symbols $O$, unused symbols $U$, projection pool
+$P$, and slices $Q_i$, it reads
+\[
+ |N(S)|=(m+1)|P|-|S|+\sum_{i\in O}|\partial Q_i\setminus P|.
+\]
+The empty-slice contribution is exactly the set of extensions
+$\{(x,u):x\in P,\ u\in U,\ u\notin x\}$; it is disjoint from the occupied
+last-symbol slices. These identities count the pieces exactly, but do not
+control how the occupied-slice boundaries overlap the shared pool. Slice sizes
+and individual profiles alone therefore do not determine the last sum.
+Likewise, a profile lower bound gives a lower bound on extra-connectivity by
+minimizing over possible component sizes, but equality also requires a valid
+cut with the required component sizes. Cartesian-product compression does not
+automatically preserve injectivity, and the available spectral estimates do
+not settle the transition range. Every regime in the table remains a
+conjectural organizing picture beyond the specific proved statements cited
+above.
+
 \textbf{Future work.}
 \begin{itemize}
 \item \textbf{Closing the computational interval.} The immediate target is to

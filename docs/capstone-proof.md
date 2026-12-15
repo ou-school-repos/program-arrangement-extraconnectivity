@@ -1,130 +1,96 @@
-# A computer-assisted route to \(\Phi\_{10,5}(26)=298\)
+# A(10,5) at volume 26: benchmark and open lower bound
 
-Status: **not yet a formal proof**. The current slice argument leaves one state,
-and the proof of that state is elementary once its recursion residue is
-certified. The remaining foundation consists of finite graph calculations and
-LP/MILP dual bounds; these have check scripts but are not yet encoded as exact
-certificates in Lean.
+Status: **the exact value is not proved**. The Hamming-ball construction gives
+\(\Phi*{10,5}(26)\le 298\). Its boundary is also a valid 25-extra cut, proving
+\(\kappa*{25}(A(10,5))\le298\). No matching lower bound is currently known.
+Treat 298 as a finite benchmark and conjecture, not as a theorem to be assumed.
 
-## Target and witness
+## Exact identities and the unresolved term
 
-The Hamming-ball construction gives an external boundary of 298, so it remains
-to prove that every 26-set in \(A(10,5)\) has boundary at least 298. Slice a set
-in one coordinate. Let \(\lambda=(a_1,\ldots,a_s)\) be its nonincreasing
-slice-size partition and let \(P\) be the number of distinct projections. The
-exact slice identity is
+Slice a set \(S\subseteq A(10,5)\) by its last symbol. Let \(O\) be the occupied
+symbols, \(U\) the unused symbols, \(P\) the set of distinct four-coordinate
+projections, and \(Q_i\) the slice at symbol \(i\). The exact slice identity is
 
 ```text
-|N(S)| = 6P - 26 + sum_i |N(Q_i) \ P|.
+|N(S)| = 6 |P| - |S| + sum_{i in O} |∂Q_i \ P|.
 ```
 
-The plain slice recursion, rooted layer bounds, and degree/label incidence
-bounds give a lower bound for each state \((\lambda,P)\). The ordinary combined
-bound has nine states below 298. The extra-word symbol budget raises eight of
-those; the sole remaining state is
+The boundary points in unused slices are exactly the extensions \(\{(x,u):x\in
+P, u\in U, u\notin x\}\). They form a set disjoint from the boundary in occupied
+slices. The Lean development proves this partition and the exact count of these
+unused-slice extensions in `proofs/Arrangement/SliceIdentityResearch.lean`
+(commits `483d586` and `c560e60`).
 
-```text
-(16,10), P=16, bound 296.
-```
+The identity is an accounting theorem, not a scalar recurrence: the remaining
+sum depends on how each slice boundary meets the shared projection pool. The
+unused-slice count is already part of the \(6|P|-|S|\) term, so it cannot be
+added again as a new lower-bound contribution. To improve the current
+relaxation, one must couple it to the occupied-slice overlap terms.
 
-These counts are reproduced by `scripts/combined_slice_residue.py` and
-independently reimplemented in `scripts/independent_bound_audit.py`; the
-state-by-state comparison is `scripts/check_combined_slice_independent.py`. The
-independent run compared 30,295 plain calls, 30,295 global-degree calls, 273,464
-fixed-degree calls, and all 9 extra-budget calls, with zero mismatches. Its
-output leaves exactly the state above.
+## What the current finite state audit says
 
-The separately delicate `(21,1^5), P=21` configuration is included in this state
-enumeration and is also covered directly by the rooted identity in
-`docs/rooted-profile-analysis.md`.
+The certified lower profile used by the plain recursion is `phi94ext` in
+`proofs/Arrangement/A105ProfileClosureResearch.lean`. An arithmetic enumeration
+of its plain bound at \(R=26\) finds:
 
-## Closing `(16,10), P=16`
+- 88 sorted slice-size shapes are omitted from `closedTargetsAll`;
+- 31 of those nevertheless clear 298 under the plain bound for every feasible
+  projection-pool size \(P\);
+- the remaining 57 shapes have 307 \((\text{shape},P)\) states whose plain lower
+  bound is below 298.
 
-Here the 16-slice \(Q\) lies in \(A(9,4)\), and the 10-slice \(B\) is contained
-in its projection pool. The plain recursion at \(A(9,4)\), size 16, has only one
-state with bound at most 131: \((8,8),P=8\), with bound 128. The next possible
-bounds are 132 and 133. This is verified by
-`python3 scripts/list_low_slice_states.py 5 4 16 133`.
+These are exact evaluations of a relaxation using the certified profile entries,
+not boundary values of actual sets. The weakest states are:
 
-If \(|\partial Q|\le131\), every coordinate has exactly two symbols and \(P=8\).
-The 16 points then fill the 4-dimensional binary box. The symbol pairs must be
-disjoint: otherwise the box contains fewer than 16 injective words. For this
-box,
+| Slice sizes    | \(P\) | Plain lower bound | Deficit to 298 |
+| -------------- | ----: | ----------------: | -------------: |
+| \((21,1^5)\)   |    21 |               263 |             35 |
+| \((20,2,1^4)\) |    20 |               270 |             28 |
+| \((22,1^4)\)   |    22 |               272 |             26 |
+| \((20,1^6)\)   |    20 |               276 |             22 |
+| \((21,2,1^3)\) |    21 |               278 |             20 |
+| \((19,3,1^4)\) |    19 |               279 |             19 |
 
-```text
-|N(S)| = 70 + 128 + 4 * sum_p |pi_p(B)|.
-```
+Reproduce the enumeration with `python3 scripts/audit_plain_residual_a105.py`.
+It reads the explicit target list and uses the certified profile table copied in
+`scripts/independent_bound_audit.py`; it audits arithmetic state coverage, not
+graph subsets.
 
-For a 10-subset of \(Q_4\), the sum of the four projection sizes is 40 minus the
-number of induced cube edges. The edge-isoperimetric bound gives at most 15 such
-edges, hence the sum is at least 25. Therefore \(|N(S)|\ge298\).
+No concrete set below boundary 298 is recorded here. The state enumeration does
+not search for such sets, so it does not falsify the benchmark either. The 31
+easy omissions should be added to the plain-closed list if that list is used as
+a proof interface; the 57 shapes and 307 low states are the actual
+plain-recursion residue identified by this audit.
 
-Otherwise \(|\partial Q|\ge132\). The plain recursion gives \(|\partial
-B|\ge102\), and at most the six points of \(Q\setminus B\) can absorb points of
-\(\partial B\). Thus
+## What is proved and what is open
 
-```text
-|N(S)| >= 70 + 132 + (102 - 6) = 298.
-```
+| Claim                                                                                | Status                                                                                                                 |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| The Hamming-ball set has 26 vertices and external boundary 298.                      | Proved; gives \(\Phi\_{10,5}(26)\le298\).                                                                              |
+| Its boundary is a valid 25-extra cut.                                                | Proved; gives \(\kappa\_{25}(A(10,5))\le298\).                                                                         |
+| Exact set-level slice identity and unused/occupied slice partition.                  | Proved in Lean.                                                                                                        |
+| Plain-recursion closures for listed slice states.                                    | Finite Lean certificates, using the stated profile lower bounds.                                                       |
+| \(\Phi\_{10,5}(26)\ge298\).                                                          | Open; the residual states are not discharged.                                                                          |
+| \(\kappa\_{25}(A(10,5))\ge298\).                                                     | Open; requires a lower bound over component volumes \(26\le r\le15120\), or a structural reduction to a smaller range. |
+| A scalar recurrence, mixed-box optimality, or a complete five-regime classification. | Conjectural; none is proved here.                                                                                      |
 
-The lower profile values used here are independently reproducible with
-`scripts/list_low_slice_states.py 5 3 8 49` and
-`scripts/list_low_slice_states.py 5 2 4 17`.
+The profile lower bounds over \(26\le r\le15120\) would imply the
+extra-connectivity lower bound by applying them to a smallest component of a
+valid extra cut. Proving only the \(r=26\) profile cell is insufficient. A
+spectral estimate may handle a large-volume tail, but the transition range still
+needs arrangement-specific control.
 
-## What the finite certificates establish
+## Next finite steps
 
-- `scripts/check_layer_constants.py 9 4` and `... 8 3` enumerate the graph
-  distance layers and check the degree, shadow, swap, and codegree facts used by
-  the rooted bounds.
-- `scripts/check_o3_degree_codegree_lp.py` checks the outward-boundary tables
-  for the two outer layers. `scripts/verify_o3_exact_duals.py` verifies 270
-  rational dual certificates using exact `Fraction` arithmetic, with no solver
-  required. The solver is only needed to regenerate candidate duals.
-- `scripts/check_rooted_profile_bound.py` combines those constants with the
-  two-layer root count.
-- `scripts/check_slice_identity.py` checks the exact slice identity on random
-  sets; its proof is the direct partition of external neighbours by slice.
-- `scripts/check_combined_slice_independent.py` re-derives the finite state
-  arithmetic from the written formulas and compares every state with the
-  production implementation.
-- `scripts/regress_profile_vs_anneal.py` and
-  `scripts/regress_state_bound_a105.py` are bug-finding regressions only. Their
-  passing does not prove a universal inequality.
+1. Search directly for a boundary below 298, especially among constructions
+   compatible with the weakest residual slice shapes. A counterexample would
+   refute the benchmark and save a fruitless lower-bound proof.
+2. Derive one occupied-slice overlap inequality from the exact empty/occupied
+   partition. Evaluate it first on the 307 low states; keep any additional
+   structural hypothesis explicit.
+3. Only if the finite benchmark survives those checks, package a complete state
+   certificate in Lean and address the larger component-volume range for
+   \(\kappa\_{25}\).
 
-The O3 LP is a relaxation of the graph count. For a chosen set `O3`, separate
-the `l` swap vertices from its `h` non-swaps. Each swap has exactly 10
-H-neighbors; each non-swap has at least 17. The variables count O3 vertices by
-their internal degrees and boundary vertices by how many low/high vertices meet
-them. The low-side incidence balance is exact; the high-side balance is the
-inequality `total high incidences >= 17*h`, so no truncation or symmetry
-assumption about selected internal edges is needed. The number of low-high
-internal edges is at most `h`, because swap H-neighbourhoods are disjoint. The
-high-high internal edge count is at most `C(h,2)`. Finally, count wedges
-centered in O3: every pair of O3-vertices has at most four common H-neighbours,
-and a swap pair has none, so the total wedge count is at most
-`4*(l*h + C(h,2))`. Any actual O3 and its external H-boundary therefore induce a
-feasible integer point of this model. Relaxing its variables to nonnegative
-reals can only lower the minimum boundary. The stored dual vectors certify lower
-bounds for that relaxation; the verifier checks their signs, all coefficient
-inequalities, and their objectives exactly.
-
-## Formalized arithmetic bridge
-
-`proofs/Arrangement/SliceArithmeticResearch.lean` proves the natural-number
-arithmetic behind the incidence-allocation relaxation. In particular,
-`sum_slice_residual_lower_bound` combines the exact per-slice residual identity
-with the global incidence-quota inequality, yielding the sum of the baseline
-residuals plus the quota overflow beyond total useful capacity. This isolates
-one DP step in Lean; it does not formalize the graph-theoretic absorption
-hypotheses or the finite rooted/LP tables above.
-
-For the parameterized theorem schema, the fixed-versus-general ingredient map,
-and the formalization roadmap, see `docs/general-slice-roadmap.md`.
-
-## Remaining work before claiming a theorem
-
-1. Audit every hypothesis in the slice and absorption inequalities against the
-   written proof, not only against a second implementation.
-2. Formalize the slice identity, the plain recursion, the rooted inequalities,
-   and the final finite arithmetic in Lean. Until then, the result is a strongly
-   checked computer-assisted proof route, not a completed formal capstone.
+The full conjectural regime map belongs in the paper's outlook, not in this
+finite proof obligation. See the conclusion for that separate research program.
