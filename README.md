@@ -54,6 +54,7 @@ make bin/predict
 make lean/cache && make lean         # formal verification
 make test                            # C++/Python regression suite
 make audit/plain-residual            # A(10,5), R=26 residue audit + logged output
+make audit-a105-slices               # unified A105/A94 arithmetic snapshot
 ```
 
 The connected-pattern search is not an unrestricted-profile certificate. See the
@@ -61,10 +62,11 @@ The connected-pattern search is not an unrestricted-profile certificate. See the
 
 ## Logging computational results
 
-- Deterministic audit outputs cited by notes or papers are persisted under
-  `docs/logs/`; see [`docs/logs/README.md`](docs/logs/README.md).
+- Deterministic audit snapshots cited by notes or papers are persisted under
+  `docs/verification-results/`.
 - Structured certificates/tables live in `scripts/data/`.
 - Local build/lint noise stays in the gitignored `.tmp/` directory.
-- Use `scripts/run_logged.sh <name> -- <command>` for a new logged run; the
-  helper mirrors output, atomically updates `docs/logs/<name>.log`, and
-  preserves the command's exit status.
+- Use `scripts/run_logged.sh <name> -- <command>` for a transient logged run;
+  the helper mirrors output, atomically updates `.tmp/logs/<name>.log`, and
+  preserves the command's exit status. `make audit-a105-slices` regenerates the
+  committed snapshot.

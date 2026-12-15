@@ -19,7 +19,8 @@ def main() -> None:
             "`make bin/audit_plain_residual_a105` first"
         )
     os.chdir(ROOT)
-    os.execv(str(BINARY), [str(BINARY), *sys.argv[1:]])
+    arguments = sys.argv[1:] or ["plain-residue"]
+    os.execv(str(BINARY), [str(BINARY), *arguments])
 
 
 if __name__ == "__main__":

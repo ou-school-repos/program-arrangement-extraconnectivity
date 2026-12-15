@@ -36,3 +36,47 @@ A(9,4) middle-range plain-bound check (Lean phi83better)
   R=38 min=208 at (17,17,1,1,1,1), P=17
 states checked with P<=31: 1141567
 arithmetic threshold 149: PASS (finite arithmetic only; Lean proof still required)
+
+A(9,4) middle-range two-piece envelope check
+envelope <= phi83better on 1..22: PASS
+phi(1)=15, phi(2)=24, phi(q)=2q+26 for q>=3
+states checked: 1141567, overall minimum=157 at R=27 (12,12,1,1,1), P=12
+threshold 149: PASS (finite arithmetic only; Lean proof still required)
+
+A(9,4) R=27..33 check with no child-profile assumption above 26
+  R=27 min=135 at (27), P=27 below 173
+  R=28 min=134 at (27,1), P=27 below 173
+  R=29 min=133 at (27,2), P=27 below 173
+  R=30 min=132 at (27,2,1), P=27 below 173
+  R=31 min=131 at (27,2,2), P=27 below 173
+  R=32 min=130 at (27,2,2,1), P=27 below 173
+  R=33 min=129 at (27,2,2,2), P=27 below 173
+
+Recursive plain lower profiles above the certified tables
+A(7,2) R=27..33: 15 14 13 12 11 10 9
+A(8,3) R=27..33: 113 112 115 114 117 116 119
+  A(9,4) R=27 min=248 at (27), P=27
+  A(9,4) R=28 min=252 at (28), P=28
+  A(9,4) R=29 min=258 at (16,13), P=16
+  A(9,4) R=30 min=262 at (16,14), P=16
+  A(9,4) R=31 min=265 at (16,15), P=16
+  A(9,4) R=32 min=264 at (16,16), P=16
+  A(9,4) R=33 min=271 at (17,16), P=17
+
+A(10,5) post-cascade arithmetic window (Lean phi94ext)
+  R=27 compatible states=2267 sub-298=275 min=257 at (22,1,1,1,1,1), P=22
+  R=28 compatible states=2065 sub-298=159 min=267 at (23,1,1,1,1,1), P=23
+  R=29 compatible states=1714 sub-298=98 min=277 at (24,1,1,1,1,1), P=24
+  R=30 compatible states=1606 sub-298=38 min=282 at (24,1,1,1,1,1,1), P=24
+  R=31 compatible states=1363 sub-298=10 min=283 at (25,1,1,1,1,1,1), P=25
+  R=32 compatible states=1121 sub-298=4 min=292 at (26,1,1,1,1,1,1), P=26
+  R=33 compatible states=888 sub-298=0 min=311 at (26,2,2,1,1,1), P=26
+  R=34 compatible states=685 sub-298=0 min=328 at (16,16,1,1), P=16
+  R=35 compatible states=463 sub-298=0 min=341 at (17,17,1), P=17
+  R=36 compatible states=304 sub-298=0 min=348 at (19,16,1), P=19
+  R=37 compatible states=196 sub-298=0 min=353 at (20,16,1), P=20
+  R=38 compatible states=163 sub-298=0 min=355 at (21,16,1), P=21
+  R=39 compatible states=119 sub-298=0 min=368 at (20,19), P=20
+  R=40 compatible states=126 sub-298=0 min=370 at (20,20), P=20
+  R=41 compatible states=92 sub-298=0 min=373 at (21,20), P=21
+  R=42 compatible states=60 sub-298=0 min=372 at (21,21), P=21

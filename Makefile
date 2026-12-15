@@ -219,10 +219,10 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 
 
 .PHONY: audit/plain-residual
-audit/plain-residual: bin/audit_plain_residual_a105 ##H @Audit Run and log the A(10,5) R=26 plain-residue audit
+audit/plain-residual: bin/audit_plain_residual_a105 ##H @Audit Run the A(10,5) R=26 plain-residue audit (transient log)
 	@$(call print_info,Auditing A(10,5) R=26 plain-recursion residue)
-	@scripts/run_logged.sh audit_plain_residual_a105 -- ./bin/audit_plain_residual_a105
-	@$(call print_success,Audit logged to docs/logs/audit_plain_residual_a105.log)
+	@scripts/run_logged.sh audit_plain_residual_a105 -- ./bin/audit_plain_residual_a105 plain-residue
+	@$(call print_success,Transient log written to .tmp/logs/audit_plain_residual_a105.log)
 
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -246,18 +246,10 @@ _lean/cache:	##H @Lean Download pre-built Mathlib cache
 # Deterministic, committed arithmetic audit snapshots live under
 # docs/verification-results; .tmp remains for ephemeral build diagnostics.
 .PHONY: audit-a105-slices
-audit-a105-slices: bin/a105_slice_audit ##H @Lean Audit A105 plain residue and A94 middle-range arithmetic
+audit-a105-slices: bin/audit_plain_residual_a105 ##H @Audit Run the unified A105/A94 arithmetic audits
 	@mkdir -p docs/verification-results
-	./bin/a105_slice_audit \
-		proofs/Arrangement/A105ProfileClosureResearch.lean \
-		proofs/Arrangement/A105SliceClosureResearch.lean \
-		proofs/Arrangement/A83ProfileResearch.lean \
-		proofs/Arrangement/A94StateUniquenessResearch.lean \
+	./bin/audit_plain_residual_a105 all \
 		| tee docs/verification-results/a105-slice-audit.txt
-
-bin/a105_slice_audit: scripts/a105_slice_audit.cpp
-	@mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o $@ $<
 
 .PHONY: _lean/docs-setup
 _lean/docs/setup:	##H @Lean Fetch doc-gen4 dep (run once)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run a command and persist its combined output under docs/logs/<name>.log.
+# Run a command and persist its transient combined output under .tmp/logs/.
 #
 # Usage: scripts/run_logged.sh <name> -- <command> [args...]
 #
@@ -17,7 +17,7 @@ name="$1"
 shift 2
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-log_dir="${LOG_DIR:-$repo_root/docs/logs}"
+log_dir="${LOG_DIR:-$repo_root/.tmp/logs}"
 mkdir -p "$log_dir"
 
 log_path="$log_dir/${name}.log"

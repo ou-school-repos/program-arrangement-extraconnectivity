@@ -64,7 +64,6 @@ cmake_install.cmake
 Thumbs.db
 .tmp/
 *.log
-!docs/logs/*.log
 *.pdf
 *.djvu
 *.zip
@@ -169,7 +168,6 @@ Pipfile*
 
 # Django stuff:
 *.log
-!docs/logs/*.log
 local_settings.py
 db.sqlite3
 
@@ -230,7 +228,6 @@ dmypy.json
 *.diff
 *.patch
 *.log
-!docs/logs/*.log
 
 # Lean build artifacts written beside sources
 proofs/Arrangement/*.olean

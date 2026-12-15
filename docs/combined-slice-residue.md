@@ -56,10 +56,10 @@ Lean-backed plain-recursion audit instead evaluates `phi94ext` against
 `(partition,P)` states. It does not apply the combined relaxations. Its
 reproducible C++ output is in
 [`docs/verification-results/a105-slice-audit.txt`](verification-results/a105-slice-audit.txt),
-and the focused plain-residue run is logged in
-[`docs/logs/audit_plain_residual_a105.log`](logs/audit_plain_residual_a105.log).
-These counts are not competing answers to the same calculation and must not
-be substituted for one another.
+and the focused plain-residue run can be regenerated with
+`make audit/plain-residual` (its transient log is under `.tmp/logs/`). These
+counts are not competing answers to the same calculation and must not be
+substituted for one another.
 
 The same C++ arithmetic audit checks the proposed `A(9,4)` plain slice bound
 for volumes 27–38, with each child slice capped at 22 and the exact
@@ -68,6 +68,28 @@ states with `P <= 31`, the minimum is 173, so the arithmetic threshold 149
 passes. This is only a finite arithmetic check of the stated recurrence; the
 Lean graph-level slice theorem and the fiber-cascade hypotheses are still
 needed before it yields a component-remainder result.
+
+The audit also checks the proposed two-piece envelope
+`phi(1)=15`, `phi(2)=24`, `phi(q)=2q+26` for `3<=q<=22`. It is pointwise
+below the parsed `phi83better` values, and its minimum slice bound over
+`R=27..38` is 157. This makes a compact arithmetic proof plausible, but the
+finite check is not itself that Lean proof.
+
+For the unrestricted `A(9,4)` sizes 27–33, setting child-profile values above
+26 to zero is too weak: the resulting minima are only 129–135. Recursing the
+plain bound from the exact `A(6,1)` profile instead gives computed lower
+profiles `A(7,2): 15,14,13,12,11,10,9` and `A(8,3):
+113,112,115,114,117,116,119` on sizes 27–33. The resulting `A(9,4)` minima
+are 248, 252, 258, 262, 265, 264, and 271. This supports the proposed
+unrestricted-size reduction arithmetically; a Lean soundness bridge for these
+extended recurrences remains to be written.
+
+Finally, the `A(10,5)` window audit assumes every remainder slice has size at
+most 26 and that the sum of its `phi94ext` slice lower bounds is at most 297.
+Under those explicit constraints, plain recursion has no sub-298 states for
+`R=33..42`; the remaining arithmetic states are at `R=27..32`. These
+constraints depend on the unproved component cascade, so this is not yet a
+profile theorem on those volumes.
 
 ## Global-maximum-degree bound
 
