@@ -5,7 +5,7 @@ Anneals low-boundary 26-sets (and checks every visited set with |N|<=CAP).
 For each set and each coordinate, computes the slice state (partition, P) and
 asserts |N(S)| >= the combined state bound of combined_slice_residue.
 The separately proved (21,1^5),P=21 state is skipped (the DP excludes it).
-Usage: regress_state_bound_a105.py [restarts=4] [steps=20000] [seed=1] [cap=330] [ball]
+Usage: regress_state_bound_a105.py [restarts=4] [steps=20000] [seed=1] [cap=330] [ball|box|closed]
 """
 
 import math
@@ -13,7 +13,7 @@ import random
 import sys
 from collections import Counter
 from functools import lru_cache
-from itertools import permutations
+from itertools import permutations, product
 
 from check_rooted_profile_bound import b_min, rooted_layered_lower
 from combined_slice_residue import (
@@ -113,12 +113,24 @@ def main():
     steps = int(a[1]) if len(a) > 1 else 20000
     rng = random.Random(int(a[2]) if len(a) > 2 else 1)
     cap = int(a[3]) if len(a) > 3 else 330
+    mode = a[4] if len(a) > 4 else "ball"
     sb = make_state_bound()
     V, adj = graph()
     nv = len(V)
     idx = {v: i for i, v in enumerate(V)}
     seen, viol, minN = Counter(), [], 10**9
     tight = {}
+
+    def box_start():
+        """Binary 4-box slice plus a random 10-subset slice (|N| near 298)."""
+        pairs = [rng.sample(range(N), 2) for _ in range(K - 1)]
+        Q = [
+            tuple(pairs[p][b] for p, b in enumerate(bits))
+            for bits in product((0, 1), repeat=K - 1)
+        ]
+        B = rng.sample(Q, R - len(Q))
+        big, small = rng.sample(range(N), 2)
+        return [idx[(*q, big)] for q in Q] + [idx[(*b, small)] for b in B]
 
     def check(S, n):
         for part, P in states(V, S):
@@ -130,19 +142,34 @@ def main():
             if n < b:
                 viol.append((n, b, part, P))
 
+    if len(sys.argv) > 5 and sys.argv[5] == "box":
+        # (16,10), P=16: Q = binary 4-box at last symbol 9, B subset of Q at 8.
+        pairs = [(0, 1), (2, 3), (4, 5), (6, 7)]
+        box = [tuple(pairs[p][(i >> p) & 1] for p in range(4)) for i in range(16)]
+        lo = 10**9
+        for _ in range(restarts * steps):
+            B = rng.sample(box, 10)
+            S = [idx[q + (9,)] for q in box] + [idx[q + (8,)] for q in B]
+            n = nbd(adj, S)
+            lo = min(lo, n)
+            check(S, n)
+        print("box family min |N|:", lo)
+        restarts = 0
     for _ in range(restarts):
         # Start from the closed neighbourhood of a vertex (|N| = 300): near
         # the optimum, where an unsound state bound would be violated.
-        if len(sys.argv) > 5 and sys.argv[5] == "ball":
+        if mode == "box":
+            S = box_start()
+        elif mode == "closed":
+            c0 = rng.randrange(nv)
+            S = [c0, *adj[c0]]
+        else:
             # Binary Hamming ball (boundary 298) under a random relabelling.
             sym = rng.sample(range(N), N)
             S = [
                 idx[tuple(sym[K + p] if (i >> p) & 1 else sym[p] for p in range(K))]
                 for i in range(R)
             ]
-        else:
-            c0 = rng.randrange(nv)
-            S = [c0, *adj[c0]]
         ss = set(S)
         cur = nbd(adj, S)
         minN = min(minN, cur)
