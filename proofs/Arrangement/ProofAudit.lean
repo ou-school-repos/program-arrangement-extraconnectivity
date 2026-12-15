@@ -2,6 +2,7 @@ import Arrangement.EventualProfile
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
 import Arrangement.FullStarBasic
+import Arrangement.A43ExtraConnectivity
 
 /-!
 # Public theorem trust audit
@@ -47,3 +48,7 @@ assert_no_sorry Arrangement.FullStar.kappa_le_fullStar_formula
 assert_no_sorry Arrangement.FullStar.kappa_le_fullStar_A10_5
 assert_no_sorry Arrangement.FullStar.kappa_eq_fullStar_formula_of_profile_lower
 assert_no_sorry Arrangement.FullStar.kappa_eq_A10_5_of_profile_lower
+assert_no_sorry Arrangement.A43.checkDeletions_true
+assert_no_sorry Arrangement.A43.deletion_connected
+assert_no_sorry Arrangement.A43.boundary_profile_ge_three
+assert_no_sorry Arrangement.A43.kappa_zero_A43

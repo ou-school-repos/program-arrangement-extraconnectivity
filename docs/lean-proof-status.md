@@ -66,9 +66,14 @@ hypotheses.
   an explicit profile hypothesis. Pointwise profile lower bounds transfer via
   `ExtraConnectivity.kappa_ge_iInf_profile_lower`, and
   `kappa_ge_hamming_sandwich_lower` gives an explicit unconditional lower bound
-  from the proved Hamming sandwich. The written proof's stronger numerical
-  lower bound `|W| ≥ k(k-1)m`, matching exact lower bounds for `κ_g`, and
-  non-star families are still not in Lean.
+  from the proved Hamming sandwich. The first unconditional exact
+  extra-connectivity value is now proved for `A(4,3)`:
+  `Arrangement.A43.kappa_zero_A43 : κ₀(A(4,3)) = 3`. Its lower bound uses a
+  kernel-checked finite certificate (`A43Connectivity.lean`) that deleting any
+  at most two vertices leaves `A(4,3)` connected, together with the general
+  extra-cut-to-profile bridge. The written proof's stronger numerical lower
+  bound `|W| ≥ k(k-1)m`, matching exact lower bounds for `A(10,5)` or general
+  `A(n,k)`, and non-star families are still not in Lean.
 - The full characterization of intermediate `(D,X,budget)` phases is not
   formalized in Lean.
 
