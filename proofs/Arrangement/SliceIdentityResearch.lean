@@ -414,6 +414,126 @@ lemma card_poolExt (S : Finset (ArrVertex n (k + 1))) :
   rw [card_poolLifts] at h
   omega
 
+/-- The last-coordinate symbols used by a set. -/
+def occupiedLastSymbols (S : Finset (ArrVertex n (k + 1))) : Finset (Fin n) :=
+  S.image lastSym
+
+/-- Pool extensions landing in a last-coordinate slice not used by the set. -/
+def unoccupiedPoolExt (S : Finset (ArrVertex n (k + 1))) :
+    Finset (ArrVertex n (k + 1)) :=
+  (poolExt S).filter (fun w => lastSym w ∉ occupiedLastSymbols S)
+
+/-- Exact count of the part of the boundary entering empty last-coordinate
+slices. Each projection in the pool contributes once for every unused symbol
+that it avoids. This preserves the symbol-collision information. -/
+theorem card_unoccupiedPoolExt (S : Finset (ArrVertex n (k + 1))) :
+    (unoccupiedPoolExt S).card =
+      ∑ q ∈ projectionPool S,
+        (Finset.univ.filter fun s : Fin n =>
+          s ∉ occupiedLastSymbols S ∧ Avoids s q).card := by
+  classical
+  let allowed : ArrVertex n k → Finset (Fin n) := fun q =>
+    Finset.univ.filter fun s : Fin n =>
+      s ∉ occupiedLastSymbols S ∧ Avoids s q
+  let T := (projectionPool S).sigma allowed
+  have hbij : (unoccupiedPoolExt S).card = T.card := by
+    refine Finset.card_nbij
+      (fun w => (Sigma.mk (projLast w) (lastSym w) :
+        (q : ArrVertex n k) × Fin n)) ?_ ?_ ?_
+    · intro w hw
+      have hw' := Finset.mem_filter.mp hw
+      have hp : projLast w ∈ projectionPool S := by
+        exact (Finset.mem_filter.mp hw'.1).2.1
+      have hsOcc : lastSym w ∉ occupiedLastSymbols S := hw'.2
+      have hsAvoid : Avoids (lastSym w) (projLast w) :=
+        avoids_iff_appendLast_projLast w
+      change Sigma.mk (projLast w) (lastSym w) ∈ T
+      rw [Finset.mem_sigma]
+      refine ⟨hp, ?_⟩
+      dsimp only [allowed]
+      rw [Finset.mem_filter]
+      exact ⟨Finset.mem_univ _, hsOcc, hsAvoid⟩
+    · intro u hu v hv heq
+      have hp : projLast u = projLast v := congrArg Sigma.fst heq
+      have hs : lastSym u = lastSym v := by
+        have h := congrArg Sigma.snd heq
+        simpa using h
+      have hu' := appendLast_projLast u
+      have hv' := appendLast_projLast v
+      have happ : appendLast (projLast u) (lastSym u)
+            (avoids_iff_appendLast_projLast u) =
+          appendLast (projLast v) (lastSym v)
+            (avoids_iff_appendLast_projLast v) := by
+        apply Subtype.ext
+        funext i
+        induction i using Fin.lastCases with
+        | last => simpa using hs
+        | cast i =>
+            have h := congrArg (fun x : ArrVertex n k => x.1 i) hp
+            simpa using h
+      calc
+        u = appendLast (projLast u) (lastSym u)
+              (avoids_iff_appendLast_projLast u) := hu'.symm
+        _ = appendLast (projLast v) (lastSym v)
+              (avoids_iff_appendLast_projLast v) := happ
+        _ = v := hv'
+    · intro p hp
+      rcases p with ⟨q, s⟩
+      have hp' : q ∈ projectionPool S ∧ s ∈ allowed q := by
+        change Sigma.mk q s ∈ T at hp
+        rwa [Finset.mem_sigma] at hp
+      have hsOcc : s ∉ occupiedLastSymbols S :=
+        (Finset.mem_filter.mp hp'.2).2.1
+      have hsAvoid : Avoids s q := (Finset.mem_filter.mp hp'.2).2.2
+      let w := appendLast q s hsAvoid
+      have hnotS : w ∉ S := by
+        intro hwS
+        have hlastMem : lastSym w ∈ occupiedLastSymbols S := by
+          rw [occupiedLastSymbols, Finset.mem_image]
+          exact ⟨w, hwS, rfl⟩
+        apply hsOcc
+        simpa [w] using hlastMem
+      refine ⟨w, ?_, ?_⟩
+      · change w ∈ unoccupiedPoolExt S
+        rw [unoccupiedPoolExt, Finset.mem_filter]
+        refine ⟨?_, ?_⟩
+        · rw [poolExt, Finset.mem_filter]
+          exact ⟨Finset.mem_univ _, by simpa [w] using hp'.1, hnotS⟩
+        · simpa [w] using hsOcc
+      · simp [w]
+  rw [hbij]
+  simp only [T, Finset.card_sigma, allowed]
+
+/-- Empty-slice pool extensions are actual external neighbors. -/
+lemma unoccupiedPoolExt_subset_extSet (S : Finset (ArrVertex n (k + 1))) :
+    unoccupiedPoolExt S ⊆ extSet S := by
+  intro w hw
+  have hw' := Finset.mem_filter.mp hw
+  have hp : projLast w ∈ projectionPool S :=
+    (Finset.mem_filter.mp hw'.1).2.1
+  have hnot : w ∉ S := (Finset.mem_filter.mp hw'.1).2.2
+  obtain ⟨v, hvS, hproj⟩ := mem_projectionPool.mp hp
+  have hlast : lastSym v ≠ lastSym w := by
+    intro heq
+    apply hw'.2
+    rw [occupiedLastSymbols, Finset.mem_image]
+    exact ⟨v, hvS, heq⟩
+  simp only [extSet, Finset.mem_filter, Finset.mem_univ, true_and]
+  exact ⟨hnot, ⟨v, hvS,
+    arr_adjacent_of_projLast_eq_of_lastSym_ne hproj hlast⟩⟩
+
+/-- The unoccupied-slice contribution is a certified lower bound on the full
+external boundary. -/
+theorem unoccupied_slice_boundary_lower_bound
+    (S : Finset (ArrVertex n (k + 1))) :
+    (∑ q ∈ projectionPool S,
+      (Finset.univ.filter fun s : Fin n =>
+        s ∉ occupiedLastSymbols S ∧ Avoids s q).card) ≤
+      external_neighbors S := by
+  rw [← card_unoccupiedPoolExt]
+  rw [external_neighbors_eq_card_extSet]
+  exact Finset.card_le_card (unoccupiedPoolExt_subset_extSet S)
+
 def sliceBdryOutside (S : Finset (ArrVertex n (k + 1))) (s : Fin n) :
     Finset (ArrVertex n k) :=
   sliceBoundary s (sliceAt S s) \ projectionPool S
@@ -576,6 +696,35 @@ lemma disjoint_poolExt_bdryExt (S : Finset (ArrVertex n (k + 1))) :
   rw [Finset.disjoint_left]
   intro w hwp hwb
   exact (Finset.mem_filter.mp hwb).2.1 (Finset.mem_filter.mp hwp).2.1
+
+/-- Every external neighbor in an unoccupied last-symbol slice is a pool
+extension, and every such pool extension is an external neighbor. -/
+theorem extSet_filter_unoccupied_eq (S : Finset (ArrVertex n (k + 1))) :
+    (extSet S).filter
+      (fun w => lastSym w ∉ occupiedLastSymbols S) = unoccupiedPoolExt S := by
+  apply Finset.ext
+  intro w
+  constructor
+  · intro hw
+    have hw' := Finset.mem_filter.mp hw
+    have hext := mem_extSet_iff.mp hw'.1
+    obtain ⟨v, hvS, hadj⟩ := hext.2
+    have hlast : lastSym v ≠ lastSym w := by
+      intro heq
+      apply hw'.2
+      rw [occupiedLastSymbols, Finset.mem_image]
+      exact ⟨v, hvS, heq⟩
+    have hproj := projLast_eq_of_arr_adjacent_of_lastSym_ne hadj hlast
+    have hp : projLast w ∈ projectionPool S :=
+      mem_projectionPool.mpr ⟨v, hvS, hproj⟩
+    have hpool : w ∈ poolExt S := by
+      rw [poolExt, Finset.mem_filter]
+      exact ⟨Finset.mem_univ _, hp, hext.1⟩
+    exact Finset.mem_filter.mpr ⟨hpool, hw'.2⟩
+  · intro hw
+    have hw' := Finset.mem_filter.mp hw
+    exact Finset.mem_filter.mpr
+      ⟨(unoccupiedPoolExt_subset_extSet S) hw, hw'.2⟩
 
 /-- Exact slice identity in `A(n, k+1)`:
 the external boundary equals the pool lifts outside `S`, plus the boundary of
