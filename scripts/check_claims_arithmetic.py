@@ -15,7 +15,10 @@ N = 1 << 12
 E = [0]
 for i in range(N):
     E.append(E[-1] + pop(i))
-bl = lambda x: x.bit_length()
+
+
+def bl(x):
+    return x.bit_length()
 
 
 def C_constant(R):  # mirrors Lean C_constant: (R-1) + sum_bit_length R - E R
@@ -32,12 +35,7 @@ for R in range(1, N):
     d = bl(R - 1)
     f = 4 * E[R] - R * (2 * d + 1) + 2 ** (d + 1)
     assert f >= 1, R
-    C = (
-        (R - 1) + sum(bl(x) for x in range(1, R)) - E[R] + E[R]
-    )  # = (R-1)+sum L ... see below
-    # X(HB_R)=C-E with C=(R-1)+sum_{x<R} bl(x)-E ... use Lean: C_constant = (R-1)+sum_bit_length R - E
-    Lean_C = (R - 1) + sum(bl(x) for x in range(1, R)) - E[R]
-    X = Lean_C - E[R]
+    X = C_constant(R) - E[R]
     assert 2 * X == R - f, (R, X, f)
 
 
