@@ -874,28 +874,6 @@ theorem kappa_eq_fullStar_formula_of_profile_lower
       exact hprof r hr1 hr2)
   simpa only [card_boundary_fullStar hk hkn v] using h
 
-/-- Conditional exact `A(10,5)` form: with profile lower bound `300` on all
-admissible component sizes, `kappa_g(A(10,5)) = 300` for `g ≤ 25`. -/
-theorem kappa_eq_A10_5_of_profile_lower (g : ℕ) (hg : g ≤ 25)
-    (hprof : ∀ r : ℕ, g + 1 ≤ r →
-      2 * r ≤ Fintype.card (ArrVertex 10 5) →
-      300 ≤ boundary_profile r 10 5) :
-    ExtraConnectivity.kappa g 10 5 = (300 : ℕ∞) := by
-  let v : ArrVertex 10 5 :=
-    ⟨fun p => ⟨p.val, by have := p.isLt; omega⟩, by
-      intro p q h
-      exact Fin.ext (congrArg (fun x : Fin 10 => x.val) h)⟩
-  have h := kappa_eq_fullStar_formula_of_profile_lower
-    (n := 10) (k := 5) (by decide) (by decide) v g (by simpa using hg)
-    (by
-      intro r hr1 hr2
-      have hconst : Nat.choose 5 2 * (10 - 5) * (10 - 5 + 1) = 300 := by
-        decide
-      rw [hconst]
-      exact hprof r hr1 hr2)
-  norm_num at h
-  exact h
-
 /-- The `A(10,5)` instance of the full-star extra-connectivity upper bound:
 for every `g ≤ 25`, `kappa_g(A(10,5)) ≤ 300`. -/
 theorem kappa_le_fullStar_A10_5 (g : ℕ) (hg : g ≤ 25) :

@@ -801,4 +801,21 @@ theorem kappa_le_hamming_cut (g : ℕ) (hg : g ≤ 25) :
     congrArg (fun n : ℕ => (n : ℕ∞)) ((card_boundary W).trans W_eval)
   exact hcard ▸ hle
 
+/-- Conditional exactness at 298: the Hamming-ball cut supplies the upper
+bound, and the profile hypothesis supplies the matching lower bound. -/
+theorem kappa_eq_298_A10_5_of_profile_lower (g : ℕ) (hg : g ≤ 25)
+    (hprof : ∀ r : ℕ, g + 1 ≤ r →
+      2 * r ≤ Fintype.card (ArrVertex 10 5) →
+      298 ≤ boundary_profile r 10 5) :
+    ExtraConnectivity.kappa g 10 5 = (298 : ℕ∞) := by
+  have h := ExtraConnectivity.kappa_eq_of_cut_of_profile_lower
+    (hamming_boundary_isGExtraCut g hg)
+    (by
+      intro r hr1 hr2
+      have hcard : (boundary W).card = 298 := by
+        rw [card_boundary, W_eval]
+      rw [hcard]
+      exact hprof r hr1 hr2)
+  simpa only [card_boundary, W_eval, Nat.cast_ofNat] using h
+
 end Arrangement.A105

@@ -65,11 +65,11 @@ hypotheses.
   `g ≤ 25` (`Arrangement.A105.hamming_boundary_isGExtraCut`), improving the
   full-star bound to `Arrangement.A105.kappa_le_hamming_cut`:
   `κ_g(A(10,5)) ≤ 298`. No matching lower bound for `A(10,5)` is proved, so
-  exactness at `298` is not claimed. The exactness schema
-  `kappa_eq_of_star_boundary_of_profile_lower` (and its full-star forms
-  `kappa_eq_fullStar_formula_of_profile_lower` and
-  `kappa_eq_A10_5_of_profile_lower`) makes the remaining lower-bound obligation
-  an explicit profile hypothesis. Pointwise profile lower bounds transfer via
+  exactness at `298` is not claimed. The general schema
+  `kappa_eq_of_cut_of_profile_lower` makes the remaining lower-bound
+  obligation an explicit profile hypothesis; the A(10,5) instance is
+  `Arrangement.A105.kappa_eq_298_A10_5_of_profile_lower`. Pointwise profile
+  lower bounds transfer via
   `ExtraConnectivity.kappa_ge_iInf_profile_lower`, and
   `kappa_ge_hamming_sandwich_lower` gives an explicit unconditional lower bound
   from the proved Hamming sandwich. The first unconditional exact

@@ -208,6 +208,19 @@ theorem kappa_ge_of_profile_lower {g : ℕ} {LB : ℕ}
   obtain ⟨r, hr1, hr2, hbound⟩ := boundary_profile_le_gExtraCut hcut
   exact_mod_cast (hprof r hr1 hr2).trans hbound
 
+/-- Exact `g`-extra-connectivity from any valid `g`-extra cut and matching
+lower bounds on every admissible fixed-volume profile. -/
+theorem kappa_eq_of_cut_of_profile_lower
+    {F : Finset (ArrVertex n k)} {g : ℕ}
+    (hcut : IsGExtraCut F g)
+    (hprof : ∀ r : ℕ, g + 1 ≤ r →
+      2 * r ≤ Fintype.card (ArrVertex n k) →
+      F.card ≤ boundary_profile r n k) :
+    kappa g n k = (F.card : ℕ∞) := by
+  apply le_antisymm
+  · exact kappa_le_of_isGExtraCut hcut
+  · exact kappa_ge_of_profile_lower hprof
+
 /-- A partial-star boundary is a valid `g`-extra cut whenever both residual
 components are at least `g + 1`. -/
 theorem star_boundary_isGExtraCut
@@ -308,8 +321,7 @@ theorem kappa_eq_of_star_boundary_of_profile_lower
       2 * r ≤ Fintype.card (ArrVertex n k) →
       (boundary S).card ≤ boundary_profile r n k) :
     kappa g n k = ((boundary S).card : ℕ∞) := by
-  apply le_antisymm
-  · exact kappa_le_star_boundary hk hkn hS g hg
-  · exact kappa_ge_of_profile_lower hprof
+  exact kappa_eq_of_cut_of_profile_lower
+    (star_boundary_isGExtraCut hk hkn hS g hg) hprof
 
 end Arrangement.ExtraConnectivity
