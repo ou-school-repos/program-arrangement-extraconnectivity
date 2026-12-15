@@ -147,24 +147,12 @@ theorem profile_lower_of_score_bound {n k R B : ℕ} (hnk : k ≤ n)
 the cross-collision count unchanged. A vertex reached from `V` through two
 coordinates only uses symbols already in `V`. So `D` and `X` are intrinsic to the
 set, and the defect–collision hull `C_{n,k,R}(d)` is nondecreasing in `n`.
-Stabilization for `n ≥ k·R` is `alphabet_hull_freezes` below. -/
+Stabilization for `n ≥ k·R` is `alphabet_freezing` below. -/
 theorem alphabet_localization {n n' k : ℕ} (h : n ≤ n')
     (V : Finset (ArrVertex n k)) :
     sum_unique_roots (V.image (embedVertex h)) = sum_unique_roots V ∧
     cross_collisions (V.image (embedVertex h)) = cross_collisions V :=
   ⟨sum_unique_roots_embed h V, cross_collisions_embed h V⟩
-
-/-- **Freezing the defect–collision hull.** For `k > 0`, every `R`-set in any
-`A(n,k)` relabels into `A(k·R,k)` with the same root count (hence defect) and
-the same cross-collision count. Thus the hull `C_{n,k,R}` depends only on
-`(k,R)` once `n ≥ k·R`. -/
-theorem alphabet_hull_freezes {n k R : ℕ} (hk : 0 < k)
-    (V : Finset (ArrVertex n k)) (hcard : V.card = R) :
-    ∃ W : Finset (ArrVertex (k * R) k),
-      W.card = R ∧
-      sum_unique_roots W = sum_unique_roots V ∧
-      cross_collisions W = cross_collisions V :=
-  exists_relabel_to_kR hk V hcard
 
 /-- **Alphabet freezing.** Every `R`-set of `A(n,k)`, for any `n`, is realized in
 `A(k·R,k)` with the same root count (hence defect) and cross-collision count.
