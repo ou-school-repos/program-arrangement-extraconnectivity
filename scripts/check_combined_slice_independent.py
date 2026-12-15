@@ -1,12 +1,11 @@
 """Independent comparison of every top-level state and every extra-stage state."""
 
 import sys
-
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 from functools import lru_cache
 
-import combined_slice_residue as mod
-import independent_bound_audit as ind
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+import combined_slice_residue as mod  # noqa: E402
+import independent_bound_audit as ind  # noqa: E402
 
 
 @lru_cache(None)
@@ -74,7 +73,8 @@ mod.unified_slice_bound = wrap_unified
 mod.degree_augmented_slice_lower_bound = wrap_deg
 mod.extra_budget_bound = wrap_extra
 mod.main()
-# Compare state final maxima using values actually observed in source and independent formulas.
+# Compare state final maxima using values actually observed in source and
+# independent formulas.
 final_mismatches = []
 below = []
 for (part, P), v in state_vals.items():

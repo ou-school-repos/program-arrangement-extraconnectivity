@@ -72,7 +72,8 @@ def main():
             ok = lb <= best
             bad += not ok
             print(
-                f"a={a:2d} d={d:2d} bound={lb:3d} annealed={best:3d} {'ok' if ok else 'VIOLATION'}",
+                f"a={a:2d} d={d:2d} bound={lb:3d} annealed={best:3d} "
+                f"{'ok' if ok else 'VIOLATION'}",
                 flush=True,
             )
     raise SystemExit(1 if bad else 0)

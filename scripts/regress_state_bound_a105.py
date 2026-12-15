@@ -5,7 +5,8 @@ Anneals low-boundary 26-sets (and checks every visited set with |N|<=CAP).
 For each set and each coordinate, computes the slice state (partition, P) and
 asserts |N(S)| >= the combined state bound of combined_slice_residue.
 The separately proved (21,1^5),P=21 state is skipped (the DP excludes it).
-Usage: regress_state_bound_a105.py [restarts=4] [steps=20000] [seed=1] [cap=330] [ball|box|closed]
+Usage: regress_state_bound_a105.py [restarts=4] [steps=20000] [seed=1]
+[cap=330] [ball|box|closed]
 """
 
 import math
