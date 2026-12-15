@@ -165,6 +165,22 @@ theorem alphabet_freezing {n k R : ℕ} (hk : 0 < k)
       cross_collisions W = cross_collisions V :=
   exists_relabel_to_kR hk V hcard
 
+/-- **Frozen-hull profile bound.** A score bound `(m+1)·D + X ≤ B` checked only on
+`R`-sets of the *fixed* alphabet `A(k·R,k)` (with the actual `m = n − k` as a
+parameter) already bounds the profile in every `A(n,k)`:
+`R·k·m ≤ Φ_{n,k}(R) + B`. This is the interface through which a finite
+defect–collision hull `C_{k,R}` controls all large alphabets at once. -/
+theorem profile_lower_of_frozen_bound {n k R B : ℕ} (hk : 0 < k) (hnk : k ≤ n)
+    (hex : ∃ V : Finset (ArrVertex n k), V.card = R)
+    (hB : ∀ W : Finset (ArrVertex (k * R) k), W.card = R →
+      (n - k + 1) * (R * k - sum_unique_roots W) + cross_collisions W ≤ B) :
+    R * k * (n - k) ≤ boundary_profile R n k + B := by
+  refine profile_lower_of_score_bound hnk hex ?_
+  intro V hV
+  obtain ⟨W, hW, hroots, hX⟩ := alphabet_freezing hk V hV
+  rw [← hroots, ← hX]
+  exact hB W hW
+
 /-! ## §2 Unconditional boundary sandwich -/
 
 /-- **Global lower bound** for every vertex set, no embedding gate needed. -/
