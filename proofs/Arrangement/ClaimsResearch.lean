@@ -6,6 +6,7 @@ import Arrangement.CollisionSplitResearch
 import Arrangement.ProductShellabilityResearch
 import Arrangement.A83ProfileResearch
 import Arrangement.A105ResidualBridgeResearch
+import Arrangement.SliceEnvelopeResearch
 import Arrangement.refuted.RestrictedCounterexample
 
 /-!
@@ -115,5 +116,40 @@ theorem A_10_5_profile_26_of_residual
       298 ≤ external_neighbors S) :
     298 ≤ boundary_profile 26 10 5 :=
   boundary_profile_26_10_5_ge_298_of_residual hres
+
+/-! ## §R6 Analytic slice-envelope bounds -/
+
+/-- **Monotone two-branch plainBound lower bound.** Merging the occupied-slice
+profile sum and useful-absorption sum via
+`φ q + max 0 (P - q - φ q) = max (φ q) (P - q)` gives a lower bound with no
+upper-bound hypothesis on the child profile. -/
+theorem plainBound_two_branch_lower {N K : ℕ} (hK : K ≤ N + 1)
+    (R P : ℕ) (a : Fin (N + 1) → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s) :
+    max ((∑ s ∈ occupiedSlices a, φ (a s) : ℕ) : ℤ)
+        ((((N + 1 : ℕ) : ℤ) - (K : ℤ) - ((occupiedSlices a).card : ℕ)) * (P : ℤ) +
+          ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ))
+      ≤ (plainBound N K R P a φ : ℤ) :=
+  plainBound_ge_max_occupied_and_pool hK R P a φ hR
+
+/-- **Analytic `A(9,4)` two-piece envelope bound.** For every `R ≥ 27` and
+every pool size `P` (no cap on `P` or `R`), a 9-slice state with every slice
+size at most `min(22,P)` and a child profile satisfying `φ 1 ≥ 15`,
+`φ 2 ≥ 24`, and `φ q ≥ 2q+26` for `3 ≤ q ≤ 22`, has `plainBound 8 3 R P a φ ≥
+157`.
+
+**Scope.** This is a statement about the arithmetic function `plainBound`
+only. It is *not* yet connected to the graph-level `A(9,4)` boundary theorem,
+and it does not cover slice states with a slice larger than 22 or `P`, or a
+child profile failing the envelope inequalities. It is a proved arithmetic
+core, not a proof of the middle-range profile bound. -/
+theorem A94_two_piece_envelope_lower (R P : ℕ) (a : Fin 9 → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s) (hR27 : 27 ≤ R)
+    (hcap22 : ∀ s, a s ≤ 22) (hcapP : ∀ s, a s ≤ P)
+    (hφ1 : 15 ≤ φ 1) (hφ2 : 24 ≤ φ 2)
+    (hφ3 : ∀ q, 3 ≤ q → q ≤ 22 → 2 * q + 26 ≤ φ q) :
+    (157 : ℤ) ≤ (plainBound 8 3 R P a φ : ℤ) :=
+  plainBound_8_3_ge_157 R P a φ hR hR27 hcap22 hcapP hφ1 hφ2 hφ3
+
 
 end Arrangement.ClaimsResearch

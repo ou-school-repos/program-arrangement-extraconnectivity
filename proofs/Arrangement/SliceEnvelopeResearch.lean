@@ -735,4 +735,466 @@ theorem plainBound_lower_of_envelope_and_absorption {N K : ℕ} (hK : K ≤ N + 
   linarith
 
 
+/-- Monotone two-branch form of `plainBound_ge_occupied`: merging `S` and `U`
+via `φ q + (P - q - φ q) = max (φ q) (P - q)` eliminates any upper-bound
+requirement on `φ`. -/
+theorem plainBound_ge_max_occupied_and_pool {N K : ℕ} (hK : K ≤ N + 1)
+    (R P : ℕ) (a : Fin (N + 1) → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s) :
+    max ((∑ s ∈ occupiedSlices a, φ (a s) : ℕ) : ℤ)
+        ((((N + 1 : ℕ) : ℤ) - (K : ℤ) - ((occupiedSlices a).card : ℕ)) * (P : ℤ) +
+          ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ))
+      ≤ (plainBound N K R P a φ : ℤ) := by
+  have hocc := plainBound_ge_occupied (N := N) (K := K) hK R P a φ hR
+  have hmerge :
+      (∑ s ∈ occupiedSlices a, φ (a s)) +
+        (∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s))) =
+      ∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro s _
+    omega
+  have hmergeZ :
+      ((∑ s ∈ occupiedSlices a, φ (a s) : ℕ) : ℤ) +
+        ((∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s)) : ℕ) : ℤ) =
+      ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ) := by
+    exact_mod_cast hmerge
+  have hleft : ((∑ s ∈ occupiedSlices a, φ (a s) : ℕ) : ℤ) ≤
+      (plainBound N K R P a φ : ℤ) := by
+    have hrm := le_max_right
+      ((∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s)) : ℕ) : ℤ)
+      (((K : ℤ) - ((N + 1 : ℕ) : ℤ) + ((occupiedSlices a).card : ℕ)) * (P : ℤ))
+    linarith
+  have hright :
+      (((N + 1 : ℕ) : ℤ) - (K : ℤ) - ((occupiedSlices a).card : ℕ)) * (P : ℤ) +
+        ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ) ≤
+      (plainBound N K R P a φ : ℤ) := by
+    have hlm := le_max_left
+      ((∑ s ∈ occupiedSlices a, max 0 (P - a s - φ (a s)) : ℕ) : ℤ)
+      (((K : ℤ) - ((N + 1 : ℕ) : ℤ) + ((occupiedSlices a).card : ℕ)) * (P : ℤ))
+    linarith
+  exact max_le hleft hright
+
+/-- Pure arithmetic core for the `A(9,4)` piecewise envelope:
+holds for all `R ≥ 27` and all `P : ℕ` (no `P ≥ 5`, `P ≤ 31`, or `R ≤ 38` cap). -/
+lemma a94_envelope_arith (R P c1 c2 c3 X : ℕ)
+    (hR : 27 ≤ R) (hsum : R = c1 + 2 * c2 + X)
+    (ht : c1 + c2 + c3 ≤ 9) (hX22 : X ≤ 22 * c3) (hXP : X ≤ P * c3) :
+    (157 : ℤ) ≤ max
+      ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 : ℕ) : ℤ)
+      (((6 : ℤ) - ((c1 + c2 + c3 : ℕ) : ℤ)) * (P : ℤ) +
+        ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 : ℕ) : ℤ) +
+        (c1 : ℤ) * max 0 ((P : ℤ) - 16)) := by
+  by_cases hc3 : 4 ≤ c3
+  · exact le_trans (by omega) (le_max_left _ _)
+  · interval_cases c3
+    · omega
+    · by_cases ht' : 6 ≤ c1 + c2
+      · exact le_trans (by omega) (le_max_left _ _)
+      · have hc1 : c1 ≤ 5 := by omega
+        have hc2 : c2 ≤ 5 := by omega
+        interval_cases c1 <;> interval_cases c2 <;> omega
+    · by_cases ht' : 4 ≤ c1 + c2
+      · exact le_trans (by omega) (le_max_left _ _)
+      · have hc1 : c1 ≤ 3 := by omega
+        have hc2 : c2 ≤ 3 := by omega
+        interval_cases c1 <;> interval_cases c2 <;> omega
+    · by_cases ht' : 2 ≤ c1 + c2
+      · exact le_trans (by omega) (le_max_left _ _)
+      · have hc1 : c1 ≤ 1 := by omega
+        have hc2 : c2 ≤ 1 := by omega
+        interval_cases c1 <;> interval_cases c2 <;> omega
+
+
+lemma sum_indicator_one {m : ℕ} (p : Fin m → Prop) [DecidablePred p] :
+    (∑ s : Fin m, if p s then (1 : ℕ) else 0) =
+      (univ.filter p).card := by
+  rw [← Finset.sum_filter]
+  simp
+
+lemma sum_indicator_const {m : ℕ} (p : Fin m → Prop) [DecidablePred p] (δ : ℕ) :
+    (∑ s : Fin m, if p s then δ else 0) =
+      δ * (univ.filter p).card := by
+  rw [← Finset.sum_filter]
+  rw [Finset.sum_const, nsmul_eq_mul]
+  exact Nat.mul_comm _ _
+
+lemma card_occupied_eq_counts {m : ℕ} (a : Fin m → ℕ) :
+    (occupiedSlices a).card =
+      sliceCount a 1 + sliceCount a 2 +
+        (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+  have hcard := sum_indicator_one (m := m) (fun s : Fin m => a s ≠ 0)
+  have hocc : (univ.filter (fun s : Fin m => a s ≠ 0)) = occupiedSlices a := rfl
+  rw [hocc] at hcard
+  have hpoint : ∀ s : Fin m,
+      (if a s ≠ 0 then (1 : ℕ) else 0) =
+        (if a s = 1 then 1 else 0) + (if a s = 2 then 1 else 0) +
+          (if 3 ≤ a s then 1 else 0) := by
+    intro s
+    by_cases h0 : a s = 0
+    · simp [h0]
+    · by_cases h1 : a s = 1
+      · simp [h1]
+      · by_cases h2 : a s = 2
+        · simp [h2]
+        · have h3 : 3 ≤ a s := by omega
+          simp [h0, h1, h2, h3]
+  calc
+    (occupiedSlices a).card
+        = (∑ s : Fin m, if a s ≠ 0 then (1 : ℕ) else 0) := hcard.symm
+    _ = ∑ s : Fin m, ((if a s = 1 then 1 else 0) +
+          (if a s = 2 then 1 else 0) + (if 3 ≤ a s then 1 else 0)) := by
+          apply Finset.sum_congr rfl
+          intro s _
+          exact hpoint s
+    _ = sliceCount a 1 + sliceCount a 2 +
+          (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+          rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
+            sum_indicator_one, sum_indicator_one, sum_indicator_one]
+          rfl
+
+lemma sum_eq_counts {m : ℕ} (a : Fin m → ℕ) :
+    (∑ s : Fin m, a s) =
+      sliceCount a 1 + 2 * sliceCount a 2 +
+        ∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s := by
+  have hpoint : ∀ s : Fin m,
+      a s = (if a s = 1 then 1 else 0) +
+        (if a s = 2 then 2 else 0) +
+        (if 3 ≤ a s then a s else 0) := by
+    intro s
+    by_cases h0 : a s = 0
+    · simp [h0]
+    · by_cases h1 : a s = 1
+      · simp [h1]
+      · by_cases h2 : a s = 2
+        · simp [h2]
+        · have h3 : 3 ≤ a s := by omega
+          simp [h1, h2, h3]
+  calc
+    (∑ s : Fin m, a s)
+        = ∑ s : Fin m, ((if a s = 1 then 1 else 0) +
+            (if a s = 2 then 2 else 0) +
+            (if 3 ≤ a s then a s else 0)) := by
+          apply Finset.sum_congr rfl
+          intro s _
+          exact hpoint s
+    _ = (∑ s : Fin m, (if a s = 1 then (1 : ℕ) else 0)) +
+          (∑ s : Fin m, (if a s = 2 then (2 : ℕ) else 0)) +
+          (∑ s : Fin m, (if 3 ≤ a s then a s else 0)) := by
+          rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+    _ = sliceCount a 1 + 2 * sliceCount a 2 +
+          ∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s := by
+          have h1 : (∑ s : Fin m, (if a s = 1 then (1 : ℕ) else 0)) =
+              sliceCount a 1 := by
+            rw [sum_indicator_one]
+            rfl
+          have h2 : (∑ s : Fin m, (if a s = 2 then (2 : ℕ) else 0)) =
+              2 * sliceCount a 2 := by
+            rw [sum_indicator_const (fun s : Fin m => a s = 2) 2]
+            rfl
+          have h3 : (∑ s : Fin m, (if 3 ≤ a s then a s else 0)) =
+              ∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s := by
+            rw [Finset.sum_filter]
+          rw [h1, h2, h3]
+
+lemma sum_big_le_mul_card {m : ℕ} (a : Fin m → ℕ) (bound : ℕ)
+    (h : ∀ s : Fin m, 3 ≤ a s → a s ≤ bound) :
+    (∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s) ≤
+      bound * (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+  calc
+    (∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s)
+        ≤ ∑ _s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), bound := by
+          apply Finset.sum_le_sum
+          intro s hs
+          exact h s (Finset.mem_filter.mp hs).2
+    _ = bound * (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+          exact Nat.mul_comm _ _
+
+lemma a94_env_sum_eq {m : ℕ} (a : Fin m → ℕ) :
+    (∑ s : Fin m,
+      ((if a s = 1 then 15 else 0) + (if a s = 2 then 24 else 0) +
+        (if 3 ≤ a s then 2 * a s + 26 else 0))) =
+    15 * sliceCount a 1 + 24 * sliceCount a 2 +
+      2 * (∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s) +
+        26 * (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  have h1 : (∑ s : Fin m, (if a s = 1 then 15 else 0)) =
+      15 * sliceCount a 1 := by
+    rw [sum_indicator_const (fun s : Fin m => a s = 1) 15]
+    rfl
+  have h2 : (∑ s : Fin m, (if a s = 2 then 24 else 0)) =
+      24 * sliceCount a 2 := by
+    rw [sum_indicator_const (fun s : Fin m => a s = 2) 24]
+    rfl
+  have h3 : (∑ s : Fin m, (if 3 ≤ a s then 2 * a s + 26 else 0)) =
+      2 * (∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s) +
+        26 * (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+    have hp : ∀ s : Fin m,
+        (if 3 ≤ a s then 2 * a s + 26 else 0) =
+          (if 3 ≤ a s then 2 * a s else 0) +
+            (if 3 ≤ a s then 26 else 0) := by
+      intro s
+      by_cases h : 3 ≤ a s <;> simp [h]
+    calc
+      (∑ s : Fin m, (if 3 ≤ a s then 2 * a s + 26 else 0))
+          = ∑ s : Fin m, ((if 3 ≤ a s then 2 * a s else 0) +
+              (if 3 ≤ a s then 26 else 0)) := by
+            apply Finset.sum_congr rfl
+            intro s _
+            exact hp s
+      _ = (∑ s : Fin m, (if 3 ≤ a s then 2 * a s else 0)) +
+            (∑ s : Fin m, (if 3 ≤ a s then 26 else 0)) := by
+            rw [Finset.sum_add_distrib]
+      _ = 2 * (∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s) +
+            26 * (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+            have ha : (∑ s : Fin m, (if 3 ≤ a s then 2 * a s else 0)) =
+                2 * (∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s) := by
+              have hpt : ∀ s : Fin m,
+                  (if 3 ≤ a s then 2 * a s else 0) =
+                    2 * (if 3 ≤ a s then a s else 0) := by
+                intro s
+                by_cases h : 3 ≤ a s <;> simp [h]
+              calc
+                (∑ s : Fin m, (if 3 ≤ a s then 2 * a s else 0))
+                    = ∑ s : Fin m, 2 * (if 3 ≤ a s then a s else 0) := by
+                      apply Finset.sum_congr rfl
+                      intro s _
+                      exact hpt s
+                _ = 2 * (∑ s : Fin m, if 3 ≤ a s then a s else 0) := by
+                      rw [Finset.mul_sum]
+                _ = 2 * (∑ s ∈ univ.filter (fun s : Fin m => 3 ≤ a s), a s) := by
+                      rw [Finset.sum_filter]
+            have hb : (∑ s : Fin m, (if 3 ≤ a s then 26 else 0)) =
+                26 * (univ.filter (fun s : Fin m => 3 ≤ a s)).card := by
+              exact sum_indicator_const (fun s : Fin m => 3 ≤ a s) 26
+            rw [ha, hb]
+  rw [h1, h2, h3]
+  ring
+
+
+lemma a94_one_slice_abs_bound (φ : ℕ → ℕ) (P : ℕ) (hφ1 : 15 ≤ φ 1) :
+    15 + max 0 (P - 16) ≤ max (φ 1) (P - 1) := by
+  by_cases hP : P ≤ 16
+  · have hz : max 0 (P - 16) = 0 := by omega
+    rw [hz]
+    exact le_trans hφ1 (le_max_left _ _)
+  · have hP16 : 16 ≤ P := by omega
+    have hpe : P - 1 = (P - 16) + 15 := by omega
+    have hm : max 0 (P - 16) = P - 16 := by omega
+    rw [hpe, hm, Nat.add_comm 15 (P - 16)]
+    exact le_max_right _ _
+
+theorem plainBound_8_3_ge_157 (R P : ℕ) (a : Fin 9 → ℕ) (φ : ℕ → ℕ)
+    (hR : R = ∑ s, a s) (hR27 : 27 ≤ R)
+    (hcap22 : ∀ s, a s ≤ 22) (hcapP : ∀ s, a s ≤ P)
+    (hφ1 : 15 ≤ φ 1) (hφ2 : 24 ≤ φ 2)
+    (hφ3 : ∀ q, 3 ≤ q → q ≤ 22 → 2 * q + 26 ≤ φ q) :
+    (157 : ℤ) ≤ (plainBound 8 3 R P a φ : ℤ) := by
+  let c1 := sliceCount a 1
+  let c2 := sliceCount a 2
+  let big := univ.filter (fun s : Fin 9 => 3 ≤ a s)
+  let c3 := big.card
+  let X := ∑ s ∈ big, a s
+  have hcount : (occupiedSlices a).card = c1 + c2 + c3 :=
+    card_occupied_eq_counts (m := 9) a
+  have hsumR : R = c1 + 2 * c2 + X := by
+    rw [hR, sum_eq_counts (m := 9) a]
+  have ht : c1 + c2 + c3 ≤ 9 := by
+    rw [← hcount]
+    have := Finset.card_le_univ (occupiedSlices a)
+    simpa using this
+  have hX22 : X ≤ 22 * c3 := by
+    simpa [X, big, c3] using
+      sum_big_le_mul_card (m := 9) a 22 (fun s _ => hcap22 s)
+  have hXP : X ≤ P * c3 := by
+    simpa [X, big, c3] using
+      sum_big_le_mul_card (m := 9) a P (fun s _ => hcapP s)
+  have harith := a94_envelope_arith R P c1 c2 c3 X hR27 hsumR ht hX22 hXP
+  have hEeq : (∑ s : Fin 9,
+      ((if a s = 1 then 15 else 0) + (if a s = 2 then 24 else 0) +
+        (if 3 ≤ a s then 2 * a s + 26 else 0))) =
+      15 * c1 + 24 * c2 + 2 * X + 26 * c3 := by
+    rw [a94_env_sum_eq (m := 9) a]
+  have hphi_occ :
+      ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 : ℕ) : ℤ) ≤
+        ((∑ s ∈ occupiedSlices a, φ (a s) : ℕ) : ℤ) := by
+    have hsum_occ :
+        (∑ s ∈ occupiedSlices a, φ (a s)) =
+          ∑ s : Fin 9, if a s ≠ 0 then φ (a s) else 0 := by
+      rw [occupiedSlices, Finset.sum_filter]
+    have hlow : (∑ s : Fin 9,
+        ((if a s = 1 then 15 else 0) + (if a s = 2 then 24 else 0) +
+          (if 3 ≤ a s then 2 * a s + 26 else 0))) ≤
+        ∑ s : Fin 9, if a s ≠ 0 then φ (a s) else 0 := by
+      apply Finset.sum_le_sum
+      intro s _
+      by_cases h0 : a s = 0
+      · simp [h0]
+      · by_cases h1 : a s = 1
+        · have h := hφ1
+          simp [h1] at h ⊢
+          omega
+        · by_cases h2 : a s = 2
+          · have h := hφ2
+            simp [h2] at h ⊢
+            omega
+          · have hge3 : 3 ≤ a s := by omega
+            have hle22 : a s ≤ 22 := hcap22 s
+            have h := hφ3 (a s) hge3 hle22
+            simp [h0, h1, h2, hge3]
+            omega
+    calc
+      ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 : ℕ) : ℤ)
+          = ((∑ s : Fin 9,
+              ((if a s = 1 then 15 else 0) + (if a s = 2 then 24 else 0) +
+                (if 3 ≤ a s then 2 * a s + 26 else 0))) : ℕ) := by rw [hEeq]
+      _ ≤ ((∑ s : Fin 9, if a s ≠ 0 then φ (a s) else 0) : ℕ) := by
+            exact_mod_cast hlow
+      _ = (∑ s ∈ occupiedSlices a, φ (a s)) := by rw [hsum_occ]
+  have hmax_sum :
+      ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 : ℕ) : ℤ) +
+          (c1 : ℤ) * ((max 0 (P - 16) : ℕ) : ℤ) ≤
+        ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ) := by
+    have hsum_occ :
+        (∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s)) =
+          ∑ s : Fin 9,
+            if a s ≠ 0 then max (φ (a s)) (P - a s) else 0 := by
+      rw [occupiedSlices, Finset.sum_filter]
+    have hlow : (∑ s : Fin 9,
+        ((if a s = 1 then 15 + max 0 (P - 16) else 0) +
+          (if a s = 2 then 24 else 0) +
+          (if 3 ≤ a s then 2 * a s + 26 else 0))) ≤
+        ∑ s : Fin 9,
+          if a s ≠ 0 then max (φ (a s)) (P - a s) else 0 := by
+      apply Finset.sum_le_sum
+      intro s _
+      by_cases h0 : a s = 0
+      · simp [h0]
+      · by_cases h1 : a s = 1
+        · have h := a94_one_slice_abs_bound (φ := φ) (P := P) hφ1
+          simp [h1]
+          omega
+        · by_cases h2 : a s = 2
+          · have h := hφ2
+            simp [h2] at h ⊢
+            omega
+          · have hge3 : 3 ≤ a s := by omega
+            have hle22 : a s ≤ 22 := hcap22 s
+            have h := hφ3 (a s) hge3 hle22
+            simp [h0, h1, h2, hge3]
+            omega
+    have hsplit :
+        (∑ s : Fin 9,
+          ((if a s = 1 then 15 + max 0 (P - 16) else 0) +
+            (if a s = 2 then 24 else 0) +
+            (if 3 ≤ a s then 2 * a s + 26 else 0))) =
+        (15 * c1 + 24 * c2 + 2 * X + 26 * c3) +
+          c1 * max 0 (P - 16) := by
+      have hp : ∀ s : Fin 9,
+          (if a s = 1 then 15 + max 0 (P - 16) else 0) =
+            (if a s = 1 then 15 else 0) +
+              (if a s = 1 then max 0 (P - 16) else 0) := by
+        intro s
+        by_cases h : a s = 1 <;> simp [h]
+      calc
+        (∑ s : Fin 9,
+          ((if a s = 1 then 15 + max 0 (P - 16) else 0) +
+            (if a s = 2 then 24 else 0) +
+            (if 3 ≤ a s then 2 * a s + 26 else 0)))
+            = (∑ s : Fin 9,
+                ((if a s = 1 then 15 else 0) +
+                  (if a s = 2 then 24 else 0) +
+                  (if 3 ≤ a s then 2 * a s + 26 else 0))) +
+              (∑ s : Fin 9, if a s = 1 then max 0 (P - 16) else 0) := by
+              have hpt : ∀ s : Fin 9,
+                  ((if a s = 1 then 15 + max 0 (P - 16) else 0) +
+                    (if a s = 2 then 24 else 0) +
+                    (if 3 ≤ a s then 2 * a s + 26 else 0)) =
+                  ((if a s = 1 then 15 else 0) +
+                    (if a s = 2 then 24 else 0) +
+                    (if 3 ≤ a s then 2 * a s + 26 else 0)) +
+                    (if a s = 1 then max 0 (P - 16) else 0) := by
+                intro s
+                by_cases h : a s = 1 <;> simp [h]
+              calc
+                (∑ s : Fin 9, _) = ∑ s : Fin 9, _ := by
+                  exact Finset.sum_congr rfl (fun s _ => hpt s)
+                _ = (∑ s : Fin 9, _) + (∑ s : Fin 9, _) := by
+                  rw [Finset.sum_add_distrib]
+        _ = (15 * c1 + 24 * c2 + 2 * X + 26 * c3) +
+              c1 * max 0 (P - 16) := by
+              rw [hEeq]
+              have hc1 : (∑ s : Fin 9,
+                  if a s = 1 then max 0 (P - 16) else 0) =
+                  max 0 (P - 16) * c1 := by
+                rw [sum_indicator_const (fun s : Fin 9 => a s = 1)
+                  (max 0 (P - 16))]
+                rfl
+              rw [hc1, Nat.mul_comm (max 0 (P - 16)) c1]
+    calc
+      ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 : ℕ) : ℤ) +
+          (c1 : ℤ) * ((max 0 (P - 16) : ℕ) : ℤ)
+          = ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 +
+              c1 * max 0 (P - 16) : ℕ) : ℤ) := by push_cast; ring
+      _ = ((∑ s : Fin 9,
+            ((if a s = 1 then 15 + max 0 (P - 16) else 0) +
+              (if a s = 2 then 24 else 0) +
+              (if 3 ≤ a s then 2 * a s + 26 else 0))) : ℕ) := by
+            rw [hsplit]
+      _ ≤ ((∑ s : Fin 9,
+            if a s ≠ 0 then max (φ (a s)) (P - a s) else 0) : ℕ) := by
+            exact_mod_cast hlow
+      _ = (∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s)) := by
+            rw [hsum_occ]
+  have hpb := plainBound_ge_max_occupied_and_pool (N := 8) (K := 3)
+    (by omega) R P a φ hR
+  let L : ℤ := ((15 * c1 + 24 * c2 + 2 * X + 26 * c3 : ℕ) : ℤ)
+  let humanAbs : ℤ := (c1 : ℤ) * max 0 ((P : ℤ) - 16)
+  have habs_eq : humanAbs = (c1 : ℤ) * ((max 0 (P - 16) : ℕ) : ℤ) := by
+    unfold humanAbs
+    rw [nat_cast_max_zero_sub P 16]
+    norm_num
+  have hleft : L ≤ ((∑ s ∈ occupiedSlices a, φ (a s) : ℕ) : ℤ) := hphi_occ
+  have hright :
+      (((8 + 1 : ℕ) : ℤ) - (3 : ℤ) - ((occupiedSlices a).card : ℕ)) * (P : ℤ) +
+        L + humanAbs ≤
+      ((((8 + 1 : ℕ) : ℤ) - (3 : ℤ) -
+          ((occupiedSlices a).card : ℕ)) * (P : ℤ) +
+        ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ)) := by
+    rw [habs_eq]
+    have := hmax_sum
+    linarith
+  have hmax_le :
+      max L (((6 : ℤ) - ((c1 + c2 + c3 : ℕ) : ℤ)) * (P : ℤ) +
+        L + humanAbs) ≤
+      max ((∑ s ∈ occupiedSlices a, φ (a s) : ℕ) : ℤ)
+        ((((8 + 1 : ℕ) : ℤ) - (3 : ℤ) -
+            ((occupiedSlices a).card : ℕ)) * (P : ℤ) +
+          ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ)) := by
+    have hB : (((6 : ℤ) - ((c1 + c2 + c3 : ℕ) : ℤ)) * (P : ℤ) +
+        L + humanAbs) ≤
+        ((((8 + 1 : ℕ) : ℤ) - (3 : ℤ) -
+            ((occupiedSlices a).card : ℕ)) * (P : ℤ) +
+          ((∑ s ∈ occupiedSlices a, max (φ (a s)) (P - a s) : ℕ) : ℤ)) := by
+      have hcoeff : (6 : ℤ) - ((c1 + c2 + c3 : ℕ) : ℤ) =
+          (((8 + 1 : ℕ) : ℤ) - (3 : ℤ) -
+            ((occupiedSlices a).card : ℕ)) := by
+        rw [hcount]
+        push_cast
+        ring
+      rw [hcoeff]
+      linarith
+    apply max_le
+    · exact le_trans hleft (le_max_left _ _)
+    · exact le_trans hB (le_max_right _ _)
+  have hmain : max L (((6 : ℤ) - ((c1 + c2 + c3 : ℕ) : ℤ)) * (P : ℤ) +
+        L + humanAbs) ≤ (plainBound 8 3 R P a φ : ℤ) :=
+    le_trans hmax_le hpb
+  have harith' : (157 : ℤ) ≤ max L (((6 : ℤ) - ((c1 + c2 + c3 : ℕ) : ℤ)) * (P : ℤ) +
+        L + humanAbs) := by
+    simpa [L, humanAbs] using harith
+  exact le_trans harith' hmain
+
+
 end Arrangement

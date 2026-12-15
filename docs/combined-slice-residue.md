@@ -109,6 +109,19 @@ arithmetic behind the plain recursion:
   linear baseline on large slices but sit slightly below it at sizes 1 and 2.
 - `plainBound_lower_of_envelope_and_absorption` combines a profile bound with
   a lower bound on the useful-absorption term.
+- `plainBound_ge_max_occupied_and_pool` merges the occupied profile sum with
+  the useful-absorption term into the monotone two-branch bound
+  `plainBound >= max (sum phi) ((N+1-K-t)P + sum max (phi q) (P-q))`;
+  unlike keeping absorption separate, this needs no upper bound on `phi`.
+- `plainBound_8_3_ge_157` is the analytic `A(9,4)` middle-range bound on
+  `plainBound` (not yet instantiated at the graph-level boundary theorem):
+  for every `R >= 27` and every `P`, if the nine slice sizes satisfy
+  `a_s <= min(22,P)` and `phi(1)>=15`, `phi(2)>=24`,
+  `phi(q)>=2q+26` for `3<=q<=22`, then `plainBound 8 3 R P a phi >= 157`.
+  The arithmetic core `a94_envelope_arith` splits on the number `c3` of
+  slices of size at least `3` and closes each remaining case with `omega`;
+  no `P <= 31`, `P >= 5`, or `R <= 38` cap is needed.  In particular the
+  `P=3,4` edge cases are covered by the `c3 >= 4` branch.
 
 These are general inequalities; they do not enumerate partitions or pools.  The
 C++ auditor's `envelope-sharpness` mode tests their arithmetic on small cases:
@@ -121,9 +134,9 @@ For the piecewise `A(9,4)` envelope `phi(1)=15`, `phi(2)=24`,
 lower bound over the 1,163,563 feasible `R=27..38`, `P<=31` states.  Its minimum
 is 157 at `(12,12,1,1,1)`, `P=12`, matching the exact plain bound for the
 envelope profile at that state; the absorption refinement has no failures on
-the checked states.  This supplies the precise short inequality to formalize
-for the `A(9,4)` middle range, but the C++ check itself is still finite
-arithmetic evidence, not that Lean instantiation.
+the checked states.  The analytic theorem above now proves this `plainBound` inequality for all
+`R >= 27` and all `P`, under the stated slice-size and envelope hypotheses; the finite C++ sweep remains as independent arithmetic
+corroboration and sharpness evidence rather than the proof.
 
 ## Global-maximum-degree bound
 
