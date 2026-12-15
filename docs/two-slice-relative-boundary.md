@@ -188,3 +188,28 @@ Thus the remaining theorem is the line-overlap inequality
 binary-box/initial-segment equality case be paid for by six units of defect
 deficit. This is a more local algebraic target than comparing the two full
 neighbourhoods directly.
+
+There is an equivalent formulation that removes the defect variables. Put
+`C=Q\\B`, so `|C|=6`, and define the lost outer shadow
+
+```text
+Z_Q(C) = |(N(Q) \\ Q) \\ (N(Q\\C) \\ Q)|.
+```
+
+Because `N(B)\\Q` is contained in `N(Q)\\Q`,
+`|∂Q|+|∂B\\Q|=2|∂Q|−Z_Q(C)`. The unresolved pair therefore reduces exactly to
+`Z_Q(C)≤2|∂Q|−228`. In the only undecided range this says:
+
+```text
+|∂Q|=128  =>  Z_Q(C)≤28,
+|∂Q|=129  =>  Z_Q(C)≤30.
+```
+
+Each lost boundary vertex is adjacent to `Q` but has no neighbour in `B`, so
+all its neighbours in `Q` lie in the six-set `C`. For the binary 4-box, a lost
+vertex lies on a coordinate line whose two box points both belong to `C`; each
+such cube edge contributes four lost vertices. Hence
+`Z_Q(C)=4e_{Q_4}(C)≤28`. The remaining structural question is whether a
+16-set with boundary 128 or 129 can have a six-point set `C` shielding more
+than 28 or 30 outer-boundary vertices, respectively. This is the same relative
+stability problem in a form that may admit a direct shadow or codegree bound.
