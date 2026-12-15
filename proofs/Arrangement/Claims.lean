@@ -246,6 +246,107 @@ theorem eventual_hamming_exact_iff_collisions {n k : ℕ} (R : ℕ)
           cross_collisions V ≤ cross_collisions W :=
   eventual_hamming_exact_iff R h hlarge
 
+/-- **Conditional exact eventual threshold.** Suppose `H` is a reference
+`R`-set with maximum defect `Dmax`, `H` maximizes collisions among all
+maximum-defect `R`-sets, and the collision gain of every lower-defect set is
+bounded by `μ` per unit of defect lost:
+`X(S) ≤ X(H) + μ·(Dmax − D(S))`. Then once `μ ≤ m+1`, `H` minimizes the
+boundary. No classification of extremizers is assumed. -/
+theorem max_defect_minimizer_of_slope_bound {n k R Dmax μ : ℕ}
+    (hnk : k ≤ n) {H : Finset (ArrVertex n k)} (hHcard : H.card = R)
+    (hHdef : R * k - sum_unique_roots H = Dmax)
+    (hDmax : ∀ S : Finset (ArrVertex n k), S.card = R →
+      R * k - sum_unique_roots S ≤ Dmax)
+    (hcoll : ∀ S : Finset (ArrVertex n k), S.card = R →
+      R * k - sum_unique_roots S = Dmax →
+      cross_collisions S ≤ cross_collisions H)
+    (hslope : ∀ S : Finset (ArrVertex n k), S.card = R →
+      R * k - sum_unique_roots S < Dmax →
+      cross_collisions S ≤ cross_collisions H +
+        μ * (Dmax - (R * k - sum_unique_roots S)))
+    (hμ : μ ≤ n - k + 1) :
+    ∀ S : Finset (ArrVertex n k), S.card = R →
+      external_neighbors H ≤ external_neighbors S := by
+  intro S hS
+  have hHid := score_identity H hHcard hnk
+  have hSid := score_identity S hS hnk
+  by_cases hmax : R * k - sum_unique_roots S = Dmax
+  · have hXle := hcoll S hS hmax
+    rw [hHdef] at hHid
+    have hSid' : external_neighbors S + (n - k + 1) * Dmax +
+        cross_collisions S = R * k * (n - k) := by
+      simpa [hmax] using hSid
+    omega
+  · have hDSle := hDmax S hS
+    have hlt : R * k - sum_unique_roots S < Dmax := by omega
+    have hXle := hslope S hS hlt
+    let dS := R * k - sum_unique_roots S
+    let Δ := Dmax - dS
+    have hdadd : dS + Δ = Dmax := Nat.add_sub_of_le hDSle
+    have hΔmul : μ * Δ ≤ (n - k + 1) * Δ := Nat.mul_le_mul_right Δ hμ
+    have hscore : (n - k + 1) * dS + cross_collisions S ≤
+        (n - k + 1) * Dmax + cross_collisions H := by
+      have h1 : (n - k + 1) * dS + cross_collisions S ≤
+          (n - k + 1) * dS + (cross_collisions H + μ * Δ) :=
+        Nat.add_le_add_left hXle _
+      have h2 : (n - k + 1) * dS + (cross_collisions H + μ * Δ) ≤
+          (n - k + 1) * Dmax + cross_collisions H := by
+        have hmul : (n - k + 1) * dS + (n - k + 1) * Δ =
+            (n - k + 1) * Dmax := by
+          rw [← Nat.mul_add, hdadd]
+        omega
+      exact le_trans h1 h2
+    rw [hHdef] at hHid
+    dsimp [dS] at hscore
+    omega
+
+/-- **Strict version.** If the slope threshold is strict, `μ < m+1`, then every
+strictly lower-defect `R`-set has strictly larger boundary than `H`. -/
+theorem max_defect_strict_of_slope_bound {n k R Dmax μ : ℕ}
+    (hnk : k ≤ n) {H : Finset (ArrVertex n k)} (hHcard : H.card = R)
+    (hHdef : R * k - sum_unique_roots H = Dmax)
+    (hDmax : ∀ S : Finset (ArrVertex n k), S.card = R →
+      R * k - sum_unique_roots S ≤ Dmax)
+    (hslope : ∀ S : Finset (ArrVertex n k), S.card = R →
+      R * k - sum_unique_roots S < Dmax →
+      cross_collisions S ≤ cross_collisions H +
+        μ * (Dmax - (R * k - sum_unique_roots S)))
+    (hμ : μ < n - k + 1) :
+    ∀ S : Finset (ArrVertex n k), S.card = R →
+      R * k - sum_unique_roots S < Dmax →
+      external_neighbors H < external_neighbors S := by
+  intro S hS hlt
+  have hHid := score_identity H hHcard hnk
+  have hSid := score_identity S hS hnk
+  have hDSle := hDmax S hS
+  have hXle := hslope S hS hlt
+  let dS := R * k - sum_unique_roots S
+  let Δ := Dmax - dS
+  have hdadd : dS + Δ = Dmax := Nat.add_sub_of_le hDSle
+  have hΔpos : 0 < Δ := by
+    dsimp [Δ, dS]
+    omega
+  have hμle : μ + 1 ≤ n - k + 1 := by omega
+  have hΔmul : μ * Δ + Δ ≤ (n - k + 1) * Δ := by
+    have h := Nat.mul_le_mul_right Δ hμle
+    rw [Nat.add_mul, Nat.one_mul] at h
+    exact h
+  have hscore : (n - k + 1) * dS + cross_collisions S <
+      (n - k + 1) * Dmax + cross_collisions H := by
+    have h1 : (n - k + 1) * dS + cross_collisions S ≤
+        (n - k + 1) * dS + (cross_collisions H + μ * Δ) :=
+      Nat.add_le_add_left hXle _
+    have h2 : (n - k + 1) * dS + (cross_collisions H + μ * Δ) <
+        (n - k + 1) * Dmax + cross_collisions H := by
+      have hmul : (n - k + 1) * dS + (n - k + 1) * Δ =
+          (n - k + 1) * Dmax := by
+        rw [← Nat.mul_add, hdadd]
+      omega
+    exact lt_of_le_of_lt h1 h2
+  rw [hHdef] at hHid
+  dsimp [dS] at hscore
+  omega
+
 /-! ## §4 Extra-connectivity: star upper bounds -/
 
 open ExtraConnectivity StarCut
