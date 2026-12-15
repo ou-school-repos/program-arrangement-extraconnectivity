@@ -11,7 +11,9 @@ argument:
 
 * `balPairSum r d` is the minimum of `∑ i, choose (f i) 2` over nonnegative
   integer sequences of length `r` with total `d`, and `BMin k m d` is the exact
-  closed form for the second-layer shadow count in `A(m+k,k)`.
+  arithmetic lower bound for the second-layer shadow count in `A(m+k,k)`.
+  The graph-level incidence identity and simultaneous realization of balanced
+  row/column degrees are separate combinatorial statements.
 * `o3Slack` records the numerator of the symbolic `(r,p,q)` dual bound for the
   outward boundary of the high part `O3`.
 -/
@@ -295,8 +297,8 @@ lemma balVec_sum_choose2 (r d : ℕ) (hr : 0 < r) :
     s * Nat.choose (d / r + 1) 2 + (r - d % r) * Nat.choose (d / r) 2
   rfl
 
-/-- Exact closed form for the minimum second-layer shadow of a `d`-set of
-root-neighbours in `A(m+k,k)`. -/
+/-- Closed-form arithmetic lower bound for the second-layer shadow of a
+`d`-set of root-neighbours in `A(m+k,k)`. -/
 def BMin (k m d : ℕ) : ℕ :=
   d * (k - 1) * m - Nat.choose d 2 + balPairSum k d + balPairSum m d
 
