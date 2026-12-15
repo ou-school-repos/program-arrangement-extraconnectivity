@@ -9,6 +9,7 @@ and checks, for every 2^d-subset S:
   (defect S == E(2^d)  <->  IsBox d S)  and  (not IsBox -> defect + max(d-1,0) <= E(2^d)).
 A failure means the Lean Prop (or the paper claim) is wrong as stated.
 """
+
 import itertools
 import sys
 
