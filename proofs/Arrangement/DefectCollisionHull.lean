@@ -162,4 +162,94 @@ noncomputable def frozenMaxScore (k R s : ℕ) : ℕ := by
       s * (R * k - sum_unique_roots W) + cross_collisions W)
 
 
+lemma slopeThreshold_le_charging_sub (k R : ℕ) :
+    slopeThreshold k R ≤
+      R * R - R - collisionMax k R (maxRealizedDefect k R) := by
+  classical
+  set Ctop := collisionMax k R (maxRealizedDefect k R)
+  have hCtop : Ctop ≤ R * R - R := collisionMax_le_charging k R _
+  let μ := R * R - R - Ctop
+  have hCtopμ : Ctop + μ = R * R - R := by
+    dsimp [μ]
+    omega
+  have hqual : SlopeQualifies k R μ := by
+    intro d _ hlt
+    have hCd := collisionMax_le_charging k R d
+    have hΔ : 1 ≤ maxRealizedDefect k R - d := by omega
+    have hmul : μ ≤ μ * (maxRealizedDefect k R - d) := by
+      calc
+        μ = μ * 1 := (Nat.mul_one _).symm
+        _ ≤ μ * (maxRealizedDefect k R - d) := Nat.mul_le_mul_left _ hΔ
+    omega
+  exact slopeThreshold_min hqual
+
+lemma slopeThreshold_le_gap (k R g : ℕ) (hg : 1 ≤ g)
+    (hgap : ∀ d : ℕ, FeasibleDefect k R d →
+      d < maxRealizedDefect k R →
+      d + g ≤ maxRealizedDefect k R) :
+    slopeThreshold k R ≤
+      (R * R - R - collisionMax k R (maxRealizedDefect k R) + g - 1) / g := by
+  classical
+  set Ctop := collisionMax k R (maxRealizedDefect k R)
+  have hCtop : Ctop ≤ R * R - R := collisionMax_le_charging k R _
+  set A := R * R - R - Ctop
+  have hqg0 : A ≤ ((A + g - 1) / g) * g := by
+    have hmod := Nat.div_add_mod (A + g - 1) g
+    rw [Nat.mul_comm g ((A + g - 1) / g)] at hmod
+    have hmodlt := Nat.mod_lt (A + g - 1) (by omega : 0 < g)
+    omega
+  let q := (A + g - 1) / g
+  have hqg : A ≤ q * g := by simpa [q] using hqg0
+  have hqual : SlopeQualifies k R q := by
+    intro d hd hlt
+    have hCd := collisionMax_le_charging k R d
+    have hΔg : g ≤ maxRealizedDefect k R - d := by
+      have := hgap d hd hlt
+      omega
+    have hmul : q * g ≤ q * (maxRealizedDefect k R - d) :=
+      Nat.mul_le_mul_left q hΔg
+    have hCtopA : Ctop + A = R * R - R := by dsimp [A]; omega
+    omega
+  exact slopeThreshold_min hqual
+
+/-- A combinatorial product box: a subset determined coordinatewise by allowed
+symbol sets `P p` (without requiring the pools to have size `1` or `2`). -/
+def IsProductBox {n k : ℕ} (B : Finset (ArrVertex n k)) : Prop :=
+  ∃ P : Fin k → Finset (Fin n),
+    ∀ v : ArrVertex n k, v ∈ B ↔ ∀ p, v.1 p ∈ P p
+
+/-- Every combinatorial product box has zero cross-collisions. -/
+theorem IsProductBox.cross_collisions_eq_zero {n k : ℕ}
+    {B : Finset (ArrVertex n k)} (hB : IsProductBox B) :
+    cross_collisions B = 0 := by
+  classical
+  obtain ⟨P, hmem⟩ := hB
+  have hsame : ∀ (w v : ArrVertex n k) (p : Fin k),
+      drop_pos w p = drop_pos v p → ∀ r : Fin k, r ≠ p → w.1 r = v.1 r := by
+    intro w v p hd r hr
+    exact congrFun hd ⟨r, hr⟩
+  have hdisj : ∀ p ∈ (Finset.univ : Finset (Fin k)),
+      ∀ q ∈ (Finset.univ : Finset (Fin k)), p ≠ q →
+        Disjoint (coord_boundary B p) (coord_boundary B q) := by
+    intro p _ q _ hpq
+    rw [Finset.disjoint_left]
+    intro w hp hq
+    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ,
+      true_and] at hp hq
+    obtain ⟨hwB, v, hv, hdv⟩ := hp
+    obtain ⟨-, u, hu, hdu⟩ := hq
+    apply hwB
+    rw [hmem w]
+    intro r
+    by_cases hr : r = p
+    · subst hr
+      rw [hsame w u q hdu r hpq]
+      exact (hmem u).1 hu r
+    · rw [hsame w v p hdv r hr]
+      exact (hmem v).1 hv r
+  have hcard := Finset.card_biUnion hdisj (t := fun p => coord_boundary B p)
+  rw [← external_neighbors_eq_coord_union] at hcard
+  unfold cross_collisions total_coord_edges
+  omega
+
 end Arrangement

@@ -576,42 +576,6 @@ theorem exact_profile_at_slopeThreshold_of_witness {n k R : ℕ}
       rw [heq, ← hcoll] at hWcol
       exact le_trans hWcol (Nat.le_add_right _ _)
 
-/-- **Small-alphabet hull-threshold bridge.** If `V₀ ⊆ A(n,k)` already attains
-the frozen hull's top defect and top collision count, then
-`slopeThreshold k R ≤ n−k+1` gives `Φ_{n,k}(R) = |∂V₀|` without requiring
-`k·R ≤ n`. -/
-theorem exact_profile_at_slopeThreshold_of_witness {n k R : ℕ}
-    (hk : 0 < k) (hnk : k ≤ n)
-    (V₀ : Finset (ArrVertex n k)) (hV₀ : V₀.card = R)
-    (hdef : DefectVal R V₀ = maxRealizedDefect k R)
-    (hcoll : cross_collisions V₀ = collisionMax k R (maxRealizedDefect k R))
-    (hμ : slopeThreshold k R ≤ n - k + 1) :
-    boundary_profile R n k = external_neighbors V₀ := by
-  refine exact_profile_of_frozen_slope hk hnk V₀ hV₀ ?_ ?_ hμ
-  · intro W hW
-    have hWle := maxRealizedDefect_upper W hW
-    have hUV₀ := sum_unique_roots_le_rk R V₀ hV₀
-    unfold DefectVal at hdef hWle
-    omega
-  · intro W hW
-    have hWle := maxRealizedDefect_upper W hW
-    have hUV₀ := sum_unique_roots_le_rk R V₀ hV₀
-    have hUW := sum_unique_roots_le_rk R W hW
-    have hWcol : cross_collisions W ≤ collisionMax k R (DefectVal R W) := by
-      unfold collisionMax
-      exact Finset.le_sup (f := cross_collisions)
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hW, rfl⟩)
-    by_cases hlt : DefectVal R W < maxRealizedDefect k R
-    · have hspec := slopeThreshold_spec k R (DefectVal R W) ⟨W, hW, rfl⟩ hlt
-      have hdiff : maxRealizedDefect k R - DefectVal R W =
-          sum_unique_roots W - sum_unique_roots V₀ := by
-        unfold DefectVal at hdef ⊢; omega
-      rw [hdiff, ← hcoll] at hspec
-      exact le_trans hWcol hspec
-    · have heq : DefectVal R W = maxRealizedDefect k R := by omega
-      rw [heq, ← hcoll] at hWcol
-      exact le_trans hWcol (Nat.le_add_right _ _)
-
 /-! ## §4 Extra-connectivity: star upper bounds -/
 
 open ExtraConnectivity StarCut
