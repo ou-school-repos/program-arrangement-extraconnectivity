@@ -9,7 +9,7 @@ import Arrangement.PenaltyExact
 import Arrangement.Phase
 import Arrangement.AlphabetLocalization
 import Arrangement.AlphabetFreeze
-import Arrangement.AlphabetFreeze
+import Arrangement.DefectCollisionHull
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 
@@ -348,6 +348,195 @@ theorem max_defect_strict_of_slope_bound {n k R Dmax μ : ℕ}
   rw [hHdef] at hHid
   dsimp [dS] at hscore
   omega
+
+/-- **Finite-hull threshold theorem.** For `n ≥ k·R` (`k > 0`), let `H` be an
+embedding of a maximum-defect, collision-maximizing `R`-set in the frozen
+alphabet `A(k·R,k)`. If the least finite-hull slope `μ*(k,R)` is at most
+`n−k+1`, then `H` minimizes the boundary in `A(n,k)`. If the inequality is
+strict, every strictly lower-defect `R`-set has strictly larger boundary. -/
+theorem max_defect_minimizer_at_slopeThreshold {n k R : ℕ}
+    (hk : 0 < k) (hnk : k ≤ n) (hkR : k * R ≤ n)
+    (hexN : ∃ V : Finset (ArrVertex n k), V.card = R)
+    (hμ : slopeThreshold k R ≤ n - k + 1) :
+    ∃ H : Finset (ArrVertex n k),
+      H.card = R ∧
+      DefectVal R H = maxRealizedDefect k R ∧
+      cross_collisions H = collisionMax k R (maxRealizedDefect k R) ∧
+      (∀ S : Finset (ArrVertex n k), S.card = R →
+        external_neighbors H ≤ external_neighbors S) ∧
+      (slopeThreshold k R < n - k + 1 →
+        ∀ S : Finset (ArrVertex n k), S.card = R →
+          DefectVal R S < maxRealizedDefect k R →
+          external_neighbors H < external_neighbors S) := by
+  classical
+  obtain ⟨V, hV⟩ := hexN
+  obtain ⟨W0, hW0card, -, -⟩ := alphabet_freezing hk V hV
+  obtain ⟨H0, hH0card, hH0def, hH0X⟩ :=
+    exists_maxDefect_collisionMax (k := k) (R := R) ⟨W0, hW0card⟩
+  let H : Finset (ArrVertex n k) := H0.image (embedVertex hkR)
+  have hHcard : H.card = R := by
+    dsimp [H]
+    rw [Finset.card_image_of_injective _ (embedVertex_injective hkR)]
+    exact hH0card
+  have hHroots : sum_unique_roots H = sum_unique_roots H0 :=
+    sum_unique_roots_embed hkR H0
+  have hHX : cross_collisions H = cross_collisions H0 :=
+    cross_collisions_embed hkR H0
+  have hHdefVal : DefectVal R H = maxRealizedDefect k R := by
+    unfold DefectVal
+    rw [hHroots]
+    exact hH0def
+  have hHXeq : cross_collisions H = collisionMax k R (maxRealizedDefect k R) := by
+    rw [hHX, hH0X]
+  -- Defect of a set is unchanged by freezing/relabeling.
+  have hDmax : ∀ S : Finset (ArrVertex n k), S.card = R →
+      DefectVal R S ≤ maxRealizedDefect k R := by
+    intro S hS
+    obtain ⟨W, hWcard, hWroots, -⟩ := alphabet_freezing hk S hS
+    have hD : DefectVal R S = DefectVal R W := by
+      unfold DefectVal
+      rw [hWroots]
+    rw [hD]
+    exact maxRealizedDefect_upper W hWcard
+  have hcoll : ∀ S : Finset (ArrVertex n k), S.card = R →
+      DefectVal R S = maxRealizedDefect k R →
+      cross_collisions S ≤ cross_collisions H := by
+    intro S hS hSdef
+    obtain ⟨W, hWcard, hWroots, hWX⟩ := alphabet_freezing hk S hS
+    have hD : DefectVal R S = DefectVal R W := by
+      unfold DefectVal
+      rw [hWroots]
+    have hWdef : DefectVal R W = maxRealizedDefect k R := hD.symm.trans hSdef
+    have hWle : cross_collisions W ≤
+        collisionMax k R (maxRealizedDefect k R) := by
+      unfold collisionMax
+      apply Finset.le_sup
+      simp [hWcard, hWdef]
+    calc
+      cross_collisions S = cross_collisions W := hWX.symm
+      _ ≤ collisionMax k R (maxRealizedDefect k R) := hWle
+      _ = cross_collisions H := hHXeq.symm
+  have hslope : ∀ S : Finset (ArrVertex n k), S.card = R →
+      DefectVal R S < maxRealizedDefect k R →
+      cross_collisions S ≤ cross_collisions H +
+        slopeThreshold k R *
+          (maxRealizedDefect k R - DefectVal R S) := by
+    intro S hS hlt
+    obtain ⟨W, hWcard, hWroots, hWX⟩ := alphabet_freezing hk S hS
+    have hD : DefectVal R S = DefectVal R W := by
+      unfold DefectVal
+      rw [hWroots]
+    have hfeas : FeasibleDefect k R (DefectVal R S) :=
+      ⟨W, hWcard, hD.symm⟩
+    have hspec := slopeThreshold_spec k R (DefectVal R S) hfeas hlt
+    have hWle : cross_collisions W ≤ collisionMax k R (DefectVal R S) := by
+      unfold collisionMax
+      apply Finset.le_sup
+      simp [hWcard, hD.symm]
+    calc
+      cross_collisions S = cross_collisions W := hWX.symm
+      _ ≤ collisionMax k R (DefectVal R S) := hWle
+      _ ≤ collisionMax k R (maxRealizedDefect k R) +
+            slopeThreshold k R *
+              (maxRealizedDefect k R - DefectVal R S) := hspec
+      _ = cross_collisions H +
+            slopeThreshold k R *
+              (maxRealizedDefect k R - DefectVal R S) := by rw [hHXeq]
+  refine ⟨H, hHcard, hHdefVal, hHXeq, ?_, ?_⟩
+  · exact max_defect_minimizer_of_slope_bound hnk hHcard hHdefVal
+      hDmax hcoll hslope hμ
+  · intro hltμ S hS hlt
+    exact max_defect_strict_of_slope_bound hnk hHcard hHdefVal
+      hDmax hslope hltμ S hS hlt
+
+/-- **Unconditional existence form of the finite-hull threshold theorem.**
+For `n ≥ k·R`, no separate existence hypothesis is needed. -/
+theorem max_defect_minimizer_at_slopeThreshold_unconditional {n k R : ℕ}
+    (hk : 0 < k) (hnk : k ≤ n) (hkR : k * R ≤ n)
+    (hμ : slopeThreshold k R ≤ n - k + 1) :
+    ∃ H : Finset (ArrVertex n k),
+      H.card = R ∧
+      DefectVal R H = maxRealizedDefect k R ∧
+      cross_collisions H = collisionMax k R (maxRealizedDefect k R) ∧
+      (∀ S : Finset (ArrVertex n k), S.card = R →
+        external_neighbors H ≤ external_neighbors S) := by
+  obtain ⟨W, hW⟩ := exists_finset_card_kR hk R
+  have hexN : ∃ V : Finset (ArrVertex n k), V.card = R := by
+    refine ⟨W.image (embedVertex hkR), ?_⟩
+    rw [Finset.card_image_of_injective _ (embedVertex_injective hkR), hW]
+  obtain ⟨H, hHcard, hHdef, hHX, hmin, -⟩ :=
+    max_defect_minimizer_at_slopeThreshold hk hnk hkR hexN hμ
+  exact ⟨H, hHcard, hHdef, hHX, hmin⟩
+
+/-- **Exact frozen-hull reduction.** For `n ≥ max(k, k·R)` (`0 < k`), the
+boundary profile is determined with equality by the single finite support
+function `frozenMaxScore` on `R`-sets in `A(k·R,k)`. No witness or slope
+hypothesis is needed. -/
+theorem frozen_hull_exact {n k R : ℕ} (hk : 0 < k) (hnk : k ≤ n)
+    (hkR : k * R ≤ n) :
+    boundary_profile R n k + frozenMaxScore k R (n - k + 1) =
+      R * k * (n - k) := by
+  classical
+  obtain ⟨W₀, hW₀⟩ := exists_finset_card_kR hk R
+  have hne : (Finset.univ.powersetCard R :
+      Finset (Finset (ArrVertex (k * R) k))).Nonempty :=
+    ⟨W₀, Finset.mem_powersetCard_univ.mpr hW₀⟩
+  obtain ⟨W, hWmem, hWsup⟩ := Finset.exists_mem_eq_sup _ hne
+    (fun W : Finset (ArrVertex (k * R) k) =>
+      (n - k + 1) * (R * k - sum_unique_roots W) + cross_collisions W)
+  have hWcard : W.card = R := Finset.mem_powersetCard_univ.mp hWmem
+  let V := W.image (embedVertex hkR)
+  have hVcard : V.card = R := by
+    rw [Finset.card_image_of_injective _ (embedVertex_injective hkR), hWcard]
+  have hloc := alphabet_localization hkR W
+  have hVid := score_identity V hVcard hnk
+  have hup : boundary_profile R n k ≤ external_neighbors V :=
+    boundary_profile_le V hVcard
+  have hlow := profile_lower_of_frozen_bound hk hnk ⟨V, hVcard⟩
+    (B := frozenMaxScore k R (n - k + 1)) (fun U hU => by
+      unfold frozenMaxScore
+      exact Finset.le_sup
+        (f := fun W : Finset (ArrVertex (k * R) k) =>
+          (n - k + 1) * (R * k - sum_unique_roots W) + cross_collisions W)
+        (Finset.mem_powersetCard_univ.mpr hU))
+  rw [hloc.1, hloc.2] at hVid
+  change frozenMaxScore k R (n - k + 1) = _ at hWsup
+  omega
+
+/-- **Conditional witness-and-slope exactness for small alphabets.** If
+`V₀ ⊆ A(n,k)` is an `R`-set with minimal root count over the frozen universe
+`A(k·R,k)` and satisfies the coupled division-free slope bound
+`X(W) ≤ X(V₀) + μ·(U(W) − U(V₀))`, then `μ ≤ n−k+1` gives exactness
+`Φ_{n,k}(R) = |∂V₀|`. This applies even when `n < k·R` and does not require
+`E(R)` to be attained. -/
+theorem exact_profile_of_frozen_slope {n k R μ : ℕ} (hk : 0 < k) (hnk : k ≤ n)
+    (V₀ : Finset (ArrVertex n k)) (hV₀ : V₀.card = R)
+    (hroots : ∀ W : Finset (ArrVertex (k * R) k), W.card = R →
+      sum_unique_roots V₀ ≤ sum_unique_roots W)
+    (hslope : ∀ W : Finset (ArrVertex (k * R) k), W.card = R →
+      cross_collisions W ≤
+        cross_collisions V₀ + μ * (sum_unique_roots W - sum_unique_roots V₀))
+    (hμ : μ ≤ n - k + 1) :
+    boundary_profile R n k = external_neighbors V₀ := by
+  apply le_antisymm (boundary_profile_le V₀ hV₀)
+  have hV₀id := score_identity V₀ hV₀ hnk
+  have hlow := profile_lower_of_frozen_bound hk hnk ⟨V₀, hV₀⟩
+    (B := (n - k + 1) * (R * k - sum_unique_roots V₀) + cross_collisions V₀) ?_
+  · omega
+  · intro W hW
+    have hUW := sum_unique_roots_le_rk R W hW
+    have hr := hroots W hW
+    have hs := hslope W hW
+    have hmul : μ * (sum_unique_roots W - sum_unique_roots V₀) ≤
+        (n - k + 1) * (sum_unique_roots W - sum_unique_roots V₀) :=
+      Nat.mul_le_mul_right _ hμ
+    have hsplit : (n - k + 1) * (R * k - sum_unique_roots W) +
+        (n - k + 1) * (sum_unique_roots W - sum_unique_roots V₀) =
+        (n - k + 1) * (R * k - sum_unique_roots V₀) := by
+      rw [← Nat.mul_add]
+      congr 1
+      omega
+    omega
 
 /-! ## §4 Extra-connectivity: star upper bounds -/
 
