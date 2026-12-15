@@ -1,5 +1,6 @@
 import Arrangement.PlainRecursionResearch
 import Arrangement.A94StateUniquenessResearch
+import Mathlib.Data.Fintype.CardEmbedding
 import Arrangement.BoxShadowResearch
 import Mathlib.Tactic
 
@@ -565,6 +566,123 @@ theorem box_slice_state_of_boundary_le131_ge_298
     S0 hS0 hdisj0 hQrestrict0
     S1 hS1 hdisj1 hQrestrict1
     B1 rfl hB1sub hB1card
+
+
+
+def arrEquivEmbedding (n k : ℕ) : ArrVertex n k ≃ (Fin k ↪ Fin n) where
+  toFun v := ⟨v.val, v.property⟩
+  invFun e := ⟨e, e.injective⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+lemma card_arrVertex (n k : ℕ) :
+    Fintype.card (ArrVertex n k) = Nat.descFactorial n k := by
+  rw [Fintype.card_congr (arrEquivEmbedding n k), Fintype.card_embedding_eq]
+  simp
+
+lemma checkProfile_94_ten : checkProfile 8 3 10 10 102 phi83 = true := by
+  decide
+
+/-- Plain-recursion profile lower bound at `A(9,4), R=10`. -/
+lemma profile_94_ten_ge_102 : 102 ≤ boundary_profile 10 9 4 := by
+  apply profile_lower_of_check (N := 8) (K := 3) (R := 10)
+    (maxSlice := 10) (target := 102) (φ := phi83) phi83_sound checkProfile_94_ten
+  · apply exists_card_arrVertex_of_le
+    rw [card_arrVertex]
+    norm_num [Nat.descFactorial]
+  · intro a ha haR
+    omega
+
+lemma sliceBdryOutside_card_ge_96
+    (S : Finset (ArrVertex 10 5)) (s : Fin 10)
+    (hP : (projectionPool S).card = 16)
+    (hs : (sliceAt S s).card = 10)
+    (hbound : 102 ≤ (sliceBoundary s (sliceAt S s)).card) :
+    96 ≤ (sliceBdryOutside S s).card := by
+  let Q := sliceAt S s
+  let P := projectionPool S
+  let B := sliceBoundary s Q
+  have hQsub : Q ⊆ P := sliceAt_subset_pool S s
+  have hDiff : (P \ Q).card = 6 := by
+    have h := Finset.card_sdiff_add_card_eq_card hQsub
+    have hP' : P.card = 16 := hP
+    have hQ' : Q.card = 10 := hs
+    omega
+  have hInterSub : (P ∩ B) ⊆ P \ Q := by
+    intro x hx
+    rw [Finset.mem_inter] at hx
+    rw [Finset.mem_sdiff]
+    refine ⟨hx.1, ?_⟩
+    intro hxQ
+    have hxb := mem_sliceBoundary_iff.mp hx.2
+    exact hxb.2.1 hxQ
+  have hInterCard : (P ∩ B).card ≤ 6 :=
+    (Finset.card_le_card hInterSub).trans_eq hDiff
+  have hcard : (sliceBdryOutside S s).card = B.card - (P ∩ B).card := by
+    dsimp only [sliceBdryOutside, B, P]
+    rw [Finset.card_sdiff]
+  have hBcard : 102 ≤ B.card := hbound
+  omega
+
+/-- Non-box branch of the `(16,10), P=16` slice state: if the restricted
+16-slice has boundary at least `132`, the plain `A(9,4)` profile bound gives
+at least `102` for the 10-slice and hence at least `96` outside the projection
+pool, yielding `70 + 132 + 96 = 298`. -/
+theorem nonbox_slice_state_external_neighbors_ge_298
+    (S : Finset (ArrVertex 10 5)) (s0 s1 : Fin 10) (hs01 : s0 ≠ s1)
+    (hS : S.card = 26)
+    (hs0card : (sliceAt S s0).card = 16)
+    (hs1card : (sliceAt S s1).card = 10)
+    (hzero : ∀ s : Fin 10, s ≠ s0 → s ≠ s1 → sliceAt S s = ∅)
+    (hP : (projectionPool S).card = 16)
+    (hQbd : 132 ≤ external_neighbors
+      (restrictFinset s0 (sliceAt S s0)
+        (fun q hq => sliceAt_avoids S s0 hq))) :
+    298 ≤ external_neighbors S := by
+  have hQboundary : 132 ≤ (sliceBoundary s0 (sliceAt S s0)).card := by
+    rw [sliceBoundary_card_eq_external_neighbors_restrict s0 (sliceAt S s0)
+      (fun q hq => sliceAt_avoids S s0 hq)]
+    exact hQbd
+  let B1 : Finset (ArrVertex 9 4) :=
+    restrictFinset s1 (sliceAt S s1) (fun q hq => sliceAt_avoids S s1 hq)
+  have hB1card : B1.card = 10 := by
+    dsimp only [B1]
+    rw [card_restrictFinset, hs1card]
+  have hB1prof : 102 ≤ external_neighbors B1 :=
+    profile_94_ten_ge_102.trans (boundary_profile_le B1 hB1card)
+  have hBboundary : 102 ≤ (sliceBoundary s1 (sliceAt S s1)).card := by
+    rw [sliceBoundary_card_eq_external_neighbors_restrict s1 (sliceAt S s1)
+      (fun q hq => sliceAt_avoids S s1 hq)]
+    exact hB1prof
+  have hBoutside : 96 ≤ (sliceBdryOutside S s1).card :=
+    sliceBdryOutside_card_ge_96 S s1 hP hs1card hBboundary
+  rw [two_slice_external_neighbors_eq S s0 s1 hs01 hS hs0card hs1card hzero hP]
+  omega
+
+
+
+/-- Full closure of the `(16,10), P=16` two-slice state in `A(10,5)`: either
+the restricted 16-slice has boundary at most 131 and the binary-box branch
+applies, or it has boundary at least 132 and the plain-recursion non-box branch
+applies. -/
+theorem slice_state_16_10_P16_ge_298
+    (S : Finset (ArrVertex 10 5)) (s0 s1 : Fin 10) (hs01 : s0 ≠ s1)
+    (hS : S.card = 26)
+    (hs0card : (sliceAt S s0).card = 16)
+    (hs1card : (sliceAt S s1).card = 10)
+    (hzero : ∀ s : Fin 10, s ≠ s0 → s ≠ s1 → sliceAt S s = ∅)
+    (hP : (projectionPool S).card = 16) :
+    298 ≤ external_neighbors S := by
+  by_cases hle : external_neighbors
+      (restrictFinset s0 (sliceAt S s0)
+        (fun q hq => sliceAt_avoids S s0 hq)) ≤ 131
+  · exact box_slice_state_of_boundary_le131_ge_298 S s0 s1 hs01 hS
+      hs0card hs1card hzero hP hle
+  · have hge : 132 ≤ external_neighbors
+        (restrictFinset s0 (sliceAt S s0)
+          (fun q hq => sliceAt_avoids S s0 hq)) := by omega
+    exact nonbox_slice_state_external_neighbors_ge_298 S s0 s1 hs01 hS
+      hs0card hs1card hzero hP hge
 
 
 end
