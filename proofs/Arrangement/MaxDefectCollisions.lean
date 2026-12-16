@@ -410,6 +410,97 @@ lemma Xi_le_succ {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
       ring
     omega
 
+/-- **Two-slice zero-deficit dichotomy.** If `2^r ≤ a₁ < 2^(r+1)`, `1 ≤ a₂ ≤ a₁`,
+and `E(a₁+a₂) = E(a₁) + E(a₂) + a₂`, then either `a₁ = 2^r` or
+`2^r ≤ a₂`. -/
+theorem two_slice_zero_deficit_dichotomy {a1 a2 r : ℕ}
+    (ha2 : 1 ≤ a2) (_hle : a2 ≤ a1)
+    (hlo : 2 ^ r ≤ a1) (hhi : a1 < 2 ^ (r + 1))
+    (heq : E_seq (a1 + a2) = E_seq a1 + E_seq a2 + a2) :
+    a1 = 2 ^ r ∨ 2 ^ r ≤ a2 := by
+  by_cases hpow : a1 = 2 ^ r
+  · exact Or.inl hpow
+  · right
+    by_contra hlt
+    have ha2lt : a2 < 2 ^ r := by omega
+    have hu1 : 1 ≤ a1 - 2 ^ r := by omega
+    let u := a1 - 2 ^ r
+    have ha1eq : a1 = 2 ^ r + u := by dsimp [u]; omega
+    have hult : u < 2 ^ r := by dsimp [u]; omega
+    by_cases hsum_le : u + a2 ≤ 2 ^ r
+    · -- low case: E(u+a2) = E(u) + E(a2), contradicting the minimizer bound
+      have hE1 := E_two_pow_add' r (u + a2) hsum_le
+      have hEu := E_two_pow_add' r u (by omega)
+      have hsum_eq : a1 + a2 = 2 ^ r + (u + a2) := by omega
+      have hEqsum : E_seq (a1 + a2) =
+          E_seq (2 ^ r) + E_seq (u + a2) + (u + a2) := by
+        rw [hsum_eq]; exact hE1
+      have hEa1 : E_seq a1 = E_seq (2 ^ r) + E_seq u + u := by
+        rw [ha1eq]; exact hEu
+      have hcancel : E_seq (u + a2) = E_seq u + E_seq a2 := by omega
+      have hmin := E_add_min_le u a2
+      have hminpos : 1 ≤ min u a2 := by omega
+      omega
+    · -- carry case: complement to a contradiction with the minimizer bound
+      have hsum_gt : 2 ^ r < u + a2 := by omega
+      let z := u + a2 - 2 ^ r
+      have hz0 : 1 ≤ z := by dsimp [z]; omega
+      have hzlt : z < 2 ^ r := by dsimp [z]; omega
+      have hzle : z ≤ 2 ^ (r + 1) := by
+        have hp : 2 ^ (r + 1) = 2 * 2 ^ r := by rw [pow_succ]; ring
+        omega
+      have hsum_eq : a1 + a2 = 2 ^ (r + 1) + z := by dsimp [z]; omega
+      have hEz := E_two_pow_add' (r + 1) z hzle
+      have hEu := E_two_pow_add' r u (by omega)
+      have hE2 := E_two_pow_succ r
+      have hEa1 : E_seq a1 = E_seq (2 ^ r) + E_seq u + u := by
+        rw [ha1eq]; exact hEu
+      have hEqsum : E_seq (a1 + a2) =
+          E_seq (2 ^ (r + 1)) + E_seq z + z := by
+        rw [hsum_eq]; exact hEz
+      have hdiff : E_seq (2 ^ r) + E_seq z = E_seq u + E_seq a2 := by
+        omega
+      let w := 2 ^ r - u
+      let x := 2 ^ r - a2
+      have hw1 : 1 ≤ w := by dsimp [w]; omega
+      have hx1 : 1 ≤ x := by dsimp [x]; omega
+      have hwle : w ≤ 2 ^ r := by dsimp [w]; omega
+      have hxle : x ≤ 2 ^ r := by dsimp [x]; omega
+      have hzeq : 2 ^ r - z = w + x := by dsimp [w, x, z]; omega
+      have hzle' : z ≤ 2 ^ r := le_of_lt hzlt
+      -- integer complements
+      have hcw := E_complement r w hwle
+      have hcx := E_complement r x hxle
+      have hcz := E_complement r z hzle'
+      have hsubw : 2 ^ r - w = u := by dsimp [w]; omega
+      have hsubx : 2 ^ r - x = a2 := by dsimp [x]; omega
+      rw [hsubw] at hcw
+      rw [hsubx] at hcx
+      rw [hzeq] at hcz
+      have hlow := E_add_min_le w x
+      have hminpos : 1 ≤ min w x := by omega
+      have hpowE := E_seq_pow r
+      -- cast hdiff to ℤ and eliminate the complements
+      have hdiffZ : (E_seq (2 ^ r) : ℤ) + (E_seq z : ℤ) =
+          (E_seq u : ℤ) + (E_seq a2 : ℤ) := by exact_mod_cast hdiff
+      have hpowEZ : (2 * (E_seq (2 ^ r) : ℤ)) = (r : ℤ) * (2 ^ r : ℤ) := by
+        exact_mod_cast hpowE
+      have hwsum : (w : ℤ) + (x : ℤ) + (z : ℤ) = (2 ^ r : ℤ) := by
+        have : w + x + z = 2 ^ r := by dsimp [w, x, z]; omega
+        exact_mod_cast this
+      have hcontra : (E_seq (w + x) : ℤ) =
+          (E_seq w : ℤ) + (E_seq x : ℤ) := by
+        have hre : (r : ℤ) * (w : ℤ) + (r : ℤ) * (x : ℤ) + (r : ℤ) * (z : ℤ) =
+            (r : ℤ) * (2 ^ r : ℤ) := by
+          calc (r : ℤ) * (w : ℤ) + (r : ℤ) * (x : ℤ) + (r : ℤ) * (z : ℤ)
+              = (r : ℤ) * ((w : ℤ) + (x : ℤ) + (z : ℤ)) := by ring
+            _ = (r : ℤ) * (2 ^ r : ℤ) := by rw [hwsum]
+        linarith only [hcw, hcx, hcz, hdiffZ, hpowEZ, hre]
+      have hlowZ : (E_seq w : ℤ) + (E_seq x : ℤ) + (min w x : ℤ) ≤
+          (E_seq (w + x) : ℤ) := by exact_mod_cast hlow
+      have hminposZ : (1 : ℤ) ≤ (min w x : ℤ) := by exact_mod_cast hminpos
+      linarith
+
 end
 
 end Arrangement
