@@ -117,12 +117,13 @@ static std::string canon(const Set &S, int K, bool markLast) {
     return key;
 }
 
-static long F[8][64];
+static constexpr int MAX_R = 127;
+static long F[8][MAX_R + 1];
 static void initF() {
     for (int K = 0; K < 7; K++) {
-        const int N = 63;
+        const int N = MAX_R;
         // G[m][c]: best sum of F[K] over partitions of m into parts <= c
-        static long G[64][64];
+        static long G[MAX_R + 1][MAX_R + 1];
         for (int m = 0; m <= N; m++)
             for (int c = 0; c <= N; c++) {
                 G[m][c] = m == 0 ? 0 : -1000000;
@@ -325,7 +326,14 @@ int main(int argc, char **argv) {
     initF();
     if (argc == 5 && !strcmp(argv[1], "table")) {
         int K = atoi(argv[2]);
-        for (int R = atoi(argv[3]); R <= atoi(argv[4]); R++)
+        int rmin = atoi(argv[3]), rmax = atoi(argv[4]);
+        if (K < 1 || K > 7 || rmin < 1 || rmax > MAX_R || rmin > rmax ||
+            K * rmax > 256) {
+            fprintf(stderr, "table supports 1<=K<=7, 1<=R<=%d, and K*R<=256\n",
+                    MAX_R);
+            return 2;
+        }
+        for (int R = rmin; R <= rmax; R++)
             row(K, R);
     } else if (argc == 5 && !strcmp(argv[1], "brute")) {
         brute(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
