@@ -19,6 +19,7 @@ import Arrangement.LevRudnevSlope
 import Arrangement.LevRudnevDeficit
 import Arrangement.LevRudnevSlopeLinear
 import Arrangement.LevRudnevSlopeSharp
+import Arrangement.SemicubePlateau
 import Arrangement.KappaAllG
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
@@ -1352,6 +1353,19 @@ theorem exact_profile_linear_slack {n K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
         collisionMax K R (maxRealizedDefect K R) =
       (n - K + 1) * sigma K R :=
   Arrangement.exact_profile_linear_slack hK hR hn hslack
+
+/-- **`σ` is constant on the last `s` volumes below a semi-cube.** -/
+theorem sigma_semicube_sub {n s i d : ℕ} (hi : i < n + 1) (hd : d < s) :
+    sigma (n + 1) (chainSize (n + 1) ((n + 1) * s + i) - d) =
+      bsig (n + 1) ((n + 1) * s + i) :=
+  Arrangement.sigma_semicube_sub n s i d hi hd
+
+/-- **Punctured semi-cubes** force at least `(K-1)d` collisions at maximum defect. -/
+theorem collisionMax_semicube_lower {K s i d : ℕ} (hK : 1 ≤ K) (hi : i < K) (hd : d < s) :
+    (K - 1) * d ≤
+      collisionMax K ((s + 1) ^ i * s ^ (K - i) - d)
+        (maxRealizedDefect K ((s + 1) ^ i * s ^ (K - i) - d)) :=
+  Arrangement.collisionMax_semicube_lower hK hi hd
 
 /-- **Exact two-band bridge.** The cube-order defect agrees with the binary
 value `E_seq` exactly when `R ≤ 3·2^(K−1)`. -/
