@@ -7,12 +7,14 @@ This is a coverage audit only: uncovered profiles still need a mathematical
 boundary argument, and covered profiles rely on the Lean certificates.
 """
 
+import re
 from collections import Counter
 from pathlib import Path
-import re
 
-
-SOURCE = Path(__file__).resolve().parents[1] / "proofs/Arrangement/A105ProfileClosureResearch.lean"
+SOURCE = (
+    Path(__file__).resolve().parents[1]
+    / "proofs/Arrangement/A105ProfileClosureResearch.lean"
+)
 
 
 def partitions(total: int, slots: int, cap: int | None = None):
