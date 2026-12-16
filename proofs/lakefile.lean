@@ -71,6 +71,7 @@ lean_lib «Research» where
     `Arrangement.SliceAbsorptionResearch,
     `Arrangement.SliceIdentityResearch,
     `Arrangement.HullSliceRecurrence,
+    `Arrangement.FractureArith,
     `Arrangement.SliceCertificateResearch,
     `Arrangement.CubeEdgeIsoperimetryResearch,
     `Arrangement.BinaryBoxResearch,
