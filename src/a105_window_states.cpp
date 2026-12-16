@@ -10,9 +10,11 @@
 //           Phi_{9,4}, so this column is the most plain recursion could do.
 //
 // Result (2026-12-16): CERT reproduces the 461 open states at r = 26.  CASC
-// closes 52..60.  SEARCH closes 33..60, so 26..32 need more than plain
-// recursion, and 33..51 need better proved bounds on A(9,4) up to volume 40.
+// closes 52..60.  SEARCH and FLAT170 close 33..60.  UPPER still leaves states
+// open on 26..30 (so those need more than plain recursion) and closes 31..32.
 //
+//   UPPER   search upper bounds at every volume: states open here cannot be
+//           closed by ANY improvement of the Phi_{9,4} table.
 //   FLAT170 CASC plus a HYPOTHETICAL 170 on 27..60 (not proved).
 // Run with any argument to compute the bottom-up chain phi72 -> phi83 -> phi94.
 //
@@ -30,6 +32,11 @@ static const int SEARCH[33] = {193, 196, 203, 206, 209, 208, 218, 224, 231,
                                234, 241, 244, 247, 246, 254, 258, 267, 272,
                                278, 281, 284, 283, 290, 294, 301, 296, 307,
                                306, 314, 318, 326, 328, 331};
+
+// `hb_conjecture_check anneal 9 4 1 26 300000 1`, volumes 1..26: UPPER bounds
+static const int SEARCHLOW[27] = {0,   20,  34,  47,  56,  68,  76,  84,  88,
+                                  99,  106, 113, 116, 123, 126, 129, 128, 139,
+                                  146, 153, 156, 163, 166, 169, 168, 179, 186};
 
 struct Run {
     int r = 0;
@@ -143,7 +150,7 @@ int main(int argc, char **) {
     printf("columns: open states, max P, max slice among open, min bound\n");
     for (int r = 26; r <= 60; r++) {
         printf("%3d", r);
-        for (int mode = 0; mode < 4; mode++) { // CERT CASC SEARCH FLAT170
+        for (int mode = 0; mode < 5; mode++) { // CERT CASC SEARCH FLAT170 UPPER
             Run run;
             run.r = r;
             run.phi.fill(0);
@@ -157,6 +164,10 @@ int main(int argc, char **) {
                 if (mode == 3 && v >= 27)
                     run.phi[v] = 170;
             }
+            if (mode == 4) // the most any lower-bound table could be
+                for (int v = 1; v <= 60; v++)
+                    run.phi[v] =
+                        v <= 26 ? SEARCHLOW[v] : SEARCH[std::min(v, 59) - 27];
             run.parts(r, r);
             printf(" | %6lld %2d %2d %4lld", run.open, run.maxOpenP,
                    run.maxSlice, run.minBound);

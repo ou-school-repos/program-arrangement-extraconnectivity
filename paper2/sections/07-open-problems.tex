@@ -145,8 +145,12 @@ $R=26$ residual ($461$ states). The $\Phi_{9,4}(q)\ge170$ target is not yet a
 Lean theorem, so these remain arithmetic reductions and roadmap statements. I
 re-ran the whole chain bottom-up in C++
 (\texttt{src/a105\_window\_states.cpp}): it gives $\Phi_{9,4}(q)\ge173$ on
-$27\le q\le60$ and leaves open only the volumes $26$ to $32$, which therefore
-need a finer state than the slice sizes and the size of the projection pool. No
+$27\le q\le60$ and leaves open only the volumes $26$ to $32$. Feeding the
+recursion local-search values for $A(9,4)$ at every volume, which can only
+overestimate the profile, still leaves $468$ states open on $26$ to $30$. So
+no better table for $A(9,4)$ can close those five volumes, and they need a
+finer state than the slice sizes and the size of the projection pool. Volumes
+$31$ and $32$ may yet close with sharper $A(9,4)$ bounds below volume $27$. No
 spectral-tail argument beyond this window is needed for the cascade reduction.
 \end{problem}
 

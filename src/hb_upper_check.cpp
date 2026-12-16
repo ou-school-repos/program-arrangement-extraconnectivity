@@ -14,9 +14,19 @@
 #include <unordered_map>
 #include <vector>
 
+// H(r) = (rk - E(r))(n-k) - C(r), C(r) = (r-1) + sum_{i<r} bitlen(i) - E(r)
+static long long H(int r, int n, int k) {
+    long long E = 0, BL = 0;
+    for (int i = 0; i < r; i++) {
+        E += __builtin_popcount(i);
+        BL += i ? 32 - __builtin_clz(i) : 0;
+    }
+    return (long long)(r * k - E) * (n - k) - ((r - 1) + BL - E);
+}
+
 int main(int argc, char **argv) {
     const long long maxv = argc > 1 ? atoll(argv[1]) : 2000000;
-    int cases = 0, bad = 0;
+    int cases = 0, bad = 0, mismatch = 0;
     for (int n = 3; n <= 12; n++)
         for (int k = 2; k < n; k++) {
             long long size = 1;
@@ -94,6 +104,11 @@ int main(int argc, char **argv) {
                         smallest = q.size();
                 }
                 cases++;
+                if (boundary != H(r, n, k)) {
+                    mismatch++;
+                    printf("H mismatch n=%d k=%d r=%d |N(S)|=%lld H=%lld\n", n,
+                           k, r, boundary, H(r, n, k));
+                }
                 // S itself is connected (a cube initial segment) and has r
                 // points, so only the rest needs checking.
                 if (comps == 0 || smallest < r) {
@@ -107,5 +122,6 @@ int main(int argc, char **argv) {
                            n, k, r, comps, smallest);
             }
         }
-    printf("%d cases, %d failures\n", cases, bad);
+    printf("%d cases, %d failures, %d with |N(S)| != H(r)\n", cases, bad,
+           mismatch);
 }
