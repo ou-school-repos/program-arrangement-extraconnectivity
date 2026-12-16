@@ -17,20 +17,37 @@ For folding into `paper2/sections/06-frontiers.tex` and `04`/`05`.
 
 ### One-slice step (tested, not proved)
 
-`src/slice_step_search.cpp 2000 1`, K = 2..20, R = 8..64. With `b_s` the
+`src/slice_step_search.cpp` (`2000 1` / `4000 2`), R = 2..64. With `b_s` the
 slice-boundary terms of `cross_collisions_slice_recurrence` along coordinate p,
-the composable inequality
+and f any function with f(1) = 0, the step
 
-    2 Σ b_s ≤ C (R lg R − Σ r_s lg r_s + Δ² − Σ Δ_s²)   for some p
+    2 Σ b_s ≤ C (f(R) − Σ f(r_s) + Δ² − Σ Δ_s²)   for some p
 
-telescopes to `2X ≤ C (R lg R + Δ²)`: `Δ² ≥ Σ Δ_s²` because
+telescopes to `2X ≤ C (f(R) + Δ²)`: `Δ² ≥ Σ Δ_s²` because
 `sigma_deficit_decomposition` gives `Δ ≥ Σ Δ_s`, and singletons have
-`X = Δ = 0`. The largest best-coordinate ratio found was 0.89 (at K = 2; 0.66
-for K ≥ 3), so no counterexample to C = 1. The variant
-`Σ_{s≠s0} b_s ≤ C ((R − r_{s0}) lg R + Δ_{s0})` reached 1.67, so it needs C > 1.
-This is a short local search; it is weak at large K and R.
+`X = Δ = 0`.
 
-## 2. Semi-cube plateaus: closed for K ≥ 3
+**C = 1 is false** (an earlier version of this note said otherwise; its search
+started at R = 8). `{(0,1,2), (3,4,2)}` has K = 3, R = 2, Δ = 1, X = 2, so
+`2X = 4 > 2 lg 2 + 1 = 3`.
+
+Largest ratios seen (exhaustive for K·R ≤ 12, hill-climbed otherwise, so lower
+bounds there):
+
+| quantity | f = R lg R | f = 2E(R) |
+|---|---|---|
+| global `2X / (f + Δ²)` | 1.37 | 1.50 |
+| step, best p | 1.67 | 3.0 |
+
+So the surviving candidate is `f = R lg R` with C = 2. `f = 2E(R)` and the
+variant with `R − (largest slice)` (ratio 6) do not give a step at C = 2.
+
+### Proved: no logarithm up to the ternary band
+
+For `R ≤ 3·2^(K−1)` and `defect S = E(R)`: `3 X(S) ≤ 2R`
+(`three_mul_cross_collisions_le`, `XiTwoThirds.lean`).
+
+## 2. Semi-cube plateaus: closed for K ≥ 2
 
 `M = (s+1)^i s^(K−i)`, `0 ≤ i < K`, `0 ≤ d < s`.
 
@@ -44,8 +61,10 @@ Proved in Lean, with wrappers in `Claims`:
 - for `m ≥ (MK)^4`: `Φ(M−d) = Φ(M) + d`, and `κ_g(A(K+m,K)) = (m+1) σ_K(M) − MK`
   for every `M−s ≤ g < M` (`SemicubeKappa.lean`).
 
-Scope is K ≥ 3. The list statement with `d > 0` is false for K = 2
-(`semicube_rigidity_check 2 400 2`); the K = 2 plateau is not covered here.
+The list argument needs K ≥ 3: with `d > 0` it is false for K = 2
+(`semicube_rigidity_check 2 400 2`). The K = 2 plateau follows instead from the
+exact formula (`kappa_two_semicube_plateau`, `SemicubeKappaTwo.lean`), for
+`(s+1)^i s^(2−i) ≤ G n`.
 
 ## 3. `κ_25(A(10,5)) ≥ 298`
 

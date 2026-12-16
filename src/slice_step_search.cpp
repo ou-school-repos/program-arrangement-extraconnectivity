@@ -4,20 +4,27 @@
 // union (= `projectionPool`), b_s = |sliceBoundary s Q_s cap P|, so that
 // X(S) = sum_s X(Q_s) + sum_s b_s (`cross_collisions_slice_recurrence`).
 // D(S) = U(S) - sigma_K(|S|), D_s the same for Q_s in K-1 coordinates.
+// M = largest slice size, E(R) = popcounts of 0..R-1 (`E_seq`).
 //
-// COMPOSE: 2 sum_s b_s <= C (R lg R - sum r_s lg r_s + D^2 - sum D_s^2).
-//   This telescopes: if it holds for some p in every non-singleton S, then
-//   2X <= C (R lg R + D^2) for all S.
-// SPLIT: sum_{s != s0} b_s <= C ((R - r_{s0}) lg R + D_{s0}), s0 a largest
-//   slice (the form proposed for the induction; b_{s0} <= |P| - r_{s0} always).
+// Per-step columns (best coordinate p for each set):
+//   STEP_LG:   2 sum b_s / (R lg R - sum r_s lg r_s + D^2 - sum D_s^2)
+//   STEP_E:    2 sum b_s / (2E(R) - sum 2E(r_s)     + D^2 - sum D_s^2)
+//   STEP_FREE: 2 sum b_s / (R - M                   + D^2 - sum D_s^2)
+//   SPLIT:     sum_{s != s0} b_s / ((R - M) lg R + D_{s0})
+// A step column bounded by C telescopes to the global bound with constant C.
+// (STEP_FREE telescopes to a sum over the slicing tree, not to a log-free one.)
+// Global columns (no slicing; a value above C rules out constant C outright):
+//   ALL_LG: 2X / (R lg R + D^2)      ALL_E: 2X / (2E(R) + D^2)
+// "inf" means a positive numerator over a non-positive denominator.
 //
-// The induction may choose p, so each set is scored by the best coordinate
-// (minimum ratio over non-constant p); the search maximises that score.
+// Cells with K R <= 12 are exhaustive up to relabelling of symbols (exact
+// maxima); the rest are hill-climbed (lower bounds only).
 //
 // Build: g++ -O2 -std=c++17 -o slice_step_search src/slice_step_search.cpp
 // Usage: slice_step_search ITERS [SEED]
 //
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -105,8 +112,24 @@ static void eval(const std::vector<W> &S, ll &D, ll &X, ll sig) {
     for (auto &e : ext)
         X += __builtin_popcount(e.second) - 1;
 }
+constexpr int NC = 6;
+static const char *NAME[NC] = {"STEP_LG", "STEP_E", "STEP_FREE",
+                               "SPLIT",   "ALL_LG", "ALL_E"};
+using Vals = std::array<double, NC>;
+static ll Eseq(ll R) {
+    ll e = 0;
+    for (ll i = 0; i < R; i++)
+        e += __builtin_popcountll(i);
+    return e;
+}
+static double ratio(double num, double den) {
+    if (num <= 0)
+        return 0;
+    return den <= 1e-9 ? INFINITY : num / den;
+}
 struct Step {
-    double compose = 1e18, split = 1e18;
+    ll B = 0, B0 = 0, M = 0, D0 = 0;
+    double ent = 0, entE = 0, sq = 0;
 };
 static ll roots(const std::vector<W> &S) {
     if (S.empty())
@@ -123,7 +146,7 @@ static ll roots(const std::vector<W> &S) {
     return U;
 }
 // ratios for slicing along p; false if the coordinate is constant
-static bool step(const std::vector<W> &S, int p, ll D, Step &out, ll *sumB,
+static bool step(const std::vector<W> &S, int p, ll D, Step &out,
                  std::map<unsigned char, std::vector<W>> *keep) {
     const int K = static_cast<int>(S[0].size());
     const int R = static_cast<int>(S.size());
@@ -137,8 +160,12 @@ static bool step(const std::vector<W> &S, int p, ll D, Step &out, ll *sumB,
     }
     if (Q.size() < 2)
         return false;
-    ll B = 0, B0 = 0, M = 0, D0 = 0;
-    double ent = R * std::log2(double(R)), sq = double(D) * double(D);
+    out = Step();
+    ll &B = out.B, &B0 = out.B0, &M = out.M, &D0 = out.D0;
+    double &ent = out.ent, &sq = out.sq;
+    ent = static_cast<double>(R) * std::log2(double(R));
+    out.entE = 2.0 * static_cast<double>(Eseq(R));
+    sq = double(D) * double(D);
     for (auto &kv : Q) {
         const char s = static_cast<char>(kv.first);
         const auto &q = kv.second;
@@ -160,33 +187,51 @@ static bool step(const std::vector<W> &S, int p, ll D, Step &out, ll *sumB,
             }
         }
         B += b;
-        ent -= r * std::log2(double(r));
+        ent -= static_cast<double>(r) * std::log2(double(r));
+        out.entE -= 2.0 * static_cast<double>(Eseq(r));
         sq -= double(d) * double(d);
         if (r > M)
             M = r, B0 = b, D0 = d;
     }
-    const double den = ent + sq;
-    const double den2 = double(R - M) * std::log2(double(R)) + double(D0);
-    out.compose = 2.0 * B / den;
-    out.split = double(B - B0) / den2;
-    if (sumB)
-        *sumB = B;
     if (keep)
         *keep = Q;
     return true;
 }
-static Step best_step(const std::vector<W> &S) {
+static void eval(const std::vector<W> &S, ll &D, ll &X, ll sig);
+static Vals score(const std::vector<W> &S) {
     const int K = static_cast<int>(S[0].size());
-    const ll D = roots(S) - sigma(K, S.size());
-    Step best;
+    const double R = static_cast<double>(S.size());
+    ll D, X;
+    eval(S, D, X, sigma(K, S.size()));
+    Vals v;
+    v.fill(INFINITY);
+    bool any = false;
     for (int p = 0; p < K; p++) {
         Step t;
-        if (step(S, p, D, t, nullptr, nullptr)) {
-            best.compose = std::min(best.compose, t.compose);
-            best.split = std::min(best.split, t.split);
-        }
+        if (!step(S, p, D, t, nullptr))
+            continue;
+        any = true;
+        v[0] = std::min(v[0],
+                        ratio(2.0 * static_cast<double>(t.B), t.ent + t.sq));
+        v[1] = std::min(v[1],
+                        ratio(2.0 * static_cast<double>(t.B), t.entE + t.sq));
+        v[2] = std::min(
+            v[2], ratio(2.0 * static_cast<double>(t.B),
+                        R - static_cast<double>(t.M) + t.sq));
+        v[3] = std::min(
+            v[3], ratio(double(t.B - t.B0),
+                        (R - static_cast<double>(t.M)) * std::log2(R) +
+                            static_cast<double>(t.D0)));
     }
-    return best;
+    if (!any)
+        v.fill(0);
+    v[4] = ratio(2.0 * static_cast<double>(X),
+                 R * std::log2(R) +
+                     static_cast<double>(D) * static_cast<double>(D));
+    v[5] = ratio(2.0 * static_cast<double>(X),
+                 2.0 * static_cast<double>(Eseq(S.size())) +
+                     static_cast<double>(D) * static_cast<double>(D));
+    return v;
 }
 // X(S) = sum X(Q_s) + sum b_s on every coordinate of S
 static bool recurrence_holds(const std::vector<W> &S) {
@@ -195,10 +240,10 @@ static bool recurrence_holds(const std::vector<W> &S) {
     eval(S, D, X, sigma(K, S.size()));
     for (int p = 0; p < K; p++) {
         Step t;
-        ll B = 0;
         std::map<unsigned char, std::vector<W>> Q;
-        if (!step(S, p, D, t, &B, &Q))
+        if (!step(S, p, D, t, &Q))
             continue;
+        ll B = t.B;
         for (const auto &kv : Q) {
             ll d, x;
             eval(kv.second, d, x, 0);
@@ -209,68 +254,113 @@ static bool recurrence_holds(const std::vector<W> &S) {
     }
     return true;
 }
+struct Best {
+    Vals v{};
+    std::vector<W> wit[NC];
+    void add(const std::vector<W> &S, const Vals &t) {
+        for (int c = 0; c < NC; c++)
+            if (t[c] > v[c] + 1e-12)
+                v[c] = t[c], wit[c] = S;
+    }
+};
+// every R-set up to relabelling: symbols are numbered by first appearance
+static void exhaust(int K, int R, std::vector<W> &S, W &cur, int used,
+                    Best &best) {
+    if ((int)cur.size() == K) {
+        if (std::find(S.begin(), S.end(), cur) != S.end())
+            return;
+        S.push_back(cur);
+        if ((int)S.size() == R)
+            best.add(S, score(S));
+        else {
+            W next;
+            exhaust(K, R, S, next, used, best);
+        }
+        S.pop_back();
+        return;
+    }
+    for (int c = 0; c <= used; c++) {
+        if (cur.find(char(c)) != W::npos)
+            continue;
+        cur.push_back(char(c));
+        exhaust(K, R, S, cur, std::max(used, c + 1), best);
+        cur.pop_back();
+    }
+}
+static void climb(int K, int R, long iters, std::mt19937 &rng, Best &best) {
+    for (int obj : {0, 1, 2, 5})
+        for (int rs = 0; rs < 2; rs++) {
+            int b = 2 + rs;
+            while (ipw(b, K) < R)
+                b++;
+            auto sym = [&](int p) { return char(p * b + rng() % b); };
+            std::vector<W> S;
+            std::unordered_set<W> have;
+            while ((int)S.size() < R) {
+                W v(K, 0);
+                size_t i = S.size();
+                for (int p = 0; p < K; p++) {
+                    v[p] = char(p * b + i % b);
+                    i /= b;
+                }
+                while (!have.insert(v).second) {
+                    int p = static_cast<int>(rng() % K);
+                    v[p] = sym(p);
+                }
+                S.push_back(v);
+            }
+            Vals t = score(S);
+            best.add(S, t);
+            double cur = t[obj];
+            for (long it = 0; it < iters; it++) {
+                auto T = S;
+                const int moves = 1 + rng() % 2;
+                for (int m = 0; m < moves; m++) {
+                    int i = static_cast<int>(rng() % R),
+                        j = static_cast<int>(rng() % R),
+                        p = static_cast<int>(rng() % K);
+                    W v = T[j];
+                    v[p] = rng() % 4 ? sym(p) : T[rng() % R][rng() % K];
+                    if (rng() % 2) {
+                        int q = static_cast<int>(rng() % K);
+                        v[q] = sym(q);
+                    }
+                    if (injective(v) &&
+                        std::find(T.begin(), T.end(), v) == T.end())
+                        T[i] = v;
+                }
+                t = score(T);
+                best.add(T, t);
+                if (t[obj] >= cur)
+                    S = T, cur = t[obj];
+            }
+        }
+}
 int main(int argc, char **argv) {
     const long iters = argc > 1 ? atol(argv[1]) : 2000;
     std::mt19937 rng(argc > 2 ? atoi(argv[2]) : 1);
-    for (int K : {2, 3, 4, 6, 8, 12, 16, 20})
-        for (int R : {8, 16, 32, 64}) {
-            double best[2] = {0, 0};
-            std::vector<W> wit[2];
-            for (int obj = 0; obj < 2; obj++)
-                for (int rs = 0; rs < 3; rs++) {
-                    int b = 2 + rs;
-                    while (ipw(b, K) < R)
-                        b++;
-                    auto sym = [&](int p) { return char(p * b + rng() % b); };
-                    std::vector<W> S;
-                    std::unordered_set<W> have;
-                    while ((int)S.size() < R) {
-                        W v(K, 0);
-                        size_t i = S.size();
-                        for (int p = 0; p < K; p++) {
-                            v[p] = char(p * b + i % b);
-                            i /= b;
-                        }
-                        while (!have.insert(v).second) {
-                            int p = static_cast<int>(rng() % K);
-                            v[p] = sym(p);
-                        }
-                        S.push_back(v);
-                    }
-                    auto score = [&](const std::vector<W> &T) {
-                        Step t = best_step(T);
-                        double v = obj == 0 ? t.compose : t.split;
-                        return v > 1e17 ? 0.0 : v;
-                    };
-                    double cur = score(S);
-                    for (long it = 0; it < iters; it++) {
-                        auto T = S;
-                        const int moves = 1 + rng() % 2;
-                        for (int m = 0; m < moves; m++) {
-                            int i = static_cast<int>(rng() % R),
-                                j = static_cast<int>(rng() % R),
-                                p = static_cast<int>(rng() % K);
-                            W v = T[j];
-                            v[p] = rng() % 4 ? sym(p) : T[rng() % R][rng() % K];
-                            if (rng() % 2) {
-                                int q = static_cast<int>(rng() % K);
-                                v[q] = sym(q);
-                            }
-                            if (injective(v) &&
-                                std::find(T.begin(), T.end(), v) == T.end())
-                                T[i] = v;
-                        }
-                        const double s2 = score(T);
-                        if (s2 >= cur)
-                            S = T, cur = s2;
-                        if (cur > best[obj])
-                            best[obj] = cur, wit[obj] = S;
-                    }
-                }
-            const bool ok =
-                recurrence_holds(wit[0]) && recurrence_holds(wit[1]);
-            printf("K=%2d R=%2d  COMPOSE=%.3f  SPLIT=%.3f  recurrence=%s\n", K,
-                   R, best[0], best[1], ok ? "ok" : "FAIL");
+    printf(" K  R mode ");
+    for (auto n : NAME)
+        printf(" %9s", n);
+    printf("  recurrence\n");
+    for (int R : {2, 3, 4, 5, 6, 7, 8, 16, 32, 64})
+        for (int K : {2, 3, 4, 6, 8, 12, 16}) {
+            Best best;
+            const bool exact = K * R <= 12;
+            if (exact) {
+                std::vector<W> S;
+                W cur;
+                exhaust(K, R, S, cur, 0, best);
+            } else
+                climb(K, R, R > 16 || K > 8 ? iters / 4 : iters, rng, best);
+            bool ok = true;
+            for (auto &w : best.wit)
+                if (!w.empty())
+                    ok = ok && recurrence_holds(w);
+            printf("%2d %2d %s", K, R, exact ? "all  " : "climb");
+            for (double x : best.v)
+                printf(" %9.3f", x);
+            printf("  %s\n", ok ? "ok" : "FAIL");
             fflush(stdout);
         }
 }

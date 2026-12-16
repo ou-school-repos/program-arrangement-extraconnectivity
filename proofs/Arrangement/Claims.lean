@@ -21,6 +21,8 @@ import Arrangement.LevRudnevSlopeLinear
 import Arrangement.LevRudnevSlopeSharp
 import Arrangement.SemicubePlateau
 import Arrangement.SemicubeKappa
+import Arrangement.SemicubeKappaTwo
+import Arrangement.XiTwoThirds
 import Arrangement.KappaAllG
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
@@ -1396,6 +1398,21 @@ theorem kappa_semicube_plateau {K s i m g : ℕ} (hK : 3 ≤ K) (hs : 1 ≤ s) (
     ExtraConnectivity.kappa g (K + m) K =
       (((m + 1) * boxSigma K s i - (s + 1) ^ i * s ^ (K - i) * K : ℕ) : ℕ∞) :=
   Arrangement.kappa_semicube_plateau hK hs hi hg1 hg2 hm
+
+/-- **No logarithm up to the ternary band:** `3X ≤ 2R` at defect `E(R)`. -/
+theorem three_mul_cross_collisions_le {n K R : ℕ} (hK : 1 ≤ K)
+    (hR : R ≤ 3 * 2 ^ (K - 1)) (S : Finset (ArrVertex n K)) (hS : S.card = R)
+    (hd : PaperLevel.defect S = E_seq R) :
+    3 * cross_collisions S ≤ 2 * R :=
+  Arrangement.three_mul_cross_collisions_le hK hR S hS hd
+
+/-- **`κ_g` plateau below the semi-cubes `s²`, `s(s+1)` (`K = 2`).** -/
+theorem kappa_two_semicube_plateau {n s i g : ℕ} (hn : 2 ≤ n) (hs : 1 ≤ s) (hi : i < 2)
+    (hg1 : (s + 1) ^ i * s ^ (2 - i) - s ≤ g) (hg2 : g < (s + 1) ^ i * s ^ (2 - i))
+    (hG : (s + 1) ^ i * s ^ (2 - i) ≤ G n) :
+    ExtraConnectivity.kappa g n 2 =
+      ((min (rectBoundary n (boxSigma 2 s i)) (rectBoundary n n) : ℕ) : ℕ∞) :=
+  Arrangement.kappa_two_semicube_plateau hn hs hi hg1 hg2 hG
 
 /-- **Exact two-band bridge.** The cube-order defect agrees with the binary
 value `E_seq` exactly when `R ≤ 3·2^(K−1)`. -/
