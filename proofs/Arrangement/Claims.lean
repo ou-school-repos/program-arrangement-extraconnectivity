@@ -10,6 +10,7 @@ import Arrangement.MaxDefectCollisions
 import Arrangement.SliceBoxFiber
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
+import Arrangement.KappaTernaryClosed
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
@@ -1238,6 +1239,43 @@ theorem kappa_range_closed {n' j g : ℕ} (hj : 1 ≤ j)
         then hamming_profile (2 ^ ((j + 1) + 1)) (n' + 1) ((j + 1) + 1)
         else hamming_profile (g + 1) (n' + 1) ((j + 1) + 1) : ℕ) :=
   Arrangement.ExtraConnectivity.kappa_range_closed hj hg hm
+
+/-- **Connected strong ternary lift.** In ambient dimension `n > 2k+2`, every
+volume `2^(k+1)+b` (`1 ≤ b ≤ 2^k`) is realized by a connected set of bounded
+symbol support with maximum defect `E_seq R` and top collision count
+`k·b − 2E_seq b`. -/
+theorem exists_ternary_lift_strong (k b n : ℕ) (hk : 2 ≤ k) (hb1 : 1 ≤ b)
+    (hb : b ≤ 2 ^ k) (hn : 2 * k + 2 < n) :
+    ∃ S : Finset (ArrVertex n (k + 1)),
+      S.card = 2 ^ (k + 1) + b ∧
+      (2 ^ (k + 1) + b) * (k + 1) - sum_unique_roots S = E_seq (2 ^ (k + 1) + b) ∧
+      cross_collisions S = k * b - 2 * E_seq b ∧
+      (ExtraConnectivity.usedSyms S).card ≤ 2 * k + 3 ∧
+      (∀ x ∈ S, ∀ y ∈ S, ReachIn S x y) :=
+  Arrangement.exists_ternary_lift_strong k b n hk hb1 hb hn
+
+/-- **Complete ternary-band `κ_g` theorem.** For `K = k+1 ≥ 3`,
+`2^K < g+1 ≤ 3·2^{K-1}`, and uniform slack `(3·2^{K-1}·K)^4 ≤ n'−k`, the exact
+large-slack value is the ternary profile, except at the two top volumes where
+the second plateau makes both equal to the closed-box profile at `3·2^{K-1}`. -/
+theorem kappa_ternary_range_closed {n' k g : ℕ} (hk : 2 ≤ k)
+    (hglo : 2 ^ (k + 1) < g + 1)
+    (hghi : g + 1 ≤ 3 * 2 ^ k)
+    (hslack : (3 * 2 ^ k * (k + 1)) ^ 4 ≤ n' - k) :
+    ExtraConnectivity.kappa g (n' + 1) (k + 1) =
+      (if 3 * 2 ^ k - 1 ≤ g + 1
+        then ternary_profile (3 * 2 ^ k) (n' + 1) (k + 1)
+        else ternary_profile (g + 1) (n' + 1) (k + 1) : ℕ) :=
+  Arrangement.kappa_ternary_range_closed hk hglo hghi hslack
+
+/-- **Second plateau at the top of the ternary band.** -/
+theorem kappa_ternary_plateau {n' k : ℕ} (hk : 2 ≤ k)
+    (hslack : (3 * 2 ^ k * (k + 1)) ^ 4 ≤ n' - k) :
+    ExtraConnectivity.kappa (3 * 2 ^ k - 2) (n' + 1) (k + 1) =
+        (ternary_profile (3 * 2 ^ k) (n' + 1) (k + 1) : ℕ∞) ∧
+      ExtraConnectivity.kappa (3 * 2 ^ k - 1) (n' + 1) (k + 1) =
+        (ternary_profile (3 * 2 ^ k) (n' + 1) (k + 1) : ℕ∞) :=
+  Arrangement.kappa_ternary_plateau hk hslack
 
 /-- **Zero-deficit slice decomposition.** -/
 theorem zero_deficit_slice_decomposition {n k : ℕ}

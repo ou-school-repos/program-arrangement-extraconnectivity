@@ -66,6 +66,7 @@ lean_lib «Proofs» where
     `Arrangement.SliceBoxFiber,
     `Arrangement.CollisionBoundClosed,
     `Arrangement.KappaRangeClosed,
+    `Arrangement.KappaTernaryClosed,
     `Arrangement.DefectRecursionBound,
     `Arrangement.CubeOrderPartition,
     `Arrangement.Claims,

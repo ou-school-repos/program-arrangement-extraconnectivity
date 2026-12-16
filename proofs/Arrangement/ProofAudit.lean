@@ -229,3 +229,13 @@ assert_no_sorry Arrangement.Claims.kappa_exact_closed
 assert_no_sorry Arrangement.Claims.kappa_range_closed
 assert_no_sorry Arrangement.Claims.zero_deficit_slice_decomposition
 assert_no_sorry Arrangement.Claims.three_slice_equality_shape
+
+-- Ternary-band closure
+assert_no_sorry Arrangement.exists_ternary_lift_strong
+assert_no_sorry Arrangement.kappa_le_ternary_profile
+assert_no_sorry Arrangement.kappa_ternary_exact_closed
+assert_no_sorry Arrangement.kappa_ternary_plateau
+assert_no_sorry Arrangement.kappa_ternary_range_closed
+assert_no_sorry Arrangement.Claims.exists_ternary_lift_strong
+assert_no_sorry Arrangement.Claims.kappa_ternary_range_closed
+assert_no_sorry Arrangement.Claims.kappa_ternary_plateau
