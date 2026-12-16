@@ -418,6 +418,60 @@ theorem case_single (IH : GapIH n k) {d : ℕ} (S : Finset (ArrVertex n (k + 1))
   rw [hQ] at hdQ
   omega
 
+lemma two_unequal_arith (d a b M : ℕ) (hab : a + b = 2 ^ d) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hne : a ≠ b) (hM : max a b ≤ M) (hMN : M ≤ 2 ^ d) :
+    2 ≤ d ∧ (2 ^ d - M) + E_seq a + E_seq b + (d - 1) ≤ E_seq (2 ^ d) := by
+  have hd2 : 2 ≤ d := by
+    by_contra h
+    have : d ≤ 1 := by omega
+    have h2 : 2 ^ d ≤ 2 := by
+      calc 2 ^ d ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
+        _ = 2 := by norm_num
+    omega
+  obtain ⟨e, rfl⟩ : ∃ e, d = e + 2 := ⟨d - 2, by omega⟩
+  have hpow : 2 ^ (e + 2) = 2 * 2 ^ (e + 1) := by ring
+  refine ⟨hd2, ?_⟩
+  rcases lt_or_gt_of_ne hne with h | h
+  · -- a < b, lo = a
+    have := two_part_gap e b a (by omega) ha (by omega)
+    have hMb : b ≤ M := le_trans (le_max_right _ _) hM
+    omega
+  · have := two_part_gap e a b hab hb (by omega)
+    have hMa : a ≤ M := le_trans (le_max_left _ _) hM
+    omega
+
+lemma sum_two_support {f : Fin n → ℕ} (s1 s2 : Fin n) (h12 : s1 ≠ s2)
+    (hf : ∀ s, s ≠ s1 → s ≠ s2 → f s = 0) : ∑ s, f s = f s1 + f s2 := by
+  rw [← Finset.sum_pair h12]
+  symm
+  apply Finset.sum_subset (Finset.subset_univ _)
+  intro s _ hs
+  apply hf s <;> (intro h; apply hs; simp [h])
+
+theorem case_two_unequal {d : ℕ} (S : Finset (ArrVertex n (k + 1)))
+    (hS : S.card = 2 ^ d) (s1 s2 : Fin n) (h12 : s1 ≠ s2)
+    (hz : ∀ s, s ≠ s1 → s ≠ s2 → sliceAt S s = ∅)
+    (ha : 1 ≤ (sliceAt S s1).card) (hb : 1 ≤ (sliceAt S s2).card)
+    (hne : (sliceAt S s1).card ≠ (sliceAt S s2).card) :
+    Claims.PaperLevel.defect S + max 1 (d - 1) ≤ E_seq (2 ^ d) := by
+  have hcard : (sliceAt S s1).card + (sliceAt S s2).card = 2 ^ d := by
+    rw [← hS, ← sum_card_sliceAt S]
+    symm
+    apply sum_two_support s1 s2 h12
+    intro s h1 h2; rw [hz s h1 h2]; rfl
+  have hE : ∑ s : Fin n, E_seq (sliceAt S s).card =
+      E_seq (sliceAt S s1).card + E_seq (sliceAt S s2).card := by
+    apply sum_two_support (f := fun s => E_seq (sliceAt S s).card) s1 s2 h12
+    intro s h1 h2; simp [hz s h1 h2, E_seq]
+  have hM1 := slice_card_le_max S s1
+  have hM2 := slice_card_le_max S s2
+  have hMN : maxSliceSize S ≤ 2 ^ d := hS ▸ (maxSliceSize_le_pool S).trans (card_pool_le S)
+  obtain ⟨hd2, harith⟩ := two_unequal_arith d _ _ (maxSliceSize S) hcard ha hb hne
+    (max_le hM1 hM2) hMN
+  have hdec := delta_decomp S
+  rw [hS, hE] at hdec
+  omega
+
 end
 
 end Arrangement
