@@ -8,6 +8,7 @@ thm = "thm"
 ba = "ba"
 thr = "thr"
 Uupper = "Uupper"
+hsa = "hsa"
 
 -Iinclude = "-Iinclude"
 

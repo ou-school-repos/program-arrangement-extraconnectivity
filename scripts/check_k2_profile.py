@@ -8,6 +8,7 @@ A(n,2) and compares the exact minimum external boundary with that formula.
 
 Usage: check_k2_profile.py [NMAX] [RMAX]
 """
+
 import itertools
 import sys
 
