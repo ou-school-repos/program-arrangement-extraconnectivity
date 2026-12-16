@@ -2,6 +2,7 @@ import Arrangement.DefectCollisionHull
 import Arrangement.EseqAttainmentResearch
 import Arrangement.FractureGap
 import Arrangement.Claims
+import Arrangement.CrossTop
 
 /-!
 # Maximal-defect collision bounds
@@ -57,6 +58,45 @@ theorem collisionMax_pow_two_of_le {k d : ℕ} (hk : 1 ≤ k) (hdk : d ≤ k) :
       Claims.Conditional.IsBox.cross_collisions_eq_zero hbox
     rw [hX0]
   · exact Nat.zero_le _
+
+/-- The frozen Hamming ball at any volume `R` whose binary dimension fits in
+`k` has the explicit collision value `C_constant R - E_seq R`. -/
+theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (_hk : 1 ≤ k) (hR : 1 ≤ R)
+    (hd : bit_length (R - 1) ≤ k) :
+    cross_collisions
+      (hamming_ball_subset R (k * R) k (bit_length (R - 1)) hd
+        (by
+          have hnk : k + bit_length (R - 1) ≤ k * R := by
+            by_cases hR1 : R = 1
+            · subst R
+              have hd0 : bit_length (1 - 1) = 0 := by
+                rw [show (1 : ℕ) - 1 = 0 by omega, bit_length_eq_size]
+                simp
+              rw [hd0]
+              omega
+            · have hR2 : 2 ≤ R := by omega
+              have hkR : 2 * k ≤ k * R := by
+                rw [Nat.mul_comm 2 k]
+                exact Nat.mul_le_mul_left k hR2
+              omega
+          exact hnk)) =
+      C_constant R - E_seq R := by
+  have hnk : k + bit_length (R - 1) ≤ k * R := by
+    by_cases hR1 : R = 1
+    · subst R
+      have hd0 : bit_length (1 - 1) = 0 := by
+        rw [show (1 : ℕ) - 1 = 0 by omega, bit_length_eq_size]
+        simp
+      rw [hd0]
+      omega
+    · have hR2 : 2 ≤ R := by omega
+      have hkR : 2 * k ≤ k * R := by
+                rw [Nat.mul_comm 2 k]
+                exact Nat.mul_le_mul_left k hR2
+      omega
+  have hclosed := hb_cross_collisions_closed R hR (bit_length (R - 1)) rfl hd hnk
+  unfold HBCrossCollisions at hclosed
+  omega
 
 end
 
