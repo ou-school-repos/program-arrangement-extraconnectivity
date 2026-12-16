@@ -269,9 +269,9 @@ static void row(int K, int R) {
         cmax = std::max(cmax, x);
         cmin = std::min(cmin, x);
     }
-    long D = F[K][R], gap = (long)R * R - R - cmax;
-    printf("K=%d R=%d D=%ld sets=%zu Cmin=%ld Cmax=%ld mu_lo=%ld mu_hi=%ld\n",
-           K, R, D, sets.size(), cmin, cmax, D ? (gap + D - 1) / D : 0, gap);
+    long D = F[K][R], sg = (long)R * K - D, gap = (long)R * R - R - cmax;
+    printf("K=%d R=%d D=%ld sets=%zu Cmin=%ld Cmax=%ld mu_lo=%ld mu_hi=%ld mu_up=%ld\n",
+           K, R, D, sets.size(), cmin, cmax, D ? (gap + D - 1) / D : 0, gap, (sg * sg + 2 * sg + D + 1) / 2);
     fflush(stdout);
 }
 

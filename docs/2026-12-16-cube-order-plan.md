@@ -42,8 +42,9 @@ defect form.
 
 ## Sub-quadratic slope thread (active, Paper 2)
 
-Finding (2026-12-16): for fixed `K >= 2` the slope threshold `mu*(K,R)` is
-linear in `R`, so the target `O(R/log R)` cannot hold at fixed `K`.
+Finding (2026-12-16): for fixed `K >= 2` the slope threshold `mu*(K,R)` grows
+at least linearly in `R`, so `O(R/log R)` cannot hold at fixed `K`; and it is
+sub-quadratic.
 
 - Proved (`Arrangement/LevRudnevSlope.lean`): `2 X <= (sum_p |pi_p|)^2`, hence
   `2 C_max <= sigma_K(R)^2`, and
@@ -51,14 +52,18 @@ linear in `R`, so the target `O(R/log R)` cannot hold at fixed `K`.
 - Since `cube(K,R) <= K R` and `sigma_K(R) ~ K R^(1-1/K)`, this gives
   `mu* >= (1 - o(1)) R / K` as `R` grows with `K` fixed. The `o(1)` asymptotic
   is a paper-level step, not formalized.
-- `src/cmax_exact.cpp` computes `C_max` exactly from the slice structure of
-  maximum-defect sets (matches brute force at K=2, R=5..8 and K=3, R=5,6). For
-  K=2,3,4 and R<=40, `C_max <= 12`.
+- Upper bound (`slope_upper_bound`):
+  `mu* <= (sigma^2 + 2 sigma + cube + 1)/2`, which is `O(R^(2-2/K))` for fixed
+  `K`. So `mu*(2,R) = Theta(R)`. It beats `R^2 - R` only once `R` is large
+  compared with `K`, and says nothing when `K` is about `log R`.
+- `src/cmax_exact.cpp` computes `C_max` from the slice structure of
+  maximum-defect sets (brute-force checked for R <= 8: K=2, R=5..8 and K=3,
+  R=5,6). For K=2,3,4 and R<=40 it gives `C_max <= 12`.
 - `O(R/log R)` is still consistent with the binary range (`R <= 2^K`), where
   `K >= log2 R`.
 
-Open: an upper bound on `mu*` below `R^2`. The natural target is `O(R)` for
-fixed `K`, which needs `C_d - C_max = O(R (D_max - d))` below the top.
+Open: the gap between `R/K` and `R^(2-2/K)` for `K >= 3` (natural target
+`O(R)`), and any bound uniform in `K`.
 
 ## Negative result: unit-removal induction on R does not work
 

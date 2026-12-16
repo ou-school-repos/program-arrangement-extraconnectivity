@@ -1,12 +1,14 @@
 import Arrangement.LevRudnevAttain
 
 /-!
-# Linear lower bound on the slope threshold for fixed `K`
+# Bounds on the slope threshold for fixed `K`
 
 `2 X(W) ≤ (Σ_p |π_p W|)²` for every set `W`, so at maximum defect
 `2 C_max ≤ σ_K(R)²`.  With the diagonal lower bound this gives
 `2 (R² - R) ≤ σ_K(R)² + 2 μ*(K,R) · cube K R`.  Since `cube K R ≤ K R` and
-`σ_K(R) = o(R)` for fixed `K`, `μ*(K,R)` grows linearly in `R`.
+`σ_K(R) = o(R)` for fixed `K`, `μ*(K,R)` grows at least linearly in `R`.
+Applying the same root bound at every defect level gives
+`μ*(K,R) ≤ (σ_K(R)² + 2σ_K(R) + cube K R + 1)/2`, which is `O(R^(2-2/K))`.
 -/
 
 namespace Arrangement
@@ -127,6 +129,61 @@ theorem two_mul_cross_collisions_le_sq {n k : ℕ} (W : Finset (ArrVertex n k)) 
         intro x _; simp
     _ = (sum_unique_roots W) ^ 2 := by
         rw [hsum, sq, Finset.sum_mul_sum, Finset.sum_product]
+
+lemma sum_unique_roots_le {n k : ℕ} (W : Finset (ArrVertex n k)) :
+    sum_unique_roots W ≤ W.card * k := by
+  have : sum_unique_roots W ≤ ∑ _p : Fin k, W.card :=
+    Finset.sum_le_sum (fun p _ => Finset.card_image_le)
+  simpa [Nat.mul_comm] using this
+
+/-- At every defect level `2 C_d ≤ (R K - d)²`. -/
+theorem two_mul_collisionMax_le (K R d : ℕ) :
+    2 * collisionMax K R d ≤ (R * K - d) ^ 2 := by
+  have h : collisionMax K R d ≤ (R * K - d) ^ 2 / 2 := by
+    unfold collisionMax
+    apply Finset.sup_le
+    intro W hW
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hW
+    obtain ⟨hc, hd⟩ := hW
+    have hX := two_mul_cross_collisions_le_sq W
+    have hsur : sum_unique_roots W ≤ R * K - d := by
+      have := sum_unique_roots_le W
+      rw [hc] at this
+      unfold DefectVal at hd
+      omega
+    have := Nat.pow_le_pow_left hsur 2
+    omega
+  omega
+
+/-- **Sub-quadratic slope upper bound** (for fixed `K ≥ 3`: `O(R^(2-2/K))`). -/
+theorem slope_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    slopeThreshold K R ≤ (sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2 := by
+  apply slopeThreshold_min
+  intro d _ hlt
+  rw [maxRealizedDefect_eq_cube hK hR] at hlt ⊢
+  have hC := two_mul_collisionMax_le K R d
+  have hKR : R * K = sigma K R + cube K R := by
+    have := sigma_le_mul K R
+    unfold cube
+    rw [Nat.mul_comm R K]; omega
+  obtain ⟨Δ, hΔ⟩ : ∃ Δ, cube K R = d + Δ := ⟨cube K R - d, by omega⟩
+  have hsq : (R * K - d) ^ 2 ≤ Δ * (sigma K R ^ 2 + 2 * sigma K R + cube K R) := by
+    have e : R * K - d = sigma K R + Δ := by omega
+    have h1 : sigma K R ^ 2 ≤ Δ * sigma K R ^ 2 := Nat.le_mul_of_pos_left _ (by omega)
+    have h2 : Δ * Δ ≤ Δ * cube K R := Nat.mul_le_mul_left _ (by omega)
+    rw [e]; nlinarith
+  have hμ : sigma K R ^ 2 + 2 * sigma K R + cube K R ≤
+      2 * ((sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2) := by omega
+  have h3 := Nat.mul_le_mul_left Δ hμ
+  have e2 : cube K R - d = Δ := by omega
+  rw [e2]
+  have : 2 * collisionMax K R d ≤
+      2 * ((sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2 * Δ) := by
+    calc 2 * collisionMax K R d ≤ (R * K - d) ^ 2 := hC
+      _ ≤ Δ * (sigma K R ^ 2 + 2 * sigma K R + cube K R) := hsq
+      _ ≤ Δ * (2 * ((sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2)) := h3
+      _ = _ := by ring
+  omega
 
 /-- At maximum defect the collision count is at most `σ_K(R)² / 2`. -/
 theorem two_mul_collisionMax_top_le {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :

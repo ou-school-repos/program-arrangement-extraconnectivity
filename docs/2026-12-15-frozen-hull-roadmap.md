@@ -56,10 +56,11 @@ flowchart TD
 - **Complete special case:** `HullK2All.lean` proves the exact profile of
   `A(n,2)` for every `n ≥ 2` and `1 ≤ R ≤ n(n−1)`. The associated exact
   `κg(A(n,2))` formula is proved in `HullK2Rect.lean` and audited.
-- **Open for `k ≥ 3`:** no sub-quadratic bound on `C_d − C_max` in terms of
-  `D_max − d` is proved. The diagonal lower bound and finite C++ hull scans do
-  not supply this upper bound. The scan supports conjectures only on the
-  enumerated families and parameter ranges.
+- **Fixed `k`: sub-quadratic bound proved** (`LevRudnevSlope.lean`):
+  `2·C_d ≤ (kR − d)²`, giving `μ* = O(R^(2−2/k))`, and `μ* ≥ (1−o(1))·R/k`.
+- **Open for `k ≥ 3`:** closing the gap between `R/k` and `R^(2−2/k)`, and any
+  bound uniform in `k` (for `k ≈ log R` the new bound is no better than
+  `R² − R`).
 - **Codimension-2 work:** identities (a) to (e) are proved in Lean
   (`SliceCodim2.lean`, commit `df74c07`), together with the pair-sum bound
   `I_pq + D_p + D_q ≤ Σ_z(|V_z|² − |V_z|)` (`b997637`). They also pass the
@@ -68,8 +69,7 @@ flowchart TD
 - **What is already known about the slope:** `X + 2D ≤ R² − R` is proved, which
   gives the quadratic threshold `μ ≤ R² − R` (eventual regime
   `R² − R < n − k + 1`). The diagonal lower bound and the linear lower bound on
-  perfect powers are also proved. The open question is a sub-quadratic upper
-  bound between `~R/k` and `R²`.
+  perfect powers are also proved.
 - **Fracture-gap work (`k ≥ 3`, Research modules):** the exact last-coordinate
   recurrence and deficit decomposition (`HullSliceRecurrence.lean`), the
   power-of-two partition arithmetic (`FractureArith.lean`), and in
