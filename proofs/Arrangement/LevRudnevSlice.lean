@@ -178,4 +178,3 @@ theorem alpha_sum : ∀ (d m N : ℕ), (m = 0 ∨ ext (d + 1) m < N) →
           omega
 
 end Arrangement
-
