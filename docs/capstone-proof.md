@@ -8,9 +8,9 @@ Treat 298 as a finite benchmark and conjecture, not as a theorem to be assumed.
 **Active lower-bound work:** `scripts/check_a105_residual_profiles.py` now
 audits all 1,761 sorted ten-slice partitions of 26 against the certified
 `closedTargetsAll` list. It finds 88 uncovered profiles, with maximum slice
-sizes from 12 through 25. The remaining profile cases and the component-volume
-range `26 ≤ r ≤ 15120` for the `κ25` lower bound are being worked on; neither
-lower bound is proved yet.
+sizes from 12 through 25. The volume-26 profile lower bound remains open. The
+component-volume range for the `κ25` lower bound has since been reduced
+unconditionally to `26 ≤ r ≤ 60` by `SliceCascade.lean`.
 
 ## Exact identities and the unresolved term
 
@@ -95,12 +95,42 @@ Consequently, if \(\Phi*{10,5}(r)\ge298\) for every \(26\le r\le60\), then
 \(\kappa*{25}(A(10,5))\ge298\) by `kappa25_A105_ge_298_of_profile_window`. The
 profile lower bounds over that window would imply the extra-connectivity lower
 bound by applying them to a secondary component of a valid extra cut. Proving
-only the \(r=26\) profile cell is insufficient. The complete spectrum in Table 5
-of Chen, Ghorbani, and Wong gives the second-largest eigenvalue of \(A(10,5)\)
-as 20. Expander mixing then yields \(|\partial S|\ge \frac15 r(1-r/30240)\),
-which reaches 298 for \(r\ge1572\) through 15120. This leaves the intermediate
-profile range \(27\le r\le1571\) unresolved. See
-[Chen, Ghorbani, and Wong, _Cyclic decomposition of \(k\)-permutations and eigenvalues of the arrangement graphs_, Table 5](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v20i4p22).
+only the \(r=26\) profile cell is insufficient. The cascade removes the need for
+a spectral tail in this reduction: components larger than 60 are already
+excluded when the cut has at most 297 vertices. Spectral estimates may still be
+useful independently, but the remaining task is the profile window
+`26 ≤ r ≤ 60`.
+
+A seeded local search (`hb_conjecture_check anneal 10 5 26 60 2000 15`) found
+the Hamming-ball boundary for each `R=26..32`; for `R=33..60`, its best-found
+boundaries were all above 298 (from 336 at `R=33` to 603 at `R=60`). This is
+heuristic search evidence only: it gives upper bounds on the minimum profile,
+not lower bounds, and does not discharge any of the Lean residual states.
+
+## Window `27 ≤ r ≤ 60` arithmetic sweep
+
+An exact C++ enumeration of the plain bound `plainBound 9 4 r P a phi94ext`
+(padded ten-slice shapes, feasible pools `P ≥ max slice`, `6P ≥ r`) gives:
+
+- using only the currently certified `phi94ext` values on `1..26` and profile
+  value `0` above `26`, every volume `r ≥ 33` has states below `298`;
+- if one additionally has a lower bound `Φ_{9,4}(q) ≥ 170` for every
+  `27 ≤ q ≤ 60`, then the plain recursion has **no** sub-`298` states for
+  `r = 33,...,60` (minimum `299` at `r=33`);
+- the remaining sub-`298` plain states with that extended profile are
+  confined to `r = 27,...,32` (counts `275, 159, 98, 38, 10, 4`, total `584`),
+  and all of their occupied slices have size at most `26`. They are therefore
+  genuine residuals of the currently certified small-`A(9,4)` table, close in
+  shape to the `r=26` residue (largest slices `21..26` with singleton
+  companions).
+
+The `Φ_{9,4}(q) ≥ 170` hypothesis is an arithmetic target, not yet a Lean
+theorem. A route toward it is: prove plain recursion in `A(9,4)` with
+`φ = phi83better` for slice cap `22` (computed arithmetic minimum `173` on
+`27..60`), and handle a slice of size `23..26` or `≥ 27` via
+`external_neighbors_add_card_ge_slice_boundary` and the corresponding
+`A(8,3)` lower profile. The finite arithmetic checks above are evidence and a
+roadmap; they do not discharge the Lean residual.
 
 ## Next finite steps
 
@@ -110,9 +140,11 @@ profile range \(27\le r\le1571\) unresolved. See
 2. Derive one occupied-slice overlap inequality from the exact empty/occupied
    partition. Evaluate it first on the 307 low states; keep any additional
    structural hypothesis explicit.
-3. Only if the finite benchmark survives those checks, package a complete state
-   certificate in Lean and address the larger component-volume range for
-   \(\kappa\_{25}\).
+3. Continue the exact profile proof on `26 ≤ r ≤ 60`; for `r=26`, combine the
+   existing plain recursion with the rooted residual inequalities. The cascade
+   already handles larger component volumes.
 
-The full conjectural regime map belongs in the paper's outlook, not in this
-finite proof obligation. See the conclusion for that separate research program.
+This benchmark is one instance of the broader open problem of determining
+\(\Phi\_{n,K}(R)\) and \(\kappa_g(A(n,K))\) for finite alphabets where
+injectivity couples coordinates. Closing \(A(10,5)\) would test the slice method
+on a significant instance, but would not settle the general problem.

@@ -48,6 +48,32 @@ The best candidate is `f = R·clog₂R`: it is ℕ-valued, and its observed maxi
 Not proved. `R lg R` and `BL` also stay within C = 2; `2E(R)` and the variant
 with `R − (largest slice)` (ratio 6) do not.
 
+### Coordinate-summed variant (search evidence only)
+
+For each active coordinate `p`, let `B_p = Σ_s b_s^(p)` and let `D_{p,s}` be the
+child σ-deficit. The recurrence search now records the ratio of sums
+
+    2 Σ_p B_p / Σ_p (f(R) − Σ_s f(r_{p,s}) + Δ² − Σ_s D_{p,s}²),
+
+where `p` ranges over nonconstant coordinates. The counting identity behind this
+diagnostic is `Σ_p B_p = Σ_{z outside S, mult(z)≥2} mult(z)`: an exterior vertex
+reached in `c` coordinate directions contributes once for each of its `c`
+directions. Hence `X ≤ Σ_p B_p ≤ 2X`. Averaging avoids choosing one coordinate
+first, but does not prove the potential inequality.
+
+The extended probe (`slice_step_search 800 1/2`, including non-power-of-two
+`R` and `K=32`; see `docs/2026-12-16-coordinate-averaged-slice-probe.md`) kills
+the coordinate-summed route as a bounded-constant step. At the single-star sizes
+`R=K+1`, the summed ratios grow with `K`: for `K=16,R=17` one has `AVG_CL=10/7`
+and for `K=32,R=33` one has `AVG_CL=31/19`, while `AVG_LG` and `AVG_BL` grow
+like `2(K-1)/log K` and `AVG_E=K-1`. Thus no dimension-uniform constant exists
+for these averaged ratios even for `CL`. The individual-coordinate minimum
+columns `STEP_*` remain bounded on the tested range, so pigeonhole over the
+average does not prove the one-slice step. Non-power-of-two composite sizes
+`18=9+9` and `34=17+17` showed no new inflation. The global `ALL_CL` ratio still
+has maximum `4/3` at `K=2,R=2` on this search, but that is evidence only; global
+`ALL_LG=1` is already refuted at `K=2,R=3` (`X=6, Δ=2`).
+
 ### Proved: no logarithm up to the ternary band
 
 For `R ≤ 3·2^(K−1)` and `defect S = E(R)`: `3 X(S) ≤ 2R`
@@ -77,8 +103,8 @@ exact formula (`kappa_two_semicube_plateau`, `SemicubeKappaTwo.lean`), for
 ## 3. `κ_25(A(10,5)) ≥ 298`
 
 The heavy/light slice cascade is now formalized unconditionally in
-`proofs/Arrangement/SliceCascade.lean` (Research library), with thresholds
-`107 → 36 → 14`:
+`proofs/Arrangement/SliceCascade.lean` (Research library), with heavy thresholds
+`14 → 36 → 107` as the cascade rises in dimension:
 
 - `a72_cascade_data`: `|F| ≤ 13` in `A(7,2)` leaves complement `≤ 1`,
   `10|R| ≤ |F|`;
@@ -91,4 +117,18 @@ The heavy/light slice cascade is now formalized unconditionally in
 
 Thus `kappa25_A105_ge_298_of_profile_window` reduces `κ_25(A(10,5)) ≥ 298` to
 `Φ_{10,5}(r) ≥ 298` on `26 ≤ r ≤ 60`. The `R = 26` residual and the remaining
-window values are still open.
+window values are still open. A seeded 2,000-iteration local search found the
+Hamming-ball boundary for each `R=26..32`, and best-found boundaries
+`336,364,360,375,...,603` for `R=33..60`; none was below 298. These are
+heuristic upper bounds only and do not establish profile lower bounds.
+
+## 4. General finite-alphabet capstone
+
+The general goal is to determine `Φ_{n,K}(R)` and `κ_g(A(n,K))` when injectivity
+couples coordinates. `GeneralKappaConjecture` proposes, for `d=min(K,n−K)` and
+`g+1≤2^d`, that `κ_g` equals the minimum binary Hamming-ball boundary over
+component sizes `g+1..2^d`. Its `K=2` case is proved; the `K≥3` statement is
+open. The conjecture would imply the `A(10,5)` benchmark, but that single finite
+case is not the general capstone. Small local searches on `A(5,3)` and `A(6,3)`
+found no counterexample; they do not prove the lower bound or guarantee the
+proposed witness is an extra cut.

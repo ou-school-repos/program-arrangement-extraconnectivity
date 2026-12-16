@@ -33,14 +33,17 @@ program: the large proofs and the unresolved slope problem remain in scope.
    wrapper and `ProofAudit` check. Global `C_max(K,R)` for arbitrary
    `R > 3*2^(K-1)` remains open.
 
-   **Semi-cube puncture evidence (exact collision-table audit, not proof):** the
-   predicted `C_max(K,M-delta)=delta*(K-1)` holds for every tested `1<=delta<s`,
-   where `M` is a closed semi-cube with shortest side `s`:
-   `(K,M,s)=(3,18,2),(3,27,3),(3,36,3),(3,48,3),(3,64,4), (4,16,2),(4,24,2),(4,36,2)`.
-   This is a useful target for the active `SemicubePlateau.lean` erasure
-   argument; the C++ checks do not establish the universal statement.
+   **Semi-cube plateaus are closed for all `K ≥ 2`:** `SemicubeKappa.lean`
+   proves the plateau for `K ≥ 3` at large slack, using `SemicubeList`,
+   `SemicubeBox`, and the erasure bound; `SemicubeKappaTwo.lean` handles `K=2`
+   separately. The remaining global collision question is the orientation of
+   partial slices on unequal-side mixed boxes above the ternary range.
 
-4. **Slope stability: linear upper bound for every fixed `K`.** **Proved in
+4. **Slope stability: linear upper bound for every fixed `K`.** The
+   coordinate-summed one-slice diagnostic was refuted as a bounded-constant
+   route: single-star sets at `R=K+1` make the averaged `CL` ratio grow
+   (`10/7` at `K=16`, `31/19` at `K=32`); see
+   `docs/2026-12-16-coordinate-averaged-slice-probe.md`. **Proved in
    Lean** (`LevRudnevSlopeLinear.lean`): every pair of coordinates satisfies
    `I_pq(W) ≤ 4|W| + Δ²`, where `Δ = U(W) - σ_K(|W|)` (`overlap_le`), so
    `2X ≤ K(K-1)(4R + Δ²)` and `mu*(K,R) ≤ ceil(K(K-1)(4R + cube(K,R))/2)`
@@ -72,8 +75,22 @@ program: the large proofs and the unresolved slope problem remain in scope.
    `SliceCascade.lean` (`a105_cascade_remainder_cap`,
    `kappa25_A105_ge_298_of_profile_window`) reduces `κ₂₅(A(10,5)) ≥ 298` to
    profile bounds on the window `26 ≤ r ≤ 60` (including the `R = 26` residual).
-   See `docs/capstone-proof.md`; this is not being reclassified as a later-paper
-   problem.
+   An exact arithmetic sweep of the plain recursion reduces the window to
+   `r=27..32` if one supplies `Φ_{9,4}(q) ≥ 170` on `27≤q≤60`; with the
+   currently certified small table the `r=33..60` volumes still need that
+   extended child profile. See `docs/capstone-proof.md`; this is not being
+   reclassified as a later-paper problem.
+
+6. **General finite-alphabet capstone.** Beyond the `A(10,5)` benchmark, the
+   program target is a general theorem for `Φ_{n,K}(R)` and `κ_g(A(n,K))` when
+   injectivity couples coordinates (`n<KR`). Paper 2 now states the general
+   conjecture (`κ_g` equals the minimum binary Hamming-ball boundary over
+   `g+1≤r≤2^d`, `d=min(K,n−K)`) as an open problem, with `A(10,5)` explicitly a
+   benchmark instance. A generic PMC conditional-diagnosability bridge from
+   `κ_g` is formalized in `Arrangement/DiagnosabilityBridge.lean` (Research
+   library): the exact formula `κ_g+g` follows from a closed-neighborhood
+   connectivity hypothesis and an attained `g+1`-witness, without specializing
+   to arrangement graphs.
 
 ## Theorem 2.4 and all-volume attainment: completed
 

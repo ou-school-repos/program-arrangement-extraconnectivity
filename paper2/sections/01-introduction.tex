@@ -56,13 +56,17 @@ When $n\ge KR$, coordinate values can be encoded with disjoint symbol
 classes, and the grid projection problem applies exactly. When $n<KR$,
 injectivity couples coordinates: a coordinate fiber omits the symbols already
 used by its root. This is the obstruction behind the separate finite
-alphabet program and the $A(10,5)$ benchmark.
+alphabet program. We state a general finite-alphabet capstone conjecture in
+Section~\ref{sec:p2-frontiers}; the $A(10,5)$ problem is one benchmark case,
+not a replacement for that general target.
 
 For spectral context, Chen, Ghorbani, and Wong established integrality
 properties of arrangement-graph eigenvalues~\cite{chen2014eigenvalues};
 Araujo and Bratten later gave an explicit representation-theoretic spectral
-description~\cite{araujo2017spectra}. The latter perspective is relevant to
-the spectral tail discussed in the finite-alphabet benchmark.
+description~\cite{araujo2017spectra}. The spectrum may give independent
+finite-alphabet bounds; the current heavy/light cascade does not need a
+spectral tail to reduce the $A(10,5)$ extra-connectivity problem to the
+component-size window stated in Section~\ref{sec:p2-frontiers}.
 
 All theorem statements called machine-checked below have corresponding
 declarations in the Lean `Proofs` library and entries in the audit ledger.

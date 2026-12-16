@@ -150,6 +150,7 @@ lean_lib «Research» where
     `Arrangement.FaultResilienceArithmeticResearch,
     `Arrangement.FiberCascadeResearch,
     `Arrangement.ProductShellabilityResearch,
+    `Arrangement.DiagnosabilityBridge,
     `Arrangement.ClaimsResearch,
   ]
 

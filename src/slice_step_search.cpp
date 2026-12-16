@@ -16,6 +16,10 @@
 // Global columns (no slicing; a value above C rules out constant C outright):
 //   ALL_LG: 2X / (R lg R + D^2)      ALL_E: 2X / (2E(R) + D^2)
 // STEP_BL / ALL_BL use f = `sum_bit_length`, STEP_CL / ALL_CL f = R clog2 R.
+// Coordinate-summed columns (sum over all active coordinates p, ratio of sums):
+//   AVG_f: 2 sum_p B_p / sum_p (f(R) - sum_s f(r_{p,s}) + D^2 - sum_s
+//   D_{p,s}^2)
+// for f = R lg R (AVG_LG), 2E(R) (AVG_E), BL(R) (AVG_BL), CL(R) (AVG_CL).
 // "inf" means a positive numerator over a non-positive denominator.
 //
 // Cells with K R <= 12 are exhaustive up to relabelling of symbols (exact
@@ -113,10 +117,10 @@ static void eval(const std::vector<W> &S, ll &D, ll &X, ll sig) {
     for (auto &e : ext)
         X += __builtin_popcount(e.second) - 1;
 }
-constexpr int NC = 10;
-static const char *NAME[NC] = {"STEP_LG", "STEP_E", "STEP_FREE", "SPLIT",
-                               "ALL_LG",  "ALL_E",  "STEP_BL",   "STEP_CL",
-                               "ALL_BL",  "ALL_CL"};
+constexpr int NC = 14;
+static const char *NAME[NC] = {
+    "STEP_LG", "STEP_E", "STEP_FREE", "SPLIT",  "ALL_LG", "ALL_E",  "STEP_BL",
+    "STEP_CL", "ALL_BL", "ALL_CL",    "AVG_LG", "AVG_E",  "AVG_BL", "AVG_CL"};
 using Vals = std::array<double, NC>;
 static ll Eseq(ll R) {
     ll e = 0;
@@ -225,32 +229,36 @@ static Vals score(const std::vector<W> &S) {
     Vals v;
     v.fill(INFINITY);
     bool any = false;
+    double sumB = 0, sumDenLG = 0, sumDenE = 0, sumDenBL = 0, sumDenCL = 0;
     for (int p = 0; p < K; p++) {
         Step t;
         if (!step(S, p, D, t, nullptr))
             continue;
         any = true;
-        v[0] =
-            std::min(v[0], ratio(2.0 * static_cast<double>(t.B), t.ent + t.sq));
-        v[1] = std::min(v[1],
-                        ratio(2.0 * static_cast<double>(t.B), t.entE + t.sq));
-        v[2] = std::min(v[2], ratio(2.0 * static_cast<double>(t.B),
-                                    R - static_cast<double>(t.M) + t.sq));
+        const double num = 2.0 * static_cast<double>(t.B);
+        v[0] = std::min(v[0], ratio(num, t.ent + t.sq));
+        v[1] = std::min(v[1], ratio(num, t.entE + t.sq));
+        v[2] = std::min(v[2], ratio(num, R - static_cast<double>(t.M) + t.sq));
         v[3] =
             std::min(v[3], ratio(double(t.B - t.B0),
                                  (R - static_cast<double>(t.M)) * std::log2(R) +
                                      static_cast<double>(t.D0)));
-    }
-    for (int p = 0; p < K; p++) {
-        Step t;
-        if (!step(S, p, D, t, nullptr))
-            continue;
-        const double num = 2.0 * static_cast<double>(t.B);
         v[6] = std::min(v[6], ratio(num, t.entB + t.sq));
         v[7] = std::min(v[7], ratio(num, t.entC + t.sq));
+        sumB += static_cast<double>(t.B);
+        sumDenLG += t.ent + t.sq;
+        sumDenE += t.entE + t.sq;
+        sumDenBL += t.entB + t.sq;
+        sumDenCL += t.entC + t.sq;
     }
     if (!any)
         v.fill(0);
+    else {
+        v[10] = ratio(2.0 * sumB, sumDenLG);
+        v[11] = ratio(2.0 * sumB, sumDenE);
+        v[12] = ratio(2.0 * sumB, sumDenBL);
+        v[13] = ratio(2.0 * sumB, sumDenCL);
+    }
     v[4] = ratio(2.0 * static_cast<double>(X),
                  R * std::log2(R) +
                      static_cast<double>(D) * static_cast<double>(D));
@@ -367,6 +375,29 @@ static void climb(int K, int R, long iters, std::mt19937 &rng, Best &best) {
             }
         }
 }
+// Stars with R-1 leaves spread evenly over the K coordinates: a base word,
+// plus leaves each changing one coordinate to a fresh coordinate-local symbol.
+// Single stars (R = K+1) are the extremal sets for the coordinate-summed
+// columns at K = 8, 16, 32.
+static void stars(int K, int R, Best &best) {
+    const int leaves = R - 1;
+    const int maxm = (leaves + K - 1) / K;
+    if (K * (maxm + 1) > 250)
+        return;
+    const int stride = maxm + 1;
+    W base(K, 0);
+    for (int p = 0; p < K; p++)
+        base[p] = static_cast<char>(p * stride);
+    std::vector<W> S{base};
+    std::vector<int> seen(K, 0);
+    for (int l = 0; l < leaves; l++) {
+        int p = l % K;
+        W v = base;
+        v[p] = static_cast<char>(p * stride + 1 + seen[p]++);
+        S.push_back(v);
+    }
+    best.add(S, score(S));
+}
 // Lopsided sets: R-1 points of a box plus one point with a new symbol in
 // coordinate 0, the rest of its word chosen greedily to maximise the score.
 static void lopsided(int K, int R, std::mt19937 &rng, Best &best) {
@@ -408,16 +439,22 @@ int main(int argc, char **argv) {
     for (const char *n : NAME)
         printf(" %9s", n);
     printf("  recurrence\n");
-    for (int R : {2, 3, 4, 5, 6, 7, 8, 16, 32, 64})
-        for (int K : {2, 3, 4, 6, 8, 12, 16}) {
+    for (int R : {2,  3,  4,  5,  6,  7,  8,  9,  10, 12, 15,
+                  16, 17, 18, 24, 32, 33, 34, 40, 48, 64})
+        for (int K : {2, 3, 4, 6, 8, 12, 16, 32}) {
             Best best;
             const bool exact = K * R <= 12;
             if (exact) {
                 std::vector<W> S;
                 W cur;
                 exhaust(K, R, S, cur, 0, best);
-            } else
-                climb(K, R, R > 16 || K > 8 ? iters / 4 : iters, rng, best);
+            } else {
+                long eff = R > 16 || K > 8 ? iters / 4 : iters;
+                if (K > 16)
+                    eff = std::max(1L, iters / 16);
+                climb(K, R, eff, rng, best);
+            }
+            stars(K, R, best);
             if (!exact)
                 lopsided(K, R, rng, best);
             bool ok = true;
@@ -434,6 +471,20 @@ int main(int argc, char **argv) {
                     for (unsigned char c : v)
                         printf(" %d", c);
                     printf(" )\n");
+                }
+            }
+            for (int col : {4, 10, 13}) {
+                const double thr = col == 13 ? 4.0 / 3.0 : 1.0;
+                if (best.v[col] > thr + 1e-12 && !best.wit[col].empty()) {
+                    printf("WITNESS %s K=%d R=%d ratio=%.9f mode=%s\n",
+                           NAME[col], K, R, best.v[col],
+                           exact ? "exact" : "climb");
+                    for (const auto &v : best.wit[col]) {
+                        printf("  (");
+                        for (unsigned char c : v)
+                            printf(" %d", c);
+                        printf(" )\n");
+                    }
                 }
             }
             fflush(stdout);
