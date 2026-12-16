@@ -124,6 +124,13 @@ session keeps the hull/tail-gluing/wiring line. Concrete obligations, in order:
    `A(10,5)` star-breaking cut is the one finished instance; generalising it is
    the witness work.
 
+   **Lead checked (`scripts/check_fiber_cut_bound.py`):** the fiber bound
+   `(n−k+1)·U_p(C) ≤ |C| + |∂C|` is in fact an exact per-coordinate equality
+   `(n−k+1)·U_p = |C| + #{w ∈ ∂C : p ∈ mult(w)}`; summing over `p` is the score
+   identity. So it adds no new constraint; all the content sits in bounding the
+   collision term `X`, i.e. the slope wall. Still open: several surviving
+   components, a root-graph structure like `k=2`, and concavity of `Φ`.
+
 Each step gets a Lean statement or a scripted check before the next starts; no
 step is parked as future work.
 
