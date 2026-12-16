@@ -1,0 +1,47 @@
+\section{Large-slack extra-connectivity}
+\label{sec:p2-kappa}
+
+The collision bound converts the root score into exact boundary values for
+the binary and ternary witnesses. A separate component-size argument proves
+that, at sufficiently large slack, no larger surviving component can improve
+on those cuts. The resulting hypotheses are polynomial in $(g+1)K$; this
+paper does not claim the same formulas at arbitrary slack.
+
+\begin{theorem}[Binary and ternary exact range]
+Fix $K\ge3$ and write $m=n-K$. In the binary range $1\le R\le2^K$, if
+$m\ge(2^K K)^4$, the exact $\kappa_{R-1}$ value is the Hamming-profile
+boundary, except that $R=2^K-1$ and $R=2^K$ share the closed-cube value. In
+the ternary range $2^K<R\le3\cdot2^{K-1}$, if
+$m\ge(3\cdot2^{K-1}K)^4$, the exact $\kappa_{R-1}$ value is the
+ternary-profile boundary, with the final two thresholds sharing the closed
+mixed-box value.
+\end{theorem}
+
+The exact endpoint statements include
+\[
+ \kappa_{2^K-2}=\kappa_{2^K-1}=\Phi_{n,K}(2^K),
+ \qquad
+ \kappa_{3\cdot2^{K-1}-2}=\kappa_{3\cdot2^{K-1}-1}
+ =\Phi_{n,K}(3\cdot2^{K-1}),
+\]
+under the same large-slack assumptions. These are plateaus in the
+extra-connectivity parameter: the largest component witnesses at the closed
+box endpoint control the minimum for the preceding component-size thresholds.
+
+For arbitrary fixed $g$, the leading coefficient is also determined. Put
+$A=g+1$, $B_0=KA$, and $M=\lfloor B_0^2/4\rfloor$. If $m=n-K\ge B_0^4$,
+then
+\[
+ (m+1)\sig_K(A)-M(M+K)
+ \le \kappa_g(A(K+m,K))
+ \le (m+1)\sig_K(A)-AK.
+\]
+In particular,
+\[
+ \lim_{n\to\infty}\frac{\kappa_g(A(n,K))}{n}=\sig_K(g+1)
+ \quad(K\ge3,\ g\ge0).
+\]
+This is a leading-order result for all $g$, not an exact finite-slack formula.
+The binary/ternary exact formulas and the all-$g$ sandwich are machine checked
+in \texttt{KappaRangeClosed.lean}, \texttt{KappaTernaryClosed.lean}, and
+\texttt{KappaAllG.lean}.

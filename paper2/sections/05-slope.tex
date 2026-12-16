@@ -1,0 +1,59 @@
+\section{Slope stability and exact profiles at linear slack}
+\label{sec:p2-slope}
+
+Write $\Delta(S)=U(S)-\sig_K(|S|)\ge0$ for the excess root count above the
+minimum projection sum. For a fixed volume, the slope threshold
+$\mu^*(K,R)$ is the least coefficient for which the maximum collision at
+defect $d$ is dominated by $\mu^*(K,R)(D_{\max}(K,R)-d)$ at every lower
+defect.
+
+The all-volume root-deficit decomposition splits $\Delta(S)$ under slicing
+into pool excess, the slack in the projection partition inequality, and the
+sum of child deficits. Each term is nonnegative. Slicing repeatedly down to
+two coordinates gives the overlap estimate
+\[
+ I_{pq}(S)\le4|S|+\Delta(S)^2,
+ \qquad
+ 2X(S)\le K(K-1)(4|S|+\Delta(S)^2).
+\]
+The factor $K(K-1)$ is the current dimension dependence in the proof.
+
+\begin{theorem}[Fixed-dimension linear slope]
+For $K\ge1$ and $R\ge1$,
+\[
+ \mu^*(K,R)\le
+ \left\lceil\frac{(K^2-K)(4R+\operatorname{cube}(K,R))}{2}\right\rceil,
+\]
+and for $K\ge2$ and $R>(K2^K)^K$,
+\[
+ R\le2K\mu^*(K,R).
+\]
+Consequently, for each fixed $K\ge2$,
+$\mu^*(K,R)=\Theta_K(R)$ as $R\to\infty$.
+\end{theorem}
+
+The lower estimate is fully compatible with a manuscript theorem: it follows
+from the machine-checked finite inequality
+\[
+ 2(R^2-R)\le\sig_K(R)^2+2\mu^*(K,R)\operatorname{cube}(K,R)
+\]
+and the explicit large-$R$ estimate $2\sig_K(R)<R$. The Lean declaration
+\texttt{slope\_linear\_lower\_bound} packages that implication; the
+asymptotic notation is simply its fixed-$K$ corollary. The upper and lower
+bounds have different $K$-dependence, so they do not settle the uniform
+dimension problem.
+
+The top collision maximum itself satisfies
+$C_{\max}(K,R)\le2(K^2-K)R$. Also, once
+\[
+ n-K+1\ge
+ \left\lceil\frac{(K^2-K)(4R+\operatorname{cube}(K,R))}{2}\right\rceil,
+ \qquad n\ge KR,
+\]
+the exact finite profile is
+\[
+ \Phi_{n,K}(R)=(n-K+1)\sig_K(R)-RK-C_{\max}(K,R).
+\]
+Thus the profile stabilizes at linear, rather than quadratic, slack in $R$
+for each fixed dimension. These bounds are audited in
+\texttt{LevRudnevSlopeSharp.lean}.

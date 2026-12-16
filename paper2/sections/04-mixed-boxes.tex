@@ -1,0 +1,33 @@
+\section{Mixed boxes and collision anisotropy}
+\label{sec:p2-mixed}
+
+Above the ternary range, the cube-order family still determines maximum
+defect, but it need not maximize the collision correction. A closed
+semi-cube can have unequal side lengths, and the orientation of a partial
+face then affects its weighted root contribution.
+
+\begin{theorem}[Mixed-box fiber identity]
+Let $P$ be a product box with pairwise disjoint coordinate pools of sizes
+$c_1,\ldots,c_K$, and let $Q\subseteq P$ be a slice avoiding the symbol
+used for the lift. If $b=|Q|$, then
+\[
+ X(\operatorname{lift}(Q))+|\bd_{\rm slice}(Q)\cap P|
+ =\sum_{p=1}^K\big(c_p|\pi_p(Q)|-b\big).
+\]
+\end{theorem}
+
+The weights $c_p$ show why equal-defect slices can have different collision
+counts. On a $3\times2$ pool, a two-point slice varying in the short
+direction has projection sizes $(1,2)$ and weighted contribution
+$3(1)+2(2)-4=3$. Rotating it to projection sizes $(2,1)$ gives
+$3(2)+2(1)-4=4$. The latter orientation has more collisions while preserving
+the same unweighted projection sum.
+
+This identity is local; it does not yet identify the global maximum
+$C_{\max}(K,R)$ for arbitrary $R>3\cdot2^{K-1}$. The exact statement is
+formalized in \texttt{MixedBoxFiberExact.lean}. The distinction between this
+grid-product identity and compression in a finite partial-permutation space
+is essential: coordinatewise fiber replacement can violate injectivity.
+Product-graph compression results such as those of Bollob\'as and Leader
+\cite{bollobas1991vertex} therefore do not directly supply a finite-alphabet
+compression theorem for arrangement graphs.

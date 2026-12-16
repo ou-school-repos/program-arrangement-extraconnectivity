@@ -296,6 +296,12 @@ paper:	##H @General Build the LaTeX paper (paper/paper.tex)
 		pdflatex -interaction=nonstopmode paper.tex
 	@$(call print_success,Paper built: docs/paper/paper.pdf)
 
+.PHONY: paper2
+paper2:	##H @General Build the Paper 2 LaTeX draft (paper2/paper2.tex)
+	@$(call print_info,Building Paper 2)
+	cd paper2 && latexmk -pdf -interaction=nonstopmode -halt-on-error paper2.tex
+	@$(call print_success,Paper 2 built: paper2/paper2.pdf)
+
 .PHONY: _paper/docs
 _paper/docs: $(DOCS_PDF)	##H @General Generate PDF docs from .md files
 

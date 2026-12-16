@@ -1,0 +1,73 @@
+\section{Three active frontiers}
+\label{sec:p2-frontiers}
+
+The results above leave several substantial questions. They are active parts
+of the Paper 2 program: each is a concrete obstruction to a stronger general
+theory, and each has a computational or formal starting point.
+
+\begin{problem}[Dimension-uniform slope stability]
+Can the fixed-$K$ estimate be replaced by
+\[
+ \mu^*(K,R)\le C R
+\]
+with an absolute constant $C$ independent of both $K$ and $R$? A sharper
+candidate uses $R/\min(K,\log_2 R)$, matching the known diagonal scale in the
+binary regime and the fixed-dimension lower scale for large $R$. The present
+proof sums a two-coordinate overlap bound over all coordinate pairs; it is
+unclear whether the true aggregate overlap is dimension independent. The
+current C++ search probes $2X$ against $R\log_2(R+1)+\Delta^2$ over growing
+dimensions. A proof must control shared $(K-2)$-coordinate data rather than
+counting every root pair independently.
+\end{problem}
+
+\begin{problem}[Collision maxima beyond the ternary range]
+Determine $C_{\max}(K,R)$ among maximum-defect sets when
+$R>3\cdot2^{K-1}$. The mixed-box identity reduces a partial-face contribution
+to a weighted projection sum, but its optimal orientation varies with the
+side lengths. A useful first theorem would characterize the maximizing
+orientation for one partial face of a semi-cube; the global problem must also
+show which cube-order slice decompositions suffice. Exact tables through
+moderate $R$ and the semi-cube puncture checks suggest plateaus of width equal
+to the shortest side, but this pattern is not asserted as a theorem here.
+\end{problem}
+
+The current exact collision-table program gives a more specific test of the
+plateau conjecture. For the listed closed semi-cubes $M$, the shortest side
+$s$ is the number of consecutive volumes in the proposed plateau, and the
+exact top-collision audit returns the puncture values shown below.
+\[
+\begin{array}{c|c|c|c}
+ K&M&s& C_{\max}(K,M-\delta),\quad 1\le\delta<s\\ \hline
+ 3&18&2&2\\
+ 3&27&3&2,4\\
+ 3&36&3&2,4\\
+ 3&48&3&2,4\\
+ 3&64&4&2,4,6\\
+ 4&16&2&3\\
+ 4&24&2&3\\
+ 4&36&2&3
+\end{array}
+\]
+These values match $C_{\max}(K,M-\delta)=\delta(K-1)$ on this sample.
+They are computational evidence from \texttt{cmax\_exact.cpp}, not a proof
+for arbitrary $K$, semi-cube side lengths, or all maximum-defect
+configurations. The staged \texttt{semicube\_rigidity\_check.cpp} is testing
+the corresponding erasure mechanism directly.
+
+\begin{problem}[Finite alphabets and the $A(10,5)$ lower bound]
+The cube-order theorem uses a frozen alphabet with $n\ge KR$. It does not
+settle $\Phi_{10,5}(26)$ or $\kappa_{25}(A(10,5))$, where injectivity
+constraints couple the coordinates. The proved upper bound is
+$\kappa_{25}(A(10,5))\le298$; the lower bound $\Phi_{10,5}(r)\ge298$ over
+the full relevant range remains to be certified. The current route combines
+the residual cases $R=26$ through $32$, a fiber cascade for intermediate
+component sizes, and the spectral tail from the arrangement-graph
+eigenvalue bound \cite{chen2013cyclic}. The goal is a complete finite
+certificate, with every residual state accounted for.
+\end{problem}
+
+These questions interact. A uniform overlap inequality would sharpen the
+slope threshold and the linear-slack profile theorem. A global mixed-box
+collision law would turn the leading projection formula into exact profiles
+at further volumes. Finite-alphabet shadow theory would address the precise
+obstruction that remains invisible in the frozen grid model.

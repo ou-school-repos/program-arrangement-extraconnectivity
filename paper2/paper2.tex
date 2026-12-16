@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Open problem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newcommand{\N}{\mathbb N}
+\newcommand{\sig}{\sigma}
+\newcommand{\E}{E}
+\newcommand{\bd}{\partial}
+\newcommand{\kappaextra}{\kappa}
+\title{All-Volume Defect, Extra-Connectivity, and Slope Stability\ in Arrangement Graphs}
+\author{Shane Jaroch\\Oakland University}
+\date{\today}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the external vertex boundary of subsets of the arrangement graph
+$A(n,K)$, whose vertices are injective $K$-words over an $n$-symbol alphabet.
+Our results connect this finite-alphabet problem to projection minimization in
+the integer grid, then use exact slice and collision identities to obtain
+large-slack extra-connectivity formulas. We formalize the Lev--Rudnev
+projection theorem and its partition inequality, obtaining the exact maximum
+root defect at every volume. We also determine the maximum-defect collision
+count through the binary and ternary ranges, prove exact large-slack
+$\kappa_g$ formulas there, and establish linear slope stability for each
+fixed dimension. An exact weighted fiber identity explains why mixed boxes
+produce orientation effects beyond the ternary range. The paper closes with
+three active boundaries of the theory: a dimension-uniform slope estimate,
+global collision optimization beyond the ternary range, and finite-alphabet
+lower bounds including $A(10,5)$.
+\end{abstract}
+
+\input{sections/00-introduction}
+\input{sections/01-projection-defect}
+\input{sections/02-fracture-collisions}
+\input{sections/03-extra-connectivity}
+\input{sections/04-mixed-boxes}
+\input{sections/05-slope}
+\input{sections/06-frontiers}
+
+\section*{Machine-checked theorem ledger}
+The formal statements are maintained in the project theorem ledger
+\texttt{proofs/Arrangement/Claims.lean}; checked declarations are audited by
+\texttt{proofs/Arrangement/ProofAudit.lean}. The corresponding Lean modules
+are identified in each section. Computations cited below are reproducible
+checks and are not used as substitutes for the stated proofs.
+
+\bibliographystyle{plain}
+\bibliography{../paper/references}
+\end{document}

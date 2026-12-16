@@ -1,0 +1,46 @@
+\section{Introduction}
+
+For $n\ge K$, the arrangement graph $A(n,K)$ has as vertices the injective
+words $v=(v_1,\ldots,v_K)$ in $[n]^K$; two words are adjacent when they differ
+in one coordinate. For a vertex set $S$, write $\bd S$ for its external
+vertex boundary and
+\[
+  \Phi_{n,K}(R)=\min\{|\bd S|:S\subseteq V(A(n,K)),\ |S|=R\}.
+\]
+The $g$-extra connectivity $\kappa_g(A(n,K))$ is the smallest size of a
+vertex cut whose deletion leaves every remaining component with more than
+$g$ vertices.
+
+The central statistic in this paper is the number of distinct coordinate
+roots of $S$. Deleting coordinate $p$ defines the projection $\pi_p(S)$,
+and we put
+\[
+ U(S)=\sum_{p=1}^K |\pi_p(S)|,\qquad D(S)=K|S|-U(S).
+\]
+The defect rewards repeated roots. It is linked exactly to the external
+boundary by a collision correction, so the problem separates into a leading
+projection term and a finer collision term.
+
+The work has five connected parts. First, we prove the all-volume
+projection-sum extremal theorem in Lean, following the cube-order framework of
+Lev and Rudnev \cite{lev2018projections}, itself related to grid
+isoperimetry \cite{bollobas1991grid}. Second, we determine maximum defect
+and maximum collisions throughout the range where the binary/ternary
+constructions attain the universal defect ceiling. Third, we turn those
+profile results into exact large-slack extra-connectivity formulas and an
+all-$g$ leading-coefficient theorem. Fourth, we prove an exact weighted
+fiber identity for mixed boxes, exposing the axis dependence of collision
+maximization. Fifth, we prove $\mu^*(K,R)=\Theta_K(R)$ and give an exact
+linear-slack profile formula.
+
+The frozen-alphabet theorem is not a finite-alphabet compression theorem.
+When $n\ge KR$, coordinate values can be encoded with disjoint symbol
+classes, and the grid projection problem applies exactly. When $n<KR$,
+injectivity couples coordinates: a coordinate fiber omits the symbols already
+used by its root. This is the obstruction behind the separate finite
+alphabet program and the $A(10,5)$ benchmark.
+
+All theorem statements called machine-checked below have corresponding
+declarations in the Lean `Proofs` library and entries in the audit ledger.
+The exact hypotheses, especially the slack thresholds, are part of each
+statement and are not suppressed by the asymptotic discussion.
