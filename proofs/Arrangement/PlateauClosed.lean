@@ -30,6 +30,7 @@ theorem hX_of_rigidity {N j : ℕ} (hj : 1 ≤ j)
 theorem kappa_plateau_closed {n' j : ℕ} (hj : 1 ≤ j)
     (hm : (2 ^ ((j + 1) + 1) * ((j + 1) + 1)) ^ 4 ≤ n' - (j + 1)) :
     ∃ B : Finset (ArrVertex (n' + 1) ((j + 1) + 1)),
+      Claims.PaperLevel.IsBox ((j + 1) + 1) B ∧ B.card = 2 ^ ((j + 1) + 1) ∧
       kappa (2 ^ ((j + 1) + 1) - 2) (n' + 1) ((j + 1) + 1) = (external_neighbors B : ℕ∞) ∧
       kappa (2 ^ ((j + 1) + 1) - 1) (n' + 1) ((j + 1) + 1) = (external_neighbors B : ℕ∞) := by
   have h2 : 2 ≤ 2 ^ ((j + 1) + 1) := by
@@ -47,6 +48,6 @@ theorem kappa_plateau_closed {n' j : ℕ} (hj : 1 ≤ j)
       W.card = 2 ^ ((j + 1) + 1) - 1 →
       DefectVal (2 ^ ((j + 1) + 1) - 1) W = E_seq (2 ^ ((j + 1) + 1) - 1) →
       cross_collisions W ≤ j + 1 := fun W hW hD => hX_of_rigidity hj W hW hD
-  refine ⟨B, kappa_plateau (by omega) hB hcard hm hX, ?_⟩
+  refine ⟨B, hB, hcard, kappa_plateau (by omega) hB hcard hm hX, ?_⟩
   exact kappa_pow_two_exact (by omega) (by omega) hB hcard hm
 end Arrangement.ExtraConnectivity
