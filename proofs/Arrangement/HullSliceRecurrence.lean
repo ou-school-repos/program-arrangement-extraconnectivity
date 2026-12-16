@@ -177,6 +177,81 @@ theorem defect_slice_recurrence (S : Finset (ArrVertex n (k + 1))) :
   have h5 : S.card * (k + 1) = S.card * k + S.card := by ring
   omega
 
+/-- The largest last-coordinate slice size. -/
+def maxSliceSize (S : Finset (ArrVertex n (k + 1))) : ℕ :=
+  ((List.finRange n).map (fun s => (sliceAt S s).card)).foldr max 0
+
+lemma foldr_max_le_of_forall (l : List ℕ) (y : ℕ) (h : ∀ x ∈ l, x ≤ y) :
+    l.foldr max 0 ≤ y := by
+  induction l with
+  | nil => simp
+  | cons a t ih =>
+    simp only [List.foldr]
+    exact max_le (h a (by simp)) (ih (fun x hx => h x (by simp [hx])))
+
+lemma sliceAt_subset_pool (S : Finset (ArrVertex n (k + 1))) (s : Fin n) :
+    sliceAt S s ⊆ projectionPool S := by
+  intro q hq
+  obtain ⟨v, hv, -, hp⟩ := mem_sliceAt.mp hq
+  exact mem_projectionPool.mpr ⟨v, hv, hp⟩
+
+lemma card_sliceAt_le_pool (S : Finset (ArrVertex n (k + 1))) (s : Fin n) :
+    (sliceAt S s).card ≤ (projectionPool S).card :=
+  Finset.card_le_card (sliceAt_subset_pool S s)
+
+lemma maxSliceSize_le_pool (S : Finset (ArrVertex n (k + 1))) :
+    maxSliceSize S ≤ (projectionPool S).card := by
+  apply foldr_max_le_of_forall
+  intro x hx
+  obtain ⟨s, -, rfl⟩ := List.mem_map.mp hx
+  exact card_sliceAt_le_pool S s
+
+lemma sum_E_seq_slice_le (S : Finset (ArrVertex n (k + 1))) :
+    (S.card - maxSliceSize S) + ∑ s : Fin n, E_seq (sliceAt S s).card ≤
+      E_seq S.card := by
+  have hM : maxSliceSize S ≤ S.card :=
+    (maxSliceSize_le_pool S).trans (card_pool_le S)
+  have key := E_seq_list_sum_le
+    ((List.finRange n).map (fun s => (sliceAt S s).card)) (maxSliceSize S) le_rfl
+  have h1 : (((List.finRange n).map (fun s => (sliceAt S s).card)).map E_seq).sum =
+      ∑ s : Fin n, E_seq (sliceAt S s).card := by
+    rw [Fin.sum_univ_def, List.map_map]; rfl
+  have h2 : ((List.finRange n).map (fun s => (sliceAt S s).card)).sum = S.card := by
+    rw [← Fin.sum_univ_def]; exact sum_card_sliceAt S
+  rw [h1, h2] at key
+  omega
+
+/-- **Deficit decomposition.** With `Δ(W) = E(|W|) − D(W)`, for `S ⊆ A(n,k+1)`:
+`Δ(S) = (|P| − M) + Γ + Σ_s Δ(Q_s)` where `M` is the largest slice size and
+`Γ = E(|S|) − ((|S| − M) + Σ_s E(|Q_s|))`; each of the three terms is a
+natural-number difference of ordered quantities (so all are nonnegative). -/
+theorem deficit_slice_decomposition (S : Finset (ArrVertex n (k + 1))) :
+    maxSliceSize S ≤ (projectionPool S).card ∧
+    (S.card - maxSliceSize S) + ∑ s : Fin n, E_seq (sliceAt S s).card ≤
+      E_seq S.card ∧
+    E_seq S.card - (S.card * (k + 1) - sum_unique_roots S) =
+      ((projectionPool S).card - maxSliceSize S) +
+      (E_seq S.card -
+        ((S.card - maxSliceSize S) + ∑ s : Fin n, E_seq (sliceAt S s).card)) +
+      ∑ s : Fin n, (E_seq (sliceAt S s).card -
+        ((sliceAt S s).card * k - sum_unique_roots (sliceAt S s))) := by
+  refine ⟨maxSliceSize_le_pool S, sum_E_seq_slice_le S, ?_⟩
+  have hD : ∀ {m : ℕ} (W : Finset (ArrVertex n m)),
+      W.card * m - sum_unique_roots W ≤ E_seq W.card := by
+    intro m W
+    have := sum_unique_roots_lower_bound W.card W rfl
+    omega
+  have hrec := defect_slice_recurrence S
+  have hM := maxSliceSize_le_pool S
+  have hP := card_pool_le S
+  have hE := sum_E_seq_slice_le S
+  have hDS := hD S
+  have hsum : ∑ s : Fin n, ((sliceAt S s).card * k - sum_unique_roots (sliceAt S s)) ≤
+      ∑ s : Fin n, E_seq (sliceAt S s).card :=
+    Finset.sum_le_sum (fun s _ => hD (sliceAt S s))
+  rw [Finset.sum_tsub_distrib _ (fun s _ => hD (sliceAt S s))]
+  omega
+
 end
 
 end Arrangement
