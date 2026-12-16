@@ -47,7 +47,7 @@ theorem kappa_two_semicube_plateau {n s i g : ℕ} (hn : 2 ≤ n) (hs : 1 ≤ s)
     (hG : (s + 1) ^ i * s ^ (2 - i) ≤ G n) :
     kappa g n 2 = ((min (rectBoundary n (boxSigma 2 s i)) (rectBoundary n n) : ℕ) : ℕ∞) := by
   have hbox : boxSigma 2 s i = 2 * s + i := by
-    interval_cases i <;> simp [boxSigma] <;> ring
+    interval_cases i <;> simp [boxSigma]; ring
   rw [kappa_two_formula hn (by omega), hbox,
     sStar_semicube hs hi (r := g + 1) (by omega) (by omega)]
 

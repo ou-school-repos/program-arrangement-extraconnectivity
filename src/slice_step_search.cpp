@@ -15,6 +15,7 @@
 // (STEP_FREE telescopes to a sum over the slicing tree, not to a log-free one.)
 // Global columns (no slicing; a value above C rules out constant C outright):
 //   ALL_LG: 2X / (R lg R + D^2)      ALL_E: 2X / (2E(R) + D^2)
+// STEP_BL / ALL_BL use f = `sum_bit_length`, STEP_CL / ALL_CL f = R clog2 R.
 // "inf" means a positive numerator over a non-positive denominator.
 //
 // Cells with K R <= 12 are exhaustive up to relabelling of symbols (exact
@@ -112,15 +113,29 @@ static void eval(const std::vector<W> &S, ll &D, ll &X, ll sig) {
     for (auto &e : ext)
         X += __builtin_popcount(e.second) - 1;
 }
-constexpr int NC = 6;
-static const char *NAME[NC] = {"STEP_LG", "STEP_E", "STEP_FREE",
-                               "SPLIT",   "ALL_LG", "ALL_E"};
+constexpr int NC = 10;
+static const char *NAME[NC] = {"STEP_LG", "STEP_E", "STEP_FREE", "SPLIT",
+                               "ALL_LG",  "ALL_E",  "STEP_BL",   "STEP_CL",
+                               "ALL_BL",  "ALL_CL"};
 using Vals = std::array<double, NC>;
 static ll Eseq(ll R) {
     ll e = 0;
     for (ll i = 0; i < R; i++)
         e += __builtin_popcountll(i);
     return e;
+}
+// sum of the binary lengths of 0..R-1 (`sum_bit_length`)
+static ll BL(ll R) {
+    ll e = 0;
+    for (ll i = 0; i < R; i++)
+        e += i ? 64 - __builtin_clzll(i) : 0;
+    return e;
+}
+static ll CL(ll R) { // R * clog2 R
+    int c = 0;
+    while ((1LL << c) < R)
+        c++;
+    return R * c;
 }
 static double ratio(double num, double den) {
     if (num <= 0)
@@ -129,7 +144,7 @@ static double ratio(double num, double den) {
 }
 struct Step {
     ll B = 0, B0 = 0, M = 0, D0 = 0;
-    double ent = 0, entE = 0, sq = 0;
+    double ent = 0, entE = 0, entB = 0, entC = 0, sq = 0;
 };
 static ll roots(const std::vector<W> &S) {
     if (S.empty())
@@ -165,6 +180,8 @@ static bool step(const std::vector<W> &S, int p, ll D, Step &out,
     double &ent = out.ent, &sq = out.sq;
     ent = static_cast<double>(R) * std::log2(double(R));
     out.entE = 2.0 * static_cast<double>(Eseq(R));
+    out.entB = static_cast<double>(BL(R));
+    out.entC = static_cast<double>(CL(R));
     sq = double(D) * double(D);
     for (auto &kv : Q) {
         const char s = static_cast<char>(kv.first);
@@ -189,6 +206,8 @@ static bool step(const std::vector<W> &S, int p, ll D, Step &out,
         B += b;
         ent -= static_cast<double>(r) * std::log2(double(r));
         out.entE -= 2.0 * static_cast<double>(Eseq(r));
+        out.entB -= static_cast<double>(BL(r));
+        out.entC -= static_cast<double>(CL(r));
         sq -= double(d) * double(d);
         if (r > M)
             M = r, B0 = b, D0 = d;
@@ -211,17 +230,24 @@ static Vals score(const std::vector<W> &S) {
         if (!step(S, p, D, t, nullptr))
             continue;
         any = true;
-        v[0] = std::min(v[0],
-                        ratio(2.0 * static_cast<double>(t.B), t.ent + t.sq));
+        v[0] =
+            std::min(v[0], ratio(2.0 * static_cast<double>(t.B), t.ent + t.sq));
         v[1] = std::min(v[1],
                         ratio(2.0 * static_cast<double>(t.B), t.entE + t.sq));
-        v[2] = std::min(
-            v[2], ratio(2.0 * static_cast<double>(t.B),
-                        R - static_cast<double>(t.M) + t.sq));
-        v[3] = std::min(
-            v[3], ratio(double(t.B - t.B0),
-                        (R - static_cast<double>(t.M)) * std::log2(R) +
-                            static_cast<double>(t.D0)));
+        v[2] = std::min(v[2], ratio(2.0 * static_cast<double>(t.B),
+                                    R - static_cast<double>(t.M) + t.sq));
+        v[3] =
+            std::min(v[3], ratio(double(t.B - t.B0),
+                                 (R - static_cast<double>(t.M)) * std::log2(R) +
+                                     static_cast<double>(t.D0)));
+    }
+    for (int p = 0; p < K; p++) {
+        Step t;
+        if (!step(S, p, D, t, nullptr))
+            continue;
+        const double num = 2.0 * static_cast<double>(t.B);
+        v[6] = std::min(v[6], ratio(num, t.entB + t.sq));
+        v[7] = std::min(v[7], ratio(num, t.entC + t.sq));
     }
     if (!any)
         v.fill(0);
@@ -231,6 +257,11 @@ static Vals score(const std::vector<W> &S) {
     v[5] = ratio(2.0 * static_cast<double>(X),
                  2.0 * static_cast<double>(Eseq(S.size())) +
                      static_cast<double>(D) * static_cast<double>(D));
+    const double d2 = static_cast<double>(D) * static_cast<double>(D);
+    v[8] = ratio(2.0 * static_cast<double>(X),
+                 static_cast<double>(BL(S.size())) + d2);
+    v[9] = ratio(2.0 * static_cast<double>(X),
+                 static_cast<double>(CL(S.size())) + d2);
     return v;
 }
 // X(S) = sum X(Q_s) + sum b_s on every coordinate of S
@@ -336,11 +367,45 @@ static void climb(int K, int R, long iters, std::mt19937 &rng, Best &best) {
             }
         }
 }
+// Lopsided sets: R-1 points of a box plus one point with a new symbol in
+// coordinate 0, the rest of its word chosen greedily to maximise the score.
+static void lopsided(int K, int R, std::mt19937 &rng, Best &best) {
+    auto draw = [&rng]() { return rng(); };
+    for (int b = 2; b <= 3; b++) {
+        if (ipw(b, K) < R - 1)
+            continue;
+        std::vector<W> S;
+        for (int i = 0; i < R - 1; i++) {
+            W v(K, 0);
+            int x = i;
+            for (int p = 0; p < K; p++) {
+                v[p] = char(p * b + x % b);
+                x /= b;
+            }
+            S.push_back(v);
+        }
+        for (int trial = 0; trial < 400; trial++) {
+            W v = S[draw() % (R - 1)];
+            v[0] = char(K * b);
+            const int m = static_cast<int>(draw() % 3);
+            for (int j = 0; j < m; j++) {
+                int p = 1 + static_cast<int>(draw() % (K - 1));
+                int q = static_cast<int>(draw() % K);
+                v[p] = char(q * b + draw() % b);
+            }
+            if (!injective(v))
+                continue;
+            auto T = S;
+            T.push_back(v);
+            best.add(T, score(T));
+        }
+    }
+}
 int main(int argc, char **argv) {
     const long iters = argc > 1 ? atol(argv[1]) : 2000;
     std::mt19937 rng(argc > 2 ? atoi(argv[2]) : 1);
     printf(" K  R mode ");
-    for (auto n : NAME)
+    for (const char *n : NAME)
         printf(" %9s", n);
     printf("  recurrence\n");
     for (int R : {2, 3, 4, 5, 6, 7, 8, 16, 32, 64})
@@ -353,14 +418,24 @@ int main(int argc, char **argv) {
                 exhaust(K, R, S, cur, 0, best);
             } else
                 climb(K, R, R > 16 || K > 8 ? iters / 4 : iters, rng, best);
+            if (!exact)
+                lopsided(K, R, rng, best);
             bool ok = true;
-            for (auto &w : best.wit)
+            for (const auto &w : best.wit)
                 if (!w.empty())
                     ok = ok && recurrence_holds(w);
             printf("%2d %2d %s", K, R, exact ? "all  " : "climb");
             for (double x : best.v)
                 printf(" %9.3f", x);
             printf("  %s\n", ok ? "ok" : "FAIL");
+            if (getenv("DUMP") && K == 4 && R == 5 && !best.wit[0].empty()) {
+                for (const auto &v : best.wit[0]) {
+                    printf("    (");
+                    for (unsigned char c : v)
+                        printf(" %d", c);
+                    printf(" )\n");
+                }
+            }
             fflush(stdout);
         }
 }

@@ -17,7 +17,7 @@ For folding into `paper2/sections/06-frontiers.tex` and `04`/`05`.
 
 ### One-slice step (tested, not proved)
 
-`src/slice_step_search.cpp` (`2000 1` / `4000 2`), R = 2..64. With `b_s` the
+`src/slice_step_search.cpp` (`800 1` / `4000 2`), R = 2..64. With `b_s` the
 slice-boundary terms of `cross_collisions_slice_recurrence` along coordinate p,
 and f any function with f(1) = 0, the step
 
@@ -31,21 +31,29 @@ telescopes to `2X ≤ C (f(R) + Δ²)`: `Δ² ≥ Σ Δ_s²` because
 started at R = 8). `{(0,1,2), (3,4,2)}` has K = 3, R = 2, Δ = 1, X = 2, so
 `2X = 4 > 2 lg 2 + 1 = 3`.
 
-Largest ratios seen (exhaustive for K·R ≤ 12, hill-climbed otherwise, so lower
-bounds there):
+Largest ratios seen (exhaustive for K·R ≤ 12, otherwise hill-climbed and seeded
+with box-plus-one-point sets, so lower bounds there). `BL` is `sum_bit_length`,
+`CL` is `R·clog₂R`; their columns come from one `800 1` run.
 
-| quantity | f = R lg R | f = 2E(R) |
-|---|---|---|
-| global `2X / (f + Δ²)` | 1.37 | 1.50 |
-| step, best p | 1.67 | 3.0 |
+| quantity               | R lg R | 2E(R) | BL(R) | CL(R) |
+| ---------------------- | ------ | ----- | ----- | ----- |
+| global `2X / (f + Δ²)` | 1.37   | 1.50  | 2.0   | 1.33  |
+| step, best p           | 1.67   | 3.0   | 2.0   | 1.33  |
 
-So the surviving candidate is `f = R lg R` with C = 2. `f = 2E(R)` and the
-variant with `R − (largest slice)` (ratio 6) do not give a step at C = 2.
+The best candidate is `f = R·clog₂R`: it is ℕ-valued, and its observed maximum
+4/3 is the value already forced by the R = 2 example. The conjectured step is
+
+    3 Σ b_s ≤ 2 (CL(R) − Σ CL(r_s) + Δ² − Σ Δ_s²)   for some p.
+
+Not proved. `R lg R` and `BL` also stay within C = 2; `2E(R)` and the variant
+with `R − (largest slice)` (ratio 6) do not.
 
 ### Proved: no logarithm up to the ternary band
 
 For `R ≤ 3·2^(K−1)` and `defect S = E(R)`: `3 X(S) ≤ 2R`
-(`three_mul_cross_collisions_le`, `XiTwoThirds.lean`).
+(`three_mul_cross_collisions_le`, `XiTwoThirds.lean`). The arithmetic half
+`3·Ξ ≤ 2R` (`three_mul_Xi_le`) uses only the standard axioms. The bound on
+`X(S)` also trusts `native_decide`, inherited from `cross_collisions_le_Xi`.
 
 ## 2. Semi-cube plateaus: closed for K ≥ 2
 
