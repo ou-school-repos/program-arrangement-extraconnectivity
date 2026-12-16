@@ -64,6 +64,7 @@ lean_lib «Proofs» where
     `Arrangement.EseqAttainmentResearch,
     `Arrangement.MaxDefectCollisions,
     `Arrangement.SliceBoxFiber,
+    `Arrangement.MixedBoxFiberExact,
     `Arrangement.CollisionBoundClosed,
     `Arrangement.KappaRangeClosed,
     `Arrangement.KappaTernaryClosed,
