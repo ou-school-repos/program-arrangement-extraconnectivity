@@ -159,4 +159,61 @@ lemma exists_bridge (hk : 1 ≤ k) (s t : Fin n) (hst : s ≠ t)
   have := Finset.card_le_card_of_injOn g (fun y hy => hgF y hy) hginj
   omega
 
+lemma exists_sliceLift_eq (s : Fin (m + 1)) (x : ArrVertex (m + 1) (k + 1))
+    (hx : lastSym x = s) : ∃ q, sliceLift s q = x := by
+  have : x ∈ (Finset.univ.image (sliceLift (k := k) s) : Finset _) := by
+    rw [sliceLift_image_univ]; simp [hx]
+  obtain ⟨q, -, hq⟩ := Finset.mem_image.mp this
+  exact ⟨q, hq⟩
+
+/-- **Base connectivity.** Deleting fewer than `n − k` vertices from `A(n,k)` (`k ≥ 1`)
+leaves any two survivors connected. -/
+theorem connected_of_faults_lt_slack :
+    ∀ (k : ℕ), 1 ≤ k → ∀ (n : ℕ) (F : Finset (ArrVertex n k)), F.card + k < n →
+      ∀ u v, u ∉ F → v ∉ F → ReachIn (Finset.univ \ F) u v := by
+  intro k hk
+  induction k, hk using Nat.le_induction with
+  | base =>
+    intro n F hF u v hu hv
+    by_cases huv : u = v
+    · subst huv; exact Relation.ReflTransGen.refl
+    · apply Relation.ReflTransGen.single
+      refine ⟨by simpa using hu, by simpa using hv, ?_⟩
+      apply adjacent_of_agree_off 0 huv
+      intro r hr
+      exact absurd (Subsingleton.elim r 0) hr
+  | succ k hk ih =>
+    intro n F hF u v hu hv
+    obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    classical
+    -- reachability inside one slice
+    have slice : ∀ (t : Fin (n' + 1)) (a b : ArrVertex (n' + 1) (k + 1)),
+        lastSym a = t → lastSym b = t → a ∉ F → b ∉ F →
+        ReachIn (Finset.univ \ F) a b := by
+      intro t a b ha hb haF hbF
+      obtain ⟨qa, rfl⟩ := exists_sliceLift_eq t a ha
+      obtain ⟨qb, rfl⟩ := exists_sliceLift_eq t b hb
+      let Ft : Finset (ArrVertex n' k) := Finset.univ.filter (fun q => sliceLift t q ∈ F)
+      have hFt : Ft.card ≤ F.card := by
+        apply Finset.card_le_card_of_injOn (sliceLift t)
+        · intro q hq; simpa [Ft] using hq
+        · intro x _ y _ h; exact sliceLift_injective t h
+      have := ih n' Ft (by omega) qa qb (by simpa [Ft] using haF) (by simpa [Ft] using hbF)
+      exact reach_sliceLift t (F := F) (fun q hq => by simpa [Ft] using hq) this
+    by_cases hst : lastSym u = lastSym v
+    · exact slice _ u v rfl hst.symm hu hv
+    · obtain ⟨w, hs, ht, ha, hb⟩ := exists_bridge (by omega) (lastSym u) (lastSym v) hst F
+        (by omega)
+      have hadj : arr_adjacent (appendLast w (lastSym u) hs) (appendLast w (lastSym v) ht) := by
+        have hne : appendLast w (lastSym u) hs ≠ appendLast w (lastSym v) ht := by
+          intro h; exact hst (by simpa using congrArg lastSym h)
+        apply adjacent_of_agree_off (Fin.last k) hne
+        intro r hr
+        induction r using Fin.lastCases with
+        | last => exact absurd rfl hr
+        | cast j => simp
+      have h1 := slice (lastSym u) u _ rfl (by simp) hu ha
+      have h2 := slice (lastSym v) _ v (by simp) rfl hb hv
+      exact (h1.tail ⟨by simpa using ha, by simpa using hb, hadj⟩).trans h2
+
 end Arrangement.ExtraConnectivity
