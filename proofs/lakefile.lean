@@ -75,6 +75,7 @@ lean_lib «Research» where
     `Arrangement.FractureArith,
     `Arrangement.FractureArithBridge,
     `Arrangement.FractureGap,
+    `Arrangement.EseqAttainmentResearch,
     `Arrangement.FractureLadder,
     `Arrangement.KappaSizeCap,
     `Arrangement.SliceCertificateResearch,

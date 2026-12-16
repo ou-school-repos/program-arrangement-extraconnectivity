@@ -1,5 +1,6 @@
 import Arrangement.Claims
 import Arrangement.EseqEqualityResearch
+import Arrangement.EseqAttainmentResearch
 import Arrangement.CubeEdgeIsoperimetryResearch
 import Arrangement.BinaryBoxResearch
 import Arrangement.CollisionSplitResearch
@@ -225,5 +226,30 @@ theorem boundary_profile_9_4_ge_157_of_minimizer_cap
     157 ≤ boundary_profile R 9 4 :=
   Arrangement.boundary_profile_9_4_ge_157_of_minimizer_slice_cap hex hcard27
     hcap22
+
+/-! ## §R7 Exact attainment range of `E(R)` in `A(k·R,k)` -/
+
+/-- **Attainment range of the maximal defect `E(R)`.** For `k ≥ 1, R ≥ 1`, the
+maximum realized defect in the frozen universe `A(k·R,k)` equals `E_seq R`
+exactly when `R ≤ 3·2^(k−1)`. -/
+theorem maxRealizedDefect_eq_E_seq_iff {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R) :
+    maxRealizedDefect k R = E_seq R ↔ R ≤ 3 * 2 ^ (k - 1) :=
+  Arrangement.maxRealizedDefect_eq_E_seq_iff hk hR
+
+/-- **Existence up to the ternary threshold.** In `A(k·R,k)` the defect ceiling
+`E_seq R` is attained for every `R ≤ 3·2^(k−1)`. -/
+theorem exists_maxDefect_of_le_three_two_pow {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
+    (hbound : R ≤ 3 * 2 ^ (k - 1)) :
+    ∃ S : Finset (ArrVertex (k * R) k), S.card = R ∧
+      DefectVal R S = E_seq R :=
+  Arrangement.exists_maxDefect_of_le_three_two_pow hk hR hbound
+
+/-- **Converse range bound.** In any `A(n,k)` (`k ≥ 1`), an `R`-set attaining
+the universal defect ceiling `E_seq R` must satisfy `R ≤ 3·2^(k−1)`. -/
+theorem defect_eq_E_seq_le_three_two_pow {n k R : ℕ} (hk : 1 ≤ k)
+    (S : Finset (ArrVertex n k)) (hS : S.card = R)
+    (hD : DefectVal R S = E_seq R) :
+    R ≤ 3 * 2 ^ (k - 1) :=
+  Arrangement.defect_eq_E_seq_le_three_two_pow hk S hS hD
 
 end Arrangement.ClaimsResearch
