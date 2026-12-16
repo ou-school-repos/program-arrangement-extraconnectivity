@@ -1,3 +1,4 @@
+import Mathlib.Data.Fintype.CardEmbedding
 import Arrangement.HullSliceRecurrence
 import Arrangement.FreshSymbolCut
 import Arrangement.KappaSizeCap
@@ -215,5 +216,138 @@ theorem connected_of_faults_lt_slack :
       have h1 := slice (lastSym u) u _ rfl (by simp) hu ha
       have h2 := slice (lastSym v) _ v (by simp) rfl hb hv
       exact (h1.tail ⟨by simpa using ha, by simpa using hb, hadj⟩).trans h2
+
+/-- **Counting bridge.** If `F` is smaller than `(n-2+1-k)^k`, some word `w` avoiding `s,t`
+has both last-coordinate extensions outside `F`. -/
+lemma exists_bridge_pow (s t : Fin n) (hst : s ≠ t)
+    (F : Finset (ArrVertex n (k + 1))) (hF : F.card < (n - 2 + 1 - k) ^ k) :
+    ∃ (w : ArrVertex n k) (hs : Avoids s w) (ht : Avoids t w),
+      appendLast w s hs ∉ F ∧ appendLast w t ht ∉ F := by
+  classical
+  let W : Finset (ArrVertex n k) := Finset.univ.filter (fun w => Avoids s w ∧ Avoids t w)
+  let Sc : Finset (Fin n) := Finset.univ \ {s, t}
+  have hSc : Sc.card = n - 2 := by
+    simp only [Sc]
+    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
+      Fintype.card_fin, Finset.card_pair hst]
+  let Φ : (Fin k ↪ ↥Sc) → ArrVertex n k := fun e => ⟨fun i => (e i).1, by
+    intro a b h; exact e.injective (Subtype.ext h)⟩
+  have hΦinj : Function.Injective Φ := by
+    intro e1 e2 h
+    apply Function.Embedding.ext
+    intro i
+    have := congrFun (congrArg Subtype.val h) i
+    simpa [Φ] using this
+  have hΦW : ∀ e, Φ e ∈ W := by
+    intro e
+    simp only [W, Finset.mem_filter, Finset.mem_univ, true_and]
+    have hm : ∀ i, (e i).1 ∉ ({s, t} : Finset (Fin n)) := fun i =>
+      (Finset.mem_sdiff.mp (e i).2).2
+    refine ⟨fun i h => hm i ?_, fun i h => hm i ?_⟩
+    · have h' : (e i).1 = s := h
+      simp [h']
+    · have h' : (e i).1 = t := h
+      simp [h']
+  have hdesc : (n - 2).descFactorial k ≤ W.card := by
+    have h1 : Fintype.card (Fin k ↪ ↥Sc) = (n - 2).descFactorial k := by
+      rw [Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_coe, hSc]
+    rw [← h1, ← Finset.card_univ]
+    exact Finset.card_le_card_of_injOn Φ (fun e _ => hΦW e) (fun a _ b _ h => hΦinj h)
+  have hpow : (n - 2 + 1 - k) ^ k ≤ (n - 2).descFactorial k := Nat.pow_sub_le_descFactorial _ _
+  have hWcard : F.card < W.card := by omega
+  obtain ⟨w0, hw0⟩ : W.Nonempty := Finset.card_pos.mp (by omega)
+  have hWmem : ∀ w ∈ W, Avoids s w ∧ Avoids t w := fun w hw => by simpa [W] using hw
+  by_contra hcon
+  push Not at hcon
+  let g : ArrVertex n k → ArrVertex n (k + 1) := fun w =>
+    if h : Avoids s w ∧ Avoids t w then
+      (if appendLast w s h.1 ∈ F then appendLast w s h.1 else appendLast w t h.2)
+    else appendLast w0 s (hWmem w0 hw0).1
+  have hgF : ∀ w ∈ W, g w ∈ F := by
+    intro w hw
+    have h := hWmem w hw
+    simp only [g, h, and_self, dite_true]
+    by_cases h1 : appendLast w s h.1 ∈ F
+    · simp [h1]
+    · simp only [h1, ite_false]
+      exact hcon w h.1 h.2 h1
+  have hginj : Set.InjOn g (W : Set (ArrVertex n k)) := by
+    intro w1 h1 w2 h2 h
+    have h1' := hWmem w1 h1
+    have h2' := hWmem w2 h2
+    simp only [g, h1', h2', and_self, dite_true] at h
+    by_cases c1 : appendLast w1 s h1'.1 ∈ F <;> by_cases c2 : appendLast w2 s h2'.1 ∈ F <;>
+      simp only [c1, c2, ite_true, ite_false] at h
+    · simpa using congrArg projLast h
+    · have := congrArg lastSym h
+      simp only [lastSym_appendLast] at this
+      exact absurd this hst
+    · have := congrArg lastSym h
+      simp only [lastSym_appendLast] at this
+      exact absurd this.symm hst
+    · simpa using congrArg projLast h
+  have := Finset.card_le_card_of_injOn g (fun w hw => hgF w hw) hginj
+  omega
+
+/-- A slice with few faults (fewer than the slack) is internally connected. -/
+lemma slice_reach_light {n' k : ℕ} (hk : 1 ≤ k) (F : Finset (ArrVertex (n' + 1) (k + 1)))
+    (t : Fin (n' + 1)) (hlight : (F.filter (fun v => lastSym v = t)).card + k < n')
+    (a b : ArrVertex (n' + 1) (k + 1)) (ha : lastSym a = t) (hb : lastSym b = t)
+    (haF : a ∉ F) (hbF : b ∉ F) : ReachIn (Finset.univ \ F) a b := by
+  classical
+  obtain ⟨qa, rfl⟩ := exists_sliceLift_eq t a ha
+  obtain ⟨qb, rfl⟩ := exists_sliceLift_eq t b hb
+  let Ft : Finset (ArrVertex n' k) := Finset.univ.filter (fun q => sliceLift t q ∈ F)
+  have hFt : Ft.card ≤ (F.filter (fun v => lastSym v = t)).card := by
+    apply Finset.card_le_card_of_injOn (sliceLift t)
+    · intro q hq
+      have : sliceLift t q ∈ F := by simpa [Ft] using hq
+      simp [this]
+    · intro x _ y _ h; exact sliceLift_injective t h
+  have := connected_of_faults_lt_slack k hk n' Ft (by omega) qa qb
+    (by simpa [Ft] using haF) (by simpa [Ft] using hbF)
+  exact reach_sliceLift t (F := F) (fun q hq => by simpa [Ft] using hq) this
+
+/-- **Light-slice giant component.** Surviving vertices in two light slices (each with fewer
+faults than the slack) are connected, when words have length `k ≥ 2`. -/
+theorem light_slices_reach {n' k : ℕ} (hk : 2 ≤ k) (F : Finset (ArrVertex (n' + 1) (k + 1)))
+    (s t : Fin (n' + 1))
+    (hs : (F.filter (fun v => lastSym v = s)).card < n' - k)
+    (ht : (F.filter (fun v => lastSym v = t)).card < n' - k)
+    (a b : ArrVertex (n' + 1) (k + 1)) (ha : lastSym a = s) (hb : lastSym b = t)
+    (haF : a ∉ F) (hbF : b ∉ F) : ReachIn (Finset.univ \ F) a b := by
+  classical
+  have slice : ∀ (t : Fin (n' + 1)), (F.filter (fun v => lastSym v = t)).card < n' - k →
+      ∀ a b, lastSym a = t → lastSym b = t → a ∉ F → b ∉ F → ReachIn (Finset.univ \ F) a b :=
+    fun t h a b ha hb haF hbF =>
+      slice_reach_light (by omega) F t (by omega) a b ha hb haF hbF
+  by_cases hst : s = t
+  · subst hst; exact slice s hs a b ha hb haF hbF
+  · let F' := F.filter (fun v => lastSym v = s ∨ lastSym v = t)
+    have hF'card : F'.card ≤ (F.filter (fun v => lastSym v = s)).card +
+        (F.filter (fun v => lastSym v = t)).card := by
+      have : F' = F.filter (fun v => lastSym v = s) ∪ F.filter (fun v => lastSym v = t) := by
+        ext v; simp [F', Finset.mem_filter]; tauto
+      rw [this]; exact Finset.card_union_le _ _
+    set m := n' - k with hm
+    have hm1 : 1 ≤ m := by omega
+    have hmk : m ^ 2 ≤ m ^ k := Nat.pow_le_pow_right hm1 hk
+    have hsq : F'.card < (n' + 1 - 2 + 1 - k) ^ k := by
+      have : n' + 1 - 2 + 1 - k = m := by omega
+      rw [this]; nlinarith
+    obtain ⟨w, hws, hwt, h1, h2⟩ := exists_bridge_pow s t hst F' hsq
+    have h1F : appendLast w s hws ∉ F := fun h => h1 (by simp [F', h])
+    have h2F : appendLast w t hwt ∉ F := fun h => h2 (by simp [F', h])
+    have hadj : arr_adjacent (appendLast w s hws) (appendLast w t hwt) := by
+      have hne : appendLast w s hws ≠ appendLast w t hwt := by
+        intro h; exact hst (by simpa using congrArg lastSym h)
+      apply adjacent_of_agree_off (Fin.last k) hne
+      intro r hr
+      induction r using Fin.lastCases with
+      | last => exact absurd rfl hr
+      | cast j => simp
+    have r1 := slice s hs a _ ha (by simp) haF h1F
+    have r2 := slice t ht _ b (by simp) hb h2F hbF
+    exact (r1.tail ⟨by simpa using h1F, by simpa using h2F, hadj⟩).trans r2
 
 end Arrangement.ExtraConnectivity
