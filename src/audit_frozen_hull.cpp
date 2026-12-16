@@ -8,9 +8,10 @@
 //   mu_diag = ceil((R^2-R-Cmax)/Dmax)   (chord to the diagonal point d = 0).
 // slopeThreshold >= mu_diag is the Lean lemma slopeThreshold_diagonal_lower.
 //
-// Symmetry: sequences of vertices are enumerated up to relabeling of symbols
-// (symbols are numbered by first appearance).  Each set is visited once per
-// admissible ordering, which costs a factor <= R! but is always sound.
+// Symmetry: the exact-mode canonicalizer quotients both alphabet relabeling
+// and coordinate permutations. It anchors one vertex, assigns symbol labels
+// by first appearance, and backtracks over the remaining vertex order with
+// prefix pruning. Family-mode formulas do not use this finite enumerator.
 //
 // Components (k >= 3): two symbol-disjoint vertices differ in all k > 2
 // coordinates, so they never collide, and roots of symbol-disjoint parts are
@@ -455,6 +456,42 @@ long hammingBallCollisions(int R) {
     return total - 2 * cumulativePopcount(R);
 }
 
+unsigned bitCount(unsigned x) {
+    return static_cast<unsigned>(__builtin_popcount(x));
+}
+
+Point cubeMaskProfile(int d, const std::vector<unsigned> &set) {
+    std::vector<unsigned> members = set;
+    std::sort(members.begin(), members.end());
+    long roots = 0;
+    std::unordered_map<unsigned, long> boundaryMultiplicity;
+    for (int p = 0; p < d; ++p) {
+        std::vector<unsigned> projections;
+        projections.reserve(set.size());
+        std::transform(set.begin(), set.end(), std::back_inserter(projections),
+                       [&](unsigned v) { return v & ~(1u << p); });
+        std::sort(projections.begin(), projections.end());
+        projections.erase(std::unique(projections.begin(), projections.end()),
+                          projections.end());
+        roots += static_cast<long>(projections.size());
+        std::vector<unsigned> boundary;
+        for (unsigned v : set) {
+            const unsigned w = v ^ (1u << p);
+            if (!std::binary_search(members.begin(), members.end(), w))
+                boundary.push_back(w);
+        }
+        std::sort(boundary.begin(), boundary.end());
+        boundary.erase(std::unique(boundary.begin(), boundary.end()),
+                       boundary.end());
+        for (unsigned w : boundary)
+            ++boundaryMultiplicity[w];
+    }
+    long x = std::accumulate(
+        boundaryMultiplicity.begin(), boundaryMultiplicity.end(), 0L,
+        [](long acc, const auto &entry) { return acc + entry.second - 1; });
+    return {static_cast<long>(d) * static_cast<long>(set.size()) - roots, x};
+}
+
 // Family profiles below use explicit formulas for D and X; each formula is
 // documented at its construction site. All comparisons are exact integers.
 std::vector<Family> targetedFamilies(int k, int R) {
@@ -545,6 +582,25 @@ std::vector<Family> targetedFamilies(int k, int R) {
         out.push_back({"hamming_ball",
                        {{cumulativePopcount(R), hammingBallCollisions(R)}}});
     }
+
+    // F3d: exact near-box punctures Q_d \ B_r(1^d), computed from the cube
+    // boundary incidences rather than inferred from a complement formula.
+    Family punctures{"near_box_punctures", {}};
+    for (int d = 1; d <= k && d < 16; ++d) {
+        const unsigned cubeSize = 1u << d;
+        for (int radius = 0; radius < d; ++radius) {
+            std::vector<unsigned> set;
+            for (unsigned v = 0; v < cubeSize; ++v) {
+                if (bitCount(v ^ (cubeSize - 1u)) >
+                    static_cast<unsigned>(radius))
+                    set.push_back(v);
+            }
+            if (static_cast<int>(set.size()) == R)
+                punctures.points.push_back(cubeMaskProfile(d, set));
+        }
+    }
+    if (!punctures.points.empty())
+        out.push_back(std::move(punctures));
 
     // F4: disjoint-symbol union Q_d ⊔ S_diag(t), k>=3. Defect and
     // collisions add across symbol-disjoint components.
@@ -697,7 +753,8 @@ void runK2Sanity(int rmax) {
     long violations = 0;
     long strictInterior = 0;
     long checked = 0;
-    std::printf("# R Dmax Cmax slopeThreshold mu_diag argmax_d max_secant diag_secant\n");
+    std::printf("# R Dmax Cmax slopeThreshold mu_diag argmax_d max_secant "
+                "diag_secant\n");
     for (int R = 2; R <= rmax; ++R) {
         const long rr = static_cast<long>(R) * R - R;
         // Enumerate projection sums s=p+q. The best product is floor(s^2/4);
@@ -736,9 +793,8 @@ void runK2Sanity(int rmax) {
         }
         const long mud = ceilDiv(rr - cmax, dmax);
         ++checked;
-        std::printf("K2 %d %ld %ld %ld %ld %ld %ld/%ld %ld/%ld\n",
-                    R, dmax, cmax, mu, mud, argd, maxNum, maxDen,
-                    rr - cmax, dmax);
+        std::printf("K2 %d %ld %ld %ld %ld %ld %ld/%ld %ld/%ld\n", R, dmax,
+                    cmax, mu, mud, argd, maxNum, maxDen, rr - cmax, dmax);
         const long diagNum = rr - cmax;
         for (long d = 0; d < dmax; ++d) {
             if (h[static_cast<std::size_t>(d)] < 0)
@@ -770,7 +826,10 @@ void runK2Sanity(int rmax) {
 
 int main(int argc, char **argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: %s K RMAX [--raw]\n", argv[0]);
+        std::fprintf(stderr,
+                     "usage: %s K RMAX [--raw|--families]\n"
+                     "       %s 2 RMAX --k2-sanity\n",
+                     argv[0], argv[0]);
         return 2;
     }
     const int k = std::atoi(argv[1]);
