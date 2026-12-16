@@ -1,8 +1,8 @@
 // How far does plain slice recursion get on Phi_{10,5}(r) >= 298, 26<=r<=60?
 //
-// A state is a sorted slice shape (a partition of r into at most 10 parts) and a
-// pool size P with max part <= P <= r.  The bound is `plainBound 9 4 r P` from
-// PlainRecursionResearch.lean.  Three inputs phi <= Phi_{9,4}:
+// A state is a sorted slice shape (a partition of r into at most 10 parts) and
+// a pool size P with max part <= P <= r.  The bound is `plainBound 9 4 r P`
+// from PlainRecursionResearch.lean.  Three inputs phi <= Phi_{9,4}:
 //   CERT    proved table (`phi94ext`, volumes 1..26; 0 above)
 //   CASC    CERT plus 107 for volumes >= 22 (implied by `a94_cascade_data`;
 //           not yet stated as a profile lemma)
@@ -29,8 +29,8 @@ static const int SEARCH[33] = {193, 196, 203, 206, 209, 208, 218, 224, 231,
                                306, 314, 318, 326, 328, 331};
 
 struct Run {
-    int r;
-    std::array<int, 61> phi;
+    int r = 0;
+    std::array<int, 61> phi{};
     long long states = 0, open = 0;
     int maxOpenP = 0;
     std::vector<int> a;
@@ -73,8 +73,9 @@ struct Run {
 };
 
 int main() {
-    printf("  r |       CERT open maxP |       CASC open maxP |     SEARCH open "
-           "maxP\n");
+    printf(
+        "  r |       CERT open maxP |       CASC open maxP |     SEARCH open "
+        "maxP\n");
     for (int r = 26; r <= 60; r++) {
         printf("%3d", r);
         for (int mode = 0; mode < 3; mode++) {

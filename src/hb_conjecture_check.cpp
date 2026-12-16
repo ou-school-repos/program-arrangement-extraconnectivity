@@ -109,11 +109,11 @@ struct Graph {
     }
 };
 
-struct State {
+struct AnnealState {
     const Graph &G;
     std::vector<int> cnt, pos, S;
     ll bd = 0;
-    explicit State(const Graph &g) : G(g), cnt(g.V, 0), pos(g.V, -1) {}
+    explicit AnnealState(const Graph &g) : G(g), cnt(g.V, 0), pos(g.V, -1) {}
     void add(int v) {
         if (cnt[v] > 0)
             bd--;
@@ -150,7 +150,7 @@ static void anneal(int n, int k, int rmin, int rmax, long iters, int seed) {
     for (int r = rmin; r <= rmax && r <= G.V / 2; r++) {
         ll best = -1;
         for (int rs = 0; rs < 6; rs++) {
-            State st(G);
+            AnnealState st(G);
             if (rs < 2 && n >= 2 * k && r <= (1 << k)) {
                 // cube order: coordinate p uses symbol p or p + k
                 for (int i = 0; i < r; i++) {
