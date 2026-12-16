@@ -87,6 +87,7 @@ lean_lib «Research» where
     `Arrangement.HammingKappa,
     `Arrangement.PuncturedBoxArith,
     `Arrangement.PuncturedBox,
+    `Arrangement.PlateauClosed,
     `Arrangement.SliceCertificateResearch,
     `Arrangement.CubeEdgeIsoperimetryResearch,
     `Arrangement.BinaryBoxResearch,
