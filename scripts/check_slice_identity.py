@@ -13,13 +13,14 @@ Checks (all for random and structured V):
   (e) max_pq I_pq <= X <= sum_pq I_pq
 Usage: check_slice_identity.py [K] [N] [TRIALS]
 """
+
 import itertools
 import random
 import sys
 
 
 def drop(v, p):
-    return v[:p] + v[p + 1:]
+    return v[:p] + v[p + 1 :]
 
 
 def drop2(v, p, q):
@@ -35,7 +36,7 @@ def check(V, n, k):
         s = set()
         for v in V:
             for x in range(n):
-                w = v[:p] + (x,) + v[p + 1:]
+                w = v[:p] + (x,) + v[p + 1 :]
                 if w != v and len(set(w)) == k and w not in Vs:
                     s.add(w)
         bd.append(s)
@@ -50,8 +51,8 @@ def check(V, n, k):
         errs.append(f"(d) X={X} alt={X_alt}")
     Is = {}
     for p, q in itertools.combinations(range(k), 2):
-        I = len(bd[p] & bd[q])
-        Is[p, q] = I
+        inter = len(bd[p] & bd[q])
+        Is[p, q] = inter
         slices = {}
         for v in V:
             slices.setdefault(drop2(v, p, q), []).append(v)
@@ -62,10 +63,10 @@ def check(V, n, k):
             Pq = {v[q] for v in vs}
             sa += len(Pp) * len(Pq) - len(Pp & Pq) - len(vs)
             sb += 2 * len(vs) - len(Pp) - len(Pq)
-        if I != sa:
-            errs.append(f"(a) pq={p,q} I={I} formula={sa}")
+        if inter != sa:
+            errs.append(f"(a) pq={p, q} I={inter} formula={sa}")
         if D[p] + D[q] != sb:
-            errs.append(f"(b) pq={p,q} Dp+Dq={D[p] + D[q]} formula={sb}")
+            errs.append(f"(b) pq={p, q} Dp+Dq={D[p] + D[q]} formula={sb}")
         fib = {}
         for v in V:
             fib.setdefault((v[p], v[q]), set()).add(drop2(v, p, q))
@@ -73,9 +74,9 @@ def check(V, n, k):
         sc = 0
         for W in fib.values():
             for r in range(k - 2):
-                sc += len(W) - len({w[:r] + w[r + 1:] for w in W})
+                sc += len(W) - len({w[:r] + w[r + 1 :] for w in W})
         if rest != sc:
-            errs.append(f"(c) pq={p,q} rest={rest} formula={sc}")
+            errs.append(f"(c) pq={p, q} rest={rest} formula={sc}")
     if not (max(Is.values()) <= X <= sum(Is.values())):
         errs.append(f"(e) max I={max(Is.values())} X={X} sum I={sum(Is.values())}")
     return errs
