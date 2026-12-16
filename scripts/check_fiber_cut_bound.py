@@ -7,7 +7,10 @@ In fact the fiber count is an EXACT equality per coordinate, (m+1)U_p = |C| + #{
 so lead 1 is the score identity itself and adds nothing new. Reports equality failures.
 Usage: check_fiber_cut_bound.py [K=3] [N=7] [TRIALS=300] [SEED=1]
 """
-import itertools, random, sys
+
+import itertools
+import random
+import sys
 
 
 def main():
@@ -27,14 +30,10 @@ def main():
                 for y in range(N):
                     if y in v:
                         continue
-                    w = v[:p] + (y,) + v[p + 1:]
+                    w = v[:p] + (y,) + v[p + 1 :]
                     if w not in C:
                         mult.setdefault(w, set()).add(p)
-        # boundary mult counts distinct (vertex, coordinate) pairs, as in cross_collisions
-        bd = len(mult)
-        ext = sum(len(s) for s in mult.values())
-        U = [len({v[:p] + v[p + 1:] for v in C}) for p in range(K)]
-        D = R * K - sum(U)
+        U = [len({v[:p] + v[p + 1 :] for v in C}) for p in range(K)]
         for p in range(K):
             # a root fiber has m+1 vertices, each in C or adjacent to C via p: EXACT
             if (m + 1) * U[p] != R + sum(1 for sset in mult.values() if p in sset):
