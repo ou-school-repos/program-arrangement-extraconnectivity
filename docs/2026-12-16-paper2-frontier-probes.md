@@ -29,13 +29,12 @@ the resulting `kappa_g` plateau theorem remain unformalized.
 
 ## 3. `A(10,5)` lower bound and the unconditional slice cascade
 
-The three-level heavy/light cascade
-`A(9,4) -> A(8,3) -> A(7,2)` is now formalized in
-`proofs/Arrangement/SliceCascade.lean` (Research library). With heavy-slice
-thresholds `107 -> 36 -> 14`, the proved chain gives:
+The three-level heavy/light cascade `A(9,4) -> A(8,3) -> A(7,2)` is now
+formalized in `proofs/Arrangement/SliceCascade.lean` (Research library). With
+heavy-slice thresholds `107 -> 36 -> 14`, the proved chain gives:
 
-- `a72_cascade_data`: for `|F| <= 13` in `A(7,2)`, the component complement
-  has size at most `1` and `10 |R| <= |F|`;
+- `a72_cascade_data`: for `|F| <= 13` in `A(7,2)`, the component complement has
+  size at most `1` and `10 |R| <= |F|`;
 - `a83_cascade_data`: for `|F| <= 35` in `A(8,3)`, the complement has size at
   most `3` and `32 |R| <= 3 |F|`;
 - `a94_cascade_data`: for `|F| <= 106` in `A(9,4)`, the complement has size at
@@ -46,5 +45,5 @@ thresholds `107 -> 36 -> 14`, the proved chain gives:
 Consequently `kappa25_A105_ge_298_of_profile_window` reduces
 `kappa_25(A(10,5)) >= 298` to the finite window `26 <= r <= 60`: if every
 profile value `Phi_{10,5}(r)` is at least `298` on that window, then every
-25-extra cut has size at least `298`. The `R = 26` residual certificate and
-the remaining window values remain open; no lower bound `298` is yet proved.
+25-extra cut has size at least `298`. The `R = 26` residual certificate and the
+remaining window values remain open; no lower bound `298` is yet proved.

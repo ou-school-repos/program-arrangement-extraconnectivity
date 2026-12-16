@@ -71,9 +71,9 @@ program: the large proofs and the unresolved slope problem remain in scope.
    certification as an active track. The unconditional cascade in
    `SliceCascade.lean` (`a105_cascade_remainder_cap`,
    `kappa25_A105_ge_298_of_profile_window`) reduces `κ₂₅(A(10,5)) ≥ 298` to
-   profile bounds on the window `26 ≤ r ≤ 60` (including the `R = 26`
-   residual). See `docs/capstone-proof.md`; this is not being reclassified as
-   a later-paper problem.
+   profile bounds on the window `26 ≤ r ≤ 60` (including the `R = 26` residual).
+   See `docs/capstone-proof.md`; this is not being reclassified as a later-paper
+   problem.
 
 ## Theorem 2.4 and all-volume attainment: completed
 
