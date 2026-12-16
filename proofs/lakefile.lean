@@ -101,6 +101,7 @@ lean_lib «Research» where
     `Arrangement.SquareShellSet,
     `Arrangement.SliceStacking,
     `Arrangement.MaxDefectThree,
+    `Arrangement.LevRudnevSigma,
     `Arrangement.PlateauClosed,
     `Arrangement.PlateauHamming,
     `Arrangement.SliceCertificateResearch,
