@@ -274,6 +274,31 @@ theorem three_slice_equality_shape {x y z : ℕ}
     omega
   exact ⟨j, hjpos, hy, by rw [← hyzEq]; exact hy⟩
 
+/-! ## Two-band predicted top collision count -/
+
+/-- Predicted top collision count `Ξ(k,R)` across the attainment range
+`1 ≤ R ≤ 3·2^(k-1)`.  In the binary band `R ≤ 2^k` this is the frozen
+Hamming-ball value `C_constant R - E_seq R`; beyond `2^k` it is the ternary-lift
+formula `(k-1)(R-2^k) - 2E(R-2^k)`.  This is a target definition: the
+binary-band equality is partially proved, while the full two-band equality and
+the ternary-band reconciliation remain open. -/
+def Xi (k R : ℕ) : ℕ :=
+  if R ≤ 2 ^ k then C_constant R - E_seq R
+  else (k - 1) * (R - 2 ^ k) - 2 * E_seq (R - 2 ^ k)
+
+lemma Xi_of_le {k R : ℕ} (h : R ≤ 2 ^ k) :
+    Xi k R = C_constant R - E_seq R := by
+  simp [Xi, h]
+
+lemma Xi_of_gt {k R : ℕ} (h : 2 ^ k < R) :
+    Xi k R = (k - 1) * (R - 2 ^ k) - 2 * E_seq (R - 2 ^ k) := by
+  simp [Xi, Nat.not_le.mpr h]
+
+example : Xi 3 9 = 2 := by native_decide
+example : Xi 3 10 = 2 := by native_decide
+example : Xi 3 11 = 2 := by native_decide
+example : Xi 3 12 = 0 := by native_decide
+
 end
 
 end Arrangement
