@@ -92,6 +92,7 @@ lean_lib «Proofs» where
     `Arrangement.KappaAllG,
     `Arrangement.LevRudnevDeficit,
     `Arrangement.LevRudnevSlopeLinear,
+    `Arrangement.LevRudnevSlopeSharp,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,

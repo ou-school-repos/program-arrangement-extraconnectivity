@@ -17,6 +17,7 @@ import Arrangement.LevRudnevAttain
 import Arrangement.LevRudnevSlope
 import Arrangement.LevRudnevDeficit
 import Arrangement.LevRudnevSlopeLinear
+import Arrangement.LevRudnevSlopeSharp
 import Arrangement.KappaAllG
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
@@ -1324,6 +1325,25 @@ theorem coord_overlap_le_deficit {n k : ℕ} (W : Finset (ArrVertex n k)) {p q :
 theorem slope_linear_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     slopeThreshold K R ≤ ((K * K - K) * (4 * R + cube K R) + 1) / 2 :=
   Arrangement.slope_linear_upper_bound hK hR
+
+/-- **Linear slope lower bound** at every large volume, so `μ* = Θ_K(R)`. -/
+theorem slope_linear_lower_bound {K R : ℕ} (hK : 2 ≤ K) (hR : (K * 2 ^ K) ^ K < R) :
+    R ≤ 2 * K * slopeThreshold K R :=
+  Arrangement.slope_linear_lower_bound hK hR
+
+/-- **Top collisions are linear in `R`** for fixed `K`. -/
+theorem collisionMax_top_le_linear {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    collisionMax K R (maxRealizedDefect K R) ≤ 2 * (K * K - K) * R :=
+  Arrangement.collisionMax_top_le_linear hK hR
+
+/-- **Exact profile at slack linear in `R`.** -/
+theorem exact_profile_linear_slack {n K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
+    (hn : K * R ≤ n)
+    (hslack : ((K * K - K) * (4 * R + cube K R) + 1) / 2 ≤ n - K + 1) :
+    boundary_profile R n K + K * R +
+        collisionMax K R (maxRealizedDefect K R) =
+      (n - K + 1) * sigma K R :=
+  Arrangement.exact_profile_linear_slack hK hR hn hslack
 
 /-- **Exact two-band bridge.** The cube-order defect agrees with the binary
 value `E_seq` exactly when `R ≤ 3·2^(K−1)`. -/
