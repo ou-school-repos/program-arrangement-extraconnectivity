@@ -17,14 +17,15 @@ For folding into `paper2/sections/06-frontiers.tex` and `04`/`05`.
 
 ### One-slice step (tested, not proved)
 
-`src/slice_step_search.cpp 2000 1`, K = 3..20, R = 8..64. With `b_s` the
+`src/slice_step_search.cpp 2000 1`, K = 2..20, R = 8..64. With `b_s` the
 slice-boundary terms of `cross_collisions_slice_recurrence` along coordinate p,
 the composable inequality
 
     2 Σ b_s ≤ C (R lg R − Σ r_s lg r_s + Δ² − Σ Δ_s²)   for some p
 
-telescopes to `2X ≤ C (R lg R + Δ²)`. The largest best-coordinate ratio found
-was 0.66, so no counterexample to C = 1. The variant
+telescopes to `2X ≤ C (R lg R + Δ²)`: `Δ² ≥ Σ Δ_s²` because
+`sigma_deficit_decomposition` gives `Δ ≥ Σ Δ_s`, and singletons have `X = Δ = 0`.
+The largest best-coordinate ratio found was 0.89 (at K = 2; 0.66 for K ≥ 3), so no counterexample to C = 1. The variant
 `Σ_{s≠s0} b_s ≤ C ((R − r_{s0}) lg R + Δ_{s0})` reached 1.67, so it needs
 C > 1. This is a short local search; it is weak at large K and R.
 

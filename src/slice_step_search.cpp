@@ -212,7 +212,7 @@ static bool recurrence_holds(const std::vector<W> &S) {
 int main(int argc, char **argv) {
     const long iters = argc > 1 ? atol(argv[1]) : 2000;
     std::mt19937 rng(argc > 2 ? atoi(argv[2]) : 1);
-    for (int K : {3, 4, 6, 8, 12, 16, 20})
+    for (int K : {2, 3, 4, 6, 8, 12, 16, 20})
         for (int R : {8, 16, 32, 64}) {
             double best[2] = {0, 0};
             std::vector<W> wit[2];
