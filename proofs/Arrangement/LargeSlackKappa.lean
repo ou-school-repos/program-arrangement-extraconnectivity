@@ -1,6 +1,7 @@
 import Arrangement.BaseConnectivity
 import Arrangement.BoxKappaUpper
 import Arrangement.FractureLadder
+import Arrangement.CubeClosureArithmetic
 
 /-!
 # Exact `κ_{2^d−1}(A(n,K))` at large slack, for all `K ≥ 3` and `1 ≤ d`
@@ -76,6 +77,83 @@ lemma set_bound {n K d : ℕ} (hK : 3 ≤ K) {B : Finset (ArrVertex n K)}
     omega
   rw [hE] at h1
   omega
+
+/-- Profile lower bound for all volumes `r ≥ 2^d` (large slack). -/
+lemma box_profile_ge {n' k d : ℕ} (hk : 2 ≤ k) (hd : 1 ≤ d)
+    {B : Finset (ArrVertex (n' + 1) (k + 1))} (hB : Claims.PaperLevel.IsBox d B)
+    (hcard : B.card = 2 ^ d) (hm : (2 ^ d * (k + 1)) ^ 4 ≤ n' - k) :
+    ∀ r : ℕ, 2 ^ d ≤ r → 4 * r ≤ (2 ^ d * (k + 1)) ^ 2 →
+      external_neighbors B ≤ boundary_profile r (n' + 1) (k + 1) := by
+  classical
+  set B0 := 2 ^ d * (k + 1) with hB0
+  set m := n' - k with hmdef
+  clear_value B0 m
+  have h2d : 2 ≤ 2 ^ d := by
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) hd
+  have hB6 : 6 ≤ B0 := by rw [hB0]; nlinarith
+  have hdlt : d < 2 ^ d := Nat.lt_two_pow_self
+  have hK : k + 1 ≤ B0 := by rw [hB0]; nlinarith
+  have h2dB : 2 ^ d ≤ B0 := by rw [hB0]; nlinarith
+  have hB2 : B0 ≤ B0 ^ 2 := by nlinarith
+  have hB3 : B0 ^ 2 ≤ B0 ^ 3 := Nat.pow_le_pow_right (by omega) (by omega)
+  have hB4 : B0 ^ 3 ≤ B0 ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
+  have h6 : 6 * B0 ^ 3 ≤ B0 ^ 4 := by
+    have : B0 ^ 4 = B0 * B0 ^ 3 := by ring
+    rw [this]; exact Nat.mul_le_mul_right _ hB6
+  have hmk : k ≤ n' := by omega
+  have hnK : k + 1 ≤ n' + 1 := by omega
+  have hsc := box_external_neighbors hB hcard hnK
+  have hnm : n' + 1 - (k + 1) = m := by omega
+  rw [hnm] at hsc
+  intro r hr2d hr4
+  have hrm : r ≤ m := by omega
+  have hexs : ∃ V : Finset (ArrVertex (n' + 1) (k + 1)), V.card = r := by
+    have hc : Fintype.card (ArrVertex (n' + 1) (k + 1)) =
+        Nat.descFactorial (n' + 1) (k + 1) := card_arrVertex_eq _ _
+    have hp : (n' + 1 + 1 - (k + 1)) ^ (k + 1) ≤ Nat.descFactorial (n' + 1) (k + 1) :=
+      Nat.pow_sub_le_descFactorial _ _
+    have hp1 : m + 1 ≤ (n' + 1 + 1 - (k + 1)) ^ (k + 1) := by
+      have : n' + 1 + 1 - (k + 1) = m + 1 := by omega
+      rw [this]
+      calc m + 1 = (m + 1) ^ 1 := by simp
+        _ ≤ (m + 1) ^ (k + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+    obtain ⟨S, -, hS⟩ := Finset.exists_subset_card_eq
+      (show r ≤ (Finset.univ : Finset (ArrVertex (n' + 1) (k + 1))).card by
+        rw [Finset.card_univ, hc]; omega)
+    exact ⟨S, hS⟩
+  obtain ⟨V, hVr, hVe⟩ := boundary_profile_attained hexs
+  rw [← hVe]
+  by_cases hreq : r = 2 ^ d
+  · have hslack : 2 ^ d * 2 ^ d - 2 ^ d < max 1 (d - 1) * (n' + 1 - (k + 1) + 1) := by
+      rw [hnm]
+      have : 1 ≤ max 1 (d - 1) := le_max_left _ _
+      have h22 : 2 ^ d * 2 ^ d ≤ B0 ^ 2 := by
+        rw [sq]; exact Nat.mul_le_mul h2dB h2dB
+      have h23 : 2 ^ d * 2 ^ d - 2 ^ d ≤ m := by omega
+      have h24 : m + 1 ≤ max 1 (d - 1) * (m + 1) := by
+        calc m + 1 = 1 * (m + 1) := by ring
+          _ ≤ _ := Nat.mul_le_mul_right _ this
+      omega
+    exact ((Claims.power_of_two_ladder_unconditional hnK hB hcard hslack).1 V (by omega))
+  · refine set_bound (by omega) hB hcard hnK V r hVr (by omega) ?_
+    rw [hnm]
+    have h16 : 16 * (r * r) ≤ B0 ^ 4 := by
+      have := Nat.mul_le_mul hr4 hr4
+      calc 16 * (r * r) = 4 * r * (4 * r) := by ring
+        _ ≤ B0 ^ 2 * B0 ^ 2 := this
+        _ = B0 ^ 4 := by ring
+    have hrK : 4 * (r * (k + 1)) ≤ B0 ^ 3 := by
+      have := Nat.mul_le_mul hr4 hK
+      calc 4 * (r * (k + 1)) = 4 * r * (k + 1) := by ring
+        _ ≤ B0 ^ 2 * B0 := this
+        _ = B0 ^ 3 := by ring
+    have h5 : (r - 2 ^ d) * (k + 1) ≤ r * (k + 1) := Nat.mul_le_mul_right _ (by omega)
+    generalize r * r = a at *
+    generalize r * (k + 1) = b at *
+    generalize (r - 2 ^ d) * (k + 1) = c at *
+    omega
+
 
 /-- **Exact `κ_{2^d−1}` at large slack.** In `A(n'+1, k+1)` with `k ≥ 2` and `m = n'−k ≥ (2^d(k+1))^4`,
 the minimum `(2^d−1)`-extra cut is the boundary of a `d`-box. -/
@@ -166,5 +244,27 @@ theorem kappa_pow_two_exact {n' k d : ℕ} (hk : 2 ≤ k) (hd : 1 ≤ d)
       generalize r * (k + 1) = b at *
       generalize (r - 2 ^ d) * (k + 1) = c at *
       omega
+
+/-- `κ_g` is monotone in `g`. -/
+lemma kappa_mono {n k g g' : ℕ} (h : g ≤ g') : kappa g n k ≤ kappa g' n k := by
+  unfold kappa
+  apply le_iInf
+  intro F
+  apply le_iInf
+  intro hF
+  have hF' : IsGExtraCut F g := ⟨hF.1, fun x hx => le_trans (by omega) (hF.2 x hx)⟩
+  exact (iInf_le _ F).trans (iInf_le _ hF')
+
+/-- Arithmetic of the plateau volume `r = 2^d − 1`. -/
+lemma plateau_arith (r E' K m D X eV eB : ℕ)
+    (hscV : eV + (m + 1) * D + X = r * K * m)
+    (hscB : eB + (m + 1) * (E' + K) = (r + 1) * K * m)
+    (hD : D ≤ E') (hXm : X ≤ m) (hXD : D = E' → X + 1 ≤ K) : eB ≤ eV := by
+  rcases Nat.eq_or_lt_of_le hD with h | h
+  · have := hXD h
+    subst h
+    nlinarith
+  · have h1 : (m + 1) * (D + 1) ≤ (m + 1) * E' := Nat.mul_le_mul_left _ h
+    nlinarith
 
 end Arrangement.ExtraConnectivity

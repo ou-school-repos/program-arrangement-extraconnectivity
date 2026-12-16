@@ -340,4 +340,83 @@ theorem kappa_sandwich_large_slack {n' k g : ℕ} (hk : 2 ≤ k) (hg : g + 1 ≤
   have hsand := arrangement_boundary_sandwich (g + 1) (n' + 1) (k + 1) hcond
   exact ⟨hlow, hup, hsand.2.1⟩
 
+/-- **Cube-closure plateau.** `κ_{2^K−2} = κ_{2^K−1} = |∂Q_K|` at large slack, given that
+maximum-defect `(2^K−1)`-sets have at most `K−1` cross-collisions. -/
+theorem kappa_plateau {n' k : ℕ} (hk : 2 ≤ k)
+    {B : Finset (ArrVertex (n' + 1) (k + 1))} (hB : Claims.PaperLevel.IsBox (k + 1) B)
+    (hcard : B.card = 2 ^ (k + 1)) (hm : (2 ^ (k + 1) * (k + 1)) ^ 4 ≤ n' - k)
+    (hX : ∀ W : Finset (ArrVertex (n' + 1) (k + 1)), W.card = 2 ^ (k + 1) - 1 →
+      DefectVal (2 ^ (k + 1) - 1) W = E_seq (2 ^ (k + 1) - 1) → cross_collisions W ≤ k) :
+    kappa (2 ^ (k + 1) - 2) (n' + 1) (k + 1) = (external_neighbors B : ℕ∞) := by
+  classical
+  have hex := kappa_pow_two_exact hk (by omega : 1 ≤ k + 1) hB hcard hm
+  apply le_antisymm
+  · exact (kappa_mono (by omega : 2 ^ (k + 1) - 2 ≤ 2 ^ (k + 1) - 1)).trans hex.le
+  · have hprofB := box_profile_ge hk (by omega : 1 ≤ k + 1) hB hcard hm
+    set B0 := 2 ^ (k + 1) * (k + 1) with hB0
+    set m := n' - k with hmdef
+    clear_value B0 m
+    have h2d : 2 ≤ 2 ^ (k + 1) := by
+      calc 2 = 2 ^ 1 := by norm_num
+        _ ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have hB6 : 6 ≤ B0 := by rw [hB0]; nlinarith
+    have hB2 : B0 ≤ B0 ^ 2 := by nlinarith
+    have hB23 : B0 ^ 2 ≤ B0 ^ 3 := Nat.pow_le_pow_right (by omega) (by omega)
+    have hB34 : B0 ^ 3 ≤ B0 ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
+    have hext : external_neighbors B ≤ B0 * m := by
+      have hnK : k + 1 ≤ n' + 1 := by omega
+      have hsc := box_external_neighbors hB hcard hnK
+      have hnm : n' + 1 - (k + 1) = m := by omega
+      rw [hnm] at hsc
+      have h1 := Nat.le_add_right (external_neighbors B) ((m + 1) * E_seq (2 ^ (k + 1)))
+      rw [hsc] at h1
+      have : B0 * m = 2 ^ (k + 1) * (k + 1) * m := by rw [hB0]
+      omega
+    have h2K : 2 ^ (k + 1) ≤ B0 := by rw [hB0]; nlinarith
+    refine (kappa_ge_of_capped_profile (n' := n') (k := k) (g := 2 ^ (k + 1) - 2)
+      (LB := external_neighbors B) hk B0 (by omega) (by omega)
+      (by rw [← hmdef]; omega) ?_)
+    intro r hr1 hr4
+    by_cases hr : 2 ^ (k + 1) ≤ r
+    · exact hprofB r hr hr4
+    · have hreq : r = 2 ^ (k + 1) - 1 := by omega
+      subst hreq
+      obtain ⟨V, hVr, hVe⟩ := boundary_profile_attained
+        (exists_card_le_slack (r := 2 ^ (k + 1) - 1) (n' := n') (k := k) (by omega) (by omega))
+      rw [← hVe]
+      have hnK : k + 1 ≤ n' + 1 := by omega
+      have hscV := score_identity V hVr hnK
+      have hscB := box_external_neighbors hB hcard hnK
+      have hnm : n' + 1 - (k + 1) = m := by omega
+      rw [hnm] at hscV hscB
+      have hXq := Claims.collisions_add_two_defect_le V hVr
+      have hDle : DefectVal (2 ^ (k + 1) - 1) V ≤ E_seq (2 ^ (k + 1) - 1) := by
+        have := defect_le_E V
+        unfold Claims.PaperLevel.defect at this
+        unfold DefectVal
+        rw [hVr] at this
+        exact this
+      have hE : E_seq (2 ^ (k + 1)) = E_seq (2 ^ (k + 1) - 1) + (k + 1) := by
+        have h1 : 2 ^ (k + 1) = (2 ^ (k + 1) - 1) + 1 := by omega
+        conv_lhs => rw [h1]
+        simp only [E_seq]
+        rw [popcount_two_pow_sub_one]
+      rw [hE] at hscB
+      have hr2 : (2 ^ (k + 1) - 1) * (2 ^ (k + 1) - 1) ≤ m := by
+        have : 2 ^ (k + 1) - 1 ≤ B0 := by omega
+        have h4 : B0 * B0 ≤ B0 ^ 4 := by nlinarith
+        nlinarith
+      have hXr : cross_collisions V ≤ (2 ^ (k + 1) - 1) * (2 ^ (k + 1) - 1) := by omega
+      have := plateau_arith (2 ^ (k + 1) - 1) (E_seq (2 ^ (k + 1) - 1)) (k + 1) m (DefectVal (2 ^ (k + 1) - 1) V)
+        (cross_collisions V) (external_neighbors V) (external_neighbors B) ?_ ?_ ?_ ?_ ?_
+      · exact this
+      · unfold DefectVal at *; exact hscV
+      · have : 2 ^ (k + 1) - 1 + 1 = 2 ^ (k + 1) := by omega
+        rw [this]; exact hscB
+      · exact hDle
+      · omega
+      · intro hD
+        have := hX V hVr hD
+        omega
+
 end Arrangement.ExtraConnectivity
