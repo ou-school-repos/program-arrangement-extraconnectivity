@@ -52,9 +52,7 @@ int main(int argc, char **argv) {
     vector<int> r0;
     function<void(int, int)> gen0 = [&](int sum, int lastv) {
         if (!r0.empty()) {
-            long s0 = 0;
-            for (int x : r0)
-                s0 += x;
+            long s0 = accumulate(r0.begin(), r0.end(), 0L);
             rec(r0, sum, (long)r0.size(), r0[0], s0);
         }
         for (int v = 1; v <= lastv && sum + v <= RMAX; v++) {
