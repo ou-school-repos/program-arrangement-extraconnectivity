@@ -8,6 +8,7 @@ import Arrangement.A105HammingCut
 import Arrangement.Claims
 import Arrangement.HullK2Profile
 import Arrangement.HullK2All
+import Arrangement.HullK2Kappa
 
 /-!
 # Public theorem trust audit
@@ -155,6 +156,9 @@ assert_no_sorry Arrangement.boundary_profile_two
 assert_no_sorry Arrangement.boundary_profile_two_pool
 assert_no_sorry Arrangement.boundary_profile_two_small
 assert_no_sorry Arrangement.boundary_profile_two_large
+assert_no_sorry Arrangement.ExtraConnectivity.gExtraCut_k2_small_component
+assert_no_sorry Arrangement.ExtraConnectivity.kappa_two_ge
+assert_no_sorry Arrangement.ExtraConnectivity.kappa_two_ge_rect
 assert_no_sorry Arrangement.Claims.k2_root_collision_envelope
 assert_no_sorry Arrangement.Claims.maxRealizedDefect_two_square
 assert_no_sorry Arrangement.Claims.collisionMax_two_square

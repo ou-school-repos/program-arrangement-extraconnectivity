@@ -154,5 +154,40 @@ def conn():
         )
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1] != "rect":
     {"kappa": kappa, "lw": lw, "conn": conn}[sys.argv[1]]()
+
+
+def rect_cut_check(nmax=14):
+    """Is the boundary of the balanced s*(g+1)-rectangle a valid g-extra cut
+    of A(n,2) (both sides' components all >= g+1), and does |F| = h_n(s*)?"""
+    bad = 0
+    for n in range(4, nmax + 1):
+        verts = [(x, y) for x in range(n) for y in range(n) if x != y]
+        nb = {
+            v: [w for w in verts if w != v and (w[0] == v[0]) != (w[1] == v[1])]
+            for v in verts
+        }
+        for g in range(0, G(n)):
+            s = sstar(g + 1)
+            if s > n:
+                continue
+            a = s // 2
+            A, B = set(range(a)), set(range(a, s))
+            S = {(x, y) for x in A for y in B}
+            bd = {w for v in S for w in nb[v]} - S
+            alive = set(verts) - bd
+            cs = components(alive, nb)
+            size_ok = len(bd) == (n - 1) * s - 2 * G(s)
+            ok = len(cs) >= 2 and min(cs) >= g + 1 and size_ok
+            if not ok:
+                bad += 1
+                print(
+                    f"n={n} g={g} s={s} comps={sorted(cs)} |F|={len(bd)}"
+                    f" h={(n - 1) * s - 2 * G(s)}"
+                )
+    print("invalid rectangle cuts:", bad)
+
+
+if __name__ == "__main__" and sys.argv[1] == "rect":
+    rect_cut_check()
