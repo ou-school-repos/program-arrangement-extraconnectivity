@@ -639,6 +639,943 @@ theorem Xi_budget_same_band {k r a1 a2 : ℕ}
     rw [hcoef]
     omega
 
+
+/-! ## Alphabet-restriction invariance and slice-induction helpers -/
+
+lemma mdc_mem_restrictFinset_iff {m k : ℕ} (s : Fin (m + 1))
+    (Q : Finset (ArrVertex (m + 1) k)) (hQ : ∀ q ∈ Q, Avoids s q)
+    (q : ArrVertex m k) :
+    q ∈ restrictFinset s Q hQ ↔ addWord s q ∈ Q := by
+  unfold restrictFinset
+  rw [Finset.mem_image]
+  constructor
+  · rintro ⟨x, -, rfl⟩
+    have h := addWord_removeWord s x.1 (hQ x.1 x.2)
+    rw [h]
+    exact x.2
+  · intro h
+    exact ⟨⟨addWord s q, h⟩, Finset.mem_attach _ _, removeWord_addWord s q⟩
+
+lemma mdc_removeWord_mem_restrictFinset {m k : ℕ} (s : Fin (m + 1))
+    (Q : Finset (ArrVertex (m + 1) k)) (hQ : ∀ q ∈ Q, Avoids s q)
+    {q : ArrVertex (m + 1) k} (hq : q ∈ Q) :
+    removeWord s q (hQ q hq) ∈ restrictFinset s Q hQ := by
+  unfold restrictFinset
+  rw [Finset.mem_image]
+  exact ⟨⟨q, hq⟩, Finset.mem_attach _ _, rfl⟩
+
+lemma mdc_unique_roots_restrictFinset {m k : ℕ} (s : Fin (m + 1))
+    (Q : Finset (ArrVertex (m + 1) k)) (hQ : ∀ q ∈ Q, Avoids s q)
+    (p : Fin k) :
+    unique_roots p (restrictFinset s Q hQ) = unique_roots p Q := by
+  unfold unique_roots
+  set A := Q.image (fun v => drop_pos v p) with hA
+  set B := (restrictFinset s Q hQ).image (fun v => drop_pos v p) with hB
+  let φ : ({x : Fin k // x ≠ p} → Fin m) → ({x : Fin k // x ≠ p} → Fin (m + 1)) :=
+    fun ρ q => addSym s (ρ q)
+  have hφinj : Function.Injective φ := by
+    intro ρ ρ' h
+    funext q
+    exact addSym_injective s (congrFun h q)
+  have himg : B.image φ = A := by
+    apply Finset.ext
+    intro a
+    constructor
+    · intro ha
+      rw [Finset.mem_image] at ha
+      obtain ⟨ρ, hρB, rfl⟩ := ha
+      rw [hB, Finset.mem_image] at hρB
+      obtain ⟨v, hvR, rfl⟩ := hρB
+      rw [hA, Finset.mem_image]
+      have hvR' := hvR
+      unfold restrictFinset at hvR'
+      rw [Finset.mem_image] at hvR'
+      obtain ⟨x, hx, rfl⟩ := hvR'
+      refine ⟨x.1, x.2, ?_⟩
+      funext q
+      simp only [φ, drop_pos]
+      have hxavoid : Avoids s x.1 := hQ x.1 x.2
+      change x.1.1 q = addSym s ((removeWord s x.1 hxavoid).1 q)
+      exact (addSym_removeSym s (x.1.1 q) (hxavoid q)).symm
+    · intro ha
+      rw [hA, Finset.mem_image] at ha
+      obtain ⟨q0, hq0Q, rfl⟩ := ha
+      have hq0avoid : Avoids s q0 := hQ q0 hq0Q
+      let q1 := removeWord s q0 hq0avoid
+      have hq1R : q1 ∈ restrictFinset s Q hQ :=
+        mdc_removeWord_mem_restrictFinset s Q hQ hq0Q
+      refine Finset.mem_image.mpr ⟨drop_pos q1 p, ?_, ?_⟩
+      · rw [hB, Finset.mem_image]
+        exact ⟨q1, hq1R, rfl⟩
+      · funext q
+        simp only [φ, drop_pos]
+        change addSym s ((removeWord s q0 hq0avoid).1 q) = q0.1 q
+        exact addSym_removeSym s (q0.1 q) (hq0avoid q)
+  have hcard := congrArg Finset.card himg
+  rw [Finset.card_image_of_injective _ hφinj] at hcard
+  exact hcard
+
+lemma mdc_sum_unique_roots_restrictFinset {m k : ℕ} (s : Fin (m + 1))
+    (Q : Finset (ArrVertex (m + 1) k)) (hQ : ∀ q ∈ Q, Avoids s q) :
+    sum_unique_roots (restrictFinset s Q hQ) = sum_unique_roots Q := by
+  rw [sum_unique_roots_eq_sum, sum_unique_roots_eq_sum]
+  apply Finset.sum_congr rfl
+  intro p _
+  exact mdc_unique_roots_restrictFinset s Q hQ p
+
+lemma mdc_defect_restrictFinset {m k : ℕ} (s : Fin (m + 1))
+    (Q : Finset (ArrVertex (m + 1) k)) (hQ : ∀ q ∈ Q, Avoids s q) :
+    Claims.PaperLevel.defect (restrictFinset s Q hQ) =
+      Claims.PaperLevel.defect Q := by
+  unfold Claims.PaperLevel.defect
+  rw [card_restrictFinset, mdc_sum_unique_roots_restrictFinset]
+
+lemma mdc_cross_collisions_empty {n k : ℕ} :
+    cross_collisions (∅ : Finset (ArrVertex n k)) = 0 := by
+  rw [cross_collisions_eq_sum]
+  apply Finset.sum_eq_zero
+  intro w _
+  have hm : mult (∅ : Finset (ArrVertex n k)) w = 0 := by
+    unfold mult
+    have : (Finset.univ.filter (fun p : Fin k =>
+        w ∈ coord_boundary (∅ : Finset (ArrVertex n k)) p)) = ∅ := by
+      ext p
+      simp [coord_boundary]
+    rw [this]
+    simp
+  omega
+
+lemma mdc_sliceBoundary_empty {n k : ℕ} (s : Fin n) :
+    sliceBoundary s (∅ : Finset (ArrVertex n k)) = ∅ := by
+  ext w
+  simp [sliceBoundary]
+
+lemma mdc_restrictFinset_empty {m k : ℕ} (s : Fin (m + 1)) :
+    restrictFinset s (∅ : Finset (ArrVertex (m + 1) k))
+      (fun _ h => absurd h (Finset.notMem_empty _)) = ∅ := by
+  ext q
+  rw [mdc_mem_restrictFinset_iff]
+  simp
+
+lemma mdc_sliceBoundary_inter_self_empty {n k : ℕ} (s : Fin n)
+    (Q : Finset (ArrVertex n k)) :
+    sliceBoundary s Q ∩ Q = ∅ := by
+  ext w
+  simp only [Finset.mem_inter, sliceBoundary, Finset.mem_filter,
+    Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+  tauto
+
+lemma mdc_card_sliceBoundary_inter_le_sdiff {n k : ℕ} (s : Fin n)
+    (Q P : Finset (ArrVertex n k)) :
+    (sliceBoundary s Q ∩ P).card ≤ (P \ Q).card := by
+  apply Finset.card_le_card
+  intro w hw
+  rw [Finset.mem_inter] at hw
+  have hwB := hw.1
+  rw [mem_sliceBoundary_iff] at hwB
+  exact Finset.mem_sdiff.mpr ⟨hw.2, hwB.2.1⟩
+
+lemma mdc_card_sliceBoundary_inter_self_zero {n k : ℕ} (s : Fin n)
+    (Q : Finset (ArrVertex n k)) :
+    (sliceBoundary s Q ∩ Q).card = 0 := by
+  rw [mdc_sliceBoundary_inter_self_empty]
+  simp
+
+private lemma mdc_perm_sum {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) : l₁.sum = l₂.sum := by
+  have hf := h.foldr_eq (f := fun a b : ℕ => a + b) (b := 0)
+  simpa [List.sum] using hf
+
+private lemma mdc_perm_max {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) :
+    l₁.foldr max 0 = l₂.foldr max 0 := h.foldr_eq (f := max) (b := 0)
+
+/-- Equality in the multi-slice bound allows at most three positive slices. -/
+lemma mdc_list_length_le_three {l : List ℕ}
+    (hpos : ∀ a ∈ l, 0 < a)
+    (heq : E_seq l.sum + l.foldr max 0 =
+      (l.map E_seq).sum + l.sum) :
+    l.length ≤ 3 := by
+  classical
+  let le : ℕ → ℕ → Bool := fun a b => decide (a ≤ b)
+  let m := l.mergeSort le
+  have hperm : m.Perm l := List.mergeSort_perm l le
+  have hpw : List.Pairwise (fun a b => le a b = true) m :=
+    List.pairwise_mergeSort (le := le)
+      (by intro a b c h1 h2; simp [le] at h1 h2 ⊢; omega)
+      (by intro a b; simp [le]; omega) l
+  have hmpos : ∀ a ∈ m, 0 < a := fun a ha => hpos a (hperm.mem_iff.mp ha)
+  have hms : m.sum = l.sum := mdc_perm_sum hperm
+  have hmmax : m.foldr max 0 = l.foldr max 0 := mdc_perm_max hperm
+  have hmeq : E_seq m.sum + m.foldr max 0 =
+      (m.map E_seq).sum + m.sum := by
+    rw [hms, hmmax, mdc_perm_sum (hperm.map E_seq)]
+    exact heq
+  have hmlen : m.length = l.length := hperm.length_eq
+  by_contra hnot
+  have hge : 4 ≤ m.length := by omega
+  match m, hge with
+  | a :: b :: c :: d :: rest, _ =>
+    have hab : a ≤ b := by
+      have := (List.pairwise_cons.mp hpw).1 b (by simp)
+      simpa [le] using this
+    have hpw_tail := (List.pairwise_cons.mp hpw).2
+    have hbrest_all := (List.pairwise_cons.mp hpw_tail).1
+    have hb_all : ∀ x ∈ (c :: d :: rest), b ≤ x := by
+      intro x hx
+      have := hbrest_all x (by simp [hx])
+      simpa [le] using this
+    have hfold4 : (a :: b :: c :: d :: rest).foldr max 0 =
+        (b :: c :: d :: rest).foldr max 0 := by
+      simp only [List.foldr]
+      exact max_eq_right (le_trans hab (le_max_left _ _))
+    have heq4 : E_seq (a + (b :: c :: d :: rest).sum) +
+        (b :: c :: d :: rest).foldr max 0 =
+        E_seq a + ((b :: c :: d :: rest).map E_seq).sum +
+          (a + (b :: c :: d :: rest).sum) := by
+      have h' := hmeq
+      rw [hfold4] at h'
+      simpa using h'
+    exact no_four_slices a b (c :: d :: rest) (hmpos a (by simp)) hab hb_all
+      (by simp) heq4
+
+lemma mdc_posSliceSizes_length_le_three {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (heq : E_seq (posSliceSizes S).sum + (posSliceSizes S).foldr max 0 =
+      ((posSliceSizes S).map E_seq).sum + (posSliceSizes S).sum) :
+    (posSliceSizes S).length ≤ 3 :=
+  mdc_list_length_le_three (posSliceSizes_pos S) heq
+
+/-- From equality on a sorted three-entry list, the two largest entries are
+equal powers of two and the third is at most them. -/
+lemma mdc_sorted_three_shape {l : List ℕ} (hpos : ∀ a ∈ l, 0 < a)
+    (hlen : l.length = 3)
+    (heq : E_seq l.sum + l.foldr max 0 =
+      (l.map E_seq).sum + l.sum) :
+    ∃ x y : ℕ, x ≤ y ∧ y = 2 ^ (y.log2) ∧
+      l.Perm [x, y, y] := by
+  classical
+  let le : ℕ → ℕ → Bool := fun a b => decide (a ≤ b)
+  let m := l.mergeSort le
+  have hperm : m.Perm l := List.mergeSort_perm l le
+  have hpw : List.Pairwise (fun a b => le a b = true) m :=
+    List.pairwise_mergeSort (le := le)
+      (by intro a b c h1 h2; simp [le] at h1 h2 ⊢; omega)
+      (by intro a b; simp [le]; omega) l
+  have hmpos : ∀ a ∈ m, 0 < a := fun a ha => hpos a (hperm.mem_iff.mp ha)
+  have hmlen : m.length = 3 := by rw [hperm.length_eq]; exact hlen
+  have hms : m.sum = l.sum := mdc_perm_sum hperm
+  have hmmax : m.foldr max 0 = l.foldr max 0 := mdc_perm_max hperm
+  have hmeq : E_seq m.sum + m.foldr max 0 =
+      (m.map E_seq).sum + m.sum := by
+    rw [hms, hmmax, mdc_perm_sum (hperm.map E_seq)]
+    exact heq
+  match m, hmlen with
+  | [x, y, z], _ =>
+    have hxy : x ≤ y := by
+      have := (List.pairwise_cons.mp hpw).1 y (by simp)
+      simpa [le] using this
+    have hpw_yz := (List.pairwise_cons.mp hpw).2
+    have hyz : y ≤ z := by
+      have := (List.pairwise_cons.mp hpw_yz).1 z (by simp)
+      simpa [le] using this
+    have hmax : (x :: y :: [z]).foldr max 0 = z := by
+      simp only [List.foldr]
+      rw [max_eq_left (Nat.zero_le z), max_eq_right hyz,
+        max_eq_right (le_trans hxy hyz)]
+    have heq3 : E_seq (x + y + z) + z =
+        E_seq x + E_seq y + E_seq z + (x + y + z) := by
+      have h' := hmeq
+      rw [hmax] at h'
+      simpa [add_assoc] using h'
+    obtain ⟨j, hjpos, hy, hz⟩ :=
+      three_slice_equality_shape (hmpos x (by simp)) hxy hyz heq3
+    refine ⟨x, y, hxy, ?_, ?_⟩
+    · rw [hy, Nat.log2_two_pow]
+    · have hzEq : z = y := by rw [hz, hy]
+      rw [hzEq] at hperm
+      exact hperm.symm
+
+lemma mdc_posSliceSizes_eq_three_shape {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (heq : E_seq (posSliceSizes S).sum + (posSliceSizes S).foldr max 0 =
+      ((posSliceSizes S).map E_seq).sum + (posSliceSizes S).sum)
+    (hlen : (posSliceSizes S).length = 3) :
+    ∃ x y : ℕ, x ≤ y ∧ y = 2 ^ y.log2 ∧
+      (posSliceSizes S).Perm [x, y, y] :=
+  mdc_sorted_three_shape (posSliceSizes_pos S) hlen heq
+
+lemma mdc_slice_recurrence_sum_subset {m k : ℕ}
+    (S : Finset (ArrVertex (m + 1) (k + 1)))
+    (T : Finset (Fin (m + 1)))
+    (hzero : ∀ s, s ∉ T → sliceAt S s = ∅) :
+    cross_collisions S =
+      (∑ s ∈ T, cross_collisions (restrictFinset s (sliceAt S s)
+        (fun x hx => sliceAt_avoids S s hx))) +
+      (∑ s ∈ T, (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) := by
+  rw [cross_collisions_slice_recurrence]
+  have hsumX : (∑ s : Fin (m + 1), cross_collisions
+      (restrictFinset s (sliceAt S s) (fun x hx => sliceAt_avoids S s hx))) =
+      ∑ s ∈ T, cross_collisions (restrictFinset s (sliceAt S s)
+        (fun x hx => sliceAt_avoids S s hx)) := by
+    refine (Finset.sum_subset (s₁ := T) (s₂ := Finset.univ)
+      (fun x _ => Finset.mem_univ x) ?_).symm
+    intro s _ hsT
+    have hz : sliceAt S s = ∅ := hzero s hsT
+    have hR : restrictFinset s (sliceAt S s)
+        (fun x hx => sliceAt_avoids S s hx) = ∅ := by
+      ext q
+      rw [mdc_mem_restrictFinset_iff]
+      rw [hz]
+      simp
+    rw [hR, mdc_cross_collisions_empty]
+  have hsumB : (∑ s : Fin (m + 1),
+      (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) =
+      ∑ s ∈ T, (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card := by
+    refine (Finset.sum_subset (s₁ := T) (s₂ := Finset.univ)
+      (fun x _ => Finset.mem_univ x) ?_).symm
+    intro s _ hsT
+    have hz : sliceAt S s = ∅ := hzero s hsT
+    rw [hz, mdc_sliceBoundary_empty]
+    simp
+  rw [hsumX, hsumB]
+
+lemma mdc_sum_card_sliceAt_subset {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) (T : Finset (Fin n))
+    (hzero : ∀ s, s ∉ T → sliceAt S s = ∅) :
+    ∑ s ∈ T, (sliceAt S s).card = S.card := by
+  rw [← sum_card_sliceAt S]
+  refine Finset.sum_subset (s₁ := T) (s₂ := Finset.univ)
+    (fun x _ => Finset.mem_univ x) ?_
+  intro s _ hsT
+  rw [hzero s hsT]
+  rfl
+
+lemma mdc_sum_E_sliceAt_subset {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) (T : Finset (Fin n))
+    (hzero : ∀ s, s ∉ T → sliceAt S s = ∅) :
+    ∑ s ∈ T, E_seq (sliceAt S s).card = ∑ s : Fin n, E_seq (sliceAt S s).card := by
+  refine Finset.sum_subset (s₁ := T) (s₂ := Finset.univ)
+    (fun x _ => Finset.mem_univ x) ?_
+  intro s _ hsT
+  rw [hzero s hsT]
+  rfl
+
+lemma mdc_maxSliceSize_eq_of_subset {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) (T : Finset (Fin n))
+    (hzero : ∀ s, s ∉ T → sliceAt S s = ∅) (smax : Fin n) (_hsmax : smax ∈ T)
+    (hmax : ∀ s ∈ T, (sliceAt S s).card ≤ (sliceAt S smax).card) :
+    maxSliceSize S = (sliceAt S smax).card := by
+  apply le_antisymm
+  · apply foldr_max_le_of_forall
+    intro a ha
+    obtain ⟨s, -, rfl⟩ := List.mem_map.mp ha
+    by_cases hs : s ∈ T
+    · exact hmax s hs
+    · rw [hzero s hs]
+      simp
+  · exact slice_card_le_max S smax
+
+lemma mdc_three_nat_sort {α : Type*} (sA sB sC : α) (f : α → ℕ) :
+    ∃ x y z : α, [x, y, z].Perm [sA, sB, sC] ∧ f x ≤ f y ∧ f y ≤ f z := by
+  classical
+  let le : α → α → Bool := fun a b => decide (f a ≤ f b)
+  let m := ([sA, sB, sC] : List α).mergeSort le
+  have hperm : m.Perm [sA, sB, sC] := List.mergeSort_perm _ _
+  have hpw : List.Pairwise (fun a b => le a b = true) m :=
+    List.pairwise_mergeSort (le := le)
+      (by intro a b c h1 h2; simp [le] at h1 h2 ⊢; omega)
+      (by intro a b; simp [le]; omega) [sA, sB, sC]
+  have hlen : m.length = 3 := by
+    rw [hperm.length_eq]
+    rfl
+  match m, hlen with
+  | [x, y, z], _ =>
+    have hxy : f x ≤ f y := by
+      have := (List.pairwise_cons.mp hpw).1 y (by simp)
+      simpa [le] using this
+    have hyz : f y ≤ f z := by
+      have hpw2 := (List.pairwise_cons.mp hpw).2
+      have := (List.pairwise_cons.mp hpw2).1 z (by simp)
+      simpa [le] using this
+    exact ⟨x, y, z, hperm, hxy, hyz⟩
+
+lemma mdc_list_perm_map {α β : Type*} (f : α → β) {l₁ l₂ : List α}
+    (h : l₁.Perm l₂) : (l₁.map f).Perm (l₂.map f) := h.map f
+
+/-- **Slice induction for the two-band top collision bound**, assuming the
+structural box-fiber bound.  For every `1 ≤ K` and every `R`-set `S ⊆ A(n,K)`
+attaining maximal defect `E_seq R`, `cross_collisions S ≤ Xi K R`. -/
+theorem cross_collisions_le_Xi_of_box_fiber
+    (hboxfiber : ∀ {m k r b : ℕ} (s : Fin (m + 1))
+      {P Q : Finset (ArrVertex (m + 1) k)}
+      (hQP : Q ⊆ P) (hQavoid : ∀ w ∈ Q, Avoids s w)
+      (hBox : Claims.PaperLevel.IsBox r P) (hPcard : P.card = 2 ^ r)
+      (hQcard : Q.card = b) (hQdef : Claims.PaperLevel.defect Q = E_seq b),
+      cross_collisions (restrictFinset s Q hQavoid) +
+        (sliceBoundary s Q ∩ P).card ≤ r * b - 2 * E_seq b) :
+    ∀ (K : ℕ), 1 ≤ K →
+      ∀ {n R : ℕ} (S : Finset (ArrVertex n K)),
+        S.card = R → Claims.PaperLevel.defect S = E_seq R →
+        cross_collisions S ≤ Xi K R := by
+  intro K
+  induction K with
+  | zero => intro hK; omega
+  | succ k ih =>
+    intro hK n R S hcard hdef
+    by_cases hk0 : k = 0
+    · subst k
+      have hdef' : R * 1 - sum_unique_roots S = E_seq R := by
+        unfold Claims.PaperLevel.defect at hdef
+        rw [hcard] at hdef
+        exact hdef
+      have hRbound := defect_eq_E_seq_le_three_two_pow (n := n) (k := 1)
+        (R := R) (by omega) S hcard hdef'
+      have hX0 : cross_collisions S = 0 := by
+        rw [cross_collisions_eq_sum]
+        apply Finset.sum_eq_zero
+        intro w _
+        have hmle : mult S w ≤ 1 := by
+          unfold mult
+          calc (Finset.univ.filter (fun p : Fin 1 => w ∈ coord_boundary S p)).card
+              ≤ (Finset.univ : Finset (Fin 1)).card := Finset.card_filter_le _ _
+            _ = 1 := by simp
+        omega
+      have hRle : R ≤ 3 := by simpa using hRbound
+      have hXi0 : Xi 1 R = 0 := by
+        interval_cases R <;> native_decide
+      rw [hX0, hXi0]
+    · have hk1 : 1 ≤ k := by omega
+      cases n with
+      | zero =>
+        have hS : S = ∅ := by
+          apply Finset.eq_empty_iff_forall_notMem.mpr
+          intro v _
+          exact Fin.elim0 (v.1 ⟨0, by omega⟩)
+        rw [hS, mdc_cross_collisions_empty]
+        exact Nat.zero_le _
+      | succ m =>
+        by_cases hR0 : R = 0
+        · have hS : S = ∅ := Finset.card_eq_zero.mp (by omega)
+          rw [hS, mdc_cross_collisions_empty]
+          exact Nat.zero_le _
+        · have hRpos : 1 ≤ R := by omega
+          have hzero : E_seq S.card = Claims.PaperLevel.defect S := by
+            rw [hcard, hdef]
+          obtain ⟨_, hpart, hslice⟩ := zero_deficit_slice_decomposition S hzero
+          have hMle : maxSliceSize S ≤ S.card :=
+            (maxSliceSize_le_pool S).trans (card_pool_le S)
+          let l := posSliceSizes S
+          have hl_sum : l.sum = S.card := posSliceSizes_sum S
+          have heql : E_seq l.sum + l.foldr max 0 =
+              (l.map E_seq).sum + l.sum := by
+            dsimp [l]
+            rw [posSliceSizes_sum S, posSliceSizes_max S, posSliceSizes_E S]
+            omega
+          have hlenle : l.length ≤ 3 :=
+            mdc_list_length_le_three (posSliceSizes_pos S) heql
+          have hlpos : 0 < l.length := by
+            by_contra hnot
+            have hlen0 : l.length = 0 := by omega
+            have hnil : l = [] := List.eq_nil_of_length_eq_zero hlen0
+            have : l.sum = 0 := by rw [hnil]; simp
+            rw [hl_sum, hcard] at this
+            omega
+          have hlen_cases : l.length = 1 ∨ l.length = 2 ∨ l.length = 3 := by omega
+          have hlenSS : l.length = (Finset.univ.filter
+              (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)).card :=
+            length_posSliceSizes S
+          rcases hlen_cases with hlen1 | hlen2 | hlen3
+          · -- one positive slice
+            have hcardSS : (Finset.univ.filter
+                (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)).card = 1 := by
+              omega
+            obtain ⟨s1, hSS⟩ := Finset.card_eq_one.mp hcardSS
+            have hzero_other : ∀ s, s ≠ s1 → sliceAt S s = ∅ := by
+              intro s hs
+              have hnot : s ∉ (Finset.univ.filter
+                  (fun t : Fin (m + 1) => 0 < (sliceAt S t).card)) := by
+                rw [hSS]; simp [hs]
+              have hnotpos : ¬ 0 < (sliceAt S s).card := by simpa using hnot
+              exact Finset.card_eq_zero.mp (by omega)
+            have hTzero : ∀ s, s ∉ ({s1} : Finset (Fin (m + 1))) →
+                sliceAt S s = ∅ := by
+              intro s hs
+              simp only [Finset.mem_singleton] at hs
+              exact hzero_other s hs
+            have hsumCard : (sliceAt S s1).card = R := by
+              have h := mdc_sum_card_sliceAt_subset S ({s1} : Finset (Fin (m + 1))) hTzero
+              rw [Finset.sum_singleton] at h
+              rw [h, hcard]
+            have hM1 : maxSliceSize S = (sliceAt S s1).card := by
+              apply mdc_maxSliceSize_eq_of_subset S ({s1} : Finset (Fin (m + 1)))
+                hTzero s1 (by simp)
+              intro s hs
+              rw [Finset.mem_singleton] at hs
+              subst hs
+              exact le_rfl
+            have hQ1P : sliceAt S s1 = projectionPool S :=
+              zero_deficit_largest_slice_eq_pool S hzero s1 hM1.symm
+            have hB1 : (sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S).card = 0 := by
+              rw [← hQ1P]
+              exact mdc_card_sliceBoundary_inter_self_zero s1 (sliceAt S s1)
+            let Q1 := restrictFinset s1 (sliceAt S s1)
+              (fun x hx => sliceAt_avoids S s1 hx)
+            have hrec := mdc_slice_recurrence_sum_subset S ({s1} : Finset (Fin (m + 1))) hTzero
+            rw [Finset.sum_singleton, Finset.sum_singleton] at hrec
+            have hrec1 : cross_collisions S =
+                cross_collisions Q1 +
+                  (sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S).card := by
+              simpa [Q1] using hrec
+            have hQ1card : Q1.card = R := by
+              dsimp [Q1]
+              rw [card_restrictFinset, hsumCard]
+            have hQ1def : Claims.PaperLevel.defect Q1 = E_seq R := by
+              dsimp [Q1]
+              rw [mdc_defect_restrictFinset, ← hslice s1, hsumCard]
+            have hXQ1 : cross_collisions Q1 ≤ Xi k R :=
+              ih hk1 Q1 hQ1card hQ1def
+            have hRb : R ≤ 3 * 2 ^ (k - 1) := by
+              have hraw := hQ1def
+              unfold Claims.PaperLevel.defect at hraw
+              rw [hQ1card] at hraw
+              exact defect_eq_E_seq_le_three_two_pow hk1 Q1 hQ1card hraw
+            calc cross_collisions S = cross_collisions Q1 := by
+                  rw [hrec1, hB1, Nat.add_zero]
+              _ ≤ Xi k R := hXQ1
+              _ ≤ Xi (k + 1) R := Xi_le_succ hk1 hRpos hRb
+          · -- two positive slices
+            have hcardSS : (Finset.univ.filter
+                (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)).card = 2 := by
+              omega
+            obtain ⟨sA, sB, hsAB, hSS⟩ := Finset.card_eq_two.mp hcardSS
+            have hposA : 0 < (sliceAt S sA).card := by
+              have hmem : sA ∈ (Finset.univ.filter
+                  (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)) := by
+                rw [hSS]; simp
+              simpa using hmem
+            have hposB : 0 < (sliceAt S sB).card := by
+              have hmem : sB ∈ (Finset.univ.filter
+                  (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)) := by
+                rw [hSS]; simp
+              simpa using hmem
+            have hzero_other : ∀ s, s ≠ sA → s ≠ sB → sliceAt S s = ∅ := by
+              intro s hsA hsB
+              have hnot : s ∉ (Finset.univ.filter
+                  (fun t : Fin (m + 1) => 0 < (sliceAt S t).card)) := by
+                rw [hSS]; simp [hsA, hsB]
+              have hnotpos : ¬ 0 < (sliceAt S s).card := by simpa using hnot
+              exact Finset.card_eq_zero.mp (by omega)
+            have hordered : ∃ s1 s2 : Fin (m + 1), s1 ≠ s2 ∧
+                (∀ s, s ≠ s1 → s ≠ s2 → sliceAt S s = ∅) ∧
+                0 < (sliceAt S s2).card ∧
+                (sliceAt S s2).card ≤ (sliceAt S s1).card := by
+              by_cases hle : (sliceAt S sB).card ≤ (sliceAt S sA).card
+              · refine ⟨sA, sB, hsAB, ?_, hposB, hle⟩
+                intro s hsA hsB; exact hzero_other s hsA hsB
+              · have hle' : (sliceAt S sA).card ≤ (sliceAt S sB).card := by omega
+                refine ⟨sB, sA, hsAB.symm, ?_, hposA, hle'⟩
+                intro s hsB hsA; exact hzero_other s hsA hsB
+            obtain ⟨s1, s2, hs12, hzero2, hpos2, hle12⟩ := hordered
+            let a1 := (sliceAt S s1).card
+            let a2 := (sliceAt S s2).card
+            have ha2pos : 1 ≤ a2 := by dsimp [a2]; omega
+            have ha1pos : 0 < a1 := by
+              have : 0 < a2 := ha2pos
+              dsimp [a1]; omega
+            have hzero_pair : ∀ s, s ∉ ({s1, s2} : Finset (Fin (m + 1))) →
+                sliceAt S s = ∅ := by
+              intro s hs
+              simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hs
+              exact hzero2 s hs.1 hs.2
+            have hsum12 : a1 + a2 = R := by
+              have h := mdc_sum_card_sliceAt_subset S ({s1, s2} : Finset (Fin (m + 1)))
+                hzero_pair
+              rw [Finset.sum_pair hs12] at h
+              dsimp [a1, a2]
+              rw [h, hcard]
+            have hE12 : E_seq a1 + E_seq a2 =
+                ∑ s : Fin (m + 1), E_seq (sliceAt S s).card := by
+              have h := mdc_sum_E_sliceAt_subset S ({s1, s2} : Finset (Fin (m + 1)))
+                hzero_pair
+              rw [Finset.sum_pair hs12] at h
+              dsimp [a1, a2]
+              exact h
+            have hM1 : maxSliceSize S = a1 := by
+              have hmaxpred : ∀ s ∈ ({s1, s2} : Finset (Fin (m + 1))),
+                  (sliceAt S s).card ≤ (sliceAt S s1).card := by
+                intro s hs
+                simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+                rcases hs with rfl | rfl
+                · exact le_rfl
+                · exact hle12
+              dsimp [a1]
+              exact mdc_maxSliceSize_eq_of_subset S ({s1, s2} : Finset (Fin (m + 1)))
+                hzero_pair s1 (by simp) hmaxpred
+            have heq12 : E_seq (a1 + a2) = E_seq a1 + E_seq a2 + a2 := by
+              have hp := hpart
+              rw [hM1, hcard, ← hsum12] at hp
+              rw [← hE12, show a1 + a2 - a1 = a2 by omega] at hp
+              omega
+            have hQ1P : sliceAt S s1 = projectionPool S := by
+              apply zero_deficit_largest_slice_eq_pool S hzero s1
+              exact hM1.symm
+            have hB1 : (sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S).card = 0 := by
+              rw [← hQ1P]
+              exact mdc_card_sliceBoundary_inter_self_zero s1 (sliceAt S s1)
+            let Q1 := restrictFinset s1 (sliceAt S s1)
+              (fun x hx => sliceAt_avoids S s1 hx)
+            let Q2 := restrictFinset s2 (sliceAt S s2)
+              (fun x hx => sliceAt_avoids S s2 hx)
+            have hQ1card : Q1.card = a1 := by
+              dsimp [Q1]; rw [card_restrictFinset]
+            have hQ1def : Claims.PaperLevel.defect Q1 = E_seq a1 := by
+              dsimp [Q1]
+              rw [mdc_defect_restrictFinset]
+              exact (hslice s1).symm
+            have hQ2card : Q2.card = a2 := by
+              dsimp [Q2]; rw [card_restrictFinset]
+            have hQ2def : Claims.PaperLevel.defect Q2 = E_seq a2 := by
+              dsimp [Q2]
+              rw [mdc_defect_restrictFinset]
+              exact (hslice s2).symm
+            have hX1 : cross_collisions Q1 ≤ Xi k a1 :=
+              ih hk1 Q1 hQ1card hQ1def
+            have hX2 : cross_collisions Q2 ≤ Xi k a2 :=
+              ih hk1 Q2 hQ2card hQ2def
+            have hrec := mdc_slice_recurrence_sum_subset S
+              ({s1, s2} : Finset (Fin (m + 1))) hzero_pair
+            rw [Finset.sum_pair hs12, Finset.sum_pair hs12] at hrec
+            have hrec2 : cross_collisions S =
+                cross_collisions Q1 + cross_collisions Q2 +
+                  (sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S).card +
+                  (sliceBoundary s2 (sliceAt S s2) ∩ projectionPool S).card := by
+              dsimp only [Q1, Q2]
+              omega
+            have ha1bound : a1 ≤ 3 * 2 ^ (k - 1) := by
+              have hdefS1 : Claims.PaperLevel.defect (sliceAt S s1) = E_seq a1 :=
+                (hslice s1).symm
+              have hraw := hdefS1
+              unfold Claims.PaperLevel.defect at hraw
+              exact defect_eq_E_seq_le_three_two_pow hk1 (sliceAt S s1) rfl hraw
+            let r := a1.log2
+            have hlog : 2 ^ r ≤ a1 ∧ a1 < 2 ^ (r + 1) :=
+              (Nat.log2_eq_iff (by omega : a1 ≠ 0)).mp rfl
+            have hdich := two_slice_zero_deficit_dichotomy (a1 := a1) (a2 := a2)
+              (r := r) ha2pos hle12 hlog.1 hlog.2 heq12
+            rcases hdich with ha1pow | ha2lo
+            · -- largest slice is a power of two: box-fiber bound
+              have hcardS1 : (sliceAt S s1).card = 2 ^ r := ha1pow
+              have hdefS1pow : Claims.PaperLevel.defect (sliceAt S s1) =
+                  E_seq (2 ^ r) := by
+                rw [← hslice s1]
+                exact congrArg E_seq ha1pow
+              have hboxS1 : Claims.PaperLevel.IsBox r (sliceAt S s1) :=
+                ((power_of_two_fracture_gap (m + 1) k r (sliceAt S s1)
+                  hcardS1).1).mp hdefS1pow
+              have hboxP : Claims.PaperLevel.IsBox r (projectionPool S) := by
+                rw [← hQ1P]; exact hboxS1
+              have hPcard : (projectionPool S).card = 2 ^ r := by
+                rw [← hQ1P]; exact hcardS1
+              have hboxb := hboxfiber (m := m) (k := k) (r := r) (b := a2) s2
+                (sliceAt_subset_pool S s2)
+                (fun w hw => sliceAt_avoids S s2 hw)
+                hboxP hPcard rfl (hslice s2).symm
+              have hQ1powcard : Q1.card = 2 ^ r := by
+                rw [hQ1card, ha1pow]
+              have hQ1powdef : Claims.PaperLevel.defect Q1 = E_seq (2 ^ r) := by
+                rw [hQ1def, ha1pow]
+              have hboxQ1 : Claims.PaperLevel.IsBox r Q1 :=
+                ((power_of_two_fracture_gap m k r Q1 hQ1powcard).1).mp hQ1powdef
+              have hXQ1zero : cross_collisions Q1 = 0 :=
+                Claims.Conditional.IsBox.cross_collisions_eq_zero hboxQ1
+              have hXSle : cross_collisions S ≤ r * a2 - 2 * E_seq a2 := by
+                dsimp only [Q1, Q2] at hrec2 hXQ1zero hboxb
+                rw [hrec2, hXQ1zero, hB1]
+                omega
+              have hrk : r < k + 1 := by
+                have hp : 2 ^ (k + 1) = 4 * 2 ^ (k - 1) := by
+                  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+                  simp
+                  ring
+                by_contra hnot
+                have hle : k + 1 ≤ r := by omega
+                have hpowle : 2 ^ (k + 1) ≤ 2 ^ r :=
+                  Nat.pow_le_pow_right (by norm_num) hle
+                have hpow2r : 2 ^ r = a1 := ha1pow.symm
+                omega
+              have ha2powle : a2 ≤ 2 ^ r := by
+                rw [← ha1pow]; exact hle12
+              have hXiR : Xi (k + 1) (a1 + a2) = r * a2 - 2 * E_seq a2 := by
+                have h := Xi_two_pow_add_zero (k := k + 1) (r := r) hrk ha2powle
+                rw [← ha1pow] at h
+                exact h
+              calc cross_collisions S ≤ r * a2 - 2 * E_seq a2 := hXSle
+                _ = Xi (k + 1) (a1 + a2) := hXiR.symm
+                _ = Xi (k + 1) R := by rw [hsum12]
+            · -- both slices in the same top-bit band: budget identity
+              have hrk : r ≤ k := by
+                have hp : 2 ^ (k + 1) = 4 * 2 ^ (k - 1) := by
+                  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+                  simp
+                  ring
+                by_contra hnot
+                have hle : k + 1 ≤ r := by omega
+                have hpowle : 2 ^ (k + 1) ≤ 2 ^ r :=
+                  Nat.pow_le_pow_right (by norm_num) hle
+                have ha1pow : 2 ^ r ≤ a1 := hlog.1
+                omega
+              have hPcard : (projectionPool S).card = a1 := by rw [← hQ1P]
+              have hB2le : (sliceBoundary s2 (sliceAt S s2) ∩ projectionPool S).card
+                  ≤ a1 - a2 := by
+                have h1 := mdc_card_sliceBoundary_inter_le_sdiff s2
+                  (sliceAt S s2) (projectionPool S)
+                have h2 := Finset.card_sdiff_add_card_eq_card (sliceAt_subset_pool S s2)
+                rw [hPcard] at h2
+                have hQ2c : (sliceAt S s2).card = a2 := rfl
+                rw [hQ2c] at h2
+                omega
+              have hXSle : cross_collisions S ≤ Xi k a1 + Xi k a2 + (a1 - a2) := by
+                dsimp only [Q1, Q2] at hrec2 hX1 hX2
+                rw [hrec2, hB1]
+                omega
+              have hXiEq := Xi_budget_same_band (k := k) (r := r) (a1 := a1) (a2 := a2)
+                hk1 ha2pos hle12 ha2lo hlog.2 hrk ha1bound heq12
+              calc cross_collisions S ≤ Xi k a1 + Xi k a2 + (a1 - a2) := hXSle
+                _ = Xi (k + 1) (a1 + a2) := hXiEq
+                _ = Xi (k + 1) R := by rw [hsum12]
+          · -- three positive slices
+            have hcardSS : (Finset.univ.filter
+                (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)).card = 3 := by
+              omega
+            obtain ⟨sA, sB, sC, hsAB, hsAC, hsBC, hSS⟩ :=
+              Finset.card_eq_three.mp hcardSS
+            have hposA : 0 < (sliceAt S sA).card := by
+              have hmem : sA ∈ (Finset.univ.filter
+                  (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)) := by
+                rw [hSS]; simp
+              simpa using hmem
+            have hposB : 0 < (sliceAt S sB).card := by
+              have hmem : sB ∈ (Finset.univ.filter
+                  (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)) := by
+                rw [hSS]; simp
+              simpa using hmem
+            have hposC : 0 < (sliceAt S sC).card := by
+              have hmem : sC ∈ (Finset.univ.filter
+                  (fun s : Fin (m + 1) => 0 < (sliceAt S s).card)) := by
+                rw [hSS]; simp
+              simpa using hmem
+            have hzero_other : ∀ s, s ≠ sA → s ≠ sB → s ≠ sC →
+                sliceAt S s = ∅ := by
+              intro s hsA hsB hsC
+              have hnot : s ∉ (Finset.univ.filter
+                  (fun t : Fin (m + 1) => 0 < (sliceAt S t).card)) := by
+                rw [hSS]; simp [hsA, hsB, hsC]
+              have hnotpos : ¬ 0 < (sliceAt S s).card := by simpa using hnot
+              exact Finset.card_eq_zero.mp (by omega)
+            obtain ⟨s1, s2, s3, hperm123, h12le, h23le⟩ :=
+              mdc_three_nat_sort sA sB sC (fun s => (sliceAt S s).card)
+            have hnodupABC : [sA, sB, sC].Nodup := by
+              simp [hsAB, hsAC, hsBC, hsAB.symm, hsAC.symm, hsBC.symm]
+            have hnodup123 : [s1, s2, s3].Nodup :=
+              (hperm123.nodup_iff).mpr hnodupABC
+            have hs12 : s1 ≠ s2 := by
+              intro h
+              exact (List.nodup_cons.mp hnodup123).1 (by simp [h])
+            have hs13 : s1 ≠ s3 := by
+              intro h
+              exact (List.nodup_cons.mp hnodup123).1 (by simp [h])
+            have hs23 : s2 ≠ s3 := by
+              intro h
+              exact (List.nodup_cons.mp (List.nodup_cons.mp hnodup123).2).1 (by simp [h])
+            have hzero_set : ∀ s, s ∉ ({s1, s2, s3} : Finset (Fin (m + 1))) →
+                sliceAt S s = ∅ := by
+              intro s hs
+              have hsList : s ∉ [sA, sB, sC] := by
+                intro h
+                exact hs (by simpa using hperm123.mem_iff.mpr h)
+              exact hzero_other s
+                (by intro h; exact hsList (by simp [h]))
+                (by intro h; exact hsList (by simp [h]))
+                (by intro h; exact hsList (by simp [h]))
+            let v1 := (sliceAt S s1).card
+            let v2 := (sliceAt S s2).card
+            let v3 := (sliceAt S s3).card
+            have hposOrig : ∀ s, s ∈ [sA, sB, sC] →
+                0 < (sliceAt S s).card := by
+              intro s hs
+              simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+              rcases hs with rfl | rfl | rfl <;> assumption
+            have hv1pos : 0 < v1 :=
+              hposOrig s1 (hperm123.mem_iff.mp (by simp))
+            have hsum123 : v1 + (v2 + v3) = R := by
+              have h := mdc_sum_card_sliceAt_subset S
+                ({s1, s2, s3} : Finset (Fin (m + 1))) hzero_set
+              rw [Finset.sum_insert (by simp [hs12, hs13]),
+                Finset.sum_pair hs23] at h
+              dsimp [v1, v2, v3]
+              rw [h, hcard]
+            have hE123 : E_seq v1 + (E_seq v2 + E_seq v3) =
+                ∑ s : Fin (m + 1), E_seq (sliceAt S s).card := by
+              have h := mdc_sum_E_sliceAt_subset S
+                ({s1, s2, s3} : Finset (Fin (m + 1))) hzero_set
+              rw [Finset.sum_insert (by simp [hs12, hs13]),
+                Finset.sum_pair hs23] at h
+              dsimp [v1, v2, v3]
+              exact h
+            have hM3 : maxSliceSize S = v3 := by
+              have hmaxpred : ∀ s ∈ ({s1, s2, s3} : Finset (Fin (m + 1))),
+                  (sliceAt S s).card ≤ (sliceAt S s3).card := by
+                intro s hs
+                simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+                rcases hs with rfl | rfl | rfl
+                · exact le_trans h12le h23le
+                · exact h23le
+                · exact le_rfl
+              dsimp [v3]
+              exact mdc_maxSliceSize_eq_of_subset S
+                ({s1, s2, s3} : Finset (Fin (m + 1))) hzero_set s3 (by simp) hmaxpred
+            have heqShape : E_seq (v1 + v2 + v3) + v3 =
+                E_seq v1 + E_seq v2 + E_seq v3 + (v1 + v2 + v3) := by
+              have hp := hpart
+              rw [hM3, hcard, ← hsum123] at hp
+              rw [← hE123] at hp
+              have hsumAssoc : v1 + (v2 + v3) = v1 + v2 + v3 := by omega
+              rw [hsumAssoc] at hp
+              rw [show v1 + v2 + v3 - v3 = v1 + v2 by omega] at hp
+              omega
+            obtain ⟨j, hjpos, hv2eq, hv3eq⟩ :=
+              three_slice_equality_shape hv1pos h12le h23le heqShape
+            let r := j - 1
+            have hv2pow : v2 = 2 ^ r := hv2eq
+            have hv3pow : v3 = 2 ^ r := hv3eq
+            have hMpow : maxSliceSize S = 2 ^ r := by
+              rw [hM3, hv3pow]
+            have hQ2P : sliceAt S s2 = projectionPool S := by
+              apply zero_deficit_largest_slice_eq_pool S hzero s2
+              rw [hMpow]
+              exact hv2pow
+            have hQ3P : sliceAt S s3 = projectionPool S := by
+              apply zero_deficit_largest_slice_eq_pool S hzero s3
+              rw [hMpow]
+              exact hv3pow
+            have hB2 : (sliceBoundary s2 (sliceAt S s2) ∩ projectionPool S).card = 0 := by
+              rw [hQ2P]
+              exact mdc_card_sliceBoundary_inter_self_zero s2 (projectionPool S)
+            have hB3 : (sliceBoundary s3 (sliceAt S s3) ∩ projectionPool S).card = 0 := by
+              rw [hQ3P]
+              exact mdc_card_sliceBoundary_inter_self_zero s3 (projectionPool S)
+            have hdefQ3pow : Claims.PaperLevel.defect (sliceAt S s3) =
+                E_seq (2 ^ r) := by
+              rw [← hslice s3]
+              exact congrArg E_seq hv3pow
+            have hboxQ3 : Claims.PaperLevel.IsBox r (sliceAt S s3) :=
+              ((power_of_two_fracture_gap (m + 1) k r (sliceAt S s3)
+                hv3pow).1).mp hdefQ3pow
+            have hboxP : Claims.PaperLevel.IsBox r (projectionPool S) := by
+              rw [← hQ3P]; exact hboxQ3
+            have hPcard : (projectionPool S).card = 2 ^ r := by
+              rw [← hQ3P]; exact hv3pow
+            have hboxb := hboxfiber (m := m) (k := k) (r := r) (b := v1) s1
+              (sliceAt_subset_pool S s1)
+              (fun w hw => sliceAt_avoids S s1 hw)
+              hboxP hPcard rfl (hslice s1).symm
+            let Q1 := restrictFinset s1 (sliceAt S s1)
+              (fun x hx => sliceAt_avoids S s1 hx)
+            let Q2 := restrictFinset s2 (sliceAt S s2)
+              (fun x hx => sliceAt_avoids S s2 hx)
+            let Q3 := restrictFinset s3 (sliceAt S s3)
+              (fun x hx => sliceAt_avoids S s3 hx)
+            have hQ2cardR : Q2.card = 2 ^ r := by
+              dsimp [Q2]; rw [card_restrictFinset]; exact hv2pow
+            have hQ2defR : Claims.PaperLevel.defect Q2 = E_seq (2 ^ r) := by
+              dsimp [Q2]
+              rw [mdc_defect_restrictFinset]
+              rw [← hslice s2]
+              exact congrArg E_seq hv2pow
+            have hboxQ2 : Claims.PaperLevel.IsBox r Q2 :=
+              ((power_of_two_fracture_gap m k r Q2 hQ2cardR).1).mp hQ2defR
+            have hXQ2zero : cross_collisions Q2 = 0 :=
+              Claims.Conditional.IsBox.cross_collisions_eq_zero hboxQ2
+            have hQ3cardR : Q3.card = 2 ^ r := by
+              dsimp [Q3]; rw [card_restrictFinset]; exact hv3pow
+            have hQ3defR : Claims.PaperLevel.defect Q3 = E_seq (2 ^ r) := by
+              dsimp [Q3]
+              rw [mdc_defect_restrictFinset]
+              rw [← hslice s3]
+              exact congrArg E_seq hv3pow
+            have hboxQ3' : Claims.PaperLevel.IsBox r Q3 :=
+              ((power_of_two_fracture_gap m k r Q3 hQ3cardR).1).mp hQ3defR
+            have hXQ3zero : cross_collisions Q3 = 0 :=
+              Claims.Conditional.IsBox.cross_collisions_eq_zero hboxQ3'
+            have hrec := mdc_slice_recurrence_sum_subset S
+              ({s1, s2, s3} : Finset (Fin (m + 1))) hzero_set
+            have hrec3 : cross_collisions S =
+                cross_collisions Q1 + cross_collisions Q2 + cross_collisions Q3 +
+                  (sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S).card +
+                  (sliceBoundary s2 (sliceAt S s2) ∩ projectionPool S).card +
+                  (sliceBoundary s3 (sliceAt S s3) ∩ projectionPool S).card := by
+              rw [Finset.sum_insert (by simp [hs12, hs13]),
+                Finset.sum_pair hs23] at hrec
+              rw [Finset.sum_insert (by simp [hs12, hs13]),
+                Finset.sum_pair hs23] at hrec
+              dsimp only [Q1, Q2, Q3]
+              omega
+            have hXSle : cross_collisions S ≤ r * v1 - 2 * E_seq v1 := by
+              dsimp only [Q1, Q2, Q3] at hrec3 hXQ2zero hXQ3zero hboxb
+              rw [hrec3, hXQ2zero, hXQ3zero, hB2, hB3]
+              omega
+            have hv3bound : v3 ≤ 3 * 2 ^ (k - 1) := by
+              have hdefS3 : Claims.PaperLevel.defect (sliceAt S s3) = E_seq v3 :=
+                (hslice s3).symm
+              have hraw := hdefS3
+              unfold Claims.PaperLevel.defect at hraw
+              exact defect_eq_E_seq_le_three_two_pow hk1 (sliceAt S s3) rfl hraw
+            have hrk : r ≤ k := by
+              have hp : 2 ^ (k + 1) = 4 * 2 ^ (k - 1) := by
+                obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+                simp
+                ring
+              by_contra hnot
+              have hle : k + 1 ≤ r := by omega
+              have hpowle : 2 ^ (k + 1) ≤ 2 ^ r :=
+                Nat.pow_le_pow_right (by norm_num) hle
+              have hv3pow' : v3 = 2 ^ r := hv3pow
+              omega
+            have hv1le : v1 ≤ 2 ^ r := by
+              rw [← hv2pow]; exact h12le
+            have hR_eq : R = 2 ^ (r + 1) + v1 := by
+              have hR123 : R = v1 + (v2 + v3) := hsum123.symm
+              rw [hR123, hv2pow, hv3pow]
+              have hpow : 2 ^ (r + 1) = 2 ^ r + 2 ^ r := by rw [pow_succ]; ring
+              rw [hpow]
+              omega
+            by_cases hrlt : r < k
+            · have hXiR : Xi (k + 1) R = (r + 1) * v1 - 2 * E_seq v1 := by
+                have h := Xi_two_pow_add_zero (k := k + 1) (r := r + 1)
+                  (by omega) (by omega : v1 ≤ 2 ^ (r + 1))
+                rw [← hR_eq] at h
+                exact h
+              have hstep : r * v1 - 2 * E_seq v1 ≤ Xi (k + 1) R := by
+                rw [hXiR]
+                have hnon := two_mul_E_seq_le_pow r v1 hv1le
+                have hmul : (r + 1) * v1 = r * v1 + v1 := by ring
+                rw [hmul]
+                omega
+              exact le_trans hXSle hstep
+            · have hreq : r = k := by omega
+              have hv1le_k : v1 ≤ 2 ^ k := by
+                rw [← hreq]; exact hv1le
+              have hXiR : Xi (k + 1) R = r * v1 - 2 * E_seq v1 := by
+                have h := Xi_ternary_two_pow_add (k := k + 1) (by omega) (t := v1)
+                  hv1le_k
+                have hstep : Xi (k + 1) (2 ^ (k + 1) + v1) =
+                    k * v1 - 2 * E_seq v1 := by
+                  rw [h]
+                  simp
+                rw [hR_eq, hreq]
+                exact hstep
+              rw [hXiR]
+              exact hXSle
+
 end
 
 end Arrangement
