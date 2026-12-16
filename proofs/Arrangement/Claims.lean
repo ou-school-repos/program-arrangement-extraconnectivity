@@ -1193,6 +1193,48 @@ theorem cross_collisions_le_Xi :
         cross_collisions S ≤ Xi K R :=
   Arrangement.cross_collisions_le_Xi
 
+/-- **Power-of-two slope bound.** For `2 ≤ d ≤ k`, the fracture gap and the
+zero-collision box top give `μ*(k,2^d) ≤ ceil((4^d-2^d)/(d-1))`. -/
+theorem slopeThreshold_power_two {k d : ℕ} (hk : 2 ≤ k) (hd : 2 ≤ d)
+    (hdk : d ≤ k) :
+    slopeThreshold k (2 ^ d) ≤
+      (2 ^ d * 2 ^ d - 2 ^ d + (d - 1) - 1) / (d - 1) := by
+  have hR : 1 ≤ 2 ^ d := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ (by norm_num))
+  have hmax : maxRealizedDefect k (2 ^ d) = E_seq (2 ^ d) := by
+    apply (maxRealizedDefect_eq_E_seq_iff (by omega) hR).2
+    have hpow : 2 ^ d ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hdk
+    have htop : 2 ^ k ≤ 3 * 2 ^ (k - 1) := by
+      obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+      rw [show 2 ^ (j + 1) = 2 * 2 ^ j by rw [pow_succ]; ring,
+        show j + 1 - 1 = j by omega]
+      omega
+    omega
+  have hgap : ∀ e : ℕ, FeasibleDefect k (2 ^ d) e →
+      e < maxRealizedDefect k (2 ^ d) →
+      e + (d - 1) ≤ maxRealizedDefect k (2 ^ d) := by
+    intro e hfe helt
+    rcases hfe with ⟨W, hWcard, hWdef⟩
+    have hdef : PaperLevel.defect W = e := by
+      simpa [PaperLevel.defect, DefectVal, hWcard] using hWdef
+    have hnotbox : ¬ PaperLevel.IsBox d W := by
+      intro hbox
+      have heq := (power_of_two_fracture_gap (k * 2 ^ d) k d W hWcard).1.mpr hbox
+      have heqE : e = E_seq (2 ^ d) := by
+        calc
+          e = PaperLevel.defect W := hdef.symm
+          _ = E_seq (2 ^ d) := heq
+      omega
+    have hg := (power_of_two_fracture_gap (k * 2 ^ d) k d W hWcard).2 hnotbox
+    rw [hdef] at hg
+    rw [hmax]
+    exact hg
+  have htopcoll : collisionMax k (2 ^ d) (maxRealizedDefect k (2 ^ d)) = 0 := by
+    rw [hmax]
+    exact collisionMax_pow_two_of_le (by omega) hdk
+  have hs := slopeThreshold_le_gap k (2 ^ d) (d - 1) (by omega) hgap
+  rw [htopcoll] at hs
+  simpa [Nat.sub_sub] using hs
+
 /-- **Frozen Hamming-ball collision value.** -/
 theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
     (hd : bit_length (R - 1) ≤ k) :
@@ -1304,12 +1346,13 @@ no proof and no refutation is known here.
 
 namespace OpenProblems
 
-/-- **Exactness at `A(10,5)`.** The Hamming-ball cut size 298 equals `κ_g` for
-every `g ≤ 25`. The upper bound is `kappa_A_10_5_le_298`; the missing lower
-bound is `298 ≤ Φ_{10,5}(r)` for all `26 ≤ r`-range sizes. The `R = 26` case is
-reduced to a finite residual in `ClaimsResearch.lean`. -/
+/-- **Exactness at `A(10,5)`.** The target is `κ₂₅ = 298`, matching the
+Hamming-ball cut upper bound `kappa_A_10_5_le_298`. The missing lower bound is
+`298 ≤ Φ_{10,5}(r)` for every component size `26 ≤ r ≤ |A(10,5)|/2`.
+The `R = 26` case is reduced to a finite residual in `ClaimsResearch.lean`.
+This does not assert the same value for smaller `g` (in particular, `κ₀ ≠ 298`). -/
 def kappa_A_10_5_eq_298 : Prop :=
-  ∀ g : ℕ, g ≤ 25 → kappa g 10 5 = (298 : ℕ∞)
+  kappa 25 10 5 = (298 : ℕ∞)
 
 end OpenProblems
 

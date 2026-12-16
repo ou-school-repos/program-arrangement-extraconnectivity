@@ -10,6 +10,7 @@ thr = "thr"
 Uupper = "Uupper"
 hsa = "hsa"
 hav = "hav"
+haa = "haa"
 
 -Iinclude = "-Iinclude"
 

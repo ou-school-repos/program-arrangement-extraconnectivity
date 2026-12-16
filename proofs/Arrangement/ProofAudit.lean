@@ -239,3 +239,4 @@ assert_no_sorry Arrangement.kappa_ternary_range_closed
 assert_no_sorry Arrangement.Claims.exists_ternary_lift_strong
 assert_no_sorry Arrangement.Claims.kappa_ternary_range_closed
 assert_no_sorry Arrangement.Claims.kappa_ternary_plateau
+assert_no_sorry Arrangement.Claims.slopeThreshold_power_two
