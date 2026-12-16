@@ -3,6 +3,7 @@ import Arrangement.EseqAttainmentResearch
 import Arrangement.FractureGap
 import Arrangement.Claims
 import Arrangement.CrossTop
+import Arrangement.EseqEqualityResearch
 
 /-!
 # Maximal-defect collision bounds
@@ -145,6 +146,133 @@ theorem cross_collisions_hamming_ball_le_collisionMax {k R : ℕ} (_hk : 1 ≤ k
   unfold collisionMax
   apply Finset.le_sup
   simp [HB, hcard, hdef]
+
+/-! ## Zero-deficit slice simplification and three-slice arithmetic -/
+
+/-- At zero deficit, every term in the exact deficit decomposition vanishes. -/
+theorem zero_deficit_slice_decomposition {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (hzero : E_seq S.card = Claims.PaperLevel.defect S) :
+    (projectionPool S).card = maxSliceSize S ∧
+    (S.card - maxSliceSize S) +
+        (∑ s : Fin n, E_seq (sliceAt S s).card) = E_seq S.card ∧
+    (∀ s : Fin n,
+      E_seq (sliceAt S s).card = Claims.PaperLevel.defect (sliceAt S s)) := by
+  have hdec := delta_decomp S
+  have h1 := maxSliceSize_le_pool S
+  set t1 := (projectionPool S).card - maxSliceSize S
+  set t2 := E_seq S.card -
+    ((S.card - maxSliceSize S) + ∑ s : Fin n, E_seq (sliceAt S s).card)
+  set t3 := ∑ s : Fin n,
+    (E_seq (sliceAt S s).card - Claims.PaperLevel.defect (sliceAt S s))
+  have hsum0 : t1 + t2 + t3 = 0 := by
+    dsimp [t1, t2, t3] at *
+    omega
+  have ht1 : t1 = 0 := by omega
+  have ht2 : t2 = 0 := by omega
+  have ht3 : t3 = 0 := by omega
+  have hP : (projectionPool S).card = maxSliceSize S := by
+    dsimp [t1] at ht1
+    omega
+  have hsumE := sum_E_seq_slice_le S
+  have hpart : (S.card - maxSliceSize S) +
+      (∑ s : Fin n, E_seq (sliceAt S s).card) = E_seq S.card := by
+    dsimp [t2] at ht2
+    omega
+  have hslice : ∀ s : Fin n,
+      E_seq (sliceAt S s).card = Claims.PaperLevel.defect (sliceAt S s) := by
+    intro s
+    have hmem : s ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ s
+    have hle := Finset.single_le_sum
+      (fun i _ => Nat.zero_le
+        (E_seq (sliceAt S i).card - Claims.PaperLevel.defect (sliceAt S i)))
+      hmem
+    have hdle := defect_le_E (sliceAt S s)
+    dsimp [t3] at ht3
+    omega
+  exact ⟨hP, hpart, hslice⟩
+
+/-- At zero deficit, the projection pool equals any largest slice. -/
+theorem zero_deficit_largest_slice_eq_pool {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (hzero : E_seq S.card = Claims.PaperLevel.defect S)
+    (s1 : Fin n) (hs1 : (sliceAt S s1).card = maxSliceSize S) :
+    sliceAt S s1 = projectionPool S := by
+  obtain ⟨hP, -, -⟩ := zero_deficit_slice_decomposition S hzero
+  apply Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s1)
+  omega
+
+/-- At zero deficit, the boundary of a largest slice does not meet the
+projection pool (so its contribution to the cross-collision recurrence is
+zero). -/
+theorem zero_deficit_largest_sliceBoundary_disjoint {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (hzero : E_seq S.card = Claims.PaperLevel.defect S)
+    (s1 : Fin n) (hs1 : (sliceAt S s1).card = maxSliceSize S) :
+    sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S = ∅ := by
+  have hEq := zero_deficit_largest_slice_eq_pool S hzero s1 hs1
+  rw [← hEq]
+  ext w
+  constructor
+  · intro hw
+    have h1 := Finset.mem_inter.mp hw
+    exact absurd h1.2 (mem_sliceBoundary_iff.mp h1.1).2.1
+  · intro hw
+    simp at hw
+
+/-- **Three-slice equality shape.** If three positive slice sizes `x ≤ y ≤ z`
+satisfy the equality case of the multi-slice partition bound, then the two
+largest slices are equal powers of two `2^(j-1)` and the smallest is at most
+them. -/
+theorem three_slice_equality_shape {x y z : ℕ}
+    (hx : 0 < x) (hxy : x ≤ y) (hyz : y ≤ z)
+    (heq : E_seq (x + y + z) + z =
+      E_seq x + E_seq y + E_seq z + (x + y + z)) :
+    ∃ j : ℕ, 0 < j ∧ y = 2 ^ (j - 1) ∧ z = 2 ^ (j - 1) := by
+  have heqList : E_seq (x + (y + z)) + max y z =
+      E_seq x + (E_seq y + E_seq z) + (x + (y + z)) := by
+    have hmax : max y z = z := max_eq_right hyz
+    have hxyz : x + (y + z) = x + y + z := by ring
+    rw [hxyz, hmax]
+    omega
+  obtain ⟨j, hj⟩ := (smallest_slice_drop x [y, z] hx
+    (by intro a ha; simp at ha; rcases ha with rfl | rfl <;> omega)
+    (by simp) (by simpa using heqList)).1
+  have hge : y + z = 2 ^ j := by simpa using hj
+  -- The tail equality forces a tied slice `y = z` (or all three equal).
+  have heqTail : E_seq (z + (x + y)) =
+      E_seq z + (E_seq x + E_seq y) + (x + y) := by
+    have hxyz : z + (x + y) = x + y + z := by ring
+    rw [hxyz]
+    omega
+  have hmaxzx : ∀ a ∈ ([x, y] : List ℕ), a ≤ z := by
+    intro a ha
+    simp at ha
+    rcases ha with rfl | rfl <;> omega
+  obtain ⟨a, ha, hza⟩ := three_slices_tied z [x, y] hmaxzx
+    (by intro a ha; simp at ha; rcases ha with rfl | rfl <;> omega)
+    (by simp) (by simpa using heqTail)
+  have hyzEq : y = z := by
+    simp at ha
+    rcases ha with rfl | rfl
+    · omega
+    · exact hza
+  have hpos : 0 < y := by omega
+  have hjpos : 0 < j := by
+    by_contra hnot
+    have hj0 : j = 0 := by omega
+    subst hj0
+    simp at hge
+    omega
+  have h2 : 2 * y = 2 ^ j := by omega
+  have hy : y = 2 ^ (j - 1) := by
+    obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+    have hpow : (2 : ℕ) ^ (j' + 1) = 2 * 2 ^ j' := by rw [pow_succ]; ring
+    have hsub : j' + 1 - 1 = j' := by omega
+    rw [hpow] at h2
+    rw [hsub]
+    omega
+  exact ⟨j, hjpos, hy, by rw [← hyzEq]; exact hy⟩
 
 end
 

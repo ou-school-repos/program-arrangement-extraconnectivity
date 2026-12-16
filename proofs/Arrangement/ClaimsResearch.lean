@@ -327,4 +327,37 @@ theorem cross_collisions_hamming_ball_le_collisionMax {k R : ℕ} (hk : 1 ≤ k)
       collisionMax k R (E_seq R) :=
   Arrangement.cross_collisions_hamming_ball_le_collisionMax hk hR hd
 
+
+/-- **Zero-deficit slice simplification.** At zero defect, the projection pool
+has the largest-slice size, the slice partition inequality is tight, and every
+slice is itself maximum-defect. -/
+theorem zero_deficit_slice_decomposition {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (hzero : E_seq S.card = Claims.PaperLevel.defect S) :
+    (projectionPool S).card = maxSliceSize S ∧
+    (S.card - maxSliceSize S) +
+        (∑ s : Fin n, E_seq (sliceAt S s).card) = E_seq S.card ∧
+    (∀ s : Fin n,
+      E_seq (sliceAt S s).card = Claims.PaperLevel.defect (sliceAt S s)) :=
+  Arrangement.zero_deficit_slice_decomposition S hzero
+
+/-- At zero deficit, any largest slice equals the projection pool, so its
+slice-boundary contribution to the cross-collision recurrence vanishes. -/
+theorem zero_deficit_largest_sliceBoundary_disjoint {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (hzero : E_seq S.card = Claims.PaperLevel.defect S)
+    (s1 : Fin n) (hs1 : (sliceAt S s1).card = maxSliceSize S) :
+    sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S = ∅ :=
+  Arrangement.zero_deficit_largest_sliceBoundary_disjoint S hzero s1 hs1
+
+/-- **Three-slice equality shape.** Three positive slice sizes satisfying the
+multi-slice partition equality have the two largest slices equal to a common
+power of two. -/
+theorem three_slice_equality_shape {x y z : ℕ}
+    (hx : 0 < x) (hxy : x ≤ y) (hyz : y ≤ z)
+    (heq : E_seq (x + y + z) + z =
+      E_seq x + E_seq y + E_seq z + (x + y + z)) :
+    ∃ j : ℕ, 0 < j ∧ y = 2 ^ (j - 1) ∧ z = 2 ^ (j - 1) :=
+  Arrangement.three_slice_equality_shape hx hxy hyz heq
+
 end Arrangement.ClaimsResearch
