@@ -42,16 +42,17 @@ Conjectured: equality, `C_max(K, M−d) = (K−1) d` for `K ≥ 2`.
   Inside such a box only removed points are reached from two directions, so
   `X ≤ (K−1) d`.
 - `semicube_rigidity_check 6 700` (K = 3..6): no exception in 304 equality
-  cases. The list condition is **false for K = 2** (`semicube_rigidity_check 2
-  400 2`: a line of 3 points has the projection sum of an L). That does not block
-  K ≥ 3: the `d = 0` case in two dimensions follows directly from
-  `r + c = σ_2(M)` and `rc ≥ M`. The K = 2 plateau itself needs its own argument.
+  cases. The list condition is **false for K = 2**
+  (`semicube_rigidity_check 2 400 2`: a line of 3 points has the projection sum
+  of an L). That does not block K ≥ 3: the `d = 0` case in two dimensions
+  follows directly from `r + c = σ_2(M)` and `rc ≥ M`. The K = 2 plateau itself
+  needs its own argument.
 - **Plateau consequence.** At large slack `Φ(M−d) = Φ(M) + dK − C_max(M−d)`
   (with `C_max(M) = 0` from the `d = 0` case), so the list lemma gives the
   profile plateau `Φ(M−d) = Φ(M) + d`. The `κ` plateau
-  `κ_{M−s} = … = κ_{M−1} = |∂B_M|` needs a second step, not proved: a bridge from
-  `κ_g` to the minimum of `Φ` over volumes above `g` at these `g`. The ternary
-  proof of that step is specific to its band.
+  `κ_{M−s} = … = κ_{M−1} = |∂B_M|` needs a second step, not proved: a bridge
+  from `κ_g` to the minimum of `Φ` over volumes above `g` at these `g`. The
+  ternary proof of that step is specific to its band.
 
 ## 3. `κ_25(A(10,5)) ≥ 298`
 

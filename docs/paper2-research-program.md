@@ -33,6 +33,13 @@ program: the large proofs and the unresolved slope problem remain in scope.
    wrapper and `ProofAudit` check. Global `C_max(K,R)` for arbitrary
    `R > 3*2^(K-1)` remains open.
 
+   **Semi-cube puncture evidence (exact collision-table audit, not proof):** the
+   predicted `C_max(K,M-delta)=delta*(K-1)` holds for every tested `1<=delta<s`,
+   where `M` is a closed semi-cube with shortest side `s`:
+   `(K,M,s)=(3,18,2),(3,27,3),(3,36,3),(3,48,3),(3,64,4), (4,16,2),(4,24,2),(4,36,2)`.
+   This is a useful target for the active `SemicubePlateau.lean` erasure
+   argument; the C++ checks do not establish the universal statement.
+
 4. **Slope stability: linear upper bound for every fixed `K`.** **Proved in
    Lean** (`LevRudnevSlopeLinear.lean`): every pair of coordinates satisfies
    `I_pq(W) ≤ 4|W| + Δ²`, where `Δ = U(W) - σ_K(|W|)` (`overlap_le`), so
@@ -113,9 +120,11 @@ The completed cube-order theorem gave a direct capstone using `Fam_all`,
 
 This is `kappa_all_g_sandwich` in `KappaAllG.lean` (now promoted to `Proofs`,
 with `Claims` wrappers `sigma_mono` and `kappa_all_g_sandwich`, and `ProofAudit`
-checks). Hence `κ_g(A(n,K))/n → σ_K(g+1)` for each fixed `K ≥ 3` and `g ≥ 0`
-(the limit itself is a paper-level remark, not a separate Lean statement). It is
-a leading-coefficient theorem, not an exact formula for finite slack.
+checks). Dividing this explicit sandwich by `n=K+m` gives the manuscript
+corollary `κ_g(A(n,K))/n → σ_K(g+1)` for each fixed `K ≥ 3` and `g ≥ 0`. There
+is no separate Lean declaration for the limit notation; its proof is the
+two-line squeeze from the audited inequalities. This is a leading-coefficient
+theorem, not an exact formula for finite slack.
 
 ## Finite-alphabet theory remains a separate active problem
 

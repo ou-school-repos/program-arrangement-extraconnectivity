@@ -11,6 +11,7 @@ Uupper = "Uupper"
 hsa = "hsa"
 hav = "hav"
 haa = "haa"
+nd = "nd"
 
 -Iinclude = "-Iinclude"
 
