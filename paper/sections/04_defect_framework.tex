@@ -130,7 +130,7 @@ boundary inequality below.
 The algebraic engine of this framework relies on a fundamental subadditivity
 inequality for $\Eseq(\cdot)$ (Definition~\ref{def:constants}). While this inequality reflects
 the classical inductive step in Harper's edge-isoperimetric theorem for Boolean
-hypercubes \cite{harper1966optimal}, we formally mechanize it here to bound
+hypercubes \cite{harper1964optimal}, we formally mechanize it here to bound
 arbitrary fiber partitions in $A(n,k)$.
 
 \begin{lemma}[Subadditivity of A000788]\label{lem:subadditivity}
@@ -330,13 +330,15 @@ are diagnostic evidence only.
 \begin{remark}
 These propositions are motivated by classical compression and isoperimetric
 results, but are not direct applications of them. Harper's
-edge-isoperimetric theorem \cite{harper1966optimal} handles the binary cube,
+edge-isoperimetric theorem \cite{harper1964optimal} handles the binary cube,
 and Bollob\'{a}s--Leader develop generalized compression operators for
 product graphs \cite{bollobas1991vertex}. An arrangement graph is instead the induced graph on
 injective words: the allowed symbols in a coordinate fiber depend on the
 symbols already used by the other coordinates. A product compression can
 therefore leave the set of injective words or change overlaps between root
-fibers. This finite-alphabet issue is discussed in
+fibers when the alphabet is constrained. In the frozen regime $n\ge kR$,
+the encoding $x_p\mapsto kx_p+p$ makes injectivity automatic, so the grid
+projection theorem applies exactly. This finite-alphabet issue is discussed in
 Section~\ref{subsec:finite-alphabet-obstruction}. The Kruskal-Katona shadow theorem
 \cite{kruskal1963number,katona1968theorem} is a related but distinct result
 about uniform set systems (binary layers of the hypercube); it is not by

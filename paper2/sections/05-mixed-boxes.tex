@@ -7,12 +7,13 @@ semi-cube can have unequal side lengths, and the orientation of a partial
 face then affects its weighted root contribution.
 
 \begin{theorem}[Mixed-box fiber identity]
-Let $P$ be a product box with pairwise disjoint coordinate pools of sizes
-$c_1,\ldots,c_K$, and let $Q\subseteq P$ be a slice avoiding the symbol
-used for the lift. If $b=|Q|$, then
+Let the ambient dimension be $K=k+1$. Let $P$ be a product box in
+$A(m+1,k)$ with pairwise disjoint coordinate pools of sizes
+$c_1,\ldots,c_k$, and let $Q\subseteq P$ avoid a symbol $s\in[m+1]$ used
+to lift the slice. If $b=|Q|$, then
 \[
- X(\operatorname{lift}(Q))+|\bd_{\rm slice}(Q)\cap P|
- =\sum_{p=1}^K\big(c_p|\pi_p(Q)|-b\big).
+ X(\operatorname{restrict}_s(Q))+|\bd_{\rm slice}(Q)\cap P|
+ =\sum_{p=1}^k\big(c_p|\pi_p(Q)|-b\big).
 \]
 \end{theorem}
 

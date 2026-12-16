@@ -1,7 +1,7 @@
 \section{Open problems}
 \label{sec:p2-frontiers}
 
-The results above leave three active problems. They are not peripheral
+The results above leave two active problems. They are not peripheral
 directions: each asks for a specific strengthening of the proved theory, and
 each has a concrete formal or computational starting point.
 
@@ -28,69 +28,53 @@ bound. At powers of two, the fracture gap excludes the smallest deficits, so
 the first inequality would already imply $O(R)$ there.
 \end{problem}
 
-\begin{problem}[Collision maxima and plateaus beyond the ternary range]
-For a closed semi-cube
+\paragraph{A proved semi-cube plateau theorem.}
+For $K\ge3$, a closed semi-cube
 \[
   M=(s+1)^i s^{K-i},\qquad 0\le i<K,
 \]
-the paper proves $\sigma_K(M-d)=\sigma_K(M)$ for $0\le d<s$, and a
-punctured semi-cube gives $C_{\max}(K,M-d)\ge (K-1)d$. The general upper
-bound $C_{\max}(K,M-d)\le(K-1)d$ would follow if every maximum-defect set
-of size $M-d$ were contained in an $M$-point semi-cube. This is the missing
-rigidity statement for $K\ge3$. In dimension two, the exact rectangle
-formula settles the corresponding cases directly.
-
-The available exact search agrees with $C_{\max}(K,M-\delta)=
-\delta(K-1)$ on the following sample:
+and $0\le d<s$, the Lean development proves
 \[
-\begin{array}{c|c|c|c}
- K&M&s&C_{\max}(K,M-\delta),\quad 1\le\delta<s\\ \hline
- 3&18&2&2\\
- 3&27&3&2,4\\
- 3&36&3&2,4\\
- 3&48&3&2,4\\
- 3&64&4&2,4,6\\
- 4&16&2&3\\
- 4&24&2&3\\
- 4&36&2&3
-\end{array}
+ \sigma_K(M-d)=\sigma_K(M),\qquad C_{\max}(K,M-d)=(K-1)d.
 \]
-These are computational checks, not a classification of all equality cases.
-If the rigidity theorem holds, the boundary identity gives
-$\Phi(M-d)=\Phi(M)+d$ at the corresponding large slack. The further
-extra-connectivity plateau requires a lower bound for all larger component
-volumes in the fault-resilience range; a profile plateau by itself does not
-prove that statement. Above the ternary range, the mixed-box fiber identity
-shows that the collision-maximizing orientation can depend on the side
-lengths, so the global top-collision problem also remains open.
-\end{problem}
+At large slack $m\ge(MK)^4$ it also proves
+\[
+ \Phi_{K+m,K}(M-d)=\Phi_{K+m,K}(M)+d,
+ \qquad
+ \kappa_{M-s}=\cdots=\kappa_{M-1}=(m+1)\sigma_K(M)-MK.
+\]
+These results are formalized in \texttt{SemicubeList.lean},
+\texttt{SemicubeBox.lean}, and \texttt{SemicubeKappa.lean}. The open
+collision problem is global: determine $C_{\max}(K,R)$ for arbitrary $R$
+above the ternary range, where the mixed-box fiber identity shows that
+orientation matters.
 
 \begin{problem}[Finite-alphabet lower bound for $A(10,5)$]
 The frozen-alphabet projection theorem does not settle
 $\Phi_{10,5}(26)$: at this alphabet size, injectivity couples the
 coordinates. The proved construction gives
 $\kappa_{25}(A(10,5))\le298$, and the matching lower bound remains open.
-The spectral estimate from the arrangement-graph spectrum $\cite{chen2013cyclic}$ handles component sizes $1572$ through $15120$;
+Isoperimetric analysis of the transposition graph on $S_n$ gives related
+structure in the full-permutation setting~\cite{ellis2017lowdegree}; the
+partial-permutation constraint in $A(10,5)$ requires additional control.
+The spectral estimate from the arrangement-graph spectrum
+\cite{chen2013cyclic,araujo2017spectra} handles component sizes $1572$ through $15120$;
 the intermediate interval and the separate $R=26$ residual certificate
 remain to be closed.
 
-A proposed heavy/light last-symbol cascade uses the cut bound $|F|\le297$
-and a heavy threshold of $100$ faults, so there can be at most two heavy
-slices. If one proves the required unrestricted component-remainder bounds
-inside the light slices, together with the cross-slice matching estimates,
-the proposed counting argument reduces the component-size interval to $26$
-through $60$. This is not yet a theorem: the Lean development currently has
-some small-volume $A(8,3)$ and $A(9,4)$ profile bounds and conditional
-slice-profile bridges, but not the full resilience hypotheses needed for
-this cascade. The terminal arithmetic implication (zero, one, or two heavy
-slices gives a remainder cap of at most $60$) is isolated in
-\texttt{A105SizeCap.lean}; the graph-theoretic hypotheses that would feed it
-remain open. The residual $R=26$ through $32$ and fiber-cascade work must
-still be connected to those bounds.
+An earlier proposed heavy/light last-symbol cascade used a threshold of $100$
+faults in $A(9,4)$. That threshold is invalid: the volume-nine Hamming-ball
+set there has boundary $99$. The profile table proposed to support that
+cascade was removed rather than retained as an assumption. The current
+\texttt{A105SizeCap.lean} proves only the terminal numerical implication
+under explicit remainder and extension-count hypotheses; it does not prove
+those graph-theoretic hypotheses. Thus the cascade has not reduced the
+certified component-size interval. The residual $R=26$ through $32$ and the
+intermediate range remain open, while the spectral tail handles
+$1572\le r\le15120$.
 \end{problem}
 
-The three problems meet at the slicing framework. A dimension-uniform bound
-on slice overlap would sharpen slope stability; a semi-cube rigidity theorem
-would turn the observed collision law into exact profile and connectivity
-plateaus; and finite-alphabet slice-resilience estimates would address the
-injectivity obstruction absent from the frozen grid model.
+These problems meet at the slicing framework. A dimension-uniform bound on
+slice overlap would sharpen slope stability, while finite-alphabet
+slice-resilience estimates address the injectivity obstruction absent from
+the frozen grid model.

@@ -11,6 +11,23 @@ The $g$-extra connectivity $\kappa_g(A(n,K))$ is the smallest size of a
 vertex cut whose deletion leaves every remaining component with more than
 $g$ vertices.
 
+Arrangement graphs were introduced as interconnection networks by Day and
+Tripathi~\cite{day1992arrangement}. The extra-connectivity parameter was
+introduced by F\`abrega and Fiol~\cite{fabrega1996extra}; subsequent work
+studies conditional fault tolerance and extra-connectivity specifically for
+arrangement graphs~\cite{zhou2011conditional,xu2016arrangement,
+cheng2022extraconnectivity}. Cheng, Lipt\'ak, and Tian report
+computer-assisted values for $g\le6$ together with an asymptotic result for
+general $g$~\cite{cheng2022extraconnectivity}. Our exact formulas cover
+dimension-dependent binary and ternary ranges at large slack; our all-$g$
+theorem determines the leading coefficient, not an exact formula at fixed
+alphabet size. Other arrangement-graph boundary parameters have also been
+studied, including edge-centered surface area~\cite{cheng2014edgesurface}.
+Recent general results on graph products give related context for
+$g$-extra connectivity~\cite{wang2024graphproducts,wang2026extraconnectivity};
+their product-graph setting is distinct from the arrangement-graph results
+proved here.
+
 The central statistic in this paper is the number of distinct coordinate
 roots of $S$. Deleting coordinate $p$ defines the projection $\pi_p(S)$,
 and we put
@@ -39,6 +56,12 @@ classes, and the grid projection problem applies exactly. When $n<KR$,
 injectivity couples coordinates: a coordinate fiber omits the symbols already
 used by its root. This is the obstruction behind the separate finite
 alphabet program and the $A(10,5)$ benchmark.
+
+For spectral context, Chen, Ghorbani, and Wong established integrality
+properties of arrangement-graph eigenvalues~\cite{chen2014eigenvalues};
+Araujo and Bratten later gave an explicit representation-theoretic spectral
+description~\cite{araujo2017spectra}. The latter perspective is relevant to
+the spectral tail discussed in the finite-alphabet benchmark.
 
 All theorem statements called machine-checked below have corresponding
 declarations in the Lean `Proofs` library and entries in the audit ledger.
