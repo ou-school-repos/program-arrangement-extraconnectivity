@@ -50,9 +50,9 @@ flowchart TD
   `A(n,2)` for every `n ≥ 2` and `1 ≤ R ≤ n(n−1)`. The associated exact
   `κg(A(n,2))` formula is proved in `HullK2Rect.lean` and audited.
 - **Open for `k ≥ 3`:** no sub-quadratic bound on `C_d − C_max` in terms of
-  `D_max − d` is proved. The diagonal lower bound and finite C++ hull scans do not supply
-  this upper bound. The scan supports conjectures only on the enumerated
-  families and parameter ranges.
+  `D_max − d` is proved. The diagonal lower bound and finite C++ hull scans do
+  not supply this upper bound. The scan supports conjectures only on the
+  enumerated families and parameter ranges.
 - **Codimension-2 work:** identities (a) to (e) are proved in Lean
   (`SliceCodim2.lean`, commit `df74c07`) and also pass the randomized checks
   (600 sets at `(k,n)=(3,7)`, 300 at `(4,8)`). They are a tool for the slope
