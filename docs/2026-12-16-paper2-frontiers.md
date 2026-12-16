@@ -76,5 +76,19 @@ exact formula (`kappa_two_semicube_plateau`, `SemicubeKappaTwo.lean`), for
 
 ## 3. `κ_25(A(10,5)) ≥ 298`
 
-Not worked on. The state is as in `docs/capstone-proof.md`: residual states at
-`R = 26` and the component volumes up to 15120 are still open.
+The heavy/light slice cascade is now formalized unconditionally in
+`proofs/Arrangement/SliceCascade.lean` (Research library), with thresholds
+`107 → 36 → 14`:
+
+- `a72_cascade_data`: `|F| ≤ 13` in `A(7,2)` leaves complement `≤ 1`,
+  `10|R| ≤ |F|`;
+- `a83_cascade_data`: `|F| ≤ 35` in `A(8,3)` leaves complement `≤ 3`,
+  `32|R| ≤ 3|F|`;
+- `a94_cascade_data`: `|F| ≤ 106` in `A(9,4)` leaves complement `≤ 21`,
+  `10|R| ≤ |F|`;
+- `a105_cascade_remainder_cap`: `|F| ≤ 297` in `A(10,5)` leaves a component
+  with complement `≤ 60`.
+
+Thus `kappa25_A105_ge_298_of_profile_window` reduces
+`κ_25(A(10,5)) ≥ 298` to `Φ_{10,5}(r) ≥ 298` on `26 ≤ r ≤ 60`. The `R = 26`
+residual and the remaining window values are still open.

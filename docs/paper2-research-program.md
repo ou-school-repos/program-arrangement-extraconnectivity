@@ -68,9 +68,12 @@ program: the large proofs and the unresolved slope problem remain in scope.
    bounds are exposed in `Claims` and audited.
 
 5. **Finite connectivity lower bounds.** Continue the `A(10,5)` lower-bound
-   certification as an active track. The finite residual windows and spectral
-   tail are documented in `docs/capstone-proof.md`; this is not being
-   reclassified as a later-paper problem.
+   certification as an active track. The unconditional cascade in
+   `SliceCascade.lean` (`a105_cascade_remainder_cap`,
+   `kappa25_A105_ge_298_of_profile_window`) reduces `κ₂₅(A(10,5)) ≥ 298` to
+   profile bounds on the window `26 ≤ r ≤ 60` (including the `R = 26`
+   residual). See `docs/capstone-proof.md`; this is not being reclassified as
+   a later-paper problem.
 
 ## Theorem 2.4 and all-volume attainment: completed
 

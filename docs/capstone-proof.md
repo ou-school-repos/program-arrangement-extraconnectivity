@@ -85,12 +85,18 @@ separate numerical output is not itself a Lean proof of `hres`.
 | Exact set-level slice identity and unused/occupied slice partition.                  | Proved in Lean.                                                                                                        |
 | Plain-recursion closures for listed slice states.                                    | Finite Lean certificates, using the stated profile lower bounds.                                                       |
 | \(\Phi\_{10,5}(26)\ge298\).                                                          | Open; the residual states are not discharged.                                                                          |
-| \(\kappa\_{25}(A(10,5))\ge298\).                                                     | Open; requires a lower bound over component volumes \(26\le r\le15120\), or a structural reduction to a smaller range. |
+| \(\kappa\_{25}(A(10,5))\ge298\).                                                     | Open; the unconditional heavy/light cascade reduces it to profile bounds on \(26\le r\le60\) (`SliceCascade.lean`).               |
 | A scalar recurrence, mixed-box optimality, or a complete five-regime classification. | Conjectural; none is proved here.                                                                                      |
 
-The profile lower bounds over \(26\le r\le15120\) would imply the
-extra-connectivity lower bound by applying them to a smallest component of a
-valid extra cut. Proving only the \(r=26\) profile cell is insufficient. The
+The unconditional heavy/light cascade in `proofs/Arrangement/SliceCascade.lean`
+proves `a105_cascade_remainder_cap`: every fault set \(F\subseteq A(10,5)\)
+with \(|F|\le297\) leaves a single component with at most \(60\) vertices
+outside it. Consequently, if \(\Phi_{10,5}(r)\ge298\) for every
+\(26\le r\le60\), then \(\kappa_{25}(A(10,5))\ge298\) by
+`kappa25_A105_ge_298_of_profile_window`. The profile lower bounds over that
+window would imply the extra-connectivity lower bound by applying them to a
+secondary component of a valid extra cut. Proving only the \(r=26\) profile
+cell is insufficient. The
 complete spectrum in Table 5 of Chen, Ghorbani, and Wong gives the
 second-largest eigenvalue of \(A(10,5)\) as 20. Expander mixing then yields
 \(|\partial S|\ge \frac15 r(1-r/30240)\), which reaches 298 for \(r\ge1572\)
