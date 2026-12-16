@@ -96,6 +96,8 @@ lean_lib «Proofs» where
     `Arrangement.LevRudnevSlopeSharp,
     `Arrangement.SemicubePlateau,
     `Arrangement.SemicubeList,
+    `Arrangement.SemicubeBox,
+    `Arrangement.SemicubeKappa,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,
