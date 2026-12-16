@@ -33,30 +33,29 @@ program: the large proofs and the unresolved slope problem remain in scope.
    wrapper and `ProofAudit` check. Global `C_max(K,R)` for arbitrary
    `R > 3*2^(K-1)` remains open.
 
-4. **Slope stability: linear upper bound for every fixed `K`.** **Proved in Lean**
-   (`LevRudnevSlopeLinear.lean`): every pair of coordinates satisfies
+4. **Slope stability: linear upper bound for every fixed `K`.** **Proved in
+   Lean** (`LevRudnevSlopeLinear.lean`): every pair of coordinates satisfies
    `I_pq(W) ≤ 4|W| + Δ²`, where `Δ = U(W) - σ_K(|W|)` (`overlap_le`), so
-   `2X ≤ K(K-1)(4R + Δ²)` and
-   `mu*(K,R) ≤ ceil(K(K-1)(4R + cube(K,R))/2)` (`slope_linear_upper_bound`).
-   Lean also proves the finite lower inequality `slope_lower_bound`; the
-   asymptotic `mu* = Ω(R/K)` drawn from it is a paper-level step, and with it
-   `mu* = Θ_K(R)` for fixed `K`. In the binary range,
-   `slopeThreshold_power_two` (`mu*(K,2^d) = O(R^2/log R)`, no `K`-dependence)
-   is stronger than the new bound when `K^3` is large against `R/log R`. The proof
-   slices down to two coordinates and uses that the child deficits in
-   `sigma_deficit_decomposition` sum to at most `Δ`. The constants are far
-   apart (`R/K` against about `K³R/2`). The unified two-regime scale for the
-   diagonal threshold remains a target:
+   `2X ≤ K(K-1)(4R + Δ²)` and `mu*(K,R) ≤ ceil(K(K-1)(4R + cube(K,R))/2)`
+   (`slope_linear_upper_bound`). Lean also proves the finite lower inequality
+   `slope_lower_bound`; the asymptotic `mu* = Ω(R/K)` drawn from it is a
+   paper-level step, and with it `mu* = Θ_K(R)` for fixed `K`. In the binary
+   range, `slopeThreshold_power_two` (`mu*(K,2^d) = O(R^2/log R)`, no
+   `K`-dependence) is stronger than the new bound when `K^3` is large against
+   `R/log R`. The proof slices down to two coordinates and uses that the child
+   deficits in `sigma_deficit_decomposition` sum to at most `Δ`. The constants
+   are far apart (`R/K` against about `K³R/2`). The unified two-regime scale for
+   the diagonal threshold remains a target:
 
    ```text
    mu_diag(K,R) = ceil((R^2 - R - C_max(K,R)) / cube(K,R))
                 = Theta(R / min(K, log_2 R)),
    ```
 
-   It is not a Lean theorem: the uniform-in-`K` bound now available is
-   `O(K³R)`, and `C_max(K,R)` is not determined globally. Observed, not proved:
-   `C_max(K,R) < σ_K(R)` for `K = 2,3,4`, `R ≤ 40` (`src/cmax_exact.cpp`).
-   The bounds are exposed in `Claims` and audited.
+   It is not a Lean theorem: the uniform-in-`K` bound now available is `O(K³R)`,
+   and `C_max(K,R)` is not determined globally. Observed, not proved:
+   `C_max(K,R) < σ_K(R)` for `K = 2,3,4`, `R ≤ 40` (`src/cmax_exact.cpp`). The
+   bounds are exposed in `Claims` and audited.
 
 5. **Finite connectivity lower bounds.** Continue the `A(10,5)` lower-bound
    certification as an active track. The finite residual windows and spectral
@@ -89,9 +88,9 @@ unconditional results are `T24_all`, `Fk_eq_cube`, and
   second plateau are also proved in Lean for every `K≥3`.
 - The exact mixed-box fiber identity is proved in Lean; global collision
   optimality beyond the ternary band remains open.
-- The fixed-`K` upper bound `mu* = O_K(R)` above is proved in Lean; the
-  matching lower asymptotic is paper-level. Sharp constants and the sharp
-  uniform-in-`K` scale remain open.
+- The fixed-`K` upper bound `mu* = O_K(R)` above is proved in Lean; the matching
+  lower asymptotic is paper-level. Sharp constants and the sharp uniform-in-`K`
+  scale remain open.
 
 ## All-`g` large-slack leading coefficient: proved
 
