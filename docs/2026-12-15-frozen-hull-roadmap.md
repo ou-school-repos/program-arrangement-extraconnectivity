@@ -28,18 +28,18 @@ flowchart TD
     K3 --> Large["OPEN: large-slack profile theorem for k>=3, needs slope bound"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
     Large --> BR["OPEN: κg bridge for k>=3"]
-    BR --> Q1["PARTIAL: half-volume bound proved. Root-count refinement adds no sharper cap at A(10,5); a geometric cap remains open"]
-    BR --> Q2["OPEN: complement connectivity"]
-    BR --> Q3["OPEN: general profile lower bound"]
+    BR --> Q1["PROVED at large slack m ≥ B0^2: remainder cap 4|C| ≤ B0^2 for every g-extra cut with |F| ≤ B0 m. Small slack still half-volume only"]
+    BR --> Q2["PROVED: fresh-symbol cut validity and box and Hamming-ball boundaries are g-extra cuts (large slack)"]
+    BR --> Q3["PROVED at large slack: kappa_{2^d-1} exact for 1 ≤ d ≤ K. kappa_g sandwiched Φ ≤ κg ≤ Hamming value. OPEN: Φ = Hamming value (needs collision maximality) and the plateau hypothesis X ≤ K-1"]
     Q1 --> Z["GOAL: κg(A(n,k)) = Φ at minimizing R"]
     Q2 --> Z
     Q3 --> Z
     classDef proved fill:#d8f0d8,stroke:#2a7a2a
     classDef open fill:#f8d8d8,stroke:#a02020,stroke-dasharray:5 5
     classDef idea fill:#eeeeee,stroke:#777777,stroke-dasharray:2 4
-    class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many,Frac,Left,Glue proved
-    class K3,Large,BR,Q2,Q3,Need open
-    class Q1 idea
+    class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many,Frac,Left,Glue,Q1,Q2 proved
+    class K3,Large,BR,Need open
+    class Q3 idea
     class Slice idea
 ```
 
@@ -136,6 +136,28 @@ session keeps the hull/tail-gluing/wiring line. Concrete obligations, in order:
    identity. So it adds no new constraint; all the content sits in bounding the
    collision term `X`, i.e. the slope wall. Still open: several surviving
    components, a root-graph structure like `k=2`, and concavity of `Φ`.
+
+### Large-slack results (Lean, all `k ≥ 2`, i.e. `K = k+1 ≥ 3`)
+
+Proved in `FreshSymbolCut`, `BoxKappaUpper`, `BaseConnectivity`, `LargeSlackKappa`,
+`HammingKappa` (no `sorry`):
+
+- `boundary_isGExtraCut_of_connected`: a connected `(g+1)`-set with enough fresh
+  symbols has its boundary as a `g`-extra cut.
+- `connected_of_faults_lt_slack`: fewer than `n−k` faults leave `A(n,k)` connected.
+- `gExtraCut_remainder_cap` and `kappa_ge_of_capped_profile`: at slack `m ≥ B0²`,
+  a `g`-extra cut with `|F| ≤ B0·m` has a residual component with `4|C| ≤ B0²`,
+  so the profile bound is needed only on `[g+1, B0²/4]`.
+- `kappa_pow_two_closed`: `κ_{2^d−1}(A(n,K)) = 2^d K m − (m+1)E(2^d)` for
+  `1 ≤ d ≤ K` and `m ≥ (2^d K)^4`.
+- `kappa_sandwich_large_slack`: `Φ(g+1) ≤ κ_g ≤ H(g+1) ≤ Φ(g+1) + E(g+1) + (g+1)g`
+  for `g+1 ≤ 2^K`, `g+1 ≠ 2^K−1`.
+- `kappa_plateau`: `κ_{2^K−2} = κ_{2^K−1}`, conditional on `X ≤ K−1` for
+  maximum-defect `(2^K−1)`-sets.
+
+Evidence only: `src/min_unique_roots.cpp` (`k=3`, `n=9`, `R ≤ 9`) finds the
+minimum boundary at the minimum root count every time, and the `R=7→8` offset
+`61→60`.
 
 Each step gets a Lean statement or a scripted check before the next starts; no
 step is parked as future work.
