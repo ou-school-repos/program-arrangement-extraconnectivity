@@ -79,3 +79,37 @@ strictly increased.
 	7 vertices.}
 	\label{fig:nogo}
 \end{figure}
+
+\subsection{Finite-alphabet obstruction and the frozen-alphabet escape}\label{subsec:finite-alphabet-obstruction}
+
+The obstruction is the injectivity constraint: $A(n,K)$ is the induced
+subgraph of the coordinate product on injective words, and a coordinatewise
+compression need not preserve that constraint.  The encoding
+$x_p\mapsto Kx_p+p$ guarantees injectivity for the frozen grid construction,
+but when the alphabet is smaller that same guarantee is unavailable.  This
+does not mean that every individual family reuses a symbol across coordinates;
+it means that the unrestricted coordinate choices used by product
+compressions need not remain valid arrangement vertices.
+
+Global symbol permutations are automorphisms, but they do not by themselves
+give a compression theorem.  For example, choose distinct coordinates $p,q$
+and symbols $a,b,c$; let two injective words $u,v$ agree outside $p,q$ and have
+$(u_p,u_q)=(c,a)$ and $(v_p,v_q)=(a,b)$.  Then $u$ and $v$ are not adjacent, while
+$u$ is adjacent to $\tau_{a,b}(v)$, whose entries at $p,q$ are $(b,a)$.  This
+conditional skew edge shows why interactions between symbol classes must be
+counted when analyzing a proposed shift.  It does not assert that every
+transposition lowers or raises boundary, or that this single configuration
+proves a general impossibility result.  Thus the Bollob\'as--Leader compression
+theorem for free product graphs does not directly apply to the injective-word
+graph: a finite-alphabet argument must preserve injectivity and track the
+overlap of root fibers.
+The frozen-alphabet regime $n=KR$ avoids this obstruction: the injective
+encoding $x_p\mapsto Kx_p+p$ turns every family into a free grid set, so
+Lev--Rudnev projection minimization applies and determines the exact maximum
+defect (formalized in Lean as \texttt{T24\_all}, \texttt{Fk\_eq\_cube}, and
+\texttt{maxRealizedDefect\_eq\_cube}).  Away from $n=KR$, the state of a slice
+must record both its root projection and the available-symbol pool at each
+root, not just a scalar size.  This is the motivation for the $(R,P)$-state
+slice framework and for the exact mixed-box fiber identity
+\texttt{mixed\_box\_fiber\_exact}, which tracks the pool-dependent fiber counts
+exactly rather than through an inequality.

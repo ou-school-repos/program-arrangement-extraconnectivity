@@ -52,7 +52,7 @@ lemma sum_range_ext (g : ℕ → ℕ) {M N : ℕ} (h : M ≤ N) (hz : ∀ c, M �
   · intro c _ hc; simp at hc; exact hz c hc
 
 /-- Slice decomposition of the cube defect. -/
-theorem cube_succ_alpha (K R A : ℕ) (hRA : R ≤ A) (hk : kedge (K + 1) A ≤ A) (hA : 1 ≤ A) :
+theorem cube_succ_alpha (K R A : ℕ) (hRA : R ≤ A) (hk : kedge (K + 1) A ≤ A) (_hA : 1 ≤ A) :
     cube (K + 1) R = (R - alpha K 0 R) + ∑ c ∈ Finset.range A, cube K (alpha K c R) := by
   have hsum := alpha_sum_kedge K R A hRA
   have hdec := alpha_sigma_kedge K R A hRA
@@ -205,7 +205,7 @@ lemma unique_roots_one {n : ℕ} (S : Finset (ArrVertex n 1)) :
     sum_unique_roots S = if S.Nonempty then 1 else 0 := by
   have hsub : ∀ T : Finset ({x : Fin 1 // x ≠ 0} → Fin n), T.card ≤ 1 := by
     intro T
-    haveI : Subsingleton ({x : Fin 1 // x ≠ 0} → Fin n) :=
+    have : Subsingleton ({x : Fin 1 // x ≠ 0} → Fin n) :=
       ⟨fun f g => funext fun q => absurd (Subsingleton.elim q.1 0) q.2⟩
     exact Finset.card_le_one_of_subsingleton T
   have h1 : sum_unique_roots S = unique_roots 0 S := by
@@ -229,8 +229,8 @@ theorem Fam_one (n A : ℕ) (hA : A ≤ n) : Fam n 1 A A (base1 n) := by
     unfold cube
     rcases Nat.eq_zero_or_pos a with rfl | hp
     · simp [sigma_zero]
-    · rw [if_pos (hn.mpr hp)]
-      simp only [sigma, if_neg (show a ≠ 0 by omega)]
+    · rw [ite_eq_left (hn.mpr hp)]
+      simp only [sigma, ite_eq_right (show a ≠ 0 by omega)]
       omega
   · intro a a' haa' _ v hv
     rw [mem_base1] at hv ⊢; omega

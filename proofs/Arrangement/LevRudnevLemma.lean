@@ -32,6 +32,7 @@ lemma LR2_one : LR2 1 := by
   simp only [sigma_one_dim]
   split_ifs <;> omega
 
+/-- Two-step monotonicity version of `fsz_mono`: `t ≤ u` implies `fsz N t ≤ fsz N u` by induction. -/
 lemma fsz_mono' {N t u : ℕ} (hN : 0 < N) (h : t ≤ u) : fsz N t ≤ fsz N u := by
   induction u, h using Nat.le_induction with
   | base => exact le_refl _

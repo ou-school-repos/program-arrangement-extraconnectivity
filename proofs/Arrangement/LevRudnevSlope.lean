@@ -102,7 +102,7 @@ theorem two_mul_cross_collisions_le_sq {n k : ℕ} (W : Finset (ArrVertex n k)) 
       (t := (W.image (fun v => drop_pos v x.1)) ×ˢ (W.image (fun v => drop_pos v x.2)))
       (by
         intro w hw
-        simp only [Finset.coe_filter, Set.mem_setOf_eq, coord_boundary, Finset.mem_filter,
+        simp only [Finset.coe_filter, Set.mem_ofPred_eq, coord_boundary, Finset.mem_filter,
           Finset.mem_univ, true_and] at hw
         obtain ⟨_, ⟨_, v, hv, hd⟩, ⟨_, v', hv', hd'⟩⟩ := hw
         rw [Finset.mem_coe, Finset.mem_product]

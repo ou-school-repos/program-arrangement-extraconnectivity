@@ -104,7 +104,7 @@ lemma chainSize_pos {n t : ℕ} (hn : 0 < n) (ht : n ≤ t) : 1 ≤ chainSize n 
 lemma sigma_unfold (n m : ℕ) (hm : 1 ≤ m) :
     sigma (n + 2) m = bsig (n + 2) (chainIdx (n + 2) m) +
       sigma (n + 1) (m - chainSize (n + 2) (chainIdx (n + 2) m)) := by
-  simp only [sigma, if_neg (show m ≠ 0 by omega)]
+  simp only [sigma, ite_eq_right (show m ≠ 0 by omega)]
   rfl
 
 /-- `σ_n` of a closed size. -/
@@ -114,7 +114,7 @@ lemma sigma_closed {n t : ℕ} (hn : 0 < n) (ht : n ≤ t) : sigma n (chainSize 
   · omega
   · have hpos' : 1 ≤ chainSize 1 t := hpos
     have h1 : sigma 1 (chainSize 1 t) = 1 := by
-      unfold sigma; rw [if_neg (by omega)]
+      unfold sigma; rw [ite_eq_right (by omega)]
     have h2 : bsig 1 t = 1 := by simp [bsig, boxSigma, Nat.mod_one]
     rw [h1, h2]
   · have := sigma_unfold k (chainSize (k + 2) t) hpos

@@ -70,16 +70,16 @@ flowchart TD
   gives the quadratic threshold `μ ≤ R² − R` (eventual regime
   `R² − R < n − k + 1`). The diagonal lower bound and the linear lower bound on
   perfect powers are also proved.
-- **Fracture-gap work (`k ≥ 3`, Research modules):** the exact last-coordinate
-  recurrence and deficit decomposition (`HullSliceRecurrence.lean`), the
-  power-of-two partition arithmetic (`FractureArith.lean`), and in
-  `FractureGap.lean` the full `PowerOfTwoFractureGap`
-  (`power_of_two_fracture_gap`: defect = E(2^d) iff d-box, else at least d−1
-  below), by induction on `k` over the number of nonempty slices (single, equal
-  half, unequal pair, three or more). `FractureLadder.lean` then gives
-  `power_of_two_ladder_unconditional`. `Claims.lean` still lists the old
-  hypothesis form; promotion of these Research modules into `Proofs` is the
-  remaining (mechanical) step.
+- **Fracture-gap work (`k ≥ 3`, promoted to `Proofs`):** the exact
+  last-coordinate recurrence and deficit decomposition
+  (`HullSliceRecurrence.lean`), the power-of-two partition arithmetic
+  (`FractureArith.lean`), and in `FractureGap.lean` the full
+  `PowerOfTwoFractureGap` (`power_of_two_fracture_gap`: defect = E(2^d) iff
+  d-box, else at least d−1 below), by induction on `k` over the number of
+  nonempty slices (single, equal half, unequal pair, three or more).
+  `FractureLadder.lean` then gives `power_of_two_ladder_unconditional`. These
+  modules are promoted into `Proofs`, together with the Lev-Rudnev Theorem 2.4 /
+  all-K attainment spine.
 - **Scan evidence:** exact hull scans at `k=3`, `R ≤ 6` give slope threshold =
   `⌈(R²−R−C_max)/D_max⌉` with `D_max = E(R)`. The one flagged `k=4`, `R=23`
   protrusion is an artifact of a missing mixed-box family

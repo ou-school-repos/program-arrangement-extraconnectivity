@@ -230,6 +230,16 @@ assert_no_sorry Arrangement.Claims.kappa_range_closed
 assert_no_sorry Arrangement.Claims.zero_deficit_slice_decomposition
 assert_no_sorry Arrangement.Claims.three_slice_equality_shape
 
+-- Lev-Rudnev Theorem 2.4, all-K attainment, and mixed-box identity
+assert_no_sorry Arrangement.T24_all
+assert_no_sorry Arrangement.Fk_eq_cube
+assert_no_sorry Arrangement.maxRealizedDefect_eq_cube
+assert_no_sorry Arrangement.mixed_box_fiber_exact
+assert_no_sorry Arrangement.Claims.T24_all
+assert_no_sorry Arrangement.Claims.Fk_eq_cube
+assert_no_sorry Arrangement.Claims.maxRealizedDefect_eq_cube
+assert_no_sorry Arrangement.Claims.mixed_box_fiber_exact
+
 -- Ternary-band closure
 assert_no_sorry Arrangement.exists_ternary_lift_strong
 assert_no_sorry Arrangement.kappa_le_ternary_profile

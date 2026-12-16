@@ -36,7 +36,7 @@ lemma sum_trunc (f : ℕ → ℕ) {s N : ℕ} (h : s + 1 ≤ N) :
   induction N, h using Nat.le_induction with
   | base =>
     apply Finset.sum_congr rfl
-    intro c hc; rw [Finset.mem_range] at hc; rw [if_pos (by omega)]
+    intro c hc; rw [Finset.mem_range] at hc; rw [ite_eq_left (by omega)]
   | succ N hN ih =>
     rw [Finset.sum_range_succ, ih]; have : ¬ (N ≤ s) := by omega
     simp [this]
@@ -113,7 +113,7 @@ lemma alpha_succ_unfold (d c m : ℕ) (hm : 1 ≤ m) {s i : ℕ} (hi : i < d + 2
     rw [ht, Nat.mul_add_div hN, Nat.div_eq_of_lt hi]; simp
   have h2 : chainIdx (d + 2) m % (d + 2) = i := by
     rw [ht, Nat.mul_add_mod]; exact Nat.mod_eq_of_lt hi
-  simp only [alpha, if_neg (show m ≠ 0 by omega)]
+  simp only [alpha, ite_eq_right (show m ≠ 0 by omega)]
   rw [h1, h2, ← ht]
   simp
 
@@ -154,11 +154,11 @@ theorem alpha_sum : ∀ (d m N : ℕ), (m = 0 ∨ ext (d + 1) m < N) →
         · subst hi0
           have hB' : B = s ^ (d + 2) := by
             rw [hBdef, Nat.add_zero, chainSize_eq hN hN]; simp
-          simp only [if_true]
+          simp only [ite_true]
           rw [sum_trunc2 _ _ hsN, hB']
           have : s * s ^ (d + 1) = s ^ (d + 2) := by ring
           omega
-        · simp only [hi0, if_false]
+        · simp only [hi0, ite_false]
           obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
           have hBC : B = (s + 1) * ((s + 1) ^ j * s ^ (d + 2 - (j + 1))) := by
             rw [hBdef, chainSize_eq hN hi]; ring

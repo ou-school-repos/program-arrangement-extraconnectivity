@@ -158,7 +158,7 @@ theorem alpha_sigma : ∀ (d m N : ℕ), (m = 0 ∨ ext (d + 1) m < N) →
       simp only [Nat.zero_le, ite_true]
       omega
 
-lemma le_chainIdx {n t x : ℕ} (hn : 0 < n) (ht : n ≤ t) (hx : 1 ≤ x) (h : chainSize n t ≤ x) :
+lemma le_chainIdx {n t x : ℕ} (hn : 0 < n) (_ht : n ≤ t) (hx : 1 ≤ x) (h : chainSize n t ≤ x) :
     t ≤ chainIdx n x := by
   obtain ⟨u1, u2, u3⟩ := chainIdx_spec hn hx
   by_contra hc
@@ -192,7 +192,7 @@ theorem alpha_vanish (k c a : ℕ) (hc : kedge (k + 1) a ≤ c) : alpha k c a = 
   rcases k with _ | d
   · unfold kedge at hc
     rw [chainIdx_one, Nat.div_one] at hc
-    simp only [alpha]; rw [if_neg (by omega)]
+    simp only [alpha]; rw [ite_eq_right (by omega)]
   · obtain ⟨s, i, hi, hs, ht, hex, hB, hB2⟩ := shell_data d a ha
     have hN : 0 < d + 2 := by omega
     have hnt : d + 2 ≤ (d + 2) * s + i := by nlinarith
@@ -237,7 +237,7 @@ theorem alpha_vanish (k c a : ℕ) (hc : kedge (k + 1) a ≤ c) : alpha k c a = 
         omega
       · rfl
     · simp only [hi0, ite_false]
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hcs
       have hbig : d + 2 ≤ (d + 2) * s + i - 1 := by
         have := Nat.mul_le_mul_left (d + 2) hs; have := Nat.pos_of_ne_zero hi0; omega

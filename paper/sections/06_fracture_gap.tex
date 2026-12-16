@@ -13,11 +13,12 @@ symbols in each, fixing all remaining coordinates, and taking every injective
 combination of those choices.  Thus a $d$-box has $2^d$ vertices.
 \end{definition}
 
-\noindent\textbf{Status.} Lemmas~\ref{lem:box-rigidity}
-and~\ref{lem:fracture-arith} and Theorem~\ref{thm:fracture} are not formalized
-in Lean (the Lean files contain only a conjectural statement of the gap), and
-proofs of the lemmas are not included here; the theorem is conditional on them
-and on the defect-fiber inequality below.
+\noindent\textbf{Status.} Theorem~\ref{thm:fracture}, together with the
+needed slice recurrence and power-of-two partition arithmetic, is now
+formalized in Lean (	exttt{power\_of\_two\_fracture\_gap} in
+	exttt{FractureGap.lean}, and 	exttt{power\_of\_two\_ladder\_unconditional}).
+The defect-fiber inequality used in the proof is also available from the proved
+slice recurrence; the statement below is retained for exposition.
 
 \begin{lemma}[Box rigidity]\label{lem:box-rigidity}
 If $B$ is a $d$-box and $w\notin B$, then $w$ shares at most one coordinate

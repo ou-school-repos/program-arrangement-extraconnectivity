@@ -4,14 +4,15 @@ Decision (user, 2026-12-16): formalize Lev-Rudnev Theorem 2.4 unconditionally.
 No named-`Prop` shortcut. K = 4 and K > 4 attainment, the ternary band and the
 sub-quadratic slope are all Paper 2 material, not future work.
 
-## Reduction (already in Lean)
+## Reduction (proved in Lean)
 
 `defect_le_Fk : defect S <= Fk K |S|`. `attain_succ` stacks a nested level-K
-family into level K+1. Missing: `Fk K R = cube K R` for all K, R, where
-`cube K R = K*R - sigma_K(R)` and sigma_n is the Lev-Rudnev recursion (9).
-Induction: `Fk (K+1) = Fb (Fk K) = Fb (cube K)`, so the whole gap is the
-arithmetic inequality `Fb (cube K) R <= cube (K+1) R`, which is Theorem 2.4 in
-defect form.
+family into level K+1. The reduction was `Fk K R = cube K R` for all K, R, where
+`cube K R = K*R - sigma_K(R)` and sigma_n is the Lev-Rudnev recursion (9). This
+is now **proved unconditionally** in `Proofs`: `Arrangement.T24_all` (Lev-Rudnev
+Theorem 2.4), `Arrangement.Fk_eq_cube`, and
+`Arrangement.maxRealizedDefect_eq_cube` in `Arrangement/LevRudnevAttain.lean`,
+with `Arrangement.Claims` wrappers and `ProofAudit` checks.
 
 ## Phases (each gated by a C++ check before Lean)
 
@@ -21,9 +22,10 @@ defect form.
    `src/cube_order_slices_check.cpp`: slicing a prefix along ANY fixed
    coordinate gives (a) lower-dim prefixes, (b) non-increasing sizes, (c)
    single-point growth R -> R+1 (K<=4, R<=120).
-2. TODO paper proof of Section 5 on slab-size lists (nonincreasing positive
-   lists, objective m*0 + sum sigma*{n-1}(m_z)); Step 1.3 "four lines" claim is
-   UNVERIFIED: check it numerically first.
+2. DONE (Lean, `LevRudnevThm24.lean`): Section 5 slab-list theorem `T24_all` and
+   the Stage A/B assembly, including the axis-swap step. The list-form
+   development `LevRudnevTheorem.lean` was an unfinished duplicate and has been
+   removed.
 3. DONE (Lean, commits f732c34, 3e36a68): sigma*n without roots,
    chain/face/shell facts, and Lemma 2.3 (i)(ii)(iii) for every dimension
    (`LR_all`, `LR3_all`; axioms propext/choice/Quot.sound only). Proof is
@@ -33,12 +35,12 @@ defect form.
    `Nat.findGreatest`), `#eval` against `Fk`; prove Lemma 2.3'; then Theorem
    2.4; then `Fk K = cube K`. Work in sigma (no subtraction) until the last
    step.
-4. TODO Lean: `nested_succ`: explicit slice sizes lambda_c(R) (monotone in R,
-   single growth), `stackSet` gives nested level-K family from level K-1; defect
-   via `defect_stackSet`. Induction from the K=2 square-shell family gives all
-   K. Corollary: K=4, K>4.
-5. TODO ternary band `KappaTernaryClosed` (coordinate with the other session:
-   check for an existing file first).
+4. DONE (Lean, `LevRudnevAttain.lean`, `LevRudnevSlice3.lean`): nested
+   alpha-slice family `Fam_all`; all-K attainment `maxRealizedDefect_eq_cube`
+   for K, R >= 1. This covers K = 4 and every K > 4.
+5. DONE (Lean, `KappaTernaryClosed.lean`, `Claims.lean`): exact ternary-band
+   `kappa_ternary_range_closed` and the second plateau `kappa_ternary_plateau`
+   for every K >= 3.
 
 ## Sub-quadratic slope thread (active, Paper 2)
 

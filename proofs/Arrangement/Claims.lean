@@ -11,6 +11,9 @@ import Arrangement.SliceBoxFiber
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
 import Arrangement.KappaTernaryClosed
+import Arrangement.MixedBoxFiberExact
+import Arrangement.LevRudnevThm24
+import Arrangement.LevRudnevAttain
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
@@ -37,7 +40,6 @@ import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
-Author: @gamesguru (Shane <sjjaroch@oakland.edu>)
 Date: 2026-12-15
 -/
 
@@ -1165,6 +1167,34 @@ theorem partition_gap_arithmetic_holds : PaperLevel.PartitionGapArithmetic :=
 theorem defect_le_Fk {K : ℕ} {n : ℕ} (S : Finset (ArrVertex n K)) :
     PaperLevel.defect S ≤ Fk K S.card :=
   Arrangement.defect_le_Fk K S
+
+/-- **Lev–Rudnev Theorem 2.4** (list form, unconditionally in every dimension). -/
+theorem T24_all (N : ℕ) (hN : 1 ≤ N) : T24 N :=
+  Arrangement.T24_all N hN
+
+/-- **Exact all-volume cube-order defect** in every dimension `K ≥ 1`. -/
+theorem Fk_eq_cube : ∀ K R, Fk K R = cube K R :=
+  Arrangement.Fk_eq_cube
+
+/-- **All-`K` attainment.** In `A(K R, K)` the maximum realized defect of an
+`R`-set is `K R − σ_K(R)`. -/
+theorem maxRealizedDefect_eq_cube {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    maxRealizedDefect K R = cube K R :=
+  Arrangement.maxRealizedDefect_eq_cube hK hR
+
+/-- **Exact mixed-box fiber identity.** For a full product box with
+pairwise-disjoint coordinate pools, any avoiding subset satisfies
+`X(restrict_s Q) + |∂_s Q ∩ P| = Σ_p (|P_p|·|π_p Q| − |Q|)`. -/
+theorem mixed_box_fiber_exact {m k : ℕ} (s : Fin (m + 1))
+    (Pbox : Fin k → Finset (Fin (m + 1)))
+    (hdisj : ∀ p q : Fin k, p ≠ q → Disjoint (Pbox p) (Pbox q))
+    (havoid : ∀ w ∈ poolBox Pbox, Avoids s w)
+    {Q : Finset (ArrVertex (m + 1) k)} (hQP : Q ⊆ poolBox Pbox) :
+    let hQ : ∀ q ∈ Q, Avoids s q := fun q hq => havoid q (hQP hq)
+    cross_collisions (restrictFinset s Q hQ) +
+        (sliceBoundary s Q ∩ poolBox Pbox).card =
+      ∑ p : Fin k, ((Pbox p).card * unique_roots p Q - Q.card) :=
+  Arrangement.mixed_box_fiber_exact s Pbox hdisj havoid hQP
 
 /-- **Existence of maximum-defect sets throughout the binary-ternary range.** -/
 theorem exists_maxDefect_of_le_three_two_pow {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)

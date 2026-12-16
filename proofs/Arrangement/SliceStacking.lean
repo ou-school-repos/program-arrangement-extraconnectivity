@@ -68,7 +68,7 @@ lemma sliceAt_stackSet {n k : ℕ} (T : Finset (Fin n)) (Q : Fin n → Finset (A
   ext w
   rw [mem_sliceAt]
   by_cases hs : s ∈ T
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     constructor
     · rintro ⟨v, hv, hl, rfl⟩
       simp only [stackSet, Finset.mem_filter, Finset.mem_univ, true_and] at hv
@@ -77,7 +77,7 @@ lemma sliceAt_stackSet {n k : ℕ} (T : Finset (Fin n)) (Q : Fin n → Finset (A
     · intro hw
       refine ⟨appendLast w s (hQ s hs w hw), ?_, by simp, by simp⟩
       simp [stackSet, hs, hw]
-  · rw [if_neg hs]
+  · rw [ite_eq_right hs]
     constructor
     · rintro ⟨v, hv, hl, -⟩
       simp only [stackSet, Finset.mem_filter, Finset.mem_univ, true_and] at hv

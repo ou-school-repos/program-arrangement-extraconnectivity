@@ -28,6 +28,7 @@ lemma fold_two {d u x y : ℕ} (hd : 1 ≤ d) (hu : d ≤ u) (hxI : x ≤ chainS
   · have := H (x + y - chainSize d u) (chainSize d u) y x (by omega) h hxI (by omega) ⟨u, hu, rfl⟩
     omega
 
+/-- Version of `fold_two` with the closed size named `I` and `chainSize d u = I` as a hypothesis. -/
 lemma fold_two' {d u x y I : ℕ} (hd : 1 ≤ d) (hu : d ≤ u) (hI : chainSize d u = I) (hxI : x ≤ I)
     (hyI : y ≤ I) (hxy : I < x + y) :
     sigma d (x + y - I) + sigma d I ≤ sigma d x + sigma d y := by
@@ -51,12 +52,12 @@ lemma fold_list {d u : ℕ} (hd : 1 ≤ d) (hu : d ≤ u) :
     · subst hy0
       refine ⟨M, x, hxI, by omega, ?_, ?_⟩
       · rw [sigma_zero] at hsig; omega
-      · simp only [if_neg (show x ≠ 0 by omega)]; simp at hcnt; omega
-    · simp only [hy0, if_false] at hcnt
+      · simp only [ite_eq_right (show x ≠ 0 by omega)]; simp at hcnt; omega
+    · simp only [hy0, ite_false] at hcnt
       rcases lt_trichotomy (x + y) I with hlt | heq | hgt
       · refine ⟨M, x + y, hlt, by omega, ?_, ?_⟩
         · have := sigma_add_le hd x y; omega
-        · simp only [if_neg (show x + y ≠ 0 by omega)]; omega
+        · simp only [ite_eq_right (show x + y ≠ 0 by omega)]; omega
       · refine ⟨M + 1, 0, by omega, by rw [Nat.add_mul]; omega, ?_, ?_⟩
         · have := sigma_add_le hd x y
           rw [heq] at this
@@ -441,7 +442,7 @@ theorem TA_step {d : ℕ} (hd : 2 ≤ d) (hT : T24 d) :
     have hMy : M + M' = s + 1 → y = 0 := by
       intro hh
       by_contra hy0
-      simp only [hy0, if_false] at hScnt
+      simp only [hy0, ite_false] at hScnt
       omega
     have hP := P2_step (d := d) (s := s) (j := j) (by omega) hj hs hTI' (M := M + M') (D := Rs.sum) (y := y)
       (by omega) (by omega) (by rw [hFd]; calc Rs.sum ≤ M * F := hDF
@@ -497,11 +498,11 @@ lemma list_filter_pos (f : ℕ → ℕ) (hf : f 0 = 0) : ∀ L : List ℕ,
   | nil => simp
   | cons x L ih =>
     by_cases hx : 0 < x
-    · simp [List.filter_cons, hx]
+    · simp [hx]
       exact ⟨ih.1, ih.2⟩
     · have : x = 0 := by omega
       subst this
-      simp [List.filter_cons, hf]
+      simp [hf]
       exact ⟨ih.1, ih.2⟩
 
 theorem T24_succ (e : ℕ) (hT : T24 (e + 2)) : T24 (e + 3) := by
