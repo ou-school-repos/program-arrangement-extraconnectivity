@@ -1030,8 +1030,9 @@ Not formalized at all (need definitions absent from Lean): the multiplicity
 conjecture (needs isomorphism classes of connected subgraphs), defect continuity
 (shape class unspecified in the paper), partial defect classification, the
 full OGF/Mahler identities as power-series statements, and the diagnosability
-corollary `t_g = κ_g + g + 1` (a cited external result, and the paper itself
-notes the sandwich does not determine `κ_g`).
+corollary `t_g = κ_g + g` (cited for arrangement graphs in Xu--Lin--Zhou--Hsieh,
+and proved generically in `Arrangement/DiagnosabilityBridge.lean`; the paper
+itself notes the sandwich does not determine `κ_g`).
 -/
 
 namespace PaperLevel

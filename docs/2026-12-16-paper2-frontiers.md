@@ -132,10 +132,16 @@ The heavy/light slice cascade is now formalized unconditionally in
 
 Thus `kappa25_A105_ge_298_of_profile_window` reduces `κ_25(A(10,5)) ≥ 298` to
 `Φ_{10,5}(r) ≥ 298` on `26 ≤ r ≤ 60`. The `R = 26` residual and the remaining
-window values are still open. A seeded 2,000-iteration local search found the
-Hamming-ball boundary for each `R=26..32`, and best-found boundaries
-`336,364,360,375,...,603` for `R=33..60`; none was below 298. These are
-heuristic upper bounds only and do not establish profile lower bounds.
+window values are still open. The bottom-up plain-recursion chain in
+`src/a105_window_states.cpp` gives `Φ_{9,4}(q) ≥ 173` on `27..60`, closing the
+arithmetic states on `33..60` (minimum `299` at `r=33`). With local-search
+upper bounds for `A(9,4)` still leaving `468` states open on `26..30`, those
+five volumes cannot be closed by improving the `A(9,4)` table alone; `31..32`
+may still close with sharper `A(9,4)` bounds below `27`. A seeded
+2,000-iteration local search found the Hamming-ball boundary for each
+`R=26..32`, and best-found boundaries `336,364,360,375,...,603` for
+`R=33..60`; none was below 298. These are heuristic upper bounds only and do
+not establish profile lower bounds.
 
 ## 4. General finite-alphabet capstone
 

@@ -18,7 +18,7 @@ files first; this document is the long-form commentary.
 volume `R` and every `(n,k)` satisfying the Boolean-cube embedding gate, it
 states
 
-\[ \Phi*{n,k}(R) \le H(R,n,k) \le \Phi*{n,k}(R)+E(R)+R(R-1). \]
+\[ \Phi_{n,k}(R) \le H(R,n,k) \le \Phi_{n,k}(R)+E(R)+R(R-1). \]
 
 and supplies an `R`-vertex set attaining `H`. Here `\Phi` is the minimum
 external vertex boundary over all `R`-subsets, `H` is the exact boundary of the

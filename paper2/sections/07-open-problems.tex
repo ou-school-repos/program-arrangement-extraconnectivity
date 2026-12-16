@@ -100,13 +100,15 @@ is a separate open problem.
 The reduction from a connected witness $S$ to its open neighborhood
 $N(S)$ as a candidate cut is a standard neighborhood-separator argument in
 $g$-extra connectivity and diagnosability: deleting $N(S)$ separates $S$ from
-the vertices outside $N[S]$. Cheng, Mao, Qiu, and Shen use the corresponding
-$N(S),N[S]$ construction for diagnosability upper bounds
-~\cite[Proposition~3.1 and Corollary~3.1]{cheng2022diagnosability}. The
-elementary separation itself is not the new claim here. What remains specific
-to this conjecture is to prove, for these embedded cube-order witnesses in
-$A(n,k)$, that the outside region is connected and large enough, and then to
-prove the matching lower bound for every admissible cut.
+the vertices outside $N[S]$. Xu, Lin, Zhou, and Hsieh use the corresponding
+$N(S),N[S]$ construction and establish the arrangement-graph relation
+$t_g=\kappa_g+g$ for $g\le3$
+~\cite[Theorems~4--6]{xu2016arrangement}; the same separation explains why the
+failing threshold is $\kappa_g+g+1$. The elementary separation itself is not
+the new claim here. What remains specific to this conjecture is to prove, for
+these embedded cube-order witnesses in $A(n,k)$, that the outside region is
+connected and large enough, and then to prove the matching lower bound for
+every admissible cut.
 The benchmark below is the instance $(n,k,g)=(10,5,25)$.
 As a check on that ingredient, an exhaustive breadth-first search over all
 $462$ triples $(n,k,r)$ with $n\le12$ and at most $7\times10^5$ vertices found
@@ -135,23 +137,19 @@ $A(9,4)$ cascade is $\Phi_{9,4}(r)\ge107$ for $22\le r\le1512$. An exhaustive
 C++ arithmetic audit using this bound has no open plain-recursion states at
 volumes $52\le r\le60$; those profile bounds have not yet been encoded as Lean
 certificates. A second bootstrap sharpens the arithmetic picture without new
-graph theory: the exact profile in $A(7,2)$ certifies $\Phi_{8,3}(s)$ up to
-$s=60$, hence the target bound $\Phi_{9,4}(q)\ge170$ on $27\le q\le60$, and
-feeding that target into the $A(10,5)$ plain recursion eliminates every
-sub-$298$ state on $33\le r\le60$ (minimum $299$ at $r=33$). With this
-target, the only remaining sub-$298$ plain states lie at $27\le r\le32$
-($584$ states, all with occupied slices of size at most $26$), alongside the
-$R=26$ residual ($461$ states). The $\Phi_{9,4}(q)\ge170$ target is not yet a
-Lean theorem, so these remain arithmetic reductions and roadmap statements. I
-re-ran the whole chain bottom-up in C++
-(\texttt{src/a105\_window\_states.cpp}): it gives $\Phi_{9,4}(q)\ge173$ on
-$27\le q\le60$ and leaves open only the volumes $26$ to $32$. Feeding the
-recursion local-search values for $A(9,4)$ at every volume, which can only
-overestimate the profile, still leaves $468$ states open on $26$ to $30$. So
-no better table for $A(9,4)$ can close those five volumes, and they need a
-finer state than the slice sizes and the size of the projection pool. Volumes
-$31$ and $32$ may yet close with sharper $A(9,4)$ bounds below volume $27$. No
-spectral-tail argument beyond this window is needed for the cascade reduction.
+graph theory: we ran the chain bottom-up in C++
+(\texttt{src/a105\_window\_states.cpp}), obtaining
+$\Phi_{9,4}(q)\ge173$ on $27\le q\le60$ and eliminating every sub-$298$ plain
+state on $33\le r\le60$ (minimum $299$ at $r=33$). The remaining open volumes
+are $26\le r\le32$. Feeding the recursion local-search values for $A(9,4)$ at
+every volume, which can only overestimate the profile, still leaves $468$
+states open on $26\le r\le30$. Hence no better table for $A(9,4)$ can close
+those five volumes: they require a finer slice state that tracks symbol
+overlap with the shared projection pool. Volumes $31$ and $32$ may yet close
+with sharper $A(9,4)$ bounds below volume $27$. The
+$\Phi_{9,4}(q)\ge173$ bound is a finite arithmetic consequence, not yet a Lean
+certificate, so these remain roadmap statements. No spectral-tail argument
+beyond this window is needed for the cascade reduction.
 \end{problem}
 
 These problems meet at the slicing framework. A dimension-uniform bound on

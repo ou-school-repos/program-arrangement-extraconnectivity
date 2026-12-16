@@ -473,12 +473,17 @@ $j = d$ yields
 \end{remark}
 
 \begin{corollary}[System-Level Diagnosability]\label{cor:diagnosis}
-Under the PMC and MM* models, the $g$-extra diagnosability $t_g(G)$ is derived
-from the $g$-extra connectivity via $t_g(G) = \kappa_g(G) + g + 1$ when $|V(G)|
-\ge 2g + 3$ \cite{cheng2023augmented}. The boundary sandwich does not determine
-$\kappa_g$ and therefore gives no exact extra-diagnosability formula without
-an additional boundary-to-connectivity theorem and the hypotheses of the
-diagnosis model.
+Under the PMC model, the $g$-extra conditional diagnosability satisfies
+$t_g(G) = \kappa_g(G) + g$ when $|V(G)| > 2(\kappa_g(G)+g)$ and the
+closed-neighborhood hypotheses of the bridge hold; see
+\cite[Theorems~4--6]{xu2016arrangement} for the arrangement-graph instances and
+\texttt{DiagnosabilityBridge.lean} for the general finite-graph statement. The
+witness pair $N(S),N[S]$ for a connected $(g+1)$-set $S$ explains the shift:
+$|N(S)|=\kappa_g(G)$ and $|N[S]|=\kappa_g(G)+g+1$, so $(g+1)$-fault-set
+indistinguishability fails at threshold $\kappa_g+g+1$. The boundary sandwich
+does not determine $\kappa_g$ and therefore gives no exact extra-diagnosability
+formula without an additional boundary-to-connectivity theorem and the
+hypotheses of the diagnosis model.
 \end{corollary}
 
 \begin{figure}[H]
