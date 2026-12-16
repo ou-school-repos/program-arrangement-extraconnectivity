@@ -72,7 +72,7 @@ lemma card_eq_of_prod_pow {k t : ℕ} (c : Fin k → ℕ) (ht : 0 < t) (hc : ∀
   have h1 := Finset.mul_prod_erase Finset.univ c (Finset.mem_univ p)
   have h2 : t ^ (Finset.univ.erase p).card ≤ ∏ q ∈ Finset.univ.erase p, c q := by
     rw [← Finset.prod_const]
-    exact Finset.prod_le_prod' (fun q _ => hc q)
+    exact Finset.prod_le_prod (fun q _ => hc q)
   have h3 : t * t ^ (Finset.univ.erase p).card = t ^ k := by
     rw [← pow_succ', Finset.card_erase_add_one (Finset.mem_univ p), Finset.card_univ,
       Fintype.card_fin]

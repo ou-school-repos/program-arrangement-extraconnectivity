@@ -29,7 +29,7 @@ lemma sum_ge_length_mul (c : ℕ) : ∀ L : List ℕ, (∀ x ∈ L, c ≤ x) →
     simp only [List.length_cons, List.sum_cons, Nat.add_mul, one_mul]; omega
 
 /-- Dimension two: the closed case is AM–GM. -/
-lemma rigid_zero {s i : ℕ} (hs : 1 ≤ s) (hi : i < 2) : Rigid 0 s i 0 := by
+lemma rigid_zero {s i : ℕ} (_hs : 1 ≤ s) (hi : i < 2) : Rigid 0 s i 0 := by
   intro a L ha hL hsum hval
   have hpos : 0 < L.length := List.length_pos_of_mem ha
   have hmap : (L.map (sigma 1)).sum = L.length := by
@@ -96,13 +96,11 @@ lemma semicube_face {k s i : ℕ} (hi : i < k + 1) :
     · simp only [Nat.add_sub_cancel, pow_succ]; ring
   · obtain ⟨c, rfl⟩ : ∃ c, k = j + c := ⟨k - j, by omega⟩
     have a1 : j + c + 1 - (j + 1) = c := by omega
-    have a2 : j + c - (j + 1 - 1) = c := by omega
     have a3 : j + c - j = c := by omega
-    simp only [Nat.add_one_ne_zero, ite_false, a1, a2, Nat.add_sub_cancel]
+    simp only [Nat.add_one_ne_zero, ite_false, a1, Nat.add_sub_cancel]
     refine ⟨by rw [a3, pow_succ]; ring, ?_⟩
     unfold boxSigma
-    have a4 : j + c + 1 - (j + 1) - 1 = c - 1 := by omega
-    try simp only [a1, a3, a4, Nat.add_sub_cancel]
+    simp only [a1, a3, Nat.add_sub_cancel]
     rcases j with _ | j
     · rcases c with _ | c
       · simp
