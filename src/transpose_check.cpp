@@ -15,7 +15,7 @@ ll ipw(ll b, int e) {
 }
 ll chainSize(int n, ll t) {
     ll s = t / n;
-    int i = t % n;
+    int i = static_cast<int>(t % n);
     return ipw(s + 1, i) * ipw(s, n - i);
 }
 ll chainIdx(int n, ll m) {
@@ -38,7 +38,8 @@ ll sigma(int n, ll m) {
     if (n == 1)
         return 1;
     ll t = chainIdx(n, m);
-    return boxSigma(n, t / n, t % n) + sigma(n - 1, m - chainSize(n, t));
+    return boxSigma(n, t / n, static_cast<int>(t % n)) +
+           sigma(n - 1, m - chainSize(n, t));
 }
 // alpha for dimension D (>=1): slice c along coordinate 1 of the m-prefix
 ll alpha(int D, ll c, ll m) {
@@ -48,7 +49,7 @@ ll alpha(int D, ll c, ll m) {
         return c < m ? 1 : 0;
     int n = D;
     ll t = chainIdx(n, m), s = t / n;
-    int i = t % n;
+    int i = static_cast<int>(t % n);
     ll B = chainSize(n, t);
     if (i == 0) {
         if (c < s)
@@ -75,7 +76,7 @@ void rec(ll rem, ll mx, vector<ll> &L) {
         int d = N - 1;
         ll u = a0 >= 2 ? chainIdx(d, a0 - 1) : 0;
         ll s = u / d;
-        int H = L.size();
+        int H = static_cast<int>(L.size());
         if (a0 < 2 || H <= s + 1)
             return;
         tot++;
