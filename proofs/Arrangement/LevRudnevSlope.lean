@@ -16,13 +16,13 @@ namespace Arrangement
 
 open Finset Classical
 
-/-- Cross collisions are bounded by pairs of coordinate roots. -/
-theorem two_mul_cross_collisions_le_sq {n k : ℕ} (W : Finset (ArrVertex n k)) :
-    2 * cross_collisions W ≤ (sum_unique_roots W) ^ 2 := by
+/-- Every cross collision is seen by an ordered pair of coordinate boundaries. -/
+theorem two_mul_cross_collisions_le_overlaps {n k : ℕ} (W : Finset (ArrVertex n k)) :
+    2 * cross_collisions W ≤ ∑ x ∈ (Finset.univ : Finset (Fin k)).offDiag,
+      (coord_boundary W x.1 ∩ coord_boundary W x.2).card := by
   set E := Finset.univ.filter (fun v => v ∉ W ∧ ∃ u ∈ W, arr_adjacent u v) with hE
   set M : ArrVertex n k → Finset (Fin k) :=
     fun w => Finset.univ.filter (fun p => w ∈ coord_boundary W p) with hM
-  set a : Fin k → ℕ := fun p => unique_roots p W with ha
   have hsub : ∀ p, coord_boundary W p ⊆ E := by
     intro p w hw
     simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ, true_and] at hw
@@ -93,38 +93,65 @@ theorem two_mul_cross_collisions_le_sq {n k : ℕ} (W : Finset (ArrVertex n k)) 
     apply Finset.sum_congr rfl
     intro x _
     rw [Finset.sum_boole]; simp
-  have hfib : ∀ x ∈ (Finset.univ : Finset (Fin k)).offDiag,
-      (E.filter (fun w => w ∈ coord_boundary W x.1 ∧ w ∈ coord_boundary W x.2)).card
-        ≤ a x.1 * a x.2 := by
-    intro x hx
-    have hne : x.1 ≠ x.2 := (Finset.mem_offDiag.mp hx).2.2
-    have hcard := Finset.card_le_card_of_injOn (fun w => (drop_pos w x.1, drop_pos w x.2))
-      (s := E.filter (fun w => w ∈ coord_boundary W x.1 ∧ w ∈ coord_boundary W x.2))
-      (t := (W.image (fun v => drop_pos v x.1)) ×ˢ (W.image (fun v => drop_pos v x.2)))
-      (by
-        intro w hw
-        simp only [Finset.coe_filter, Set.mem_ofPred_eq, coord_boundary, Finset.mem_filter,
-          Finset.mem_univ, true_and] at hw
-        obtain ⟨_, ⟨_, v, hv, hd⟩, ⟨_, v', hv', hd'⟩⟩ := hw
-        rw [Finset.mem_coe, Finset.mem_product]
-        exact ⟨Finset.mem_image.mpr ⟨v, hv, hd.symm⟩,
-          Finset.mem_image.mpr ⟨v', hv', hd'.symm⟩⟩)
-      (by
-        intro w _ w' _ h
-        simp only [Prod.mk.injEq] at h
-        apply Subtype.ext; funext r
-        by_cases hr : r = x.1
-        · subst hr
-          exact congrFun h.2 ⟨x.1, hne⟩
-        · exact congrFun h.1 ⟨r, hr⟩)
-    rw [Finset.card_product] at hcard
-    exact hcard
-  have hsum : sum_unique_roots W = ∑ p, a p := rfl
+  have hcap : ∀ x ∈ (Finset.univ : Finset (Fin k)).offDiag,
+      E.filter (fun w => w ∈ coord_boundary W x.1 ∧ w ∈ coord_boundary W x.2)
+        = coord_boundary W x.1 ∩ coord_boundary W x.2 := by
+    intro x _
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_inter]
+    exact ⟨fun h => h.2, fun h => ⟨hsub _ h.1, h⟩⟩
   calc 2 * cross_collisions W ≤ ∑ w ∈ E, 2 * ((M w).card - 1) := by
         rw [← Finset.mul_sum]; exact Nat.mul_le_mul_left _ hX
     _ ≤ ∑ w ∈ E, (M w).offDiag.card := Finset.sum_le_sum (fun w _ => hpair w)
+    _ = _ := by
+        rw [hswap]; exact Finset.sum_congr rfl (fun x hx => by rw [hcap x hx])
+
+/-- The overlap of two coordinate boundaries injects into pairs of roots. -/
+theorem overlap_add_card_le {n k : ℕ} (W : Finset (ArrVertex n k)) {p q : Fin k}
+    (hne : p ≠ q) :
+    (coord_boundary W p ∩ coord_boundary W q).card + W.card ≤
+      unique_roots p W * unique_roots q W := by
+  have hinj : Function.Injective (fun w : ArrVertex n k => (drop_pos w p, drop_pos w q)) := by
+    intro w w' h
+    simp only [Prod.mk.injEq] at h
+    apply Subtype.ext; funext r
+    by_cases hr : r = p
+    · subst hr
+      exact congrFun h.2 ⟨r, hne⟩
+    · exact congrFun h.1 ⟨r, hr⟩
+  have hdisj : Disjoint (coord_boundary W p ∩ coord_boundary W q) W := by
+    rw [Finset.disjoint_left]
+    intro w hw hwW
+    simp only [coord_boundary, Finset.mem_inter, Finset.mem_filter] at hw
+    exact hw.1.2.1 hwW
+  rw [← Finset.card_union_of_disjoint hdisj]
+  unfold unique_roots
+  rw [← Finset.card_product]
+  refine Finset.card_le_card_of_injOn _ ?_ hinj.injOn
+  intro w hw
+  rw [Finset.mem_coe, Finset.mem_union] at hw
+  rw [Finset.mem_coe, Finset.mem_product]
+  rcases hw with hw | hw
+  · simp only [coord_boundary, Finset.mem_inter, Finset.mem_filter, Finset.mem_univ,
+      true_and] at hw
+    obtain ⟨⟨_, v, hv, hd⟩, ⟨_, v', hv', hd'⟩⟩ := hw
+    exact ⟨Finset.mem_image.mpr ⟨v, hv, hd.symm⟩, Finset.mem_image.mpr ⟨v', hv', hd'.symm⟩⟩
+  · exact ⟨Finset.mem_image_of_mem _ hw, Finset.mem_image_of_mem _ hw⟩
+
+/-- Cross collisions are bounded by pairs of coordinate roots. -/
+theorem two_mul_cross_collisions_le_sq {n k : ℕ} (W : Finset (ArrVertex n k)) :
+    2 * cross_collisions W ≤ (sum_unique_roots W) ^ 2 := by
+  set a : Fin k → ℕ := fun p => unique_roots p W with ha
+  have hsum : sum_unique_roots W = ∑ p, a p := rfl
+  calc 2 * cross_collisions W
+      ≤ ∑ x ∈ (Finset.univ : Finset (Fin k)).offDiag,
+          (coord_boundary W x.1 ∩ coord_boundary W x.2).card :=
+        two_mul_cross_collisions_le_overlaps W
     _ ≤ ∑ x ∈ (Finset.univ : Finset (Fin k)).offDiag, a x.1 * a x.2 := by
-        rw [hswap]; exact Finset.sum_le_sum hfib
+        apply Finset.sum_le_sum
+        intro x hx
+        have := overlap_add_card_le W (Finset.mem_offDiag.mp hx).2.2
+        simp only [ha]; omega
     _ ≤ ∑ x ∈ (Finset.univ : Finset (Fin k)) ×ˢ Finset.univ, a x.1 * a x.2 := by
         apply Finset.sum_le_sum_of_subset
         intro x _; simp
