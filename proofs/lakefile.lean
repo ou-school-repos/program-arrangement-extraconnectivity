@@ -29,6 +29,7 @@ lean_lib «Proofs» where
     `Arrangement.DefectCollisionHull,
     `Arrangement.ProfileBridge,
     `Arrangement.HullSymbolDisjoint,
+    `Arrangement.HullTailGluing,
     `Arrangement.SliceCodim2,
     `Arrangement.HullFixedK,
     `Arrangement.EdgeCollision,
