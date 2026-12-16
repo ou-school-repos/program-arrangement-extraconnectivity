@@ -39,10 +39,12 @@ program: the large proofs and the unresolved slope problem remain in scope.
    `LevRudnevSlope.lean` proves the fixed-`K` bounds `2X ≤ (Σ_p |π_p|)^2`,
    `mu* = Ω(R/K)` and `mu* = O(R^(2-2/K))` (exposed in `Claims` and audited).
    The unified two-regime scale for the diagonal threshold is the target
+
    ```text
    mu_diag(K,R) = ceil((R^2 - R - C_max(K,R)) / cube(K,R))
                 = Theta(R / min(K, log_2 R)),
    ```
+
    which reconciles `Theta(R / log_2 R)` in the binary/ternary range
    (`R ≤ 3·2^(K-1)`, where `C_max` is bounded by `Xi`) with `Theta(R / K)` for
    fixed `K` as `R -> infinity`. This formula is a research target, not a Lean
@@ -91,8 +93,8 @@ unconditional results are `T24_all`, `Fk_eq_cube`, and
 
 The completed cube-order theorem gave a direct capstone using `Fam_all`,
 `FreshSymbolCut`, and `BaseConnectivity`. For fixed `K ≥ 3` and `g ≥ 0`, put
-`A=g+1`, `B₀=KA`, `M=floor(B₀²/4)`, and
-`kappaError K g = M(M+K)`. For slack `m ≥ B₀^4` (`B₀=KA`),
+`A=g+1`, `B₀=KA`, `M=floor(B₀²/4)`, and `kappaError K g = M(M+K)`. For slack
+`m ≥ B₀^4` (`B₀=KA`),
 
 ```text
 (m+1) σ_K(A) - kappaError K g ≤ κ_g(A(K+m,K))

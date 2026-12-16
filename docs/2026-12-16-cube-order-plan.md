@@ -116,7 +116,8 @@ with `C = Rm (Rm + K)`, `Rm = floor(((g+1)K)^2/4)`. Hence
 `kappa_g(A(n,K))/n -> sigma_K(g+1)` for fixed `K`, `g` (the limit itself is a
 remark, not a Lean statement).
 
-Bridge corollary (`Arrangement.sigma_add_E_seq_eq_iff`, `Claims.sigma_add_E_seq_eq_mul_iff`):
+Bridge corollary (`Arrangement.sigma_add_E_seq_eq_iff`,
+`Claims.sigma_add_E_seq_eq_mul_iff`):
 `sigma K R + E_seq R = K*R ↔ R <= 3*2^(K-1)` for `K,R >= 1`.
 
 Numerical observation, not proved: at `K=3`, `sigma_3 = 27` on `R = 25..27` and
