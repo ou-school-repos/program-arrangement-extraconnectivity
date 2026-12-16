@@ -61,9 +61,9 @@ reached in `c` coordinate directions contributes once for each of its `c`
 directions. Hence `X ≤ Σ_p B_p ≤ 2X`. Averaging avoids choosing one coordinate
 first, but does not prove the potential inequality.
 
-The extended probe (`slice_step_search 800 1/2`, including non-power-of-two
-`R` and `K=32`; see `docs/2026-12-16-coordinate-averaged-slice-probe.md`) kills
-the coordinate-summed route as a bounded-constant step. At the single-star sizes
+The extended probe (`slice_step_search 800 1/2`, including non-power-of-two `R`
+and `K=32`; see `docs/2026-12-16-coordinate-averaged-slice-probe.md`) kills the
+coordinate-summed route as a bounded-constant step. At the single-star sizes
 `R=K+1`, the summed ratios grow with `K`: for `K=16,R=17` one has `AVG_CL=10/7`
 and for `K=32,R=33` one has `AVG_CL=31/19`, while `AVG_LG` and `AVG_BL` grow
 like `2(K-1)/log K` and `AVG_E=K-1`. Thus no dimension-uniform constant exists
@@ -78,8 +78,12 @@ has maximum `4/3` at `K=2,R=2` on this search, but that is evidence only; global
 
 For `R ≤ 3·2^(K−1)` and `defect S = E(R)`: `3 X(S) ≤ 2R`
 (`three_mul_cross_collisions_le`, `XiTwoThirds.lean`). The arithmetic half
-`3·Ξ ≤ 2R` (`three_mul_Xi_le`) uses only the standard axioms. The bound on
-`X(S)` also trusts `native_decide`, inherited from `cross_collisions_le_Xi`.
+`3·Ξ ≤ 2R` (`three_mul_Xi_le`) uses only the standard axioms, and a
+`#print axioms` check on both `three_mul_Xi_le` and
+`three_mul_cross_collisions_le` reports only `[propext, Classical.choice,
+Quot.sound]`; the `native_decide` examples elsewhere in `MaxDefectCollisions`
+are not in this dependency chain and `CollisionBoundClosed.lean` itself has no
+`native_decide`.
 
 ## 2. Semi-cube plateaus: closed for K ≥ 2
 
