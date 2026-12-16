@@ -34,7 +34,7 @@ bool prec(const P &x, const P &y) { // x strictly before y
         }
     return prec(dx, dy);
 }
-int main(int argc, char **argv) {
+int main(int, char **argv) {
     int KM = atoi(argv[1]), RM = atoi(argv[2]), SM = atoi(argv[3]);
     // slice recursion table
     vector<vector<long>> Fs(KM + 1, vector<long>(RM + 1, 0));
@@ -84,9 +84,10 @@ int main(int argc, char **argv) {
                         d.push_back(q[t]);
                 proj[p].insert(d);
             }
-            long U = 0;
-            for (int p = 0; p < K; p++)
-                U += proj[p].size();
+            long U = accumulate(proj.begin(), proj.end(), 0L,
+                                [](long acc, const set<P> &s) {
+                                    return acc + static_cast<long>(s.size());
+                                });
             long D = (long)K * R - U;
             if (D != Fs[K][R]) {
                 if (bad++ < 10)
