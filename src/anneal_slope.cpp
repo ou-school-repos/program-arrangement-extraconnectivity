@@ -136,6 +136,7 @@ int main(int argc, char **argv) {
     std::uniform_real_distribution<double> U(0, 1);
 
     auto randomVertex = [&](int pool) {
+        pool = std::max(1, std::min(pool, NSYM));
         Vert v;
         while (static_cast<int>(v.size()) < K) {
             int y = static_cast<int>(rng() % pool);
@@ -150,7 +151,7 @@ int main(int argc, char **argv) {
     for (int r = 0; r < restarts; ++r) {
         std::vector<Vert> V;
         std::unordered_set<Vert, VertHash> seen;
-        int pool = (r % 2 == 0) ? K + 3 : NSYM;
+        int pool = (r % 2 == 0) ? std::min(K + 3, NSYM) : NSYM;
         if (r % 4 == 0) {
             // Hamming-ball / d-box seed (top hull point for powers of two).
             V = hammingBallSeed();
@@ -172,13 +173,20 @@ int main(int argc, char **argv) {
             }
             V.swap(W);
         } else if (r % 4 == 3) {
-            // diagonal-style seed: shared k-2 tail, fresh first two symbols
+            // Diagonal-style seed, all symbols in [0, NSYM): for K = 2 pair
+            // two private symbols per vertex; for K >= 3 use two blocks of R
+            // private first/second symbols and a shared (K-2)-symbol tail.
             for (int i = 0; i < R; ++i) {
                 Vert v(K);
-                v[0] = K + 2 * i;
-                v[1] = K + 2 * i + 1;
-                for (int q = 2; q < K; ++q)
-                    v[q] = q - 2;
+                if (K == 2) {
+                    v[0] = 2 * i;
+                    v[1] = 2 * i + 1;
+                } else {
+                    v[0] = i;
+                    v[1] = R + i;
+                    for (int q = 2; q < K; ++q)
+                        v[q] = 2 * R + (q - 2);
+                }
                 V.push_back(v);
                 seen.insert(v);
             }
@@ -220,7 +228,8 @@ int main(int argc, char **argv) {
             const Vert &base = V[rng() % R];
             Vert w = base;
             int p = static_cast<int>(rng() % K);
-            int y = static_cast<int>(rng() % ((rng() & 1) ? K + 4 : NSYM));
+            int ypool = std::min((rng() & 1) ? K + 4 : NSYM, NSYM);
+            int y = static_cast<int>(rng() % std::max(1, ypool));
             bool ok = true;
             for (int q = 0; q < K; ++q)
                 if (q != p && w[q] == y)
