@@ -501,6 +501,144 @@ theorem two_slice_zero_deficit_dichotomy {a1 a2 r : ℕ}
       have hminposZ : (1 : ℤ) ≤ (min w x : ℤ) := by exact_mod_cast hminpos
       linarith
 
+/-- `Xi k (2^r) = 0` for `r ≤ k`: full binary boxes have no collisions. -/
+lemma Xi_two_pow {k r : ℕ} (hr : r ≤ k) : Xi k (2 ^ r) = 0 := by
+  cases r with
+  | zero =>
+      have hle : 1 ≤ 2 ^ k := by
+        have hpos : 0 < 2 ^ k := pow_pos (by norm_num) k
+        omega
+      rw [Xi_of_le (by simpa using hle)]
+      -- C_constant 1 = E_seq 1 = 0
+      have hC : C_constant 1 = 0 := by
+        rw [C_constant_def]
+        have hE1 : E_seq 1 = 0 := by
+          have h := show E_seq 1 = E_seq 0 + popcount 0 from rfl
+          rw [h, popcount_zero]
+          rfl
+        have hL1 : sum_bit_length 1 = 0 := by
+          show sum_bit_length 0 + bit_length 0 = 0
+          rw [bit_length_eq_size]
+          simp [sum_bit_length]
+        omega
+      simp [hC, E_seq]
+  | succ r =>
+      have hrk : r < k := by omega
+      have hpow : (2 : ℕ) ^ (r + 1) = 2 ^ r + 2 ^ r := by rw [pow_succ]; ring
+      have hpospow : 0 < 2 ^ r := pow_pos (by norm_num) r
+      rw [hpow, Xi_two_pow_add hrk (by omega) (le_refl _)]
+      have hE := E_seq_pow r
+      omega
+
+/-- Uniform binary top-bit identity allowing `b = 0`. -/
+lemma Xi_two_pow_add_zero {k r b : ℕ} (hrk : r < k) (hb : b ≤ 2 ^ r) :
+    Xi k (2 ^ r + b) = r * b - 2 * E_seq b := by
+  by_cases hb0 : b = 0
+  · subst hb0
+    simpa using Xi_two_pow (k := k) (r := r) (Nat.le_of_lt hrk)
+  · have hb1 : 1 ≤ b := by omega
+    exact Xi_two_pow_add hrk hb1 hb
+
+/-- Uniform ternary top-bit identity allowing `t = 0`. -/
+lemma Xi_ternary_two_pow_add {k t : ℕ} (_hk : 1 ≤ k)
+    (ht : t ≤ 2 ^ (k - 1)) :
+    Xi k (2 ^ k + t) = (k - 1) * t - 2 * E_seq t := by
+  by_cases ht0 : t = 0
+  · subst ht0
+    simpa using Xi_two_pow (k := k) (r := k) le_rfl
+  · have hgt : 2 ^ k < 2 ^ k + t := by omega
+    rw [Xi_of_gt hgt]
+    have hsub : 2 ^ k + t - 2 ^ k = t := by omega
+    rw [hsub]
+
+/-- **Same-band `Xi` budget identity.** If two slices have sizes in the same
+top-bit block `[2^r, 2^(r+1))`, their zero-deficit equality yields exact
+saturation of the `Xi` recurrence (including the edge cases `a2 = 2^r` and
+`u + w > 2^r`). -/
+theorem Xi_budget_same_band {k r a1 a2 : ℕ}
+    (hk : 1 ≤ k) (_ha2 : 1 ≤ a2) (hle : a2 ≤ a1)
+    (hlo : 2 ^ r ≤ a2) (hhi : a1 < 2 ^ (r + 1))
+    (hrk : r ≤ k) (hmax : a1 ≤ 3 * 2 ^ (k - 1))
+    (heq : E_seq (a1 + a2) = E_seq a1 + E_seq a2 + a2) :
+    Xi k a1 + Xi k a2 + (a1 - a2) = Xi (k + 1) (a1 + a2) := by
+  let u := a1 - 2 ^ r
+  let w := a2 - 2 ^ r
+  have ha1eq : a1 = 2 ^ r + u := by dsimp [u]; omega
+  have ha2eq : a2 = 2 ^ r + w := by dsimp [w]; omega
+  have hwle : w ≤ u := by dsimp [w, u]; omega
+  have hult : u < 2 ^ r := by dsimp [u]; omega
+  have hwlt : w < 2 ^ r := by dsimp [w]; omega
+  have huw_le : u + w ≤ 2 ^ (r + 1) := by
+    have hp : 2 ^ (r + 1) = 2 ^ r + 2 ^ r := by rw [pow_succ]; ring
+    omega
+  -- Common reduction of the slice equality.
+  have hEa1 : E_seq a1 = E_seq (2 ^ r) + E_seq u + u := by
+    rw [ha1eq]; exact E_two_pow_add' r u (by omega)
+  have hEa2 : E_seq a2 = E_seq (2 ^ r) + E_seq w + w := by
+    rw [ha2eq]; exact E_two_pow_add' r w (by omega)
+  have hsum_eq : a1 + a2 = 2 ^ (r + 1) + (u + w) := by
+    have hp : 2 ^ (r + 1) = 2 ^ r + 2 ^ r := by rw [pow_succ]; ring
+    omega
+  have hEsum : E_seq (a1 + a2) =
+      E_seq (2 ^ (r + 1)) + E_seq (u + w) + (u + w) := by
+    rw [hsum_eq]; exact E_two_pow_add' (r + 1) (u + w) huw_le
+  have hEpow := E_two_pow_succ r
+  have hred : E_seq (u + w) = E_seq u + E_seq w + w := by
+    omega
+  have hdiff : a1 - a2 = u - w := by omega
+  by_cases hrlt : r < k
+  · -- Both child slices and the parent lie in the binary band.
+    have h1 := Xi_two_pow_add_zero (k := k) hrlt hult.le
+    have h2 := Xi_two_pow_add_zero (k := k) hrlt hwlt.le
+    have h3 := Xi_two_pow_add_zero (k := k + 1) (by omega) huw_le
+    have hsubdiff : 2 ^ r + u - (2 ^ r + w) = u - w := by omega
+    rw [hsum_eq, ha1eq, ha2eq, h1, h2, h3, hsubdiff, hred]
+    have hnon1 := two_mul_E_seq_le_pow r u hult.le
+    have hnon2 := two_mul_E_seq_le_pow r w hwlt.le
+    -- arithmetic expansion of products
+    have hring : (r + 1) * (u + w) =
+        r * u + r * w + u + w := by ring
+    rw [hring]
+    omega
+  · -- `r = k`: child slices are ternary/near-ternary, parent is ternary.
+    have hrk_eq : r = k := by omega
+    subst r
+    -- convert the size cap to `u, w ≤ 2^(k-1)`
+    have hu_le : u ≤ 2 ^ (k - 1) := by
+      have hpow2 : 2 ^ k = 2 * 2 ^ (k - 1) := by
+        obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+        simp
+        ring
+      dsimp [u] at hult ⊢
+      have : a1 - 2 ^ k ≤ 3 * 2 ^ (k - 1) - 2 * 2 ^ (k - 1) := by omega
+      omega
+    have hw_le : w ≤ 2 ^ (k - 1) := by omega
+    have huw_le2 : u + w ≤ 2 ^ k := by
+      have hpow2 : 2 ^ k = 2 * 2 ^ (k - 1) := by
+        obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+        simp
+        ring
+      omega
+    have h1 := Xi_ternary_two_pow_add (k := k) hk hu_le
+    have h2 := Xi_ternary_two_pow_add (k := k) hk hw_le
+    have h3 := Xi_ternary_two_pow_add (k := k + 1) (by omega) (by simpa using huw_le2)
+    have h3' : Xi (k + 1) (2 ^ (k + 1) + (u + w)) =
+        k * (u + w) - 2 * E_seq (u + w) := by
+      have := h3
+      simpa using this
+    have hsubdiff : 2 ^ k + u - (2 ^ k + w) = u - w := by omega
+    rw [hsum_eq, ha1eq, ha2eq, h1, h2, h3', hsubdiff, hred]
+    have hnon1 := two_mul_E_seq_le_pow (k - 1) u hu_le
+    have hnon2 := two_mul_E_seq_le_pow (k - 1) w hw_le
+    have hnon3 := two_mul_E_seq_le_pow k (u + w) huw_le2
+    have hcoef : k * (u + w) =
+        (k - 1) * u + (k - 1) * w + u + w := by
+      obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+      simp
+      ring
+    rw [hcoef]
+    omega
+
 end
 
 end Arrangement
