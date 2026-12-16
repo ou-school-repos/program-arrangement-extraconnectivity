@@ -472,6 +472,119 @@ theorem case_two_unequal {d : ℕ} (S : Finset (ArrVertex n (k + 1)))
   rw [hS, hE] at hdec
   omega
 
+lemma half_arith (e i : ℕ) (hi : 2 * i ≤ 2 ^ e) : max 1 e ≤ 2 ^ e - i := by
+  rcases Nat.lt_or_ge e 2 with he | he
+  · interval_cases e <;> simp <;> omega
+  · obtain ⟨f, rfl⟩ : ∃ f, e = f + 1 := ⟨e - 1, by omega⟩
+    have hp : 2 ^ (f + 1) = 2 * 2 ^ f := by ring
+    have hlt := Nat.lt_two_pow_self (n := f)
+    omega
+
+lemma slice_support_eq (S : Finset (ArrVertex n (k + 1))) (s1 s2 : Fin n)
+    (hz : ∀ s, s ≠ s1 → s ≠ s2 → sliceAt S s = ∅) :
+    projectionPool S = sliceAt S s1 ∪ sliceAt S s2 := by
+  apply Finset.Subset.antisymm
+  · intro q hq
+    obtain ⟨v, hv, rfl⟩ := mem_projectionPool.mp hq
+    have := (mem_iff_slice S v).mp hv
+    by_cases h1 : lastSym v = s1
+    · rw [h1] at this; exact Finset.mem_union_left _ this
+    · by_cases h2 : lastSym v = s2
+      · rw [h2] at this; exact Finset.mem_union_right _ this
+      · rw [hz _ h1 h2] at this; simp at this
+  · exact Finset.union_subset (sliceAt_subset_pool S s1) (sliceAt_subset_pool S s2)
+
+theorem case_equal_half (IH : GapIH n k) {d : ℕ} (S : Finset (ArrVertex n (k + 1)))
+    (hS : S.card = 2 ^ d) (hnb : ¬ Claims.PaperLevel.IsBox d S) (s1 s2 : Fin n)
+    (h12 : s1 ≠ s2) (hz : ∀ s, s ≠ s1 → s ≠ s2 → sliceAt S s = ∅)
+    (ha : 1 ≤ (sliceAt S s1).card) (hEq : (sliceAt S s1).card = (sliceAt S s2).card) :
+    Claims.PaperLevel.defect S + max 1 (d - 1) ≤ E_seq (2 ^ d) := by
+  have hsum : (sliceAt S s1).card + (sliceAt S s2).card = 2 ^ d := by
+    rw [← hS, ← sum_card_sliceAt S]
+    symm
+    apply sum_two_support s1 s2 h12
+    intro s h1 h2; rw [hz s h1 h2]; rfl
+  have hd1 : 1 ≤ d := by
+    by_contra h
+    have : d = 0 := by omega
+    subst this
+    simp at hsum; omega
+  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by omega⟩
+  have hh : (sliceAt S s1).card = 2 ^ e := by
+    have : 2 ^ (e + 1) = 2 * 2 ^ e := by ring
+    omega
+  have hh2 : (sliceAt S s2).card = 2 ^ e := by omega
+  have hE : ∑ s : Fin n, E_seq (sliceAt S s).card =
+      E_seq (sliceAt S s1).card + E_seq (sliceAt S s2).card := by
+    apply sum_two_support (f := fun s => E_seq (sliceAt S s).card) s1 s2 h12
+    intro s h1 h2; simp [hz s h1 h2, E_seq]
+  have hD : ∑ s : Fin n, (E_seq (sliceAt S s).card - Claims.PaperLevel.defect (sliceAt S s)) =
+      (E_seq (sliceAt S s1).card - Claims.PaperLevel.defect (sliceAt S s1)) +
+      (E_seq (sliceAt S s2).card - Claims.PaperLevel.defect (sliceAt S s2)) := by
+    apply sum_two_support (f := fun s =>
+      E_seq (sliceAt S s).card - Claims.PaperLevel.defect (sliceAt S s)) s1 s2 h12
+    intro s h1 h2; simp [hz s h1 h2, defect_empty, E_seq]
+  have hMge : 2 ^ e ≤ maxSliceSize S := hh ▸ slice_card_le_max S s1
+  have hMle : maxSliceSize S ≤ 2 ^ e := by
+    unfold maxSliceSize
+    apply foldr_max_le_of_forall
+    intro x hx
+    obtain ⟨s, -, rfl⟩ := List.mem_map.mp hx
+    by_cases h1 : s = s1
+    · rw [h1, hh]
+    · by_cases h2 : s = s2
+      · rw [h2, hh2]
+      · rw [hz s h1 h2]; simp
+  have hM : maxSliceSize S = 2 ^ e := le_antisymm hMle hMge
+  have hdec := delta_decomp S
+  rw [hS, hE, hD, hM, hh, hh2] at hdec
+  have hpool := slice_support_eq S s1 s2 hz
+  have hpow : 2 ^ (e + 1) = 2 * 2 ^ e := by ring
+  have hEN : E_seq (2 ^ (e + 1)) = 2 * E_seq (2 ^ e) + 2 ^ e := E_two_pow_succ e
+  have hdQ1 := defect_le_E (sliceAt S s1)
+  have hdQ2 := defect_le_E (sliceAt S s2)
+  rw [hh] at hdQ1; rw [hh2] at hdQ2
+  by_cases hQeq : sliceAt S s1 = sliceAt S s2
+  · -- equal slices
+    have hP : (projectionPool S).card = 2 ^ e := by
+      rw [hpool, ← hQeq, Finset.union_self, hh]
+    have hQnb : ¬ Claims.PaperLevel.IsBox e (sliceAt S s1) := by
+      intro hb
+      apply hnb
+      refine isBox_lift_double s1 s2 h12 ?_ hb
+      intro v
+      rw [mem_iff_slice S v]
+      by_cases h1 : lastSym v = s1
+      · rw [h1]; simp
+      · by_cases h2 : lastSym v = s2
+        · rw [h2, ← hQeq]; simp
+        · rw [hz _ h1 h2]; simp [h1, h2]
+    have hih := IH e _ hh hQnb
+    rw [← hQeq] at hdec
+    omega
+  · -- distinct slices
+    have hinter : ((sliceAt S s1) ∩ (sliceAt S s2)).card < 2 ^ e := by
+      by_contra hge
+      have hle : ((sliceAt S s1) ∩ (sliceAt S s2)).card ≤ (sliceAt S s1).card :=
+        Finset.card_le_card Finset.inter_subset_left
+      have hsub : sliceAt S s1 ⊆ sliceAt S s2 := by
+        have h1 : (sliceAt S s1) ∩ (sliceAt S s2) = sliceAt S s1 :=
+          Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by omega)
+        rw [← h1]; exact Finset.inter_subset_right
+      exact hQeq (Finset.eq_of_subset_of_card_le hsub (by omega))
+    have hP : (projectionPool S).card + ((sliceAt S s1) ∩ (sliceAt S s2)).card = 2 * 2 ^ e := by
+      rw [hpool, Finset.card_union_add_card_inter, hh, hh2]; ring
+    by_cases hb1 : Claims.PaperLevel.IsBox e (sliceAt S s1)
+    · by_cases hb2 : Claims.PaperLevel.IsBox e (sliceAt S s2)
+      · have hhalf := box_inter_le_half hb1 hb2 hh hh2 hQeq
+        have := half_arith e _ hhalf
+        omega
+      · have hih := IH e _ hh2 hb2
+        have hge : max 1 (e - 1) ≤ max 1 e := by omega
+        omega
+    · have hih := IH e _ hh hb1
+      omega
+
 end
 
 end Arrangement
