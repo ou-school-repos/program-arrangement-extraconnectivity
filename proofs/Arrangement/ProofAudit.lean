@@ -254,6 +254,8 @@ assert_no_sorry Arrangement.sigma_add_E_seq_eq_iff
 assert_no_sorry Arrangement.Claims.two_mul_collisionMax_top_le
 assert_no_sorry Arrangement.Claims.slope_upper_bound
 assert_no_sorry Arrangement.Claims.slope_lower_bound
+assert_no_sorry Arrangement.Claims.coord_overlap_le_deficit
+assert_no_sorry Arrangement.Claims.slope_linear_upper_bound
 assert_no_sorry Arrangement.Claims.sigma_add_E_seq_eq_mul_iff
 assert_no_sorry Arrangement.sigma_mono
 assert_no_sorry Arrangement.kappa_all_g_sandwich

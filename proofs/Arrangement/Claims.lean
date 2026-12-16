@@ -16,6 +16,7 @@ import Arrangement.LevRudnevThm24
 import Arrangement.LevRudnevAttain
 import Arrangement.LevRudnevSlope
 import Arrangement.LevRudnevDeficit
+import Arrangement.LevRudnevSlopeLinear
 import Arrangement.KappaAllG
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
@@ -1300,7 +1301,8 @@ theorem two_mul_collisionMax_top_le {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     2 * collisionMax K R (maxRealizedDefect K R) ≤ sigma K R ^ 2 :=
   Arrangement.two_mul_collisionMax_top_le hK hR
 
-/-- **Sub-quadratic slope upper bound** for fixed `K ≥ 3`. -/
+/-- **Root-pair slope upper bound**, `O(R^(2-2/K))`; see
+`slope_linear_upper_bound` for the linear one. -/
 theorem slope_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     slopeThreshold K R ≤ (sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2 :=
   Arrangement.slope_upper_bound hK hR
@@ -1309,6 +1311,19 @@ theorem slope_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
 theorem slope_lower_bound {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
     2 * (R * R - R) ≤ sigma K R ^ 2 + 2 * (slopeThreshold K R * cube K R) :=
   Arrangement.slope_lower_bound hK hR
+
+/-- **Small-deficit overlap bound**: the vertices reached through two given
+coordinates number at most `4|W| + Δ²`, with `Δ = U(W) - σ_K(|W|)`. -/
+theorem coord_overlap_le_deficit {n k : ℕ} (W : Finset (ArrVertex n k)) {p q : Fin k}
+    (hpq : p ≠ q) :
+    (coord_boundary W p ∩ coord_boundary W q).card ≤
+      4 * W.card + (sum_unique_roots W - sigma k W.card) ^ 2 :=
+  Arrangement.overlap_le W hpq
+
+/-- **Linear slope upper bound** for every fixed `K`. -/
+theorem slope_linear_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    slopeThreshold K R ≤ ((K * K - K) * (4 * R + cube K R) + 1) / 2 :=
+  Arrangement.slope_linear_upper_bound hK hR
 
 /-- **Exact two-band bridge.** The cube-order defect agrees with the binary
 value `E_seq` exactly when `R ≤ 3·2^(K−1)`. -/

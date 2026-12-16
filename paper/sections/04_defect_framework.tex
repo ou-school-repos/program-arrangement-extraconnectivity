@@ -629,7 +629,7 @@ checked by \texttt{ProofAudit}.
   \]
   This is formalized as \texttt{mixed\_box\_fiber\_exact}; it explains
   pool-size anisotropy and quantifies the finite-alphabet state tracking.
-\item \textbf{Sub-quadratic slope bounds.}  For $2\le d\le k$,
+\item \textbf{Slope bounds.}  For $2\le d\le k$,
   \[
     \mu^*(k,2^d)\le
     \left\lceil\frac{4^d-2^d}{d-1}\right\rceil,
@@ -645,8 +645,12 @@ checked by \texttt{ProofAudit}.
       \right\rceil
       =\Theta\!\left(\frac{R}{\min(K,\log_2R)}\right);
   \]
-  its fixed-$K$ sharp form $O(R)$ and any uniform-in-$K$ bound remain open.
-  In particular $O(R/\log R)$ cannot hold at fixed $K$.
+  it remains open as a sharp statement.  For fixed $K$ the upper bound is
+  $\mu^*(K,R)=O_K(R)$: every pair of coordinates satisfies
+  $I_{pq}(W)\le 4|W|+\Delta^2$, with $\Delta=U(W)-\sigma_K(|W|)$, whence
+  $\mu^*(K,R)\le\lceil K(K-1)(4R+\operatorname{cube}(K,R))/2\rceil$
+  (\texttt{slope\_linear\_upper\_bound}).  The constants are far from the
+  lower bound, and the sharp dependence on $K$ is open.
 \item \textbf{All-volume projection-deficit decomposition.}  For a last-coordinate
   slicing with pool $P$, largest slice size $M$, slice sizes $a_s$, and
   $U(S)=\sum_p|\pi_p(S)|$, the excess over the optimal projection sum splits
@@ -658,9 +662,9 @@ checked by \texttt{ProofAudit}.
   \]
   Every term is nonnegative: pool containment, Lev--Rudnev Theorem~2.4, and
   the lower-dimensional projection bound, respectively. This is formalized as
-  \texttt{sigma\_deficit\_decomposition} and audited. The open slope step is
-  to control the cross-slice overlap in the exact collision recurrence by
-  these same terms in the small-deficit regime.
+  \texttt{sigma\_deficit\_decomposition} and audited.  Since the child
+  deficits sum to at most the total deficit, it drives the overlap bound
+  above.
 \item \textbf{Finite alphabet $A(10,5)$.}  The upper bound $\kappa_{25}\le298$
   is proved, and the open target is recorded only as the single statement
   $\kappa_{25}(A(10,5))=298$; no lower bound or equality for all smaller $g$

@@ -56,7 +56,7 @@ sub-quadratic.
   is a paper-level step, not formalized.
 - Upper bound (`LevRudnevSlopeLinear.lean`, `slope_linear_upper_bound`):
   `mu* <= ceil(K(K-1)(4R + cube)/2)`, from `I_pq <= 4R + Delta^2` with
-  `Delta = U - sigma_K(R)`. So `mu* = Theta_K(R)` for every fixed `K`.
+  `Delta = U - sigma_K(R)`. So `mu* = O_K(R)`, and `Theta_K(R)` with the paper-level lower asymptotic.
   (`slope_upper_bound`, `O(R^(2-2/K))`, is superseded for large `R`.)
 - `src/cmax_exact.cpp` computes `C_max` from the slice structure of
   maximum-defect sets (brute-force checked for R <= 8: K=2, R=5..8 and K=3,

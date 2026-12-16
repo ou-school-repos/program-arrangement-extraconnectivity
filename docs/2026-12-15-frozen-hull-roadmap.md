@@ -59,7 +59,7 @@ flowchart TD
 - **Fixed `k`: linear slope bound proved** (`LevRudnevSlopeLinear.lean`):
   `I_pq ≤ 4R + Δ²` with `Δ = U − σ_k(R)`, giving
   `μ* ≤ ⌈k(k−1)(4R + cube)/2⌉`. With `μ* ≥ (1−o(1))·R/k` (the `o(1)` step is
-  paper-level) this is `μ* = Θ_k(R)`.
+  paper-level) this is `μ* = Θ_k(R)`. The constants are far apart.
 - **All-`g` large-slack leading coefficient proved** (`KappaAllG.lean`, promoted
   to `Proofs`, exposed in `Claims` and audited): for fixed `K ≥ 3` and `g`,
   `κ_g(A(K+m,K)) = (m+1)σ_K(g+1) + O_{K,g}(1)` for `m ≥ ((g+1)K)^4`.
