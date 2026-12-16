@@ -108,7 +108,7 @@ theorem reach_rect (X Y : Finset (Fin n))
       by_cases c1 : v.1 (0 : Fin 2) ≠ u.1 (1 : Fin 2)
       · have hm := hmem _ _ c1 hv0 hu1
         refine (ReachIn.single hu' hm ?_).trans (ReachIn.single hm hv' ?_)
-        · apply adj_of_fst_ne <;> simp [mkv_0, mkv_1, e0, e1, Ne.symm e0]
+        · apply adj_of_fst_ne <;> simp [mkv_0, mkv_1, e0]
         · apply adj_of_snd_ne
           · simp [mkv_0]
           · simp [mkv_1]; exact e1
@@ -239,7 +239,6 @@ theorem rect_isGExtraCut {g : ℕ} {A B : Finset (Fin n)} (hAB : Disjoint A B)
       exact (Finset.mem_compl.1 hy.1) this.1
   · intro x hx
     rw [hT] at hx
-    change g + 1 ≤ (componentIn (Finset.univ \ boundary (rectSet A B)) x).card
     rw [hT]
     rcases Finset.mem_union.1 hx with hxS | hxF
     · refine le_trans hS (Finset.card_le_card ?_)
