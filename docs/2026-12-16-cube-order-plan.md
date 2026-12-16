@@ -24,10 +24,12 @@ defect form.
 2. TODO paper proof of Section 5 on slab-size lists (nonincreasing positive
    lists, objective m*0 + sum sigma*{n-1}(m_z)); Step 1.3 "four lines" claim is
    UNVERIFIED: check it numerically first.
-3. DONE (Lean, commits f732c34, 3e36a68): sigma_n without roots, chain/face/shell facts, and Lemma 2.3 (i)(ii)(iii)
-   for every dimension (`LR_all`, `LR3_all`; axioms propext/choice/Quot.sound only). Proof is arithmetic via the shell
-   recursion `sigma_shell` (sigma_N(x) = sigma_N(B_t) + sigma_{N-1}(x - B_t) on B_t <= x <= B_{t+1}), no geometry.
-   (original item) define sigma_n without roots (chain sizes (s+1)^i s^(n-i),
+3. DONE (Lean, commits f732c34, 3e36a68): sigma*n without roots,
+   chain/face/shell facts, and Lemma 2.3 (i)(ii)(iii) for every dimension
+   (`LR_all`, `LR3_all`; axioms propext/choice/Quot.sound only). Proof is
+   arithmetic via the shell recursion `sigma_shell` (sigma_N(x) = sigma_N(B_t) +
+   sigma*{N-1}(x - B*t) on B_t <= x <= B*{t+1}), no geometry. (original item)
+   define sigma_n without roots (chain sizes (s+1)^i s^(n-i),
    `Nat.findGreatest`), `#eval` against `Fk`; prove Lemma 2.3'; then Theorem
    2.4; then `Fk K = cube K`. Work in sigma (no subtraction) until the last
    step.
@@ -58,19 +60,29 @@ follow the Lev-Rudnev route (Lemma 2.3' via int\*/boundary recursion (11), then
 Section 5 on slab lists).
 
 ## Theorem 2.4 (list form `T_N`): status after Lemma 2.3
-`T_N`: for a nonempty list L of positive sizes, `sigma_N(sum L) <= max L + sum sigma_{N-1}(L_z)`.
-Numerical findings (all committed tools, N<=5/6, R<=40):
-- `src/slab_normal_form.cpp`: Lemma-2.3 transfers on non-max slabs never raise Phi (0 increases) but leave many
-  normal forms; transfers alone do not prove T_N.
-- `src/greedy_cap_check.cpp`: greedy partition (c,..,c,r mod c) is NOT optimal for non-closed caps (r=8, c=5). Dead end.
-- `src/step3_check.cpp`, `src/P_region_check.cpp`, `src/P2_check.cpp`: for I closed in dim N-1, F = cl*(I)-I,
-  H>=1, 0<=D<=H*F, 0<=x<I:
-  `P2: sigma_N(H*I+D+x) <= I + H*sigma_{N-1}(I) + sigma_{N-1}(D) + sigma_{N-1}(x)` holds in every tested case;
-  it first fails at D = H*F+1. After greedy valid transfers every list has at most ONE slab below I = int*(max).
-Proof architecture (to formalize): (1) strong induction on a transfer measure, removing all but one small slab via
-LR1_{N-1}; (2) medium slabs share the shell [I, a_0]: T_{N-1} on the residues d_z gives Phi >= Psi; (3) P2.
-P2 is proved by LR1_{N-1} when H = s (J = sI closed in dim N), and when D <= I (then the list (I^H, D, x) has max
-I < a_0, so induction on a_0 applies). The remaining case H > s+1 is the paper's axis swap (Step 1.3): needs the
-slice-size function alpha_c(m) of I_d(m) along coordinate 1 with sum alpha_c = m, alpha_c nonincreasing,
-sigma_d(m) = alpha_0(m) + sum_c sigma_{d-1}(alpha_c(m)), alpha_c monotone in m. alpha is ALSO the slice-size
-function needed for the nested family (phase 4), so it is shared infrastructure.
+
+`T_N`: for a nonempty list L of positive sizes,
+`sigma_N(sum L) <= max L + sum sigma_{N-1}(L_z)`. Numerical findings (all
+committed tools, N<=5/6, R<=40):
+
+- `src/slab_normal_form.cpp`: Lemma-2.3 transfers on non-max slabs never raise
+  Phi (0 increases) but leave many normal forms; transfers alone do not prove
+  T_N.
+- `src/greedy_cap_check.cpp`: greedy partition (c,..,c,r mod c) is NOT optimal
+  for non-closed caps (r=8, c=5). Dead end.
+- `src/step3_check.cpp`, `src/P_region_check.cpp`, `src/P2_check.cpp`: for I
+  closed in dim N-1, F = cl*(I)-I, H>=1, 0<=D<=H*F, 0<=x<I:
+  `P2: sigma_N(H*I+D+x) <= I + H*sigma_{N-1}(I) + sigma_{N-1}(D) + sigma_{N-1}(x)`
+  holds in every tested case; it first fails at D = H*F+1. After greedy valid
+  transfers every list has at most ONE slab below I = int*(max). Proof
+  architecture (to formalize): (1) strong induction on a transfer measure,
+  removing all but one small slab via LR1*{N-1}; (2) medium slabs share the
+  shell [I, a_0]: T*{N-1} on the residues d*z gives Phi >= Psi; (3) P2. P2 is
+  proved by LR1*{N-1} when H = s (J = sI closed in dim N), and when D <= I (then
+  the list (I^H, D, x) has max I < a*0, so induction on a_0 applies). The
+  remaining case H > s+1 is the paper's axis swap (Step 1.3): needs the
+  slice-size function alpha_c(m) of I_d(m) along coordinate 1 with sum alpha_c =
+  m, alpha_c nonincreasing, sigma_d(m) = alpha_0(m) + sum_c
+  sigma*{d-1}(alpha_c(m)), alpha_c monotone in m. alpha is ALSO the slice-size
+  function needed for the nested family (phase 4), so it is shared
+  infrastructure.

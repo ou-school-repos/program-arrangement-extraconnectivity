@@ -31,7 +31,7 @@ void decomp(int n, ll m, ll &K, int &i, ll &M) {
             return;
         }
 }
-int main(int argc, char **argv) {
+int main(int, char **argv) {
     int DM = atoi(argv[1]), RM = atoi(argv[2]);
     sg.assign(DM + 2, vector<ll>(RM + 2, 0));
     for (int m = 1; m <= RM; m++)
@@ -58,7 +58,8 @@ int main(int argc, char **argv) {
         long bad = 0, tot = 0, firstR = -1, firstC = -1;
         for (int r = 1; r <= RM; r++)
             for (int c = 1; c <= r; c++) {
-                ll greedy = (ll)(r / c) * sg[d][c] + (r % c ? sg[d][r % c] : 0);
+                ll greedy =
+                    (ll)(r / c) * sg[d][c] + ((r % c) ? sg[d][r % c] : 0);
                 tot++;
                 if (H[r][c] != greedy) {
                     if (bad++ == 0) {
