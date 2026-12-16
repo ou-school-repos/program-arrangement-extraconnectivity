@@ -204,12 +204,16 @@ static void anneal(int n, int k, int rmin, int rmax, long iters, int seed) {
                     best = st.bd;
             }
         }
-        if (r <= (1 << std::min(k, n - k))) {
+        const int d = std::min(k, n - k);
+        if (r <= (1 << d)) {
             const ll f = floorH(r, n, k);
             printf("%5d %6lld %5lld %6lld%s\n", r, best, H(r, n, k), f,
                    best < f ? "  BELOW" : "");
-        } else
-            printf("%5d %6lld\n", r, best);
+        } else {
+            const ll cube = H(1LL << d, n, k);
+            printf("%5d %6lld %5lld  cube=%lld%s\n", r, best, H(r, n, k), cube,
+                   best < cube ? "  BELOW_CUBE" : "");
+        }
         fflush(stdout);
     }
 }

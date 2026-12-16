@@ -16,6 +16,9 @@ prove it. The remaining uniform-in-`K` gap is still open. A later
 `docs/2026-12-16-coordinate-averaged-slice-probe.md`) also refutes the
 coordinate-summed ratio as a bounded-constant route: at single stars `R=K+1`,
 `AVG_CL` rises from `10/7` at `K=16` to `31/19` at `K=32`, and `AVG_E=K-1`.
+Since a single star is coordinate-symmetric, `STEP_* = AVG_*` there; the same
+witnesses refute `STEP_LG <= 2`, `STEP_BL <= 2`, and `STEP_CL <= 4/3`. The
+`C = 2` CL one-slice candidate remains unrefuted but unproved.
 
 ## 2. Arbitrary-width semi-cube plateaus
 
@@ -49,5 +52,12 @@ heavy-slice thresholds `107 -> 36 -> 14`, the proved chain gives:
 Consequently `kappa25_A105_ge_298_of_profile_window` reduces
 `kappa_25(A(10,5)) >= 298` to the finite window `26 <= r <= 60`: if every
 profile value `Phi_{10,5}(r)` is at least `298` on that window, then every
-25-extra cut has size at least `298`. The `R = 26` residual certificate and the
-remaining window values remain open; no lower bound `298` is yet proved.
+25-extra cut has size at least `298`. Feeding `Phi_{9,4}(q) >= 107` for
+`22 <= q <= 1512` (`A94ProfileCascade.lean`) into the exact plain-recursion
+audit closes the arithmetic states for `52 <= r <= 60`. Assuming in addition the
+still-unproved target `Phi_{9,4}(q) >= 170` on `27 <= q <= 60`, the audit closes
+`33 <= r <= 60` with minimum bound `299` at `r=33`; the remaining sub-`298`
+plain states are confined to `27 <= r <= 32` (`584` states, all with slices at
+most `26`), alongside the `R=26` residual (`461` states). These are finite
+arithmetic checks, not yet encoded as Lean profile certificates; no lower bound
+`298` is proved yet.

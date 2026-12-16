@@ -66,13 +66,20 @@ and `K=32`; see `docs/2026-12-16-coordinate-averaged-slice-probe.md`) kills the
 coordinate-summed route as a bounded-constant step. At the single-star sizes
 `R=K+1`, the summed ratios grow with `K`: for `K=16,R=17` one has `AVG_CL=10/7`
 and for `K=32,R=33` one has `AVG_CL=31/19`, while `AVG_LG` and `AVG_BL` grow
-like `2(K-1)/log K` and `AVG_E=K-1`. Thus no dimension-uniform constant exists
-for these averaged ratios even for `CL`. The individual-coordinate minimum
-columns `STEP_*` remain bounded on the tested range, so pigeonhole over the
-average does not prove the one-slice step. Non-power-of-two composite sizes
-`18=9+9` and `34=17+17` showed no new inflation. The global `ALL_CL` ratio still
-has maximum `4/3` at `K=2,R=2` on this search, but that is evidence only; global
-`ALL_LG=1` is already refuted at `K=2,R=3` (`X=6, Δ=2`).
+like `2(K-1)/log K` and `AVG_E=K-1`.
+
+Because the single star is symmetric under all `K` coordinate directions, its
+individual-coordinate ratios are all equal to the averaged ratio:
+`STEP_* = AVG_*` on this family. Hence the same family refutes the surviving
+best-coordinate candidates as well: `STEP_LG <= 2`, `STEP_BL <= 2`, and
+`STEP_CL <= 4/3` are false (the `K=32,R=33` star gives `STEP_LG=9.590`,
+`STEP_BL=10.333`, `STEP_CL=31/19`). The candidates `STEP_CL <= 2` and
+`AVG_CL <= 2` were not crossed on the tested range, but that is evidence only,
+not a proof; pigeonhole over an average does not supply the one-slice step.
+Non-power-of-two composite sizes `18=9+9` and `34=17+17` showed no new
+inflation. The global `ALL_CL` ratio still has maximum `4/3` at `K=2,R=2` on
+this search, but that is evidence only; global `ALL_LG=1` is already refuted at
+`K=2,R=3` (`X=6, Δ=2`).
 
 ### Proved: no logarithm up to the ternary band
 

@@ -20,9 +20,17 @@ $(2,3)$, $(4,5)$ of $A(6,2)$ have $X=6$ and $\Delta=2$, so
 $2X=12>3\log_2 4+4$. A candidate consistent with exhaustive small cases and
 local searches is $2X\le\frac43\bigl(R\lceil\log_2R\rceil+\Delta^2\bigr)$.
 These are search observations, not certified extremal bounds. Such a bound
-would give a dimension-uniform $O(R\log R)$ estimate. Up to the ternary band
-no logarithm is needed: every set with defect $E(R)$, $R\le3\cdot2^{K-1}$,
-has $3X\le2R$.
+would give a dimension-uniform $O(R\log R)$ estimate. A one-slice
+telescoping route through the potential $\mathrm{CL}(R)=R\lceil\log_2R\rceil$
+was also tested: single-star sets with $R=K+1$ are symmetric across all
+coordinates, so their best-coordinate and averaged step ratios coincide. They
+refute the candidates $\mathrm{STEP}_{LG}\le2$, $\mathrm{STEP}_{BL}\le2$,
+and $\mathrm{STEP}_{CL}\le4/3$ (the $K=32,R=33$ star gives ratios
+$9.590$, $10.333$, and $31/19$), while the $C=2$ one-slice candidate for
+$\mathrm{CL}$ is not crossed on the tested range. This is evidence against
+those step inequalities, not a proof of a replacement step bound. Up to the
+ternary band no logarithm is needed: every set with defect $E(R)$,
+$R\le3\cdot2^{K-1}$, has $3X\le2R$.
 \end{problem}
 
 \paragraph{A proved semi-cube plateau theorem.}
@@ -77,6 +85,17 @@ The case $k=2$ is proved for every $n$, and large-slack cases are covered by the
 exact range theorems. For $k=3,4$ a local search on small graphs found no set
 below the conjectured values; this tests the boundary profile only, not the
 existence of the cuts at small $n$, which is also open in general.
+
+For the upper-bound half, the cube-order initial segment $S_r$ embeds
+injectively in $A(n,k)$ for every $1\le r\le2^d$: using $d$ binary coordinate
+pairs and $k-d$ fixed symbols costs $2d+(k-d)=k+d=\min(2k,n)\le n$ symbols,
+and its external boundary is exactly $H_{n,k}(r)$. Moreover
+$|V(A(n,k))|-r-H_{n,k}(r)\ge r$ across this range. Thus, once the complement
+$A(n,k)\setminus N[S_r]$ is proved connected (for $r\ge g+1$), the boundary
+of $S_r$ is a valid $g$-extra cut and yields the unconditional general upper
+bound $\kappa_g(A(n,k))\le\min_{g+1\le r\le2^d}H_{n,k}(r)$. The missing
+ingredient is exactly that connectivity statement; the matching lower bound
+is a separate open problem.
 The benchmark below is the instance $(n,k,g)=(10,5,25)$.
 \end{problem}
 
@@ -96,13 +115,20 @@ $F\subseteq A(10,5)$ with $|F|\le297$ leaves a component whose complement
 has at most $60$ vertices. Thus the extra-connectivity lower bound follows if
 $\Phi_{10,5}(r)\ge298$ for every $26\le r\le60$
 (\texttt{kappa25\_A105\_ge\_298\_of\_profile\_window}). The separate
-$R=26$ profile residual and volumes $27\le r\le51$ remain open. A further
-formal consequence of the $A(9,4)$ cascade is
-$\Phi_{9,4}(r)\ge107$ for $22\le r\le1512$. An exhaustive C++ arithmetic
-audit using this bound has no open plain-recursion states at volumes
-$52\le r\le60$; those profile bounds have not yet been encoded as Lean
-certificates. No spectral-tail argument beyond this window is needed for the
-cascade reduction.
+$R=26$ profile residual remains open. A further formal consequence of the
+$A(9,4)$ cascade is $\Phi_{9,4}(r)\ge107$ for $22\le r\le1512$. An exhaustive
+C++ arithmetic audit using this bound has no open plain-recursion states at
+volumes $52\le r\le60$; those profile bounds have not yet been encoded as Lean
+certificates. A second bootstrap sharpens the arithmetic picture without new
+graph theory: the exact profile in $A(7,2)$ certifies $\Phi_{8,3}(s)$ up to
+$s=60$, hence the target bound $\Phi_{9,4}(q)\ge170$ on $27\le q\le60$, and
+feeding that target into the $A(10,5)$ plain recursion eliminates every
+sub-$298$ state on $33\le r\le60$ (minimum $299$ at $r=33$). With this
+target, the only remaining sub-$298$ plain states lie at $27\le r\le32$
+($584$ states, all with occupied slices of size at most $26$), alongside the
+$R=26$ residual ($461$ states). The $\Phi_{9,4}(q)\ge170$ target is not yet a
+Lean theorem, so these remain arithmetic reductions and roadmap statements. No
+spectral-tail argument beyond this window is needed for the cascade reduction.
 \end{problem}
 
 These problems meet at the slicing framework. A dimension-uniform bound on

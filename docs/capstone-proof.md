@@ -1,8 +1,8 @@
 # A(10,5) at volume 26: benchmark and open lower bound
 
 Status: **the exact value is not proved**. The Hamming-ball construction gives
-\(\Phi_{10,5}(26)\le 298\). Its boundary is also a valid 25-extra cut, proving
-\(\kappa_{25}(A(10,5))\le298\). No matching lower bound is currently known.
+\(\Phi*{10,5}(26)\le 298\). Its boundary is also a valid 25-extra cut, proving
+\(\kappa*{25}(A(10,5))\le298\). No matching lower bound is currently known.
 Treat 298 as a finite benchmark and conjecture, not as a theorem to be assumed.
 
 **Active lower-bound work:** `scripts/check_a105_residual_profiles.py` now
@@ -80,19 +80,19 @@ separate numerical output is not itself a Lean proof of `hres`.
 
 | Claim                                                                                | Status                                                                                                              |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| The Hamming-ball set has 26 vertices and external boundary 298.                      | Proved; gives \(\Phi_{10,5}(26)\le298\).                                                                           |
-| Its boundary is a valid 25-extra cut.                                                | Proved; gives \(\kappa_{25}(A(10,5))\le298\).                                                                      |
+| The Hamming-ball set has 26 vertices and external boundary 298.                      | Proved; gives \(\Phi\_{10,5}(26)\le298\).                                                                           |
+| Its boundary is a valid 25-extra cut.                                                | Proved; gives \(\kappa\_{25}(A(10,5))\le298\).                                                                      |
 | Exact set-level slice identity and unused/occupied slice partition.                  | Proved in Lean.                                                                                                     |
 | Plain-recursion closures for listed slice states.                                    | Finite Lean certificates, using the stated profile lower bounds.                                                    |
-| \(\Phi_{10,5}(26)\ge298\).                                                          | Open; the residual states are not discharged.                                                                       |
-| \(\kappa_{25}(A(10,5))\ge298\).                                                     | Open; the unconditional heavy/light cascade reduces it to profile bounds on \(26\le r\le60\) (`SliceCascade.lean`). |
+| \(\Phi\_{10,5}(26)\ge298\).                                                          | Open; the residual states are not discharged.                                                                       |
+| \(\kappa\_{25}(A(10,5))\ge298\).                                                     | Open; the unconditional heavy/light cascade reduces it to profile bounds on \(26\le r\le60\) (`SliceCascade.lean`). |
 | A scalar recurrence, mixed-box optimality, or a complete five-regime classification. | Conjectural; none is proved here.                                                                                   |
 
 The unconditional heavy/light cascade in `proofs/Arrangement/SliceCascade.lean`
 proves `a105_cascade_remainder_cap`: every fault set \(F\subseteq A(10,5)\) with
 \(|F|\le297\) leaves a single component with at most \(60\) vertices outside it.
-Consequently, if \(\Phi_{10,5}(r)\ge298\) for every \(26\le r\le60\), then
-\(\kappa_{25}(A(10,5))\ge298\) by `kappa25_A105_ge_298_of_profile_window`. The
+Consequently, if \(\Phi*{10,5}(r)\ge298\) for every \(26\le r\le60\), then
+\(\kappa*{25}(A(10,5))\ge298\) by `kappa25_A105_ge_298_of_profile_window`. The
 profile lower bounds over that window would imply the extra-connectivity lower
 bound by applying them to a secondary component of a valid extra cut. Proving
 only the \(r=26\) profile cell is insufficient. The cascade removes the need for
@@ -102,11 +102,15 @@ useful independently, but the remaining task is the profile window
 `26 ≤ r ≤ 60`.
 
 The Research theorem `boundary_profile_A94_ge_107_of_range` now proves
-\(\Phi_{9,4}(r)\ge107\) for every \(22\le r\le1512\), directly from the
-formal cascade. Feeding that child-profile bound into the exhaustive C++
-plain-recursion audit leaves no open arithmetic states at volumes
-\(52\le r\le60\). This is an exact finite computation, not yet a Lean
-certificate of those profile bounds. The range \(26\le r\le51\) remains open.
+\(\Phi*{9,4}(r)\ge107\) for every \(22\le r\le1512\), directly from the formal
+cascade. Feeding that child-profile bound into the exhaustive C++
+plain-recursion audit leaves no open arithmetic states at volumes \(52\le
+r\le60\). This is an exact finite computation, not yet a Lean certificate of
+those profile bounds. With the additional target \(\Phi*{9,4}(q)\ge170\) on
+\(27\le q\le60\), the audit also leaves no open arithmetic states at \(33\le
+r\le60\); the remaining Lean obligation would then be the \(R=26\) residue plus
+the \(584\) plain states at \(27\le r\le32\). The \(\Phi\_{9,4}(q)\ge170\)
+target itself is still unproved in Lean.
 
 A seeded local search (`hb_conjecture_check anneal 10 5 26 60 2000 15`) found
 the Hamming-ball boundary for each `R=26..32`; for `R=33..60`, its best-found
@@ -151,6 +155,6 @@ they do not discharge the Lean residual.
    already handles larger component volumes.
 
 This benchmark is one instance of the broader open problem of determining
-\(\Phi_{n,K}(R)\) and \(\kappa_g(A(n,K))\) for finite alphabets where
+\(\Phi\_{n,K}(R)\) and \(\kappa_g(A(n,K))\) for finite alphabets where
 injectivity couples coordinates. Closing \(A(10,5)\) would test the slice method
 on a significant instance, but would not settle the general problem.

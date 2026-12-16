@@ -169,8 +169,13 @@ ratios on every active coordinate. For `K = 8, 16, 32` these are:
 
 For these stars `D = D_big`, so `AVG_E = K-1` and
 `AVG_LG = 2(K-1) / (log2 K + 1/ln 2 + o(1))`, which grows without bound along
-`K = 2^j`; `AVG_BL` also grows like `2(K-1)/log2 K`. Thus there is no
-dimension-uniform pigeonhole constant for these three potentials. In contrast,
-`AVG_CL = 2(K-1)/(K + log2 K + 1) -> 2`, matching the observed values
-`7/6, 10/7, 31/19`; the coordinate-averaged CL column looks bounded (by about 2
-on this family), but **not** by `4/3`.
+`K = 2^j`; `AVG_BL` also grows like `2(K-1)/log2 K`. Because the single star is
+symmetric across its `K` active coordinates, all its per-coordinate ratios are
+equal to the averaged ratio: `STEP_* = AVG_*` on this family. Thus there is no
+dimension-uniform constant even for the best-coordinate columns of these three
+potentials: `STEP_LG <= 2` and `STEP_BL <= 2` are refuted by the stars, as is
+the previously tested `STEP_CL <= 4/3` (`10/7` at `K=16`, `31/19` at `K=32`). In
+contrast, `AVG_CL = 2(K-1)/(K + log2 K + 1) -> 2`, matching the observed values
+`7/6, 10/7, 31/19`; the coordinate-averaged and best-coordinate CL columns do
+not cross `2` on this tested family, so `C = 2` remains a candidate (not a
+proved step inequality).
