@@ -95,3 +95,42 @@ profile estimate only: deriving $\kappa_g$ additionally requires proving
 that deleting a candidate boundary gives the required component sizes and
 that every admissible extra cut is controlled by such a component. No such
 reduction is asserted here.
+
+\subsection{The exact \(k=2\) profile and extra-connectivity}\label{subsec:k2-exact}
+
+The special case \(k=2\) is now completely solved in Lean for every alphabet
+size \(n\ge2\) and every volume.  Put
+\[
+G(t)=\left\lfloor\frac{t^2}{4}\right\rfloor,\qquad
+s^*(R)=\min\{s\in\mathbb N:4R\le s^2\},\qquad
+\operatorname{rectBoundary}(n,s)=(n-1)s-2G(s).
+\]
+Then, for every \(n\ge2\):
+\begin{itemize}
+\item for \(R\le G(n)\),
+  \[
+    \Phi_{n,2}(R)+R+G(s^*(R))=(n-1)s^*(R);
+  \]
+\item for \(G(n)<R\le n(n-1)\), with \(R'=R+1-n\),
+  \[
+    \Phi_{n,2}(R)+R+G(s^*(R'))
+      =(n-1)\bigl(s^*(R')+1\bigr);
+  \]
+\item for \(g+1\le G(n)\),
+  \[
+    \kappa_g(A(n,2))
+      =\left(\min\{\operatorname{rectBoundary}(n,s^*(g+1)),
+                    \operatorname{rectBoundary}(n,n)\}\right)_{\mathbb N},
+  \]
+  while for \(g\ge G(n)\) no \(g\)-extra cut exists and
+  \(\kappa_g(A(n,2))=\top\).
+\end{itemize}
+These statements are formalized as \texttt{boundary\_profile\_two\_small},
+\texttt{boundary\_profile\_two\_large}, \texttt{kappa\_two\_formula}, and
+\texttt{kappa\_two\_top}.  The maximum defect, maximum collision count, and
+slope threshold at \(k=2\) also have exact closed forms
+(\texttt{maxRealizedDefect\_two\_general},
+\texttt{collisionMax\_two\_general},
+\texttt{slopeThreshold\_two\_general}), and the square case
+\(R=a^2\) gives the clean values \(D_{\max}=2a^2-2a\), \(C_{\max}=0\), and
+\(\mu^*(2,a^2)=a(a+1)/2\).

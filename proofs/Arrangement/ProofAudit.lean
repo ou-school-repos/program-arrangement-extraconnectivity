@@ -244,6 +244,17 @@ assert_no_sorry Arrangement.slope_lower_bound
 assert_no_sorry Arrangement.Claims.slopeThreshold_fixedK_upper
 assert_no_sorry Arrangement.Claims.slopeThreshold_fixedK_lower
 
+assert_no_sorry Arrangement.two_mul_collisionMax_top_le
+assert_no_sorry Arrangement.sigma_add_E_seq_eq_iff
+assert_no_sorry Arrangement.Claims.two_mul_collisionMax_top_le
+assert_no_sorry Arrangement.Claims.slope_upper_bound
+assert_no_sorry Arrangement.Claims.slope_lower_bound
+assert_no_sorry Arrangement.Claims.sigma_add_E_seq_eq_mul_iff
+assert_no_sorry Arrangement.sigma_mono
+assert_no_sorry Arrangement.kappa_all_g_sandwich
+assert_no_sorry Arrangement.Claims.sigma_mono
+assert_no_sorry Arrangement.Claims.kappa_all_g_sandwich
+
 -- Ternary-band closure
 assert_no_sorry Arrangement.exists_ternary_lift_strong
 assert_no_sorry Arrangement.kappa_le_ternary_profile

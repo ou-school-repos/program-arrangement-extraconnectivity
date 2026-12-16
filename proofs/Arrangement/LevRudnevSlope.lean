@@ -1,4 +1,5 @@
 import Arrangement.LevRudnevAttain
+import Arrangement.EseqAttainmentResearch
 
 /-!
 # Bounds on the slope threshold for fixed `K`
@@ -216,6 +217,42 @@ theorem slope_lower_bound {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
   have h1 := charging_le_top_add_slopeThreshold_mul (k := K) (R := R) hK
   have h2 := two_mul_collisionMax_top_le (K := K) (by omega) hR
   rw [maxRealizedDefect_eq_cube (by omega) hR] at h1 h2
+  omega
+
+/-- **Large deficits already have linear slope.** If the deficit `Δ` satisfies
+`σ² ≤ R Δ`, then `C_d ≤ μ Δ` with `μ = (R + 2σ + cube + 1)/2 = O((K+3) R)`. -/
+theorem collisionMax_le_of_large_deficit {K R d : ℕ} (hd : d < cube K R)
+    (hbig : sigma K R ^ 2 ≤ R * (cube K R - d)) :
+    collisionMax K R d ≤ (R + 2 * sigma K R + cube K R + 1) / 2 * (cube K R - d) := by
+  have hC := two_mul_collisionMax_le K R d
+  have hKR : R * K = sigma K R + cube K R := by
+    have := sigma_le_mul K R
+    unfold cube
+    rw [Nat.mul_comm R K]; omega
+  obtain ⟨Δ, hΔ⟩ : ∃ Δ, cube K R = d + Δ := ⟨cube K R - d, by omega⟩
+  have e2 : cube K R - d = Δ := by omega
+  rw [e2] at hbig ⊢
+  have hsq : (R * K - d) ^ 2 ≤ Δ * (R + 2 * sigma K R + cube K R) := by
+    have e : R * K - d = sigma K R + Δ := by omega
+    have h2 : Δ * Δ ≤ Δ * cube K R := Nat.mul_le_mul_left _ (by omega)
+    rw [e]; nlinarith
+  have hμ : R + 2 * sigma K R + cube K R ≤
+      2 * ((R + 2 * sigma K R + cube K R + 1) / 2) := by omega
+  have h3 := Nat.mul_le_mul_left Δ hμ
+  have : 2 * collisionMax K R d ≤
+      2 * ((R + 2 * sigma K R + cube K R + 1) / 2 * Δ) := by
+    calc 2 * collisionMax K R d ≤ (R * K - d) ^ 2 := hC
+      _ ≤ Δ * (R + 2 * sigma K R + cube K R) := hsq
+      _ ≤ Δ * (2 * ((R + 2 * sigma K R + cube K R + 1) / 2)) := h3
+      _ = _ := by ring
+  omega
+
+/-- The cube-order defect agrees with the binary value `E_seq` exactly on the two-band range. -/
+theorem sigma_add_E_seq_eq_iff {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    sigma K R + E_seq R = K * R ↔ R ≤ 3 * 2 ^ (K - 1) := by
+  rw [← maxRealizedDefect_eq_E_seq_iff hK hR, maxRealizedDefect_eq_cube hK hR]
+  have := sigma_le_mul K R
+  unfold cube
   omega
 
 end Arrangement

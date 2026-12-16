@@ -56,8 +56,12 @@ flowchart TD
 - **Complete special case:** `HullK2All.lean` proves the exact profile of
   `A(n,2)` for every `n ≥ 2` and `1 ≤ R ≤ n(n−1)`. The associated exact
   `κg(A(n,2))` formula is proved in `HullK2Rect.lean` and audited.
-- **Fixed `k`: sub-quadratic bound proved** (`LevRudnevSlope.lean`):
-  `2·C_d ≤ (kR − d)²`, giving `μ* = O(R^(2−2/k))`, and `μ* ≥ (1−o(1))·R/k`.
+- **Fixed `k`: sub-quadratic bound proved** (`LevRudnevSlope.lean`, promoted to
+  `Proofs`, exposed in `Claims` and audited): `2·C_d ≤ (kR − d)²`, giving
+  `μ* = O(R^(2−2/k))`, and `μ* ≥ (1−o(1))·R/k`.
+- **All-`g` large-slack leading coefficient proved** (`KappaAllG.lean`, promoted
+  to `Proofs`, exposed in `Claims` and audited): for fixed `K ≥ 3` and `g`,
+  `κ_g(A(K+m,K)) = (m+1)σ_K(g+1) + O_{K,g}(1)` for `m ≥ ((g+1)K)^4`.
 - **Open for `k ≥ 3`:** closing the gap between `R/k` and `R^(2−2/k)`, and any
   bound uniform in `k` (for `k ≈ log R` the new bound is no better than
   `R² − R`).

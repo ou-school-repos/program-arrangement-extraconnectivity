@@ -578,12 +578,47 @@ checked by \texttt{ProofAudit}.
   $F_k(K,R)=KR-\sigma_K(R)$, and this value is attained as the maximum defect
   of an $R$-set in $A(KR,K)$ (\texttt{T24\_all}, \texttt{Fk\_eq\_cube},
   \texttt{maxRealizedDefect\_eq\_cube}).  This covers $K=4$ and every $K>4$,
-  not only the binary and ternary cases.
-\item \textbf{Exact ternary-band $\kappa_g$.}  For every $K\ge3$ and
-  $2^K<g+1\le3\cdot2^{K-1}$ (with the stated uniform-slack hypothesis), the
-  exact large-slack value $\kappa_g(A(n,K))$ is given by the ternary profile,
-  including the second plateau at $g+1=3\cdot2^{K-1}-1$ and $-2$
-  (\texttt{kappa\_ternary\_range\_closed}, \texttt{kappa\_ternary\_plateau}).
+  not only the binary and ternary cases.  The bridge corollary
+  \[
+    \sigma_K(R)+E(R)=KR\quad\Longleftrightarrow\quad
+    R\le3\cdot2^{K-1}\qquad(K,R\ge1)
+  \]
+  is also proved (\texttt{sigma\_add\_E\_seq\_eq\_mul\_iff}).
+\item \textbf{Exact two-band ceiling and collision bound.}
+  Maximum defect $E(R)$ is attained exactly for $R\le3\cdot2^{K-1}$
+  (\texttt{maxRealizedDefect\_eq\_E\_seq\_iff}), and the top collision count
+  satisfies $X(S)\le\Xi(K,R)$ throughout this range
+  (\texttt{cross\_collisions\_le\_Xi}).
+\item \textbf{Exact binary and ternary large-slack $\kappa_g$.}
+  For $K\ge3$ (and uniformly over the binary and ternary ranges with the stated
+  slack hypotheses), $\kappa_g(A(n,K))$ is given by the Hamming/ternary
+  profile, including both plateaus at $2^K-2$ and $3\cdot2^{K-1}-2$
+  (\texttt{kappa\_range\_closed}, \texttt{kappa\_ternary\_range\_closed},
+  \texttt{kappa\_ternary\_plateau}).
+\item \textbf{All-$(K,g)$ large-slack leading coefficient.}  For every fixed
+  $K\ge3$ and $g\ge0$, with $B_0=(g+1)K$ and
+  $C_{K,g}=\lfloor B_0^2/4\rfloor(\lfloor B_0^2/4\rfloor+K)$, large slack
+  $m\ge B_0^4$ satisfies
+  \[
+    (m+1)\sigma_K(g+1)-C_{K,g}
+    \le\kappa_g(A(K+m,K))
+    \le(m+1)\sigma_K(g+1)-(g+1)K
+  \]
+  (\texttt{kappa\_all\_g\_sandwich}).  Therefore
+  $\kappa_g(A(n,K))/n\to\sigma_K(g+1)$ for each fixed $K,g$.
+\item \textbf{All-parameter $k=2$ theory.}  The full boundary profile
+  $\Phi_{n,2}(R)$ and extra-connectivity $\kappa_g(A(n,2))$ are determined for
+  every $n\ge2$ and every volume (Section~\ref{subsec:k2-exact}).
+\item \textbf{Frozen-hull localization and tail gluing.}  Alphabet
+  localization/freezing shows that the defect--collision hull is intrinsic and
+  stabilizes for $n\ge KR$; strict $+2$ tail gluing along $k-2$ shared tail
+  symbols gives collision-maximizing sets that are symbol-connected
+  (\texttt{alphabet\_freezing}, \texttt{tail\_gluing\_collision\_gain},
+  \texttt{max\_defect\_collisionMax\_symbol\_connected}).
+\item \textbf{Fracture gap and ladder.}  The power-of-two fracture gap is
+  unconditional (\texttt{power\_of\_two\_fracture\_gap}), and the power-of-two
+  ladder computes the exact profile at $R=2^d$ once the alphabet slack exceeds
+  $R^2-R$ (\texttt{power\_of\_two\_ladder\_unconditional}).
 \item \textbf{Exact mixed-box fiber identity.}  For a full product box $P$ with
   pairwise-disjoint coordinate pools $P_p$ and any avoiding subset $Q\subseteq
   P$,
@@ -601,8 +636,16 @@ checked by \texttt{ProofAudit}.
   \]
   which is $O(R^2/\log R)$ at $R=2^d$ (\texttt{slopeThreshold\_power\_two}).
   More generally $2X(W)\le(\sum_p|\pi_pW|)^2$ gives the fixed-$K$ bounds
-  $\mu^*(K,R)=\Omega(R/K)$ and $\mu^*(K,R)=O(R^{2-2/K})$; the sharp
-  fixed-$K$ target $O(R)$ and any uniform-in-$K$ bound remain open.
+  $\mu^*(K,R)=\Omega(R/K)$ and $\mu^*(K,R)=O(R^{2-2/K})$
+  (\texttt{slope\_lower\_bound}, \texttt{slope\_upper\_bound}).
+  The unified two-regime target is
+  \[
+    \mu_{\mathrm{diag}}(K,R)
+      =\left\lceil\frac{R^2-R-C_{\max}(K,R)}{\operatorname{cube}(K,R)}
+      \right\rceil
+      =\Theta\!\left(\frac{R}{\min(K,\log_2R)}\right);
+  \]
+  its fixed-$K$ sharp form $O(R)$ and any uniform-in-$K$ bound remain open.
   In particular $O(R/\log R)$ cannot hold at fixed $K$.
 \item \textbf{Finite alphabet $A(10,5)$.}  The upper bound $\kappa_{25}\le298$
   is proved, and the open target is recorded only as the single statement

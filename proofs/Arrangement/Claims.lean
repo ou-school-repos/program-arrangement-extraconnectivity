@@ -15,6 +15,7 @@ import Arrangement.MixedBoxFiberExact
 import Arrangement.LevRudnevThm24
 import Arrangement.LevRudnevAttain
 import Arrangement.LevRudnevSlope
+import Arrangement.KappaAllG
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
@@ -1275,6 +1276,40 @@ theorem slopeThreshold_fixedK_upper {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
 theorem slopeThreshold_fixedK_lower {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
     2 * (R * R - R) ≤ sigma K R ^ 2 + 2 * (slopeThreshold K R * cube K R) :=
   Arrangement.slope_lower_bound hK hR
+
+/-- **Top collision bound at maximum defect.** -/
+theorem two_mul_collisionMax_top_le {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    2 * collisionMax K R (maxRealizedDefect K R) ≤ sigma K R ^ 2 :=
+  Arrangement.two_mul_collisionMax_top_le hK hR
+
+/-- **Sub-quadratic slope upper bound** for fixed `K ≥ 3`. -/
+theorem slope_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    slopeThreshold K R ≤ (sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2 :=
+  Arrangement.slope_upper_bound hK hR
+
+/-- **Universal diagonal slope lower bound** in terms of the cube-order defect. -/
+theorem slope_lower_bound {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
+    2 * (R * R - R) ≤ sigma K R ^ 2 + 2 * (slopeThreshold K R * cube K R) :=
+  Arrangement.slope_lower_bound hK hR
+
+/-- **Exact two-band bridge.** The cube-order defect agrees with the binary
+value `E_seq` exactly when `R ≤ 3·2^(K−1)`. -/
+theorem sigma_add_E_seq_eq_mul_iff {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    sigma K R + E_seq R = K * R ↔ R ≤ 3 * 2 ^ (K - 1) :=
+  Arrangement.sigma_add_E_seq_eq_iff hK hR
+
+/-- **Monotonicity of the projection recursion `σ_K`.** -/
+theorem sigma_mono : ∀ (K : ℕ) {a b : ℕ}, a ≤ b → sigma K a ≤ sigma K b :=
+  Arrangement.sigma_mono
+
+/-- **All-`(K,g)` large-slack extra-connectivity sandwich.** -/
+theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K)
+    (hm : ((g + 1) * K) ^ 4 ≤ m) :
+    ((((m + 1) * sigma K (g + 1) - kappaError K g : ℕ) : ℕ∞) ≤
+        kappa g (K + m) K ∧
+      kappa g (K + m) K ≤
+        (((m + 1) * sigma K (g + 1) - (g + 1) * K : ℕ) : ℕ∞)) :=
+  Arrangement.kappa_all_g_sandwich hK hm
 
 /-- **Frozen Hamming-ball collision value.** -/
 theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
