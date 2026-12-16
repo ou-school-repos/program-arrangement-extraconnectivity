@@ -218,7 +218,9 @@ int main(int argc, char **argv) {
             std::vector<W> wit[2];
             for (int obj = 0; obj < 2; obj++)
                 for (int rs = 0; rs < 3; rs++) {
-                    const int b = 2 + rs;
+                    int b = 2 + rs;
+                    while (ipw(b, K) < R)
+                        b++;
                     auto sym = [&](int p) { return char(p * b + rng() % b); };
                     std::vector<W> S;
                     std::unordered_set<W> have;

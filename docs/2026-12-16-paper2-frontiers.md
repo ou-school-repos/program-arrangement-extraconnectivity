@@ -15,44 +15,36 @@ For folding into `paper2/sections/06-frontiers.tex` and `04`/`05`.
   `R = 2^d` through the fracture gap (`Δ ≥ d−1`). It does not yield uniform
   `O(R)` at general R. The stronger `X ≤ C R Δ` for `Δ ≥ 1` would.
 
-## 2. Semi-cube plateaus
+### One-slice step (tested, not proved)
 
-`M = (s+1)^i s^(K−i)`, `0 ≤ d < s`.
+`src/slice_step_search.cpp 2000 1`, K = 3..20, R = 8..64. With `b_s` the
+slice-boundary terms of `cross_collisions_slice_recurrence` along coordinate p,
+the composable inequality
 
-Proved in Lean (`SemicubePlateau.lean`, in `Claims`):
+    2 Σ b_s ≤ C (R lg R − Σ r_s lg r_s + Δ² − Σ Δ_s²)   for some p
 
-- `σ_K(M−d) = σ_K(M)`;
-- `C_max(K, M−d) ≥ (K−1) d` (punctured boxes).
+telescopes to `2X ≤ C (R lg R + Δ²)`. The largest best-coordinate ratio found
+was 0.66, so no counterexample to C = 1. The variant
+`Σ_{s≠s0} b_s ≤ C ((R − r_{s0}) lg R + Δ_{s0})` reached 1.67, so it needs
+C > 1. This is a short local search; it is weak at large K and R.
 
-Also proved (`MixedBoxErase.lean`, the other session):
-`cross_collisions (poolBox Pbox \ T) ≤ |T| (K−1)`. So a punctured semi-cube box
-has exactly `(K−1) d` collisions, and the only open part is that every
-maximum-defect set of that volume lies in such a box. Companion probe notes are
-in `2026-12-16-paper2-frontier-probes.md`.
+## 2. Semi-cube plateaus: closed for K ≥ 3
 
-Conjectured: equality, `C_max(K, M−d) = (K−1) d` for `K ≥ 2`.
+`M = (s+1)^i s^(K−i)`, `0 ≤ i < K`, `0 ≤ d < s`.
 
-- `src/cmax_exact.cpp table 3 14 66` agrees at every semi-cube (M = 18, 27, 36,
-  48, 64; width 4 at 64).
-- **Reduction (paper argument, not formalized), K ≥ 3.** It suffices that every
-  Theorem 2.4 equality list `A + Σ σ_{K−1}(a) = σ_K(M−d)` has exactly
-  `l ∈ {s, s+1}` positive parts and `M/l − d ≤ A ≤ M/l`. Then `l·A ≥ M−d` and
-  `d < l` force `A = M/l`, so the pool is a closed semi-cube of one dimension
-  less, hence a box by the `d = 0` case, and the set lies in an `M`-point box.
-  Inside such a box only removed points are reached from two directions, so
-  `X ≤ (K−1) d`.
-- `semicube_rigidity_check 6 700` (K = 3..6): no exception in 304 equality
-  cases. The list condition is **false for K = 2**
-  (`semicube_rigidity_check 2 400 2`: a line of 3 points has the projection sum
-  of an L). That does not block K ≥ 3: the `d = 0` case in two dimensions
-  follows directly from `r + c = σ_2(M)` and `rc ≥ M`. The K = 2 plateau itself
-  needs its own argument.
-- **Plateau consequence.** At large slack `Φ(M−d) = Φ(M) + dK − C_max(M−d)`
-  (with `C_max(M) = 0` from the `d = 0` case), so the list lemma gives the
-  profile plateau `Φ(M−d) = Φ(M) + d`. The `κ` plateau
-  `κ_{M−s} = … = κ_{M−1} = |∂B_M|` needs a second step, not proved: a bridge
-  from `κ_g` to the minimum of `Φ` over volumes above `g` at these `g`. The
-  ternary proof of that step is specific to its band.
+Proved in Lean, with wrappers in `Claims`:
+
+- `σ_K(M−d) = σ_K(M)` (`SemicubePlateau.lean`);
+- the Theorem 2.4 equality list has `l ∈ {s, s+1}` parts and `l·A = M`
+  (`list_rigidity`, `SemicubeList.lean`);
+- a maximum-defect set of volume `M−d` lies in a disjoint-pool box of size `M`,
+  so `C_max(K, M−d) = (K−1) d` (`SemicubeBox.lean`);
+- for `m ≥ (MK)^4`: `Φ(M−d) = Φ(M) + d`, and
+  `κ_g(A(K+m,K)) = (m+1) σ_K(M) − MK` for every `M−s ≤ g < M`
+  (`SemicubeKappa.lean`).
+
+Scope is K ≥ 3. The list statement with `d > 0` is false for K = 2
+(`semicube_rigidity_check 2 400 2`); the K = 2 plateau is not covered here.
 
 ## 3. `κ_25(A(10,5)) ≥ 298`
 
