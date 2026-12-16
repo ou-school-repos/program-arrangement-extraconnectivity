@@ -20,6 +20,7 @@ import Arrangement.LevRudnevDeficit
 import Arrangement.LevRudnevSlopeLinear
 import Arrangement.LevRudnevSlopeSharp
 import Arrangement.SemicubePlateau
+import Arrangement.SemicubeKappa
 import Arrangement.KappaAllG
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
@@ -1366,6 +1367,35 @@ theorem collisionMax_semicube_lower {K s i d : ℕ} (hK : 1 ≤ K) (hi : i < K) 
       collisionMax K ((s + 1) ^ i * s ^ (K - i) - d)
         (maxRealizedDefect K ((s + 1) ^ i * s ^ (K - i) - d)) :=
   Arrangement.collisionMax_semicube_lower hK hi hd
+
+/-- **Box containment below a semi-cube** (`K ≥ 3`). -/
+theorem inBox_below {n k s i d : ℕ} (hk : 2 ≤ k) (hi : i < k + 1) (hd : d < s)
+    (S : Finset (ArrVertex n (k + 1)))
+    (hS : S.card = (s + 1) ^ i * s ^ (k + 1 - i) - d)
+    (hU : sum_unique_roots S = boxSigma (k + 1) s i) :
+    InBox S s ((s + 1) ^ i * s ^ (k + 1 - i)) :=
+  Arrangement.inBox_below hk hi hd S hS hU
+
+/-- **Exact top collisions below every semi-cube:** `C_max(K, M-d) = (K-1)d`. -/
+theorem collisionMax_semicube {K s i d : ℕ} (hK : 3 ≤ K) (hi : i < K) (hd : d < s) :
+    collisionMax K ((s + 1) ^ i * s ^ (K - i) - d)
+        (maxRealizedDefect K ((s + 1) ^ i * s ^ (K - i) - d)) = (K - 1) * d :=
+  Arrangement.collisionMax_semicube hK hi hd
+
+/-- **Profile step:** `Φ(M-d) = Φ(M) + d`. -/
+theorem profile_below_semicube {K s i d m : ℕ} (hK : 3 ≤ K) (hi : i < K) (hd : d < s)
+    (hm : ((s + 1) ^ i * s ^ (K - i) * K) ^ 4 ≤ m) :
+    boundary_profile ((s + 1) ^ i * s ^ (K - i) - d) (K + m) K =
+      boundary_profile ((s + 1) ^ i * s ^ (K - i)) (K + m) K + d :=
+  Arrangement.profile_below_semicube hK hi hd hm
+
+/-- **`κ_g` plateau below every semi-cube.** -/
+theorem kappa_semicube_plateau {K s i m g : ℕ} (hK : 3 ≤ K) (hs : 1 ≤ s) (hi : i < K)
+    (hg1 : (s + 1) ^ i * s ^ (K - i) - s ≤ g) (hg2 : g < (s + 1) ^ i * s ^ (K - i))
+    (hm : ((s + 1) ^ i * s ^ (K - i) * K) ^ 4 ≤ m) :
+    ExtraConnectivity.kappa g (K + m) K =
+      (((m + 1) * boxSigma K s i - (s + 1) ^ i * s ^ (K - i) * K : ℕ) : ℕ∞) :=
+  Arrangement.kappa_semicube_plateau hK hs hi hg1 hg2 hm
 
 /-- **Exact two-band bridge.** The cube-order defect agrees with the binary
 value `E_seq` exactly when `R ≤ 3·2^(K−1)`. -/
