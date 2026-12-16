@@ -33,38 +33,26 @@ program: the large proofs and the unresolved slope problem remain in scope.
    wrapper and `ProofAudit` check. Global `C_max(K,R)` for arbitrary
    `R > 3*2^(K-1)` remains open.
 
-4. **Sub-quadratic slope stability.** **Proved in Lean:**
-   `slopeThreshold_power_two` gives
-   `mu*(K,2^d) ≤ ceil((4^d-2^d)/(d-1)) = O(R^2/log R)`, and
-   `LevRudnevSlope.lean` proves the fixed-`K` bounds `2X ≤ (Σ_p |π_p|)^2`,
-   `mu* = Ω(R/K)` and `mu* = O(R^(2-2/K))` (exposed in `Claims` and audited).
-   The unified two-regime scale for the diagonal threshold is the target
+4. **Slope stability: linear for every fixed `K`.** **Proved in Lean**
+   (`LevRudnevSlopeLinear.lean`): every pair of coordinates satisfies
+   `I_pq(W) ≤ 4|W| + Δ²`, where `Δ = U(W) - σ_K(|W|)` (`overlap_le`), so
+   `2X ≤ K(K-1)(4R + Δ²)` and
+   `mu*(K,R) ≤ ceil(K(K-1)(4R + cube(K,R))/2)` (`slope_linear_upper_bound`).
+   With `mu* = Ω(R/K)` this gives `mu* = Θ_K(R)` for fixed `K`. The proof
+   slices down to two coordinates and uses that the child deficits in
+   `sigma_deficit_decomposition` sum to at most `Δ`. The constants are far
+   apart (`R/K` against about `K³R/2`). The unified two-regime scale for the
+   diagonal threshold remains a target:
 
    ```text
    mu_diag(K,R) = ceil((R^2 - R - C_max(K,R)) / cube(K,R))
                 = Theta(R / min(K, log_2 R)),
    ```
 
-   which reconciles `Theta(R / log_2 R)` in the binary/ternary range
-   (`R ≤ 3·2^(K-1)`, where `C_max` is bounded by `Xi`) with `Theta(R / K)` for
-   fixed `K` as `R -> infinity`. This formula is a research target, not a Lean
-   theorem: `C_max(K,R)` is not determined globally. Closing the gap between
-   `R/K` and `R^(2-2/K)` for fixed `K ≥ 3`, and finding a uniform-in-`K` bound,
-   remain open. Record candidate local inequalities, test them with the C++
-   audit tools, and formalize only after checking their hypotheses and edge
-   cases.
-   Only small deficits block `O(R)`: when `σ_K(R)^2 ≤ R Δ`,
-   `collisionMax_le_of_large_deficit` gives `C_d/Δ = O(K R)`. Observed, not
-   proved: `C_max(K,R) < σ_K(R)` for `K = 2,3,4`, `R ≤ 40`
-   (`src/cmax_exact.cpp`).
-   The all-volume slice identity
-   `sigma_deficit_decomposition` now writes
-   `U(S)-σ_{K}(R)` as pool excess, the nonnegative Theorem 2.4 partition
-   slack, and the sum of child `σ`-deficits. This identifies the remaining
-   task more precisely: bound the cross-slice overlap in the exact `X`-slice
-   recurrence by those same terms when `0 < Δ < σ_K(R)^2/R`. No such local
-   inequality is proved yet; begin with `K=3` and check candidate bounds before
-   formalizing them.
+   It is not a Lean theorem: the uniform-in-`K` bound now available is
+   `O(K³R)`, and `C_max(K,R)` is not determined globally. Observed, not proved:
+   `C_max(K,R) < σ_K(R)` for `K = 2,3,4`, `R ≤ 40` (`src/cmax_exact.cpp`).
+   Not yet exposed through `Claims`.
 
 5. **Finite connectivity lower bounds.** Continue the `A(10,5)` lower-bound
    certification as an active track. The finite residual windows and spectral
@@ -97,9 +85,8 @@ unconditional results are `T24_all`, `Fk_eq_cube`, and
   second plateau are also proved in Lean for every `K≥3`.
 - The exact mixed-box fiber identity is proved in Lean; global collision
   optimality beyond the ternary band remains open.
-- The sub-quadratic slope bounds above are proved in Lean. The sharper fixed-`K`
-  target `O(R)` (equivalently closing `R/K` to `R^(2-2/K)`) and any
-  uniform-in-`K` bound remain open and are not inferred from small hull scans.
+- The fixed-`K` slope bound `mu* = Θ_K(R)` above is proved in Lean. Sharp
+  constants and the sharp uniform-in-`K` scale remain open.
 
 ## All-`g` large-slack leading coefficient: proved
 

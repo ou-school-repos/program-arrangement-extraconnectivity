@@ -54,18 +54,18 @@ sub-quadratic.
 - Since `cube(K,R) <= K R` and `sigma_K(R) ~ K R^(1-1/K)`, this gives
   `mu* >= (1 - o(1)) R / K` as `R` grows with `K` fixed. The `o(1)` asymptotic
   is a paper-level step, not formalized.
-- Upper bound (`slope_upper_bound`): `mu* <= (sigma^2 + 2 sigma + cube + 1)/2`,
-  which is `O(R^(2-2/K))` for fixed `K`. So `mu*(2,R) = Theta(R)`. It beats
-  `R^2 - R` only once `R` is large compared with `K`, and says nothing when `K`
-  is about `log R`.
+- Upper bound (`LevRudnevSlopeLinear.lean`, `slope_linear_upper_bound`):
+  `mu* <= ceil(K(K-1)(4R + cube)/2)`, from `I_pq <= 4R + Delta^2` with
+  `Delta = U - sigma_K(R)`. So `mu* = Theta_K(R)` for every fixed `K`.
+  (`slope_upper_bound`, `O(R^(2-2/K))`, is superseded for large `R`.)
 - `src/cmax_exact.cpp` computes `C_max` from the slice structure of
   maximum-defect sets (brute-force checked for R <= 8: K=2, R=5..8 and K=3,
   R=5,6). For K=2,3,4 and R<=40 it gives `C_max <= 12`.
 - `O(R/log R)` is still consistent with the binary range (`R <= 2^K`), where
   `K >= log2 R`.
 
-Open: the gap between `R/K` and `R^(2-2/K)` for `K >= 3` (natural target
-`O(R)`), and any bound uniform in `K`.
+Open: sharp constants, and the sharp scale uniform in `K` (the proof gives
+`O(K^3 R)`).
 
 ## Negative result: unit-removal induction on R does not work
 

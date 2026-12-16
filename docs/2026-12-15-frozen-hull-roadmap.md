@@ -13,10 +13,10 @@ flowchart TD
     Freeze --> Hull["PROVED: defect-collision hull, slope threshold μ*"]
     Hull --> Frozen["PROVED: frozen exact formula when n>=kR"]
     Hull --> K2["PROVED: k=2 profile and κg, all n and R"]
-    Hull --> K3["OPEN: k>=3 slope bound"]
+    Hull --> K3["PROVED: k>=3 slope is linear in R for fixed k"]
     K2 --> K2B["PROVED: k=2 bridge. A model to copy, does NOT imply k>=3"]
     K3 --> Codim["PROVED: codimension-2 slice identities (a)-(e) and the pair-sum bound I_pq + D_p + D_q <= sum of (|V_z|^2 - |V_z|). Tools, not yet the bound"]
-    Codim --> Need["OPEN: sub-quadratic slope bound. The quadratic bound μ <= R^2-R is already proved"]
+    Codim --> Need["PROVED: I_pq <= 4R + Δ^2, so μ* = O(R) for fixed k"]
     Need --> Large
     K3 --> Rec["PROVED: last-coordinate slice recurrence D(S) = |S| - |P| + sum of D(Q_s), and the deficit decomposition (all parts nonneg)"]
     Rec --> Frac["PROVED: power-of-two fracture gap, defect = E(2^d) iff d-box, else at least d-1 below (FractureGap.lean). power_of_two_ladder_unconditional in FractureLadder.lean"]
@@ -25,7 +25,7 @@ flowchart TD
     Many --> Frac
     Frac --> Left["PROVED: single-slice, equal-half, many-slice, k=0 base and the converse"]
     K3 --> Glue["PROVED: strict +2 tail-gluing and symbol-connected hull maximizers. This is not graph connectivity"]
-    K3 --> Large["OPEN: large-slack profile theorem for k>=3, needs slope bound"]
+    K3 --> Large["OPEN: large-slack profile theorem for k>=3"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
     Large --> BR["OPEN: κg bridge for k>=3"]
     BR --> Q1["PROVED at large slack m ≥ B0^2: remainder cap 4|C| ≤ B0^2 for every g-extra cut with |F| ≤ B0 m. Small slack still half-volume only"]
@@ -56,15 +56,15 @@ flowchart TD
 - **Complete special case:** `HullK2All.lean` proves the exact profile of
   `A(n,2)` for every `n ≥ 2` and `1 ≤ R ≤ n(n−1)`. The associated exact
   `κg(A(n,2))` formula is proved in `HullK2Rect.lean` and audited.
-- **Fixed `k`: sub-quadratic bound proved** (`LevRudnevSlope.lean`, promoted to
-  `Proofs`, exposed in `Claims` and audited): `2·C_d ≤ (kR − d)²`, giving
-  `μ* = O(R^(2−2/k))`, and `μ* ≥ (1−o(1))·R/k`.
+- **Fixed `k`: linear slope bound proved** (`LevRudnevSlopeLinear.lean`):
+  `I_pq ≤ 4R + Δ²` with `Δ = U − σ_k(R)`, giving
+  `μ* ≤ ⌈k(k−1)(4R + cube)/2⌉`. With `μ* ≥ (1−o(1))·R/k` (the `o(1)` step is
+  paper-level) this is `μ* = Θ_k(R)`.
 - **All-`g` large-slack leading coefficient proved** (`KappaAllG.lean`, promoted
   to `Proofs`, exposed in `Claims` and audited): for fixed `K ≥ 3` and `g`,
   `κ_g(A(K+m,K)) = (m+1)σ_K(g+1) + O_{K,g}(1)` for `m ≥ ((g+1)K)^4`.
-- **Open for `k ≥ 3`:** closing the gap between `R/k` and `R^(2−2/k)`, and any
-  bound uniform in `k` (for `k ≈ log R` the new bound is no better than
-  `R² − R`).
+- **Open for `k ≥ 3`:** sharp constants, and the sharp scale uniform in `k`
+  (the proof gives `O(k³R)`).
 - **Codimension-2 work:** identities (a) to (e) are proved in Lean
   (`SliceCodim2.lean`, commit `df74c07`), together with the pair-sum bound
   `I_pq + D_p + D_q ≤ Σ_z(|V_z|² − |V_z|)` (`b997637`). They also pass the
@@ -127,8 +127,8 @@ session keeps the hull/tail-gluing/wiring line. Concrete obligations, in order:
    of single-symbol projections. A sharper `k≥3` cap remains open and needs
    information beyond root disjointness.
 2. **Profile lower bound on `[g+1, cap]`.** With only the half-volume cap, this
-   includes the full range through `|V|/2`; it needs the slope bound for `k ≥ 3`
-   (Open Wall 1) and the `n < kR` witness regime. The fracture gap at `R=2^d` is
+   includes the full range through `|V|/2`; it needs to use the slope bound for `k ≥ 3`
+   (now linear in `R` for fixed `k`) and the `n < kR` witness regime. The fracture gap at `R=2^d` is
    one input, not a replacement for the full range.
 3. **Complement connectivity** of the candidate cut (upper bound side). The
    `A(10,5)` star-breaking cut is the one finished instance; generalising it is
