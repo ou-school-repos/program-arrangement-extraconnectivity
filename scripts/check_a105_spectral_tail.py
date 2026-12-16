@@ -9,6 +9,7 @@ complete A(n,5) spectrum in Table 5 of EJC 20(4) (2013), #P22. At n=10 the
 nontrivial eigenvalues are obtained by substituting n=10 in the table; their
 maximum is 4n-20=20. The script checks the substitution and threshold arithmetic.
 """
+
 from math import ceil
 
 N = 30240
@@ -31,7 +32,24 @@ def main() -> None:
     threshold = ceil((-b - disc**0.5) / (2 * a))
     print(f"N={N} degree={DEGREE} lambda={LAMBDA} target={TARGET}")
     table_eigenvalues = [
-        -5, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 7, 12, 15, 20,
+        -5,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        7,
+        12,
+        15,
+        20,
     ]
     assert max(table_eigenvalues) == LAMBDA
     print(f"Table 5 substituted nontrivial eigenvalues: {table_eigenvalues}")

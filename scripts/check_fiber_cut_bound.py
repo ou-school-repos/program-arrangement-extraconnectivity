@@ -3,8 +3,9 @@
 C u boundary(C), so (m+1)*U_p(C) <= |C| + |bd C| for each coordinate p, and
 summing over p with the exact multiplicities gives the score identity
    ext + (m+1)*D + X = R*k*m   (ext = sum of boundary multiplicities, X = ext - |bd|).
-In fact the fiber count is an EXACT equality per coordinate, (m+1)U_p = |C| + #{w in bd : p in mult(w)},
-so lead 1 is the score identity itself and adds nothing new. Reports equality failures.
+In fact the fiber count is an EXACT equality per coordinate,
+(m+1)U_p = |C| + #{w in bd : p in mult(w)}, so lead 1 is the score identity
+itself and adds nothing new. Reports equality failures.
 Usage: check_fiber_cut_bound.py [K=3] [N=7] [TRIALS=300] [SEED=1]
 """
 
