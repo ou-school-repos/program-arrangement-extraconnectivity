@@ -1,0 +1,63 @@
+import Arrangement.DefectCollisionHull
+import Arrangement.EseqAttainmentResearch
+import Arrangement.FractureGap
+import Arrangement.Claims
+
+/-!
+# Maximal-defect collision bounds
+
+This module packages the first consequences of the exact slice recurrence for
+cross-collisions and the power-of-two fracture gap: at a power-of-two volume
+`2^d` inside the binary band `d ≤ k`, every maximum-defect set is a `d`-box,
+hence has zero cross-collisions.  Thus the top collision value is `0`, matching
+`X(HammingBall)`.
+-/
+
+namespace Arrangement
+open Finset
+
+noncomputable section
+open Classical
+
+/-- At volume `R = 2^d ≤ 2^k`, the maximum collision count among sets attaining
+the maximal defect `E_seq R` in `A(k·R,k)` is zero. -/
+theorem collisionMax_pow_two_of_le {k d : ℕ} (hk : 1 ≤ k) (hdk : d ≤ k) :
+    collisionMax k (2 ^ d) (E_seq (2 ^ d)) = 0 := by
+  let R := 2 ^ d
+  have hRpos : 1 ≤ R := by
+    dsimp [R]
+    have hpos : 0 < 2 ^ d := pow_pos (by norm_num) d
+    omega
+  have hbound : R ≤ 3 * 2 ^ (k - 1) := by
+    have hRle : R ≤ 2 ^ k := by
+      dsimp [R]
+      exact Nat.pow_le_pow_right (by norm_num) hdk
+    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    have hpow : (2 : ℕ) ^ (k' + 1) = 2 * 2 ^ k' := by rw [pow_succ]; ring
+    have hle : 2 * 2 ^ k' ≤ 3 * 2 ^ k' :=
+      Nat.mul_le_mul_right _ (by norm_num)
+    have hsub : k' + 1 - 1 = k' := by omega
+    rw [hpow] at hRle
+    rw [hsub]
+    omega
+  apply le_antisymm
+  · unfold collisionMax
+    rw [Finset.sup_le_iff]
+    intro W hW
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hW
+    obtain ⟨hWcard, hWdef⟩ := hW
+    have hdefPaper : Claims.PaperLevel.defect W = E_seq (2 ^ d) := by
+      unfold Claims.PaperLevel.defect
+      rw [hWcard]
+      exact hWdef
+    have hgap := Arrangement.power_of_two_fracture_gap (k * R) k d W
+      (by simpa [R] using hWcard)
+    have hbox : Claims.PaperLevel.IsBox d W := hgap.1.mp hdefPaper
+    have hX0 : cross_collisions W = 0 :=
+      Claims.Conditional.IsBox.cross_collisions_eq_zero hbox
+    rw [hX0]
+  · exact Nat.zero_le _
+
+end
+
+end Arrangement

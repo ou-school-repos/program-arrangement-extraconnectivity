@@ -9,6 +9,8 @@ import Arrangement.A83ProfileResearch
 import Arrangement.A105ResidualBridgeResearch
 import Arrangement.SliceEnvelopeResearch
 import Arrangement.SliceProfileBridgeResearch
+import Arrangement.HullSliceRecurrence
+import Arrangement.MaxDefectCollisions
 import Arrangement.refuted.RestrictedCounterexample
 
 /-!
@@ -251,5 +253,27 @@ theorem defect_eq_E_seq_le_three_two_pow {n k R : ℕ} (hk : 1 ≤ k)
     (hD : DefectVal R S = E_seq R) :
     R ≤ 3 * 2 ^ (k - 1) :=
   Arrangement.defect_eq_E_seq_le_three_two_pow hk S hS hD
+
+
+/-! ## §R8 Exact collision slice recurrence and power-of-two collision top -/
+
+/-- **Exact last-coordinate recurrence for cross-collisions.** For
+`S ⊆ A(n,k+1)`, the collision count splits into the restricted slice
+collision counts plus the boundary words absorbed by the projection pool. -/
+theorem cross_collisions_slice_recurrence {m k : ℕ}
+    (S : Finset (ArrVertex (m + 1) (k + 1))) :
+    cross_collisions S =
+      (∑ s : Fin (m + 1), cross_collisions
+        (restrictFinset s (sliceAt S s) (fun x hx => sliceAt_avoids S s hx))) +
+      (∑ s : Fin (m + 1),
+        (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) :=
+  Arrangement.cross_collisions_slice_recurrence S
+
+/-- **Power-of-two top collision value.** For `1 ≤ k` and `d ≤ k`, every
+maximum-defect set in `A(k·2^d,k)` is a `d`-box and therefore has zero
+cross-collisions; hence `C_max(k,2^d,E(2^d)) = 0`. -/
+theorem collisionMax_pow_two_of_le {k d : ℕ} (hk : 1 ≤ k) (hdk : d ≤ k) :
+    collisionMax k (2 ^ d) (E_seq (2 ^ d)) = 0 :=
+  Arrangement.collisionMax_pow_two_of_le hk hdk
 
 end Arrangement.ClaimsResearch

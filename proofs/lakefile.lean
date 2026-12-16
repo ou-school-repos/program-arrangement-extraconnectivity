@@ -77,6 +77,7 @@ lean_lib «Research» where
     `Arrangement.FractureGap,
     `Arrangement.EseqAttainmentResearch,
     `Arrangement.FractureLadder,
+    `Arrangement.MaxDefectCollisions,
     `Arrangement.KappaSizeCap,
     `Arrangement.FreshSymbolCut,
     `Arrangement.BoxKappaUpper,
