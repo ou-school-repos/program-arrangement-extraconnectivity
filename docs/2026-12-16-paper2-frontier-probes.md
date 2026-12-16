@@ -27,10 +27,24 @@ alternative equality lists, so a `K >= 3` formulation is required. This supports
 semi-cube rigidity and arbitrary-width plateaus, but equality classification and
 the resulting `kappa_g` plateau theorem remain unformalized.
 
-## 3. `A(10,5)` lower bound
+## 3. `A(10,5)` lower bound and the unconditional slice cascade
 
-No new lower bound closed here. The status remains: `Phi_{10,5}(26) >= 298` and
-`kappa_25(A(10,5)) = 298` are open; the Lean side proves the matching upper
-bound `kappa_25 <= 298`. The residual slice/wedge and fiber-cascade obligations
-remain the blockers documented in `docs/capstone-proof.md` and
-`docs/two-slice-relative-boundary.md`.
+The three-level heavy/light cascade
+`A(9,4) -> A(8,3) -> A(7,2)` is now formalized in
+`proofs/Arrangement/SliceCascade.lean` (Research library). With heavy-slice
+thresholds `107 -> 36 -> 14`, the proved chain gives:
+
+- `a72_cascade_data`: for `|F| <= 13` in `A(7,2)`, the component complement
+  has size at most `1` and `10 |R| <= |F|`;
+- `a83_cascade_data`: for `|F| <= 35` in `A(8,3)`, the complement has size at
+  most `3` and `32 |R| <= 3 |F|`;
+- `a94_cascade_data`: for `|F| <= 106` in `A(9,4)`, the complement has size at
+  most `21` and `10 |R| <= |F|`;
+- `a105_cascade_remainder_cap`: for every `F` in `A(10,5)` with `|F| <= 297`,
+  there is a component with at most `60` vertices outside it.
+
+Consequently `kappa25_A105_ge_298_of_profile_window` reduces
+`kappa_25(A(10,5)) >= 298` to the finite window `26 <= r <= 60`: if every
+profile value `Phi_{10,5}(r)` is at least `298` on that window, then every
+25-extra cut has size at least `298`. The `R = 26` residual certificate and
+the remaining window values remain open; no lower bound `298` is yet proved.

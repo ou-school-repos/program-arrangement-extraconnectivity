@@ -63,15 +63,18 @@ the intermediate interval and the separate $R=26$ residual certificate
 remain to be closed.
 
 An earlier proposed heavy/light last-symbol cascade used a threshold of $100$
-faults in $A(9,4)$. That threshold is invalid: the volume-nine Hamming-ball
-set there has boundary $99$. The profile table proposed to support that
-cascade was removed rather than retained as an assumption. The current
-\texttt{A105SizeCap.lean} proves only the terminal numerical implication
-under explicit remainder and extension-count hypotheses; it does not prove
-those graph-theoretic hypotheses. Thus the cascade has not reduced the
-certified component-size interval. The residual $R=26$ through $32$ and the
-intermediate range remain open, while the spectral tail handles
-$1572\le r\le15120$.
+faults in $A(9,4)$; that threshold is invalid because the volume-nine
+Hamming-ball set there has boundary $99$. The corrected cascade is now
+formalized unconditionally in \texttt{SliceCascade.lean}, using heavy
+thresholds $14\to36\to107$. It proves that every fault set
+$F\subseteq A(10,5)$ with $|F|\le297$ leaves a single component with at most
+$60$ vertices outside it (\texttt{a105\_cascade\_remainder\_cap}). Hence, if
+$\Phi_{10,5}(r)\ge298$ for every $26\le r\le60$, then
+$\kappa_{25}(A(10,5))\ge298$
+(\texttt{kappa25\_A105\_ge\_298\_of\_profile\_window}). The remaining
+component-size window is therefore $[26,60]$, together with the separate
+$R=26$ residual certificate; the range above $60$ no longer needs to be
+checked for cuts of size at most $297$.
 \end{problem}
 
 These problems meet at the slicing framework. A dimension-uniform bound on
