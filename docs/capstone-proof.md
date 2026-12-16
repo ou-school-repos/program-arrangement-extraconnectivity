@@ -90,9 +90,14 @@ separate numerical output is not itself a Lean proof of `hres`.
 
 The profile lower bounds over \(26\le r\le15120\) would imply the
 extra-connectivity lower bound by applying them to a smallest component of a
-valid extra cut. Proving only the \(r=26\) profile cell is insufficient. A
-spectral estimate may handle a large-volume tail, but the transition range still
-needs arrangement-specific control.
+valid extra cut. Proving only the \(r=26\) profile cell is insufficient. The
+complete spectrum in Table 5 of Chen, Ghorbani, and Wong gives the second-largest
+eigenvalue of \(A(10,5)\) as 20. Expander mixing then yields
+\(|\partial S|\ge \frac15 r(1-r/30240)\), which reaches 298 for \(r\ge1572\)
+through 15120. This leaves the intermediate profile range \(27\le r\le1571\)
+unresolved. See [Chen, Ghorbani, and Wong, *Cyclic decomposition of
+\(k\)-permutations and eigenvalues of the arrangement graphs*, Table
+5](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v20i4p22).
 
 ## Next finite steps
 
