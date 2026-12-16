@@ -117,20 +117,19 @@ An exact C++ enumeration of the plain bound `plainBound 9 4 r P a phi94ext`
 - if one additionally has a lower bound `Φ_{9,4}(q) ≥ 170` for every
   `27 ≤ q ≤ 60`, then the plain recursion has **no** sub-`298` states for
   `r = 33,...,60` (minimum `299` at `r=33`);
-- the remaining sub-`298` plain states with that extended profile are
-  confined to `r = 27,...,32` (counts `275, 159, 98, 38, 10, 4`, total `584`),
-  and all of their occupied slices have size at most `26`. They are therefore
-  genuine residuals of the currently certified small-`A(9,4)` table, close in
-  shape to the `r=26` residue (largest slices `21..26` with singleton
-  companions).
+- the remaining sub-`298` plain states with that extended profile are confined
+  to `r = 27,...,32` (counts `275, 159, 98, 38, 10, 4`, total `584`), and all of
+  their occupied slices have size at most `26`. They are therefore genuine
+  residuals of the currently certified small-`A(9,4)` table, close in shape to
+  the `r=26` residue (largest slices `21..26` with singleton companions).
 
 The `Φ_{9,4}(q) ≥ 170` hypothesis is an arithmetic target, not yet a Lean
 theorem. A route toward it is: prove plain recursion in `A(9,4)` with
 `φ = phi83better` for slice cap `22` (computed arithmetic minimum `173` on
 `27..60`), and handle a slice of size `23..26` or `≥ 27` via
-`external_neighbors_add_card_ge_slice_boundary` and the corresponding
-`A(8,3)` lower profile. The finite arithmetic checks above are evidence and a
-roadmap; they do not discharge the Lean residual.
+`external_neighbors_add_card_ge_slice_boundary` and the corresponding `A(8,3)`
+lower profile. The finite arithmetic checks above are evidence and a roadmap;
+they do not discharge the Lean residual.
 
 ## Next finite steps
 

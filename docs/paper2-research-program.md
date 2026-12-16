@@ -41,10 +41,10 @@ program: the large proofs and the unresolved slope problem remain in scope.
 
 4. **Slope stability: linear upper bound for every fixed `K`.** The
    coordinate-summed one-slice diagnostic was refuted as a bounded-constant
-   route: single-star sets at `R=K+1` make the averaged `CL` ratio grow
-   (`10/7` at `K=16`, `31/19` at `K=32`); see
-   `docs/2026-12-16-coordinate-averaged-slice-probe.md`. **Proved in
-   Lean** (`LevRudnevSlopeLinear.lean`): every pair of coordinates satisfies
+   route: single-star sets at `R=K+1` make the averaged `CL` ratio grow (`10/7`
+   at `K=16`, `31/19` at `K=32`); see
+   `docs/2026-12-16-coordinate-averaged-slice-probe.md`. **Proved in Lean**
+   (`LevRudnevSlopeLinear.lean`): every pair of coordinates satisfies
    `I_pq(W) ≤ 4|W| + Δ²`, where `Δ = U(W) - σ_K(|W|)` (`overlap_le`), so
    `2X ≤ K(K-1)(4R + Δ²)` and `mu*(K,R) ≤ ceil(K(K-1)(4R + cube(K,R))/2)`
    (`slope_linear_upper_bound`). Lean proves the matching linear lower bound at

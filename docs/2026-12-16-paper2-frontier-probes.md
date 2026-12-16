@@ -11,11 +11,11 @@ independent of `K`, where `Delta = U(W) - sigma_K(R)`.
 A local-search probe over `K in {3,4,6,8,12,16,20}`, `R in {8,16,32,64}` found
 no violation and observed ratios `2X/(R log2(R+1)+Delta^2) <= 0.72` and
 `X/(R Delta) <= 0.50` on short runs. This supports the conjecture but does not
-prove it. The remaining uniform-in-`K` gap is still open. A later `slice_step_search`
-probe (see `docs/2026-12-16-coordinate-averaged-slice-probe.md`) also refutes
-the coordinate-summed ratio as a bounded-constant route: at single stars
-`R=K+1`, `AVG_CL` rises from `10/7` at `K=16` to `31/19` at `K=32`, and
-`AVG_E=K-1`.
+prove it. The remaining uniform-in-`K` gap is still open. A later
+`slice_step_search` probe (see
+`docs/2026-12-16-coordinate-averaged-slice-probe.md`) also refutes the
+coordinate-summed ratio as a bounded-constant route: at single stars `R=K+1`,
+`AVG_CL` rises from `10/7` at `K=16` to `31/19` at `K=32`, and `AVG_E=K-1`.
 
 ## 2. Arbitrary-width semi-cube plateaus
 

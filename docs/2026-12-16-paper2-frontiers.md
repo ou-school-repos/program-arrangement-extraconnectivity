@@ -80,10 +80,10 @@ For `R ≤ 3·2^(K−1)` and `defect S = E(R)`: `3 X(S) ≤ 2R`
 (`three_mul_cross_collisions_le`, `XiTwoThirds.lean`). The arithmetic half
 `3·Ξ ≤ 2R` (`three_mul_Xi_le`) uses only the standard axioms, and a
 `#print axioms` check on both `three_mul_Xi_le` and
-`three_mul_cross_collisions_le` reports only `[propext, Classical.choice,
-Quot.sound]`; the `native_decide` examples elsewhere in `MaxDefectCollisions`
-are not in this dependency chain and `CollisionBoundClosed.lean` itself has no
-`native_decide`.
+`three_mul_cross_collisions_le` reports only
+`[propext, Classical.choice, Quot.sound]`; the `native_decide` examples
+elsewhere in `MaxDefectCollisions` are not in this dependency chain and
+`CollisionBoundClosed.lean` itself has no `native_decide`.
 
 ## 2. Semi-cube plateaus: closed for K ≥ 2
 
