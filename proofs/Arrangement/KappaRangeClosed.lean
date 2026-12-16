@@ -20,11 +20,11 @@ theorem kappa_range_closed {n' j g : ℕ} (hj : 1 ≤ j) (hg : g + 1 ≤ 2 ^ ((j
         then hamming_profile (2 ^ ((j + 1) + 1)) (n' + 1) ((j + 1) + 1)
         else hamming_profile (g + 1) (n' + 1) ((j + 1) + 1) : ℕ) := by
   by_cases h : g + 1 = 2 ^ ((j + 1) + 1) - 1
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have hg' : g = 2 ^ ((j + 1) + 1) - 2 := by omega
     rw [hg']
     exact (kappa_plateau_hamming hj hm).1
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hm' : ((g + 1) * ((j + 1) + 1)) ^ 4 ≤ n' - (j + 1) :=
       le_trans (Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hg) 4) hm
     exact kappa_exact_closed (k := j + 1) (by omega) hg h hm'

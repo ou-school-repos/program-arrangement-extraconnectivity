@@ -54,11 +54,11 @@ lemma popcount_lt_pow (K : ℕ) : ∀ x, x < 2 ^ K →
         have : 1 ≤ 2 ^ K := Nat.one_le_two_pow
         omega
       by_cases h : y = 2 ^ K - 1
-      · rw [if_pos h] at this
-        rw [if_pos (hiff.mpr h)]
+      · rw [ite_eq_left h] at this
+        rw [ite_eq_left (hiff.mpr h)]
         omega
-      · rw [if_neg h] at this
-        rw [if_neg (hiff.not.mpr h)]
+      · rw [ite_eq_right h] at this
+        rw [ite_eq_right (hiff.not.mpr h)]
         omega
 
 lemma E_seq_le_mul (K : ℕ) : ∀ R, R ≤ 2 ^ K → E_seq R ≤ R * K := by
@@ -73,7 +73,7 @@ lemma E_seq_le_mul (K : ℕ) : ∀ R, R ≤ 2 ^ K → E_seq R ≤ R * K := by
     split_ifs at h2 <;> nlinarith
 
 /-- Per-set bound: any `V` larger than `R0` has boundary at least the Hamming value at `R0`. -/
-lemma ham_set_bound {n K R0 : ℕ} (hK : 3 ≤ K) (hR0 : R0 ≤ 2 ^ K)
+lemma ham_set_bound {n K R0 : ℕ} (_hK : 3 ≤ K) (hR0 : R0 ≤ 2 ^ K)
     (hp : popcount R0 + 1 ≤ K) (hnK : K ≤ n) (V : Finset (ArrVertex n K)) (r : ℕ)
     (hV : V.card = r) (hr : R0 + 1 ≤ r)
     (hbig : popcount R0 + (r - R0 - 1) * K + E_seq R0 + r * r ≤ n - K) :
@@ -156,7 +156,7 @@ theorem kappa_ge_boundary_profile {n' k g : ℕ} (hk : 2 ≤ k) (hg : g + 1 ≤ 
   have hpop : popcount (g + 1) + 1 ≤ k + 1 := by
     by_cases hlt : g + 1 < 2 ^ (k + 1)
     · have := popcount_lt_pow (k + 1) (g + 1) hlt
-      rw [if_neg hne] at this
+      rw [ite_eq_right hne] at this
       exact this
     · have : g + 1 = 2 ^ (k + 1) := by omega
       rw [this, popcount_pow_two]; omega

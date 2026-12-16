@@ -909,19 +909,19 @@ lemma mdc_slice_recurrence_sum_subset {m k : ℕ}
     (hzero : ∀ s, s ∉ T → sliceAt S s = ∅) :
     cross_collisions S =
       (∑ s ∈ T, cross_collisions (restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx))) +
+        (fun _ hx => sliceAt_avoids S s hx))) +
       (∑ s ∈ T, (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) := by
   rw [cross_collisions_slice_recurrence]
   have hsumX : (∑ s : Fin (m + 1), cross_collisions
-      (restrictFinset s (sliceAt S s) (fun x hx => sliceAt_avoids S s hx))) =
+      (restrictFinset s (sliceAt S s) (fun _ hx => sliceAt_avoids S s hx))) =
       ∑ s ∈ T, cross_collisions (restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx)) := by
+        (fun _ hx => sliceAt_avoids S s hx)) := by
     refine (Finset.sum_subset (s₁ := T) (s₂ := Finset.univ)
       (fun x _ => Finset.mem_univ x) ?_).symm
     intro s _ hsT
     have hz : sliceAt S s = ∅ := hzero s hsT
     have hR : restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx) = ∅ := by
+        (fun _ hx => sliceAt_avoids S s hx) = ∅ := by
       ext q
       rw [mdc_mem_restrictFinset_iff]
       rw [hz]
@@ -1007,9 +1007,9 @@ attaining maximal defect `E_seq R`, `cross_collisions S ≤ Xi K R`. -/
 theorem cross_collisions_le_Xi_of_box_fiber
     (hboxfiber : ∀ {m k r b : ℕ} (s : Fin (m + 1))
       {P Q : Finset (ArrVertex (m + 1) k)}
-      (hQP : Q ⊆ P) (hQavoid : ∀ w ∈ Q, Avoids s w)
-      (hBox : Claims.PaperLevel.IsBox r P) (hPcard : P.card = 2 ^ r)
-      (hQcard : Q.card = b) (hQdef : Claims.PaperLevel.defect Q = E_seq b),
+      (_hQP : Q ⊆ P) (hQavoid : ∀ w ∈ Q, Avoids s w)
+      (_hBox : Claims.PaperLevel.IsBox r P) (_hPcard : P.card = 2 ^ r)
+      (_hQcard : Q.card = b) (_hQdef : Claims.PaperLevel.defect Q = E_seq b),
       cross_collisions (restrictFinset s Q hQavoid) +
         (sliceBoundary s Q ∩ P).card ≤ r * b - 2 * E_seq b) :
     ∀ (K : ℕ), 1 ≤ K →
@@ -1374,7 +1374,7 @@ theorem cross_collisions_le_Xi_of_box_fiber
             obtain ⟨s1, s2, s3, hperm123, h12le, h23le⟩ :=
               mdc_three_nat_sort sA sB sC (fun s => (sliceAt S s).card)
             have hnodupABC : [sA, sB, sC].Nodup := by
-              simp [hsAB, hsAC, hsBC, hsAB.symm, hsAC.symm, hsBC.symm]
+              simp [hsAB, hsAC, hsBC]
             have hnodup123 : [s1, s2, s3].Nodup :=
               (hperm123.nodup_iff).mpr hnodupABC
             have hs12 : s1 ≠ s2 := by

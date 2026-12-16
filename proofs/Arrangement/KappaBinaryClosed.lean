@@ -85,7 +85,7 @@ theorem kappa_binary_range_closed {n' k g : ℕ} (hk : 2 ≤ k)
       else
         (hamming_profile (g + 1) (n' + 1) (k + 1) : ℕ∞) := by
   by_cases hne : g + 1 = 2 ^ (k + 1) - 1
-  · rw [if_pos hne]
+  · rw [ite_eq_left hne]
     have h1le : 1 ≤ ((g + 1) * (k + 1)) ^ 4 := by
       have : 1 ≤ (g + 1) * (k + 1) := by nlinarith
       exact Nat.one_le_pow _ _ this
@@ -100,7 +100,7 @@ theorem kappa_binary_range_closed {n' k g : ℕ} (hk : 2 ≤ k)
     have hgval : g = 2 ^ (k + 1) - 2 := by omega
     rw [hgval]
     simpa [hdim, show 2 ^ ((k - 1 + 1) + 1) = 2 ^ (k + 1) by congr 1] using hplat
-  · rw [if_neg hne]
+  · rw [ite_eq_right hne]
     exact kappa_exact_closed hk hg hne hm
 
 end Arrangement.ExtraConnectivity

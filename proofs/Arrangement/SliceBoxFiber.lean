@@ -62,8 +62,8 @@ lemma sum_fiber_bound {n k r : ℕ} (P Q : Finset (ArrVertex n k)) (hQP : Q ⊆ 
     have hu := hU p
     change _ + b ≤ unique_roots p Q * (Pbox p).card at hf
     by_cases hp : p ∈ J
-    · rw [h2 p hp] at hf; simp only [hp, if_true]; omega
-    · rw [h1 p hp] at hf; simp only [hp, if_false]; omega
+    · rw [h2 p hp] at hf; simp only [hp, ite_true]; omega
+    · rw [h1 p hp] at hf; simp only [hp, ite_false]; omega
   have hsum := Finset.sum_le_sum (fun p (_ : p ∈ (Finset.univ : Finset (Fin k))) => hpt p)
   rw [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
   have hJsum : (∑ p : Fin k, if p ∈ J then b else 0) = r * b := by

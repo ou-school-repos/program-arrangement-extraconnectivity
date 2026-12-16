@@ -306,7 +306,7 @@ theorem punctured_is_box_erase {n j : ℕ} (hj : 1 ≤ j)
   have hinj := box_combos_injective hJ hP2 hP1 hmem h1
   have havoid : Avoids s2 w0 := by
     intro p hp
-    haveI : Nontrivial (Fin (j + 1)) := Fin.nontrivial_iff_two_le.mpr (by omega)
+    have : Nontrivial (Fin (j + 1)) := Fin.nontrivial_iff_two_le.mpr (by omega)
     obtain ⟨q, hq⟩ := exists_ne p
     obtain ⟨y, hy, hyne⟩ := Finset.exists_mem_ne (by rw [hPq q]; norm_num : 1 < (P q).card) (w0.1 q)
     have hw0P := (hmem w0).mp hw0mem.1

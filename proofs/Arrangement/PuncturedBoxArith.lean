@@ -144,7 +144,7 @@ theorem two_slice_forced {j : ℕ} (hj : 1 ≤ j) {l : List ℕ}
     have heq3 : E_seq (a + b + c) + c = E_seq a + E_seq b + E_seq c + (a + b + c) := by
       have h := heq_m
       have hc : a ≤ c := le_trans hab hbc
-      simp [List.foldr, hab, hbc, hc] at h
+      simp [List.foldr, hbc, hc] at h
       rw [← add_assoc] at h
       omega
     obtain ⟨jj, hjj, hy, hz⟩ := three_slice_equality_shape hapos hab hbc heq3

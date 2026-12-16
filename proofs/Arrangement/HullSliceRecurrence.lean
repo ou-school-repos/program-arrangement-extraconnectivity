@@ -320,8 +320,8 @@ restricted slice. -/
 lemma sliceLift_mem_S_iff (S : Finset (ArrVertex (m + 1) (k + 1)))
     (s : Fin (m + 1)) (q : ArrVertex m k) :
     sliceLift s q ∈ S ↔
-      q ∈ restrictFinset s (sliceAt S s) (fun x hx => sliceAt_avoids S s hx) := by
-  let hQ : ∀ x ∈ sliceAt S s, Avoids s x := fun x hx => sliceAt_avoids S s hx
+      q ∈ restrictFinset s (sliceAt S s) (fun _ hx => sliceAt_avoids S s hx) := by
+  let hQ : ∀ x ∈ sliceAt S s, Avoids s x := fun _ hx => sliceAt_avoids S s hx
   constructor
   · intro hmem
     have hslice : addWord s q ∈ sliceAt S s := by
@@ -390,7 +390,6 @@ lemma drop_pos_sliceLift_castSucc_eq_iff (s : Fin (m + 1))
     funext x
     by_cases hlast : x.1 = Fin.last k
     · simp only [drop_pos]
-      change (sliceLift s q).1 x.1 = (sliceLift s q').1 x.1
       rw [hlast, sliceLift_last, sliceLift_last]
     · let i : Fin k := ⟨x.1.1, by
         have := x.1.isLt
@@ -416,8 +415,8 @@ lemma sliceLift_mem_coord_boundary_castSucc_iff
     (q : ArrVertex m k) (p : Fin k) :
     sliceLift s q ∈ coord_boundary S p.castSucc ↔
       q ∈ coord_boundary (restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx)) p := by
-  let hQ : ∀ x ∈ sliceAt S s, Avoids s x := fun x hx => sliceAt_avoids S s hx
+        (fun _ hx => sliceAt_avoids S s hx)) p := by
+  let hQ : ∀ x ∈ sliceAt S s, Avoids s x := fun _ hx => sliceAt_avoids S s hx
   let Q := restrictFinset s (sliceAt S s) hQ
   have hQmem : sliceLift s q ∈ S ↔ q ∈ Q := sliceLift_mem_S_iff S s q
   simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -429,7 +428,7 @@ lemma sliceLift_mem_coord_boundary_castSucc_iff
       simp at this
       omega
     have hlastval := congrFun hdrop ⟨Fin.last k, hxlast⟩
-    simp only [drop_pos, sliceLift_last, lastSym] at hlastval
+    simp only [drop_pos, sliceLift_last] at hlastval
     have hvlast : lastSym v = s := hlastval.symm
     have hvslice : projLast v ∈ sliceAt S s := by
       rw [mem_sliceAt]
@@ -480,7 +479,7 @@ lemma sliceLift_mem_coord_boundary_last_iff
     have hval := congrFun hdrop ⟨i.castSucc, hx⟩
     simp only [drop_pos] at hval
     have hl : (sliceLift s q).1 i.castSucc = (addWord s q).1 i := by
-      simp [sliceLift, appendLast, projLast]
+      simp [sliceLift, appendLast]
     have hr : v.1 i.castSucc = (projLast v).1 i := rfl
     rw [hl, hr] at hval
     exact hval.symm
@@ -512,8 +511,8 @@ lemma addWord_mem_sliceBoundary_iff_mult_pos
     (q : ArrVertex m k) :
     addWord s q ∈ sliceBoundary s (sliceAt S s) ↔
       1 ≤ mult (restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx)) q := by
-  let hQ : ∀ x ∈ sliceAt S s, Avoids s x := fun x hx => sliceAt_avoids S s hx
+        (fun _ hx => sliceAt_avoids S s hx)) q := by
+  let hQ : ∀ x ∈ sliceAt S s, Avoids s x := fun _ hx => sliceAt_avoids S s hx
   let Q := restrictFinset s (sliceAt S s) hQ
   have hliftQ : sliceLift s q ∈ S ↔ q ∈ Q := sliceLift_mem_S_iff S s q
   have hslice_not : addWord s q ∉ sliceAt S s ↔ q ∉ Q := by
@@ -589,7 +588,7 @@ lemma addWord_mem_sliceBoundary_iff_mult_pos
         have := congrArg (addWord s) hxq
         rw [addWord_removeWord s x.1 havoid] at this
         exact this.symm
-      simpa [hxeq] using hxslice
+      simp [hxeq]
     have hadjC : arr_adjacent q0c q := by
       have hne : q0c ≠ q := by
         intro heq
@@ -646,9 +645,9 @@ lemma mult_sliceLift_eq (S : Finset (ArrVertex (m + 1) (k + 1)))
     (s : Fin (m + 1)) (q : ArrVertex m k) :
     mult S (sliceLift s q) =
       mult (restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx)) q +
+        (fun _ hx => sliceAt_avoids S s hx)) q +
         (if sliceLift s q ∈ coord_boundary S (Fin.last k) then 1 else 0) := by
-  let Q := restrictFinset s (sliceAt S s) (fun x hx => sliceAt_avoids S s hx)
+  let Q := restrictFinset s (sliceAt S s) (fun _ hx => sliceAt_avoids S s hx)
   change (Finset.univ.filter (fun p : Fin (k + 1) =>
       sliceLift s q ∈ coord_boundary S p)).card = _
   rw [card_filter_fin_succ]
@@ -679,20 +678,20 @@ lemma mult_sliceLift_sub_one_eq (S : Finset (ArrVertex (m + 1) (k + 1)))
     (s : Fin (m + 1)) (q : ArrVertex m k) :
     mult S (sliceLift s q) - 1 =
       (mult (restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx)) q - 1) +
+        (fun _ hx => sliceAt_avoids S s hx)) q - 1) +
         (if addWord s q ∈ sliceBoundary s (sliceAt S s) ∩ projectionPool S
           then 1 else 0) := by
   have hm := mult_sliceLift_eq S s q
   have hlast := sliceLift_mem_coord_boundary_last_iff S s q
   have hB := addWord_mem_sliceBoundary_iff_mult_pos S s q
   have hliftQ : q ∈ restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx) ↔ sliceLift s q ∈ S :=
+        (fun _ hx => sliceAt_avoids S s hx) ↔ sliceLift s q ∈ S :=
     (sliceLift_mem_S_iff S s q).symm
   by_cases hq : q ∈ restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx)
+        (fun _ hx => sliceAt_avoids S s hx)
   · have hS : sliceLift s q ∈ S := hliftQ.mp hq
     have hQzero : mult (restrictFinset s (sliceAt S s)
-        (fun x hx => sliceAt_avoids S s hx)) q = 0 :=
+        (fun _ hx => sliceAt_avoids S s hx)) q = 0 :=
       mult_eq_zero_of_mem _ hq
     have hSzero : mult S (sliceLift s q) = 0 := mult_eq_zero_of_mem S hS
     have hnotlast : ¬ sliceLift s q ∈ coord_boundary S (Fin.last k) := by
@@ -729,13 +728,13 @@ lemma mult_sliceLift_sub_one_eq (S : Finset (ArrVertex (m + 1) (k + 1)))
       rw [hm, hIlast, hIinter]
       by_cases hb : addWord s q ∈ sliceBoundary s (sliceAt S s)
       · have hpos : 1 ≤ mult (restrictFinset s (sliceAt S s)
-          (fun x hx => sliceAt_avoids S s hx)) q := hB.mp hb
+          (fun _ hx => sliceAt_avoids S s hx)) q := hB.mp hb
         simp [hb]
         omega
       · have hzero : mult (restrictFinset s (sliceAt S s)
-            (fun x hx => sliceAt_avoids S s hx)) q = 0 := by
+            (fun _ hx => sliceAt_avoids S s hx)) q = 0 := by
           have : ¬ 1 ≤ mult (restrictFinset s (sliceAt S s)
-              (fun x hx => sliceAt_avoids S s hx)) q := fun h => hb (hB.mpr h)
+              (fun _ hx => sliceAt_avoids S s hx)) q := fun h => hb (hB.mpr h)
           omega
         simp [hb, hzero]
     · have hIlast : (if sliceLift s q ∈ coord_boundary S (Fin.last k) then (1 : ℕ) else 0) = 0 := by
@@ -790,7 +789,7 @@ theorem cross_collisions_slice_recurrence
     (S : Finset (ArrVertex (m + 1) (k + 1))) :
     cross_collisions S =
       (∑ s : Fin (m + 1), cross_collisions
-        (restrictFinset s (sliceAt S s) (fun x hx => sliceAt_avoids S s hx))) +
+        (restrictFinset s (sliceAt S s) (fun _ hx => sliceAt_avoids S s hx))) +
       (∑ s : Fin (m + 1),
         (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) := by
   let f : ArrVertex (m + 1) (k + 1) → ℕ := fun w => mult S w - 1
@@ -808,13 +807,13 @@ theorem cross_collisions_slice_recurrence
   have hterm : ∀ s : Fin (m + 1),
       (∑ q : ArrVertex m k, f (sliceLift s q)) =
         cross_collisions (restrictFinset s (sliceAt S s)
-          (fun x hx => sliceAt_avoids S s hx)) +
+          (fun _ hx => sliceAt_avoids S s hx)) +
         (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card := by
     intro s
     have hcongr : (∑ q : ArrVertex m k, f (sliceLift s q)) =
         ∑ q : ArrVertex m k,
           ((mult (restrictFinset s (sliceAt S s)
-              (fun x hx => sliceAt_avoids S s hx)) q - 1) +
+              (fun _ hx => sliceAt_avoids S s hx)) q - 1) +
             (if addWord s q ∈ sliceBoundary s (sliceAt S s) ∩ projectionPool S
               then 1 else 0)) := by
       apply Finset.sum_congr rfl
@@ -823,9 +822,9 @@ theorem cross_collisions_slice_recurrence
     rw [hcongr, Finset.sum_add_distrib]
     have hX : (∑ q : ArrVertex m k,
         (mult (restrictFinset s (sliceAt S s)
-          (fun x hx => sliceAt_avoids S s hx)) q - 1)) =
+          (fun _ hx => sliceAt_avoids S s hx)) q - 1)) =
         cross_collisions (restrictFinset s (sliceAt S s)
-          (fun x hx => sliceAt_avoids S s hx)) :=
+          (fun _ hx => sliceAt_avoids S s hx)) :=
       (cross_collisions_eq_sum _).symm
     have hI : (∑ q : ArrVertex m k,
         if addWord s q ∈ sliceBoundary s (sliceAt S s) ∩ projectionPool S
@@ -841,13 +840,13 @@ theorem cross_collisions_slice_recurrence
     _ = ∑ s : Fin (m + 1), ∑ q : ArrVertex m k, f (sliceLift s q) := hsplit
     _ = ∑ s : Fin (m + 1),
         (cross_collisions (restrictFinset s (sliceAt S s)
-            (fun x hx => sliceAt_avoids S s hx)) +
+            (fun _ hx => sliceAt_avoids S s hx)) +
           (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) := by
         apply Finset.sum_congr rfl
         intro s _
         exact hterm s
     _ = (∑ s : Fin (m + 1), cross_collisions
-          (restrictFinset s (sliceAt S s) (fun x hx => sliceAt_avoids S s hx))) +
+          (restrictFinset s (sliceAt S s) (fun _ hx => sliceAt_avoids S s hx))) +
         (∑ s : Fin (m + 1),
           (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) :=
       Finset.sum_add_distrib

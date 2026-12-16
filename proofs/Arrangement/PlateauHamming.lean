@@ -12,7 +12,7 @@ namespace Arrangement.ExtraConnectivity
 open Arrangement
 
 /-- At a power of two the collision constant equals `E(2^k)` (the cube has no collisions). -/
-theorem C_constant_pow_two {k : ℕ} (hk : 1 ≤ k) : C_constant (2 ^ k) = E_seq (2 ^ k) := by
+theorem C_constant_pow_two {k : ℕ} (_hk : 1 ≤ k) : C_constant (2 ^ k) = E_seq (2 ^ k) := by
   have hL := sum_bit_length_pow k
   have hE := E_seq_pow k
   have hN : 1 ≤ 2 ^ k := Nat.one_le_two_pow
