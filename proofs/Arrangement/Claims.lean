@@ -14,6 +14,7 @@ import Arrangement.KappaTernaryClosed
 import Arrangement.MixedBoxFiberExact
 import Arrangement.LevRudnevThm24
 import Arrangement.LevRudnevAttain
+import Arrangement.LevRudnevSlope
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
@@ -1264,6 +1265,16 @@ theorem slopeThreshold_power_two {k d : ℕ} (hk : 2 ≤ k) (hd : 2 ≤ d)
   have hs := slopeThreshold_le_gap k (2 ^ d) (d - 1) (by omega) hgap
   rw [htopcoll] at hs
   simpa [Nat.sub_sub] using hs
+
+/-- **Fixed-dimension slope upper bound** from the root-pair collision estimate. -/
+theorem slopeThreshold_fixedK_upper {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    slopeThreshold K R ≤ (sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2 :=
+  Arrangement.slope_upper_bound hK hR
+
+/-- **Universal diagonal slope lower bound** in terms of the cube-order defect. -/
+theorem slopeThreshold_fixedK_lower {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
+    2 * (R * R - R) ≤ sigma K R ^ 2 + 2 * (slopeThreshold K R * cube K R) :=
+  Arrangement.slope_lower_bound hK hR
 
 /-- **Frozen Hamming-ball collision value.** -/
 theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)

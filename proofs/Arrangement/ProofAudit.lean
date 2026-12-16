@@ -241,6 +241,8 @@ assert_no_sorry Arrangement.Claims.maxRealizedDefect_eq_cube
 assert_no_sorry Arrangement.Claims.mixed_box_fiber_exact
 assert_no_sorry Arrangement.slope_upper_bound
 assert_no_sorry Arrangement.slope_lower_bound
+assert_no_sorry Arrangement.Claims.slopeThreshold_fixedK_upper
+assert_no_sorry Arrangement.Claims.slopeThreshold_fixedK_lower
 
 -- Ternary-band closure
 assert_no_sorry Arrangement.exists_ternary_lift_strong
