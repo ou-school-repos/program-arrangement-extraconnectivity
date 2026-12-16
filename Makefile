@@ -401,3 +401,7 @@ _debug/vars:	##H @General Debug: Print project variables
 .PHONY: _debug/version
 _debug/version:
 	@printf '%s\n' '$(BUILD_ID)'
+
+.PHONY: extras/cloc
+extras/cloc:	##H @General Debug: Count lines of code
+	cloc --git HEAD
