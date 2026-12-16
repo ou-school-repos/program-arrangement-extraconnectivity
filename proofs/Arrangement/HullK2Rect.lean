@@ -400,4 +400,73 @@ theorem kappa_two_exact {n g : ℕ} (hn : 2 ≤ n) (hgn : g + 1 ≤ G n) :
 
 end pools
 
+
+section formula
+
+lemma two_G_le {n s : ℕ} (hn : 2 ≤ n) (hs : s ≤ n) : 2 * G s ≤ (n - 1) * s := by
+  have h4 : 4 * G s ≤ s * s := by
+    unfold G
+    exact Nat.mul_div_le (s * s) 4
+  have e : (n - 1) * s * 2 = (2 * n - 2) * s := by
+    have : 2 * n - 2 = (n - 1) * 2 := by omega
+    rw [this]; ring
+  have h5 : s * s ≤ s * n := Nat.mul_le_mul_left s hs
+  have h6 : s * n ≤ (2 * n - 2) * s := by
+    rw [mul_comm s n]
+    exact Nat.mul_le_mul_right s (by omega)
+  omega
+
+/-- `h_n` is nondecreasing on `[0, n−1]`. -/
+lemma rectBoundary_mono {n : ℕ} (hn : 2 ≤ n) {s s' : ℕ} (h : s ≤ s') (h2 : s' ≤ n - 1) :
+    rectBoundary n s ≤ rectBoundary n s' := by
+  induction s', h using Nat.le_induction with
+  | base => exact le_refl _
+  | succ s' hle ih =>
+    have ih' := ih (by omega)
+    have hA := two_G_le hn (show s' ≤ n by omega)
+    have hB := two_G_le hn (show s' + 1 ≤ n by omega)
+    have e : (n - 1) * (s' + 1) = (n - 1) * s' + (n - 1) := by ring
+    have hG := G_succ s'
+    unfold rectBoundary at ih' ⊢
+    omega
+
+/-- **No extra cut for large `g`.** -/
+theorem kappa_two_top {n g : ℕ} (hg : G n ≤ g) : kappa g n 2 = ⊤ := by
+  unfold kappa
+  rw [iInf_eq_top]
+  intro F
+  rw [iInf_eq_top]
+  intro hcut
+  obtain ⟨C, h1, h2, _⟩ := gExtraCut_k2_small_component hcut
+  omega
+
+/-- **Closed form of `κ_g(A(n,2))`** for `g+1 ≤ ⌊n²/4⌋`: the better of the smallest
+admissible rectangle and the full-alphabet rectangle. -/
+theorem kappa_two_formula {n g : ℕ} (hn : 2 ≤ n) (hgn : g + 1 ≤ G n) :
+    kappa g n 2 =
+      ((min (rectBoundary n (sStar (g + 1))) (rectBoundary n n) : ℕ) : ℕ∞) := by
+  obtain ⟨s0, hs0, hmin, hk⟩ := kappa_two_exact hn hgn
+  obtain ⟨h1, h2⟩ := Finset.mem_Icc.1 hs0
+  have hGs := R_le_G_sStar (g + 1)
+  have hsn : sStar (g + 1) ≤ n := by
+    apply sStar_min
+    unfold G at hgn
+    have := (Nat.le_div_iff_mul_le (by norm_num : 0 < 4)).1 hgn
+    omega
+  have hA : kappa g n 2 ≤ ((rectBoundary n (sStar (g + 1)) : ℕ) : ℕ∞) :=
+    kappa_two_le_rect hn hsn (by omega)
+  have hB : kappa g n 2 ≤ ((rectBoundary n n : ℕ) : ℕ∞) :=
+    kappa_two_le_rect hn le_rfl hgn
+  apply le_antisymm
+  · rcases min_choice (rectBoundary n (sStar (g + 1))) (rectBoundary n n) with h | h
+    · rw [h]; exact hA
+    · rw [h]; exact hB
+  · rw [hk]
+    exact_mod_cast (by
+      by_cases hsn0 : s0 = n
+      · subst hsn0; exact min_le_right _ _
+      · exact (min_le_left _ _).trans (rectBoundary_mono hn h1 (by omega)))
+
+end formula
+
 end Arrangement.ExtraConnectivity
