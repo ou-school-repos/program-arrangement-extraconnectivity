@@ -94,6 +94,7 @@ lean_lib «Research» where
     `Arrangement.KappaBinaryClosed,
     `Arrangement.KappaRangeClosed,
     `Arrangement.DefectRecursionBound,
+    `Arrangement.CubeOrderAttainment,
     `Arrangement.PlateauClosed,
     `Arrangement.PlateauHamming,
     `Arrangement.SliceCertificateResearch,
