@@ -1,6 +1,7 @@
 // Exhaustive check of the first anisotropic max-defect collision tie-break.
 // In A(42,3), use a 3x2x{0,1} box and append a 2-point third slice.
 // Enumerate every 2-subset of the 3x2 pool and report its defect/collisions.
+#include <algorithm>
 #include <array>
 #include <iostream>
 #include <map>
@@ -22,7 +23,7 @@ static std::pair<int, int> profile(const std::set<Vertex> &S) {
                     continue;
                 Vertex w = v;
                 w[p] = y;
-                if (!S.contains(w))
+                if (S.find(w) == S.end())
                     external_mult[w].insert(p);
             }
         }
