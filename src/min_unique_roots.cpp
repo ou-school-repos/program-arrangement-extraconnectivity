@@ -59,7 +59,7 @@ int main(int argc, char **argv) {
     level.insert({v0});
     for (int R = 1; R <= RMAX; R++) {
         long umin = LONG_MAX, bAtUmin = LONG_MAX, bmin = LONG_MAX, uAtBmin = 0;
-        for (auto &S : level) {
+        for (const auto &S : level) {
             set<int> Sset(S.begin(), S.end());
             set<int> bd;
             for (int v : S)
@@ -95,7 +95,7 @@ int main(int argc, char **argv) {
         if (R == RMAX)
             break;
         set<vector<int>> nxt;
-        for (auto &S : level) {
+        for (const auto &S : level) {
             set<int> Sset(S.begin(), S.end());
             for (int v : S)
                 for (int w : nbr[v])

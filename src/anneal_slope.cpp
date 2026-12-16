@@ -44,14 +44,6 @@ struct VertHash {
     }
 };
 
-static bool adjacent(const Vert &a, const Vert &b) {
-    int diff = 0;
-    for (int p = 0; p < K; ++p)
-        if (a[p] != b[p])
-            ++diff;
-    return diff == 1;
-}
-
 // returns D and X for the set
 static void eval(const std::vector<Vert> &V, int &D, int &X) {
     std::unordered_set<Vert, VertHash> in;
@@ -203,7 +195,9 @@ int main(int argc, char **argv) {
             bestX = X;
         }
         for (long it = 0; it < iters; ++it) {
-            double temp = 3.0 * (1.0 - static_cast<double>(it) / iters) + 0.05;
+            double temp = 3.0 * (1.0 - static_cast<double>(it) /
+                                           static_cast<double>(iters)) +
+                          0.05;
             std::vector<Vert> W = V;
             int idx = static_cast<int>(rng() % R);
             const Vert &base = V[rng() % R];
