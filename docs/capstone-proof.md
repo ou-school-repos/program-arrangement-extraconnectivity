@@ -103,9 +103,10 @@ useful independently, but the remaining task is the profile window
 
 The Research theorem `boundary_profile_A94_ge_107_of_range` now proves
 \(\Phi_{9,4}(r)\ge107\) for every \(22\le r\le1512\), directly from the
-formal cascade. Feeding that child-profile bound into the exact plain-recursion
-audit closes the \(A(10,5)\) profile states at volumes \(52\le r\le60\).
-The range \(26\le r\le51\) remains open.
+formal cascade. Feeding that child-profile bound into the exhaustive C++
+plain-recursion audit leaves no open arithmetic states at volumes
+\(52\le r\le60\). This is an exact finite computation, not yet a Lean
+certificate of those profile bounds. The range \(26\le r\le51\) remains open.
 
 A seeded local search (`hb_conjecture_check anneal 10 5 26 60 2000 15`) found
 the Hamming-ball boundary for each `R=26..32`; for `R=33..60`, its best-found

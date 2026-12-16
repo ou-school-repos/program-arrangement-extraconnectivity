@@ -98,9 +98,11 @@ $\Phi_{10,5}(r)\ge298$ for every $26\le r\le60$
 (\texttt{kappa25\_A105\_ge\_298\_of\_profile\_window}). The separate
 $R=26$ profile residual and volumes $27\le r\le51$ remain open. A further
 formal consequence of the $A(9,4)$ cascade is
-$\Phi_{9,4}(r)\ge107$ for $22\le r\le1512$; using this in the exact
-plain-recursion audit closes volumes $52\le r\le60$. No spectral-tail
-argument beyond this window is needed for the cascade reduction.
+$\Phi_{9,4}(r)\ge107$ for $22\le r\le1512$. An exhaustive C++ arithmetic
+audit using this bound has no open plain-recursion states at volumes
+$52\le r\le60$; those profile bounds have not yet been encoded as Lean
+certificates. No spectral-tail argument beyond this window is needed for the
+cascade reduction.
 \end{problem}
 
 These problems meet at the slicing framework. A dimension-uniform bound on
