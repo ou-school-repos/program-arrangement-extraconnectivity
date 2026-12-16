@@ -20,21 +20,13 @@ PP cur;
 long Ucur(const PP &p) {
     if (K == 2)
         return (long)p.size() + p[0][0];
-    long foot = 0, s0 = 0, sf = 0;
-    for (auto &r : p) {
+    long foot = 0, sf = 0;
+    for (const auto &r : p) {
         foot += r.size();
         sf += r[0];
     }
-    for (int x : p[0])
-        s0 += x;
+    long s0 = accumulate(p[0].begin(), p[0].end(), 0L);
     return foot + s0 + sf;
-}
-int sizeOf(const PP &p) {
-    int s = 0;
-    for (auto &r : p)
-        for (int x : r)
-            s += x;
-    return s;
 }
 void visit(const PP &p, int tot) {
     long U = Ucur(p);
@@ -143,7 +135,7 @@ string cellDiff(const PP &p, const PP &q) {
 }
 string show(const PP &p) {
     string s;
-    for (auto &r : p) {
+    for (const auto &r : p) {
         s += "[";
         for (size_t j = 0; j < r.size(); j++)
             s += (j ? "," : "") + to_string(r[j]);
@@ -151,7 +143,7 @@ string show(const PP &p) {
     }
     return s;
 }
-int main(int argc, char **argv) {
+int main(int, char **argv) {
     K = atoi(argv[1]);
     RMAX = atoi(argv[2]);
     best.assign(RMAX + 1, LONG_MAX);
@@ -179,7 +171,7 @@ int main(int argc, char **argv) {
     viable[RMAX] = reach[RMAX];
     map<PP, PP> succ; // viable p at R-1 -> a viable successor at R
     for (int R = RMAX; R >= 2; R--)
-        for (auto &p : viable[R])
+        for (const auto &p : viable[R])
             for (auto &q : removals(p))
                 if (reach[R - 1].count(q)) {
                     viable[R - 1].insert(q);
