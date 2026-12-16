@@ -139,19 +139,21 @@ session keeps the hull/tail-gluing/wiring line. Concrete obligations, in order:
 
 ### Large-slack results (Lean, all `k ≥ 2`, i.e. `K = k+1 ≥ 3`)
 
-Proved in `FreshSymbolCut`, `BoxKappaUpper`, `BaseConnectivity`, `LargeSlackKappa`,
-`HammingKappa` (no `sorry`):
+Proved in `FreshSymbolCut`, `BoxKappaUpper`, `BaseConnectivity`,
+`LargeSlackKappa`, `HammingKappa` (no `sorry`):
 
 - `boundary_isGExtraCut_of_connected`: a connected `(g+1)`-set with enough fresh
   symbols has its boundary as a `g`-extra cut.
-- `connected_of_faults_lt_slack`: fewer than `n−k` faults leave `A(n,k)` connected.
-- `gExtraCut_remainder_cap` and `kappa_ge_of_capped_profile`: at slack `m ≥ B0²`,
-  a `g`-extra cut with `|F| ≤ B0·m` has a residual component with `4|C| ≤ B0²`,
-  so the profile bound is needed only on `[g+1, B0²/4]`.
+- `connected_of_faults_lt_slack`: fewer than `n−k` faults leave `A(n,k)`
+  connected.
+- `gExtraCut_remainder_cap` and `kappa_ge_of_capped_profile`: at slack
+  `m ≥ B0²`, a `g`-extra cut with `|F| ≤ B0·m` has a residual component with
+  `4|C| ≤ B0²`, so the profile bound is needed only on `[g+1, B0²/4]`.
 - `kappa_pow_two_closed`: `κ_{2^d−1}(A(n,K)) = 2^d K m − (m+1)E(2^d)` for
   `1 ≤ d ≤ K` and `m ≥ (2^d K)^4`.
-- `kappa_sandwich_large_slack`: `Φ(g+1) ≤ κ_g ≤ H(g+1) ≤ Φ(g+1) + E(g+1) + (g+1)g`
-  for `g+1 ≤ 2^K`, `g+1 ≠ 2^K−1`.
+- `kappa_sandwich_large_slack`:
+  `Φ(g+1) ≤ κ_g ≤ H(g+1) ≤ Φ(g+1) + E(g+1) + (g+1)g` for `g+1 ≤ 2^K`,
+  `g+1 ≠ 2^K−1`.
 - `kappa_plateau`: `κ_{2^K−2} = κ_{2^K−1}`, conditional on `X ≤ K−1` for
   maximum-defect `(2^K−1)`-sets.
 
