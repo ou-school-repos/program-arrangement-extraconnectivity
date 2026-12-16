@@ -647,6 +647,20 @@ checked by \texttt{ProofAudit}.
   \]
   its fixed-$K$ sharp form $O(R)$ and any uniform-in-$K$ bound remain open.
   In particular $O(R/\log R)$ cannot hold at fixed $K$.
+\item \textbf{All-volume projection-deficit decomposition.}  For a last-coordinate
+  slicing with pool $P$, largest slice size $M$, slice sizes $a_s$, and
+  $U(S)=\sum_p|\pi_p(S)|$, the excess over the optimal projection sum splits
+  as
+  \[
+    U(S)-\sigma_{K}(R)
+      =(|P|-M)+\left(M+\sum_s\sigma_{K-1}(a_s)-\sigma_K(R)\right)
+       +\sum_s\left(U(Q_s)-\sigma_{K-1}(a_s)\right).
+  \]
+  Every term is nonnegative: pool containment, Lev--Rudnev Theorem~2.4, and
+  the lower-dimensional projection bound, respectively. This is formalized as
+  \texttt{sigma\_deficit\_decomposition} and audited. The open slope step is
+  to control the cross-slice overlap in the exact collision recurrence by
+  these same terms in the small-deficit regime.
 \item \textbf{Finite alphabet $A(10,5)$.}  The upper bound $\kappa_{25}\le298$
   is proved, and the open target is recorded only as the single statement
   $\kappa_{25}(A(10,5))=298$; no lower bound or equality for all smaller $g$

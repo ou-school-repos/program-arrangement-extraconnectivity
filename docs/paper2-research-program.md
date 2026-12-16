@@ -57,6 +57,14 @@ program: the large proofs and the unresolved slope problem remain in scope.
    `collisionMax_le_of_large_deficit` gives `C_d/Δ = O(K R)`. Observed, not
    proved: `C_max(K,R) < σ_K(R)` for `K = 2,3,4`, `R ≤ 40`
    (`src/cmax_exact.cpp`).
+   The all-volume slice identity
+   `sigma_deficit_decomposition` now writes
+   `U(S)-σ_{K}(R)` as pool excess, the nonnegative Theorem 2.4 partition
+   slack, and the sum of child `σ`-deficits. This identifies the remaining
+   task more precisely: bound the cross-slice overlap in the exact `X`-slice
+   recurrence by those same terms when `0 < Δ < σ_K(R)^2/R`. No such local
+   inequality is proved yet; begin with `K=3` and check candidate bounds before
+   formalizing them.
 
 5. **Finite connectivity lower bounds.** Continue the `A(10,5)` lower-bound
    certification as an active track. The finite residual windows and spectral
