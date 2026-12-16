@@ -18,7 +18,7 @@ Fix two coordinates `p ≠ q` and slice a set `V ⊆ A(n,k)` by the remaining
 * every two-coordinate overlap is at most the collision excess, and the
   collision excess is at most the sum over unordered coordinate pairs.
 
-This is the Lean counterpart of `scripts/check_slice_identity.py`.
+This is the Lean counterpart of `scripts/check_codim2_identities.py`.
 -/
 
 namespace Arrangement
