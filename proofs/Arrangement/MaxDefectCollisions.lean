@@ -1043,7 +1043,7 @@ theorem cross_collisions_le_Xi_of_box_fiber
       have hXi0 : Xi 1 R = 0 := by
         interval_cases R <;>
           simp [Xi, C_constant, E_seq, sum_bit_length, popcount, bit_length,
-            show Nat.size 1 = 1 by decide, show Nat.size 2 = 2 by decide]
+            show Nat.size 1 = 1 by decide]
       rw [hX0, hXi0]
     · have hk1 : 1 ≤ k := by omega
       cases n with

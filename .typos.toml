@@ -18,3 +18,4 @@ nd = "nd"
 [type.lean.extend-words]
 hpe = "hpe"
 hge = "hge"
+fle = "fle"
