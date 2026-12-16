@@ -1,10 +1,10 @@
 // Annealing search for violations of the hull-slope conjecture at fixed (k, R).
 //
-// Maximizes  f(V) = X(V) - C0 - mu*(Dmax - D(V))  over R-sets V of A(n,k), n = k*R
-// (the frozen alphabet).  mu* = mu_diag predicts f <= 0 at mu = mu_diag, where
-// (Dmax, C0) is the top hull point (e.g. a d-box: (E(R), 0)).  A positive f is a
-// counterexample to that value of mu; f == 0 only at the top (and diagonal) points
-// means no violation was found (evidence, not proof).
+// Maximizes  f(V) = X(V) - C0 - mu*(Dmax - D(V))  over R-sets V of A(n,k), n =
+// k*R (the frozen alphabet).  mu* = mu_diag predicts f <= 0 at mu = mu_diag,
+// where (Dmax, C0) is the top hull point (e.g. a d-box: (E(R), 0)).  A positive
+// f is a counterexample to that value of mu; f == 0 only at the top (and
+// diagonal) points means no violation was found (evidence, not proof).
 //
 //   g++ -O2 -std=c++17 -o anneal_slope src/anneal_slope.cpp
 //   ./anneal_slope K R MU DMAX C0 [ITERS=200000] [RESTARTS=20] [SEED=1]
@@ -13,6 +13,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
+#include <numeric>
 #include <random>
 #include <unordered_map>
 #include <unordered_set>
@@ -23,22 +25,22 @@ using Vert = std::vector<int>;
 static int K, R, NSYM;
 
 static uint64_t key(const Vert &v) {
-    uint64_t h = 0;
-    for (int x : v)
-        h = h * 257 + (uint64_t)(x + 1);
-    return h;
+    return std::accumulate(v.begin(), v.end(), uint64_t{0},
+                           [](uint64_t h, int x) {
+                               return h * 257 + static_cast<uint64_t>(x + 1);
+                           });
 }
 
 // returns D and X for the set
 static void eval(const std::vector<Vert> &V, int &D, int &X) {
     std::unordered_set<uint64_t> in;
     in.reserve(V.size() * 2);
-    for (auto &v : V)
-        in.insert(key(v));
+    std::transform(V.begin(), V.end(), std::inserter(in, in.end()),
+                   [](const Vert &v) { return key(v); });
     long sumRoots = 0;
     for (int p = 0; p < K; ++p) {
         std::unordered_set<uint64_t> roots;
-        for (auto &v : V) {
+        for (const auto &v : V) {
             uint64_t h = 0;
             for (int q = 0; q < K; ++q)
                 if (q != p)
@@ -50,17 +52,12 @@ static void eval(const std::vector<Vert> &V, int &D, int &X) {
     D = (int)((long)V.size() * K - sumRoots);
     std::unordered_map<uint64_t, uint32_t> mask; // w -> bitmask of directions
     mask.reserve(V.size() * K * 4);
-    Vert w;
-    for (auto &v : V) {
+    for (const auto &v : V) {
         for (int p = 0; p < K; ++p) {
-            w = v;
+            Vert w = v;
             for (int y = 0; y < NSYM; ++y) {
-                bool used = false;
-                for (int q = 0; q < K; ++q)
-                    if (v[q] == y) {
-                        used = true;
-                        break;
-                    }
+                bool used = std::any_of(v.begin(), v.end(),
+                                        [&](int c) { return c == y; });
                 if (used)
                     continue;
                 w[p] = y;
@@ -79,7 +76,9 @@ static void eval(const std::vector<Vert> &V, int &D, int &X) {
 
 int main(int argc, char **argv) {
     if (argc < 6) {
-        std::fprintf(stderr, "usage: %s K R MU DMAX C0 [ITERS] [RESTARTS] [SEED]\n", argv[0]);
+        std::fprintf(stderr,
+                     "usage: %s K R MU DMAX C0 [ITERS] [RESTARTS] [SEED]\n",
+                     argv[0]);
         return 2;
     }
     K = std::atoi(argv[1]);
@@ -169,7 +168,7 @@ int main(int argc, char **argv) {
             }
         }
     }
-    std::printf("K=%d R=%d mu=%g: best f=%g at (D,X)=(%d,%d)%s\n", K, R, mu, best, bestD, bestX,
-                best > 1e-9 ? "  <-- VIOLATION" : "");
+    std::printf("K=%d R=%d mu=%g: best f=%g at (D,X)=(%d,%d)%s\n", K, R, mu,
+                best, bestD, bestX, best > 1e-9 ? "  <-- VIOLATION" : "");
     return 0;
 }
