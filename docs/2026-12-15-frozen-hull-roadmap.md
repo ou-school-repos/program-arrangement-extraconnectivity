@@ -19,11 +19,11 @@ flowchart TD
     Codim --> Need["OPEN: sub-quadratic slope bound. The quadratic bound μ <= R^2-R is already proved"]
     Need --> Large
     K3 --> Rec["PROVED: last-coordinate slice recurrence D(S) = |S| - |P| + sum of D(Q_s), and the deficit decomposition (all parts nonneg)"]
-    Rec --> Frac["OPEN: power-of-two fracture gap, defect = E(2^d) iff d-box, else at least d-1 below. Needed for the power_of_two_ladder"]
+    Rec --> Frac["PROVED: power-of-two fracture gap, defect = E(2^d) iff d-box, else at least d-1 below (FractureGap.lean). power_of_two_ladder_unconditional in FractureLadder.lean"]
     PG["PROVED: partition gap arithmetic (numbers only)"] --> Frac
     Rec --> Many["PROVED: many-slice case of the fracture gap, and box defect = E(2^d)"]
     Many --> Frac
-    Frac --> Left["OPEN: single-slice, equal-half, k=0 base, and defect = E implies box"]
+    Frac --> Left["PROVED: single-slice, equal-half, many-slice, k=0 base and the converse"]
     K3 --> Glue["PROVED: strict +2 tail-gluing and symbol-connected hull maximizers. This is not graph connectivity"]
     K3 --> Large["OPEN: large-slack profile theorem for k>=3, needs slope bound"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
@@ -37,8 +37,8 @@ flowchart TD
     classDef proved fill:#d8f0d8,stroke:#2a7a2a
     classDef open fill:#f8d8d8,stroke:#a02020,stroke-dasharray:5 5
     classDef idea fill:#eeeeee,stroke:#777777,stroke-dasharray:2 4
-    class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many proved
-    class K3,Glue,Large,BR,Q2,Q3,Need,Frac,Left open
+    class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many,Frac,Left proved
+    class K3,Glue,Large,BR,Q2,Q3,Need open
     class Q1 idea
     class Slice idea
 ```
@@ -73,10 +73,13 @@ flowchart TD
 - **Fracture-gap work (`k ≥ 3`, Research modules):** the exact last-coordinate
   recurrence and deficit decomposition (`HullSliceRecurrence.lean`), the
   power-of-two partition arithmetic (`FractureArith.lean`), and in
-  `FractureGap.lean` the many-slice case and `box_defect` (a d-box of size 2^d
-  has defect exactly E(2^d)). Still open: the single-slice and equal-half cases,
-  the k=0 base, and the converse (maximal defect forces a box). Until these are
-  done `power_of_two_ladder` keeps its `PowerOfTwoFractureGap` hypothesis.
+  `FractureGap.lean` the full `PowerOfTwoFractureGap`
+  (`power_of_two_fracture_gap`: defect = E(2^d) iff d-box, else at least d−1
+  below), by induction on `k` over the number of nonempty slices (single, equal
+  half, unequal pair, three or more). `FractureLadder.lean` then gives
+  `power_of_two_ladder_unconditional`. `Claims.lean` still lists the old
+  hypothesis form; promotion of these Research modules into `Proofs` is the
+  remaining (mechanical) step.
 - **Scan evidence:** exact hull scans at `k=3`, `R ≤ 6` give slope threshold =
   `⌈(R²−R−C_max)/D_max⌉` with `D_max = E(R)`. The one flagged `k=4`, `R=23`
   protrusion is an artifact of a missing mixed-box family
