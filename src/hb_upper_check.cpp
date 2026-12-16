@@ -26,7 +26,7 @@ static long long H(int r, int n, int k) {
 
 int main(int argc, char **argv) {
     const long long maxv = argc > 1 ? atoll(argv[1]) : 2000000;
-    int cases = 0, bad = 0, mismatch = 0;
+    int cases = 0, bad = 0, mismatch = 0, cores = 0, badCore = 0;
     for (int n = 3; n <= 12; n++)
         for (int k = 2; k < n; k++) {
             long long size = 1;
@@ -68,6 +68,41 @@ int main(int argc, char **argv) {
                 }
             };
             const int d = k < n - k ? k : n - k;
+            // Core lemma candidate: U = {x : at least 2 coordinates lie
+            // outside their pool} is connected and has >= 2^d points.  Pools
+            // are {2p,2p+1} for p < d and {d+p} for p >= d.
+            if (k >= 3 && n - k >= 2) {
+                std::vector<char> seen(V.size(), 0);
+                for (int v = 0; v < (int)V.size(); v++) {
+                    int off = 0;
+                    for (int p = 0; p < k; p++) {
+                        const int s = V[v][p];
+                        off += p < d ? s != 2 * p && s != 2 * p + 1 : s != d + p;
+                    }
+                    seen[v] = off < 2; // excluded from the search
+                }
+                long long comps = 0, total = 0;
+                std::vector<int> q;
+                for (int v = 0; v < (int)V.size(); v++) {
+                    if (seen[v])
+                        continue;
+                    q.assign(1, v);
+                    seen[v] = 1;
+                    for (size_t h = 0; h < q.size(); h++)
+                        nbrs(q[h], [&](int u) {
+                            if (!seen[u])
+                                seen[u] = 1, q.push_back(u);
+                        });
+                    comps++;
+                    total += q.size();
+                }
+                cores++;
+                if (comps != 1 || total < 1 << d) {
+                    badCore++;
+                    printf("core n=%d k=%d comps=%lld size=%lld\n", n, k, comps,
+                           total);
+                }
+            }
             for (int r = 1; r <= 1 << d; r++) {
                 std::vector<char> mark(V.size(), 0); // 1 = in S, 2 = in N(S)
                 std::vector<int> S;
@@ -124,4 +159,6 @@ int main(int argc, char **argv) {
         }
     printf("%d cases, %d failures, %d with |N(S)| != H(r)\n", cases, bad,
            mismatch);
+    printf("%d cores (k>=3, n-k>=2), %d disconnected or too small\n", cores,
+           badCore);
 }
