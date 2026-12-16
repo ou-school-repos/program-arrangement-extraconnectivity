@@ -169,9 +169,7 @@ int main(int argc, char **argv) {
             // Deduplicate while keeping size R.
             std::vector<Vert> W;
             std::copy_if(V.begin(), V.end(), std::back_inserter(W),
-                         [&](const Vert &v) {
-                             return seen.insert(v).second;
-                         });
+                         [&](const Vert &v) { return seen.insert(v).second; });
             while (static_cast<int>(W.size()) < R) {
                 Vert v = randomVertex(NSYM);
                 if (seen.insert(v).second)
