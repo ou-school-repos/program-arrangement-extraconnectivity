@@ -90,6 +90,7 @@ lean_lib «Proofs» where
     `Arrangement.KappaSizeCap,
     `Arrangement.FreshSymbolCut,
     `Arrangement.KappaAllG,
+    `Arrangement.LevRudnevDeficit,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,
