@@ -78,6 +78,7 @@ lean_lib «Research» where
     `Arrangement.EseqAttainmentResearch,
     `Arrangement.FractureLadder,
     `Arrangement.KappaSizeCap,
+    `Arrangement.FreshSymbolCut,
     `Arrangement.SliceCertificateResearch,
     `Arrangement.CubeEdgeIsoperimetryResearch,
     `Arrangement.BinaryBoxResearch,
