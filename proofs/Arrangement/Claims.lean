@@ -11,6 +11,7 @@ import Arrangement.AlphabetLocalization
 import Arrangement.AlphabetFreeze
 import Arrangement.DefectCollisionHull
 import Arrangement.HullSymbolDisjoint
+import Arrangement.HullTailGluing
 import Arrangement.SliceCodim2
 import Arrangement.HullFixedK
 import Arrangement.HullK2
@@ -214,6 +215,40 @@ theorem symbol_disjoint_additive {n k : ℕ} (hk : 3 ≤ k)
       DefectVal (V1.card + V2.card) (V1 ∪ V2) =
         DefectVal V1.card V1 + DefectVal V2.card V2 :=
   _root_.Arrangement.symbol_disjoint_additive hk hdisj
+
+/-- **Strict `+2` tail gluing (`k ≥ 3`).** Gluing two finite-hull `R`-sets along
+`k−2` shared tail symbols preserves their defects additively and gains two
+cross-collisions: `C(k,r₁+r₂,d₁+d₂) ≥ C(k,r₁,d₁)+C(k,r₂,d₂)+2`. -/
+theorem tail_gluing_collision_gain {k r1 r2 d1 d2 : ℕ} (hk : 3 ≤ k)
+    (hr1 : 1 ≤ r1) (hr2 : 1 ≤ r2)
+    (h1 : FeasibleDefect k r1 d1) (h2 : FeasibleDefect k r2 d2) :
+    collisionMax k r1 d1 + collisionMax k r2 d2 + 2 ≤
+      collisionMax k (r1 + r2) (d1 + d2) :=
+  _root_.Arrangement.tail_gluing_collisionMax hk hr1 hr2 h1 h2
+
+/-- **Collision maximizers are symbol-connected (`k ≥ 3`).** At any realized
+defect `d`, an `R`-set maximizing cross-collisions cannot split into two
+nonempty symbol-disjoint pieces. (Symbol sharing is weaker than graph
+connectivity.) -/
+theorem collision_max_symbol_connected {k R d : ℕ} (hk : 3 ≤ k)
+    {H : Finset (ArrVertex (k * R) k)} (hHcard : H.card = R)
+    (hHdef : DefectVal R H = d)
+    (hHcoll : cross_collisions H = collisionMax k R d) :
+    SymbolConnected H :=
+  _root_.Arrangement.collisionMax_symbolConnected hk hHcard hHdef hHcoll
+
+/-- **Connected-hull corollary.** A maximum-defect, collision-maximizing
+frozen-hull set is symbol-connected. -/
+theorem max_defect_collisionMax_symbol_connected {k R : ℕ} (hk : 3 ≤ k)
+    (hR : 2 ≤ R)
+    (hex : ∃ V : Finset (ArrVertex (k * R) k), V.card = R)
+    {H : Finset (ArrVertex (k * R) k)} (hHcard : H.card = R)
+    (hHdef : DefectVal R H = maxRealizedDefect k R)
+    (hHcoll : cross_collisions H =
+      collisionMax k R (maxRealizedDefect k R)) :
+    SymbolConnected H :=
+  _root_.Arrangement.maxDefect_collisionMax_symbolConnected hk hR hex
+    hHcard hHdef hHcoll
 
 
 /-! ### Codimension-2 slice identities (`k ≥ 3` structural input) -/

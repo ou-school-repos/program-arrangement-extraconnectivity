@@ -849,18 +849,15 @@ def SymbolConnected {n k : ℕ} (V : Finset (ArrVertex n k)) : Prop :=
     V1.Nonempty → V2.Nonempty → V = V1 ∪ V2 →
       ¬ Disjoint (usedSymbols V1) (usedSymbols V2)
 
-/-- **Connected-hull corollary.** For `k ≥ 3`, any `R`-set in the frozen hull
-that maximizes defect and, among those sets, cross-collisions is
-symbol-connected.  A symbol-disjoint split would lower-bound its collision
-count by `C₁ + C₂`, while tail gluing produces a same-defect competitor with
-at least two additional collisions. -/
-theorem maxDefect_collisionMax_symbolConnected {k R : ℕ} (hk : 3 ≤ k)
-    (_hR : 2 ≤ R)
-    (hex : ∃ V : Finset (ArrVertex (k * R) k), V.card = R)
+/-- **Symbol-connected collision maximizer at any feasible defect.** For
+`k ≥ 3` and `R ≥ 2`, any `R`-set realizing defect `d` and maximizing
+cross-collisions among all `R`-sets of defect `d` is symbol-connected. A
+symbol-disjoint split would give a same-defect competitor with at least two
+additional collisions by tail gluing. -/
+theorem collisionMax_symbolConnected {k R d : ℕ} (hk : 3 ≤ k)
     {H : Finset (ArrVertex (k * R) k)} (hHcard : H.card = R)
-    (hHdef : DefectVal R H = maxRealizedDefect k R)
-    (hHcoll : cross_collisions H =
-      collisionMax k R (maxRealizedDefect k R)) :
+    (hHdef : DefectVal R H = d)
+    (hHcoll : cross_collisions H = collisionMax k R d) :
     SymbolConnected H := by
   classical
   intro H1 H2 h1ne h2ne hHunion hdisj
@@ -894,13 +891,13 @@ theorem maxDefect_collisionMax_symbolConnected {k R : ℕ} (hk : 3 ≤ k)
   have hD2eq : d2 = DefectVal H2.card H2 := by
     dsimp only [d2, DefectVal]
     rw [hW2roots]
-  have hD12 : d1 + d2 = maxRealizedDefect k R := by
+  have hD12 : d1 + d2 = d := by
     calc
       d1 + d2 = DefectVal H1.card H1 + DefectVal H2.card H2 := by
         rw [hD1eq, hD2eq]
       _ = DefectVal (H1.card + H2.card) (H1 ∪ H2) := hDadd.symm
       _ = DefectVal R H := by rw [hRsum, hHunion]
-      _ = maxRealizedDefect k R := hHdef
+      _ = d := hHdef
   have hfeas1 : FeasibleDefect k H1.card d1 := ⟨W1, hW1card, rfl⟩
   have hfeas2 : FeasibleDefect k H2.card d2 := ⟨W2, hW2card, rfl⟩
   have hglue := tail_gluing_collisionMax hk hr1pos hr2pos hfeas1 hfeas2
@@ -917,10 +914,23 @@ theorem maxDefect_collisionMax_symbolConnected {k R : ℕ} (hk : 3 ≤ k)
     exact ⟨hW2card, rfl⟩
   have hHXeq : cross_collisions H = cross_collisions W1 + cross_collisions W2 := by
     rw [hHunion, hXadd, hW1X, hW2X]
-  have hCmax_eq : collisionMax k R (maxRealizedDefect k R) =
+  have hCmax_eq : collisionMax k R d =
       cross_collisions W1 + cross_collisions W2 := by
     rw [← hHcoll, hHXeq]
   rw [hCmax_eq] at hglue
   omega
+
+/-- **Connected-hull corollary.** For `k ≥ 3`, any `R`-set in the frozen hull
+that maximizes defect and, among those sets, cross-collisions is
+symbol-connected. -/
+theorem maxDefect_collisionMax_symbolConnected {k R : ℕ} (hk : 3 ≤ k)
+    (_hR : 2 ≤ R)
+    (_hex : ∃ V : Finset (ArrVertex (k * R) k), V.card = R)
+    {H : Finset (ArrVertex (k * R) k)} (hHcard : H.card = R)
+    (hHdef : DefectVal R H = maxRealizedDefect k R)
+    (hHcoll : cross_collisions H =
+      collisionMax k R (maxRealizedDefect k R)) :
+    SymbolConnected H :=
+  collisionMax_symbolConnected hk hHcard hHdef hHcoll
 
 end Arrangement
