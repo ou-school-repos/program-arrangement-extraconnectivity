@@ -39,6 +39,14 @@ Eddie Cheng, L\'{a}szl\'{o} Lipt\'{a}k, and Daniel Tian.
 \newblock
   \href{https://doi.org/10.1007/978-3-031-05375-7_20}{doi:10.1007/978-3-031-05375-7\_20}.
 
+\bibitem{cheng2022diagnosability}
+Eddie Cheng, Yaping Mao, Ke~Qiu, and Zhizhang Shen.
+\newblock {A general approach to deriving diagnosability results of
+  interconnection networks}.
+\newblock {\em International Journal of Parallel, Emergent and Distributed
+  Systems}, 37(4):369--397, 2022.
+\newblock doi:10.1080/17445760.2022.2060977.
+
 \bibitem{cheng2014edgesurface}
 Eddie Cheng, Ke~Qiu, and Zhizhang Shen.
 \newblock {The edge-centered surface area of the arrangement graph}.

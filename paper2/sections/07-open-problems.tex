@@ -108,6 +108,10 @@ to this conjecture is to prove, for these embedded cube-order witnesses in
 $A(n,k)$, that the outside region is connected and large enough, and then to
 prove the matching lower bound for every admissible cut.
 The benchmark below is the instance $(n,k,g)=(10,5,25)$.
+As a check on that ingredient, an exhaustive breadth-first search over all
+$462$ triples $(n,k,r)$ with $n\le12$ and at most $7\times10^5$ vertices found
+no component smaller than $r$ outside $N[S_r]$
+(\texttt{src/hb\_upper\_check.cpp}). This is a computation, not a proof.
 \end{problem}
 
 \begin{problem}[The $A(10,5)$ benchmark]
@@ -138,7 +142,11 @@ sub-$298$ state on $33\le r\le60$ (minimum $299$ at $r=33$). With this
 target, the only remaining sub-$298$ plain states lie at $27\le r\le32$
 ($584$ states, all with occupied slices of size at most $26$), alongside the
 $R=26$ residual ($461$ states). The $\Phi_{9,4}(q)\ge170$ target is not yet a
-Lean theorem, so these remain arithmetic reductions and roadmap statements. No
+Lean theorem, so these remain arithmetic reductions and roadmap statements. I
+re-ran the whole chain bottom-up in C++
+(\texttt{src/a105\_window\_states.cpp}): it gives $\Phi_{9,4}(q)\ge173$ on
+$27\le q\le60$ and leaves open only the volumes $26$ to $32$, which therefore
+need a finer state than the slice sizes and the size of the projection pool. No
 spectral-tail argument beyond this window is needed for the cascade reduction.
 \end{problem}
 

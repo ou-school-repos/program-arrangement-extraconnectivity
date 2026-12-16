@@ -1,0 +1,111 @@
+// Is N(S_r) really an (r-1)-extra cut of A(n,k)?  S_r = first r points of the
+// binary cube on d = min(k, n-k) coordinates (coordinate i uses symbols 2i,
+// 2i+1; the other coordinates are frozen).  For every 2 <= k < n and
+// 1 <= r <= 2^d with n!/(n-k)! <= MAXV, delete N[S_r] and report the component
+// sizes of what is left.  A line is printed when some component has < r points
+// (then this construction does not give an upper bound at g = r-1).
+//
+// Build: g++ -O3 -std=c++17 -o hb_upper_check src/hb_upper_check.cpp
+// Run:   ./hb_upper_check [MAXV=2000000]
+#include <cstdio>
+#include <cstdlib>
+#include <numeric>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+int main(int argc, char **argv) {
+    const long long maxv = argc > 1 ? atoll(argv[1]) : 2000000;
+    int cases = 0, bad = 0;
+    for (int n = 3; n <= 12; n++)
+        for (int k = 2; k < n; k++) {
+            long long size = 1;
+            for (int i = 0; i < k; i++)
+                size *= n - i;
+            if (size > maxv)
+                continue;
+            std::vector<std::string> V;
+            std::string w;
+            auto gen = [&](auto &&self, unsigned used) -> void {
+                if ((int)w.size() == k) {
+                    V.push_back(w);
+                    return;
+                }
+                for (int s = 0; s < n; s++)
+                    if (!(used >> s & 1)) {
+                        w += char(s);
+                        self(self, used | 1u << s);
+                        w.pop_back();
+                    }
+            };
+            gen(gen, 0);
+            std::unordered_map<std::string, int> id;
+            for (int i = 0; i < (int)V.size(); i++)
+                id[V[i]] = i;
+            auto nbrs = [&](int v, auto &&f) {
+                std::string x = V[v];
+                const unsigned used = std::accumulate(
+                    x.begin(), x.end(), 0u,
+                    [](unsigned acc, char c) { return acc | (1u << c); });
+                for (int p = 0; p < k; p++) {
+                    const char old = x[p];
+                    for (int s = 0; s < n; s++)
+                        if (!(used >> s & 1)) {
+                            x[p] = char(s);
+                            f(id.at(x));
+                        }
+                    x[p] = old;
+                }
+            };
+            const int d = k < n - k ? k : n - k;
+            for (int r = 1; r <= 1 << d; r++) {
+                std::vector<char> mark(V.size(), 0); // 1 = in S, 2 = in N(S)
+                std::vector<int> S;
+                for (int m = 0; m < r; m++) {
+                    std::string x;
+                    for (int i = 0; i < d; i++)
+                        x += char(2 * i + (m >> i & 1));
+                    for (int j = 0; j < k - d; j++)
+                        x += char(2 * d + j);
+                    S.push_back(id.at(x));
+                    mark[S.back()] = 1;
+                }
+                long long boundary = 0;
+                for (int v : S)
+                    nbrs(v, [&](int u) {
+                        if (!mark[u])
+                            mark[u] = 2, boundary++;
+                    });
+                std::vector<char> seen(mark.begin(), mark.end());
+                long long comps = 0, smallest = -1;
+                std::vector<int> q;
+                for (int v = 0; v < (int)V.size(); v++) {
+                    if (seen[v])
+                        continue;
+                    q.assign(1, v);
+                    seen[v] = 1;
+                    for (size_t h = 0; h < q.size(); h++)
+                        nbrs(q[h], [&](int u) {
+                            if (!seen[u])
+                                seen[u] = 1, q.push_back(u);
+                        });
+                    comps++;
+                    if (smallest < 0 || (long long)q.size() < smallest)
+                        smallest = q.size();
+                }
+                cases++;
+                // S itself is connected (a cube initial segment) and has r
+                // points, so only the rest needs checking.
+                if (comps == 0 || smallest < r) {
+                    bad++;
+                    printf(
+                        "n=%d k=%d r=%d |N(S)|=%lld comps=%lld smallest=%lld\n",
+                        n, k, r, boundary, comps, smallest);
+                } else if (comps > 1)
+                    printf("note n=%d k=%d r=%d: %lld components besides S, "
+                           "smallest %lld\n",
+                           n, k, r, comps, smallest);
+            }
+        }
+    printf("%d cases, %d failures\n", cases, bad);
+}

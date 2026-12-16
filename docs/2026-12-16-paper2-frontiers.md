@@ -40,7 +40,10 @@ with box-plus-one-point sets, so lower bounds there). `BL` is `sum_bit_length`,
 | global `2X / (f + Δ²)` | 1.37   | 1.50  | 2.0   | 1.33  |
 | step, best p           | 1.67   | 3.0   | 2.0   | 1.33  |
 
-The best candidate is `f = R·clog₂R`: it is ℕ-valued, and its observed maximum
+**Superseded:** the single-star family below refutes the step form of this 4/3
+candidate. The global form is still open.
+
+The best candidate was `f = R·clog₂R`: it is ℕ-valued, and its observed maximum
 4/3 is the value already forced by the R = 2 example. The conjectured step is
 
     3 Σ b_s ≤ 2 (CL(R) − Σ CL(r_s) + Δ² − Σ Δ_s²)   for some p.
@@ -62,11 +65,12 @@ directions. Hence `X ≤ Σ_p B_p ≤ 2X`. Averaging avoids choosing one coordin
 first, but does not prove the potential inequality.
 
 The extended probe (`slice_step_search 800 1/2`, including non-power-of-two `R`
-and `K=32`; see `docs/2026-12-16-coordinate-averaged-slice-probe.md`) kills the
-coordinate-summed route as a bounded-constant step. At the single-star sizes
-`R=K+1`, the summed ratios grow with `K`: for `K=16,R=17` one has `AVG_CL=10/7`
-and for `K=32,R=33` one has `AVG_CL=31/19`, while `AVG_LG` and `AVG_BL` grow
-like `2(K-1)/log K` and `AVG_E=K-1`.
+and `K=32`; see `docs/2026-12-16-coordinate-averaged-slice-probe.md`) rules out
+a bounded constant for the coordinate-summed `LG`, `E` and `BL` steps (`CL`
+tends to 2 on the star family and survives at constant 2). At the single-star
+sizes `R=K+1`, the summed ratios grow with `K`: for `K=16,R=17` one has
+`AVG_CL=10/7` and for `K=32,R=33` one has `AVG_CL=31/19`, while `AVG_LG` and
+`AVG_BL` grow like `2(K-1)/log K` and `AVG_E=K-1`.
 
 Because the single star is symmetric under all `K` coordinate directions, its
 individual-coordinate ratios are all equal to the averaged ratio:
