@@ -87,7 +87,9 @@ lemma exists_avoiding_two_not_mem {n k : ℕ} (s t : Fin n) (hst : s ≠ t)
   obtain ⟨w, hwW, hwB⟩ := Finset.not_subset.mp hnotsubset
   exact ⟨w, (Finset.mem_filter.mp hwW).2.1, (Finset.mem_filter.mp hwW).2.2, hwB⟩
 
-lemma sliceAt_card_eq_filter_card' {n k : ℕ}
+/-- Local copy of the slice/projection cardinality identity, kept here because
+this research module does not import the state-uniqueness development. -/
+lemma sliceAt_card_eq_filter_card_local {n k : ℕ}
     (S : Finset (ArrVertex n (k + 1))) (s : Fin n) :
     (sliceAt S s).card = (S.filter (fun v => lastSym v = s)).card := by
   classical
@@ -147,7 +149,7 @@ lemma component_slice_boundary_le_faults {m k : ℕ}
       exact ⟨u, huF, by simp [u], by simp [u]⟩
   calc
     (sliceBoundary s (sliceAt C s)).card ≤ (sliceAt F s).card := Finset.card_le_card hsub
-    _ = (F.filter (fun v => lastSym v = s)).card := sliceAt_card_eq_filter_card' F s
+    _ = (F.filter (fun v => lastSym v = s)).card := sliceAt_card_eq_filter_card_local F s
 
 /-! ## Slice partition bookkeeping -/
 
