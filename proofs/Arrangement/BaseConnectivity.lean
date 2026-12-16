@@ -466,4 +466,90 @@ theorem nongiant_bound {n' k : ℕ} (B0 : ℕ) (hB : 1 ≤ B0)
   have : C.card ≤ P.card * H.card := hCP
   nlinarith [sq_nonneg ((H.card : ℤ) - P.card)]
 
+lemma card_arrVertex_eq (n k : ℕ) :
+    Fintype.card (ArrVertex n k) = Nat.descFactorial n k := by
+  let e : ArrVertex n k ≃ (Fin k ↪ Fin n) :=
+    { toFun := fun v => ⟨v.val, v.property⟩
+      invFun := fun e => ⟨e, e.injective⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  rw [Fintype.card_congr e, Fintype.card_embedding_eq]
+  simp
+
+/-- **Large-slack remainder cap.** In `A(n'+1, k+1)` with `k ≥ 2`, `m = n'-k ≥ B₀²`, a
+`g`-extra cut `F` with `|F| ≤ B₀·m` leaves a component `C` of at least `g+1` vertices with
+`4|C| ≤ B₀²`. -/
+theorem gExtraCut_remainder_cap {n' k g : ℕ} (hk : 2 ≤ k) (B0 : ℕ) (hB : 1 ≤ B0)
+    (F : Finset (ArrVertex (n' + 1) (k + 1))) (hcut : IsGExtraCut F g)
+    (hm : B0 ^ 2 ≤ n' - k) (hF : F.card ≤ B0 * (n' - k)) :
+    ∃ C : Finset (ArrVertex (n' + 1) (k + 1)), g + 1 ≤ C.card ∧ 4 * C.card ≤ B0 ^ 2 := by
+  classical
+  set m := n' - k with hmdef
+  have hm1 : 1 ≤ m := by nlinarith
+  -- a light symbol exists
+  obtain ⟨s0, hs0⟩ : ∃ s0 : Fin (n' + 1), (F.filter (fun u => lastSym u = s0)).card < m := by
+    by_contra hcon
+    push Not at hcon
+    have h1 : F.card = ∑ s : Fin (n' + 1), (F.filter (fun u => lastSym u = s)).card :=
+      Finset.card_eq_sum_card_fiberwise (f := lastSym) (fun _ _ => Finset.mem_univ _)
+    have h2 : (n' + 1) • m ≤ ∑ s : Fin (n' + 1), (F.filter (fun u => lastSym u = s)).card := by
+      have := Finset.card_nsmul_le_sum (Finset.univ : Finset (Fin (n' + 1)))
+        (fun s => (F.filter (fun u => lastSym u = s)).card) m (fun s _ => hcon s)
+      simpa using this
+    have h3 : (n' + 1) * m ≤ B0 * m := by simp only [smul_eq_mul] at h2; omega
+    have h4 : n' + 1 ≤ B0 := Nat.le_of_mul_le_mul_right h3 hm1
+    have h5 : B0 ≤ B0 ^ 2 := by nlinarith
+    omega
+  -- a light survivor exists
+  obtain ⟨z0, hz0s, hz0F⟩ : ∃ z0 : ArrVertex (n' + 1) (k + 1), lastSym z0 = s0 ∧ z0 ∉ F := by
+    by_contra hcon
+    push Not at hcon
+    let Ft : Finset (ArrVertex n' k) := Finset.univ.filter (fun q => sliceLift s0 q ∈ F)
+    have hFt : Ft.card ≤ (F.filter (fun v => lastSym v = s0)).card := by
+      apply Finset.card_le_card_of_injOn (sliceLift s0)
+      · intro q hq
+        have : sliceLift s0 q ∈ F := by simpa [Ft] using hq
+        simp [this]
+      · intro x _ y _ h; exact sliceLift_injective s0 h
+    have hall : Ft = Finset.univ := by
+      ext q; simp only [Ft, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+      exact hcon _ (sliceLift_lastSym s0 q)
+    have hc : Ft.card = Nat.descFactorial n' k := by
+      rw [hall, Finset.card_univ, card_arrVertex_eq]
+    have hp : (n' + 1 - k) ^ k ≤ Nat.descFactorial n' k := Nat.pow_sub_le_descFactorial _ _
+    have hp1 : m + 1 ≤ (n' + 1 - k) ^ k := by
+      have : n' + 1 - k = m + 1 := by omega
+      rw [this]
+      calc m + 1 = (m + 1) ^ 1 := by simp
+        _ ≤ (m + 1) ^ k := Nat.pow_le_pow_right (by omega) (by omega)
+    omega
+  -- separated pair; pick one not reachable from z0
+  obtain ⟨x, hx, y, hy, hsep⟩ := hcut.1
+  have hz0T : z0 ∈ Finset.univ \ F := by simpa using hz0F
+  obtain ⟨w, hwT, hw⟩ : ∃ w ∈ Finset.univ \ F, ¬ ReachIn (Finset.univ \ F) z0 w := by
+    by_cases hxr : ReachIn (Finset.univ \ F) z0 x
+    · refine ⟨y, hy, fun hyr => hsep ?_⟩
+      exact (ReachIn.symm hxr).trans hyr
+    · exact ⟨x, hx, hxr⟩
+  let C := componentIn (Finset.univ \ F) w
+  have hCg : g + 1 ≤ C.card := hcut.2 w hwT
+  have hCne : C.Nonempty := ⟨w, Finset.mem_filter.mpr ⟨hwT, Relation.ReflTransGen.refl⟩⟩
+  have hCmem : ∀ v, v ∈ C ↔ v ∈ Finset.univ \ F ∧ ReachIn (Finset.univ \ F) w v := by
+    intro v; simp [C, componentIn]
+  refine ⟨C, hCg, nongiant_bound B0 hB F hm hF C hCne ?_ ?_⟩
+  · intro v hv u hadj
+    by_cases huF : u ∈ F
+    · exact Or.inr huF
+    · left
+      obtain ⟨hvT, hwv⟩ := (hCmem v).mp hv
+      exact (hCmem u).mpr ⟨by simpa using huF,
+        hwv.tail ⟨hvT, by simpa using huF, hadj⟩⟩
+  · intro v hv
+    by_contra hlt
+    push Not at hlt
+    obtain ⟨hvT, hwv⟩ := (hCmem v).mp hv
+    have hvF : v ∉ F := by simpa using hvT
+    have := light_slices_reach hk F s0 (lastSym v) hs0 hlt z0 v hz0s rfl hz0F hvF
+    exact hw (this.trans (ReachIn.symm hwv))
+
 end Arrangement.ExtraConnectivity
