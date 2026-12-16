@@ -97,6 +97,8 @@ lean_lib «Research» where
     `Arrangement.CubeOrderAttainment,
     `Arrangement.SquareShell,
     `Arrangement.SquareShellSet,
+    `Arrangement.SliceStacking,
+    `Arrangement.MaxDefectThree,
     `Arrangement.PlateauClosed,
     `Arrangement.PlateauHamming,
     `Arrangement.SliceCertificateResearch,
