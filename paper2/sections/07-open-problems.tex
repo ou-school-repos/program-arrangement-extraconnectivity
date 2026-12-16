@@ -96,6 +96,17 @@ of $S_r$ is a valid $g$-extra cut and yields the unconditional general upper
 bound $\kappa_g(A(n,k))\le\min_{g+1\le r\le2^d}H_{n,k}(r)$. The missing
 ingredient is exactly that connectivity statement; the matching lower bound
 is a separate open problem.
+
+The reduction from a connected witness $S$ to its open neighborhood
+$N(S)$ as a candidate cut is a standard neighborhood-separator argument in
+$g$-extra connectivity and diagnosability: deleting $N(S)$ separates $S$ from
+the vertices outside $N[S]$. Cheng, Mao, Qiu, and Shen use the corresponding
+$N(S),N[S]$ construction for diagnosability upper bounds
+~\cite[Proposition~3.1 and Corollary~3.1]{cheng2022diagnosability}. The
+elementary separation itself is not the new claim here. What remains specific
+to this conjecture is to prove, for these embedded cube-order witnesses in
+$A(n,k)$, that the outside region is connected and large enough, and then to
+prove the matching lower bound for every admissible cut.
 The benchmark below is the instance $(n,k,g)=(10,5,25)$.
 \end{problem}
 
