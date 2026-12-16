@@ -38,6 +38,7 @@ lean_lib «Proofs» where
     `Arrangement.HullK2All,
     `Arrangement.HullK2Pool,
     `Arrangement.HullK2Kappa,
+    `Arrangement.HullK2Rect,
     `Arrangement.PenaltyExact,
     `Arrangement.Phase,
     `Arrangement.InternalPairs,
