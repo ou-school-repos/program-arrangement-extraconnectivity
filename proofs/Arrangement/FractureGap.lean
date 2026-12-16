@@ -96,6 +96,113 @@ theorem many_slice_deficit (d : ℕ) (S : Finset (ArrVertex n (k + 1))) (hd : 1 
   rw [hS] at hdec hsum hMR hbound ⊢
   omega
 
+/-! ## Boxes of size `2^d` are full products of disjoint pools -/
+
+lemma card_pool_prod {k d : ℕ} (J : Finset (Fin k)) (P : Fin k → Finset (Fin n))
+    (hJ : J.card = d) (h2 : ∀ p ∈ J, (P p).card = 2) (h1 : ∀ p ∉ J, (P p).card = 1) :
+    (Fintype.piFinset P).card = 2 ^ d := by
+  rw [Fintype.card_piFinset, ← Finset.prod_mul_prod_compl J]
+  have hA : ∏ p ∈ J, (P p).card = 2 ^ d := by
+    rw [Finset.prod_congr rfl h2]; simp [hJ]
+  have hB : ∏ p ∈ Jᶜ, (P p).card = 1 := by
+    rw [Finset.prod_congr rfl (fun p hp => h1 p (Finset.mem_compl.mp hp))]; simp
+  rw [hA, hB, mul_one]
+
+/-- A box of size `2^d` is the full product of its pools: every choice function is
+an injective tuple, and `S.image val = piFinset P`. -/
+lemma box_image_eq {k d : ℕ} {S : Finset (ArrVertex n k)} {J : Finset (Fin k)}
+    {P : Fin k → Finset (Fin n)} (hJ : J.card = d) (h2 : ∀ p ∈ J, (P p).card = 2)
+    (h1 : ∀ p ∉ J, (P p).card = 1) (hmem : ∀ v : ArrVertex n k, v ∈ S ↔ ∀ p, v.1 p ∈ P p)
+    (hS : S.card = 2 ^ d) :
+    S.image (fun v : ArrVertex n k => v.1) = Fintype.piFinset P := by
+  have hsub : S.image (fun v : ArrVertex n k => v.1) ⊆ Fintype.piFinset P := by
+    intro f hf
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hf
+    exact Fintype.mem_piFinset.mpr ((hmem v).mp hv)
+  apply Finset.eq_of_subset_of_card_le hsub
+  have hinj : Function.Injective (fun v : ArrVertex n k => v.1) :=
+    fun a b h => Subtype.ext h
+  rw [card_pool_prod J P hJ h2 h1, Finset.card_image_of_injective _ hinj, hS]
+
+lemma box_combos_injective {k d : ℕ} {S : Finset (ArrVertex n k)} {J : Finset (Fin k)}
+    {P : Fin k → Finset (Fin n)} (hJ : J.card = d) (h2 : ∀ p ∈ J, (P p).card = 2)
+    (h1 : ∀ p ∉ J, (P p).card = 1) (hmem : ∀ v : ArrVertex n k, v ∈ S ↔ ∀ p, v.1 p ∈ P p)
+    (hS : S.card = 2 ^ d) (f : Fin k → Fin n) (hf : ∀ p, f p ∈ P p) :
+    Function.Injective f := by
+  have := box_image_eq hJ h2 h1 hmem hS
+  have hmem' : f ∈ S.image (fun v : ArrVertex n k => v.1) := by
+    rw [this]; exact Fintype.mem_piFinset.mpr hf
+  obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp hmem'
+  exact v.2
+
+/-- In a box of size `2^d`, a doubled coordinate `p ∈ J` has root fibers of size ≥ 2
+(swap the `p`-symbol), so `2·|π_p S| ≤ |S|`. -/
+lemma box_two_mul_unique_roots_le {k d : ℕ} {S : Finset (ArrVertex n k)}
+    {J : Finset (Fin k)} {P : Fin k → Finset (Fin n)} (hJ : J.card = d)
+    (h2 : ∀ p ∈ J, (P p).card = 2) (h1 : ∀ p ∉ J, (P p).card = 1)
+    (hmem : ∀ v : ArrVertex n k, v ∈ S ↔ ∀ p, v.1 p ∈ P p) (hS : S.card = 2 ^ d)
+    (p : Fin k) (hp : p ∈ J) : 2 * unique_roots p S ≤ S.card := by
+  have hinj := box_combos_injective hJ h2 h1 hmem hS
+  unfold unique_roots
+  apply Finset.mul_card_image_le_card
+  intro a ha
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp ha
+  have hcard : 1 < (P p).card := by rw [h2 p hp]; norm_num
+  obtain ⟨y, hyP, hyv⟩ := Finset.exists_mem_ne hcard (v.1 p)
+  set w : Fin k → Fin n := Function.update v.1 p y with hw
+  have hwP : ∀ q, w q ∈ P q := by
+    intro q
+    by_cases hq : q = p
+    · subst hq; simpa [hw] using hyP
+    · simpa [hw, Function.update_of_ne hq] using (hmem v).mp hv q
+  have hwinj : Function.Injective w := hinj w hwP
+  let w' : ArrVertex n k := ⟨w, hwinj⟩
+  have hw'S : w' ∈ S := (hmem w').mpr hwP
+  have hne : w' ≠ v := by
+    intro h
+    have := congrArg (fun u : ArrVertex n k => u.1 p) h
+    simp [w', hw] at this
+    exact hyv this
+  have hroot : drop_pos w' p = drop_pos v p := by
+    funext q
+    simp [drop_pos, w', hw, Function.update_of_ne q.2]
+  have hsub : ({v, w'} : Finset (ArrVertex n k)) ⊆
+      S.filter (fun x => drop_pos x p = drop_pos v p) := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact Finset.mem_filter.mpr ⟨hv, rfl⟩
+    · rw [Finset.mem_singleton.mp hx]
+      exact Finset.mem_filter.mpr ⟨hw'S, hroot⟩
+  have := Finset.card_le_card hsub
+  rwa [Finset.card_pair hne.symm] at this
+
+/-- **A box of size `2^d` has maximal defect.** -/
+theorem box_defect {k d : ℕ} (S : Finset (ArrVertex n k)) (hS : S.card = 2 ^ d)
+    (hbox : Claims.PaperLevel.IsBox d S) :
+    Claims.PaperLevel.defect S = E_seq (2 ^ d) := by
+  obtain ⟨J, P, hJ, h2, h1, hmem⟩ := hbox
+  have hup := sum_unique_roots_lower_bound S.card S rfl
+  have hpow : 2 * E_seq (2 ^ d) = d * 2 ^ d := E_seq_pow d
+  have hle : ∀ p : Fin k, 2 * unique_roots p S +
+      (if p ∈ J then S.card else 0) ≤ 2 * S.card := by
+    intro p
+    by_cases hp : p ∈ J
+    · have := box_two_mul_unique_roots_le hJ h2 h1 hmem hS p hp
+      simp only [hp, ite_true]; omega
+    · have := unique_roots_le_card_gen p S
+      simp only [hp, ite_false]; omega
+  have hsum := Finset.sum_le_sum (fun p (_ : p ∈ (Finset.univ : Finset (Fin k))) => hle p)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, smul_eq_mul, Finset.sum_ite_mem, Finset.univ_inter,
+    Finset.sum_const, hJ, smul_eq_mul, ← sum_unique_roots_eq_sum] at hsum
+  have hroots := sum_unique_roots_le_card_mul S
+  unfold Claims.PaperLevel.defect
+  rw [hS] at hup hroots hsum ⊢
+  have hd : d * 2 ^ d = 2 * E_seq (2 ^ d) := hpow.symm
+  have hk : k * (2 * 2 ^ d) = 2 * (2 ^ d * k) := by ring
+  generalize 2 ^ d * k = M at *
+  omega
+
 end
 
 end Arrangement
