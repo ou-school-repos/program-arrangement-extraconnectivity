@@ -283,6 +283,17 @@ theorem cross_collisions_le_pairOverlap_sum {n k : ℕ}
     cross_collisions V ≤ pairOverlapSum V :=
   _root_.Arrangement.cross_collisions_le_pairOverlap_sum V
 
+/-- **Pair-sum upper bound from identities (a), (b).** For `p ≠ q`,
+`I_pq + D_p + D_q ≤ Σ_z(|V_z|² − |V_z|)`. -/
+theorem codim2_pair_overlap_defect_bound {n k : ℕ}
+    (V : Finset (ArrVertex n k)) {p q : Fin k} (hpq : p ≠ q) :
+    (coord_boundary V p ∩ coord_boundary V q).card +
+        (coordDefect V p + coordDefect V q) ≤
+      ∑ z ∈ V.image (fun v => drop2 v p q),
+        ((slice2 V p q z).card * (slice2 V p q z).card -
+          (slice2 V p q z).card) :=
+  _root_.Arrangement.codim2_pair_overlap_defect_bound V hpq
+
 /-- **Unconditional boundary lower bound with a quadratic error.**
 `R·k·m ≤ |∂V| + (m−1)·D(V) + (R²−R)` in every `A(n,k)`. -/
 theorem boundary_lower_edge_collision {n k R : ℕ} (V : Finset (ArrVertex n k))

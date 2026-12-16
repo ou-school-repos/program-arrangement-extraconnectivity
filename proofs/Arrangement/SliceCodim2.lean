@@ -869,4 +869,104 @@ theorem cross_collisions_le_pairOverlap_sum (V : Finset (ArrVertex n k)) :
     _ = pairOverlapSum V := by
         rfl
 
+private lemma slice_term_add_defect_le (V : Finset (ArrVertex n k))
+    {p q : Fin k} (z : {r : Fin k // r ≠ p ∧ r ≠ q} → Fin n)
+    (hrpos : 0 < (slice2 V p q z).card) :
+    ((slice2P V p q z).card * (slice2Q V p q z).card -
+        (slice2P V p q z ∩ slice2Q V p q z).card -
+        (slice2 V p q z).card) +
+      (2 * (slice2 V p q z).card -
+        (slice2P V p q z).card - (slice2Q V p q z).card) ≤
+      (slice2 V p q z).card * (slice2 V p q z).card -
+        (slice2 V p q z).card := by
+  classical
+  set r : ℕ := (slice2 V p q z).card with hr
+  set a : ℕ := (slice2P V p q z).card with ha
+  set b : ℕ := (slice2Q V p q z).card with hb
+  set s : ℕ := (slice2P V p q z ∩ slice2Q V p q z).card with hs
+  set d : ℕ := 2 * (slice2 V p q z).card -
+    (slice2P V p q z).card - (slice2Q V p q z).card with hd
+  have hrpos' : 0 < r := by simpa [hr] using hrpos
+  have ha_le : a ≤ r := by
+    rw [ha, hr]
+    exact Finset.card_image_le
+  have hb_le : b ≤ r := by
+    rw [hb, hr]
+    exact Finset.card_image_le
+  obtain ⟨v, hv⟩ := Finset.card_pos.mp hrpos
+  have ha_pos : 0 < a := by
+    rw [ha]
+    exact Finset.card_pos.mpr ⟨v.1 p, by
+      simp only [slice2P, Finset.mem_image]
+      exact ⟨v, hv, rfl⟩⟩
+  have hb_pos : 0 < b := by
+    rw [hb]
+    exact Finset.card_pos.mpr ⟨v.1 q, by
+      simp only [slice2Q, Finset.mem_image]
+      exact ⟨v, hv, rfl⟩⟩
+  have hs_le_a : s ≤ a := by
+    rw [hs, ha]
+    exact Finset.card_le_card Finset.inter_subset_left
+  have hs_le_ab : s ≤ a * b := by
+    have hb1 : 1 ≤ b := hb_pos
+    have : a * 1 ≤ a * b := Nat.mul_le_mul_left a hb1
+    omega
+  have hd_eq : d = (r - a) + (r - b) := by
+    rw [hd, ha, hb, hr]
+    omega
+  have hu_le_d : r - a ≤ d := by omega
+  have hv_le_one : r - b ≤ r - 1 := by omega
+  have huv_le : (r - a) * (r - b) ≤ d * (r - 1) :=
+    Nat.mul_le_mul hu_le_d hv_le_one
+  have haar : a + (r - a) = r := by omega
+  have hbbr : b + (r - b) = r := by omega
+  have hab_delta : a * b + d ≤ r * r := by
+    nlinarith [huv_le, haar, hbbr, hd_eq]
+  have hr_le_ab : r ≤ a * b := by
+    rw [hr, ← card_pairSet2 V p q z, ha, hb, ← Finset.card_product]
+    exact Finset.card_le_card (pairSet2_subset_product V p q z)
+  have hstep1 : (a * b - s - r) + r ≤ a * b := by
+    by_cases h : r ≤ a * b - s
+    · rw [Nat.sub_add_cancel h]
+      exact Nat.sub_le (a * b) s
+    · have hle : a * b - s ≤ r := le_of_not_ge h
+      have hzero : a * b - s - r = 0 := Nat.sub_eq_zero_of_le hle
+      rw [hzero, Nat.zero_add]
+      exact hr_le_ab
+  have hstep2 : (a * b - s - r) + d + r ≤ a * b + d := by
+    have hcomm : (a * b - s - r) + d + r =
+        ((a * b - s - r) + r) + d := by omega
+    rw [hcomm]
+    exact Nat.add_le_add_right hstep1 d
+  have hL : (a * b - s - r) + d ≤ (a * b + d) - r :=
+    Nat.le_sub_of_add_le hstep2
+  have hR : (a * b + d) - r ≤ r * r - r :=
+    Nat.sub_le_sub_right hab_delta r
+  exact le_trans hL hR
+
+/-- **Pair-sum upper bound from identities (a), (b).** For `p ≠ q`,
+`I_pq + D_p + D_q` is bounded by the sum of `|V_z|² − |V_z|` over the
+codimension-2 slices. Equivalently,
+`I_pq ≤ Σ_z(|V_z|² − |V_z|) − (D_p + D_q)`. -/
+theorem codim2_pair_overlap_defect_bound (V : Finset (ArrVertex n k))
+    {p q : Fin k} (hpq : p ≠ q) :
+    (coord_boundary V p ∩ coord_boundary V q).card +
+        (coordDefect V p + coordDefect V q) ≤
+      ∑ z ∈ V.image (fun v => drop2 v p q),
+        ((slice2 V p q z).card * (slice2 V p q z).card -
+          (slice2 V p q z).card) := by
+  classical
+  let Z := V.image (fun v => drop2 v p q)
+  rw [codim2_boundary_overlap_identity V hpq,
+    codim2_defect_pair_identity V hpq, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro z hz
+  have hzmem : z ∈ V.image (fun v => drop2 v p q) := hz
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hzmem
+  have hvslice : v ∈ slice2 V p q (drop2 v p q) :=
+    Finset.mem_filter.mpr ⟨hv, rfl⟩
+  have hrpos : 0 < (slice2 V p q (drop2 v p q)).card :=
+    Finset.card_pos.mpr ⟨v, hvslice⟩
+  exact slice_term_add_defect_le V (drop2 v p q) hrpos
+
 end Arrangement
