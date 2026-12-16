@@ -56,8 +56,8 @@ Set_, Theorems 2.1 and 2.4. Their partition inequality is equivalent to the
 cube-order minimization theorem, so this was a substantive proof rather than a
 short imported corollary. The Lean development now formalizes the recursive
 cube-order projection function, the redistribution inequality, its induction,
-and the realization of the initial segments as arrangement-graph families.
-The unconditional results are `T24_all`, `Fk_eq_cube`, and
+and the realization of the initial segments as arrangement-graph families. The
+unconditional results are `T24_all`, `Fk_eq_cube`, and
 `maxRealizedDefect_eq_cube`, exposed through `Claims` and checked by
 `ProofAudit`. There is no remaining conditional hypothesis in this spine.
 
@@ -81,9 +81,8 @@ The unconditional results are `T24_all`, `Fk_eq_cube`, and
 
 The completed cube-order theorem suggests a direct next capstone, using the
 already proved `Fam_all`, `FreshSymbolCut`, and `BaseConnectivity` machinery.
-For fixed `K ≥ 3` and `g ≥ 0`, put `A=g+1`, `B₀=KA`, and
-`M=floor(B₀²/4)`. The target is a constant-error estimate, for sufficiently
-large slack `m`,
+For fixed `K ≥ 3` and `g ≥ 0`, put `A=g+1`, `B₀=KA`, and `M=floor(B₀²/4)`. The
+target is a constant-error estimate, for sufficiently large slack `m`,
 
 ```text
 (m+1) σ_K(A) - M(M+K) ≤ κ_g(A(K+m,K))
@@ -92,15 +91,15 @@ large slack `m`,
 
 The upper witness is the nested cube-order family of size `A`: its defect is
 `cube(K,A)`, its root sum is `σ_K(A)`, and its connectivity can be proved from
-the nested last-coordinate slices; fresh symbols then make its boundary a
-valid `g`-extra cut. For the lower estimate, the large-slack remainder cap
-reduces the surviving component to size at most `M`; the all-volume defect
-bound and monotonicity of `σ_K` give its root-sum lower bound, while the
-universal collision estimate absorbs the remaining terms into a constant.
-This would prove
+the nested last-coordinate slices; fresh symbols then make its boundary a valid
+`g`-extra cut. For the lower estimate, the large-slack remainder cap reduces the
+surviving component to size at most `M`; the all-volume defect bound and
+monotonicity of `σ_K` give its root-sum lower bound, while the universal
+collision estimate absorbs the remaining terms into a constant. This would prove
 `κ_g(A(n,K))/n → σ_K(g+1)` for each fixed `K,g`. It is a leading-coefficient
-theorem, not an exact formula for finite slack. The connectivity and monotonicity
-lemmas and the final wiring are not yet proved as this combined theorem.
+theorem, not an exact formula for finite slack. The connectivity and
+monotonicity lemmas and the final wiring are not yet proved as this combined
+theorem.
 
 ## Finite-alphabet theory remains a separate active problem
 

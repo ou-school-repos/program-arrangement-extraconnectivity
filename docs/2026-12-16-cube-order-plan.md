@@ -103,3 +103,19 @@ committed tools, N<=5/6, R<=40):
   sigma*{d-1}(alpha_c(m)), alpha_c monotone in m. alpha is ALSO the slice-size
   function needed for the nested family (phase 4), so it is shared
   infrastructure.
+
+## All-g extra-connectivity (proved 2026-12-16)
+
+`kappa_all_g_sandwich` (`Arrangement/KappaAllG.lean`, `Research`): for `K >= 3`,
+every `g`, and `m >= ((g+1)K)^4`,
+
+`(m+1) sigma_K(g+1) - C(K,g) <= kappa_g(A(K+m,K)) <= (m+1) sigma_K(g+1) - (g+1)K`,
+
+with `C = Rm (Rm + K)`, `Rm = floor(((g+1)K)^2/4)`. Hence
+`kappa_g(A(n,K))/n -> sigma_K(g+1)` for fixed `K`, `g` (the limit itself is a
+remark, not a Lean statement).
+
+Numerical observation, not proved: at `K=3`, `sigma_3 = 27` on `R = 25..27` and
+`3R + C_max` equals 79, 80, 81 (`src/cmax_exact.cpp table 3 24 28`). If
+`kappa_g = min_{r>g} Phi(r)` at large `n`, this is a width-3 plateau
+`kappa_24 = kappa_25 = kappa_26`.
