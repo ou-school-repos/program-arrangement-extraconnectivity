@@ -1,53 +1,108 @@
 #!/usr/bin/env python3
-"""Exact check of |N(S)| = (m+1)P - R + sum_i |dQ_i \\ P| on random sets.
+"""Test the pasted codimension-2 slice identities for A(n,k) (k >= 3).
 
-S in A(n,k), sliced by coordinate p; Q_i = projection words with symbol i
-(words in A(n-1,k-1) over the alphabet minus i), P = union of the Q_i.
-Usage: check_slice_identity.py [n=10] [k=5] [trials=300] [seed=1]
+For V in A(n,k) and coordinates p<q let bdry_p(V) be the vertices w not in V
+obtained from some v in V by replacing coordinate p, and
+  I_pq = |bdry_p(V) & bdry_q(V)|,   z = drop_{p,q}, R_z = |V_z|,
+  P_zp = {v_p : v in V_z}.
+Checks (all for random and structured V):
+  (a) I_pq = sum_z (|P_zp||P_zq| - |P_zp & P_zq| - R_z)
+  (b) D_p + D_q = sum_z (2R_z - |P_zp| - |P_zq|)
+  (c) sum_{r not in {p,q}} D_r = sum_{x,y} D_{k-2}(W_xy), W_xy = {z : (x,y,z) in V}
+  (d) X = sum_{w not in V} (#{p : w in bdry_p} - 1)_+   (X via the score identity)
+  (e) max_pq I_pq <= X <= sum_pq I_pq
+Usage: check_slice_identity.py [K] [N] [TRIALS]
 """
-
+import itertools
 import random
 import sys
 
 
-def nbrs(v, n):
-    s = set(v)
-    return [
-        v[:p] + (y,) + v[p + 1 :] for p in range(len(v)) for y in range(n) if y not in s
-    ]
+def drop(v, p):
+    return v[:p] + v[p + 1:]
+
+
+def drop2(v, p, q):
+    return tuple(v[i] for i in range(len(v)) if i not in (p, q))
+
+
+def check(V, n, k):
+    Vs = set(V)
+    R = len(V)
+    m = n - k
+    bd = []
+    for p in range(k):
+        s = set()
+        for v in V:
+            for x in range(n):
+                w = v[:p] + (x,) + v[p + 1:]
+                if w != v and len(set(w)) == k and w not in Vs:
+                    s.add(w)
+        bd.append(s)
+    allb = set().union(*bd)
+    D = [R - len({drop(v, p) for v in V}) for p in range(k)]
+    Dtot = sum(D)
+    ext = len(allb)
+    X = R * k * m - ext - (m + 1) * Dtot
+    X_alt = sum(max(0, sum(w in b for b in bd) - 1) for w in allb)
+    errs = []
+    if X != X_alt:
+        errs.append(f"(d) X={X} alt={X_alt}")
+    Is = {}
+    for p, q in itertools.combinations(range(k), 2):
+        I = len(bd[p] & bd[q])
+        Is[p, q] = I
+        slices = {}
+        for v in V:
+            slices.setdefault(drop2(v, p, q), []).append(v)
+        sa = 0
+        sb = 0
+        for z, vs in slices.items():
+            Pp = {v[p] for v in vs}
+            Pq = {v[q] for v in vs}
+            sa += len(Pp) * len(Pq) - len(Pp & Pq) - len(vs)
+            sb += 2 * len(vs) - len(Pp) - len(Pq)
+        if I != sa:
+            errs.append(f"(a) pq={p,q} I={I} formula={sa}")
+        if D[p] + D[q] != sb:
+            errs.append(f"(b) pq={p,q} Dp+Dq={D[p] + D[q]} formula={sb}")
+        fib = {}
+        for v in V:
+            fib.setdefault((v[p], v[q]), set()).add(drop2(v, p, q))
+        rest = sum(D[r] for r in range(k) if r not in (p, q))
+        sc = 0
+        for W in fib.values():
+            for r in range(k - 2):
+                sc += len(W) - len({w[:r] + w[r + 1:] for w in W})
+        if rest != sc:
+            errs.append(f"(c) pq={p,q} rest={rest} formula={sc}")
+    if not (max(Is.values()) <= X <= sum(Is.values())):
+        errs.append(f"(e) max I={max(Is.values())} X={X} sum I={sum(Is.values())}")
+    return errs
 
 
 def main():
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-    k = int(sys.argv[2]) if len(sys.argv) > 2 else 5
-    trials = int(sys.argv[3]) if len(sys.argv) > 3 else 300
-    rng = random.Random(int(sys.argv[4]) if len(sys.argv) > 4 else 1)
-    m = n - k
-    bad = 0
+    k = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+    n = int(sys.argv[2]) if len(sys.argv) > 2 else 7
+    trials = int(sys.argv[3]) if len(sys.argv) > 3 else 400
+    random.seed(1)
+    verts = list(itertools.permutations(range(n), k))
+    bad = {}
+    total = 0
     for _ in range(trials):
-        R = rng.randint(2, 30)
-        v0 = tuple(rng.sample(range(n), k))
-        S = {v0}
-        while len(S) < R:
-            S.add(rng.choice(nbrs(rng.choice(list(S)), n)))
-        N = {w for v in S for w in nbrs(v, n)} - S
-        p = k - 1
-        Q = {}
-        for v in S:
-            Q.setdefault(v[p], set()).add(v[:p])
-        P = set().union(*Q.values())
-        total = 0
-        for i, q in Q.items():
-            # neighbours in A(n-1,k-1) on alphabet without symbol i
-            bd = set()
-            for w in q:
-                for x in nbrs(w, n):
-                    if i not in x and x not in q:
-                        bd.add(x)
-            total += len(bd - P)
-        rhs = (m + 1) * len(P) - R + total
-        bad += len(N) != rhs
-    print(f"A({n},{k}) failures {bad} of {trials}")
+        R = random.randint(2, 12)
+        base = random.choice(verts)
+        # clustered sets (neighbours of a seed) give many collisions
+        pool = [v for v in verts if sum(a != b for a, b in zip(v, base)) <= 2]
+        V = random.sample(pool if random.random() < 0.7 else verts, R)
+        total += 1
+        for e in check(V, n, k):
+            bad.setdefault(e[:3], []).append(e)
+    print(f"k={k} n={n} sets={total}")
+    for key, lst in sorted(bad.items()):
+        print(f"{key}: {len(lst)} failures, e.g. {lst[0]}")
+    if not bad:
+        print("all identities and inequalities hold")
     sys.exit(1 if bad else 0)
 
 
