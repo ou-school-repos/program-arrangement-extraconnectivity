@@ -1,0 +1,96 @@
+\section{Open problems}
+\label{sec:p2-frontiers}
+
+The results above leave three active problems. They are not peripheral
+directions: each asks for a specific strengthening of the proved theory, and
+each has a concrete formal or computational starting point.
+
+\begin{problem}[Dimension-uniform slope stability]
+For each fixed dimension $K$, the paper proves
+$\mu^*(K,R)=\Theta_K(R)$. Can the constants be made independent of $K$?
+The diagonal lower scale suggests the sharper candidate
+\[
+  \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right).
+\]
+The current proof sums a two-coordinate overlap estimate over coordinate
+pairs. This loses dimension factors because it counts roots independently
+without accounting for agreement on their shared $K-2$ coordinates.
+Computational local searches over $K=3,\ldots,20$ and $R=8,\ldots,64$
+observed $2X/(R\log_2(R+1)+\Delta^2)\le0.834$ and
+$X/(R\Delta)\le0.53$. These are search observations, not certified
+extremal bounds. A proof of
+\[
+  2X\le R\log_2(R+1)+\Delta^2
+\]
+would give a dimension-uniform $O(R\log R)$ estimate, and an estimate
+$X\le C R\Delta$ for positive $\Delta$ would give a uniform linear
+bound. At powers of two, the fracture gap excludes the smallest deficits, so
+the first inequality would already imply $O(R)$ there.
+\end{problem}
+
+\begin{problem}[Collision maxima and plateaus beyond the ternary range]
+For a closed semi-cube
+\[
+  M=(s+1)^i s^{K-i},\qquad 0\le i<K,
+\]
+the paper proves $\sigma_K(M-d)=\sigma_K(M)$ for $0\le d<s$, and a
+punctured semi-cube gives $C_{\max}(K,M-d)\ge (K-1)d$. The general upper
+bound $C_{\max}(K,M-d)\le(K-1)d$ would follow if every maximum-defect set
+of size $M-d$ were contained in an $M$-point semi-cube. This is the missing
+rigidity statement for $K\ge3$. In dimension two, the exact rectangle
+formula settles the corresponding cases directly.
+
+The available exact search agrees with $C_{\max}(K,M-\delta)=
+\delta(K-1)$ on the following sample:
+\[
+\begin{array}{c|c|c|c}
+ K&M&s&C_{\max}(K,M-\delta),\quad 1\le\delta<s\\ \hline
+ 3&18&2&2\\
+ 3&27&3&2,4\\
+ 3&36&3&2,4\\
+ 3&48&3&2,4\\
+ 3&64&4&2,4,6\\
+ 4&16&2&3\\
+ 4&24&2&3\\
+ 4&36&2&3
+\end{array}
+\]
+These are computational checks, not a classification of all equality cases.
+If the rigidity theorem holds, the boundary identity gives
+$\Phi(M-d)=\Phi(M)+d$ at the corresponding large slack. The further
+extra-connectivity plateau requires a lower bound for all larger component
+volumes in the fault-resilience range; a profile plateau by itself does not
+prove that statement. Above the ternary range, the mixed-box fiber identity
+shows that the collision-maximizing orientation can depend on the side
+lengths, so the global top-collision problem also remains open.
+\end{problem}
+
+\begin{problem}[Finite-alphabet lower bound for $A(10,5)$]
+The frozen-alphabet projection theorem does not settle
+$\Phi_{10,5}(26)$: at this alphabet size, injectivity couples the
+coordinates. The proved construction gives
+$\kappa_{25}(A(10,5))\le298$, and the matching lower bound remains open.
+The spectral estimate handles component sizes $1572$ through $15120$;
+the intermediate interval and the separate $R=26$ residual certificate
+remain to be closed.
+
+A proposed heavy/light last-symbol cascade uses the cut bound $|F|\le297$
+and a heavy threshold of $100$ faults, so there can be at most two heavy
+slices. If one proves the required unrestricted component-remainder bounds
+inside the light slices, together with the cross-slice matching estimates,
+the proposed counting argument reduces the component-size interval to $26$
+through $60$. This is not yet a theorem: the Lean development currently has
+some small-volume $A(8,3)$ and $A(9,4)$ profile bounds and conditional
+slice-profile bridges, but not the full resilience hypotheses needed for
+this cascade. The terminal arithmetic implication (zero, one, or two heavy
+slices gives a remainder cap of at most $60$) is isolated in
+\texttt{A105SizeCap.lean}; the graph-theoretic hypotheses that would feed it
+remain open. The residual $R=26$ through $32$ and fiber-cascade work must
+still be connected to those bounds.
+\end{problem}
+
+The three problems meet at the slicing framework. A dimension-uniform bound
+on slice overlap would sharpen slope stability; a semi-cube rigidity theorem
+would turn the observed collision law into exact profile and connectivity
+plateaus; and finite-alphabet slice-resilience estimates would address the
+injectivity obstruction absent from the frozen grid model.
