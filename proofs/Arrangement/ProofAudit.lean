@@ -9,6 +9,7 @@ import Arrangement.Claims
 import Arrangement.HullK2Profile
 import Arrangement.HullK2All
 import Arrangement.HullSymbolDisjoint
+import Arrangement.HullTailGluing
 import Arrangement.SliceCodim2
 import Arrangement.HullK2Kappa
 import Arrangement.HullK2Rect
@@ -133,6 +134,8 @@ assert_no_sorry Arrangement.Claims.collisions_avoid_adjacent_pairs
 assert_no_sorry Arrangement.Claims.defect_le_induced_edges
 assert_no_sorry Arrangement.Claims.collisions_add_two_defect_le
 assert_no_sorry Arrangement.symbol_disjoint_additive
+assert_no_sorry Arrangement.tail_gluing_collisionMax
+assert_no_sorry Arrangement.maxDefect_collisionMax_symbolConnected
 assert_no_sorry Arrangement.Claims.symbol_disjoint_additive
 assert_no_sorry Arrangement.codim2_boundary_overlap_identity
 assert_no_sorry Arrangement.codim2_defect_pair_identity
