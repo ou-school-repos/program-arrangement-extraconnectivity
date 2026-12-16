@@ -525,8 +525,8 @@ Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
         const int p = pos;
         const int side = sides[static_cast<std::size_t>(p)];
         for (int a = 0; a < side && static_cast<int>(verts.size()) < R; ++a) {
-            cur[static_cast<std::size_t>(p)] =
-                static_cast<unsigned char>(off[static_cast<std::size_t>(p)] + a);
+            cur[static_cast<std::size_t>(p)] = static_cast<unsigned char>(
+                off[static_cast<std::size_t>(p)] + a);
             self(self, pos + 1);
         }
     };
@@ -553,9 +553,8 @@ Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
             for (int q = 0; q < k; ++q) {
                 if (q == p)
                     continue;
-                key = (key << 6) |
-                      static_cast<std::uint64_t>(
-                          v[static_cast<std::size_t>(q)]);
+                key = (key << 6) | static_cast<std::uint64_t>(
+                                       v[static_cast<std::size_t>(q)]);
             }
             proj.insert(key);
         }
@@ -572,21 +571,18 @@ Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
             for (int a = 0; a < side; ++a) {
                 if (a == curDigit)
                     continue;
-                const std::uint64_t sym =
-                    static_cast<std::uint64_t>(
-                        off[static_cast<std::size_t>(p)] + a);
+                const std::uint64_t sym = static_cast<std::uint64_t>(
+                    off[static_cast<std::size_t>(p)] + a);
                 const std::uint64_t mask =
                     ~(static_cast<std::uint64_t>(63) << (6 * p));
-                const std::uint64_t wkey =
-                    (key & mask) | (sym << (6 * p));
+                const std::uint64_t wkey = (key & mask) | (sym << (6 * p));
                 if (members.find(wkey) == members.end())
                     bmult[wkey] |= (1U << p);
             }
         }
     }
     long x = std::accumulate(
-        bmult.begin(), bmult.end(), 0L,
-        [](long acc, const auto &kv) {
+        bmult.begin(), bmult.end(), 0L, [](long acc, const auto &kv) {
             const int m = __builtin_popcount(kv.second);
             return acc + (m > 1 ? static_cast<long>(m - 1) : 0L);
         });
@@ -673,11 +669,9 @@ std::vector<Family> targetedFamilies(int k, int R) {
             if (slots == 0) {
                 if (prod < rl)
                     return;
-                if (std::any_of(seen.begin(), seen.end(),
-                                [&](const auto &pr) {
-                                    return pr.first == prod &&
-                                           pr.second == curSides;
-                                }))
+                if (std::any_of(seen.begin(), seen.end(), [&](const auto &pr) {
+                        return pr.first == prod && pr.second == curSides;
+                    }))
                     return;
                 seen.push_back({prod, curSides});
                 Point pt = mixedBoxInitialProfile(curSides, R);
@@ -685,7 +679,8 @@ std::vector<Family> targetedFamilies(int k, int R) {
                     mixed.points.push_back(pt);
                 return;
             }
-            if (prod > cap / std::max(1, vals[static_cast<std::size_t>(minIdx)]))
+            if (prod >
+                cap / std::max(1, vals[static_cast<std::size_t>(minIdx)]))
                 return;
             for (int i = minIdx; i < static_cast<int>(vals.size()); ++i) {
                 const int a = vals[static_cast<std::size_t>(i)];
@@ -844,8 +839,7 @@ void printFamilySweep(int k, int rmax) {
         }
         // `E_seq R` is a universal upper bound on defect; any realized point
         // attaining it certifies the exact top defect even when R > 2^k.
-        const bool topDefectKnown =
-            gd > 0 && gd == cumulativePopcount(R);
+        const bool topDefectKnown = gd > 0 && gd == cumulativePopcount(R);
         const long gdiagNum = diagX - gx;
         const long gdiagDen = gd;
         for (const Family &f : families) {
