@@ -4,6 +4,34 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric,
+decorations.pathreplacing}
+
+% -- Preprint watermark ---------------------------------------------------
+\usepackage{eso-pic}
+\newcommand{\nocopytext}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
+\AddToShipoutPictureBG{%
+  \put(\LenToUnit{0.5\paperwidth},\LenToUnit{0.955\paperheight}){%
+\makebox(0,0){\nocopytext{\textcolor{gray!25}{\large\textit{Preprint --- not
+peer reviewed}}}}%
+  }%
+  \put(\LenToUnit{0.5\paperwidth},\LenToUnit{0.04\paperheight}){%
+\makebox(0,0){\nocopytext{\textcolor{gray!25}{\large\textit{Preprint --- not
+peer reviewed}}}}%
+  }%
+}
+
+% -- Non-copyable page numbers ---------------------------------------------
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\nocopytext{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\pagestyle{plain}
+
+% -- Theorems --------------------------------------------------------------
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -16,11 +44,15 @@
 \newcommand{\E}{E}
 \newcommand{\bd}{\partial}
 \newcommand{\kappaextra}{\kappa}
+
+% -- Title -----------------------------------------------------------------
 \title{All-Volume Defect, Extra-Connectivity, and Slope Stability\ in Arrangement Graphs}
 \author{Shane Jaroch\\Oakland University}
 \date{\today}
 \begin{document}
 \maketitle
+
+% -- Abstract --------------------------------------------------------------
 \begin{abstract}
 We study the external vertex boundary of subsets of the arrangement graph
 $A(n,K)$, whose vertices are injective $K$-words over an $n$-symbol alphabet.
@@ -38,6 +70,7 @@ global collision optimization beyond the ternary range, and finite-alphabet
 lower bounds including $A(10,5)$.
 \end{abstract}
 
+% -- Main sections ---------------------------------------------------------
 \input{sections/00-introduction}
 \input{sections/01-projection-defect}
 \input{sections/02-fracture-collisions}
@@ -46,6 +79,7 @@ lower bounds including $A(10,5)$.
 \input{sections/05-slope}
 \input{sections/06-frontiers}
 
+% -- Lean 4 section --------------------------------------------------------
 \section*{Machine-checked theorem ledger}
 The formal statements are maintained in the project theorem ledger
 \texttt{proofs/Arrangement/Claims.lean}; checked declarations are audited by
@@ -53,6 +87,8 @@ The formal statements are maintained in the project theorem ledger
 are identified in each section. Computations cited below are reproducible
 checks and are not used as substitutes for the stated proofs.
 
+% -- Citations -------------------------------------------------------------
 \bibliographystyle{plain}
 \bibliography{../paper/references}
+
 \end{document}
