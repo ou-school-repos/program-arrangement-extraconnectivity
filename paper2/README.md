@@ -10,6 +10,6 @@ Build from this directory with:
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper2.tex
 ```
 
-The draft states proved results with their hypotheses and keeps the three
-active frontiers explicit. Computational tables are labeled as evidence, not
-proof. Lean declaration names and the audit file are listed in the manuscript.
+The draft states proved results with their hypotheses and keeps the three active
+frontiers explicit. Computational tables are labeled as evidence, not proof.
+Lean declaration names and the audit file are listed in the manuscript.
