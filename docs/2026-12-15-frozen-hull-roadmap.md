@@ -28,7 +28,7 @@ flowchart TD
     K3 --> Large["OPEN: large-slack profile theorem for k>=3, needs slope bound"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
     Large --> BR["OPEN: κg bridge for k>=3"]
-    BR --> Q1["OPEN: component-size bound"]
+    BR --> Q1["PARTIAL: half-volume component bound is proved for all k (gExtraCut_has_small_component, kappa_ge_of_profile_lower). OPEN: a sharper size cap like k=2 G(n)"]
     BR --> Q2["OPEN: complement connectivity"]
     BR --> Q3["OPEN: general profile lower bound"]
     Q1 --> Z["GOAL: κg(A(n,k)) = Φ at minimizing R"]
@@ -38,7 +38,8 @@ flowchart TD
     classDef open fill:#f8d8d8,stroke:#a02020,stroke-dasharray:5 5
     classDef idea fill:#eeeeee,stroke:#777777,stroke-dasharray:2 4
     class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many proved
-    class K3,Glue,Large,BR,Q1,Q2,Q3,Need,Frac,Left open
+    class K3,Glue,Large,BR,Q2,Q3,Need,Frac,Left open
+    class Q1 idea
     class Slice idea
 ```
 
@@ -103,6 +104,28 @@ upper-bound side needs a candidate whose residual components all meet the
 `k≥3`, the required component-size bound and complement-connectivity arguments
 remain open. In particular, the tail-gluing claim is not a proved substitute for
 either obligation.
+
+### Ownership: the `κg` bridge for `k ≥ 3` is an active track, not future work
+
+Owner: the session that wrote this note (Claude, fracture-gap line); the other
+session keeps the hull/tail-gluing/wiring line. Concrete obligations, in order:
+
+1. **Size cap.** `gExtraCut_has_small_component` already gives a surviving
+   component with `g+1 ≤ |C|` and `2|C| ≤ |V|`, so
+   `κg ≥ min_{g+1 ≤ r ≤ |V|/2} Φ(r)` holds for every `k`. The open part is a
+   sharper cap (the `k=2` proof gets `⌊n²/4⌋` from disjoint projections of two
+   non-adjacent components). Target: the analogous disjointness of
+   `(k−1)`-roots for two non-adjacent disjoint components, giving
+   `|C| ≤ ` a bound far below `|V|/2`.
+2. **Profile lower bound on `[g+1, cap]`.** Needs the slope bound for `k ≥ 3`
+   (Open Wall 1) plus the `n < kR` witness regime; at `R = 2^d` the fracture gap
+   (in progress) is the first usable input.
+3. **Complement connectivity** of the candidate cut (upper bound side). The
+   `A(10,5)` star-breaking cut is the one finished instance; generalising it is
+   the witness work.
+
+Each step gets a Lean statement or a scripted check before the next starts; no
+step is parked as future work.
 
 ## Research target
 
