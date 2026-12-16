@@ -674,7 +674,12 @@ std::vector<Family> targetedFamilies(int k, int R) {
                     }))
                     return;
                 seen.push_back({prod, curSides});
-                Point pt = mixedBoxInitialProfile(curSides, R);
+                // Slice the largest side outermost: the mixed box is then
+                // built as nested full binary sub-boxes, maximizing the
+                // initial-segment defect.  `genMixed` produces nondecreasing
+                // side tuples, so reverse it here.
+                std::vector<int> outerFirst(curSides.rbegin(), curSides.rend());
+                Point pt = mixedBoxInitialProfile(outerFirst, R);
                 if (pt.d >= 0)
                     mixed.points.push_back(pt);
                 return;
