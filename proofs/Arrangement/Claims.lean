@@ -13,6 +13,7 @@ import Arrangement.DefectCollisionHull
 import Arrangement.HullFixedK
 import Arrangement.HullK2
 import Arrangement.EdgeCollision
+import Arrangement.HullK2General
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -232,6 +233,24 @@ theorem collisionMax_two_square {a : ℕ} (ha : 2 ≤ a) :
 theorem slopeThreshold_two_square {a : ℕ} (ha : 2 ≤ a) :
     slopeThreshold 2 (a * a) = a * (a + 1) / 2 :=
   slopeThreshold_two_sq ha
+
+/-- **General `k = 2` hull, every volume `R ≥ 2`.** With `s*` the least integer
+such that `4R ≤ s*²` (`s* = ⌈2√R⌉`): the maximum defect is `2R − s*`, the
+collision count at that defect is `⌊s*²/4⌋ − R`, and the slope threshold is the
+diagonal value `⌈(R²−R−C_max)/D_max⌉`. No assumption that `R` is a square. -/
+theorem slopeThreshold_two_general {R : ℕ} (hR : 2 ≤ R) :
+    slopeThreshold 2 R =
+      (R * R - R - (G (sStar R) - R) + (2 * R - sStar R) - 1) /
+        (2 * R - sStar R) :=
+  slopeThreshold_two hR
+
+theorem maxRealizedDefect_two_general {R : ℕ} (hR : 1 ≤ R) :
+    maxRealizedDefect 2 R = 2 * R - sStar R :=
+  maxRealizedDefect_two hR
+
+theorem collisionMax_two_general {R : ℕ} (hR : 1 ≤ R) :
+    collisionMax 2 R (2 * R - sStar R) = G (sStar R) - R :=
+  collisionMax_two_top hR
 
 /-- **Alphabet localization.** Embedding a set into a larger alphabet
 (`A(n,k) ↪ A(n',k)`, `n ≤ n'`) leaves both the root count (hence the defect) and
