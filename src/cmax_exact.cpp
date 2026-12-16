@@ -110,7 +110,8 @@ static std::string canon(const Set &S, int K, bool markLast) {
     statsblk stats;
     densenauty(g.data(), lab.data(), ptn.data(), orbits.data(), &options,
                &stats, m, n, cg.data());
-    std::string key((const char *)cg.data(), cg.size() * sizeof(graph));
+    std::string key(reinterpret_cast<const char *>(cg.data()),
+                    cg.size() * sizeof(graph));
     key += char(R);
     key += char(ns);
     return key;
