@@ -331,8 +331,8 @@ are diagnostic evidence only.
 These propositions are motivated by classical compression and isoperimetric
 results, but are not direct applications of them. Harper's
 edge-isoperimetric theorem \cite{harper1966optimal} handles the binary cube,
-and Bollob\'{a}s--Leader develop compression methods for product graphs
-\cite{bollobas1991vertex}. An arrangement graph is instead the induced graph on
+and Bollob\'{a}s--Leader develop generalized compression operators for
+product graphs \cite{bollobas1991vertex}. An arrangement graph is instead the induced graph on
 injective words: the allowed symbols in a coordinate fiber depend on the
 symbols already used by the other coordinates. A product compression can
 therefore leave the set of injective words or change overlaps between root
@@ -342,16 +342,22 @@ Section~\ref{subsec:finite-alphabet-obstruction}. The Kruskal-Katona shadow theo
 about uniform set systems (binary layers of the hypercube); it is not by
 itself sufficient for the $n$-ary transfer required here (see the discussion
 of this citation issue in the proof-sketch notes accompanying this project).
-For comparison, Lev and Rudnev prove that initial segments of the cube order
-minimize the sum of coordinate-hyperplane projection sizes in every dimension
-and at every finite volume~\cite{lev2018projections}. Their paper relates this
-projection problem to the earlier grid edge-isoperimetric theorem of
-Bollob\'{a}s and Leader~\cite{bollobas1991grid}. In the frozen alphabet
-$A(KR,K)$, the encoding $x_p\mapsto Kx_p+p$ makes injectivity automatic, so
-this theorem determines the exact maximum defect there. Both Theorem~2.4 of
-Lev--Rudnev and the resulting all-$K$ attainment are now formalized
-unconditionally in Lean (\texttt{T24\_all}, \texttt{Fk\_eq\_cube},
-\texttt{maxRealizedDefect\_eq\_cube}). This does not settle the
+For comparison, Lev and Rudnev prove (Theorem~2.1) that initial segments of
+the cube order minimize the sum of coordinate-hyperplane projection sizes in
+every dimension and at every finite volume~\cite{lev2018projections}; their
+recursion~(9) defines the corresponding values $\sigma_n(m)$.  Their
+Lemma~2.3 and Theorem~2.4 give the projection-partition inequality
+$\sigma_n(m_1+\cdots+m_s)\le \sigma_{n-1}(m_1)+\cdots+\sigma_{n-1}(m_s)
++\max_i m_i$.  They relate this projection problem to the earlier grid
+edge-isoperimetric theorem of Bollob\'{a}s and Leader
+\cite{bollobas1991grid}, specifically Theorem~15, which identifies the
+cube-order initial segments as maximizing the edge-interior in $[k]^n$.  In
+the frozen alphabet $A(KR,K)$, the encoding $x_p\mapsto Kx_p+p$ makes
+injectivity automatic, so the projection-minimization theorem determines the
+exact maximum defect there.  We formalize the arithmetic definition of
+$\sigma_n$, Lemma~2.3, and Theorem~2.4 of Lev--Rudnev, together with the
+resulting all-$K$ attainment, unconditionally in Lean (\texttt{T24\_all},
+\texttt{Fk\_eq\_cube}, \texttt{maxRealizedDefect\_eq\_cube}). This does not settle the
 small-alphabet profile or the collision tie-break among maximum-defect sets;
 the finite-alphabet obstruction is discussed in
 Section~\ref{subsec:finite-alphabet-obstruction}.
