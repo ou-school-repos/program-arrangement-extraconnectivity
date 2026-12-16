@@ -34,6 +34,7 @@
 #include <numeric>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace {
@@ -492,6 +493,107 @@ Point cubeMaskProfile(int d, const std::vector<unsigned> &set) {
     return {static_cast<long>(d) * static_cast<long>(set.size()) - roots, x};
 }
 
+// Exact profile of the lexicographically first R vertices of a product box
+// with pairwise-disjoint symbol pools of sizes `sides[0],...,sides[k-1]`.
+// External neighbors that use a symbol outside its coordinate pool have
+// boundary multiplicity one, so only within-product replacements can create
+// cross-collisions; those are computed exactly below.
+Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
+    const int k = static_cast<int>(sides.size());
+    if (k <= 0 || k > MAXK)
+        return {-1, -1};
+    std::array<int, MAXK> off{};
+    int nsym = 0;
+    for (int p = 0; p < k; ++p) {
+        if (sides[static_cast<std::size_t>(p)] <= 0)
+            return {-1, -1};
+        off[static_cast<std::size_t>(p)] = nsym;
+        nsym += sides[static_cast<std::size_t>(p)];
+    }
+    if (nsym >= 64)
+        return {-1, -1};
+    std::vector<std::array<unsigned char, MAXK>> verts;
+    verts.reserve(static_cast<std::size_t>(R));
+    std::array<unsigned char, MAXK> cur{};
+    auto dfs = [&](auto &&self, int pos) -> void {
+        if (static_cast<int>(verts.size()) >= R)
+            return;
+        if (pos == k) {
+            verts.push_back(cur);
+            return;
+        }
+        const int p = pos;
+        const int side = sides[static_cast<std::size_t>(p)];
+        for (int a = 0; a < side && static_cast<int>(verts.size()) < R; ++a) {
+            cur[static_cast<std::size_t>(p)] =
+                static_cast<unsigned char>(off[static_cast<std::size_t>(p)] + a);
+            self(self, pos + 1);
+        }
+    };
+    dfs(dfs, 0);
+    if (static_cast<int>(verts.size()) != R)
+        return {-1, -1};
+    auto encode = [&](const std::array<unsigned char, MAXK> &v) {
+        std::uint64_t key = 0;
+        for (int p = 0; p < k; ++p)
+            key |= static_cast<std::uint64_t>(v[static_cast<std::size_t>(p)])
+                   << (6 * p);
+        return key;
+    };
+    std::unordered_set<std::uint64_t> members;
+    members.reserve(verts.size() * 2);
+    std::transform(verts.begin(), verts.end(),
+                   std::inserter(members, members.end()), encode);
+    long roots = 0;
+    for (int p = 0; p < k; ++p) {
+        std::unordered_set<std::uint64_t> proj;
+        proj.reserve(verts.size() * 2);
+        for (const auto &v : verts) {
+            std::uint64_t key = 0;
+            for (int q = 0; q < k; ++q) {
+                if (q == p)
+                    continue;
+                key = (key << 6) |
+                      static_cast<std::uint64_t>(
+                          v[static_cast<std::size_t>(q)]);
+            }
+            proj.insert(key);
+        }
+        roots += static_cast<long>(proj.size());
+    }
+    std::unordered_map<std::uint64_t, unsigned> bmult;
+    for (const auto &v : verts) {
+        const std::uint64_t key = encode(v);
+        for (int p = 0; p < k; ++p) {
+            const int side = sides[static_cast<std::size_t>(p)];
+            const int curDigit =
+                static_cast<int>(v[static_cast<std::size_t>(p)]) -
+                off[static_cast<std::size_t>(p)];
+            for (int a = 0; a < side; ++a) {
+                if (a == curDigit)
+                    continue;
+                const std::uint64_t sym =
+                    static_cast<std::uint64_t>(
+                        off[static_cast<std::size_t>(p)] + a);
+                const std::uint64_t mask =
+                    ~(static_cast<std::uint64_t>(63) << (6 * p));
+                const std::uint64_t wkey =
+                    (key & mask) | (sym << (6 * p));
+                if (members.find(wkey) == members.end())
+                    bmult[wkey] |= (1U << p);
+            }
+        }
+    }
+    long x = std::accumulate(
+        bmult.begin(), bmult.end(), 0L,
+        [](long acc, const auto &kv) {
+            const int m = __builtin_popcount(kv.second);
+            return acc + (m > 1 ? static_cast<long>(m - 1) : 0L);
+        });
+    const long d = static_cast<long>(R) * k - roots;
+    return {d, x};
+}
+
 // Family profiles below use explicit formulas for D and X; each formula is
 // documented at its construction site. All comparisons are exact integers.
 std::vector<Family> targetedFamilies(int k, int R) {
@@ -538,6 +640,66 @@ std::vector<Family> targetedFamilies(int k, int R) {
     genBoxes(genBoxes, rl, k, 1);
     if (!boxes.points.empty())
         out.push_back(std::move(boxes));
+
+    // F2b: lex initial segments of mixed product boxes with near-balanced
+    // side lengths around R^(1/k).  These target volumes above 2^k where
+    // exact-factor boxes and binary near-box punctures are too sparse (for
+    // example the punctured (3,2,2,2) box at k=4, R=23).
+    if (k >= 3 && R > (1 << k) && k <= MAXK) {
+        Family mixed{"mixed_box_initial_segments", {}};
+        auto powCapped = [&](int base, long cap) {
+            long p = 1;
+            for (int i = 0; i < k; ++i) {
+                if (p > cap / base)
+                    return cap + 1;
+                p *= base;
+            }
+            return p;
+        };
+        int root = 1;
+        while (powCapped(root + 1, rl) <= rl)
+            ++root;
+        std::vector<int> vals;
+        for (int a = root; a <= root + 2; ++a)
+            if (a >= 1)
+                vals.push_back(a);
+        const long cap = rl + rl / 3 + 4;
+        std::vector<int> mixedSides;
+        std::vector<std::pair<long, std::vector<int>>> seen;
+        auto genMixed = [&](auto &&self, int slots, long prod, int minIdx,
+                            std::vector<int> &curSides) -> void {
+            if (prod > cap)
+                return;
+            if (slots == 0) {
+                if (prod < rl)
+                    return;
+                if (std::any_of(seen.begin(), seen.end(),
+                                [&](const auto &pr) {
+                                    return pr.first == prod &&
+                                           pr.second == curSides;
+                                }))
+                    return;
+                seen.push_back({prod, curSides});
+                Point pt = mixedBoxInitialProfile(curSides, R);
+                if (pt.d >= 0)
+                    mixed.points.push_back(pt);
+                return;
+            }
+            if (prod > cap / std::max(1, vals[static_cast<std::size_t>(minIdx)]))
+                return;
+            for (int i = minIdx; i < static_cast<int>(vals.size()); ++i) {
+                const int a = vals[static_cast<std::size_t>(i)];
+                if (prod > cap / a)
+                    continue;
+                curSides.push_back(a);
+                self(self, slots - 1, prod * a, i, curSides);
+                curSides.pop_back();
+            }
+        };
+        genMixed(genMixed, k, 1, 0, mixedSides);
+        if (!mixed.points.empty())
+            out.push_back(std::move(mixed));
+    }
 
     // F3a: Q_r x S_diag(t), with Q_r the full binary r-cube. If q=2^r,
     // R=q*t, D=t*E(q), X=q*t(t-1).
@@ -680,8 +842,10 @@ void printFamilySweep(int k, int rmax) {
                 gx = p.x;
             }
         }
+        // `E_seq R` is a universal upper bound on defect; any realized point
+        // attaining it certifies the exact top defect even when R > 2^k.
         const bool topDefectKnown =
-            gd > 0 && R <= (1 << k) && gd == cumulativePopcount(R);
+            gd > 0 && gd == cumulativePopcount(R);
         const long gdiagNum = diagX - gx;
         const long gdiagDen = gd;
         for (const Family &f : families) {
