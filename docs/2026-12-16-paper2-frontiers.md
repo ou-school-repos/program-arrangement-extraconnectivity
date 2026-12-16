@@ -24,10 +24,11 @@ the composable inequality
     2 Σ b_s ≤ C (R lg R − Σ r_s lg r_s + Δ² − Σ Δ_s²)   for some p
 
 telescopes to `2X ≤ C (R lg R + Δ²)`: `Δ² ≥ Σ Δ_s²` because
-`sigma_deficit_decomposition` gives `Δ ≥ Σ Δ_s`, and singletons have `X = Δ = 0`.
-The largest best-coordinate ratio found was 0.89 (at K = 2; 0.66 for K ≥ 3), so no counterexample to C = 1. The variant
-`Σ_{s≠s0} b_s ≤ C ((R − r_{s0}) lg R + Δ_{s0})` reached 1.67, so it needs
-C > 1. This is a short local search; it is weak at large K and R.
+`sigma_deficit_decomposition` gives `Δ ≥ Σ Δ_s`, and singletons have
+`X = Δ = 0`. The largest best-coordinate ratio found was 0.89 (at K = 2; 0.66
+for K ≥ 3), so no counterexample to C = 1. The variant
+`Σ_{s≠s0} b_s ≤ C ((R − r_{s0}) lg R + Δ_{s0})` reached 1.67, so it needs C > 1.
+This is a short local search; it is weak at large K and R.
 
 ## 2. Semi-cube plateaus: closed for K ≥ 3
 
@@ -40,9 +41,8 @@ Proved in Lean, with wrappers in `Claims`:
   (`list_rigidity`, `SemicubeList.lean`);
 - a maximum-defect set of volume `M−d` lies in a disjoint-pool box of size `M`,
   so `C_max(K, M−d) = (K−1) d` (`SemicubeBox.lean`);
-- for `m ≥ (MK)^4`: `Φ(M−d) = Φ(M) + d`, and
-  `κ_g(A(K+m,K)) = (m+1) σ_K(M) − MK` for every `M−s ≤ g < M`
-  (`SemicubeKappa.lean`).
+- for `m ≥ (MK)^4`: `Φ(M−d) = Φ(M) + d`, and `κ_g(A(K+m,K)) = (m+1) σ_K(M) − MK`
+  for every `M−s ≤ g < M` (`SemicubeKappa.lean`).
 
 Scope is K ≥ 3. The list statement with `d > 0` is false for K = 2
 (`semicube_rigidity_check 2 400 2`); the K = 2 plateau is not covered here.
