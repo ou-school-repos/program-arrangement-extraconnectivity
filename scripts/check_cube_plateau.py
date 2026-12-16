@@ -7,6 +7,7 @@ R = 2^k-1 and 2^k, against the formulas  |bd Q_k| = k*2^(k-1)*(m-1)  and
 checked (exhaustive search is too large): score identity with E and X(HB).
 Usage: check_cube_plateau.py [N=7]
 """
+
 import itertools
 import sys
 
@@ -23,7 +24,7 @@ def boundary(S, k, n):
             for y in range(n):
                 if y in v:
                     continue
-                w = v[:p] + (y,) + v[p + 1:]
+                w = v[:p] + (y,) + v[p + 1 :]
                 if w not in Sset:
                     out.add(w)
     return len(out)
@@ -39,7 +40,7 @@ def main():
     q = k * 2 ** (k - 1) * (m - 1)
     print(f"formula |bd Q_2| = {q}; |bd HB_3| claim = {q + 1}")
     for kk in (3, 4):
-        R = 2 ** kk
+        R = 2**kk
         mm = 5
         qb = kk * 2 ** (kk - 1) * (mm - 1)
         # HB_{R-1}: D = E(R-1), X claimed = kk-1; score identity gives boundary
