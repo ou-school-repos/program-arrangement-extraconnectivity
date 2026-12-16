@@ -42,13 +42,23 @@ defect form.
 
 ## Sub-quadratic slope thread (active, Paper 2)
 
-Open: bound on `C_d - C_max` below `R^2 - R` for k >= 3
-(docs/2026-12-15-frozen-hull-roadmap.md). Tool to write: exact `C_max(K,R)`
-(collision tie-break among max-defect sets) for small K and R above `3*2^(K-1)`;
-this also tests the unverified anisotropy claim (K=3, R=14, pool sides 3 x 2:
-two max-defect slices with collision counts 3 and 4). Note
-`SliceBoxFiber.box_fiber_collision_bound` is an inequality, not the equality
-another session's paste claimed.
+Finding (2026-12-16): for fixed `K >= 2` the slope threshold `mu*(K,R)` is
+linear in `R`, so the target `O(R/log R)` cannot hold at fixed `K`.
+
+- Proved (`Arrangement/LevRudnevSlope.lean`): `2 X <= (sum_p |pi_p|)^2`, hence
+  `2 C_max <= sigma_K(R)^2`, and
+  `2 (R^2 - R) <= sigma_K(R)^2 + 2 mu* cube(K,R)`.
+- Since `cube(K,R) <= K R` and `sigma_K(R) ~ K R^(1-1/K)`, this gives
+  `mu* >= (1 - o(1)) R / K` as `R` grows with `K` fixed. The `o(1)` asymptotic
+  is a paper-level step, not formalized.
+- `src/cmax_exact.cpp` computes `C_max` exactly from the slice structure of
+  maximum-defect sets (matches brute force at K=2, R=5..8 and K=3, R=5,6). For
+  K=2,3,4 and R<=40, `C_max <= 12`.
+- `O(R/log R)` is still consistent with the binary range (`R <= 2^K`), where
+  `K >= log2 R`.
+
+Open: an upper bound on `mu*` below `R^2`. The natural target is `O(R)` for
+fixed `K`, which needs `C_d - C_max = O(R (D_max - d))` below the top.
 
 ## Negative result: unit-removal induction on R does not work
 
