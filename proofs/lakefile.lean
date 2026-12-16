@@ -67,6 +67,7 @@ lean_lib «Proofs» where
     `Arrangement.CollisionBoundClosed,
     `Arrangement.KappaRangeClosed,
     `Arrangement.DefectRecursionBound,
+    `Arrangement.CubeOrderPartition,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,
   ]
@@ -103,6 +104,7 @@ lean_lib «Research» where
     `Arrangement.MaxDefectThree,
     `Arrangement.LevRudnevSigma,
     `Arrangement.LevRudnevChain,
+    `Arrangement.LevRudnevRec,
     `Arrangement.PlateauClosed,
     `Arrangement.PlateauHamming,
     `Arrangement.SliceCertificateResearch,
