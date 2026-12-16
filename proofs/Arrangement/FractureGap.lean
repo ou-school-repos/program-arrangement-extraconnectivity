@@ -332,6 +332,92 @@ lemma box_inter_le_half {k e : ℕ} {Q1 Q2 : Finset (ArrVertex n k)}
         Nat.mul_le_mul hhalf hrest
     _ = 2 ^ e := hP1
 
+/-! ## Basic facts feeding the induction -/
+
+lemma defect_le_E {m : ℕ} (W : Finset (ArrVertex n m)) :
+    Claims.PaperLevel.defect W ≤ E_seq W.card := by
+  have := sum_unique_roots_lower_bound W.card W rfl
+  unfold Claims.PaperLevel.defect
+  omega
+
+lemma defect_empty {m : ℕ} : Claims.PaperLevel.defect (∅ : Finset (ArrVertex n m)) = 0 := by
+  simp [Claims.PaperLevel.defect]
+
+/-- Singletons are `0`-boxes. -/
+lemma isBox_zero_of_card_one {m : ℕ} {S : Finset (ArrVertex n m)} (h : S.card = 1) :
+    Claims.PaperLevel.IsBox 0 S := by
+  obtain ⟨v, rfl⟩ := Finset.card_eq_one.mp h
+  refine ⟨∅, fun p => {v.1 p}, by simp, by simp, by simp, ?_⟩
+  intro w
+  simp only [Finset.mem_singleton, Finset.mem_singleton]
+  constructor
+  · rintro rfl p; rfl
+  · intro hw; exact Subtype.ext (funext hw)
+
+lemma card_le_one_arr_zero (S : Finset (ArrVertex n 0)) : S.card ≤ 1 := by
+  apply Finset.card_le_one.mpr
+  intro a _ b _
+  exact Subtype.ext (funext fun i => i.elim0)
+
+/-- Exact decomposition of the deficit along the last coordinate, without
+truncated subtraction on the left. -/
+lemma delta_decomp (S : Finset (ArrVertex n (k + 1))) :
+    E_seq S.card = Claims.PaperLevel.defect S +
+      (((projectionPool S).card - maxSliceSize S) +
+        (E_seq S.card - ((S.card - maxSliceSize S) + ∑ s : Fin n, E_seq (sliceAt S s).card)) +
+        ∑ s : Fin n, (E_seq (sliceAt S s).card - Claims.PaperLevel.defect (sliceAt S s))) := by
+  obtain ⟨-, -, hdec⟩ := deficit_slice_decomposition S
+  have hD := defect_le_E S
+  unfold Claims.PaperLevel.defect at hD ⊢
+  omega
+
+/-! ## The induction step, by number of nonempty slices -/
+
+/-- Induction hypothesis shape, one coordinate lower. -/
+def GapIH (n k : ℕ) : Prop :=
+  ∀ (d : ℕ) (W : Finset (ArrVertex n k)), W.card = 2 ^ d → ¬ Claims.PaperLevel.IsBox d W →
+    Claims.PaperLevel.defect W + max 1 (d - 1) ≤ E_seq (2 ^ d)
+
+lemma slice_card_sum_single (S : Finset (ArrVertex n (k + 1))) (s0 : Fin n)
+    (hz : ∀ s, s ≠ s0 → sliceAt S s = ∅) : (sliceAt S s0).card = S.card := by
+  rw [← sum_card_sliceAt S, Finset.sum_eq_single s0]
+  · intro s _ hs; rw [hz s hs]; rfl
+  · intro h; exact absurd (Finset.mem_univ _) h
+
+lemma mem_iff_single (S : Finset (ArrVertex n (k + 1))) (s0 : Fin n)
+    (hz : ∀ s, s ≠ s0 → sliceAt S s = ∅) (v : ArrVertex n (k + 1)) :
+    v ∈ S ↔ lastSym v = s0 ∧ projLast v ∈ sliceAt S s0 := by
+  rw [mem_iff_slice S v]
+  by_cases h : lastSym v = s0
+  · rw [h]; simp
+  · rw [hz _ h]; simp [h]
+
+theorem case_single (IH : GapIH n k) {d : ℕ} (S : Finset (ArrVertex n (k + 1)))
+    (hS : S.card = 2 ^ d) (hnb : ¬ Claims.PaperLevel.IsBox d S) (s0 : Fin n)
+    (hz : ∀ s, s ≠ s0 → sliceAt S s = ∅) :
+    Claims.PaperLevel.defect S + max 1 (d - 1) ≤ E_seq (2 ^ d) := by
+  have hQ : (sliceAt S s0).card = 2 ^ d := (slice_card_sum_single S s0 hz).trans hS
+  have hQnb : ¬ Claims.PaperLevel.IsBox d (sliceAt S s0) := fun hb =>
+    hnb (isBox_lift_single s0 (mem_iff_single S s0 hz) hb)
+  have hih := IH d _ hQ hQnb
+  have hdec := delta_decomp S
+  have hMge : 2 ^ d ≤ maxSliceSize S := hQ ▸ slice_card_le_max S s0
+  have hPle : (projectionPool S).card ≤ 2 ^ d := hS ▸ card_pool_le S
+  have hsumE : ∑ s : Fin n, E_seq (sliceAt S s).card = E_seq (2 ^ d) := by
+    rw [Finset.sum_eq_single s0, hQ]
+    · intro s _ hs; rw [hz s hs]; rfl
+    · intro h; exact absurd (Finset.mem_univ _) h
+  have hsumD : ∑ s : Fin n, (E_seq (sliceAt S s).card - Claims.PaperLevel.defect (sliceAt S s))
+      = E_seq (2 ^ d) - Claims.PaperLevel.defect (sliceAt S s0) := by
+    rw [Finset.sum_eq_single s0, hQ]
+    · intro s _ hs; rw [hz s hs]; simp [defect_empty, E_seq]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  rw [hS] at hdec
+  rw [hsumE, hsumD] at hdec
+  have hdQ := defect_le_E (sliceAt S s0)
+  rw [hQ] at hdQ
+  omega
+
 end
 
 end Arrangement
