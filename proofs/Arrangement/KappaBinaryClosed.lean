@@ -50,7 +50,7 @@ theorem eventual_hamming_exact {N K R : ℕ}
         Nat.pow_le_pow_right (by norm_num) h.2
       omega
   show boundary_profile R N K = hamming_profile R N K
-  refine (eventual_hamming_exact_iff_collisions (R := R) (n := N) (k := K)
+  refine (_root_.Arrangement.eventual_hamming_exact_iff (R := R) (n := N) (k := K)
     h hlarge).mpr ?_
   intro V hV hVr W hW hWext hWr
   by_cases hK : 1 ≤ K

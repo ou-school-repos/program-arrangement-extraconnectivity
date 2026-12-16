@@ -88,7 +88,7 @@ lemma ham_set_bound {n K R0 : ℕ} (hK : 3 ≤ K) (hR0 : R0 ≤ 2 ^ K)
   have hlow := sum_unique_roots_lower_bound (R0 + 1) S0 hS0card
   have hmono := sum_unique_roots_mono hS0sub
   have hUle := sum_unique_roots_le_rk (R0 + 1 + t) V hV
-  have hXb := Claims.collisions_add_two_defect_le V hV
+  have hXb := cross_collisions_add_two_mul_defect_le V (R0 + 1 + t) hV
   have hXb' : cross_collisions V ≤ (R0 + 1 + t) * (R0 + 1 + t) := by
     have : cross_collisions V ≤ (R0 + 1 + t) * (R0 + 1 + t) - (R0 + 1 + t) := by omega
     omega
@@ -390,7 +390,7 @@ theorem kappa_plateau {n' k : ℕ} (hk : 2 ≤ k)
       have hscB := box_external_neighbors hB hcard hnK
       have hnm : n' + 1 - (k + 1) = m := by omega
       rw [hnm] at hscV hscB
-      have hXq := Claims.collisions_add_two_defect_le V hVr
+      have hXq := cross_collisions_add_two_mul_defect_le V (2 ^ (k + 1) - 1) hVr
       have hDle : DefectVal (2 ^ (k + 1) - 1) V ≤ E_seq (2 ^ (k + 1) - 1) := by
         have := defect_le_E V
         unfold Claims.PaperLevel.defect at this

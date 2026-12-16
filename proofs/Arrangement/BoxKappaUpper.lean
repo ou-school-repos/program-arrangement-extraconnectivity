@@ -1,5 +1,6 @@
 import Arrangement.FreshSymbolCut
 import Arrangement.FractureGap
+import Arrangement.ProfileBridge
 
 /-!
 # Extra-connectivity upper bound from `d`-boxes (all `k ≥ 2`)

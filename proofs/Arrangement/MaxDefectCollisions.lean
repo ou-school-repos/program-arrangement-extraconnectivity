@@ -1,7 +1,7 @@
 import Arrangement.DefectCollisionHull
 import Arrangement.EseqAttainmentResearch
 import Arrangement.FractureGap
-import Arrangement.Claims
+import Arrangement.FractureDefs
 import Arrangement.CrossTop
 import Arrangement.EseqEqualityResearch
 

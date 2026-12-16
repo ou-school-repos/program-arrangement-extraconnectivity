@@ -1,4 +1,5 @@
 import Arrangement.BaseConnectivity
+import Arrangement.EdgeCollision
 import Arrangement.BoxKappaUpper
 import Arrangement.FractureLadder
 import Arrangement.CubeClosureArithmetic
@@ -61,7 +62,7 @@ lemma set_bound {n K d : ℕ} (hK : 3 ≤ K) {B : Finset (ArrVertex n K)}
     omega
   have hmono := sum_unique_roots_mono hS0sub
   have hUle := sum_unique_roots_le_rk (2 ^ d + t) V hV
-  have hXb := Claims.collisions_add_two_defect_le V hV
+  have hXb := cross_collisions_add_two_mul_defect_le V (2 ^ d + t) hV
   have hXb' : cross_collisions V ≤ (2 ^ d + t) * (2 ^ d + t) := by
     have : cross_collisions V ≤ (2 ^ d + t) * (2 ^ d + t) - (2 ^ d + t) := by omega
     omega

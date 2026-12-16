@@ -1,4 +1,4 @@
-import Arrangement.Claims
+import Arrangement.FractureDefs
 import Arrangement.FractureArith
 import Arrangement.HullSliceRecurrence
 

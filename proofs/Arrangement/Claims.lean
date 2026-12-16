@@ -1,4 +1,16 @@
 import Arrangement.EventualProfile
+import Arrangement.SliceBasic
+import Arrangement.FractureDefs
+import Arrangement.FractureArith
+import Arrangement.HullSliceRecurrence
+import Arrangement.FractureGap
+import Arrangement.FractureLadder
+import Arrangement.EseqAttainmentResearch
+import Arrangement.MaxDefectCollisions
+import Arrangement.SliceBoxFiber
+import Arrangement.CollisionBoundClosed
+import Arrangement.KappaRangeClosed
+import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
 import Arrangement.FullStarBasic
@@ -991,8 +1003,8 @@ none of the theorems above depends on them. Statuses:
 
 | Claim | Paper | Status |
 | --- | --- | --- |
-| `PowerOfTwoFractureGap` | Thm `fracture` | paper-proved; Lean: open; `IsBox`/`defect` and both halves brute-forced on 12 small `(n,k,d)` cases by `scripts/check_fracture_gap_isbox.py` |
-| `PartitionGapArithmetic` | Lem `fracture-arith` | paper-proved; brute-forced for `d ≤ 5` by `scripts/check_claims_arithmetic.py`; Lean: open |
+| `PowerOfTwoFractureGap` | Thm `fracture` | proved in `FractureGap.lean` (`Arrangement.power_of_two_fracture_gap`) |
+| `PartitionGapArithmetic` | Lem `fracture-arith` | proved in `FractureArith.lean` (`Arrangement.partition_gap_arith`) |
 | `SecondaryFractureGap` | Conj `secondary-gap` | **conjecture** |
 | `EDelange` | Thm `delange` (Trollope, Delange) | cited classical result |
 | `ENoLinearRecurrence` | Cor `transcend` | paper-proved; Lean: open |
@@ -1009,40 +1021,6 @@ notes the sandwich does not determine `κ_g`).
 -/
 
 namespace PaperLevel
-
-/-- Defect `D(S) = |S|·k − Σ_p |π_p(S)|`. -/
-def defect {n k : ℕ} (S : Finset (ArrVertex n k)) : ℕ :=
-  S.card * k - sum_unique_roots S
-
-/-- A `d`-box: choose `d` coordinates with two allowed symbols each, fix the
-rest to one symbol, and take every injective combination. -/
-def IsBox {n k : ℕ} (d : ℕ) (S : Finset (ArrVertex n k)) : Prop :=
-  ∃ (J : Finset (Fin k)) (P : Fin k → Finset (Fin n)),
-    J.card = d ∧ (∀ p, p ∈ J → (P p).card = 2) ∧
-    (∀ p, p ∉ J → (P p).card = 1) ∧
-    ∀ v : ArrVertex n k, v ∈ S ↔ ∀ p, v.1 p ∈ P p
-
-/-- **Power-of-two fracture gap and equality** (paper Thm `fracture`).
-A `2^d`-set has maximum defect `E(2^d)` iff it is a `d`-box; otherwise its
-defect is at most `E(2^d) − (d−1)`, so the band below the maximum is empty. -/
-def PowerOfTwoFractureGap : Prop :=
-  ∀ (n k d : ℕ) (S : Finset (ArrVertex n k)), S.card = 2 ^ d →
-    (defect S = E_seq (2 ^ d) ↔ IsBox d S) ∧
-    (¬ IsBox d S → defect S + (d - 1) ≤ E_seq (2 ^ d))
-
-/-- **Power-of-two partition gap** (paper Lem `fracture-arith`), additive form:
-every partition of `2^d` into ≥ 2 parts other than `(h,h)`, `h = 2^(d-1)`,
-loses at least `d − 1` against `E(2^d)`. -/
-def PartitionGapArithmetic : Prop :=
-  ∀ (d : ℕ) (l : List ℕ), 1 ≤ d → (∀ a ∈ l, 0 < a) → 2 ≤ l.length →
-    l.sum = 2 ^ d → l ≠ [2 ^ (d - 1), 2 ^ (d - 1)] →
-    (l.map E_seq).sum + 2 ^ d + (d - 1) ≤ E_seq (2 ^ d) + l.foldr max 0
-
-/-- **Secondary fracture gap** (paper Conj `secondary-gap`). **Open.** -/
-def SecondaryFractureGap : Prop :=
-  ∀ (n k d : ℕ) (S : Finset (ArrVertex n k)), 3 ≤ d → S.card = 2 ^ d - 1 →
-    E_seq (2 ^ d - 2) + 2 ≤ defect S →
-    ∃ B : Finset (ArrVertex n k), IsBox d B ∧ ∃ v ∈ B, S = B.erase v
 
 /-- **Trollope–Delange formula** (paper Thm `delange`): a continuous,
 nowhere-differentiable, 1-periodic `Φ` with
@@ -1096,42 +1074,6 @@ remains unproved. -/
 namespace Conditional
 
 open PaperLevel
-
-/-- **A `d`-box has zero cross-collisions.** The coordinate boundaries of a box
-are pairwise disjoint: a vertex reached from the box by changing coordinate `p`
-agrees with a member off `p`, and, if also reached by changing `q ≠ p`, agrees
-with another member at `p`; then every coordinate lies in its allowed pool, so it
-is in the box. -/
-theorem IsBox.cross_collisions_eq_zero {n k d : ℕ} {B : Finset (ArrVertex n k)}
-    (h : IsBox d B) : cross_collisions B = 0 := by
-  obtain ⟨J, P, -, -, -, hmem⟩ := h
-  have hsame : ∀ (w v : ArrVertex n k) (p : Fin k),
-      drop_pos w p = drop_pos v p → ∀ r : Fin k, r ≠ p → w.1 r = v.1 r := by
-    intro w v p hd r hr
-    exact congrFun hd ⟨r, hr⟩
-  have hdisj : ∀ p ∈ (Finset.univ : Finset (Fin k)),
-      ∀ q ∈ (Finset.univ : Finset (Fin k)), p ≠ q →
-        Disjoint (coord_boundary B p) (coord_boundary B q) := by
-    intro p _ q _ hpq
-    rw [Finset.disjoint_left]
-    intro w hp hq
-    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hp hq
-    obtain ⟨hwB, v, hv, hdv⟩ := hp
-    obtain ⟨-, u, hu, hdu⟩ := hq
-    apply hwB
-    rw [hmem w]
-    intro r
-    by_cases hr : r = p
-    · subst hr
-      rw [hsame w u q hdu r hpq]
-      exact (hmem u).1 hu r
-    · rw [hsame w v p hdv r hr]
-      exact (hmem v).1 hv r
-  have hcard := Finset.card_biUnion hdisj (t := fun p => coord_boundary B p)
-  rw [← external_neighbors_eq_coord_union] at hcard
-  unfold cross_collisions total_coord_edges
-  omega
 
 /-- **Power-of-two ladder (conditional).** Assume the power-of-two fracture gap
 (`PowerOfTwoFractureGap`, paper-proved, not yet in Lean). If `B` is a `d`-box with
@@ -1202,6 +1144,119 @@ theorem power_of_two_ladder (hgap : PowerOfTwoFractureGap)
   omega
 
 end Conditional
+
+
+/-! ## Promoted Research spine
+
+Public restatements of the completed fracture, attainment, collision and
+large-slack connectivity spine now compiled in the default `Proofs` library.
+-/
+
+/-- **Power-of-two fracture gap and equality.** -/
+theorem power_of_two_fracture_gap_holds : PaperLevel.PowerOfTwoFractureGap :=
+  Arrangement.power_of_two_fracture_gap
+
+/-- **Power-of-two partition gap.** -/
+theorem partition_gap_arithmetic_holds : PaperLevel.PartitionGapArithmetic :=
+  Arrangement.partition_gap_arith
+
+/-- **Slice-recursion upper bound on the maximum defect.** -/
+theorem defect_le_Fk {K : ℕ} {n : ℕ} (S : Finset (ArrVertex n K)) :
+    PaperLevel.defect S ≤ Fk K S.card :=
+  Arrangement.defect_le_Fk K S
+
+/-- **Existence of maximum-defect sets throughout the binary-ternary range.** -/
+theorem exists_maxDefect_of_le_three_two_pow {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
+    (hbound : R ≤ 3 * 2 ^ (k - 1)) :
+    ∃ S : Finset (ArrVertex (k * R) k), S.card = R ∧
+      R * k - sum_unique_roots S = E_seq R :=
+  Arrangement.exists_maxDefect_of_le_three_two_pow hk hR hbound
+
+/-- **Converse range bound for maximal defect.** -/
+theorem defect_eq_E_seq_le_three_two_pow {n k R : ℕ} (hk : 1 ≤ k)
+    (S : Finset (ArrVertex n k)) (hS : S.card = R)
+    (hD : R * k - sum_unique_roots S = E_seq R) :
+    R ≤ 3 * 2 ^ (k - 1) :=
+  Arrangement.defect_eq_E_seq_le_three_two_pow hk S hS hD
+
+/-- **Exact attainment range of `E_seq`.** -/
+theorem maxRealizedDefect_eq_E_seq_iff {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R) :
+    maxRealizedDefect k R = E_seq R ↔ R ≤ 3 * 2 ^ (k - 1) :=
+  Arrangement.maxRealizedDefect_eq_E_seq_iff hk hR
+
+/-- **Top collision bound across the two-band range.** -/
+theorem cross_collisions_le_Xi :
+    ∀ (K : ℕ), 1 ≤ K →
+      ∀ {n R : ℕ} (S : Finset (ArrVertex n K)),
+        S.card = R → PaperLevel.defect S = E_seq R →
+        cross_collisions S ≤ Xi K R :=
+  Arrangement.cross_collisions_le_Xi
+
+/-- **Frozen Hamming-ball collision value.** -/
+theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
+    (hd : bit_length (R - 1) ≤ k) :
+    cross_collisions
+      (hamming_ball_subset R (k * R) k (bit_length (R - 1)) hd
+        (by
+          have hnk : k + bit_length (R - 1) ≤ k * R := by
+            by_cases hR1 : R = 1
+            · subst R
+              have hd0 : bit_length (1 - 1) = 0 := by
+                rw [show (1 : ℕ) - 1 = 0 by omega, bit_length_eq_size]
+                simp
+              rw [hd0]
+              omega
+            · have hR2 : 2 ≤ R := by omega
+              have hkR : 2 * k ≤ k * R := by
+                rw [Nat.mul_comm 2 k]
+                exact Nat.mul_le_mul_left k hR2
+              omega
+          exact hnk)) =
+      C_constant R - E_seq R :=
+  Arrangement.cross_collisions_hamming_ball_frozen hk hR hd
+
+/-- **Eventual Hamming exactness throughout the binary range.** -/
+theorem eventual_hamming_exact {N K R : ℕ}
+    (h : can_embed_hypercube R N K)
+    (hlarge : R * R - R < N - K + 1) :
+    boundary_profile R N K = hamming_profile R N K :=
+  Arrangement.ExtraConnectivity.eventual_hamming_exact h hlarge
+
+/-- **Unconditional exact `κ_g` at large slack (non-plateau points).** -/
+theorem kappa_exact_closed {n' k g : ℕ} (hk : 2 ≤ k) (hg : g + 1 ≤ 2 ^ (k + 1))
+    (hne : g + 1 ≠ 2 ^ (k + 1) - 1) (hm : ((g + 1) * (k + 1)) ^ 4 ≤ n' - k) :
+    kappa g (n' + 1) (k + 1) =
+      (hamming_profile (g + 1) (n' + 1) (k + 1) : ℕ∞) :=
+  Arrangement.ExtraConnectivity.kappa_exact_closed hk hg hne hm
+
+/-- **Unified exact `κ_g` across the full binary range, plateau included.** -/
+theorem kappa_range_closed {n' j g : ℕ} (hj : 1 ≤ j)
+    (hg : g + 1 ≤ 2 ^ ((j + 1) + 1))
+    (hm : (2 ^ ((j + 1) + 1) * ((j + 1) + 1)) ^ 4 ≤ n' - (j + 1)) :
+    kappa g (n' + 1) ((j + 1) + 1) =
+      (if g + 1 = 2 ^ ((j + 1) + 1) - 1
+        then hamming_profile (2 ^ ((j + 1) + 1)) (n' + 1) ((j + 1) + 1)
+        else hamming_profile (g + 1) (n' + 1) ((j + 1) + 1) : ℕ) :=
+  Arrangement.ExtraConnectivity.kappa_range_closed hj hg hm
+
+/-- **Zero-deficit slice decomposition.** -/
+theorem zero_deficit_slice_decomposition {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1)))
+    (hzero : E_seq S.card = PaperLevel.defect S) :
+    (projectionPool S).card = maxSliceSize S ∧
+    (S.card - maxSliceSize S) +
+        (∑ s : Fin n, E_seq (sliceAt S s).card) = E_seq S.card ∧
+    (∀ s : Fin n,
+      E_seq (sliceAt S s).card = PaperLevel.defect (sliceAt S s)) :=
+  Arrangement.zero_deficit_slice_decomposition S hzero
+
+/-- **Three-slice equality shape.** -/
+theorem three_slice_equality_shape {x y z : ℕ}
+    (hx : 0 < x) (hxy : x ≤ y) (hyz : y ≤ z)
+    (heq : E_seq (x + y + z) + z =
+      E_seq x + E_seq y + E_seq z + (x + y + z)) :
+    ∃ j : ℕ, 0 < j ∧ y = 2 ^ (j - 1) ∧ z = 2 ^ (j - 1) :=
+  Arrangement.three_slice_equality_shape hx hxy hyz heq
 
 /-! ## Open problems
 

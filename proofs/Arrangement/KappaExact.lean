@@ -1,4 +1,5 @@
 import Arrangement.HammingKappa
+import Arrangement.EventualProfile
 
 /-!
 # Exact `κ_g` at large slack, conditional on collision maximality
@@ -45,7 +46,7 @@ theorem kappa_exact_of_collisions {n' k g : ℕ} (hk : 2 ≤ k) (hg : g + 1 ≤ 
       nlinarith [Nat.one_le_pow 2 ((g + 1) * (k + 1)) (by nlinarith)]
     omega
   have hlarge : (g + 1) * (g + 1) - (g + 1) < n' + 1 - (k + 1) + 1 := by omega
-  have hΦ := (eventual_hamming_exact_iff_collisions (g + 1) hemb hlarge).mpr hcol
+  have hΦ := (_root_.Arrangement.eventual_hamming_exact_iff (n := n' + 1) (k := k + 1) (g + 1) hemb hlarge).mpr hcol
   rw [hΦ] at hlow
   exact le_antisymm hup hlow
 
