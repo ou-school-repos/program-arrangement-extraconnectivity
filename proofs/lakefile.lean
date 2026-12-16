@@ -28,6 +28,7 @@ lean_lib «Proofs» where
     `Arrangement.AlphabetFreeze,
     `Arrangement.DefectCollisionHull,
     `Arrangement.HullSymbolDisjoint,
+    `Arrangement.SliceCodim2,
     `Arrangement.HullFixedK,
     `Arrangement.EdgeCollision,
     `Arrangement.HullK2,

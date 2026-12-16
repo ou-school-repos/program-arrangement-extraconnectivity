@@ -11,6 +11,7 @@ import Arrangement.AlphabetLocalization
 import Arrangement.AlphabetFreeze
 import Arrangement.DefectCollisionHull
 import Arrangement.HullSymbolDisjoint
+import Arrangement.SliceCodim2
 import Arrangement.HullFixedK
 import Arrangement.HullK2
 import Arrangement.EdgeCollision
@@ -216,6 +217,71 @@ theorem symbol_disjoint_additive {n k : ℕ} (hk : 3 ≤ k)
       DefectVal (V1.card + V2.card) (V1 ∪ V2) =
         DefectVal V1.card V1 + DefectVal V2.card V2 :=
   _root_.Arrangement.symbol_disjoint_additive hk hdisj
+
+
+/-! ### Codimension-2 slice identities (`k ≥ 3` structural input) -/
+
+/-- **Codimension-2 boundary overlap identity (a).** For `p ≠ q`, the overlap
+of the two coordinate boundaries is the slice sum of
+`|P_zp|·|P_zq| − |P_zp ∩ P_zq| − |V_z|`. -/
+theorem codim2_boundary_overlap_identity {n k : ℕ}
+    (V : Finset (ArrVertex n k)) {p q : Fin k} (hpq : p ≠ q) :
+    (coord_boundary V p ∩ coord_boundary V q).card =
+      ∑ z ∈ V.image (fun v => drop2 v p q),
+        ((slice2P V p q z).card * (slice2Q V p q z).card -
+          (slice2P V p q z ∩ slice2Q V p q z).card -
+          (slice2 V p q z).card) :=
+  _root_.Arrangement.codim2_boundary_overlap_identity V hpq
+
+/-- **Codimension-2 defect-pair identity (b).** The two coordinate defects sum
+to the slice sum of `2|V_z| − |P_zp| − |P_zq|`. -/
+theorem codim2_defect_pair_identity {n k : ℕ}
+    (V : Finset (ArrVertex n k)) {p q : Fin k} (hpq : p ≠ q) :
+    coordDefect V p + coordDefect V q =
+      ∑ z ∈ V.image (fun v => drop2 v p q),
+        (2 * (slice2 V p q z).card -
+          (slice2P V p q z).card - (slice2Q V p q z).card) :=
+  _root_.Arrangement.codim2_defect_pair_identity V hpq
+
+/-- **Codimension-2 remaining-defect identity (c).** Coordinate defects away
+from `p,q` decompose over the `(p,q)`-fibers. -/
+theorem codim2_remaining_defect_identity {n k : ℕ}
+    (V : Finset (ArrVertex n k)) {p q : Fin k} (hpq : p ≠ q) :
+    ∑ r ∈ (Finset.univ.erase p).erase q, coordDefect V r =
+      ∑ xy ∈ pairImage V p q,
+        ∑ r ∈ (Finset.univ.erase p).erase q,
+          coordDefect (slicePair V p q xy) r :=
+  _root_.Arrangement.codim2_remaining_defect_identity V hpq
+
+/-- **Codimension-2 score remainder identity (d).** The collision excess equals
+`|V|·k·(n−k) − |∂V| − (n−k+1)·D(V)`. -/
+theorem codim2_score_remainder_identity {n k : ℕ}
+    (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    V.card * k * (n - k) - external_neighbors V -
+        (n - k + 1) * (V.card * k - sum_unique_roots V) =
+      cross_collisions V :=
+  _root_.Arrangement.codim2_score_remainder_identity V hnk
+
+/-- **Codimension-2 multiplicity excess identity (d').** The collision excess
+is `∑_w (mult V w − 1)`. -/
+theorem codim2_collision_excess_identity {n k : ℕ}
+    (V : Finset (ArrVertex n k)) :
+    cross_collisions V = ∑ w : ArrVertex n k, (mult V w - 1) :=
+  _root_.Arrangement.codim2_collision_excess_identity V
+
+/-- **Codimension-2 overlap lower bound (e, left).** Every two-coordinate
+boundary overlap is at most the collision excess. -/
+theorem pair_overlap_le_cross_collisions {n k : ℕ}
+    (V : Finset (ArrVertex n k)) {p q : Fin k} (hpq : p ≠ q) :
+    (coord_boundary V p ∩ coord_boundary V q).card ≤ cross_collisions V :=
+  _root_.Arrangement.pair_overlap_le_cross_collisions V hpq
+
+/-- **Codimension-2 overlap upper bound (e, right).** The collision excess is at
+most the sum of two-coordinate overlaps over unordered coordinate pairs. -/
+theorem cross_collisions_le_pairOverlap_sum {n k : ℕ}
+    (V : Finset (ArrVertex n k)) :
+    cross_collisions V ≤ pairOverlapSum V :=
+  _root_.Arrangement.cross_collisions_le_pairOverlap_sum V
 
 /-- **Unconditional boundary lower bound with a quadratic error.**
 `R·k·m ≤ |∂V| + (m−1)·D(V) + (R²−R)` in every `A(n,k)`. -/
