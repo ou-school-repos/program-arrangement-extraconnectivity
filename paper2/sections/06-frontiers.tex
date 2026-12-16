@@ -1,43 +1,50 @@
 \section{Three active frontiers}
 \label{sec:p2-frontiers}
 
-The results above leave several substantial questions. They are active parts
-of the Paper 2 program: each is a concrete obstruction to a stronger general
-theory, and each has a computational or formal starting point.
+The results above leave three active problems. They are not peripheral
+directions: each asks for a specific strengthening of the proved theory, and
+each has a concrete formal or computational starting point.
 
 \begin{problem}[Dimension-uniform slope stability]
-Can the fixed-$K$ estimate be replaced by
+For each fixed dimension $K$, the paper proves
+$\mu^*(K,R)=\Theta_K(R)$. Can the constants be made independent of $K$?
+The diagonal lower scale suggests the sharper candidate
 \[
- \mu^*(K,R)\le C R
+  \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right).
 \]
-with an absolute constant $C$ independent of both $K$ and $R$? A sharper
-candidate uses $R/\min(K,\log_2 R)$, matching the known diagonal scale in the
-binary regime and the fixed-dimension lower scale for large $R$. The present
-proof sums a two-coordinate overlap bound over all coordinate pairs; it is
-unclear whether the true aggregate overlap is dimension independent. The
-current C++ search probes $2X$ against $R\log_2(R+1)+\Delta^2$ over growing
-dimensions. A proof must control shared $(K-2)$-coordinate data rather than
-counting every root pair independently.
+The current proof sums a two-coordinate overlap estimate over coordinate
+pairs. This loses dimension factors because it counts roots independently
+without accounting for agreement on their shared $K-2$ coordinates.
+Computational local searches over $K=3,\ldots,20$ and $R=8,\ldots,64$
+observed $2X/(R\log_2(R+1)+\Delta^2)\le0.834$ and
+$X/(R\Delta)\le0.53$. These are search observations, not certified
+extremal bounds. A proof of
+\[
+  2X\le R\log_2(R+1)+\Delta^2
+\]
+would give a dimension-uniform $O(R\log R)$ estimate, and an estimate
+$X\le C R\Delta$ for positive $\Delta$ would give a uniform linear
+bound. At powers of two, the fracture gap excludes the smallest deficits, so
+the first inequality would already imply $O(R)$ there.
 \end{problem}
 
-\begin{problem}[Collision maxima beyond the ternary range]
-Determine $C_{\max}(K,R)$ among maximum-defect sets when
-$R>3\cdot2^{K-1}$. The mixed-box identity reduces a partial-face contribution
-to a weighted projection sum, but its optimal orientation varies with the
-side lengths. A useful first theorem would characterize the maximizing
-orientation for one partial face of a semi-cube; the global problem must also
-show which cube-order slice decompositions suffice. Exact tables through
-moderate $R$ and the semi-cube puncture checks suggest plateaus of width equal
-to the shortest side, but this pattern is not asserted as a theorem here.
-\end{problem}
+\begin{problem}[Collision maxima and plateaus beyond the ternary range]
+For a closed semi-cube
+\[
+  M=(s+1)^i s^{K-i},\qquad 0\le i<K,
+\]
+the paper proves $\sigma_K(M-d)=\sigma_K(M)$ for $0\le d<s$, and a
+punctured semi-cube gives $C_{\max}(K,M-d)\ge (K-1)d$. The general upper
+bound $C_{\max}(K,M-d)\le(K-1)d$ would follow if every maximum-defect set
+of size $M-d$ were contained in an $M$-point semi-cube. This is the missing
+rigidity statement for $K\ge3$. In dimension two, the exact rectangle
+formula settles the corresponding cases directly.
 
-The current exact collision-table program gives a more specific test of the
-plateau conjecture. For the listed closed semi-cubes $M$, the shortest side
-$s$ is the number of consecutive volumes in the proposed plateau, and the
-exact top-collision audit returns the puncture values shown below.
+The available exact search agrees with $C_{\max}(K,M-\delta)=
+\delta(K-1)$ on the following sample:
 \[
 \begin{array}{c|c|c|c}
- K&M&s& C_{\max}(K,M-\delta),\quad 1\le\delta<s\\ \hline
+ K&M&s&C_{\max}(K,M-\delta),\quad 1\le\delta<s\\ \hline
  3&18&2&2\\
  3&27&3&2,4\\
  3&36&3&2,4\\
@@ -48,26 +55,42 @@ exact top-collision audit returns the puncture values shown below.
  4&36&2&3
 \end{array}
 \]
-These values match $C_{\max}(K,M-\delta)=\delta(K-1)$ on this sample.
-They are computational evidence from \texttt{cmax\_exact.cpp}, not a proof
-for arbitrary $K$, semi-cube side lengths, or all maximum-defect
-configurations. The staged \texttt{semicube\_rigidity\_check.cpp} is testing
-the corresponding erasure mechanism directly.
-
-\begin{problem}[Finite alphabets and the $A(10,5)$ lower bound]
-The cube-order theorem uses a frozen alphabet with $n\ge KR$. It does not
-settle $\Phi_{10,5}(26)$ or $\kappa_{25}(A(10,5))$, where injectivity
-constraints couple the coordinates. The proved upper bound is
-$\kappa_{25}(A(10,5))\le298$; the lower bound $\Phi_{10,5}(r)\ge298$ over
-the full relevant range remains to be certified. The current route combines
-the residual cases $R=26$ through $32$, a fiber cascade for intermediate
-component sizes, and the spectral tail from the arrangement-graph
-eigenvalue bound \cite{chen2013cyclic}. The goal is a complete finite
-certificate, with every residual state accounted for.
+These are computational checks, not a classification of all equality cases.
+If the rigidity theorem holds, the boundary identity gives
+$\Phi(M-d)=\Phi(M)+d$ at the corresponding large slack. The further
+extra-connectivity plateau requires a lower bound for all larger component
+volumes in the fault-resilience range; a profile plateau by itself does not
+prove that statement. Above the ternary range, the mixed-box fiber identity
+shows that the collision-maximizing orientation can depend on the side
+lengths, so the global top-collision problem also remains open.
 \end{problem}
 
-These questions interact. A uniform overlap inequality would sharpen the
-slope threshold and the linear-slack profile theorem. A global mixed-box
-collision law would turn the leading projection formula into exact profiles
-at further volumes. Finite-alphabet shadow theory would address the precise
-obstruction that remains invisible in the frozen grid model.
+\begin{problem}[Finite-alphabet lower bound for $A(10,5)$]
+The frozen-alphabet projection theorem does not settle
+$\Phi_{10,5}(26)$: at this alphabet size, injectivity couples the
+coordinates. The proved construction gives
+$\kappa_{25}(A(10,5))\le298$, and the matching lower bound remains open.
+The spectral estimate handles component sizes $1572$ through $15120$;
+the intermediate interval and the separate $R=26$ residual certificate
+remain to be closed.
+
+A proposed heavy/light last-symbol cascade uses the cut bound $|F|\le297$
+and a heavy threshold of $100$ faults, so there can be at most two heavy
+slices. If one proves the required unrestricted component-remainder bounds
+inside the light slices, together with the cross-slice matching estimates,
+the proposed counting argument reduces the component-size interval to $26$
+through $60$. This is not yet a theorem: the Lean development currently has
+some small-volume $A(8,3)$ and $A(9,4)$ profile bounds and conditional
+slice-profile bridges, but not the full resilience hypotheses needed for
+this cascade. The terminal arithmetic implication (zero, one, or two heavy
+slices gives a remainder cap of at most $60$) is isolated in
+\texttt{A105SizeCap.lean}; the graph-theoretic hypotheses that would feed it
+remain open. The residual $R=26$ through $32$ and fiber-cascade work must
+still be connected to those bounds.
+\end{problem}
+
+The three problems meet at the slicing framework. A dimension-uniform bound
+on slice overlap would sharpen slope stability; a semi-cube rigidity theorem
+would turn the observed collision law into exact profile and connectivity
+plateaus; and finite-alphabet slice-resilience estimates would address the
+injectivity obstruction absent from the frozen grid model.
