@@ -15,6 +15,7 @@ import Arrangement.MixedBoxFiberExact
 import Arrangement.LevRudnevThm24
 import Arrangement.LevRudnevAttain
 import Arrangement.LevRudnevSlope
+import Arrangement.LevRudnevDeficit
 import Arrangement.KappaAllG
 import Arrangement.DefectRecursionBound
 import Arrangement.StarCut
@@ -1183,6 +1184,23 @@ theorem Fk_eq_cube : ∀ K R, Fk K R = cube K R :=
 theorem maxRealizedDefect_eq_cube {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     maxRealizedDefect K R = cube K R :=
   Arrangement.maxRealizedDefect_eq_cube hK hR
+
+/-- **All-volume root lower bound.** Every `R`-set has at least the cube-order
+projection sum `σ_K(R)` distinct coordinate roots. -/
+theorem sigma_le_sum_unique_roots {n K : ℕ} (W : Finset (ArrVertex n K)) :
+    sigma K W.card ≤ sum_unique_roots W :=
+  Arrangement.sigma_le_sum_unique_roots W
+
+/-- **All-volume slicing deficit decomposition.** The global excess over
+`σ_{k+1}` splits into pool excess, Theorem 2.4 slack, and child excesses. -/
+theorem sigma_deficit_decomposition {n k : ℕ} (S : Finset (ArrVertex n (k + 1)))
+    (s0 : Fin n) (hmax : ∀ s, (sliceAt S s).card ≤ (sliceAt S s0).card) :
+    sum_unique_roots S - sigma (k + 1) S.card =
+      ((projectionPool S).card - (sliceAt S s0).card) +
+      ((sliceAt S s0).card + ∑ s : Fin n, sigma k (sliceAt S s).card -
+        sigma (k + 1) S.card) +
+      ∑ s : Fin n, (sum_unique_roots (sliceAt S s) - sigma k (sliceAt S s).card) :=
+  Arrangement.sigma_deficit_decomposition S s0 hmax
 
 /-- **Exact mixed-box fiber identity.** For a full product box with
 pairwise-disjoint coordinate pools, any avoiding subset satisfies
