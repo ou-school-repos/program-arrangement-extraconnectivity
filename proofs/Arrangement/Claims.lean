@@ -25,6 +25,7 @@ import Mathlib.Combinatorics.SimpleGraph.Basic
 /-!
 Author: @gamesguru (Shane <sjjaroch@oakland.edu>)
 Date: 2026-12-15
+-/
 
 /-!
 # Claims: the statements this project proves
