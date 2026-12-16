@@ -22,6 +22,12 @@ Proved in Lean (`SemicubePlateau.lean`, in `Claims`):
 - `σ_K(M−d) = σ_K(M)`;
 - `C_max(K, M−d) ≥ (K−1) d` (punctured boxes).
 
+Also proved (`MixedBoxErase.lean`, the other session):
+`cross_collisions (poolBox Pbox \ T) ≤ |T| (K−1)`. So a punctured semi-cube box
+has exactly `(K−1) d` collisions, and the only open part is that every
+maximum-defect set of that volume lies in such a box. Companion probe notes are
+in `2026-12-16-paper2-frontier-probes.md`.
+
 Conjectured: equality, `C_max(K, M−d) = (K−1) d` for `K ≥ 2`.
 
 - `src/cmax_exact.cpp table 3 14 66` agrees at every semi-cube (M = 18, 27, 36,
