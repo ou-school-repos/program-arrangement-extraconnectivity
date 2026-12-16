@@ -1,0 +1,32 @@
+\begin{thebibliography}{10}
+
+\bibitem{bollobas1991vertex}
+B\'{e}la Bollob\'{a}s and Imre Leader.
+\newblock {``Compressions and isoperimetric inequalities''}.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 56(1):47--62, 1991.
+\newblock
+  \href{https://doi.org/10.1016/0097-3165(91)90020-3}{doi:10.1016/0097-3165(91)90020-3}.
+
+\bibitem{bollobas1991grid}
+B\'{e}la Bollob\'{a}s and Imre Leader.
+\newblock {``Edge-isoperimetric inequalities in the grid''}.
+\newblock {\em Combinatorica}, 11(4):299--314, 1991.
+\newblock \href{https://doi.org/10.1007/BF01275667}{doi:10.1007/BF01275667}.
+
+\bibitem{chen2013cyclic}
+Bai~Fan Chen, Ebrahim Ghorbani, and Kok~Bin Wong.
+\newblock {``Cyclic decomposition of $k$-permutations and eigenvalues of the
+  arrangement graphs''}.
+\newblock {\em The Electronic Journal of Combinatorics}, 20(4):P22, 2013.
+\newblock
+  \href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/v20i4p22}{Article
+  P22}.
+
+\bibitem{lev2018projections}
+Vsevolod~F. Lev and Misha Rudnev.
+\newblock {``Minimising the sum of projections of a finite set''}.
+\newblock {\em Discrete \& Computational Geometry}, 60(2):493--511, 2018.
+\newblock
+  \href{https://doi.org/10.1007/s00454-018-9975-2}{doi:10.1007/s00454-018-9975-2}.
+
+\end{thebibliography}
