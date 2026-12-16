@@ -22,7 +22,7 @@ defect form.
    coordinate gives (a) lower-dim prefixes, (b) non-increasing sizes, (c)
    single-point growth R -> R+1 (K<=4, R<=120).
 2. TODO paper proof of Section 5 on slab-size lists (nonincreasing positive
-   lists, objective m_0 + sum sigma_{n-1}(m_z)); Step 1.3 "four lines" claim is
+   lists, objective m*0 + sum sigma*{n-1}(m_z)); Step 1.3 "four lines" claim is
    UNVERIFIED: check it numerically first.
 3. TODO Lean: define sigma_n without roots (chain sizes (s+1)^i s^(n-i),
    `Nat.findGreatest`), `#eval` against `Fk`; prove Lemma 2.3'; then Theorem
@@ -44,3 +44,9 @@ this also tests the unverified anisotropy claim (K=3, R=14, pool sides 3 x 2:
 two max-defect slices with collision counts 3 and 4). Note
 `SliceBoxFiber.box_fiber_collision_bound` is an inequality, not the equality
 another session's paste claimed.
+
+## Negative result: unit-removal induction on R does not work
+`src/unit_removal_check.cpp` tests whether, for every partition, some part can lose one point with a
+V-drop at most `d_{K+1}(R) = c_{K+1}(R) - c_{K+1}(R-1)`. It fails (73 to 384 violating partitions per K,
+R <= 26, e.g. K=2, R=9, list (9)): non-optimal lists carry slack the induction cannot see. Do not retry;
+follow the Lev-Rudnev route (Lemma 2.3' via int*/boundary recursion (11), then Section 5 on slab lists).
