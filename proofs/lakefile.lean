@@ -92,6 +92,7 @@ lean_lib «Research» where
     `Arrangement.CollisionBoundClosed,
     `Arrangement.HammingCollisionMax,
     `Arrangement.KappaBinaryClosed,
+    `Arrangement.KappaRangeClosed,
     `Arrangement.PlateauClosed,
     `Arrangement.PlateauHamming,
     `Arrangement.SliceCertificateResearch,
