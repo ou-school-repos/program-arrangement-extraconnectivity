@@ -196,4 +196,148 @@ theorem kappa_ge_boundary_profile {n' k g : ℕ} (hk : 2 ≤ k) (hg : g + 1 ≤ 
       generalize (r - (g + 1) - 1) * (k + 1) = c at *
       omega
 
+lemma xor_pow_lt (j p : ℕ) (h : j.testBit p = true) : j ^^^ 2 ^ p < j := by
+  apply Nat.lt_of_testBit p _ h
+  · intro q hq
+    rw [Nat.testBit_xor, Nat.testBit_two_pow]
+    have : ¬ p = q := by omega
+    simp [this]
+  · rw [Nat.testBit_xor, Nat.testBit_two_pow_self, h]; rfl
+
+/-- Flipping bit `p` of a vertex index moves to an adjacent embedded vertex. -/
+lemma embed_adj {n k d : ℕ} (hk : d ≤ k) (hnk : k + d ≤ n) (hk0 : 0 < k) (a p : ℕ)
+    (hp : p < d) (ha : a.testBit p = true) :
+    arr_adjacent (embed_vertex n k d (nat_to_cube d (a ^^^ 2 ^ p)) hk hnk)
+      (embed_vertex n k d (nat_to_cube d a) hk hnk) := by
+  have hpk : p < k := by omega
+  have hb : (a ^^^ 2 ^ p).testBit p = false := by
+    rw [Nat.testBit_xor, Nat.testBit_two_pow_self, ha]; rfl
+  have hne : embed_vertex n k d (nat_to_cube d (a ^^^ 2 ^ p)) hk hnk ≠
+      embed_vertex n k d (nat_to_cube d a) hk hnk := by
+    intro h
+    have := congrFun (congrArg Subtype.val h) ⟨p, hpk⟩
+    simp only [embed_vertex, embed_cube, nat_to_cube, hp, dite_true, hb, ha] at this
+    simp at this
+    omega
+  apply adjacent_of_agree_off (⟨p, hpk⟩ : Fin k) hne
+  intro r hr
+  simp only [embed_vertex, embed_cube, nat_to_cube]
+  by_cases hrd : r.val < d
+  · have hpr : ¬ p = r.val := fun h => hr (Fin.ext h.symm)
+    have heq : (a ^^^ 2 ^ p).testBit r.val = a.testBit r.val := by
+      rw [Nat.testBit_xor, Nat.testBit_two_pow]; simp [hpr]
+    simp only [hrd, dite_true]
+    by_cases hh : a.testBit r.val = true <;> simp [hh, heq]
+  · simp [hrd]
+
+lemma hamming_ball_reach {n k d R : ℕ} (hk : d ≤ k) (hnk : k + d ≤ n) (hk0 : 0 < k)
+    (hR : R ≤ 2 ^ d) :
+    ∀ j, j < R → ReachIn (hamming_ball_subset R n k d hk hnk)
+      (embed_vertex n k d (nat_to_cube d 0) hk hnk)
+      (embed_vertex n k d (nat_to_cube d j) hk hnk) := by
+  intro j
+  induction j using Nat.strong_induction_on with
+  | _ j ih =>
+    intro hj
+    by_cases hj0 : j = 0
+    · subst hj0; exact Relation.ReflTransGen.refl
+    · have hlog := Nat.testBit_log2 hj0
+      have hpd : j.log2 < d := (Nat.log2_lt hj0).mpr (by omega)
+      have hlt := xor_pow_lt j _ hlog
+      have h1 := ih _ hlt (by omega)
+      have hmemB : ∀ i, i < R →
+          embed_vertex n k d (nat_to_cube d i) hk hnk ∈ hamming_ball_subset R n k d hk hnk :=
+        fun i hi => Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩
+      exact h1.tail ⟨hmemB _ (by omega), hmemB _ hj, embed_adj hk hnk hk0 j _ hpd hlog⟩
+
+lemma hamming_ball_connected {n k d R : ℕ} (hk : d ≤ k) (hnk : k + d ≤ n) (hk0 : 0 < k)
+    (hR : R ≤ 2 ^ d) :
+    ∀ x ∈ hamming_ball_subset R n k d hk hnk, ∀ y ∈ hamming_ball_subset R n k d hk hnk,
+      ReachIn (hamming_ball_subset R n k d hk hnk) x y := by
+  intro x hx y hy
+  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
+  obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hy
+  have hi' := Finset.mem_range.mp hi
+  have hj' := Finset.mem_range.mp hj
+  exact (ReachIn.symm (hamming_ball_reach hk hnk hk0 hR i hi')).trans
+    (hamming_ball_reach hk hnk hk0 hR j hj')
+
+lemma hamming_ball_usedSyms_card {n k d R : ℕ} (hk : d ≤ k) (hnk : k + d ≤ n) :
+    (usedSyms (hamming_ball_subset R n k d hk hnk)).card ≤ k + d := by
+  classical
+  have hsub : ∀ s ∈ usedSyms (hamming_ball_subset R n k d hk hnk), s.val < k + d := by
+    intro s hs
+    obtain ⟨v, hv, hvs⟩ := Finset.mem_biUnion.mp hs
+    obtain ⟨p, -, rfl⟩ := Finset.mem_image.mp hvs
+    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hv
+    simp only [embed_vertex, embed_cube]
+    split_ifs <;> simp <;> omega
+  calc _ ≤ (Finset.range (k + d)).card := by
+        apply Finset.card_le_card_of_injOn (fun s : Fin n => s.val)
+        · intro s hs; exact Finset.mem_range.mpr (hsub s hs)
+        · intro a _ b _ h; exact Fin.ext h
+    _ = k + d := Finset.card_range _
+
+/-- **Upper half of the large-slack sandwich.** -/
+theorem kappa_le_hamming_profile {n k g : ℕ} (hk : 2 ≤ k)
+    (hcond : can_embed_hypercube (g + 1) n k)
+    (hn : k + bit_length g + k + g + 1 ≤ n) :
+    kappa g n k ≤ (hamming_profile (g + 1) n k : ℕ∞) := by
+  classical
+  obtain ⟨h1, h2⟩ := hcond
+  set d := bit_length (g + 1 - 1) with hd
+  have hgd : bit_length (g + 1 - 1) = bit_length g := by simp
+  have hk' : d ≤ k := h2
+  have hnk : k + d ≤ n := by omega
+  have hR : g + 1 ≤ 2 ^ d := by
+    have h := Nat.lt_size_self g
+    have : bit_length g = Nat.size g := rfl
+    simp only [hd, hgd, this]
+    omega
+  have hcard := hamming_ball_card (R := g + 1) hk' hnk rfl
+  have hconn := hamming_ball_connected (R := g + 1) hk' hnk (by omega) hR
+  have hu := hamming_ball_usedSyms_card (R := g + 1) hk' hnk
+  have hcut := boundary_isGExtraCut_of_connected (g := g) hk hconn hcard (by omega)
+  have hext := hamming_ball_eval (R := g + 1) hk' hnk rfl
+    (hb_cross_collisions_closed (g + 1) (by omega) d rfl hk' hnk)
+  have := kappa_le_of_isGExtraCut hcut
+  rw [card_boundary] at this
+  unfold hamming_profile
+  rw [hext] at this
+  exact this
+
+/-- **Large-slack sandwich (paper Pillar 1, Theorem 2).** For `g + 1 ≤ 2^K`, `g + 1 ≠ 2^K − 1`
+(`K = k+1`, `k ≥ 2`) and slack `m ≥ ((g+1)K)^4`:
+`Φ(g+1) ≤ κ_g ≤ H(g+1) ≤ Φ(g+1) + E(g+1) + (g+1)g`, where `H` is the Hamming-ball value. -/
+theorem kappa_sandwich_large_slack {n' k g : ℕ} (hk : 2 ≤ k) (hg : g + 1 ≤ 2 ^ (k + 1))
+    (hne : g + 1 ≠ 2 ^ (k + 1) - 1) (hm : ((g + 1) * (k + 1)) ^ 4 ≤ n' - k) :
+    (boundary_profile (g + 1) (n' + 1) (k + 1) : ℕ∞) ≤ kappa g (n' + 1) (k + 1) ∧
+    kappa g (n' + 1) (k + 1) ≤ (hamming_profile (g + 1) (n' + 1) (k + 1) : ℕ∞) ∧
+    hamming_profile (g + 1) (n' + 1) (k + 1) ≤
+      boundary_profile (g + 1) (n' + 1) (k + 1) + sandwich_error (g + 1) := by
+  have hlow := kappa_ge_boundary_profile hk hg hne hm
+  have hbl : bit_length g ≤ k + 1 := by
+    unfold bit_length
+    rw [Nat.size_le]
+    omega
+  have hB : (g + 1) * (k + 1) ≤ ((g + 1) * (k + 1)) ^ 4 := by
+    have : 1 ≤ (g + 1) * (k + 1) := by nlinarith
+    exact Nat.le_self_pow (by norm_num) _
+  have hRK : g + 1 ≤ (g + 1) * (k + 1) := by nlinarith
+  have hKR : k + 1 ≤ (g + 1) * (k + 1) := by nlinarith
+  have hb3 : 3 * ((g + 1) * (k + 1)) ≤ ((g + 1) * (k + 1)) ^ 4 := by
+    have h3 : 3 ≤ (g + 1) * (k + 1) := by nlinarith
+    have : 1 ≤ ((g + 1) * (k + 1)) ^ 3 := Nat.one_le_pow _ _ (by omega)
+    calc 3 * ((g + 1) * (k + 1)) ≤ ((g + 1) * (k + 1)) * ((g + 1) * (k + 1)) := by nlinarith
+      _ ≤ ((g + 1) * (k + 1)) ^ 4 := by
+        calc _ ≤ ((g + 1) * (k + 1)) * ((g + 1) * (k + 1)) ^ 3 := by nlinarith
+          _ = _ := by ring
+  have hcond : can_embed_hypercube (g + 1) (n' + 1) (k + 1) := by
+    have hbl' : bit_length (g + 1 - 1) ≤ k + 1 := by simpa using hbl
+    exact ⟨by omega, hbl'⟩
+  have hup := kappa_le_hamming_profile (n := n' + 1) (k := k + 1) (g := g) (by omega) hcond
+    (by omega)
+  have hsand := arrangement_boundary_sandwich (g + 1) (n' + 1) (k + 1) hcond
+  exact ⟨hlow, hup, hsand.2.1⟩
+
 end Arrangement.ExtraConnectivity
