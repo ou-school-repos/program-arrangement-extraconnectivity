@@ -11,6 +11,7 @@ import Arrangement.SliceEnvelopeResearch
 import Arrangement.SliceProfileBridgeResearch
 import Arrangement.HullSliceRecurrence
 import Arrangement.MaxDefectCollisions
+import Arrangement.CubeClosureArithmetic
 import Arrangement.refuted.RestrictedCounterexample
 
 /-!
@@ -326,6 +327,42 @@ theorem cross_collisions_hamming_ball_le_collisionMax {k R : ℕ} (hk : 1 ≤ k)
           exact hnk)) ≤
       collisionMax k R (E_seq R) :=
   Arrangement.cross_collisions_hamming_ball_le_collisionMax hk hR hd
+
+/-- **Cube-closure arithmetic constant.** The Hamming-ball collision
+constant at the predecessor of a power of two is explicit. -/
+theorem C_constant_pow_two_sub_one {k : ℕ} (hk : 1 ≤ k) :
+    C_constant (2 ^ k - 1) = E_seq (2 ^ k - 1) + k - 1 :=
+  Arrangement.C_constant_pow_two_sub_one hk
+
+/-- **Cube-closure Hamming-ball arithmetic.** At volume `2^k - 1`, the
+frozen Hamming ball has exactly `k - 1` cross-collisions. -/
+theorem cross_collisions_hamming_ball_pow_two_sub_one {k : ℕ} (hk : 2 ≤ k) :
+    cross_collisions
+      (hamming_ball_subset (2 ^ k - 1) (k * (2 ^ k - 1)) k
+        (bit_length (2 ^ k - 2)) (by
+          have hp4 : 4 ≤ 2 ^ k := by
+            calc 4 = 2 ^ 2 := by norm_num
+              _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
+          have hbit : bit_length (2 ^ k - 1 - 1) ≤ k := by
+            rw [show 2 ^ k - 1 - 1 = 2 ^ k - 2 by omega]
+            have hlt : 2 ^ k - 2 < 2 ^ k := by omega
+            rw [bit_length_eq_size]
+            exact Nat.size_le.mpr (by omega)
+          exact hbit)
+        (by
+          have hp4 : 4 ≤ 2 ^ k := by
+            calc 4 = 2 ^ 2 := by norm_num
+              _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
+          have hR : 2 ≤ 2 ^ k - 1 := by
+            have : 2 ≤ 2 ^ k := by omega
+            omega
+          have : k + bit_length (2 ^ k - 2) ≤ k * (2 ^ k - 1) := by
+            have hb : bit_length (2 ^ k - 2) ≤ k := by
+              rw [bit_length_eq_size]
+              exact Nat.size_le.mpr (by omega)
+            nlinarith
+          exact this)) = k - 1 :=
+  Arrangement.cross_collisions_hamming_ball_pow_two_sub_one hk
 
 
 /-- **Zero-deficit slice simplification.** At zero defect, the projection pool

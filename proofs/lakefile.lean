@@ -81,6 +81,7 @@ lean_lib «Research» where
     `Arrangement.KappaSizeCap,
     `Arrangement.FreshSymbolCut,
     `Arrangement.BoxKappaUpper,
+    `Arrangement.CubeClosureArithmetic,
     `Arrangement.BaseConnectivity,
     `Arrangement.SliceCertificateResearch,
     `Arrangement.CubeEdgeIsoperimetryResearch,
