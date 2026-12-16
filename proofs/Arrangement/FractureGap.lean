@@ -585,6 +585,106 @@ theorem case_equal_half (IH : GapIH n k) {d : ℕ} (S : Finset (ArrVertex n (k +
     · have hih := IH e _ hh hb1
       omega
 
+lemma length_filter_pos_map (f : Fin n → ℕ) (l : List (Fin n)) :
+    ((l.map f).filter (fun a => 0 < a)).length =
+      (l.map (fun x => if 0 < f x then 1 else 0)).sum := by
+  induction l with
+  | nil => simp
+  | cons a t ih =>
+    by_cases h : 0 < f a
+    · simp [h, ih, add_comm]
+    · simp [h, ih]
+
+lemma length_posSliceSizes (S : Finset (ArrVertex n (k + 1))) :
+    (posSliceSizes S).length =
+      (Finset.univ.filter (fun s : Fin n => 0 < (sliceAt S s).card)).card := by
+  unfold posSliceSizes
+  rw [length_filter_pos_map, Finset.card_filter, Fin.sum_univ_def]
+
+/-- Three or more nonempty slices. -/
+theorem case_many (S : Finset (ArrVertex n (k + 1))) {d : ℕ} (hS : S.card = 2 ^ d)
+    (h3 : 3 ≤ (Finset.univ.filter (fun s : Fin n => 0 < (sliceAt S s).card)).card) :
+    Claims.PaperLevel.defect S + max 1 (d - 1) ≤ E_seq (2 ^ d) := by
+  have hlen : 3 ≤ (posSliceSizes S).length := by rw [length_posSliceSizes]; exact h3
+  have hle := fz_length_le_sum (posSliceSizes S) (posSliceSizes_pos S)
+  rw [posSliceSizes_sum, hS] at hle
+  have hd2 : 2 ≤ d := by
+    by_contra h
+    have : d ≤ 1 := by omega
+    have : 2 ^ d ≤ 2 := by
+      calc 2 ^ d ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
+        _ = 2 := by norm_num
+    omega
+  have hne : posSliceSizes S ≠ [2 ^ (d - 1), 2 ^ (d - 1)] := by
+    intro h; rw [h] at hlen; simp at hlen
+  have := many_slice_deficit d S (by omega) hS (by omega) hne
+  omega
+
+/-- **Induction on `k`.** A `2^d`-set that is not a `d`-box has defect at least
+`max 1 (d−1)` below `E(2^d)`. -/
+theorem nonbox_gap_aux (n : ℕ) : ∀ (k : ℕ), GapIH n k := by
+  intro k
+  induction k with
+  | zero =>
+    intro d W hW hnb
+    exfalso
+    have h1 := card_le_one_arr_zero W
+    have hd : d = 0 := by
+      by_contra h
+      have : 2 ≤ 2 ^ d := by
+        calc 2 = 2 ^ 1 := by norm_num
+          _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) (by omega)
+      omega
+    subst hd
+    exact hnb (isBox_zero_of_card_one (by simpa using hW))
+  | succ k ih =>
+    intro d S hS hnb
+    classical
+    set SS := Finset.univ.filter (fun s : Fin n => 0 < (sliceAt S s).card) with hSS
+    have hmemSS : ∀ s, s ∈ SS ↔ 0 < (sliceAt S s).card := by
+      intro s; simp [hSS]
+    have hzero : ∀ s, s ∉ SS → sliceAt S s = ∅ := by
+      intro s hs
+      have : (sliceAt S s).card = 0 := by
+        have := (hmemSS s).not.mp hs; omega
+      exact Finset.card_eq_zero.mp this
+    have hSSpos : 0 < SS.card := by
+      by_contra h
+      have h0 : SS = ∅ := Finset.card_eq_zero.mp (by omega)
+      have : ∀ s, (sliceAt S s).card = 0 := by
+        intro s
+        have : s ∉ SS := by rw [h0]; simp
+        rw [hzero s this]; rfl
+      have hsum := sum_card_sliceAt S
+      simp [this] at hsum
+      have : 0 < 2 ^ d := Nat.two_pow_pos d
+      omega
+    rcases Nat.lt_or_ge SS.card 3 with h3 | h3
+    · have hc : SS.card = 1 ∨ SS.card = 2 := by omega
+      rcases hc with hc | hc
+      · obtain ⟨s0, hs0⟩ := Finset.card_eq_one.mp hc
+        exact case_single ih S hS hnb s0 (fun s hs => hzero s (by rw [hs0]; simpa using hs))
+      · obtain ⟨s1, s2, h12, hs12⟩ := Finset.card_eq_two.mp hc
+        have hz : ∀ s, s ≠ s1 → s ≠ s2 → sliceAt S s = ∅ := by
+          intro s h1 h2
+          apply hzero; rw [hs12]; simp [h1, h2]
+        have ha : 1 ≤ (sliceAt S s1).card := (hmemSS s1).mp (by rw [hs12]; simp)
+        have hb : 1 ≤ (sliceAt S s2).card := (hmemSS s2).mp (by rw [hs12]; simp)
+        by_cases hEq : (sliceAt S s1).card = (sliceAt S s2).card
+        · exact case_equal_half ih S hS hnb s1 s2 h12 hz ha hEq
+        · exact case_two_unequal S hS s1 s2 h12 hz ha hb hEq
+    · exact case_many S hS h3
+
+/-- **Power-of-two fracture gap and equality** (paper Thm `fracture`), unconditional. -/
+theorem power_of_two_fracture_gap : Claims.PaperLevel.PowerOfTwoFractureGap := by
+  intro n k d S hS
+  refine ⟨⟨fun heq => ?_, fun hb => box_defect S hS hb⟩, fun hnb => ?_⟩
+  · by_contra hnb
+    have := nonbox_gap_aux n k d S hS hnb
+    omega
+  · have := nonbox_gap_aux n k d S hS hnb
+    omega
+
 end
 
 end Arrangement
