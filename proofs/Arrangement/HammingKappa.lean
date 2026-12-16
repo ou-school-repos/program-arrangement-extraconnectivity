@@ -1,6 +1,7 @@
 import Arrangement.LargeSlackKappa
 import Arrangement.CrossCollisionsResearch
 import Arrangement.Capstone
+import Arrangement.EseqAttainmentResearch
 
 namespace Arrangement.ExtraConnectivity
 
@@ -418,5 +419,43 @@ theorem kappa_plateau {n' k : ℕ} (hk : 2 ≤ k)
       · intro hD
         have := hX V hVr hD
         omega
+
+
+/-- A `d`-box exists in `A(n,K)` whenever `d ≤ K` and `K + d ≤ n`: the Hamming ball `HB_{2^d}`. -/
+lemma exists_box {n K d : ℕ} (hdK : d ≤ K) (hnK : K + d ≤ n) :
+    ∃ B : Finset (ArrVertex n K), Claims.PaperLevel.IsBox d B ∧ B.card = 2 ^ d := by
+  have hcard := hamming_ball_card_fixed_d (R := 2 ^ d) le_rfl hdK hnK
+  have hroots := hb_sum_unique_roots_fixed_d (n := n) (k := K) (d := d) (2 ^ d) le_rfl hdK hnK
+  refine ⟨_, ?_, hcard⟩
+  refine ((Arrangement.power_of_two_fracture_gap n K d _ hcard).1).mp ?_
+  unfold Claims.PaperLevel.defect
+  rw [hcard]
+  omega
+
+/-- **Witness-free exact `κ_{2^d−1}`.** For `1 ≤ d ≤ K = k+1` and `m ≥ (2^d K)^4`,
+`κ_{2^d−1}(A(n'+1,K)) = 2^d·K·m − (m+1)·E(2^d)`. -/
+theorem kappa_pow_two_closed {n' k d : ℕ} (hk : 2 ≤ k) (hd : 1 ≤ d) (hdK : d ≤ k + 1)
+    (hm : (2 ^ d * (k + 1)) ^ 4 ≤ n' - k) :
+    kappa (2 ^ d - 1) (n' + 1) (k + 1) =
+      ((2 ^ d * (k + 1) * (n' - k) - (n' - k + 1) * E_seq (2 ^ d) : ℕ) : ℕ∞) := by
+  have h2d : 2 ≤ 2 ^ d := by
+    calc 2 = 2 ^ 1 := by norm_num
+      _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) hd
+  have hdlt : d < 2 ^ d := Nat.lt_two_pow_self
+  have hB6 : 6 ≤ 2 ^ d * (k + 1) := by nlinarith
+  have hbig : 3 * (2 ^ d * (k + 1)) ≤ (2 ^ d * (k + 1)) ^ 4 := by
+    have h1 : 2 ^ d * (k + 1) ≤ (2 ^ d * (k + 1)) ^ 2 := by nlinarith
+    have h2 : (2 ^ d * (k + 1)) ^ 2 ≤ (2 ^ d * (k + 1)) ^ 4 :=
+      Nat.pow_le_pow_right (by omega) (by omega)
+    nlinarith
+  have h2B : 2 ^ d ≤ 2 ^ d * (k + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  have hKd : k + 1 + d ≤ n' + 1 := by omega
+  obtain ⟨B, hB, hcard⟩ := exists_box (n := n' + 1) (K := k + 1) hdK hKd
+  rw [kappa_pow_two_exact hk hd hB hcard hm]
+  have hsc := box_external_neighbors hB hcard (by omega : k + 1 ≤ n' + 1)
+  have hnm : n' + 1 - (k + 1) = n' - k := by omega
+  rw [hnm] at hsc
+  congr 1
+  omega
 
 end Arrangement.ExtraConnectivity
