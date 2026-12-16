@@ -80,8 +80,8 @@ int main(int argc, char **argv) {
                 if (budget < 0) {
                     ++failures;
                     if (failures <= 20)
-                        std::printf("NEG2 k=%d R=%d (%d,%d) budget=%lld\n",
-                                    k, R, a, b, budget);
+                        std::printf("NEG2 k=%d R=%d (%d,%d) budget=%lld\n", k,
+                                    R, a, b, budget);
                 }
                 if (budget < minBudget2) {
                     minBudget2 = budget;
@@ -103,8 +103,9 @@ int main(int argc, char **argv) {
                     if (budget < 0) {
                         ++failures;
                         if (failures <= 20)
-                            std::printf("NEG3 k=%d R=%d (%d,%d,%d) budget=%lld\n",
-                                        k, R, a, b, c, budget);
+                            std::printf(
+                                "NEG3 k=%d R=%d (%d,%d,%d) budget=%lld\n", k, R,
+                                a, b, c, budget);
                     }
                     if (budget < minBudget3) {
                         minBudget3 = budget;
@@ -121,8 +122,8 @@ int main(int argc, char **argv) {
     if (checks2)
         std::printf(" (k=%d R=%d a=%d)", arg2 >> 24, (arg2 >> 12) & 0xFFF,
                     arg2 & 0xFFF);
-    std::printf("\n3-slice partitions: %lld, min boundary budget: %lld", checks3,
-                minBudget3);
+    std::printf("\n3-slice partitions: %lld, min boundary budget: %lld",
+                checks3, minBudget3);
     if (checks3)
         std::printf(" (k=%d R=%d a=%d)", arg3 >> 24, (arg3 >> 12) & 0xFFF,
                     arg3 & 0xFFF);
