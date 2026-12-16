@@ -105,6 +105,8 @@ lean_lib «Research» where
     `Arrangement.LevRudnevSigma,
     `Arrangement.LevRudnevChain,
     `Arrangement.LevRudnevRec,
+    `Arrangement.LevRudnevFace,
+    `Arrangement.LevRudnevLemma,
     `Arrangement.PlateauClosed,
     `Arrangement.PlateauHamming,
     `Arrangement.SliceCertificateResearch,
