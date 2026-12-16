@@ -279,6 +279,59 @@ lemma isBox_lift_double {d : ℕ} {S : Finset (ArrVertex n (k + 1))} {Q : Finset
     · rintro ⟨hj, hl⟩
       exact ⟨hl, (hm (projLast v)).mpr hj⟩
 
+/-- Two distinct boxes of the same size `2^e` overlap in at most half of it. -/
+lemma box_inter_le_half {k e : ℕ} {Q1 Q2 : Finset (ArrVertex n k)}
+    (hQ1 : Claims.PaperLevel.IsBox e Q1) (hQ2 : Claims.PaperLevel.IsBox e Q2)
+    (hc1 : Q1.card = 2 ^ e) (hc2 : Q2.card = 2 ^ e) (hne : Q1 ≠ Q2) :
+    2 * (Q1 ∩ Q2).card ≤ 2 ^ e := by
+  obtain ⟨J1, P1, hJ1, h21, h11, hm1⟩ := hQ1
+  obtain ⟨J2, P2, hJ2, h22, h12, hm2⟩ := hQ2
+  have hnsub : ¬ Q1 ⊆ Q2 := by
+    intro h
+    exact hne (Finset.eq_of_subset_of_card_le h (by omega))
+  obtain ⟨v, hv1, hv2⟩ := Finset.not_subset.mp hnsub
+  have : ∃ j0, v.1 j0 ∉ P2 j0 := by
+    by_contra hall
+    exact hv2 ((hm2 v).mpr (fun j => by_contra (fun h => hall ⟨j, h⟩)))
+  obtain ⟨j0, hj0⟩ := this
+  have hj01 : v.1 j0 ∈ P1 j0 := (hm1 v).mp hv1 j0
+  have hP1card : (P1 j0).card = 1 ∨ (P1 j0).card = 2 := by
+    by_cases hj : j0 ∈ J1
+    · right; exact h21 j0 hj
+    · left; exact h11 j0 hj
+  have hhalf : 2 * (P1 j0 ∩ P2 j0).card ≤ (P1 j0).card := by
+    have hlt : (P1 j0 ∩ P2 j0).card < (P1 j0).card := by
+      apply Finset.card_lt_card
+      refine ⟨Finset.inter_subset_left, fun h => hj0 ?_⟩
+      exact (Finset.mem_inter.mp (h hj01)).2
+    omega
+  have hsub : (Q1 ∩ Q2).image (fun w : ArrVertex n k => w.1) ⊆
+      Fintype.piFinset (fun j => P1 j ∩ P2 j) := by
+    intro f hf
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hf
+    rw [Finset.mem_inter] at hw
+    exact Fintype.mem_piFinset.mpr (fun j => Finset.mem_inter.mpr
+      ⟨(hm1 w).mp hw.1 j, (hm2 w).mp hw.2 j⟩)
+  have hinj : Function.Injective (fun w : ArrVertex n k => w.1) := fun a b h => Subtype.ext h
+  have hcard : (Q1 ∩ Q2).card ≤ ∏ j, (P1 j ∩ P2 j).card := by
+    have := Finset.card_le_card hsub
+    rwa [Finset.card_image_of_injective _ hinj, Fintype.card_piFinset] at this
+  have hP1 : ∏ j, (P1 j).card = 2 ^ e := by
+    rw [← Fintype.card_piFinset]; exact card_pool_prod J1 P1 hJ1 h21 h11
+  have hrest : ∏ j ∈ Finset.univ.erase j0, (P1 j ∩ P2 j).card ≤
+      ∏ j ∈ Finset.univ.erase j0, (P1 j).card :=
+    Finset.prod_le_prod (fun j _ => Finset.card_le_card Finset.inter_subset_left)
+  rw [← Finset.mul_prod_erase Finset.univ (fun j => (P1 j ∩ P2 j).card) (Finset.mem_univ j0)]
+    at hcard
+  rw [← Finset.mul_prod_erase Finset.univ (fun j => (P1 j).card) (Finset.mem_univ j0)] at hP1
+  calc 2 * (Q1 ∩ Q2).card
+      ≤ 2 * ((P1 j0 ∩ P2 j0).card * ∏ j ∈ Finset.univ.erase j0, (P1 j ∩ P2 j).card) :=
+        Nat.mul_le_mul_left 2 hcard
+    _ = (2 * (P1 j0 ∩ P2 j0).card) * ∏ j ∈ Finset.univ.erase j0, (P1 j ∩ P2 j).card := by ring
+    _ ≤ (P1 j0).card * ∏ j ∈ Finset.univ.erase j0, (P1 j).card :=
+        Nat.mul_le_mul hhalf hrest
+    _ = 2 ^ e := hP1
+
 end
 
 end Arrangement
