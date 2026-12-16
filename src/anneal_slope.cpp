@@ -24,54 +24,102 @@ using Vert = std::vector<int>;
 
 static int K, R, NSYM;
 
-static uint64_t key(const Vert &v) {
-    return std::accumulate(v.begin(), v.end(), uint64_t{0},
-                           [](uint64_t h, int x) {
-                               return h * 257 + static_cast<uint64_t>(x + 1);
-                           });
+// Direct hashing of vertices avoids the base-257 overflow/aliasing of a packed
+// uint64 key: for K >= 8, 257^K exceeds 2^64 and symbols >= 256 collide.
+struct VertHash {
+    std::size_t operator()(const Vert &v) const noexcept {
+        uint64_t h = 1469598103934665603ULL; // FNV-1a offset basis
+        for (int x : v) {
+            h ^= static_cast<uint64_t>(x) + 0x9e3779b97f4a7c15ULL;
+            h *= 1099511628211ULL;
+            h ^= h >> 32;
+        }
+        // splitmix64 finalizer
+        h ^= h >> 30;
+        h *= 0xbf58476d1ce4e5b9ULL;
+        h ^= h >> 27;
+        h *= 0x94d049bb133111ebULL;
+        h ^= h >> 31;
+        return static_cast<std::size_t>(h);
+    }
+};
+
+static bool adjacent(const Vert &a, const Vert &b) {
+    int diff = 0;
+    for (int p = 0; p < K; ++p)
+        if (a[p] != b[p])
+            ++diff;
+    return diff == 1;
 }
 
 // returns D and X for the set
 static void eval(const std::vector<Vert> &V, int &D, int &X) {
-    std::unordered_set<uint64_t> in;
+    std::unordered_set<Vert, VertHash> in;
     in.reserve(V.size() * 2);
-    std::transform(V.begin(), V.end(), std::inserter(in, in.end()),
-                   [](const Vert &v) { return key(v); });
+    in.insert(V.begin(), V.end());
+
     long sumRoots = 0;
     for (int p = 0; p < K; ++p) {
-        std::unordered_set<uint64_t> roots;
+        std::unordered_set<Vert, VertHash> roots;
+        roots.reserve(V.size() * 2);
         for (const auto &v : V) {
-            uint64_t h = 0;
+            Vert r;
+            r.reserve(K - 1);
             for (int q = 0; q < K; ++q)
                 if (q != p)
-                    h = h * 257 + (uint64_t)(v[q] + 1);
-            roots.insert(h);
+                    r.push_back(v[q]);
+            roots.insert(std::move(r));
         }
-        sumRoots += (long)roots.size();
+        sumRoots += static_cast<long>(roots.size());
     }
-    D = (int)((long)V.size() * K - sumRoots);
-    std::unordered_map<uint64_t, uint32_t> mask; // w -> bitmask of directions
+    D = static_cast<int>(static_cast<long>(V.size()) * K - sumRoots);
+
+    // For each external vertex w, record the coordinate directions p in which
+    // w is adjacent to some vertex of V.  X = sum_w (mult_V(w) - 1).
+    std::unordered_map<Vert, uint64_t, VertHash> mask; // w -> bitmask of dirs
     mask.reserve(V.size() * K * 4);
     for (const auto &v : V) {
         for (int p = 0; p < K; ++p) {
             Vert w = v;
             for (int y = 0; y < NSYM; ++y) {
-                bool used = std::any_of(v.begin(), v.end(),
-                                        [&](int c) { return c == y; });
-                if (used)
+                if (std::find(v.begin(), v.end(), y) != v.end())
                     continue;
                 w[p] = y;
-                uint64_t kk = key(w);
-                if (in.count(kk))
+                if (in.count(w))
                     continue;
-                mask[kk] |= (1u << p);
+                mask[w] |= (uint64_t{1} << p);
             }
         }
     }
     long x = 0;
-    for (auto &kv : mask)
-        x += __builtin_popcount(kv.second) - 1;
-    X = (int)x;
+    for (const auto &kv : mask) {
+        int m = __builtin_popcountll(kv.second);
+        if (m > 1)
+            x += m - 1;
+    }
+    X = static_cast<int>(x);
+}
+
+// Hamming-ball / box initial segment: for q = 0..R-1 write q in binary and
+// use symbols 0,1 on the active coordinates, with fixed distinct fillers on
+// the remaining coordinates.
+static std::vector<Vert> hammingBallSeed() {
+    int d = 0;
+    while ((1LL << d) < R)
+        ++d;
+    std::vector<Vert> V;
+    V.reserve(R);
+    for (int q = 0; q < R; ++q) {
+        Vert v(K);
+        for (int p = 0; p < K; ++p) {
+            if (p < d)
+                v[p] = (q >> p) & 1;
+            else
+                v[p] = 2 + p;
+        }
+        V.push_back(v);
+    }
+    return V;
 }
 
 int main(int argc, char **argv) {
@@ -94,8 +142,8 @@ int main(int argc, char **argv) {
 
     auto randomVertex = [&](int pool) {
         Vert v;
-        while ((int)v.size() < K) {
-            int y = (int)(rng() % pool);
+        while (static_cast<int>(v.size()) < K) {
+            int y = static_cast<int>(rng() % pool);
             if (std::find(v.begin(), v.end(), y) == v.end())
                 v.push_back(y);
         }
@@ -106,9 +154,31 @@ int main(int argc, char **argv) {
     int bestD = -1, bestX = -1;
     for (int r = 0; r < restarts; ++r) {
         std::vector<Vert> V;
-        std::unordered_set<uint64_t> seen;
+        std::unordered_set<Vert, VertHash> seen;
         int pool = (r % 2 == 0) ? K + 3 : NSYM;
-        if (r % 4 == 3) {
+        if (r % 4 == 0) {
+            // Hamming-ball / d-box seed (top hull point for powers of two).
+            V = hammingBallSeed();
+            for (const auto &v : V)
+                seen.insert(v);
+        } else if (r % 4 == 1) {
+            // Perturbed box/Hamming seed: replace 1..3 vertices.
+            V = hammingBallSeed();
+            int pert = 1 + static_cast<int>(rng() % 3);
+            for (int t = 0; t < pert && R > 0; ++t)
+                V[rng() % R] = randomVertex(NSYM);
+            // Deduplicate while keeping size R.
+            std::vector<Vert> W;
+            for (const auto &v : V)
+                if (seen.insert(v).second)
+                    W.push_back(v);
+            while (static_cast<int>(W.size()) < R) {
+                Vert v = randomVertex(NSYM);
+                if (seen.insert(v).second)
+                    W.push_back(v);
+            }
+            V.swap(W);
+        } else if (r % 4 == 3) {
             // diagonal-style seed: shared k-2 tail, fresh first two symbols
             for (int i = 0; i < R; ++i) {
                 Vert v(K);
@@ -117,26 +187,31 @@ int main(int argc, char **argv) {
                 for (int q = 2; q < K; ++q)
                     v[q] = q - 2;
                 V.push_back(v);
-                seen.insert(key(v));
+                seen.insert(v);
             }
         } else {
-            while ((int)V.size() < R) {
+            while (static_cast<int>(V.size()) < R) {
                 Vert v = randomVertex(pool);
-                if (seen.insert(key(v)).second)
+                if (seen.insert(v).second)
                     V.push_back(v);
             }
         }
         int D, X;
         eval(V, D, X);
         double cur = X - c0 - mu * (dmax - D);
+        if (cur > best) {
+            best = cur;
+            bestD = D;
+            bestX = X;
+        }
         for (long it = 0; it < iters; ++it) {
-            double temp = 3.0 * (1.0 - (double)it / iters) + 0.05;
+            double temp = 3.0 * (1.0 - static_cast<double>(it) / iters) + 0.05;
             std::vector<Vert> W = V;
-            int idx = (int)(rng() % R);
+            int idx = static_cast<int>(rng() % R);
             const Vert &base = V[rng() % R];
             Vert w = base;
-            int p = (int)(rng() % K);
-            int y = (int)(rng() % ((rng() & 1) ? K + 4 : NSYM));
+            int p = static_cast<int>(rng() % K);
+            int y = static_cast<int>(rng() % ((rng() & 1) ? K + 4 : NSYM));
             bool ok = true;
             for (int q = 0; q < K; ++q)
                 if (q != p && w[q] == y)
@@ -144,10 +219,9 @@ int main(int argc, char **argv) {
             if (!ok)
                 continue;
             w[p] = y;
-            uint64_t kw = key(w);
             bool dup = false;
             for (int i = 0; i < R; ++i)
-                if (i != idx && key(W[i]) == kw)
+                if (i != idx && W[i] == w)
                     dup = true;
             if (dup)
                 continue;
