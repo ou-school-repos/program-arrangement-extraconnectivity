@@ -1,6 +1,7 @@
 import Arrangement.LevRudnevThm24
 import Arrangement.SliceStacking
 import Arrangement.DefectCollisionHull
+import Arrangement.StarCut
 
 /-!
 # Attainment of the cube-order defect in every dimension
@@ -89,17 +90,92 @@ lemma stackSet_mono {n k : ℕ} (T : Finset (Fin n)) {Q Q' : Fin n → Finset (A
   simp only [stackSet, Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
   exact ⟨hv.1, h _ hv.2⟩
 
+/-- Every two points of `S` are joined by a path inside `S`. -/
+def Conn {n k : ℕ} (S : Finset (ArrVertex n k)) : Prop :=
+  ∀ x ∈ S, ∀ y ∈ S, StarCut.ReachIn S x y
+
+lemma adj_of_one_pos {n k : ℕ} {u v : ArrVertex n k} {p : Fin k} (hp : u.1 p ≠ v.1 p)
+    (h : ∀ q, q ≠ p → u.1 q = v.1 q) : arr_adjacent u v := by
+  unfold arr_adjacent
+  rw [Finset.card_eq_one]
+  refine ⟨p, ?_⟩
+  ext q
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+  exact ⟨fun hq => by_contra (fun hne => hq (h q hne)), fun e => e ▸ hp⟩
+
+lemma adj_appendLast {n k : ℕ} {u v : ArrVertex n k} {s : Fin n} (hu : Avoids s u)
+    (hv : Avoids s v) (h : arr_adjacent u v) :
+    arr_adjacent (appendLast u s hu) (appendLast v s hv) := by
+  obtain ⟨p, hp⟩ := Finset.card_eq_one.mp h
+  have hmem : ∀ q, u.1 q ≠ v.1 q ↔ q = p := by
+    intro q
+    have := Finset.ext_iff.mp hp q
+    simpa using this
+  refine adj_of_one_pos (p := p.castSucc) ?_ ?_
+  · simpa [appendLast] using (hmem p).mpr rfl
+  · intro q hq
+    induction q using Fin.lastCases with
+    | last => simp [appendLast]
+    | cast q =>
+      have : u.1 q = v.1 q := by
+        by_contra hne
+        exact hq (by rw [(hmem q).mp hne])
+      simpa [appendLast] using this
+
+/-- Stacking a nested family of connected slices over one largest slice stays connected. -/
+lemma Conn_stackSet {n k : ℕ} (T : Finset (Fin n)) (Q : Fin n → Finset (ArrVertex n k))
+    (hQ : ∀ s ∈ T, ∀ w ∈ Q s, Avoids s w) (t0 : Fin n) (ht0 : t0 ∈ T)
+    (hnest : ∀ s ∈ T, Q s ⊆ Q t0) (hconn : Conn (Q t0)) : Conn (stackSet T Q) := by
+  have hbase : ∀ w (hw : w ∈ Q t0),
+      appendLast w t0 (hQ t0 ht0 w hw) ∈ stackSet T Q := by
+    intro w hw; simp [stackSet, ht0, hw]
+  have hdown : ∀ x ∈ stackSet T Q, ∃ w, ∃ hw : w ∈ Q t0,
+      StarCut.ReachIn (stackSet T Q) x (appendLast w t0 (hQ t0 ht0 w hw)) := by
+    intro x hx
+    have hx' := hx
+    simp only [stackSet, Finset.mem_filter, Finset.mem_univ, true_and] at hx'
+    have hw : projLast x ∈ Q t0 := hnest _ hx'.1 hx'.2
+    refine ⟨projLast x, hw, ?_⟩
+    by_cases hs : lastSym x = t0
+    · have : appendLast (projLast x) t0 (hQ t0 ht0 _ hw) = x := by
+        conv_rhs => rw [← appendLast_projLast x]
+        subst hs; rfl
+      rw [this]; exact Relation.ReflTransGen.refl
+    · refine StarCut.ReachIn.single hx (hbase _ hw)
+        (adj_of_one_pos (p := Fin.last k) ?_ ?_)
+      · simpa [appendLast, lastSym] using hs
+      · intro q hq
+        induction q using Fin.lastCases with
+        | last => exact absurd rfl hq
+        | cast q => simp [appendLast, projLast]
+  have hlift : ∀ a b (ha : a ∈ Q t0), StarCut.ReachIn (Q t0) a b → ∃ hb : b ∈ Q t0,
+      StarCut.ReachIn (stackSet T Q) (appendLast a t0 (hQ t0 ht0 a ha))
+        (appendLast b t0 (hQ t0 ht0 b hb)) := by
+    intro a b ha h
+    induction h with
+    | refl => exact ⟨ha, Relation.ReflTransGen.refl⟩
+    | tail _ hbc ih =>
+      obtain ⟨hb, hr⟩ := ih
+      obtain ⟨-, hc, hadj⟩ := hbc
+      exact ⟨hc, hr.tail ⟨hbase _ hb, hbase _ hc, adj_appendLast _ _ hadj⟩⟩
+  intro x hx y hy
+  obtain ⟨wx, hwx, rx⟩ := hdown x hx
+  obtain ⟨wy, hwy, ry⟩ := hdown y hy
+  obtain ⟨_, hmid⟩ := hlift wx wy hwx (hconn _ hwx _ hwy)
+  exact (rx.trans hmid).trans (StarCut.ReachIn.symm ry)
+
 /-- A nested family of optimal sets in `A(n,K)` with all symbols below `B`. -/
 def Fam (n K A B : ℕ) (Q : ℕ → Finset (ArrVertex n K)) : Prop :=
   (∀ a ≤ A, (Q a).card = a) ∧
   (∀ a ≤ A, Claims.PaperLevel.defect (Q a) = cube K a) ∧
   (∀ a a', a ≤ a' → a' ≤ A → Q a ⊆ Q a') ∧
-  (∀ a ≤ A, ∀ w ∈ Q a, ∀ i, (w.1 i).val < B)
+  (∀ a ≤ A, ∀ w ∈ Q a, ∀ i, (w.1 i).val < B) ∧
+  (∀ a ≤ A, Conn (Q a))
 
 theorem Fam_succ {n K A B : ℕ} {Q : ℕ → Finset (ArrVertex n K)} (hQ : Fam n K A B Q)
     (hA : 1 ≤ A) (hk : kedge (K + 1) A ≤ A) (hn : B + A ≤ n) :
     ∃ Q' : ℕ → Finset (ArrVertex n (K + 1)), Fam n (K + 1) A (B + A) Q' := by
-  obtain ⟨hcard, hdef, hmono, hbd⟩ := hQ
+  obtain ⟨hcard, hdef, hmono, hbd, hco⟩ := hQ
   have hBn : B < n := by omega
   let T : Finset (Fin n) := Finset.univ.filter (fun s => B ≤ s.val ∧ s.val - B < A)
   have hT : ∀ s ∈ T, B ≤ s.val ∧ s.val - B < A := by
@@ -143,7 +219,7 @@ theorem Fam_succ {n K A B : ℕ} {Q : ℕ → Finset (ArrVertex n K)} (hQ : Fam 
       Finset.sum_congr rfl (fun s _ => hcard _ (le_trans (alpha_le_self _ _ _) ha))
     rw [this, hreindex (fun i => alpha K i a)]
     exact hsumA a ha
-  refine ⟨fun a => stackSet T (Qs a), ?_, ?_, ?_, ?_⟩
+  refine ⟨fun a => stackSet T (Qs a), ?_, ?_, ?_, ?_, ?_⟩
   · intro a ha
     rw [(hdS a ha).1, hcardS a ha]
   · intro a ha
@@ -170,6 +246,10 @@ theorem Fam_succ {n K A B : ℕ} {Q : ℕ → Finset (ArrVertex n K)} (hQ : Fam 
     | cast i =>
       have hb := hbd _ (le_trans (alpha_le_self _ _ _) ha) _ hw.2 i
       exact lt_of_lt_of_le hb (Nat.le_add_right _ _)
+  · intro a ha
+    refine Conn_stackSet T (Qs a) (hQavoid a ha) ⟨B, hBn⟩ ht0 (hnest a ha) ?_
+    simp only [Qs, Nat.sub_self]
+    exact hco _ (le_trans (alpha_le_self _ _ _) ha)
 
 /-- Single-symbol words. -/
 def single1 {n : ℕ} (x : Fin n) : ArrVertex n 1 := ⟨fun _ => x, fun _ _ _ => Subsingleton.elim _ _⟩
@@ -220,7 +300,7 @@ lemma unique_roots_one {n : ℕ} (S : Finset (ArrVertex n 1)) :
   · rw [Finset.not_nonempty_iff_eq_empty.mp h]; simp
 
 theorem Fam_one (n A : ℕ) (hA : A ≤ n) : Fam n 1 A A (base1 n) := by
-  refine ⟨fun a ha => card_base1 (le_trans ha hA), ?_, ?_, ?_⟩
+  refine ⟨fun a ha => card_base1 (le_trans ha hA), ?_, ?_, ?_, ?_⟩
   · intro a ha
     unfold Claims.PaperLevel.defect
     rw [card_base1 (le_trans ha hA), unique_roots_one]
@@ -238,6 +318,16 @@ theorem Fam_one (n A : ℕ) (hA : A ≤ n) : Fam n 1 A A (base1 n) := by
     rw [mem_base1] at hw
     have : i = 0 := Subsingleton.elim _ _
     subst this; omega
+  · intro a _ x hx y hy
+    by_cases h : x = y
+    · subst h; exact Relation.ReflTransGen.refl
+    · refine StarCut.ReachIn.single hx hy (adj_of_one_pos (p := 0) ?_ ?_)
+      · intro h0
+        apply h
+        apply Subtype.ext; funext i
+        have : i = 0 := Subsingleton.elim _ _
+        subst this; exact h0
+      · intro q hq; exact absurd (Subsingleton.elim q 0) hq
 
 /-- Nested optimal families exist in every dimension `K ≥ 1`, using `K·A` symbols. -/
 theorem Fam_all {n A : ℕ} (hA : 1 ≤ A) :
@@ -266,7 +356,7 @@ theorem maxRealizedDefect_eq_cube {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     unfold Claims.PaperLevel.defect at h
     rw [hW] at h
     exact h
-  · obtain ⟨Q, hc, hd, -, -⟩ := Fam_all (n := K * R) hR K hK le_rfl
+  · obtain ⟨Q, hc, hd, -, -, -⟩ := Fam_all (n := K * R) hR K hK le_rfl
     have h1 := maxRealizedDefect_upper (Q R) (hc R le_rfl)
     have h2 := hd R le_rfl
     unfold Claims.PaperLevel.defect at h2

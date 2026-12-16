@@ -106,6 +106,7 @@ lean_lib «Research» where
     `Arrangement.FractureArithBridge,
     `Arrangement.KappaSizeCap,
     `Arrangement.FreshSymbolCut,
+    `Arrangement.KappaAllG,
     `Arrangement.BoxKappaUpper,
     `Arrangement.CubeClosureArithmetic,
     `Arrangement.BaseConnectivity,
