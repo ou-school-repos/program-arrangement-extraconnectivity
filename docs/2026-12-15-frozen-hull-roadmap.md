@@ -24,11 +24,11 @@ flowchart TD
     Rec --> Many["PROVED: many-slice case of the fracture gap, and box defect = E(2^d)"]
     Many --> Frac
     Frac --> Left["OPEN: single-slice, equal-half, k=0 base, and defect = E implies box"]
-    K3 --> Glue["OPEN: tail-gluing. Symbol-disjoint additivity is proved; pigeonhole argument for the gain is not yet in Lean"]
+    K3 --> Glue["PROVED: strict +2 tail-gluing and symbol-connected hull maximizers. This is not graph connectivity"]
     K3 --> Large["OPEN: large-slack profile theorem for k>=3, needs slope bound"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
     Large --> BR["OPEN: κg bridge for k>=3"]
-    BR --> Q1["PARTIAL: half-volume component bound is proved for all k (gExtraCut_has_small_component, kappa_ge_of_profile_lower). PROVED: root-disjointness cap gExtraCut_size_cap (KappaSizeCap.lean) but it is vacuous for k>=3 at A(10,5): max of k*r-E(r) is 341 vs bound 12600. OPEN: a cap like k=2 G(n)"]
+    BR --> Q1["PARTIAL: half-volume bound proved. Root-count refinement adds no sharper cap at A(10,5); a geometric cap remains open"]
     BR --> Q2["OPEN: complement connectivity"]
     BR --> Q3["OPEN: general profile lower bound"]
     Q1 --> Z["GOAL: κg(A(n,k)) = Φ at minimizing R"]
@@ -82,9 +82,10 @@ flowchart TD
   protrusion is an artifact of a missing mixed-box family
   (`scripts/check_punctured_mixed_box.py`: D=48=E(23), X=3). These are evidence,
   not theorems.
-- **Tail-gluing:** strict improvement by merging symbol-disconnected sets is
-  unproved. The `full == conn` computation at `k=3`, `R=2,3` is too small to
-  count as meaningful evidence.
+- **Tail-gluing:** `HullTailGluing.lean` proves a strict `+2` collision gain at
+  fixed summed defect and proves hull collision maximizers are symbol-connected.
+  Symbol-connectedness is weaker than graph connectivity, so this does not
+  discharge the `κg` cut-connectivity obligation.
 - **Small-slack route:** this is shown as an exploratory branch. Its general
   usefulness has not been verified, so it is not currently part of the proved
   route to the profile theorem.
@@ -101,9 +102,9 @@ The `κg` bridge is not automatic from a profile theorem. Its lower-bound side
 needs a useful size range for a component of the graph after deleting a cut; its
 upper-bound side needs a candidate whose residual components all meet the
 `g`-extra size condition. The `k=2` arguments establish these separately. For
-`k≥3`, the required component-size bound and complement-connectivity arguments
-remain open. In particular, the tail-gluing claim is not a proved substitute for
-either obligation.
+`k≥3`, the sharper component-size bound and complement-connectivity arguments
+remain open. Tail-gluing is proved, but symbol-connectedness is weaker than
+graph connectivity and does not by itself discharge either obligation.
 
 ### Ownership: the `κg` bridge for `k ≥ 3` is an active track, not future work
 
@@ -112,14 +113,16 @@ session keeps the hull/tail-gluing/wiring line. Concrete obligations, in order:
 
 1. **Size cap.** `gExtraCut_has_small_component` already gives a surviving
    component with `g+1 ≤ |C|` and `2|C| ≤ |V|`, so
-   `κg ≥ min_{g+1 ≤ r ≤ |V|/2} Φ(r)` holds for every `k`. The open part is a
-   sharper cap (the `k=2` proof gets `⌊n²/4⌋` from disjoint projections of two
-   non-adjacent components). Target: the analogous disjointness of `(k−1)`-roots
-   for two non-adjacent disjoint components, giving `|C| ≤ ` a bound far below
-   `|V|/2`.
-2. **Profile lower bound on `[g+1, cap]`.** Needs the slope bound for `k ≥ 3`
-   (Open Wall 1) plus the `n < kR` witness regime; at `R = 2^d` the fracture gap
-   (in progress) is the first usable input.
+   `κg ≥ min_{g+1 ≤ r ≤ |V|/2} Φ(r)` holds for every `k`. The proved root-count
+   refinement `gExtraCut_size_cap` gives no sharper cap at `A(10,5)`: combining
+   `U(C) ≥ k|C|/(n−k+1)` with root-universe capacity reduces to the existing
+   half-volume bound. The `k=2` cap `⌊n²/4⌋` uses stronger rectangle structure
+   of single-symbol projections. A sharper `k≥3` cap remains open and needs
+   information beyond root disjointness.
+2. **Profile lower bound on `[g+1, cap]`.** With only the half-volume cap, this
+   includes the full range through `|V|/2`; it needs the slope bound for `k ≥ 3`
+   (Open Wall 1) and the `n < kR` witness regime. The fracture gap at `R=2^d` is
+   one input, not a replacement for the full range.
 3. **Complement connectivity** of the candidate cut (upper bound side). The
    `A(10,5)` star-breaking cut is the one finished instance; generalising it is
    the witness work.

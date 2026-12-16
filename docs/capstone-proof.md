@@ -5,6 +5,13 @@ Status: **the exact value is not proved**. The Hamming-ball construction gives
 \(\kappa*{25}(A(10,5))\le298\). No matching lower bound is currently known.
 Treat 298 as a finite benchmark and conjecture, not as a theorem to be assumed.
 
+**Active lower-bound work:** `scripts/check_a105_residual_profiles.py` now
+audits all 1,761 sorted ten-slice partitions of 26 against the certified
+`closedTargetsAll` list. It finds 88 uncovered profiles, with maximum slice
+sizes from 12 through 25. The remaining profile cases and the component-volume
+range `26 ≤ r ≤ 15120` for the `κ25` lower bound are being worked on; neither
+lower bound is proved yet.
+
 ## Exact identities and the unresolved term
 
 Slice a set \(S\subseteq A(10,5)\) by its last symbol. Let \(O\) be the occupied
