@@ -59,6 +59,12 @@ Khaled Day and Anand Tripathi.
 \newblock
   \href{https://doi.org/10.1016/0020-0190(92)90030-Y}{doi:10.1016/0020-0190(92)90030-Y}.
 
+\bibitem{ellis2011almost}
+David Ellis.
+\newblock {Almost isoperimetric subsets of the discrete cube}.
+\newblock {\em Combinatorics, Probability and Computing}, 20(3):363--380, 2011.
+\newblock doi:10.1017/S0963548311000083.
+
 \bibitem{ellis2017lowdegree}
 David Ellis, Yuval Filmus, and Ehud Friedgut.
 \newblock {Low-degree Boolean functions on $S_n$, with an application to
@@ -88,6 +94,12 @@ Lawrence~H. Harper.
 Sergiu Hart.
 \newblock {A note on the edges of the $n$-cube}.
 \newblock {\em Discrete Mathematics}, 14(2):157--163, 1976.
+
+\bibitem{keevash2018edge}
+Peter Keevash and Eoin Long.
+\newblock {A stability result for the cube edge isoperimetric inequality}.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 155:360--375, 2018.
+\newblock doi:10.1016/j.jcta.2017.11.005.
 
 \bibitem{lev2018projections}
 Vsevolod~F. Lev and Misha Rudnev.
