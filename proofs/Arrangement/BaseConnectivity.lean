@@ -482,7 +482,8 @@ lemma card_arrVertex_eq (n k : ℕ) :
 theorem gExtraCut_remainder_cap {n' k g : ℕ} (hk : 2 ≤ k) (B0 : ℕ) (hB : 1 ≤ B0)
     (F : Finset (ArrVertex (n' + 1) (k + 1))) (hcut : IsGExtraCut F g)
     (hm : B0 ^ 2 ≤ n' - k) (hF : F.card ≤ B0 * (n' - k)) :
-    ∃ C : Finset (ArrVertex (n' + 1) (k + 1)), g + 1 ≤ C.card ∧ 4 * C.card ≤ B0 ^ 2 := by
+    ∃ C : Finset (ArrVertex (n' + 1) (k + 1)),
+      g + 1 ≤ C.card ∧ 4 * C.card ≤ B0 ^ 2 ∧ boundary C ⊆ F := by
   classical
   set m := n' - k with hmdef
   have hm1 : 1 ≤ m := by nlinarith
@@ -536,14 +537,15 @@ theorem gExtraCut_remainder_cap {n' k g : ℕ} (hk : 2 ≤ k) (B0 : ℕ) (hB : 1
   have hCne : C.Nonempty := ⟨w, Finset.mem_filter.mpr ⟨hwT, Relation.ReflTransGen.refl⟩⟩
   have hCmem : ∀ v, v ∈ C ↔ v ∈ Finset.univ \ F ∧ ReachIn (Finset.univ \ F) w v := by
     intro v; simp [C, componentIn]
-  refine ⟨C, hCg, nongiant_bound B0 hB F hm hF C hCne ?_ ?_⟩
-  · intro v hv u hadj
+  have hclosed : ∀ v ∈ C, ∀ u, arr_adjacent v u → u ∈ C ∨ u ∈ F := by
+    intro v hv u hadj
     by_cases huF : u ∈ F
     · exact Or.inr huF
     · left
       obtain ⟨hvT, hwv⟩ := (hCmem v).mp hv
       exact (hCmem u).mpr ⟨by simpa using huF,
         hwv.tail ⟨hvT, by simpa using huF, hadj⟩⟩
+  refine ⟨C, hCg, nongiant_bound B0 hB F hm hF C hCne hclosed ?_, ?_⟩
   · intro v hv
     by_contra hlt
     push Not at hlt
@@ -551,5 +553,31 @@ theorem gExtraCut_remainder_cap {n' k g : ℕ} (hk : 2 ≤ k) (B0 : ℕ) (hB : 1
     have hvF : v ∉ F := by simpa using hvT
     have := light_slices_reach hk F s0 (lastSym v) hs0 hlt z0 v hz0s rfl hz0F hvF
     exact hw (this.trans (ReachIn.symm hwv))
+  · intro u hu
+    obtain ⟨-, huC, x, hxC, hadj⟩ := Finset.mem_filter.mp hu
+    exact (hclosed x hxC u hadj).resolve_left huC
+
+/-- **Capped profile bridge.** At large slack it suffices to bound the boundary profile on
+`[g+1, B₀²/4]`, rather than up to half the volume. -/
+theorem kappa_ge_of_capped_profile {n' k g LB : ℕ} (hk : 2 ≤ k) (B0 : ℕ) (hB : 1 ≤ B0)
+    (hm : B0 ^ 2 ≤ n' - k) (hLB : LB ≤ B0 * (n' - k) + 1)
+    (hprof : ∀ r : ℕ, g + 1 ≤ r → 4 * r ≤ B0 ^ 2 →
+      LB ≤ boundary_profile r (n' + 1) (k + 1)) :
+    (LB : ℕ∞) ≤ kappa g (n' + 1) (k + 1) := by
+  classical
+  unfold kappa
+  apply le_iInf
+  intro F
+  apply le_iInf
+  intro hcut
+  by_contra hlt
+  push Not at hlt
+  have hFlt : F.card < LB := by exact_mod_cast hlt
+  obtain ⟨C, hCg, hC4, hbd⟩ := gExtraCut_remainder_cap hk B0 hB F hcut hm (by omega)
+  have h1 := hprof C.card hCg hC4
+  have h2 := boundary_profile_le (n := n' + 1) (k := k + 1) C rfl
+  have h3 : external_neighbors C ≤ F.card := by
+    rw [← card_boundary C]; exact Finset.card_le_card hbd
+  omega
 
 end Arrangement.ExtraConnectivity
