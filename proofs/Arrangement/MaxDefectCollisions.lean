@@ -299,6 +299,117 @@ example : Xi 3 10 = 2 := by native_decide
 example : Xi 3 11 = 2 := by native_decide
 example : Xi 3 12 = 0 := by native_decide
 
+/-- Pointwise bound `2 E(b) ≤ r b` for `b ≤ 2^r`, via the top-bit recurrence. -/
+lemma two_mul_E_seq_le_pow (r b : ℕ) (hb : b ≤ 2 ^ r) :
+    2 * E_seq b ≤ r * b := by
+  induction r generalizing b with
+  | zero =>
+      have hb1 : b ≤ 1 := by simpa using hb
+      interval_cases b <;> simp [E_seq, popcount]
+  | succ r ih =>
+      by_cases hle : b ≤ 2 ^ r
+      · have h1 := ih b hle
+        have h2 : r * b ≤ (r + 1) * b := Nat.mul_le_mul_right b (by omega)
+        omega
+      · have hbgt : 2 ^ r < b := by omega
+        obtain ⟨m, rfl⟩ : ∃ m, b = 2 ^ r + m := ⟨b - 2 ^ r, by omega⟩
+        have hm : m ≤ 2 ^ r := by
+          have hpow : (2 : ℕ) ^ (r + 1) = 2 ^ r + 2 ^ r := by
+            rw [pow_succ]; ring
+          omega
+        have hE := E_two_pow_add' r m hm
+        have hpow := E_seq_pow r
+        have hih := ih m hm
+        have hpow' : (2 : ℕ) ^ (r + 1) = 2 ^ r + 2 ^ r := by
+          rw [pow_succ]; ring
+        -- multiply the goal by unfolding E_seq b and E_seq (2^r)
+        rw [hE]
+        nlinarith
+
+/-- Top-bit identity in the binary band: for `1 ≤ b ≤ 2^r`,
+`C_constant (2^r + b) - E_seq (2^r + b) = r*b - 2 E_seq b`. -/
+theorem C_constant_two_pow_add (r b : ℕ) (hb1 : 1 ≤ b) (hb : b ≤ 2 ^ r) :
+    C_constant (2 ^ r + b) - E_seq (2 ^ r + b) = r * b - 2 * E_seq b := by
+  have hpowE := E_seq_pow r
+  have hpowL := sum_bit_length_pow r
+  have hE := E_two_pow_add' r b hb
+  have hL := sum_bit_length_sum_decomposition (r + 1) b (by omega) (by simpa using hb)
+  have hC := C_constant_add_E_seq (2 ^ r + b)
+  have hle := two_mul_E_seq_le_pow r b hb
+  have hRsub : 2 ^ r + b - 1 = (2 ^ r - 1) + b := by omega
+  have hL' : sum_bit_length (2 ^ r + b) =
+      sum_bit_length (2 ^ r) + b * (r + 1) := by
+    have hsub : r + 1 - 1 = r := by omega
+    rw [hsub] at hL
+    simpa using hL
+  have hC' : C_constant (2 ^ r + b) + E_seq (2 ^ r + b) =
+      ((2 ^ r - 1) + sum_bit_length (2 ^ r)) + (b + b * (r + 1)) := by
+    rw [hC, hRsub]
+    rw [hL']
+    ring
+  have hpowpos : 0 < 2 ^ r := pow_pos (by norm_num) r
+  have hS : (2 ^ r - 1) + sum_bit_length (2 ^ r) = r * 2 ^ r := by omega
+  have hE' : E_seq (2 ^ r + b) = E_seq (2 ^ r) + E_seq b + b := hE
+  have hbR : b * (r + 1) = r * b + b := by ring
+  have h2E : 2 * E_seq (2 ^ r) = r * 2 ^ r := hpowE
+  -- all quantities are linear once products are expanded
+  have hEq : C_constant (2 ^ r + b) = E_seq (2 ^ r + b) + (r * b - 2 * E_seq b) := by
+    omega
+  omega
+
+/-- Binary-band evaluation of `Xi` from the top bit: for `r < k` and
+`1 ≤ b ≤ 2^r`, `Xi k (2^r + b) = r b - 2 E_seq b`. -/
+lemma Xi_two_pow_add {k r b : ℕ} (hrk : r < k) (hb1 : 1 ≤ b)
+    (hb : b ≤ 2 ^ r) :
+    Xi k (2 ^ r + b) = r * b - 2 * E_seq b := by
+  have hle : 2 ^ r + b ≤ 2 ^ k := by
+    have h2 : 2 ^ r + b ≤ 2 ^ r + 2 ^ r := by omega
+    have h3 : 2 ^ r + 2 ^ r = 2 ^ (r + 1) := by rw [pow_succ]; ring
+    have h4 : 2 ^ (r + 1) ≤ 2 ^ k :=
+      Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  rw [Xi_of_le hle, C_constant_two_pow_add r b hb1 hb]
+
+/-- `Xi k R ≤ Xi (k+1) R` on the full attainment range. -/
+lemma Xi_le_succ {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
+    (hhi : R ≤ 3 * 2 ^ (k - 1)) :
+    Xi k R ≤ Xi (k + 1) R := by
+  by_cases hle : R ≤ 2 ^ k
+  · have hle' : R ≤ 2 ^ (k + 1) := by
+      calc R ≤ 2 ^ k := hle
+        _ ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    rw [Xi_of_le hle, Xi_of_le hle']
+  · have hgt : 2 ^ k < R := by omega
+    let b := R - 2 ^ k
+    have hb1 : 1 ≤ b := by dsimp [b]; omega
+    have hRb : R = 2 ^ k + b := by dsimp [b]; omega
+    have hb : b ≤ 2 ^ k := by
+      have hpow : 2 ^ k = 2 * 2 ^ (k - 1) := by
+        obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+        simp
+        ring
+      dsimp [b]
+      omega
+    have hle' : R ≤ 2 ^ (k + 1) := by
+      have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ]; ring
+      have hbound : 3 * 2 ^ (k - 1) ≤ 2 * 2 ^ k := by
+        have hpowk : 2 ^ k = 2 * 2 ^ (k - 1) := by
+          obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+          simp
+          ring
+        omega
+      omega
+    rw [Xi_of_gt hgt, Xi_of_le hle']
+    rw [hRb]
+    have hsub : 2 ^ k + b - 2 ^ k = b := by omega
+    simp only [hsub]
+    rw [C_constant_two_pow_add k b hb1 hb]
+    have hkb : k * b = (k - 1) * b + b := by
+      obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+      simp
+      ring
+    omega
+
 end
 
 end Arrangement
