@@ -28,7 +28,7 @@ flowchart TD
     K3 --> Large["OPEN: large-slack profile theorem for k>=3, needs slope bound"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
     Large --> BR["OPEN: κg bridge for k>=3"]
-    BR --> Q1["PARTIAL: half-volume component bound is proved for all k (gExtraCut_has_small_component, kappa_ge_of_profile_lower). OPEN: a sharper size cap like k=2 G(n)"]
+    BR --> Q1["PARTIAL: half-volume component bound is proved for all k (gExtraCut_has_small_component, kappa_ge_of_profile_lower). PROVED: root-disjointness cap gExtraCut_size_cap (KappaSizeCap.lean) but it is vacuous for k>=3 at A(10,5): max of k*r-E(r) is 341 vs bound 12600. OPEN: a cap like k=2 G(n)"]
     BR --> Q2["OPEN: complement connectivity"]
     BR --> Q3["OPEN: general profile lower bound"]
     Q1 --> Z["GOAL: κg(A(n,k)) = Φ at minimizing R"]
@@ -114,9 +114,9 @@ session keeps the hull/tail-gluing/wiring line. Concrete obligations, in order:
    component with `g+1 ≤ |C|` and `2|C| ≤ |V|`, so
    `κg ≥ min_{g+1 ≤ r ≤ |V|/2} Φ(r)` holds for every `k`. The open part is a
    sharper cap (the `k=2` proof gets `⌊n²/4⌋` from disjoint projections of two
-   non-adjacent components). Target: the analogous disjointness of
-   `(k−1)`-roots for two non-adjacent disjoint components, giving
-   `|C| ≤ ` a bound far below `|V|/2`.
+   non-adjacent components). Target: the analogous disjointness of `(k−1)`-roots
+   for two non-adjacent disjoint components, giving `|C| ≤ ` a bound far below
+   `|V|/2`.
 2. **Profile lower bound on `[g+1, cap]`.** Needs the slope bound for `k ≥ 3`
    (Open Wall 1) plus the `n < kR` witness regime; at `R = 2^d` the fracture gap
    (in progress) is the first usable input.
