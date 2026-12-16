@@ -18,7 +18,13 @@ flowchart TD
     K3 --> Codim["PROVED: codimension-2 slice identities (a)-(e) and the pair-sum bound I_pq + D_p + D_q <= sum of (|V_z|^2 - |V_z|). Tools, not yet the bound"]
     Codim --> Need["OPEN: sub-quadratic slope bound. The quadratic bound μ <= R^2-R is already proved"]
     Need --> Large
-    K3 --> Glue["OPEN: tail-gluing"]
+    K3 --> Rec["PROVED: last-coordinate slice recurrence D(S) = |S| - |P| + sum of D(Q_s), and the deficit decomposition (all parts nonneg)"]
+    Rec --> Frac["OPEN: power-of-two fracture gap, defect = E(2^d) iff d-box, else at least d-1 below. Needed for the power_of_two_ladder"]
+    PG["PROVED: partition gap arithmetic (numbers only)"] --> Frac
+    Rec --> Many["PROVED: many-slice case of the fracture gap, and box defect = E(2^d)"]
+    Many --> Frac
+    Frac --> Left["OPEN: single-slice, equal-half, k=0 base, and defect = E implies box"]
+    K3 --> Glue["OPEN: tail-gluing. Symbol-disjoint additivity is proved; pigeonhole argument for the gain is not yet in Lean"]
     K3 --> Large["OPEN: large-slack profile theorem for k>=3, needs slope bound"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
     Large --> BR["OPEN: κg bridge for k>=3"]
@@ -31,8 +37,8 @@ flowchart TD
     classDef proved fill:#d8f0d8,stroke:#2a7a2a
     classDef open fill:#f8d8d8,stroke:#a02020,stroke-dasharray:5 5
     classDef idea fill:#eeeeee,stroke:#777777,stroke-dasharray:2 4
-    class Score,Freeze,Hull,Frozen,K2,K2B,Codim proved
-    class K3,Glue,Large,BR,Q1,Q2,Q3,Need open
+    class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many proved
+    class K3,Glue,Large,BR,Q1,Q2,Q3,Need,Frac,Left open
     class Slice idea
 ```
 
@@ -63,6 +69,18 @@ flowchart TD
   `R² − R < n − k + 1`). The diagonal lower bound and the linear lower bound on
   perfect powers are also proved. The open question is a sub-quadratic upper
   bound between `~R/k` and `R²`.
+- **Fracture-gap work (`k ≥ 3`, Research modules):** the exact last-coordinate
+  recurrence and deficit decomposition (`HullSliceRecurrence.lean`), the
+  power-of-two partition arithmetic (`FractureArith.lean`), and in
+  `FractureGap.lean` the many-slice case and `box_defect` (a d-box of size 2^d
+  has defect exactly E(2^d)). Still open: the single-slice and equal-half cases,
+  the k=0 base, and the converse (maximal defect forces a box). Until these are
+  done `power_of_two_ladder` keeps its `PowerOfTwoFractureGap` hypothesis.
+- **Scan evidence:** exact hull scans at `k=3`, `R ≤ 6` give slope threshold =
+  `⌈(R²−R−C_max)/D_max⌉` with `D_max = E(R)`. The one flagged `k=4`, `R=23`
+  protrusion is an artifact of a missing mixed-box family
+  (`scripts/check_punctured_mixed_box.py`: D=48=E(23), X=3). These are evidence,
+  not theorems.
 - **Tail-gluing:** strict improvement by merging symbol-disconnected sets is
   unproved. The `full == conn` computation at `k=3`, `R=2,3` is too small to
   count as meaningful evidence.
