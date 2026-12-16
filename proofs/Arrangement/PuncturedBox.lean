@@ -172,7 +172,7 @@ theorem punctured_two_slices {n k : ℕ} (hk : 2 ≤ k)
 /-- **Step 3 — punctured-box collision bound.** Erasing one vertex from a
 `d`-box in `A(n,K)` leaves at most `K - 1` cross-collisions. -/
 theorem cross_collisions_erase_box_le {n K d : ℕ} {B : Finset (ArrVertex n K)}
-    (hB : Claims.PaperLevel.IsBox d B) {v0 : ArrVertex n K} (hv0 : v0 ∈ B) :
+    (hB : Claims.PaperLevel.IsBox d B) {v0 : ArrVertex n K} (_hv0 : v0 ∈ B) :
     cross_collisions (B.erase v0) ≤ K - 1 := by
   classical
   let C := B.erase v0
@@ -199,11 +199,14 @@ theorem cross_collisions_erase_box_le {n K d : ℕ} {B : Finset (ArrVertex n K)}
         unfold mult
         apply Finset.card_le_card
         intro p hp
-        simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ,
-          true_and] at hp ⊢
-        obtain ⟨v, hvC, hdrop⟩ := hp
-        have hvB : v ∈ B := (Finset.mem_erase.mp hvC).2
-        exact ⟨hwB, v, hvB, hdrop⟩
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+        have hp' : w ∉ C ∧ ∃ v ∈ C, drop_pos w p = drop_pos v p := by
+          simpa [coord_boundary] using hp
+        obtain ⟨-, v, hvC, hdrop⟩ := hp'
+        have hgoal : w ∈ coord_boundary B p := by
+          simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ, true_and]
+          exact ⟨hwB, v, (Finset.mem_erase.mp hvC).2, hdrop⟩
+        exact hgoal
       have := hmultB w
       omega
   have hcollapse : (∑ w : ArrVertex n K, (mult C w - 1)) = mult C v0 - 1 := by
@@ -233,8 +236,9 @@ lemma punctured_slices {n j : ℕ} (hj : 1 ≤ j)
       (sliceAt S s2).card = 2 ^ (j + 1) - 1 ∧
       ∀ s, s ≠ s1 → s ≠ s2 → (sliceAt S s).card = 0 := by
   have hD' : Claims.PaperLevel.defect S = E_seq (2 ^ ((j + 1) + 1) - 1) := by
-    rw [show (j + 1) + 1 = j + 2 by omega]
-    rwa [hcard] at hD
+    have hpow : 2 ^ ((j + 1) + 1) = 2 ^ (j + 2) := by congr 1
+    rw [hpow]
+    simpa [hcard] using hD
   obtain ⟨s1, s2, hne, h1, h2, h0⟩ :=
     punctured_two_slices (k := j + 1) (by omega) S (by simpa using hcard) hD'
   refine ⟨s1, s2, hne, h1, h2, fun s hs1 hs2 => ?_⟩
@@ -265,11 +269,12 @@ theorem punctured_is_box_erase {n j : ℕ} (hj : 1 ≤ j)
       intro x hx
       obtain ⟨s, -, rfl⟩ := List.mem_map.mp hx
       by_cases a : s = s1
-      · subst a; omega
+      · rw [a, h1]
       · by_cases b : s = s2
-        · subst b; omega
+        · rw [b, h2]; omega
         · rw [h0 s a b]; omega
     · have := slice_card_le_max S s1
+      rw [h1] at this
       omega
   have hQ1pool : Q1 = projectionPool S :=
     zero_deficit_largest_slice_eq_pool S hD.symm s1 (by rw [h1, hmax])
@@ -357,5 +362,34 @@ theorem punctured_is_box_erase {n j : ℕ} (hj : 1 ≤ j)
   have hbox : Claims.PaperLevel.IsBox ((j + 1) + 1) (insert v0 S) :=
     isBox_lift_double s1 s2 hne hBS ⟨J, P, hJ, hP2, hP1, hmem⟩
   exact ⟨insert v0 S, v0, hbox, Finset.mem_insert_self _ _, (Finset.erase_insert hv0S).symm⟩
+
+/-- **Punctured-box collision bound at volume `2^(j+2)-1`.** Every
+maximum-defect `(2^(j+2)-1)`-set in `A(n,j+2)` has at most `j+1`
+cross-collisions. -/
+theorem punctured_box_cross_collisions_le_succ {n j : ℕ} (hj : 1 ≤ j)
+    (S : Finset (ArrVertex n ((j + 1) + 1))) (hcard : S.card = 2 ^ (j + 2) - 1)
+    (hD : DefectVal (2 ^ (j + 2) - 1) S = E_seq (2 ^ (j + 2) - 1)) :
+    cross_collisions S ≤ j + 1 := by
+  have hD' : Claims.PaperLevel.defect S = E_seq S.card := by
+    unfold DefectVal at hD
+    unfold Claims.PaperLevel.defect
+    rw [hcard]
+    exact hD
+  obtain ⟨B, v0, hbox, hv0, hSeq⟩ := punctured_is_box_erase hj S hcard hD'
+  have h := cross_collisions_erase_box_le hbox hv0
+  rw [hSeq]
+  omega
+
+/-- **Punctured-box collision bound** in the dimension-indexed form used by
+`kappa_plateau`: maximum-defect `(2^(k+1)-1)`-sets in `A(n,k+1)` have at most
+`k` cross-collisions. -/
+theorem punctured_box_cross_collisions_le {n k : ℕ} (hk : 2 ≤ k)
+    (S : Finset (ArrVertex n (k + 1))) (hcard : S.card = 2 ^ (k + 1) - 1)
+    (hD : DefectVal (2 ^ (k + 1) - 1) S = E_seq (2 ^ (k + 1) - 1)) :
+    cross_collisions S ≤ k := by
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 2 := ⟨k - 2, by omega⟩
+  have h := punctured_box_cross_collisions_le_succ (n := n) (j := k' + 1)
+    (by omega) S hcard hD
+  simpa using h
 
 end Arrangement
