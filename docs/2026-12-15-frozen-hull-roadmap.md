@@ -13,7 +13,7 @@ flowchart TD
     Freeze --> Hull["PROVED: defect-collision hull, slope threshold μ*"]
     Hull --> Frozen["PROVED: frozen exact formula when n>=kR"]
     Hull --> K2["PROVED: k=2 profile and κg, all n and R"]
-    Hull --> K3["PROVED: k>=3 slope is linear in R for fixed k"]
+    Hull --> K3["PROVED: k>=3 slope is Theta_k(R) and top collisions O_k(R)"]
     K2 --> K2B["PROVED: k=2 bridge. A model to copy, does NOT imply k>=3"]
     K3 --> Codim["PROVED: codimension-2 slice identities (a)-(e) and the pair-sum bound I_pq + D_p + D_q <= sum of (|V_z|^2 - |V_z|). Tools, not yet the bound"]
     Codim --> Need["PROVED: I_pq <= 4R + Δ^2, so μ* = O(R) for fixed k"]
@@ -25,7 +25,7 @@ flowchart TD
     Many --> Frac
     Frac --> Left["PROVED: single-slice, equal-half, many-slice, k=0 base and the converse"]
     K3 --> Glue["PROVED: strict +2 tail-gluing and symbol-connected hull maximizers. This is not graph connectivity"]
-    K3 --> Large["OPEN: large-slack profile theorem for k>=3"]
+    K3 --> Large["PROVED: exact profile at linear slack n = O_k(R) for k>=3"]
     K3 --> Slice["IDEA, unverified: small-slack slice route"]
     Large --> BR["OPEN: κg bridge for k>=3"]
     BR --> Q1["PROVED at large slack m ≥ B0^2: remainder cap 4|C| ≤ B0^2 for every g-extra cut with |F| ≤ B0 m. Small slack still half-volume only"]
@@ -37,8 +37,8 @@ flowchart TD
     classDef proved fill:#d8f0d8,stroke:#2a7a2a
     classDef open fill:#f8d8d8,stroke:#a02020,stroke-dasharray:5 5
     classDef idea fill:#eeeeee,stroke:#777777,stroke-dasharray:2 4
-    class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many,Frac,Left,Glue,Q1,Q2 proved
-    class K3,Large,BR,Need open
+    class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many,Frac,Left,Glue,Q1,Q2,K3,Large,Need proved
+    class BR open
     class Q3 idea
     class Slice idea
 ```
@@ -56,10 +56,14 @@ flowchart TD
 - **Complete special case:** `HullK2All.lean` proves the exact profile of
   `A(n,2)` for every `n ≥ 2` and `1 ≤ R ≤ n(n−1)`. The associated exact
   `κg(A(n,2))` formula is proved in `HullK2Rect.lean` and audited.
-- **Fixed `k`: linear slope bound proved** (`LevRudnevSlopeLinear.lean`):
-  `I_pq ≤ 4R + Δ²` with `Δ = U − σ_k(R)`, giving `μ* ≤ ⌈k(k−1)(4R + cube)/2⌉`.
-  With `μ* ≥ (1−o(1))·R/k` (the `o(1)` step is paper-level) this is
-  `μ* = Θ_k(R)`. The constants are far apart.
+- **Fixed `k`: linear slope bound proved** (`LevRudnevSlopeLinear.lean`,
+  `LevRudnevSlopeSharp.lean`): `I_pq ≤ 4R + Δ²` gives
+  `μ* ≤ ⌈k(k−1)(4R + cube)/2⌉`, and for `R > (k·2^k)^k` the cube-order
+  projection bound gives `R ≤ 2k·μ*` (`slope_linear_lower_bound`). Hence
+  `μ* = Θ_k(R)` unconditionally in Lean. At maximum defect, `C_max ≤ 2(k²−k)R`
+  (`collisionMax_top_le_linear`). The exact profile holds once the slack is
+  linear, `n ≥ max(kR, k−1+⌈k(k−1)(4R+cube)/2⌉)` (`exact_profile_linear_slack`),
+  replacing the earlier quadratic slack. Constants remain far apart.
 - **All-`g` large-slack leading coefficient proved** (`KappaAllG.lean`, promoted
   to `Proofs`, exposed in `Claims` and audited): for fixed `K ≥ 3` and `g`,
   `κ_g(A(K+m,K)) = (m+1)σ_K(g+1) + O_{K,g}(1)` for `m ≥ ((g+1)K)^4`.
@@ -70,10 +74,9 @@ flowchart TD
   `I_pq + D_p + D_q ≤ Σ_z(|V_z|² − |V_z|)` (`b997637`). They also pass the
   randomized checks (600 sets at `(k,n)=(3,7)`, 300 at `(4,8)`). They are a tool
   for the slope bound, not the bound.
-- **What is already known about the slope:** `X + 2D ≤ R² − R` is proved, which
-  gives the quadratic threshold `μ ≤ R² − R` (eventual regime
-  `R² − R < n − k + 1`). The diagonal lower bound and the linear lower bound on
-  perfect powers are also proved.
+- **What is already known about the slope:** `X + 2D ≤ R² − R` and the fixed-`k`
+  linear upper/lower bounds are proved; the latter gives `μ* = Θ_k(R)` for all
+  `R > (k·2^k)^k`. Sharp constants and a uniform-in-`k` bound remain open.
 - **Fracture-gap work (`k ≥ 3`, promoted to `Proofs`):** the exact
   last-coordinate recurrence and deficit decomposition
   (`HullSliceRecurrence.lean`), the power-of-two partition arithmetic

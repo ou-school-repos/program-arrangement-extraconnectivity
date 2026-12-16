@@ -51,20 +51,23 @@ sub-quadratic.
 - Proved (`Arrangement/LevRudnevSlope.lean`): `2 X <= (sum_p |pi_p|)^2`, hence
   `2 C_max <= sigma_K(R)^2`, and
   `2 (R^2 - R) <= sigma_K(R)^2 + 2 mu* cube(K,R)`.
-- Since `cube(K,R) <= K R` and `sigma_K(R) ~ K R^(1-1/K)`, this gives
-  `mu* >= (1 - o(1)) R / K` as `R` grows with `K` fixed. The `o(1)` asymptotic
-  is a paper-level step, not formalized.
+- Lower bound (`LevRudnevSlopeSharp.lean`, `slope_linear_lower_bound`): for
+  `K >= 2` and `R > (K*2^K)^K`, `R <= 2*K*mu*`; so `mu* = Omega_K(R)` at every
+  sufficiently large volume (no asymptotic escape needed).
 - Upper bound (`LevRudnevSlopeLinear.lean`, `slope_linear_upper_bound`):
   `mu* <= ceil(K(K-1)(4R + cube)/2)`, from `I_pq <= 4R + Delta^2` with
-  `Delta = U - sigma_K(R)`. So `mu* = O_K(R)`, and `Theta_K(R)` with the
-  paper-level lower asymptotic. (`slope_upper_bound`, `O(R^(2-2/K))`, is
-  superseded for large `R`.)
+  `Delta = U - sigma_K(R)`. Together, `mu* = Theta_K(R)` is proved in Lean.
+  (`slope_upper_bound`, `O(R^(2-2/K))`, is superseded for large `R`.)
 - `src/cmax_exact.cpp` computes `C_max` from the slice structure of
   maximum-defect sets (brute-force checked for R <= 8: K=2, R=5..8 and K=3,
   R=5,6). For K=2,3,4 and R<=40 it gives `C_max <= 12`.
 - `O(R/log R)` is still consistent with the binary range (`R <= 2^K`), where
   `K >= log2 R`.
 
+At maximum defect the top collision count is linear,
+`collisionMax_top_le_linear : C_max <= 2*(K*K-K)*R`, and the exact boundary
+profile holds at linear slack
+`exact_profile_linear_slack : n >= max(K*R, K-1 + ceil(K(K-1)(4R+cube)/2))`.
 Open: sharp constants, and the sharp scale uniform in `K` (the proof gives
 `O(K^3 R)`).
 

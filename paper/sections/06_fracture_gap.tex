@@ -15,8 +15,8 @@ combination of those choices.  Thus a $d$-box has $2^d$ vertices.
 
 \noindent\textbf{Status.} Theorem~\ref{thm:fracture}, together with the
 needed slice recurrence and power-of-two partition arithmetic, is now
-formalized in Lean (	exttt{power\_of\_two\_fracture\_gap} in
-	exttt{FractureGap.lean}, and 	exttt{power\_of\_two\_ladder\_unconditional}).
+formalized in Lean (\texttt{power\_of\_two\_fracture\_gap} in
+\texttt{FractureGap.lean}, and \texttt{power\_of\_two\_ladder\_unconditional}).
 The defect-fiber inequality used in the proof is also available from the proved
 slice recurrence; the statement below is retained for exposition.
 
@@ -62,11 +62,11 @@ $\Eseq(2^d)-d+2,\ldots,\Eseq(2^d)-1$ are impossible.
 \end{theorem}
 
 \noindent The \emph{defect-fiber inequality} used below is the assertion
-that if $S$ is sliced in a coordinate into nonempty fibers of sizes $a_i$ then
-$D(S)\le\sum_i\Eseq(a_i)+|S|-\max_i a_i$. It is assumed here, not proved in
-this paper, and is the left-hand quantity in Lemma~\ref{lem:fracture-arith}.
+that if $S$ is sliced in a coordinate into nonempty fibers of sizes $a_i$, then
+$D(S)\le\sum_i\Eseq(a_i)+|S|-\max_i a_i$. It follows from the exact
+slice-defect recurrence formalized in Lean; it is not an additional hypothesis.
 
-\begin{proof}[Proof (conditional on the defect-fiber inequality and the lemmas)]
+\begin{proof}
 Induct on $d$.  Slice $S$ in a coordinate with at least two nonempty
 fibers.  The defect-fiber inequality and the partition gap force the split to
 be $(2^{d-1},2^{d-1})$ whenever the defect is above the stated gap.  The
