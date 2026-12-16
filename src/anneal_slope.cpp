@@ -159,8 +159,7 @@ int main(int argc, char **argv) {
         if (r % 4 == 0) {
             // Hamming-ball / d-box seed (top hull point for powers of two).
             V = hammingBallSeed();
-            for (const auto &v : V)
-                seen.insert(v);
+            std::copy(V.begin(), V.end(), std::inserter(seen, seen.end()));
         } else if (r % 4 == 1) {
             // Perturbed box/Hamming seed: replace 1..3 vertices.
             V = hammingBallSeed();
@@ -169,9 +168,10 @@ int main(int argc, char **argv) {
                 V[rng() % R] = randomVertex(NSYM);
             // Deduplicate while keeping size R.
             std::vector<Vert> W;
-            for (const auto &v : V)
-                if (seen.insert(v).second)
-                    W.push_back(v);
+            std::copy_if(V.begin(), V.end(), std::back_inserter(W),
+                         [&](const Vert &v) {
+                             return seen.insert(v).second;
+                         });
             while (static_cast<int>(W.size()) < R) {
                 Vert v = randomVertex(NSYM);
                 if (seen.insert(v).second)
