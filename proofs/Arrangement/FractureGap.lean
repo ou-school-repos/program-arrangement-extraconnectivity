@@ -203,6 +203,82 @@ theorem box_defect {k d : ℕ} (S : Finset (ArrVertex n k)) (hS : S.card = 2 ^ d
   generalize 2 ^ d * k = M at *
   omega
 
+/-! ## Slices and lifting boxes -/
+
+lemma mem_iff_slice (S : Finset (ArrVertex n (k + 1))) (v : ArrVertex n (k + 1)) :
+    v ∈ S ↔ projLast v ∈ sliceAt S (lastSym v) := by
+  constructor
+  · intro hv; exact mem_sliceAt.mpr ⟨v, hv, rfl, rfl⟩
+  · intro h
+    obtain ⟨u, hu, hs, hp⟩ := mem_sliceAt.mp h
+    have : u = v := eq_of_projLast_eq_of_lastSym_eq hp hs
+    exact this ▸ hu
+
+lemma slice_card_le_max (S : Finset (ArrVertex n (k + 1))) (s : Fin n) :
+    (sliceAt S s).card ≤ maxSliceSize S := by
+  unfold maxSliceSize
+  exact fz_le_foldr_max _ _ (List.mem_map.mpr ⟨s, List.mem_finRange s, rfl⟩)
+
+/-- A single nonempty slice that is a `d`-box lifts to a `d`-box. -/
+lemma isBox_lift_single {d : ℕ} {S : Finset (ArrVertex n (k + 1))} {Q : Finset (ArrVertex n k)}
+    (s0 : Fin n) (hS : ∀ v, v ∈ S ↔ lastSym v = s0 ∧ projLast v ∈ Q)
+    (hQ : Claims.PaperLevel.IsBox d Q) : Claims.PaperLevel.IsBox d S := by
+  obtain ⟨J, P, hJ, h2, h1, hm⟩ := hQ
+  refine ⟨J.map ⟨Fin.castSucc, Fin.castSucc_injective _⟩,
+    Fin.lastCases (motive := fun _ => Finset (Fin n)) {s0} P, ?_, ?_, ?_, ?_⟩
+  · simpa using hJ
+  · intro p hp
+    induction p using Fin.lastCases with
+    | last => simp at hp
+    | cast j =>
+      have : j ∈ J := by simpa using hp
+      simpa using h2 j this
+  · intro p hp
+    induction p using Fin.lastCases with
+    | last => simp
+    | cast j =>
+      have : j ∉ J := by simpa using hp
+      simpa using h1 j this
+  · intro v
+    rw [hS v, Fin.forall_fin_succ']
+    simp only [Fin.lastCases_last, Fin.lastCases_castSucc, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hl, hq⟩
+      exact ⟨fun j => (hm (projLast v)).mp hq j, hl⟩
+    · rintro ⟨hj, hl⟩
+      exact ⟨hl, (hm (projLast v)).mpr hj⟩
+
+/-- Two equal nonempty slices that are `(d−1)`-boxes lift to a `d`-box. -/
+lemma isBox_lift_double {d : ℕ} {S : Finset (ArrVertex n (k + 1))} {Q : Finset (ArrVertex n k)}
+    (s1 s2 : Fin n) (h12 : s1 ≠ s2)
+    (hS : ∀ v, v ∈ S ↔ (lastSym v = s1 ∨ lastSym v = s2) ∧ projLast v ∈ Q)
+    (hQ : Claims.PaperLevel.IsBox d Q) : Claims.PaperLevel.IsBox (d + 1) S := by
+  obtain ⟨J, P, hJ, h2, h1, hm⟩ := hQ
+  refine ⟨insert (Fin.last k) (J.map ⟨Fin.castSucc, Fin.castSucc_injective _⟩),
+    Fin.lastCases (motive := fun _ => Finset (Fin n)) {s1, s2} P, ?_, ?_, ?_, ?_⟩
+  · rw [Finset.card_insert_of_notMem (by simp)]; simpa using hJ
+  · intro p hp
+    induction p using Fin.lastCases with
+    | last => simpa using Finset.card_pair h12
+    | cast j =>
+      have : j ∈ J := by simpa using hp
+      simpa using h2 j this
+  · intro p hp
+    induction p using Fin.lastCases with
+    | last => simp at hp
+    | cast j =>
+      have : j ∉ J := by simpa using hp
+      simpa using h1 j this
+  · intro v
+    rw [hS v, Fin.forall_fin_succ']
+    simp only [Fin.lastCases_last, Fin.lastCases_castSucc, Finset.mem_insert,
+      Finset.mem_singleton]
+    constructor
+    · rintro ⟨hl, hq⟩
+      exact ⟨fun j => (hm (projLast v)).mp hq j, hl⟩
+    · rintro ⟨hj, hl⟩
+      exact ⟨hl, (hm (projLast v)).mpr hj⟩
+
 end
 
 end Arrangement
