@@ -15,7 +15,7 @@ flowchart TD
     Hull --> K2["PROVED: k=2 profile and κg, all n and R"]
     Hull --> K3["OPEN: k>=3 slope bound"]
     K2 --> K2B["PROVED: k=2 bridge. A model to copy, does NOT imply k>=3"]
-    K3 --> Codim["PROVED: codimension-2 slice identities (a)-(e), a tool, not yet the bound"]
+    K3 --> Codim["PROVED: codimension-2 slice identities (a)-(e) and the pair-sum bound I_pq + D_p + D_q <= sum of (|V_z|^2 - |V_z|). Tools, not yet the bound"]
     Codim --> Need["OPEN: sub-quadratic slope bound. The quadratic bound μ <= R^2-R is already proved"]
     Need --> Large
     K3 --> Glue["OPEN: tail-gluing"]
@@ -54,9 +54,10 @@ flowchart TD
   not supply this upper bound. The scan supports conjectures only on the
   enumerated families and parameter ranges.
 - **Codimension-2 work:** identities (a) to (e) are proved in Lean
-  (`SliceCodim2.lean`, commit `df74c07`) and also pass the randomized checks
-  (600 sets at `(k,n)=(3,7)`, 300 at `(4,8)`). They are a tool for the slope
-  bound, not the bound.
+  (`SliceCodim2.lean`, commit `df74c07`), together with the pair-sum bound
+  `I_pq + D_p + D_q ≤ Σ_z(|V_z|² − |V_z|)` (`b997637`). They also pass the
+  randomized checks (600 sets at `(k,n)=(3,7)`, 300 at `(4,8)`). They are a tool
+  for the slope bound, not the bound.
 - **What is already known about the slope:** `X + 2D ≤ R² − R` is proved, which
   gives the quadratic threshold `μ ≤ R² − R` (eventual regime
   `R² − R < n − k + 1`). The diagonal lower bound and the linear lower bound on
