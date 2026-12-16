@@ -4,8 +4,8 @@
 // a pool size P with max part <= P <= r.  The bound is `plainBound 9 4 r P`
 // from PlainRecursionResearch.lean.  Three inputs phi <= Phi_{9,4}:
 //   CERT    proved table (`phi94ext`, volumes 1..26; 0 above)
-//   CASC    CERT plus 107 for volumes >= 22 (implied by `a94_cascade_data`;
-//           not yet stated as a profile lemma)
+//   CASC    CERT plus the proved `boundary_profile_A94_ge_107_of_range` for
+//           volumes 22..60
 //   SEARCH  CERT plus local-search values on 27..59.  These are UPPER bounds on
 //           Phi_{9,4}, so this column is the most plain recursion could do.
 //

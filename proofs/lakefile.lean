@@ -141,6 +141,7 @@ lean_lib «Research» where
     `Arrangement.A105ResidualBridgeResearch,
     `Arrangement.A105SizeCap,
     `Arrangement.SliceCascade,
+    `Arrangement.A94ProfileCascade,
     `Arrangement.A94StateUniquenessResearch,
     `Arrangement.RootedLayerArithmeticResearch,
     `Arrangement.RootedBoundsResearch,
