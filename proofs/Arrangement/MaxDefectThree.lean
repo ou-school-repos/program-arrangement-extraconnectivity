@@ -29,7 +29,7 @@ theorem attain_three {n R : ℕ} (hR : 1 ≤ R) (hn : 3 * R + 1 ≤ n) :
       unfold Claims.PaperLevel.defect
       simp [Fk_zero_arg]
     · exact defect_shellSet hpos _
-  · intro a a' haa' ha'
+  · intro a a' has' ha'
     simp only [Qfam, dif_pos (show 2 * a + 2 ≤ n by omega),
       dif_pos (show 2 * a' + 2 ≤ n by omega)]
     intro v hv
