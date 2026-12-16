@@ -13,6 +13,7 @@ R=2^d sets, the coordinate bound
   Delta(V) >= (|P_c|-m_c) + (d-1)s_c - 2E(s_c).
 Usage: check_last_coord_recurrence.py [K=4] [N=7] [TRIALS=400] [SEED=1]
 """
+
 import random
 import sys
 
@@ -22,7 +23,7 @@ def E(r):
 
 
 def dprojs(V, k):
-    return [len({v[:p] + v[p + 1:] for v in V}) for p in range(k)]
+    return [len({v[:p] + v[p + 1 :] for v in V}) for p in range(k)]
 
 
 def defect(V, k):
@@ -40,7 +41,7 @@ def ext_dirs(V, k, alphabet):
             for y in alphabet:
                 if y in used:
                     continue
-                w = v[:p] + (y,) + v[p + 1:]
+                w = v[:p] + (y,) + v[p + 1 :]
                 if w not in Vs:
                     seen.add(w)
         for w in seen:
@@ -100,9 +101,9 @@ def main():
             bad["d"] += 1
         sx = 0
         for s, q in Q.items():
-            alph = [y for y in range(n) if y != s]
-            sx += coll(q, k, alph)
-            bd = set(ext_dirs(q, k, alph))
+            alpha = [y for y in range(n) if y != s]
+            sx += coll(q, k, alpha)
+            bd = set(ext_dirs(q, k, alpha))
             sx += len(bd & P)
         if Xc != sx:
             bad["x"] += 1
@@ -129,10 +130,11 @@ def main():
             continue
         for c in range(K):
             from collections import Counter
+
             cnt_c = Counter(v[c] for v in V)
             m_c = max(cnt_c.values())
             s_c = R - m_c
-            Pc = len({v[:c] + v[c + 1:] for v in V})
+            Pc = len({v[:c] + v[c + 1 :] for v in V})
             cnt += 1
             if E(R) - D < (Pc - m_c) + (d - 1) * s_c - 2 * E(s_c):
                 bad["coord"] += 1

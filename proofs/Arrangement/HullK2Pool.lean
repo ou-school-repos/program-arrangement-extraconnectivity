@@ -1,4 +1,5 @@
 import Arrangement.HullK2Profile
+import Mathlib.Tactic
 
 /-!
 # The exact boundary profile of `A(n,2)` for every `n` and `R` (pool form)
@@ -129,7 +130,7 @@ theorem k2_boundary_identity {n R : ℕ} (hn : 2 ≤ n) (W : Finset (ArrVertex n
         (W.image (fun v => v.1 (1 : Fin 2))).card) := by
   classical
   obtain ⟨hU, hX⟩ := k2_roots_and_grid W
-  have hid := Claims.score_identity W hW hn
+  have hid := score_identity W hW hn
   have hle := sum_unique_roots_le_rk R W hW
   rw [← hX, hW]
   rw [hU] at hid hle

@@ -1,4 +1,5 @@
-import Arrangement.Claims
+import Arrangement.HullK2General
+import Arrangement.ProfileBridge
 
 /-!
 # The exact boundary profile of `A(n,2)`
@@ -86,7 +87,7 @@ theorem boundary_profile_two {n R : ℕ} (hR : 2 ≤ R) (hn : 2 * R ≤ n) :
   let V₀ := W.image (embedVertex hkR)
   have hV₀c : V₀.card = R := by
     rw [Finset.card_image_of_injective _ (embedVertex_injective hkR), hWc]
-  have hloc := Claims.alphabet_localization hkR W
+  have hloc := alphabet_localization hkR W
   have hs2 := sStar_le_two_mul hR1
   have hdef : DefectVal R V₀ = maxRealizedDefect 2 R := by
     unfold DefectVal
@@ -98,9 +99,9 @@ theorem boundary_profile_two {n R : ℕ} (hR : 2 ≤ R) (hn : 2 * R ≤ n) :
   have hμ : slopeThreshold 2 R ≤ n - 2 + 1 := by
     have := slopeThreshold_two_le hR
     omega
-  have hprof := Claims.exact_profile_at_slopeThreshold_of_witness
+  have hprof := exact_profile_at_slopeThreshold_of_witness
     (by norm_num : 0 < 2) hnk V₀ hV₀c hdef hcoll hμ
-  have hid := Claims.score_identity V₀ hV₀c hnk
+  have hid := score_identity V₀ hV₀c hnk
   have hUV : sum_unique_roots V₀ = sStar R := by rw [hloc.1, hWU]
   rw [hprof]
   rw [hUV, hloc.2, hXW] at hid
