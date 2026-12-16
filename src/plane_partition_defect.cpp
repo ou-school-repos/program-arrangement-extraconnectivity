@@ -45,7 +45,7 @@ void rec(const vector<int> &prev, int tot, long foot, long sumFirst,
     };
     gen(0, 0, INT_MAX);
 }
-int main(int argc, char **argv) {
+int main(int, char **argv) {
     RMAX = atoi(argv[1]);
     best.assign(RMAX + 1, LONG_MAX);
     // first row r_0: any partition; build it, then recurse on the later rows
