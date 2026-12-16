@@ -89,6 +89,7 @@ lean_lib «Research» where
     `Arrangement.PuncturedBox,
     `Arrangement.KappaExact,
     `Arrangement.SliceBoxFiber,
+    `Arrangement.CollisionBoundClosed,
     `Arrangement.PlateauClosed,
     `Arrangement.PlateauHamming,
     `Arrangement.SliceCertificateResearch,
