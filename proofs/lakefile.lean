@@ -84,6 +84,7 @@ lean_lib «Research» where
     `Arrangement.CubeClosureArithmetic,
     `Arrangement.BaseConnectivity,
     `Arrangement.LargeSlackKappa,
+    `Arrangement.HammingKappa,
     `Arrangement.SliceCertificateResearch,
     `Arrangement.CubeEdgeIsoperimetryResearch,
     `Arrangement.BinaryBoxResearch,
