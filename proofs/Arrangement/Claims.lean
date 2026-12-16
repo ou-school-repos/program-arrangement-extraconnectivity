@@ -12,6 +12,7 @@ import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
 import Arrangement.KappaTernaryClosed
 import Arrangement.MixedBoxFiberExact
+import Arrangement.MixedBoxErase
 import Arrangement.LevRudnevThm24
 import Arrangement.LevRudnevAttain
 import Arrangement.LevRudnevSlope
@@ -1217,6 +1218,13 @@ theorem mixed_box_fiber_exact {m k : ℕ} (s : Fin (m + 1))
         (sliceBoundary s Q ∩ poolBox Pbox).card =
       ∑ p : Fin k, ((Pbox p).card * unique_roots p Q - Q.card) :=
   Arrangement.mixed_box_fiber_exact s Pbox hdisj havoid hQP
+
+/-- **Mixed-box erasure collision bound.** Erasing any `T` from a full
+pool box leaves at most `|T|·(K−1)` cross-collisions. -/
+theorem cross_collisions_erase_poolBox_le {n K : ℕ}
+    (Pbox : Fin K → Finset (Fin n)) (T : Finset (ArrVertex n K)) :
+    cross_collisions (poolBox Pbox \ T) ≤ T.card * (K - 1) :=
+  Arrangement.cross_collisions_erase_poolBox_le Pbox T
 
 /-- **Existence of maximum-defect sets throughout the binary-ternary range.** -/
 theorem exists_maxDefect_of_le_three_two_pow {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)

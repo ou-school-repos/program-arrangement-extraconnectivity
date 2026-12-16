@@ -635,6 +635,10 @@ checked by \texttt{ProofAudit}.
   \]
   This is formalized as \texttt{mixed\_box\_fiber\_exact}; it explains
   pool-size anisotropy and quantifies the finite-alphabet state tracking.
+  Moreover, erasing any set $T$ from a full pool box leaves at most
+  $|T|(K-1)$ cross-collisions
+  (\texttt{cross\_collisions\_erase\_poolBox\_le}), the collision half of the
+  arbitrary-width semi-cube plateau analysis.
 \item \textbf{Slope bounds.}  For $2\le d\le k$,
   \[
     \mu^*(k,2^d)\le

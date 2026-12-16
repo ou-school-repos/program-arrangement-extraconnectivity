@@ -89,8 +89,10 @@ unconditional results are `T24_all`, `Fk_eq_cube`, and
 - The binary-range profile and large-slack `kappa_g` theorem are proved. The
   ternary-band exact profile, connectedness/collision of the ternary lift, and
   second plateau are also proved in Lean for every `K≥3`.
-- The exact mixed-box fiber identity is proved in Lean; global collision
-  optimality beyond the ternary band remains open.
+- The exact mixed-box fiber identity is proved in Lean, together with the
+  erasure bound `cross_collisions (poolBox Pbox \ T) ≤ |T|(K−1)`
+  (`cross_collisions_erase_poolBox_le`). Global collision optimality beyond the
+  ternary band remains open.
 - The fixed-`K` two-sided linear bound `mu* = Θ_K(R)` is proved in Lean
   (`slope_linear_upper_bound`, `slope_linear_lower_bound`), as is the linear
   top-collision bound `C_max ≤ 2(K²−K)R` and the exact profile at linear slack
