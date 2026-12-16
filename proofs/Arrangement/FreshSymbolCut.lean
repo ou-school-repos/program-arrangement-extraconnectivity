@@ -17,11 +17,11 @@ open Arrangement Arrangement.StarCut Finset
 variable {n k : ℕ}
 
 /-- Symbols appearing in some vertex of `H`. -/
-def usedSymbols (H : Finset (ArrVertex n k)) : Finset (Fin n) :=
+def usedSyms (H : Finset (ArrVertex n k)) : Finset (Fin n) :=
   H.biUnion (fun v => Finset.univ.image v.1)
 
-lemma mem_usedSymbols {H : Finset (ArrVertex n k)} {v : ArrVertex n k} (hv : v ∈ H)
-    (p : Fin k) : v.1 p ∈ usedSymbols H :=
+lemma mem_usedSyms {H : Finset (ArrVertex n k)} {v : ArrVertex n k} (hv : v ∈ H)
+    (p : Fin k) : v.1 p ∈ usedSyms H :=
   Finset.mem_biUnion.mpr ⟨v, hv, Finset.mem_image.mpr ⟨p, Finset.mem_univ _, rfl⟩⟩
 
 /-- An adjacent pair differs in exactly one position. -/
@@ -60,9 +60,9 @@ lemma reach_stays_in_H {H : Finset (ArrVertex n k)} {a b : ArrVertex n k} (ha : 
 /-- **Fresh-symbol cut validity.** -/
 theorem boundary_isGExtraCut_of_connected (hk : 2 ≤ k) {g : ℕ} {H : Finset (ArrVertex n k)}
     (hconn : ∀ x ∈ H, ∀ y ∈ H, ReachIn H x y) (hcard : H.card = g + 1)
-    (hn : (usedSymbols H).card + k + g + 1 ≤ n) : IsGExtraCut (boundary H) g := by
+    (hn : (usedSyms H).card + k + g + 1 ≤ n) : IsGExtraCut (boundary H) g := by
   classical
-  set U := usedSymbols H with hU
+  set U := usedSyms H with hU
   set T := Finset.univ \ boundary H with hT
   have hHT : ∀ x ∈ H, x ∈ T := by
     intro x hx
@@ -85,7 +85,7 @@ theorem boundary_isGExtraCut_of_connected (hk : 2 ≤ k) {g : ℕ} {H : Finset (
   obtain ⟨h0, hh0⟩ := hHne
   have hw0H : w0 ∉ H := by
     intro h
-    exact hw0 ⟨0, by omega⟩ (mem_usedSymbols h _)
+    exact hw0 ⟨0, by omega⟩ (mem_usedSyms h _)
   have hw0b : w0 ∉ boundary H := by
     intro hb
     obtain ⟨-, -, u, hu, hadj⟩ := Finset.mem_filter.mp hb
@@ -94,7 +94,7 @@ theorem boundary_isGExtraCut_of_connected (hk : 2 ≤ k) {g : ℕ} {H : Finset (
       by_cases hp : p = ⟨0, by omega⟩
       · exact ⟨⟨1, by omega⟩, by rw [hp]; simp [Fin.ext_iff]⟩
       · exact ⟨⟨0, by omega⟩, fun h => hp h.symm⟩
-    exact hw0 q (hagree q hq ▸ mem_usedSymbols hu q)
+    exact hw0 q (hagree q hq ▸ mem_usedSyms hu q)
   have hw0T : w0 ∈ T := Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hw0b⟩
   refine ⟨⟨h0, hHT h0 hh0, w0, hw0T, fun hr => hw0H (reach_stays_in_H hh0 hr)⟩, ?_⟩
   intro x hxT
@@ -157,7 +157,7 @@ theorem boundary_isGExtraCut_of_connected (hk : 2 ≤ k) {g : ℕ} {H : Finset (
       · -- `u` has the fresh symbol `y` at coordinate 0
         have : u.1 k0 = (rep y hy).1 k0 := hagree k0 (fun h => hj0 h.symm)
         have hy' : (rep y hy).1 k0 = y := setPos_same x k0 y _
-        exact hyU (hy' ▸ this ▸ mem_usedSymbols hu k0)
+        exact hyU (hy' ▸ this ▸ mem_usedSyms hu k0)
     have hrepR : ∀ y (hy : y ∈ Y), rep y hy ∈ componentIn T x := fun y hy =>
       Finset.mem_filter.mpr ⟨hrepT y hy, ReachIn.single hxT (hrepT y hy) (adj_setPos x k0 y _)⟩
     have hinj : ∀ y1 (h1 : y1 ∈ Y) y2 (h2 : y2 ∈ Y), rep y1 h1 = rep y2 h2 → y1 = y2 := by
