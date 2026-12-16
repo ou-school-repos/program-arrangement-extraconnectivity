@@ -301,4 +301,30 @@ theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (hk : 1 ≤ k) (hR : 1 
       C_constant R - E_seq R :=
   Arrangement.cross_collisions_hamming_ball_frozen hk hR hd
 
+
+/-- **Hamming-ball collision lower bound.** Whenever the binary ball embeds in
+`A(k·R,k)`, its collision count is at most the top collision maximum at defect
+`E_seq R`. -/
+theorem cross_collisions_hamming_ball_le_collisionMax {k R : ℕ} (hk : 1 ≤ k)
+    (hR : 1 ≤ R) (hd : bit_length (R - 1) ≤ k) :
+    cross_collisions
+      (hamming_ball_subset R (k * R) k (bit_length (R - 1)) hd
+        (by
+          have hnk : k + bit_length (R - 1) ≤ k * R := by
+            by_cases hR1 : R = 1
+            · subst R
+              have hd0 : bit_length (1 - 1) = 0 := by
+                rw [show (1 : ℕ) - 1 = 0 by omega, bit_length_eq_size]
+                simp
+              rw [hd0]
+              omega
+            · have hR2 : 2 ≤ R := by omega
+              have hkR : 2 * k ≤ k * R := by
+                rw [Nat.mul_comm 2 k]
+                exact Nat.mul_le_mul_left k hR2
+              omega
+          exact hnk)) ≤
+      collisionMax k R (E_seq R) :=
+  Arrangement.cross_collisions_hamming_ball_le_collisionMax hk hR hd
+
 end Arrangement.ClaimsResearch
