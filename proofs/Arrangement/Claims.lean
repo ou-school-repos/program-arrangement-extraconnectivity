@@ -10,6 +10,7 @@ import Arrangement.Phase
 import Arrangement.AlphabetLocalization
 import Arrangement.AlphabetFreeze
 import Arrangement.DefectCollisionHull
+import Arrangement.HullSymbolDisjoint
 import Arrangement.HullFixedK
 import Arrangement.HullK2
 import Arrangement.EdgeCollision
@@ -200,6 +201,21 @@ theorem collisions_add_two_defect_le {n k R : ℕ} (V : Finset (ArrVertex n k))
     (hV : V.card = R) :
     cross_collisions V + 2 * DefectVal R V ≤ R * R - R :=
   cross_collisions_add_two_mul_defect_le V R hV
+
+/-- **Symbol-disjoint additivity (`k ≥ 3`).**  If two subsets of `A(n,k)` use
+disjoint symbol alphabets, then their union has additive root total, additive
+cross-collision count, additive cardinality, and additive defect. -/
+theorem symbol_disjoint_additive {n k : ℕ} (hk : 3 ≤ k)
+    {V1 V2 : Finset (ArrVertex n k)}
+    (hdisj : Disjoint (usedSymbols V1) (usedSymbols V2)) :
+    sum_unique_roots (V1 ∪ V2) =
+        sum_unique_roots V1 + sum_unique_roots V2 ∧
+      cross_collisions (V1 ∪ V2) =
+        cross_collisions V1 + cross_collisions V2 ∧
+      (V1 ∪ V2).card = V1.card + V2.card ∧
+      DefectVal (V1.card + V2.card) (V1 ∪ V2) =
+        DefectVal V1.card V1 + DefectVal V2.card V2 :=
+  _root_.Arrangement.symbol_disjoint_additive hk hdisj
 
 /-- **Unconditional boundary lower bound with a quadratic error.**
 `R·k·m ≤ |∂V| + (m−1)·D(V) + (R²−R)` in every `A(n,k)`. -/

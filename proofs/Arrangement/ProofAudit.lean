@@ -8,6 +8,7 @@ import Arrangement.A105HammingCut
 import Arrangement.Claims
 import Arrangement.HullK2Profile
 import Arrangement.HullK2All
+import Arrangement.HullSymbolDisjoint
 import Arrangement.HullK2Kappa
 
 /-!
@@ -129,6 +130,8 @@ assert_no_sorry Arrangement.boundary_lower_of_edge_collision
 assert_no_sorry Arrangement.Claims.collisions_avoid_adjacent_pairs
 assert_no_sorry Arrangement.Claims.defect_le_induced_edges
 assert_no_sorry Arrangement.Claims.collisions_add_two_defect_le
+assert_no_sorry Arrangement.symbol_disjoint_additive
+assert_no_sorry Arrangement.Claims.symbol_disjoint_additive
 assert_no_sorry Arrangement.Claims.boundary_lower_edge_collision
 assert_no_sorry Arrangement.Claims.max_defect_minimizer_at_slopeThreshold_unconditional
 assert_no_sorry Arrangement.exists_finset_card_kR
