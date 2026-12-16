@@ -53,6 +53,10 @@ program: the large proofs and the unresolved slope problem remain in scope.
    remain open. Record candidate local inequalities, test them with the C++
    audit tools, and formalize only after checking their hypotheses and edge
    cases.
+   Only small deficits block `O(R)`: when `σ_K(R)^2 ≤ R Δ`,
+   `collisionMax_le_of_large_deficit` gives `C_d/Δ = O(K R)`. Observed, not
+   proved: `C_max(K,R) < σ_K(R)` for `K = 2,3,4`, `R ≤ 40`
+   (`src/cmax_exact.cpp`).
 
 5. **Finite connectivity lower bounds.** Continue the `A(10,5)` lower-bound
    certification as an active track. The finite residual windows and spectral

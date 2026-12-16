@@ -92,23 +92,26 @@ static void eval(const std::vector<Vert> &V, int &D, int &X) {
     X = static_cast<int>(x);
 }
 
-// Hamming-ball / box initial segment: for q = 0..R-1 write q in binary and
-// use symbols 0,1 on the active coordinates, with fixed distinct fillers on
-// the remaining coordinates.
+// Box initial segment: with side s minimal such that s^K >= R, write q in base
+// s and give coordinate p the private symbols s*p .. s*p+s-1, so every vertex
+// is injective and the R vertices are distinct. For R = 2^d, d <= K, this is
+// the d-box.
 static std::vector<Vert> hammingBallSeed() {
-    int d = 0;
-    while ((1LL << d) < R)
-        ++d;
+    int s = 2;
+    auto holds = [&](int side) {
+        long long c = 1;
+        for (int p = 0; p < K && c < R; ++p)
+            c *= side;
+        return c >= R;
+    };
+    while (!holds(s))
+        ++s;
     std::vector<Vert> V;
     V.reserve(R);
     for (int q = 0; q < R; ++q) {
         Vert v(K);
-        for (int p = 0; p < K; ++p) {
-            if (p < d)
-                v[p] = (q >> p) & 1;
-            else
-                v[p] = 2 + p;
-        }
+        for (int p = 0, x = q; p < K; ++p, x /= s)
+            v[p] = s * p + x % s;
         V.push_back(v);
     }
     return V;
@@ -188,6 +191,20 @@ int main(int argc, char **argv) {
         }
         int D, X;
         eval(V, D, X);
+        for (const auto &v : V) {
+            auto t = v;
+            std::sort(t.begin(), t.end());
+            if (std::adjacent_find(t.begin(), t.end()) != t.end() ||
+                t.back() >= NSYM) {
+                std::fprintf(stderr, "invalid seed vertex\n");
+                return 3;
+            }
+        }
+        if (std::unordered_set<Vert, VertHash>(V.begin(), V.end()).size() !=
+            static_cast<std::size_t>(R)) {
+            std::fprintf(stderr, "duplicate seed vertex\n");
+            return 3;
+        }
         double cur = X - c0 - mu * (dmax - D);
         if (cur > best) {
             best = cur;
