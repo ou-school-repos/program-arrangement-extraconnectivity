@@ -100,6 +100,7 @@ lean_lib «Proofs» where
     `Arrangement.SemicubeKappa,
     `Arrangement.XiTwoThirds,
     `Arrangement.SemicubeKappaTwo,
+    `Arrangement.GeneralKappa,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,

@@ -20,6 +20,7 @@ import Arrangement.LevRudnevDeficit
 import Arrangement.LevRudnevSlopeLinear
 import Arrangement.LevRudnevSlopeSharp
 import Arrangement.SemicubePlateau
+import Arrangement.GeneralKappa
 import Arrangement.SemicubeKappa
 import Arrangement.SemicubeKappaTwo
 import Arrangement.XiTwoThirds
@@ -1542,6 +1543,11 @@ Stated as `Prop`s, **not** axioms or hypotheses of anything above. Each is open:
 no proof and no refutation is known here.
 -/
 
+/-- **The general `(n,k)` conjecture for `k = 2`.** -/
+theorem general_kappa_two {n g : ℕ} (hn : 2 < n) :
+    Arrangement.GeneralKappaConjectureAt n 2 g :=
+  Arrangement.generalKappaConjecture_two hn
+
 namespace OpenProblems
 
 /-- **Exactness at `A(10,5)`.** The target is `κ₂₅ = 298`, matching the
@@ -1551,6 +1557,13 @@ The `R = 26` case is reduced to a finite residual in `ClaimsResearch.lean`.
 This does not assert the same value for smaller `g` (in particular, `κ₀ ≠ 298`). -/
 def kappa_A_10_5_eq_298 : Prop :=
   kappa 25 10 5 = (298 : ℕ∞)
+
+/-- **The general capstone (open for `k ≥ 3`).** With `d = min k (n-k)` and
+`g + 1 ≤ 2^d`, `κ_g(A(n,k))` is the least `hamming_profile r n k` over
+`g+1 ≤ r ≤ 2^d`. `kappa_A_10_5_eq_298` is the instance `(10, 5, 25)`; `k = 2`
+is `general_kappa_two`. -/
+def general_kappa : Prop :=
+  Arrangement.GeneralKappaConjecture
 
 end OpenProblems
 
