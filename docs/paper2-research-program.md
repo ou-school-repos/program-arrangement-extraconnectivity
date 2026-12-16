@@ -49,16 +49,17 @@ program: the large proofs and the unresolved slope problem remain in scope.
    tail are documented in `docs/capstone-proof.md`; this is not being
    reclassified as a later-paper problem.
 
-## Theorem 2.4 formalization boundary
+## Theorem 2.4 and all-volume attainment: completed
 
 The source is Lev and Rudnev, _Minimising the Sum of Projections of a Finite
-Set_, Theorem 2.4. Their theorem is equivalent to the cube-order minimization
-Theorem 2.1, so a proof of the partition inequality is itself a substantive
-proof, not a short corollary. The Lean development should formalize the
-recursive cube-order projection function, the algebraic redistribution lemma,
-and the induction that proves the partition inequality. Any intermediate
-recurrence theorem about `Fk` must be labeled as such until it is connected to
-actual cube-order projection sizes.
+Set_, Theorems 2.1 and 2.4. Their partition inequality is equivalent to the
+cube-order minimization theorem, so this was a substantive proof rather than a
+short imported corollary. The Lean development now formalizes the recursive
+cube-order projection function, the redistribution inequality, its induction,
+and the realization of the initial segments as arrangement-graph families.
+The unconditional results are `T24_all`, `Fk_eq_cube`, and
+`maxRealizedDefect_eq_cube`, exposed through `Claims` and checked by
+`ProofAudit`. There is no remaining conditional hypothesis in this spine.
 
 ## Current known results and open targets
 
@@ -75,3 +76,39 @@ actual cube-order projection sizes.
 - The sub-quadratic slope bounds above are proved in Lean. The sharper fixed-`K`
   target `O(R)` (equivalently closing `R/K` to `R^(2-2/K)`) and any
   uniform-in-`K` bound remain open and are not inferred from small hull scans.
+
+## Immediate next theorem: the all-`g` large-slack leading coefficient
+
+The completed cube-order theorem suggests a direct next capstone, using the
+already proved `Fam_all`, `FreshSymbolCut`, and `BaseConnectivity` machinery.
+For fixed `K ≥ 3` and `g ≥ 0`, put `A=g+1`, `B₀=KA`, and
+`M=floor(B₀²/4)`. The target is a constant-error estimate, for sufficiently
+large slack `m`,
+
+```text
+(m+1) σ_K(A) - M(M+K) ≤ κ_g(A(K+m,K))
+                         ≤ (m+1) σ_K(A) - AK.
+```
+
+The upper witness is the nested cube-order family of size `A`: its defect is
+`cube(K,A)`, its root sum is `σ_K(A)`, and its connectivity can be proved from
+the nested last-coordinate slices; fresh symbols then make its boundary a
+valid `g`-extra cut. For the lower estimate, the large-slack remainder cap
+reduces the surviving component to size at most `M`; the all-volume defect
+bound and monotonicity of `σ_K` give its root-sum lower bound, while the
+universal collision estimate absorbs the remaining terms into a constant.
+This would prove
+`κ_g(A(n,K))/n → σ_K(g+1)` for each fixed `K,g`. It is a leading-coefficient
+theorem, not an exact formula for finite slack. The connectivity and monotonicity
+lemmas and the final wiring are not yet proved as this combined theorem.
+
+## Finite-alphabet theory remains a separate active problem
+
+The all-volume cube-order result applies to the frozen alphabet `A(KR,K)`; it
+does not yield an exact profile for `A(n,K)` when `n<KR`. The latter requires a
+theory of partial-permutation shadows or a compression that preserves
+injectivity and controls root-fiber intersections. The exact slice recurrences
+and `mixed_box_fiber_exact` provide local state equations, including weighted
+side lengths, but no global finite-alphabet extremal theorem follows yet. The
+`A(10,5)` lower-bound certification is a concrete small-alphabet problem and
+continues in parallel rather than waiting for that general theory.
