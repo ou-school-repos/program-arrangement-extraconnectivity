@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <unordered_map>
 #include <vector>
 
@@ -51,8 +52,9 @@ struct Search {
     void evaluate(int used) {
         ++leaves;
         std::vector<std::uint64_t> vkeys;
-        for (const Vertex &v : vs)
-            vkeys.push_back(key(v, k));
+        vkeys.reserve(vs.size());
+        std::transform(vs.begin(), vs.end(), std::back_inserter(vkeys),
+                       [&](const Vertex &v) { return key(v, k); });
         std::sort(vkeys.begin(), vkeys.end());
         long roots = 0;
         std::vector<std::uint64_t> wkeys;
@@ -104,7 +106,6 @@ struct Search {
         if (best[static_cast<std::size_t>(d)] < x)
             best[static_cast<std::size_t>(d)] = x;
     }
-
 };
 
 using VSet = std::vector<Vertex>;
@@ -123,11 +124,11 @@ struct VSetHash {
 
 // Relabel symbols by first appearance when reading `order`; returns the sorted
 // key list under the new labels (and the number of symbols).
-std::vector<std::uint64_t> relabeledKeys(const VSet &set, const std::vector<int> &order, int k,
+std::vector<std::uint64_t> relabeledKeys(const VSet &set,
+                                         const std::vector<int> &order, int k,
                                          VSet &out) {
     int map[64];
-    for (int &x : map)
-        x = -1;
+    std::fill(std::begin(map), std::end(map), -1);
     int next = 0;
     out.clear();
     for (int idx : order) {
@@ -141,8 +142,9 @@ std::vector<std::uint64_t> relabeledKeys(const VSet &set, const std::vector<int>
         out.push_back(v);
     }
     std::vector<std::uint64_t> keys;
-    for (const Vertex &v : out)
-        keys.push_back(Search::key(v, k));
+    keys.reserve(out.size());
+    std::transform(out.begin(), out.end(), std::back_inserter(keys),
+                   [&](const Vertex &v) { return Search::key(v, k); });
     std::sort(keys.begin(), keys.end());
     return keys;
 }
@@ -152,7 +154,6 @@ std::vector<std::uint64_t> relabeledKeys(const VSet &set, const std::vector<int>
 std::vector<std::uint64_t> canonical(const VSet &set, int k, VSet &canonSet) {
     const int m = static_cast<int>(set.size());
     std::vector<std::uint64_t> bestKeys;
-    VSet tmp;
     for (int start = 0; start < m; ++start) {
         std::vector<int> order;
         order.push_back(start);
@@ -189,13 +190,14 @@ Hull classHull(int k, int R, bool connected, unsigned long long *classesOut) {
     Vertex v0{};
     for (int i = 0; i < k; ++i)
         v0[static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(i);
-    VSet first{v0};
     {
+        VSet first{v0};
         VSet c;
         level.emplace(canonical(first, k, c), c);
     }
     for (int m = 1; m < R; ++m) {
-        std::unordered_map<std::vector<std::uint64_t>, VSet, VSetHash> nextLevel;
+        std::unordered_map<std::vector<std::uint64_t>, VSet, VSetHash>
+            nextLevel;
         for (const auto &entry : level) {
             const VSet &set = entry.second;
             int used = 0;
@@ -204,9 +206,11 @@ Hull classHull(int k, int R, bool connected, unsigned long long *classesOut) {
                     used = std::max(used, v[static_cast<std::size_t>(i)] + 1);
             }
             std::vector<std::uint64_t> have;
-            for (const Vertex &v : set)
-                have.push_back(Search::key(v, k));
-            // Enumerate new vertices t over old symbols [0,used) plus fresh ones.
+            have.reserve(set.size());
+            std::transform(set.begin(), set.end(), std::back_inserter(have),
+                           [&](const Vertex &v) { return Search::key(v, k); });
+            // Enumerate new vertices t over old symbols [0,used) plus fresh
+            // ones.
             Vertex t{};
             std::vector<int> posOld(static_cast<std::size_t>(k));
             struct Rec {
@@ -214,16 +218,17 @@ Hull classHull(int k, int R, bool connected, unsigned long long *classesOut) {
                 bool connected;
                 const std::vector<std::uint64_t> &have;
                 const VSet &set;
-                std::unordered_map<std::vector<std::uint64_t>, VSet, VSetHash> &out;
+                std::unordered_map<std::vector<std::uint64_t>, VSet, VSetHash>
+                    &out;
                 void go(int pos, int oldCount, int fresh, Vertex &tt) {
                     if (pos == k) {
                         if (connected && oldCount == 0)
                             return;
                         const std::uint64_t tk = Search::key(tt, k);
-                        for (std::uint64_t h : have) {
-                            if (h == tk)
-                                return;
-                        }
+                        if (std::any_of(
+                                have.begin(), have.end(),
+                                [&](std::uint64_t h) { return h == tk; }))
+                            return;
                         VSet ns = set;
                         ns.push_back(tt);
                         VSet c;
@@ -237,10 +242,12 @@ Hull classHull(int k, int R, bool connected, unsigned long long *classesOut) {
                             dup = dup || tt[static_cast<std::size_t>(q)] == c;
                         if (dup)
                             continue;
-                        tt[static_cast<std::size_t>(pos)] = static_cast<std::uint8_t>(c);
+                        tt[static_cast<std::size_t>(pos)] =
+                            static_cast<std::uint8_t>(c);
                         go(pos + 1, oldCount + 1, fresh, tt);
                     }
-                    tt[static_cast<std::size_t>(pos)] = static_cast<std::uint8_t>(used + fresh);
+                    tt[static_cast<std::size_t>(pos)] =
+                        static_cast<std::uint8_t>(used + fresh);
                     go(pos + 1, oldCount, fresh + 1, tt);
                 }
             } rec{k, used, connected, have, set, nextLevel};
@@ -264,7 +271,6 @@ Hull classHull(int k, int R, bool connected, unsigned long long *classesOut) {
     }
     return s.best;
 }
-
 
 Hull convolve(const Hull &a, const Hull &b) {
     Hull out(a.size() + b.size() - 1, -1);
