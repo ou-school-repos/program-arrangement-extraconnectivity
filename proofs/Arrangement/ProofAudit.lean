@@ -6,6 +6,7 @@ import Arrangement.PartialStarLinearUpper
 import Arrangement.A43ExtraConnectivity
 import Arrangement.A105HammingCut
 import Arrangement.Claims
+import Arrangement.HullK2Profile
 
 /-!
 # Public theorem trust audit
@@ -148,6 +149,8 @@ assert_no_sorry Arrangement.exists_top_set_k2
 assert_no_sorry Arrangement.maxRealizedDefect_two
 assert_no_sorry Arrangement.collisionMax_two_top
 assert_no_sorry Arrangement.slopeThreshold_two
+assert_no_sorry Arrangement.slopeThreshold_two_le
+assert_no_sorry Arrangement.boundary_profile_two
 assert_no_sorry Arrangement.Claims.k2_root_collision_envelope
 assert_no_sorry Arrangement.Claims.maxRealizedDefect_two_square
 assert_no_sorry Arrangement.Claims.collisionMax_two_square
