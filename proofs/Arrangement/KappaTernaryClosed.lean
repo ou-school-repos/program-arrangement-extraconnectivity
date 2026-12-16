@@ -836,7 +836,7 @@ lemma E_seq_le_mul_ternary {K R : ℕ} (hK : 3 ≤ K)
 
 /-- Profile lower bound at an exact ternary volume `R = |V|`. -/
 lemma ternary_profile_le_external_of_size {N K R : ℕ} (hK : 3 ≤ K)
-    (hRlo : 2 ^ K < R) (hRhi : R ≤ 3 * 2 ^ (K - 1))
+    (hRlo : 2 ^ K < R) (_hRhi : R ≤ 3 * 2 ^ (K - 1))
     (hslack : R * R ≤ N - K)
     (V : Finset (ArrVertex N K)) (hV : V.card = R) :
     ternary_profile R N K ≤ external_neighbors V := by
@@ -903,7 +903,7 @@ lemma ternary_profile_le_external_of_size {N K R : ℕ} (hK : 3 ≤ K)
 /-- Per-set bound in the ternary range: any set of size `r > R0` has boundary at
 least `(R0*K - E_seq R0) * (N-K)`, hence at least the ternary profile at `R0`. -/
 lemma ternary_set_bound {N K R0 r : ℕ} (hK : 3 ≤ K)
-    (hRlo : 2 ^ K < R0) (hRhi : R0 ≤ 3 * 2 ^ (K - 1))
+    (_hRlo : 2 ^ K < R0) (hRhi : R0 ≤ 3 * 2 ^ (K - 1))
     (hp : popcount R0 + 1 ≤ K)
     (hKn : K ≤ N) (V : Finset (ArrVertex N K)) (hV : V.card = r)
     (hr : R0 + 1 ≤ r)
@@ -1153,7 +1153,7 @@ lemma kappa_le_ternary_profile {n' k R0 : ℕ} (hk : 2 ≤ k)
 
 
 
-lemma popcount_ternary_range {k R0 : ℕ} (hk : 2 ≤ k)
+lemma popcount_ternary_range {k R0 : ℕ} (_hk : 2 ≤ k)
     (hlo : 2 ^ (k + 1) < R0) (hhi : R0 ≤ 3 * 2 ^ k - 2) :
     popcount R0 + 1 ≤ k + 1 := by
   set b := R0 - 2 ^ (k + 1) with hbdef
@@ -1251,7 +1251,7 @@ lemma E_seq_two_pow_eq {j : ℕ} (hj : 1 ≤ j) :
     _ = j * (2 * 2 ^ (j - 1)) := by rw [hpow]
     _ = 2 * (j * 2 ^ (j - 1)) := by ring
 
-lemma E_seq_ternary_box_sub {k : ℕ} (hk : 2 ≤ k) :
+lemma E_seq_ternary_box_sub {k : ℕ} (_hk : 2 ≤ k) :
     E_seq (3 * 2 ^ k) = E_seq (3 * 2 ^ k - 1) + (k + 1) := by
   have h2k : 1 ≤ 2 ^ k := Nat.one_le_two_pow
   have hRpos : 1 ≤ 3 * 2 ^ k := by omega
@@ -1451,7 +1451,7 @@ lemma ternary_profile_plateau_pred {n' k : ℕ} (hk : 2 ≤ k)
 
 
 
-lemma popcount_ternary_peak {k : ℕ} (hk : 2 ≤ k) :
+lemma popcount_ternary_peak {k : ℕ} (_hk : 2 ≤ k) :
     popcount (3 * 2 ^ k) = 2 := by
   have h2k : 1 ≤ 2 ^ k := Nat.one_le_two_pow
   have hpow : 3 * 2 ^ k = 2 ^ (k + 1) + 2 ^ k := by rw [pow_succ]; ring
