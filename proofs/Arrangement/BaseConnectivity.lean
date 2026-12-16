@@ -350,4 +350,120 @@ theorem light_slices_reach {n' k : ℕ} (hk : 2 ≤ k) (F : Finset (ArrVertex (n
     have r2 := slice t ht _ b (by simp) hb h2F hbF
     exact (r1.tail ⟨by simpa using h1F, by simpa using h2F, hadj⟩).trans r2
 
+/-- Pure arithmetic of the remainder cap. -/
+lemma remainder_arith (B0 h p m : ℕ) (hh1 : 1 ≤ h) (hhB : h ≤ B0) (hm : B0 ^ 2 ≤ m)
+    (hineq : (m + 1 - h) * p + h * m ≤ B0 * m) : p + h ≤ B0 := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨a, rfl⟩ : ∃ a, B0 = h + a := ⟨B0 - h, by omega⟩
+  obtain ⟨r, rfl⟩ : ∃ r, p = a + 1 + r := ⟨p - a - 1, by omega⟩
+  have hmB : h + a ≤ m := by nlinarith
+  obtain ⟨c, hc⟩ : ∃ c, m = h + a + c := ⟨m - h - a, by omega⟩
+  have h1 : m + 1 - h = a + c + 1 := by omega
+  rw [h1, hc] at hineq
+  rw [hc] at hm
+  nlinarith [Nat.zero_le (a * r), Nat.zero_le (c * r), Nat.zero_le (h * a)]
+
+/-- **Non-giant component cap.** A closed set `C` of survivors lying entirely in heavy slices
+has `4|C| ≤ B₀²`. -/
+theorem nongiant_bound {n' k : ℕ} (B0 : ℕ) (hB : 1 ≤ B0)
+    (F : Finset (ArrVertex (n' + 1) (k + 1))) (hm : B0 ^ 2 ≤ n' - k)
+    (hF : F.card ≤ B0 * (n' - k))
+    (C : Finset (ArrVertex (n' + 1) (k + 1))) (hCne : C.Nonempty)
+    (hclosed : ∀ v ∈ C, ∀ w, arr_adjacent v w → w ∈ C ∨ w ∈ F)
+    (hheavy : ∀ v ∈ C, n' - k ≤ (F.filter (fun u => lastSym u = lastSym v)).card) :
+    4 * C.card ≤ B0 ^ 2 := by
+  classical
+  set m := n' - k with hmdef
+  have hm1 : 1 ≤ m := by nlinarith
+  let H : Finset (Fin (n' + 1)) :=
+    Finset.univ.filter (fun s => m ≤ (F.filter (fun u => lastSym u = s)).card)
+  have hHmem : ∀ s, s ∈ H ↔ m ≤ (F.filter (fun u => lastSym u = s)).card := by
+    intro s; simp [H]
+  let FH := F.filter (fun u => lastSym u ∈ H)
+  let FL := F.filter (fun u => lastSym u ∉ H)
+  have hsplit : FH.card + FL.card = F.card := Finset.card_filter_add_card_filter_not _
+  have hFH : H.card * m ≤ FH.card := by
+    have h1 : FH.card = ∑ s ∈ H, (FH.filter (fun u => lastSym u = s)).card :=
+      Finset.card_eq_sum_card_fiberwise (f := lastSym) (fun x hx => (Finset.mem_filter.mp hx).2)
+    have h2 : ∀ s ∈ H, FH.filter (fun u => lastSym u = s) = F.filter (fun u => lastSym u = s) := by
+      intro s hs; ext u; simp only [FH, Finset.mem_filter]
+      constructor
+      · rintro ⟨⟨a, _⟩, b⟩; exact ⟨a, b⟩
+      · rintro ⟨a, b⟩; exact ⟨⟨a, b ▸ hs⟩, b⟩
+    rw [h1]
+    calc H.card * m = H.card • m := by simp
+      _ ≤ _ := Finset.card_nsmul_le_sum _ _ _ (fun s hs => by rw [h2 s hs]; exact (hHmem s).mp hs)
+  have hhB : H.card ≤ B0 := by
+    have : H.card * m ≤ B0 * m := by omega
+    exact Nat.le_of_mul_le_mul_right this hm1
+  have hCH : ∀ v ∈ C, lastSym v ∈ H := fun v hv => (hHmem _).mpr (hheavy v hv)
+  obtain ⟨v0, hv0⟩ := hCne
+  have hh1 : 1 ≤ H.card := Finset.card_pos.mpr ⟨_, hCH v0 hv0⟩
+  let P := C.image projLast
+  have hCP : C.card ≤ P.card * H.card := by
+    rw [← Finset.card_product]
+    apply Finset.card_le_card_of_injOn (fun v => (projLast v, lastSym v))
+    · intro v hv
+      exact Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hv, hCH v hv⟩
+    · intro u _ v _ h
+      simp only [Prod.mk.injEq] at h
+      exact eq_of_projLast_eq_of_lastSym_eq h.1 h.2
+  -- each projection has many light extensions
+  let T : ArrVertex (n' + 1) k → Finset (Fin (n' + 1)) := fun q =>
+    Finset.univ.filter (fun t => t ∉ H ∧ Avoids t q)
+  have hT : ∀ q, m + 1 - H.card ≤ (T q).card := by
+    intro q
+    have hsub : (Finset.univ \ H) \ (Finset.univ.image q.1) ⊆ T q := by
+      intro t ht
+      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_image, not_exists] at ht
+      simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨ht.1, fun i hi => ht.2 i hi⟩
+    have h1 := Finset.card_le_card hsub
+    have h2 : ((Finset.univ \ H) \ (Finset.univ.image q.1)).card ≥
+        (Finset.univ \ H).card - (Finset.univ.image q.1).card := Finset.le_card_sdiff _ _
+    have h3 : (Finset.univ \ H).card = n' + 1 - H.card := by
+      rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
+    have h4 : (Finset.univ.image q.1).card ≤ k := by
+      calc _ ≤ (Finset.univ : Finset (Fin k)).card := Finset.card_image_le
+        _ = k := by simp
+    omega
+  have hinj : P.card * (m + 1 - H.card) ≤ FL.card := by
+    let S := P.sigma T
+    have hS : P.card * (m + 1 - H.card) ≤ S.card := by
+      rw [Finset.card_sigma]
+      calc P.card * (m + 1 - H.card) = P.card • (m + 1 - H.card) := by simp
+        _ ≤ _ := Finset.card_nsmul_le_sum _ _ _ (fun q _ => hT q)
+    refine hS.trans ?_
+    let f : (Σ _ : ArrVertex (n' + 1) k, Fin (n' + 1)) → ArrVertex (n' + 1) (k + 1) := fun x =>
+      if hA : Avoids x.2 x.1 then appendLast x.1 x.2 hA else v0
+    apply Finset.card_le_card_of_injOn f
+    · intro x hx
+      obtain ⟨q, t⟩ := x
+      have hx1 := (Finset.mem_sigma.mp hx).1
+      have hx2 := (Finset.mem_sigma.mp hx).2
+      obtain ⟨v, hv, hvq⟩ := Finset.mem_image.mp hx1
+      obtain ⟨htH, hA⟩ := (Finset.mem_filter.mp hx2).2
+      simp only [f, hA, dite_true]
+      have hp : projLast v = projLast (appendLast q t hA) := by rw [projLast_appendLast, hvq]
+      have hl : lastSym v ≠ lastSym (appendLast q t hA) := by
+        rw [lastSym_appendLast]; intro h; exact htH (h ▸ hCH v hv)
+      rcases hclosed v hv _ (arr_adjacent_of_projLast_eq_of_lastSym_ne hp hl) with hc | hf
+      · exact absurd (by simpa using hCH _ hc) htH
+      · exact Finset.mem_filter.mpr ⟨hf, by rw [lastSym_appendLast]; exact htH⟩
+    · rintro ⟨q, t⟩ hx ⟨q', t'⟩ hx' h
+      have hA := ((Finset.mem_filter.mp (Finset.mem_sigma.mp hx).2).2).2
+      have hA' := ((Finset.mem_filter.mp (Finset.mem_sigma.mp hx').2).2).2
+      simp only [f, hA, hA', dite_true] at h
+      have e1 := congrArg projLast h
+      have e2 := congrArg lastSym h
+      simp only [projLast_appendLast, lastSym_appendLast] at e1 e2
+      subst e1; subst e2; rfl
+  have hFL : FL.card + H.card * m ≤ B0 * m := by omega
+  have hP : P.card + H.card ≤ B0 := by
+    apply remainder_arith B0 H.card P.card m hh1 hhB hm
+    nlinarith
+  have : C.card ≤ P.card * H.card := hCP
+  nlinarith [sq_nonneg ((H.card : ℤ) - P.card)]
+
 end Arrangement.ExtraConnectivity
