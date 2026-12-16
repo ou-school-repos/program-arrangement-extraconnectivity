@@ -14,6 +14,7 @@ This file proves the arithmetic content of `PartitionGapArithmetic`:
 
 namespace Arrangement
 
+/-- Top-bit split of `E_seq`: `E(2^j + x) = E(2^j) + E(x) + x` for `x ≤ 2^j`. -/
 lemma E_two_pow_add' (j x : ℕ) (hx : x ≤ 2 ^ j) :
     E_seq (2 ^ j + x) = E_seq (2 ^ j) + E_seq x + x := by
   have h := E_seq_sum_decomposition (j + 1) x (by simpa using hx)
