@@ -5,7 +5,7 @@
 // F = M/l, F - d <= A <= F and the list has exactly l positive parts.
 // Build: g++ -O2 -std=c++17 -o semicube_rigidity_check
 //   src/semicube_rigidity_check.cpp
-// Usage: semicube_rigidity_check KMAX MMAX
+// Usage: semicube_rigidity_check KMAX MMAX [KMIN=3]
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -53,8 +53,9 @@ static ll sigma(int n, ll m) {
 int main(int argc, char **argv) {
     int kmax = argc > 1 ? atoi(argv[1]) : 5;
     int mmax = argc > 2 ? atoi(argv[2]) : 300;
+    int kmin = argc > 3 ? atoi(argv[3]) : 3;
     long cases = 0, bad = 0;
-    for (int K = 2; K <= kmax; K++)
+    for (int K = kmin; K <= kmax; K++)
         for (ll s = 2; ipw(s, K) <= mmax; s++)
             for (int i = 0; i < K; i++) {
                 ll M = ipw(s + 1, i) * ipw(s, K - i);

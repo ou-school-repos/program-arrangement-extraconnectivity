@@ -6,7 +6,9 @@ For folding into `paper2/sections/06-frontiers.tex` and `04`/`05`.
 
 - `src/uniform_slope_search.cpp` (local search, K = 3..20, R = 8..64, one seed,
   small symbol pools): the largest `2X / (R log2(R+1) + Δ²)` found was 0.834 and
-  it stops growing with K. The largest `X / (R Δ)` found was 0.53.
+  it is flat in K at R = 8; at R = 32 it is still rising slowly at K = 16. The
+  largest `X / (R Δ)` found was 0.53. These are short-search lower bounds on the
+  supremum.
 - Conjecture: `2X ≤ R log2(R+1) + Δ²`. Not proved.
 - **What it would give.** With `X ≤ R² − R` it yields uniform `μ* = O(R log R)`.
   It yields `O(R)` only where small positive deficits are excluded, for example
@@ -39,12 +41,17 @@ Conjectured: equality, `C_max(K, M−d) = (K−1) d` for `K ≥ 2`.
   less, hence a box by the `d = 0` case, and the set lies in an `M`-point box.
   Inside such a box only removed points are reached from two directions, so
   `X ≤ (K−1) d`.
-- `src/semicube_rigidity_check.cpp`: the list condition has no exception in 304
-  equality cases (K = 3..6, M ≤ 700). It is **false for K = 2** (a line of 3
-  points has the projection sum of an L), so K = 2 needs its own argument.
-- **Plateau consequence.** At large slack `Φ(M−d) = Φ(M) + dK − C_max(M−d)`, so
-  `C_max ≤ dK` already gives `κ_{M−s} = … = κ_{M−1} = |∂B_M|`. Conditional on
-  the list lemma.
+- `semicube_rigidity_check 6 700` (K = 3..6): no exception in 304 equality
+  cases. The list condition is **false for K = 2** (`semicube_rigidity_check 2
+  400 2`: a line of 3 points has the projection sum of an L). That does not block
+  K ≥ 3: the `d = 0` case in two dimensions follows directly from
+  `r + c = σ_2(M)` and `rc ≥ M`. The K = 2 plateau itself needs its own argument.
+- **Plateau consequence.** At large slack `Φ(M−d) = Φ(M) + dK − C_max(M−d)`
+  (with `C_max(M) = 0` from the `d = 0` case), so the list lemma gives the
+  profile plateau `Φ(M−d) = Φ(M) + d`. The `κ` plateau
+  `κ_{M−s} = … = κ_{M−1} = |∂B_M|` needs a second step, not proved: a bridge from
+  `κ_g` to the minimum of `Φ` over volumes above `g` at these `g`. The ternary
+  proof of that step is specific to its band.
 
 ## 3. `κ_25(A(10,5)) ≥ 298`
 
