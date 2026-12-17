@@ -71,12 +71,12 @@ static int k2(int nmax) {
     return 0;
 }
 
-struct ArrangementGraph {
+struct HbSearchGraph {
     int n, k, V, deg;
     std::vector<int> adj;
     std::vector<std::vector<int>> word;
     std::map<std::vector<int>, int> id;
-    ArrangementGraph(int n_, int k_) : n(n_), k(k_) {
+    HbSearchGraph(int n_, int k_) : n(n_), k(k_) {
         std::vector<int> w;
         gen(w, 0);
         V = static_cast<int>(word.size());
@@ -110,10 +110,10 @@ struct ArrangementGraph {
 };
 
 struct AnnealState {
-    const ArrangementGraph &G;
+    const HbSearchGraph &G;
     std::vector<int> cnt, pos, S;
     ll bd = 0;
-    explicit AnnealState(const ArrangementGraph &g)
+    explicit AnnealState(const HbSearchGraph &g)
         : G(g), cnt(g.V, 0), pos(g.V, -1) {}
     void add(int v) {
         if (cnt[v] > 0)
@@ -143,7 +143,7 @@ struct AnnealState {
 };
 
 static void anneal(int n, int k, int rmin, int rmax, long iters, int seed) {
-    ArrangementGraph G(n, k);
+    HbSearchGraph G(n, k);
     std::mt19937 rng(seed);
     std::uniform_real_distribution<double> unit(0, 1);
     printf("A(%d,%d) V=%d seed=%d\n    r  found  H(r)  floor\n", n, k, G.V,
