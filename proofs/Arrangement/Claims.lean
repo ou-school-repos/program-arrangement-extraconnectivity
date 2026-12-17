@@ -1551,8 +1551,8 @@ theorem general_kappa_two {n g : ℕ} (hn : 2 < n) :
     Arrangement.GeneralKappaConjectureAt n 2 g :=
   Arrangement.generalKappaConjecture_two hn
 
-/-- **Upper half of the general conjecture**, `k ≥ 3`, `n ≥ k + 2`. -/
-theorem general_kappa_upper {n k g : ℕ} (hk : 3 ≤ k) (hn : k + 2 ≤ n) :
+/-- **Upper half of the general conjecture**, every `3 ≤ k < n`. -/
+theorem general_kappa_upper {n k g : ℕ} (hk : 3 ≤ k) (hn : k + 1 ≤ n) :
     kappa g n k ≤
       ⨅ r ∈ Finset.Icc (g + 1) (2 ^ min k (n - k)), (hamming_profile r n k : ℕ∞) :=
   Arrangement.GeneralUpper.kappa_le_general_min hk hn
@@ -1570,8 +1570,7 @@ def kappa_A_10_5_eq_298 : Prop :=
 /-- **The general capstone (open for `k ≥ 3`).** With `d = min k (n-k)` and
 `g + 1 ≤ 2^d`, `κ_g(A(n,k))` is the least `hamming_profile r n k` over
 `g+1 ≤ r ≤ 2^d`. `kappa_A_10_5_eq_298` is the instance `(10, 5, 25)`; `k = 2`
-is `general_kappa_two`, and `general_kappa_upper` gives `≤` for `k ≥ 3`,
-`n ≥ k + 2`. -/
+is `general_kappa_two`, and `general_kappa_upper` gives `≤` for `k ≥ 3`. -/
 def general_kappa : Prop :=
   Arrangement.GeneralKappaConjecture
 

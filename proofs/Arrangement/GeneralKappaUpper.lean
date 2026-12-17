@@ -2,14 +2,15 @@ import Arrangement.GeneralKappa
 import Arrangement.HammingKappa
 
 /-!
-# Upper half of the general `(n, k)` conjecture, for `k ≥ 3` and `n ≥ k + 2`
+# Upper half of the general `(n, k)` conjecture, for `k ≥ 3`
 
 `κ_g(A(n,k)) ≤ min H(r)` over `g+1 ≤ r ≤ 2^min(k,n-k)`, where `H` is the
 Hamming-ball boundary. The cut is the boundary of the Hamming ball `S`. To see
 that it is a `g`-extra cut, give coordinate `p` the pool `{p}` (plus `k+p` when
 `p < d`); `S` lives inside the pools. The **core** is the set of vertices with at
-least two coordinates outside their pool. It avoids `N[S]`, every vertex outside
-`N[S]` walks into it, and it is connected.
+least two coordinates outside their pool. For `n ≥ k + 2` it avoids `N[S]`, every vertex outside
+`N[S]` walks into it, and it is connected. The star graph `n = k + 1` has `|S| ≤ 2`
+and is handled directly.
 -/
 
 namespace Arrangement.GeneralUpper
@@ -384,8 +385,122 @@ theorem ball_boundary_isGExtraCut (hk : 3 ≤ k) (hn : k + 2 ≤ n) (hdk : d ≤
     refine hsub (core n k d) hbig fun y hy => ⟨hcoreT hy, ?_⟩
     exact hxc.trans (reachIn_mono hcoreT (core_connected hk hn hc hy))
 
+/-- The star-graph case `n = k + 1`, ball of size at most two. Only one symbol
+`m` is unused, and each ball point blocks at most one neighbor `x[p := m]`. -/
+theorem ball_boundary_isGExtraCut_star (hk : 3 ≤ k) (hn : n = k + 1) (hdk : d ≤ k)
+    (hnk : k + d ≤ n) {r : ℕ} (hr : 1 ≤ r) (hr2 : r ≤ 2) (hrd : r ≤ 2 ^ d)
+    (hcard : (hamming_ball_subset r n k d hdk hnk).card = r) :
+    IsGExtraCut (boundary (hamming_ball_subset r n k d hdk hnk)) (r - 1) := by
+  classical
+  set H := hamming_ball_subset r n k d hdk hnk with hH
+  set T := univ \ boundary H with hT
+  have hHT : H ⊆ T := fun x hx =>
+    mem_sdiff.mpr ⟨mem_univ _, fun hb => (mem_filter.mp hb).2.1 hx⟩
+  have hbig : r ≤ (core n k d).card := hrd.trans (two_pow_le_core (by omega) hdk hnk)
+  obtain ⟨h0, hh0⟩ : H.Nonempty := card_pos.mp (by omega)
+  obtain ⟨c0, hc0⟩ : (core n k d).Nonempty := card_pos.mp (by omega)
+  have hfar : ∀ w ∈ H, 2 ≤ (univ.filter (fun p => w.val p ≠ c0.val p)).card := by
+    intro w hw
+    refine (mem_core.mp hc0).trans (card_le_card fun p hp => ?_)
+    rw [mem_off] at hp
+    exact mem_filter.mpr ⟨mem_univ _, fun h => hp (h ▸ ball_inPool hdk hnk hw p)⟩
+  have hc0T : c0 ∈ T := by
+    refine mem_sdiff.mpr ⟨mem_univ _, fun hb => ?_⟩
+    obtain ⟨-, -, w, hw, hadj⟩ := mem_filter.mp hb
+    have := hfar w hw
+    unfold arr_adjacent at hadj
+    omega
+  have hc0H : c0 ∉ H := by
+    intro h
+    have := hfar c0 h
+    simp at this
+  refine ⟨⟨h0, hHT hh0, c0, hc0T, fun hr => hc0H (reach_stays_in_H hh0 hr)⟩, ?_⟩
+  intro x hxT
+  have key : ∀ S : Finset (ArrVertex n k), r ≤ S.card →
+      (∀ y ∈ S, y ∈ T ∧ ReachIn T x y) → r - 1 + 1 ≤ (componentIn T x).card := by
+    intro S hS h
+    have : S ⊆ componentIn T x := fun y hy => mem_filter.mpr (h y hy)
+    have := card_le_card this
+    omega
+  by_cases hxH : x ∈ H
+  · exact key H hcard.ge fun y hy =>
+      ⟨hHT hy, reachIn_mono hHT (hamming_ball_connected hdk hnk (by omega) hrd x hxH y hy)⟩
+  · have hxself : x ∈ T ∧ ReachIn T x x := ⟨hxT, Relation.ReflTransGen.refl⟩
+    rcases (show r = 1 ∨ r = 2 by omega) with h1 | h2
+    · exact key {x} (by simp [h1]) fun z hz => by
+        rw [mem_singleton.mp hz]; exact hxself
+    · -- `x` is at distance at least two from every ball point
+      have hx2 : ∀ w ∈ H, 2 ≤ (univ.filter (fun p => w.val p ≠ x.val p)).card := by
+        intro w hw
+        have h0' : (univ.filter (fun p => w.val p ≠ x.val p)).card ≠ 0 := by
+          intro h
+          apply hxH
+          have : w = x := by
+            apply Subtype.ext
+            funext p
+            by_contra hne
+            have : p ∈ univ.filter (fun p => w.val p ≠ x.val p) := by simpa using hne
+            rw [card_eq_zero.mp h] at this
+            simp at this
+          exact this ▸ hw
+        have h1' : (univ.filter (fun p => w.val p ≠ x.val p)).card ≠ 1 := fun h =>
+          (mem_sdiff.mp hxT).2 (mem_filter.mpr ⟨mem_univ _, hxH, w, hw, h⟩)
+        omega
+      obtain ⟨m, hm⟩ : ∃ m : Fin n, ∀ p, x.val p ≠ m := by
+        have : 0 < (univ \ univ.image x.val).card := by
+          have h1 : (univ.image x.val).card ≤ k := by
+            simpa using card_image_le (s := (univ : Finset (Fin k))) (f := x.val)
+          rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin]
+          omega
+        obtain ⟨m, hm⟩ := card_pos.mp this
+        exact ⟨m, fun p hp => (mem_sdiff.mp hm).2 (mem_image.mpr ⟨p, mem_univ _, hp⟩)⟩
+      -- a coordinate that no ball point fills with `m`
+      obtain ⟨p, hp⟩ : ∃ p : Fin k, ∀ w ∈ H, w.val p ≠ m := by
+        by_contra h
+        push Not at h
+        have hsub : (univ : Finset (Fin k)) ⊆
+            H.biUnion (fun w => univ.filter (fun p => w.val p = m)) := by
+          intro p _
+          obtain ⟨w, hw, he⟩ := h p
+          exact mem_biUnion.mpr ⟨w, hw, mem_filter.mpr ⟨mem_univ _, he⟩⟩
+        have hone : ∀ w ∈ H, (univ.filter (fun p => w.val p = m)).card ≤ 1 :=
+          fun w _ => card_le_one.mpr fun a ha b hb =>
+            w.2 ((mem_filter.mp ha).2.trans (mem_filter.mp hb).2.symm)
+        have := (card_le_card hsub).trans (card_biUnion_le_card_mul _ _ 1 hone)
+        rw [card_univ, Fintype.card_fin, hcard] at this
+        omega
+      set y := setPos x p m hm with hy
+      have hyT : y ∈ T := by
+        refine mem_sdiff.mpr ⟨mem_univ _, fun hb => ?_⟩
+        obtain ⟨-, -, w, hw, hadj⟩ := mem_filter.mp hb
+        unfold arr_adjacent at hadj
+        obtain ⟨j, hj⟩ := card_eq_one.mp hadj
+        have hpj : p = j := by
+          have : p ∈ univ.filter (fun q => w.val q ≠ y.val q) := by
+            simpa [hy, setPos_same] using hp w hw
+          rwa [hj, mem_singleton] at this
+        have hsub : univ.filter (fun q => w.val q ≠ x.val q) ⊆ {p} := by
+          intro q hq
+          rw [mem_singleton]
+          by_contra hqp
+          have : q ∈ univ.filter (fun q => w.val q ≠ y.val q) := by
+            simpa [hy, setPos_other x p m hm hqp] using (mem_filter.mp hq).2
+          rw [hj, mem_singleton] at this
+          exact hqp (this.trans hpj.symm)
+        have := (hx2 w hw).trans (card_le_card hsub)
+        simp at this
+      have hxy : x ≠ y := fun h => by
+        have := congrArg (fun v : ArrVertex n k => v.val p) h
+        rw [hy] at this
+        exact hm p (by simpa [setPos_same] using this)
+      refine key {x, y} (by rw [card_pair hxy, h2]) fun z hz => ?_
+      rcases mem_insert.mp hz with h | h
+      · rw [h]; exact hxself
+      · rw [mem_singleton.mp h]
+        exact ⟨hyT, ReachIn.single hxT hyT (adj_setPos x p m hm)⟩
+
 /-- `κ_{r-1}(A(n,k)) ≤ H(r)` for every `r` up to the cube size. -/
-theorem kappa_le_ball {r : ℕ} (hk : 3 ≤ k) (hn : k + 2 ≤ n) (hr : 1 ≤ r)
+theorem kappa_le_ball {r : ℕ} (hk : 3 ≤ k) (hn : k + 1 ≤ n) (hr : 1 ≤ r)
     (hrd : r ≤ 2 ^ min k (n - k)) :
     kappa (r - 1) n k ≤ (hamming_profile r n k : ℕ∞) := by
   classical
@@ -399,7 +514,13 @@ theorem kappa_le_ball {r : ℕ} (hk : 3 ≤ k) (hn : k + 2 ≤ n) (hr : 1 ≤ r)
     have : r - 1 < 2 ^ d := Nat.lt_size_self (r - 1)
     omega
   have hcard := hamming_ball_card (R := r) hdk hnk rfl
-  have hcut := ball_boundary_isGExtraCut hk hn hdk hnk hr hR hcard
+  have hcut : IsGExtraCut (boundary (hamming_ball_subset r n k d hdk hnk)) (r - 1) := by
+    by_cases h2 : k + 2 ≤ n
+    · exact ball_boundary_isGExtraCut hk h2 hdk hnk hr hR hcard
+    · have hmin : min k (n - k) = 1 := by omega
+      rw [hmin] at hrd
+      exact ball_boundary_isGExtraCut_star hk (by omega) hdk hnk hr (by simpa using hrd)
+        hR hcard
   have hext := hamming_ball_eval (R := r) hdk hnk rfl
     (hb_cross_collisions_closed r hr d rfl hdk hnk)
   have := kappa_le_of_isGExtraCut hcut
@@ -407,8 +528,8 @@ theorem kappa_le_ball {r : ℕ} (hk : 3 ≤ k) (hn : k + 2 ≤ n) (hr : 1 ≤ r)
   unfold hamming_profile
   rwa [hext] at this
 
-/-- **Upper half of `GeneralKappaConjecture`** for `k ≥ 3`, `n ≥ k + 2`. -/
-theorem kappa_le_general_min {g : ℕ} (hk : 3 ≤ k) (hn : k + 2 ≤ n) :
+/-- **Upper half of `GeneralKappaConjecture`** for every `k ≥ 3`. -/
+theorem kappa_le_general_min {g : ℕ} (hk : 3 ≤ k) (hn : k + 1 ≤ n) :
     kappa g n k ≤
       ⨅ r ∈ Finset.Icc (g + 1) (2 ^ min k (n - k)), (hamming_profile r n k : ℕ∞) := by
   refine le_iInf₂ fun r hr => ?_

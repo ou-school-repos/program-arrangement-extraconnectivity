@@ -83,25 +83,29 @@ $g+1\le 2^d$,
 The minimum is needed because $H_{n,k}$ falls when $r$ completes a $k$-cube.
 The case $k=2$ is proved for every $n$, and large-slack cases are covered by the
 exact range theorems. For $k=3,4$ a local search on small graphs found no set
-below the conjectured values; this tests the boundary profile only, not the
-existence of the cuts at small $n$, which is also open in general.
+below the conjectured values; this tests the lower bound only.
 
-The upper half is proved for $k\ge3$ and $n\ge k+2$
+The upper half is proved for every $3\le k<n$
 (\texttt{kappa\_le\_general\_min} in \texttt{GeneralKappaUpper.lean}):
 \[
   \kappa_g(A(n,k))\le\min_{g+1\le r\le2^d}H_{n,k}(r).
 \]
 The cut is $N(S_r)$ for the cube-order initial segment $S_r$, the standard
 neighborhood-separator construction, which Xu, Lin, Zhou, and Hsieh also use
-for arrangement graphs~\cite[Theorems~4--6]{xu2016arrangement}. What needed
-proof is that no component outside $N[S_r]$ is small. Give coordinate $p$ a
+for arrangement graphs~\cite[Theorems~1--3]{xu2016arrangement}. What needed
+proof is that no component outside $N[S_r]$ is small; a breadth-first search
+over $482$ small triples $(n,k,r)$ found none before we had the argument.
+For $n\ge k+2$, give coordinate $p$ a
 pool of one or two symbols so that $S_r$ lives inside the pools, and call the
 vertices with at least two coordinates outside their pools the core. The core
 misses $N[S_r]$, every other vertex outside $N[S_r]$ reaches it in at most two
 moves, and the core is connected: push all coordinates out of their pools, then
 set them one at a time to a fixed cyclic shift of the pool symbols. No
-induction on $r$ is needed. The case $n=k+1$, the star graph, is not covered.
-The lower bound, over every admissible cut, is the open half.
+induction on $r$ is needed. In the star graph $n=k+1$ the ball has at most two
+points, and each point outside $N[S_r]$ keeps a neighbor outside it.
+The lower bound, over every admissible cut, is the open half. The same pair
+$N(S),N[S]$ drives the diagnosability results of Xu et al., who obtain
+$t_g=\kappa_g+g$ for $g\le3$~\cite[Theorems~4--6]{xu2016arrangement}.
 The benchmark below is the instance $(n,k,g)=(10,5,25)$.
 \end{problem}
 

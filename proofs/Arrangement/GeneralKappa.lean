@@ -10,8 +10,7 @@ boundary `hamming_profile r n k` over `g+1 ≤ r ≤ 2^d`. The minimum over `r`
 matters: the profile falls when `r` completes a `k`-cube.
 
 `A(10,5)`, `g = 25` is one instance (value `298`). The case `k = 2` is proved
-here for every `n`, and `GeneralKappaUpper.lean` proves `≤` for `k ≥ 3`,
-`n ≥ k + 2`. Evidence for the lower bound at `k = 3, 4` is a local search
+here for every `n`, and `GeneralKappaUpper.lean` proves `≤` for `k ≥ 3`. Evidence for the lower bound at `k = 3, 4` is a local search
 (`src/hb_conjecture_check.cpp`).
 -/
 
