@@ -1029,10 +1029,11 @@ none of the theorems above depends on them. Statuses:
 Not formalized at all (need definitions absent from Lean): the multiplicity
 conjecture (needs isomorphism classes of connected subgraphs), defect continuity
 (shape class unspecified in the paper), partial defect classification, the
-full OGF/Mahler identities as power-series statements, and the diagnosability
-corollary `t_g = κ_g + g` (cited for arrangement graphs in Xu--Lin--Zhou--Hsieh,
-and proved generically in `Arrangement/DiagnosabilityBridge.lean`; the paper
-itself notes the sandwich does not determine `κ_g`).
+full OGF/Mahler identities as power-series statements. The generic PMC bridge
+from `κ_g` to `t_g = κ_g + g` is formalized in
+`Arrangement/DiagnosabilityBridge.lean`; its arrangement-graph hypotheses have
+not been instantiated here, and the boundary sandwich alone does not determine
+`κ_g`.
 -/
 
 namespace PaperLevel
