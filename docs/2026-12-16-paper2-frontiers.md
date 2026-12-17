@@ -145,10 +145,11 @@ are heuristic upper bounds only and do not establish profile lower bounds.
 ## 4. General finite-alphabet capstone
 
 The general goal is to determine `Φ_{n,K}(R)` and `κ_g(A(n,K))` when injectivity
-couples coordinates. `GeneralKappaConjecture` proposes, for `d=min(K,n−K)` and
-`g+1≤2^d`, that `κ_g` equals the minimum binary Hamming-ball boundary over
-component sizes `g+1..2^d`. Its `K=2` case is proved; the `K≥3` statement is
-open. The conjecture would imply the `A(10,5)` benchmark, but that single finite
-case is not the general capstone. Small local searches on `A(5,3)` and `A(6,3)`
-found no counterexample; they do not prove the lower bound or guarantee the
-proposed witness is an extra cut.
+couples coordinates. For `d=min(K,n−K)` and `g+1≤2^d`, the Hamming-ball upper
+bound `κ_g(A(n,K)) ≤ min_{g+1≤r≤2^d} H_{n,K}(r)` is proved for every `K≥3`
+(`GeneralKappaUpper.lean`), and `K=2` is exact. The literal equality
+`GeneralKappaConjecture` is false for `K≥6`: at `(11,6,30)` the full star gives
+a valid 30-extra cut of size `450 < 476 = min(H(31), H(32))`
+(`StarPhaseTransition.lean`). The open problem is now the Hamming–star–box lower
+envelope / critical slack threshold, with pure Hamming optimality open for
+`3≤K≤5`; `A(10,5)` (`298` versus star `300`) is the critical benchmark.

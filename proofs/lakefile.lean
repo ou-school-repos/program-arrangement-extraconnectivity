@@ -102,6 +102,7 @@ lean_lib «Proofs» where
     `Arrangement.SemicubeKappaTwo,
     `Arrangement.GeneralKappa,
     `Arrangement.GeneralKappaUpper,
+    `Arrangement.StarPhaseTransition,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,

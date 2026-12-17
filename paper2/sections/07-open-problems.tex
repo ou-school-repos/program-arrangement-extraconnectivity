@@ -72,21 +72,12 @@ mixed-box fiber formula in this paper provide constraints for such a theory,
 but do not yet determine the finite-alphabet profile.
 \end{problem}
 
-\begin{problem}[The capstone for general $n$ and $k$]
+\begin{problem}[The general finite-alphabet Hamming--Star envelope]
 Let $H_{n,k}(r)=(rk-E(r))(n-k)-C(r)$ be the Hamming-ball profile, where $E(r)$
 counts the ones in the binary expansions of $0,\dots,r-1$ and $C(r)$ is its
-collision count, and let $d=\min(k,n-k)$. We conjecture that for $2\le k<n$ and
-$g+1\le 2^d$,
-\[
-  \kappa_g(A(n,k))=\min_{g+1\le r\le 2^d}H_{n,k}(r).
-\]
-The minimum is needed because $H_{n,k}$ falls when $r$ completes a $k$-cube.
-The case $k=2$ is proved for every $n$, and large-slack cases are covered by the
-exact range theorems. For $k=3,4$ a local search on small graphs found no set
-below the conjectured values; this tests the lower bound only.
-
-The upper half is proved for every $3\le k<n$
-(\texttt{kappa\_le\_general\_min} in \texttt{GeneralKappaUpper.lean}):
+collision count, and let $d=\min(k,n-k)$. The Hamming-ball upper bound is proved
+for every $3\le k<n$ (\texttt{kappa\_le\_general\_min} in
+\texttt{GeneralKappaUpper.lean}):
 \[
   \kappa_g(A(n,k))\le\min_{g+1\le r\le2^d}H_{n,k}(r).
 \]
@@ -103,10 +94,32 @@ moves, and the core is connected: push all coordinates out of their pools, then
 set them one at a time to a fixed cyclic shift of the pool symbols. No
 induction on $r$ is needed. In the star graph $n=k+1$ the ball has at most two
 points, and each point outside $N[S_r]$ keeps a neighbor outside it.
-The lower bound, over every admissible cut, is the open half. The same pair
-$N(S),N[S]$ drives the diagnosability results of Xu et al., who obtain
-$t_g=\kappa_g+g$ for $g\le3$~\cite[Theorems~4--6]{xu2016arrangement}.
-The benchmark below is the instance $(n,k,g)=(10,5,25)$.
+The same pair $N(S),N[S]$ drives the diagnosability results of Xu et al., who
+obtain $t_g=\kappa_g+g$ for $g\le3$~\cite[Theorems~4--6]{xu2016arrangement}.
+
+The literal equality $\kappa_g(A(n,k))=\min_{g+1\le r\le2^d}H_{n,k}(r)$ holds
+for $k=2$ for every $n$, but it is \emph{false for $k\ge6$}. At
+$(n,k,g)=(11,6,30)$, the closed radius-one star $S$ centered at any vertex has
+size $|S|=1+6\cdot5=31=g+1$ and external boundary
+\[
+  |N(S)|=\frac12 k(k-1)m(m+1)=\frac12\cdot6\cdot5\cdot5\cdot6=450,
+\]
+whereas $\min\{H_{11,6}(31),H_{11,6}(32)\}=\min\{476,480\}=476$. The outer
+region is connected and large, so $N(S)$ is a valid $30$-extra cut and
+$\kappa_{30}(A(11,6))\le450<476$. In general, the full star gives
+$\kappa_g(A(n,k))\le\binom{k}{2}(n-k)(n-k+1)$ for $g\le k(n-k)$; these bounds
+and the refutation are formalized in \texttt{StarPhaseTransition.lean} and
+\texttt{FullStarBasic.lean}. This is the finite-alphabet phase transition:
+near cube order, paying a linear projection penalty $(m+1)\Delta(S)$ is
+dominated when $X(S)$ is linear, but at finite alphabet a star unlocks
+quadratic cross-collisions $X(S)=\Theta(r^2)$ and can beat the Hamming ball.
+The open problem is the \emph{lower envelope} over binary cube-order sets,
+stars, and mixed-box/high-collision configurations---equivalently, the
+critical-slack threshold $m_{\mathrm{crit}}(k,g)$ above which cube-order
+projections beat every high-collision configuration. In particular, pure
+Hamming optimality remains open for $3\le k\le5$, with the benchmark
+$(n,k,g)=(10,5,25)$, where the Hamming value is $298$ and the full star gives
+$300$, as the sharp boundary case.
 \end{problem}
 
 \begin{problem}[The $A(10,5)$ benchmark]

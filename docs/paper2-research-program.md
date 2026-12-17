@@ -75,22 +75,27 @@ program: the large proofs and the unresolved slope problem remain in scope.
    `SliceCascade.lean` (`a105_cascade_remainder_cap`,
    `kappa25_A105_ge_298_of_profile_window`) reduces `κ₂₅(A(10,5)) ≥ 298` to
    profile bounds on the window `26 ≤ r ≤ 60` (including the `R = 26` residual).
-   An exact arithmetic sweep of the plain recursion reduces the window to
-   `r=27..32` if one supplies `Φ_{9,4}(q) ≥ 170` on `27≤q≤60`; with the
-   currently certified small table the `r=33..60` volumes still need that
-   extended child profile. See `docs/capstone-proof.md`; this is not being
+   The bottom-up plain-recursion chain gives the arithmetic bound
+   `Φ_{9,4}(q) ≥ 173` on `27≤q≤60`, closing `r=33..60`; local-search upper
+   bounds for `A(9,4)` still leave `468` states on `r=26..30`, which require a
+   finer coupled slice state, while `r=31..32` may close with sharper `A(9,4)`
+   bounds below `27`. See `docs/capstone-proof.md`; this is not being
    reclassified as a later-paper problem.
 
-6. **General finite-alphabet capstone.** Beyond the `A(10,5)` benchmark, the
-   program target is a general theorem for `Φ_{n,K}(R)` and `κ_g(A(n,K))` when
-   injectivity couples coordinates (`n<KR`). Paper 2 now states the general
-   conjecture (`κ_g` equals the minimum binary Hamming-ball boundary over
-   `g+1≤r≤2^d`, `d=min(K,n−K)`) as an open problem, with `A(10,5)` explicitly a
-   benchmark instance. A generic PMC conditional-diagnosability bridge from
-   `κ_g` is formalized in `Arrangement/DiagnosabilityBridge.lean` (Research
-   library): the exact formula `κ_g+g` follows from a closed-neighborhood
-   connectivity hypothesis and an attained `g+1`-witness, without specializing
-   to arrangement graphs.
+6. **General finite-alphabet Hamming--Star envelope.** Beyond the `A(10,5)`
+   benchmark, the program target is a general theorem for `Φ_{n,K}(R)` and
+   `κ_g(A(n,K))` when injectivity couples coordinates (`n<KR`). Paper 2 now
+   states the Hamming--Star envelope problem. The Hamming-ball upper bound
+   `κ_g ≤ min H_{n,K}(r)` is proved for all `K≥3` (`GeneralKappaUpper.lean`),
+   and `K=2` is exact, but the literal equality conjecture is false for `K≥6`:
+   at `(11,6,30)` the full star gives a 30-extra cut of size `450 < 476`
+   (`StarPhaseTransition.lean`). The open problem is the lower envelope and
+   critical-slack threshold `m_crit(K,g)`; pure Hamming optimality remains open
+   for `3≤K≤5`, with `A(10,5)` (`298` versus star `300`) the benchmark. A
+   generic PMC conditional-diagnosability bridge from `κ_g` is formalized in
+   `Arrangement/DiagnosabilityBridge.lean` (Research library): the exact formula
+   `κ_g+g` follows from a closed-neighborhood connectivity hypothesis and an
+   attained `g+1`-witness, without specializing to arrangement graphs.
 
 ## Theorem 2.4 and all-volume attainment: completed
 

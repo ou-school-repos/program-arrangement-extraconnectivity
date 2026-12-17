@@ -22,6 +22,7 @@ import Arrangement.LevRudnevSlopeSharp
 import Arrangement.SemicubePlateau
 import Arrangement.GeneralKappa
 import Arrangement.GeneralKappaUpper
+import Arrangement.StarPhaseTransition
 import Arrangement.SemicubeKappa
 import Arrangement.SemicubeKappaTwo
 import Arrangement.XiTwoThirds
@@ -1557,6 +1558,20 @@ theorem general_kappa_upper {n k g : ℕ} (hk : 3 ≤ k) (hn : k + 1 ≤ n) :
       ⨅ r ∈ Finset.Icc (g + 1) (2 ^ min k (n - k)), (hamming_profile r n k : ℕ∞) :=
   Arrangement.GeneralUpper.kappa_le_general_min hk hn
 
+/-- **General full-star upper bound.** For `3 ≤ k < n` and `g ≤ k(n-k)`,
+`κ_g(A(n,k)) ≤ binom(k,2)(n-k)(n-k+1)`. -/
+theorem general_kappa_star_upper {n k g : ℕ} (hk : 3 ≤ k) (hkn : k < n)
+    (hg : g ≤ k * (n - k)) :
+    kappa g n k ≤
+      ((Nat.choose k 2 * (n - k) * (n - k + 1) : ℕ) : ℕ∞) :=
+  Arrangement.GeneralPhase.kappa_le_star_bound hk hkn g hg
+
+/-- **The literal general Hamming-ball conjecture is false**: at
+`(11,6,30)`, the full star gives a cut of size `450 < 476`, the Hamming floor. -/
+theorem general_kappa_conjecture_false :
+    ¬ Arrangement.GeneralKappaConjecture :=
+  Arrangement.GeneralPhase.not_generalKappaConjecture
+
 namespace OpenProblems
 
 /-- **Exactness at `A(10,5)`.** The target is `κ₂₅ = 298`, matching the
@@ -1567,12 +1582,15 @@ This does not assert the same value for smaller `g` (in particular, `κ₀ ≠ 2
 def kappa_A_10_5_eq_298 : Prop :=
   kappa 25 10 5 = (298 : ℕ∞)
 
-/-- **The general capstone (open for `k ≥ 3`).** With `d = min k (n-k)` and
-`g + 1 ≤ 2^d`, `κ_g(A(n,k))` is the least `hamming_profile r n k` over
-`g+1 ≤ r ≤ 2^d`. `kappa_A_10_5_eq_298` is the instance `(10, 5, 25)`; `k = 2`
-is `general_kappa_two`, and `general_kappa_upper` gives `≤` for `k ≥ 3`. -/
-def general_kappa : Prop :=
-  Arrangement.GeneralKappaConjecture
+/-- **Open small-dimension Hamming-dominance problem.** For `3 ≤ k ≤ 5`, with
+`d = min k (n-k)` and `g + 1 ≤ 2^d`, `κ_g(A(n,k))` is conjectured to be the
+least `hamming_profile r n k` over `g+1 ≤ r ≤ 2^d`. The case `k = 2` is proved
+(`general_kappa_two`), the upper bound `≤` is proved for all `k ≥ 3`
+(`general_kappa_upper`), and the literal conjecture for `k ≥ 6` is refuted
+(`general_kappa_conjecture_false`, at `(11,6,30)`). `kappa_A_10_5_eq_298` is
+the critical benchmark instance `(10, 5, 25)`. -/
+def hamming_capstone_small_k : Prop :=
+  ∀ n k g : ℕ, 3 ≤ k → k ≤ 5 → k < n → Arrangement.GeneralKappaConjectureAt n k g
 
 end OpenProblems
 
