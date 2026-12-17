@@ -2,14 +2,15 @@ import Arrangement.A105BootstrapWalk
 import Arrangement.StarCut
 
 /-!
-# Symbol exclusion: `r = 31, 32` of the `A(10,5)` window
+# Symbol exclusion: `r = 30, 31, 32` of the `A(10,5)` window
 
 Plain slice recursion lets the pool absorb the whole boundary of every small
 slice.  It cannot: pool words that use the symbol `s0` are not in the slice
 `s0`, so at most `|P| - |Q_{s0}|` of them exist, while every vertex of another
 slice has `k` neighbors that use `s0`.  Hence each other occupied slice keeps at
-least `k - (|P| - |Q_{s0}|)` boundary words outside the pool.  Together with the
-existing `Φ_{9,4}` table this closes `31` and `32`, leaving `[26,30]`.
+least `k - (|P| - |Q_{s0}|)` boundary words outside the pool.  Applied first at
+`A(8,3) → A(9,4)` it raises `Φ_{9,4}(19..26)`, and then at `A(9,4) → A(10,5)`
+it closes `30..32`, leaving `[26,29]`.
 Numeric check: `scripts/a105_coupled_bound.py`.
 -/
 
@@ -310,24 +311,54 @@ theorem coupledRung_sound {N K R T : ℕ} (hK : K + 2 ≤ N + 1) (φ : ℕ → �
       rw [ite_eq_right (by omega)]
       exact max_le (h2.trans (Nat.le_add_right _ _)) (Nat.le_add_left _ _)
 
-lemma check105_coupled :
-    (List.range 2).all (fun i => coupledRung 9 4 (31 + i) 298 low94) = true := by
+/-- `low94` raised at volumes `19..26` by the same bound one rung down. -/
+def low94' : ℕ → ℕ
+  | 19 => 145
+  | 20 => 152
+  | 21 => 156
+  | 22 => 159
+  | 23 => 165
+  | 24 => 168
+  | 25 => 171
+  | 26 => 174
+  | x => low94 x
+
+lemma check94_coupled :
+    (List.range 8).all (fun i => coupledRung 8 3 (19 + i) (low94' (19 + i)) low83) = true := by
   decide +kernel
 
-theorem profile_105_coupled {r : ℕ} (h1 : 31 ≤ r) (h2 : r ≤ 32) :
+lemma low94'_sound (a : ℕ) (ha : 0 < a) : low94' a ≤ boundary_profile a 9 4 := by
+  by_cases h : 19 ≤ a ∧ a ≤ 26
+  · refine profile_ge (exists_vertices 9 4 a (by omega)
+      (le_trans h.2 (by decide))) fun S hS => ?_
+    have h3 := List.all_eq_true.mp check94_coupled (a - 19)
+      (List.mem_range.mpr (by omega))
+    rw [show 19 + (a - 19) = a by omega] at h3
+    exact coupledRung_sound (by omega) low83 low83_sound ha h3 S hS
+  · have : low94' a = low94 a := by
+      unfold low94'
+      split <;> first | rfl | omega
+    rw [this]
+    exact low94_sound a ha
+
+lemma check105_coupled :
+    (List.range 3).all (fun i => coupledRung 9 4 (30 + i) 298 low94') = true := by
+  decide +kernel
+
+theorem profile_105_coupled {r : ℕ} (h1 : 30 ≤ r) (h2 : r ≤ 32) :
     298 ≤ boundary_profile r 10 5 := by
   refine profile_ge (exists_vertices 10 5 r (by omega)
     (le_trans h2 (by decide))) fun S hS => ?_
-  have h3 := List.all_eq_true.mp check105_coupled (r - 31) (List.mem_range.mpr (by omega))
-  rw [show 31 + (r - 31) = r by omega] at h3
-  exact coupledRung_sound (by omega) low94 low94_sound (by omega) h3 S hS
+  have h3 := List.all_eq_true.mp check105_coupled (r - 30) (List.mem_range.mpr (by omega))
+  rw [show 30 + (r - 30) = r by omega] at h3
+  exact coupledRung_sound (by omega) low94' low94'_sound (by omega) h3 S hS
 
-/-- The `A(10,5)` lower bound now needs only the window `[26,30]`. -/
-theorem kappa25_A105_ge_298_of_window_26_30
-    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 30 → 298 ≤ boundary_profile r 10 5) :
+/-- The `A(10,5)` lower bound now needs only the window `[26,29]`. -/
+theorem kappa25_A105_ge_298_of_window_26_29
+    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 29 → 298 ≤ boundary_profile r 10 5) :
     (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 := by
   refine kappa25_A105_ge_298_of_window_26_32 fun r h1 h2 => ?_
-  rcases Nat.lt_or_ge r 31 with hr | hr
+  rcases Nat.lt_or_ge r 30 with hr | hr
   · exact h r h1 (by omega)
   · exact profile_105_coupled hr h2
 

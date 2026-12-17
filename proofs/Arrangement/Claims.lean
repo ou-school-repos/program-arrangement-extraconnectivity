@@ -1603,12 +1603,12 @@ theorem kappa25_A105_ge_298_of_window_26_32
     (298 : ℕ∞) ≤ Arrangement.ExtraConnectivity.kappa 25 10 5 :=
   Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_32 h
 
-/-- **`κ₂₅(A(10,5)) ≥ 298` is reduced to the profile window `[26,30]`**
-(symbol-exclusion bound for `r = 31, 32`). -/
-theorem kappa25_A105_ge_298_of_window_26_30
-    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 30 → 298 ≤ boundary_profile r 10 5) :
+/-- **`κ₂₅(A(10,5)) ≥ 298` is reduced to the profile window `[26,29]`**
+(symbol-exclusion bound for `r = 30, 31, 32`). -/
+theorem kappa25_A105_ge_298_of_window_26_29
+    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 29 → 298 ≤ boundary_profile r 10 5) :
     (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
-  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_30 h
+  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_29 h
 
 /-- **Certified `A(9,4)` profile lower bound** on volumes 22 through 1512. -/
 theorem boundary_profile_A94_ge_107_of_range {r : ℕ}

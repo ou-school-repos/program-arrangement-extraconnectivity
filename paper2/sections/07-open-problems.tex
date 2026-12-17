@@ -139,12 +139,11 @@ $300$, as the sharp boundary case.
 \begin{problem}[The $A(10,5)$ benchmark]
 The Hamming-ball construction gives
 $\kappa_{25}(A(10,5))\le298$. Prove the matching lower bound, which requires
-closing the volume-26 boundary-profile residual and the associated component
-argument. This is a finite benchmark for the general finite-alphabet
-program, not a substitute for it. Related isoperimetric structure on the
-transposition graph of $S_n$ is studied by Ellis--Filmus--Friedgut
-~\cite{ellis2017lowdegree}; the partial-permutation constraint in $A(10,5)$
-requires additional control.
+$\Phi_{10,5}(r)\ge298$ on the remaining window $26\le r\le29$. This is a finite
+benchmark for the general finite-alphabet program, not a substitute for it.
+Related isoperimetric structure on the transposition graph of $S_n$ is studied
+by Ellis--Filmus--Friedgut ~\cite{ellis2017lowdegree}; the partial-permutation
+constraint in $A(10,5)$ requires additional control.
 
 The unconditional heavy/light cascade in \texttt{SliceCascade.lean} uses
 thresholds $14\to36\to107$ and proves that every fault set
@@ -167,17 +166,21 @@ and
 \[
   \Phi_{10,5}(r)\ge298\qquad(33\le r\le60).
 \]
-Plain recursion alone leaves $26\le r\le32$. The volumes $31$ and $32$ follow
-from one further constraint. Let $P$ be the projection pool and $Q_{s_0}$ a
-slice. A pool word using the symbol $s_0$ is not in $Q_{s_0}$, so there are at
-most $\lvert P\rvert-\lvert Q_{s_0}\rvert$ such words, while each vertex of another slice has
-four neighbors using $s_0$. Hence every other occupied slice keeps at least
-$4-(\lvert P\rvert-\lvert Q_{s_0}\rvert)$ boundary words outside the pool
-(\texttt{symbol\_exclusion}, for general $N,K$). With the same
-$\Phi_{9,4}$ table this gives $\Phi_{10,5}(r)\ge298$ for $r=31,32$, so
-$\kappa_{25}(A(10,5))\ge298$ reduces to the window $26\le r\le30$
-(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_30}). The combined bound still
-leaves $168$ slice shapes open there, only three of them at $r=30$
+Plain recursion alone leaves $26\le r\le32$. The volumes $30$, $31$ and $32$
+follow from one further constraint. Let $P$ be the projection pool and
+$Q_{s_0}$ a slice. A pool word using the symbol $s_0$ is not in $Q_{s_0}$, so
+there are at most $\lvert P\rvert-\lvert Q_{s_0}\rvert$ such words, while each
+vertex of another slice supplies $K$ distinct words that use $s_0$, avoid its
+slice symbol, and are the vertex itself or one of its neighbors. Hence every
+other occupied slice keeps at least
+$K-(\lvert P\rvert-\lvert Q_{s_0}\rvert)$ boundary words outside the pool
+(\texttt{symbol\_exclusion}, for general $N,K$). Applied first at
+$A(8,3)\to A(9,4)$ it raises $\Phi_{9,4}$ on volumes $19$ to $26$, for example
+to $\Phi_{9,4}(23)\ge165$ and $\Phi_{9,4}(24)\ge168$; applied again at
+$A(9,4)\to A(10,5)$ it gives $\Phi_{10,5}(r)\ge298$ for $30\le r\le32$. Hence
+$\kappa_{25}(A(10,5))\ge298$ reduces to the window $26\le r\le29$
+(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_29}). There $138$ slice shapes
+remain open, only two of them at $r=29$
 (\texttt{scripts/a105\_coupled\_bound.py}). No spectral-tail argument beyond
 this window is needed for the cascade reduction.
 \end{problem}

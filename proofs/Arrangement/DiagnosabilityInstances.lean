@@ -12,9 +12,9 @@ Combines the unconditional exact `κ_g` theorem on the binary range with the
 Hamming-ball PMC bridge.  For `k ≥ 3`, non-plateau volumes `g + 1 ≤ 2^k`
 (`g + 1 ≠ 2^k - 1`), and large slack, the exact `g`-extra conditional
 diagnosability of `A(n,k)` is `κ_g(A(n,k)) + g`.  This includes arbitrarily
-large `g` and the cube-completion volume `g = 2^k - 1`; the plateau volume
-`g = 2^k - 2` is excluded here, and its proposed jump theorem remains to be
-proved.
+large `g` and the cube-completion volume `g = 2^k - 1`; at the plateau volume
+`g = 2^k - 2` it jumps to `κ_g + g + 1`
+(`exact_diagnosability_binary_plateau_jump`).
 -/
 
 namespace Arrangement.DiagnosabilityInstances
