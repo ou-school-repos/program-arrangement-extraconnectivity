@@ -103,15 +103,14 @@ The PMC diagnosability bridge is now in the default `Proofs` library:
 single attaining witness `S`, wires it to `ArrVertex n k` using connectivity of
 the Hamming-ball far region (`k ≥ 3`, `n ≥ k + 2`), and is instantiated at
 `A(4,3)` (`exact_gExtraDiagnosability_A_4_3`, giving `t̃₀(A(4,3)) = 3`).
-`DiagnosabilityInstances.lean` combines this bridge with the unconditional
-exact `κ_g` theorem on the binary range: for every non-plateau volume
-`g + 1 ≤ 2^k` (`g + 1 ≠ 2^k - 1`) at large slack and large vertex count,
-`exact_diagnosability_binary_nonplateau` proves
-`t̃_g(A(n,k)) = κ_g(A(n,k)) + g`. In particular this gives infinite families
-for arbitrarily large `g ≤ 2^k - 3` and for `g = 2^k - 1`, extending the
-direct `g ≤ 3` range. The unconditional `A(10,5)` cascade
-(`SliceCascade.lean`) and its `A(9,4)` profile bound (`A94ProfileCascade.lean`)
-are likewise in the default library.
+`DiagnosabilityInstances.lean` combines this bridge with the unconditional exact
+`κ_g` theorem on the binary range: for every non-plateau volume `g + 1 ≤ 2^k`
+(`g + 1 ≠ 2^k - 1`) at large slack and large vertex count,
+`exact_diagnosability_binary_nonplateau` proves `t̃_g(A(n,k)) = κ_g(A(n,k)) + g`.
+In particular this gives infinite families for arbitrarily large `g ≤ 2^k - 3`
+and for `g = 2^k - 1`, extending the direct `g ≤ 3` range. The unconditional
+`A(10,5)` cascade (`SliceCascade.lean`) and its `A(9,4)` profile bound
+(`A94ProfileCascade.lean`) are likewise in the default library.
 
 ## Research modules (not in the capstone)
 

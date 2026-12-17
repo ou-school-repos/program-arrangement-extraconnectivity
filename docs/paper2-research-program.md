@@ -78,11 +78,10 @@ program: the large proofs and the unresolved slope problem remain in scope.
    formula for the plain recursion (`plainBoundListFull_eq_two_branch`) and the
    pruned slice-shape walk in `A105BootstrapWalk.lean` formally certify
    `Φ_{8,3}(r) ≥ 45` and `Φ_{9,4}(r) ≥ 170` on `27≤r≤60`, and
-   `Φ_{10,5}(r) ≥ 298` on `33≤r≤60`. Thus
-   `kappa25_A105_ge_298_of_window_26_32` reduces the benchmark to
-   `r=26..32`. An independent bottom-up C++ chain gives the sharper arithmetic
-   bound `Φ_{9,4}(q) ≥ 173` on `27≤q≤60`, not formalized in Lean;
-   local-search upper bounds for `A(9,4)` still leave `468` states on
+   `Φ_{10,5}(r) ≥ 298` on `33≤r≤60`. Thus `kappa25_A105_ge_298_of_window_26_32`
+   reduces the benchmark to `r=26..32`. An independent bottom-up C++ chain gives
+   the sharper arithmetic bound `Φ_{9,4}(q) ≥ 173` on `27≤q≤60`, not formalized
+   in Lean; local-search upper bounds for `A(9,4)` still leave `468` states on
    `r=26..30`, which require a finer coupled slice state, while `r=31..32` may
    close with sharper `A(9,4)` bounds below `27`. See `docs/capstone-proof.md`;
    this is not being reclassified as a later-paper problem.
@@ -102,8 +101,8 @@ program: the large proofs and the unresolved slope problem remain in scope.
    `κ_g+g` follows from the connectivity of `V \ N[S]` for the single attaining
    witness `S` (`r* = g+1`), and is wired to `ArrVertex n K` via the
    Hamming-ball far region. It is instantiated concretely at `A(4,3)`
-   (`exact_gExtraDiagnosability_A_4_3`), and combining it with the
-   unconditional binary-range `κ_g` theorem yields the infinite family
+   (`exact_gExtraDiagnosability_A_4_3`), and combining it with the unconditional
+   binary-range `κ_g` theorem yields the infinite family
    `t̃_g(A(n,k)) = κ_g(A(n,k)) + g` for all non-plateau `g + 1 ≤ 2^k`
    (`g + 1 ≠ 2^k - 1`) at large slack and vertex count
    (`exact_diagnosability_binary_nonplateau`, including arbitrarily large `g`
