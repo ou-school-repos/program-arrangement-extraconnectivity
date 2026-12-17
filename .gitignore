@@ -95,6 +95,7 @@ meta
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+buildinfo.tex
 
 # xournalpp
 *.xopp

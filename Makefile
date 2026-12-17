@@ -299,6 +299,10 @@ paper:	##H @General Build the LaTeX paper (paper/paper.tex)
 .PHONY: paper2
 paper2:	##H @General Build the Paper 2 LaTeX draft (paper2/paper2.tex)
 	@$(call print_info,Building Paper 2)
+	@commit=$$(git rev-parse HEAD 2>/dev/null || echo unknown); \
+	dirty=$$(test -n "$$(git status --porcelain --untracked-files=no 2>/dev/null)" && echo -dirty); \
+	printf '\\renewcommand{\\PaperCommit}{%s%s}\n' "$$commit" "$$dirty" > paper2/buildinfo.tex; \
+	printf '  Paper 2 commit: %s%s\n' "$$commit" "$$dirty"
 	cd paper2 && latexmk -pdf -interaction=nonstopmode -halt-on-error paper2.tex
 	@$(call print_success,Paper 2 built: paper2/paper2.pdf)
 
