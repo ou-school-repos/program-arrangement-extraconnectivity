@@ -50,14 +50,10 @@ heavy-slice thresholds `107 -> 36 -> 14`, the proved chain gives:
   there is a component with at most `60` vertices outside it.
 
 Consequently `kappa25_A105_ge_298_of_profile_window` reduces
-`kappa_25(A(10,5)) >= 298` to the finite window `26 <= r <= 60`: if every
-profile value `Phi_{10,5}(r)` is at least `298` on that window, then every
-25-extra cut has size at least `298`. Feeding `Phi_{9,4}(q) >= 107` for
-`22 <= q <= 1512` (`A94ProfileCascade.lean`) into the exact plain-recursion
-audit closes the arithmetic states for `52 <= r <= 60`. Assuming in addition the
-still-unproved target `Phi_{9,4}(q) >= 170` on `27 <= q <= 60`, the audit closes
-`33 <= r <= 60` with minimum bound `299` at `r=33`; the remaining sub-`298`
-plain states are confined to `27 <= r <= 32` (`584` states, all with slices at
-most `26`), alongside the `R=26` residual (`461` states). These are finite
-arithmetic checks, not yet encoded as Lean profile certificates; no lower bound
-`298` is proved yet.
+`kappa_25(A(10,5)) >= 298` to the finite window `26 <= r <= 60`. The exact
+two-branch formula and the pruned walk in `A105BootstrapWalk.lean` now prove in
+Lean `Phi_{8,3}(r) >= 45`, `Phi_{9,4}(r) >= 170` on `27 <= r <= 60`, and
+`Phi_{10,5}(r) >= 298` on `33 <= r <= 60`. Thus
+`kappa25_A105_ge_298_of_window_26_32` leaves only `26 <= r <= 32` open. The
+sharper bottom-up C++ arithmetic chain still gives `Phi_{9,4}(q) >= 173` on
+`27..60`; those values are not separately formalized in Lean.

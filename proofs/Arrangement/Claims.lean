@@ -25,6 +25,9 @@ import Arrangement.GeneralKappaUpper
 import Arrangement.StarPhaseTransition
 import Arrangement.SliceCascade
 import Arrangement.A94ProfileCascade
+import Arrangement.A105WindowBootstrap
+import Arrangement.A105BootstrapWalk
+import Arrangement.A105BootstrapWalk
 import Arrangement.DiagnosabilityBridge
 import Arrangement.SemicubeKappa
 import Arrangement.SemicubeKappaTwo
@@ -1575,6 +1578,43 @@ theorem kappa25_A105_ge_298_of_profile_window
     (hprof : ∀ r : ℕ, 26 ≤ r → r ≤ 60 → 298 ≤ boundary_profile r 10 5) :
     (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
   Arrangement.Cascade.kappa25_A105_ge_298_of_profile_window hprof
+
+/-- Exact algebraic reduction of the `A(10,5)` plain slice recursion to two
+branches, exposing its piecewise-linear dependence on the projection pool. -/
+theorem a105_plain_bound_two_branch {R P : ℕ} {l : List ℕ} (φ : ℕ → ℕ)
+    (hlen : l.length = 10) (hsum : l.sum = R)
+    (hpool : ∀ a ∈ l, a ≤ P) (hRP : R ≤ 6 * P) :
+    plainBoundListFull 9 4 R P l φ =
+      max (6 * P - R +
+        (l.map (fun a => max 0 ((if a = 0 then 0 else φ a) + a - P))).sum)
+        ((l.map fun a => if a = 0 then 0 else φ a).sum) :=
+  Arrangement.plainBoundListFull_eq_two_branch φ hlen hsum hpool hRP
+
+/-- **The `A(10,5)` profile is at least `298` on `[33,60]`**, by three rungs of
+plain slice recursion. -/
+theorem a105_profile_ge_298_of_33_le {r : ℕ} (h1 : 33 ≤ r) (h2 : r ≤ 60) :
+    298 ≤ boundary_profile r 10 5 :=
+  Arrangement.Bootstrap.profile_105_window h1 h2
+
+/-- **`κ₂₅(A(10,5)) ≥ 298` is reduced to the profile window `[26,32]`.** -/
+theorem kappa25_A105_ge_298_of_window_26_32
+    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 32 → 298 ≤ boundary_profile r 10 5) :
+    (298 : ℕ∞) ≤ Arrangement.ExtraConnectivity.kappa 25 10 5 :=
+  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_32 h
+
+/-- The `A(10,5)` profile is at least `298` throughout volumes `33` to `60`,
+proved by the finite pruned slice-walk certificate. -/
+theorem boundary_profile_A105_ge_298_of_range {r : ℕ}
+    (hrlo : 33 ≤ r) (hrhi : r ≤ 60) :
+    298 ≤ boundary_profile r 10 5 :=
+  Arrangement.Bootstrap.profile_105_window hrlo hrhi
+
+/-- The `A(10,5)` lower bound reduces to the seven remaining volumes
+`26 ≤ r ≤ 32`. -/
+theorem kappa25_A105_ge_298_of_window_26_32
+    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 32 → 298 ≤ boundary_profile r 10 5) :
+    (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
+  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_32 h
 
 /-- **Certified `A(9,4)` profile lower bound** on volumes 22 through 1512. -/
 theorem boundary_profile_A94_ge_107_of_range {r : ℕ}

@@ -105,6 +105,8 @@ lean_lib «Proofs» where
     `Arrangement.StarPhaseTransition,
     `Arrangement.SliceCascade,
     `Arrangement.A94ProfileCascade,
+    `Arrangement.A105WindowBootstrap,
+    `Arrangement.A105BootstrapWalk,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,

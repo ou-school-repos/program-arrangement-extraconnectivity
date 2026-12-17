@@ -141,26 +141,37 @@ The unconditional heavy/light cascade in \texttt{SliceCascade.lean} uses
 thresholds $14\to36\to107$ and proves that every fault set
 $F\subseteq A(10,5)$ with $|F|\le297$ leaves a component whose complement
 has at most $60$ vertices. Thus the extra-connectivity lower bound follows if
-$\Phi_{10,5}(r)\ge298$ for every $26\le r\le60$
-(\texttt{kappa25\_A105\_ge\_298\_of\_profile\_window}). The separate
-$R=26$ profile residual remains open. A further formal consequence of the
-$A(9,4)$ cascade is $\Phi_{9,4}(r)\ge107$ for $22\le r\le1512$. An exhaustive
-C++ arithmetic audit using this bound has no open plain-recursion states at
-volumes $52\le r\le60$; those profile bounds have not yet been encoded as Lean
-certificates. A second bootstrap sharpens the arithmetic picture without new
-graph theory: we ran the chain bottom-up in C++
-(\texttt{src/a105\_window\_states.cpp}), obtaining
-$\Phi_{9,4}(q)\ge173$ on $27\le q\le60$ and eliminating every sub-$298$ plain
-state on $33\le r\le60$ (minimum $299$ at $r=33$). The remaining open volumes
-are $26\le r\le32$. Feeding the recursion local-search values for $A(9,4)$ at
-every volume, which can only overestimate the profile, still leaves $468$
-states open on $26\le r\le30$. Hence no better table for $A(9,4)$ can close
-those five volumes: they require a finer slice state that tracks symbol
-overlap with the shared projection pool. Volumes $31$ and $32$ may yet close
-with sharper $A(9,4)$ bounds below volume $27$. The
-$\Phi_{9,4}(q)\ge173$ bound is a finite arithmetic consequence, not yet a Lean
-certificate, so these remain roadmap statements. No spectral-tail argument
-beyond this window is needed for the cascade reduction.
+$\Phi_{10,5}(r)\ge298$ on the surviving profile window
+(\texttt{kappa25\_A105\_ge\_298\_of\_profile\_window}). A further formal
+consequence of the $A(9,4)$ cascade is $\Phi_{9,4}(r)\ge107$ for
+$22\le r\le1512$.
+
+The window has now been certified and shrunk in Lean. The exact two-branch
+identity for the plain slice recursion is proved in
+\texttt{A105WindowBootstrap.lean} (\texttt{plainBoundListFull\_eq\_two\_branch}),
+exposing its piecewise-linear pool dependence. Building on this, the pruned
+slice-shape walk in \texttt{A105BootstrapWalk.lean} proves in the kernel that
+\[
+  \Phi_{8,3}(r)\ge45,\qquad \Phi_{9,4}(r)\ge170\quad(27\le r\le60),
+\]
+and
+\[
+  \Phi_{10,5}(r)\ge298\qquad(33\le r\le60).
+\]
+Consequently $\kappa_{25}(A(10,5))\ge298$ reduces to the profile bounds on
+the much smaller window $26\le r\le32$
+(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_32}). The remaining open
+volumes are therefore $26\le r\le32$. An independent bottom-up C++ audit in
+\texttt{src/a105\_window\_states.cpp} gives the sharper finite arithmetic
+bound $\Phi_{9,4}(q)\ge173$ on $27\le q\le60$ (minimum $299$ at $r=33$),
+without formalized certificates. Feeding the recursion local-search values
+for $A(9,4)$ at every volume, which can only overestimate the profile, still
+leaves $468$ states open on $26\le r\le30$. Hence no better table for $A(9,4)$
+can close those five volumes: they require a finer slice state that tracks
+symbol overlap with the shared projection pool. Volumes $31$ and $32$ have
+only a handful of residual plain-recursion shapes and may yet close with
+sharper $A(9,4)$ bounds below volume $27$. No spectral-tail argument beyond
+this window is needed for the cascade reduction.
 \end{problem}
 
 These problems meet at the slicing framework. A dimension-uniform bound on

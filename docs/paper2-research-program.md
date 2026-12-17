@@ -74,13 +74,18 @@ program: the large proofs and the unresolved slope problem remain in scope.
    certification as an active track. The unconditional cascade in
    `SliceCascade.lean` (`a105_cascade_remainder_cap`,
    `kappa25_A105_ge_298_of_profile_window`) reduces `κ₂₅(A(10,5)) ≥ 298` to
-   profile bounds on the window `26 ≤ r ≤ 60` (including the `R = 26` residual).
-   The bottom-up plain-recursion chain gives the arithmetic bound
-   `Φ_{9,4}(q) ≥ 173` on `27≤q≤60`, closing `r=33..60`; local-search upper
-   bounds for `A(9,4)` still leave `468` states on `r=26..30`, which require a
-   finer coupled slice state, while `r=31..32` may close with sharper `A(9,4)`
-   bounds below `27`. See `docs/capstone-proof.md`; this is not being
-   reclassified as a later-paper problem.
+   profile bounds on the surviving window `26 ≤ r ≤ 60`. The exact two-branch
+   formula for the plain recursion (`plainBoundListFull_eq_two_branch`) and the
+   pruned slice-shape walk in `A105BootstrapWalk.lean` formally certify
+   `Φ_{8,3}(r) ≥ 45` and `Φ_{9,4}(r) ≥ 170` on `27≤r≤60`, and
+   `Φ_{10,5}(r) ≥ 298` on `33≤r≤60`. Thus
+   `kappa25_A105_ge_298_of_window_26_32` reduces the benchmark to
+   `r=26..32`. An independent bottom-up C++ chain gives the sharper arithmetic
+   bound `Φ_{9,4}(q) ≥ 173` on `27≤q≤60`, not formalized in Lean;
+   local-search upper bounds for `A(9,4)` still leave `468` states on
+   `r=26..30`, which require a finer coupled slice state, while `r=31..32` may
+   close with sharper `A(9,4)` bounds below `27`. See `docs/capstone-proof.md`;
+   this is not being reclassified as a later-paper problem.
 
 6. **General finite-alphabet Hamming--Star envelope.** Beyond the `A(10,5)`
    benchmark, the program target is a general theorem for `Φ_{n,K}(R)` and
