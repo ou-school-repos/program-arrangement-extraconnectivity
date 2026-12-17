@@ -77,7 +77,8 @@ int main(int argc, char **argv) {
                     int off = 0;
                     for (int p = 0; p < k; p++) {
                         const int s = V[v][p];
-                        off += p < d ? s != 2 * p && s != 2 * p + 1 : s != d + p;
+                        off +=
+                            p < d ? s != 2 * p && s != 2 * p + 1 : s != d + p;
                     }
                     seen[v] = off < 2; // excluded from the search
                 }

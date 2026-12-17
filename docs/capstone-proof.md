@@ -2,8 +2,8 @@
 
 Status: **the exact value is not proved**. The Hamming-ball construction gives
 $\Phi_{10,5}(26)\le 298$. Its boundary is also a valid 25-extra cut, proving
-$\kappa_{25}(A(10,5))\le298$. No matching lower bound is currently known.
-Treat 298 as a finite benchmark and conjecture, not as a theorem to be assumed.
+$\kappa_{25}(A(10,5))\le298$. No matching lower bound is currently known. Treat
+298 as a finite benchmark and conjecture, not as a theorem to be assumed.
 
 **Active lower-bound work:** `scripts/check_a105_residual_profiles.py` now
 audits all 1,761 sorted ten-slice partitions of 26 against the certified
@@ -22,17 +22,19 @@ projections, and $Q_i$ the slice at symbol $i$. The exact slice identity is
 |N(S)| = 6 |P| - |S| + sum_{i in O} |∂Q_i \ P|.
 ```
 
-The boundary points in unused slices are exactly the extensions $\{(x,u):x\in
-P, u\in U, u\notin x\}$. They form a set disjoint from the boundary in occupied
-slices. The Lean development proves this partition and the exact count of these
-unused-slice extensions in `proofs/Arrangement/SliceIdentityResearch.lean`
-(commits `483d586` and `c560e60`).
+The boundary points in unused slices are exactly the extensions
+$\{(x,u):x\in
+P, u\in U, u\notin x\}$. They form a set disjoint from the boundary
+in occupied slices. The Lean development proves this partition and the exact
+count of these unused-slice extensions in
+`proofs/Arrangement/SliceIdentityResearch.lean` (commits `483d586` and
+`c560e60`).
 
 The identity is an accounting theorem, not a scalar recurrence: the remaining
 sum depends on how each slice boundary meets the shared projection pool. The
-unused-slice count is already part of the $6|P|-|S|$ term, so it cannot be
-added again as a new lower-bound contribution. To improve the current
-relaxation, one must couple it to the occupied-slice overlap terms.
+unused-slice count is already part of the $6|P|-|S|$ term, so it cannot be added
+again as a new lower-bound contribution. To improve the current relaxation, one
+must couple it to the occupied-slice overlap terms.
 
 ## What the current finite state audit says
 
@@ -53,14 +55,14 @@ separate rooted/combined Python pipeline is recorded in
 `docs/combined-slice-residue.md` and has not been wired into the Lean residual
 theorem. The weakest plain states using `phi94ext` are:
 
-| Slice sizes    | $P$ | Plain lower bound | Deficit to 298 |
-| -------------- | ----: | ----------------: | -------------: |
-| $(21,1^5)$   |    21 |               244 |             54 |
-| $(22,1^4)$   |    22 |               258 |             40 |
-| $(20,2,1^4)$ |    20 |               259 |             39 |
-| $(21,2,1^3)$ |    21 |               259 |             39 |
-| $(20,1^6)$   |    20 |               265 |             33 |
-| $(23,1^3)$   |    23 |               269 |             29 |
+| Slice sizes  | $P$ | Plain lower bound | Deficit to 298 |
+| ------------ | --: | ----------------: | -------------: |
+| $(21,1^5)$   |  21 |               244 |             54 |
+| $(22,1^4)$   |  22 |               258 |             40 |
+| $(20,2,1^4)$ |  20 |               259 |             39 |
+| $(21,2,1^3)$ |  21 |               259 |             39 |
+| $(20,1^6)$   |  20 |               265 |             33 |
+| $(23,1^3)$   |  23 |               269 |             29 |
 
 Reproduce the enumeration with `make audit/plain-residual` (or
 `./bin/audit_plain_residual_a105 plain-residue`). The C++ auditor reads the
@@ -78,15 +80,15 @@ separate numerical output is not itself a Lean proof of `hres`.
 
 ## What is proved and what is open
 
-| Claim                                                                                | Status                                                                                                              |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| The Hamming-ball set has 26 vertices and external boundary 298.                      | Proved; gives $\Phi_{10,5}(26)\le298$.                                                                           |
-| Its boundary is a valid 25-extra cut.                                                | Proved; gives $\kappa_{25}(A(10,5))\le298$.                                                                      |
-| Exact set-level slice identity and unused/occupied slice partition.                  | Proved in Lean.                                                                                                     |
-| Plain-recursion closures for listed slice states.                                    | Finite Lean certificates, using the stated profile lower bounds.                                                    |
-| $\Phi_{10,5}(26)\ge298$.                                                          | Open; the residual states are not discharged.                                                                       |
-| $\kappa_{25}(A(10,5))\ge298$.                                                     | Open; the unconditional heavy/light cascade reduces it to profile bounds on $26\le r\le60$ (`SliceCascade.lean`). |
-| A scalar recurrence, mixed-box optimality, or a complete five-regime classification. | Conjectural; none is proved here.                                                                                   |
+| Claim                                                                                | Status                                                                                                            |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| The Hamming-ball set has 26 vertices and external boundary 298.                      | Proved; gives $\Phi_{10,5}(26)\le298$.                                                                            |
+| Its boundary is a valid 25-extra cut.                                                | Proved; gives $\kappa_{25}(A(10,5))\le298$.                                                                       |
+| Exact set-level slice identity and unused/occupied slice partition.                  | Proved in Lean.                                                                                                   |
+| Plain-recursion closures for listed slice states.                                    | Finite Lean certificates, using the stated profile lower bounds.                                                  |
+| $\Phi_{10,5}(26)\ge298$.                                                             | Open; the residual states are not discharged.                                                                     |
+| $\kappa_{25}(A(10,5))\ge298$.                                                        | Open; the unconditional heavy/light cascade reduces it to profile bounds on $26\le r\le60$ (`SliceCascade.lean`). |
+| A scalar recurrence, mixed-box optimality, or a complete five-regime classification. | Conjectural; none is proved here.                                                                                 |
 
 The unconditional heavy/light cascade in `proofs/Arrangement/SliceCascade.lean`
 proves `a105_cascade_remainder_cap`: every fault set $F\subseteq A(10,5)$ with
@@ -95,26 +97,25 @@ Consequently, if $\Phi_{10,5}(r)\ge298$ for every $26\le r\le60$, then
 $\kappa_{25}(A(10,5))\ge298$ by `kappa25_A105_ge_298_of_profile_window`. The
 profile lower bounds over that window would imply the extra-connectivity lower
 bound by applying them to a secondary component of a valid extra cut. Proving
-only the $r=26$ profile cell is insufficient. The cascade removes the need for
-a spectral tail in this reduction: components larger than 60 are already
-excluded when the cut has at most 297 vertices. Spectral estimates may still be
-useful independently, but the remaining task is the profile window
-`26 ≤ r ≤ 60`.
+only the $r=26$ profile cell is insufficient. The cascade removes the need for a
+spectral tail in this reduction: components larger than 60 are already excluded
+when the cut has at most 297 vertices. Spectral estimates may still be useful
+independently, but the remaining task is the profile window `26 ≤ r ≤ 60`.
 
 The Research theorem `boundary_profile_A94_ge_107_of_range` now proves
 $\Phi_{9,4}(r)\ge107$ for every $22\le r\le1512$, directly from the formal
 cascade. Feeding that child-profile bound into the exhaustive C++
 plain-recursion audit leaves no open arithmetic states at volumes $52\le
-r\le60$. Running the bottom-up chain $\Phi_{7,2}\to\Phi_{8,3}\to\Phi_{9,4}$ in
-`src/a105_window_states.cpp` gives $\Phi_{9,4}(q)\ge173$ on $27\le q\le60$
-and eliminates every sub-$298$ state on $33\le r\le60$ (minimum $299$ at
-$r=33$). These are exact finite computations, not yet Lean certificates of
-those profile bounds. Using local-search upper bounds for the $\Phi_{9,4}$
-table still leaves $468$ plain states open on $26\le r\le30$, so those five
-volumes cannot be closed by improving the $A(9,4)$ profile table alone; they
-need a finer slice state tracking symbol overlap with the shared projection
-pool. Volumes $31$ and $32$ may yet close with sharper $A(9,4)$ bounds below
-$27$.
+r\le60$.
+Running the bottom-up chain $\Phi_{7,2}\to\Phi_{8,3}\to\Phi_{9,4}$ in
+`src/a105_window_states.cpp` gives $\Phi_{9,4}(q)\ge173$ on $27\le q\le60$ and
+eliminates every sub-$298$ state on $33\le r\le60$ (minimum $299$ at $r=33$).
+These are exact finite computations, not yet Lean certificates of those profile
+bounds. Using local-search upper bounds for the $\Phi_{9,4}$ table still leaves
+$468$ plain states open on $26\le r\le30$, so those five volumes cannot be
+closed by improving the $A(9,4)$ profile table alone; they need a finer slice
+state tracking symbol overlap with the shared projection pool. Volumes $31$ and
+$32$ may yet close with sharper $A(9,4)$ bounds below $27$.
 
 A seeded local search (`hb_conjecture_check anneal 10 5 26 60 2000 15`) found
 the Hamming-ball boundary for each `R=26..32`; for `R=33..60`, its best-found
@@ -130,14 +131,14 @@ An exact C++ enumeration of the plain bound `plainBound 9 4 r P a phi94ext`
 - using only the currently certified `phi94ext` values on `1..26` and profile
   value `0` above `26`, every volume `r ≥ 33` has states below `298`;
 - the bottom-up chain $\Phi_{7,2}\to\Phi_{8,3}\to\Phi_{9,4}$ gives the
-  arithmetic lower bound $\Phi_{9,4}(q)\ge173$ on `27..60`, which eliminates
-  all sub-`298` plain states on `33 ≤ r ≤ 60` (minimum `299` at `r=33`);
+  arithmetic lower bound $\Phi_{9,4}(q)\ge173$ on `27..60`, which eliminates all
+  sub-`298` plain states on `33 ≤ r ≤ 60` (minimum `299` at `r=33`);
 - using local-search upper bounds for the `A(9,4)` table (which can only
   overestimate the true profile) still leaves `468` plain states open on
-  `26 ≤ r ≤ 30`; those volumes therefore cannot be closed by any improvement
-  of the `A(9,4)` profile table alone and require a finer state tracking
-  overlap with the shared projection pool. Volumes `31` and `32` may yet close
-  with sharper `A(9,4)` bounds below `27`.
+  `26 ≤ r ≤ 30`; those volumes therefore cannot be closed by any improvement of
+  the `A(9,4)` profile table alone and require a finer state tracking overlap
+  with the shared projection pool. Volumes `31` and `32` may yet close with
+  sharper `A(9,4)` bounds below `27`.
 
 The `Φ_{9,4}(q) ≥ 173` bound is a finite arithmetic consequence, not yet a Lean
 theorem. A route toward formalizing it is: prove plain recursion in `A(9,4)`
@@ -160,6 +161,6 @@ they do not discharge the Lean residual.
    already handles larger component volumes.
 
 This benchmark is one instance of the broader open problem of determining
-$\Phi_{n,K}(R)$ and $\kappa_g(A(n,K))$ for finite alphabets where
-injectivity couples coordinates. Closing $A(10,5)$ would test the slice method
-on a significant instance, but would not settle the general problem.
+$\Phi_{n,K}(R)$ and $\kappa_g(A(n,K))$ for finite alphabets where injectivity
+couples coordinates. Closing $A(10,5)$ would test the slice method on a
+significant instance, but would not settle the general problem.
