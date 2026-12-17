@@ -28,6 +28,9 @@ SITE_OUT   ?= site.zip
 
 SRCS := $(wildcard src/*.cpp)
 BINS := $(patsubst src/%.cpp,bin/%,$(SRCS))
+# Standalone C++ tools under scripts/ build to bin/ too (src/ wins on a name clash).
+SCRIPT_SRCS := $(wildcard scripts/*.cpp)
+SCRIPT_BINS := $(filter-out $(BINS),$(patsubst scripts/%.cpp,bin/%,$(SCRIPT_SRCS)))
 HDRS := $(wildcard include/*.hpp)
 
 # Build profiles are inferred from the source's own includes/pragmas.
@@ -92,7 +95,7 @@ endef
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .PHONY: build
-build: $(filter-out $(SKIP),$(BINS)) ##H @Dev Build all tools
+build: $(filter-out $(SKIP),$(BINS)) $(SCRIPT_BINS) ##H @Dev Build all tools
 	@if [ -n "$(strip $(SKIP))" ]; then \
 		echo "Skipping unavailable solver tools: $(notdir $(SKIP))"; \
 	fi
@@ -102,7 +105,11 @@ $(BINS): bin/%: src/%.cpp
 	@mkdir -p $(@D)
 	$(CXX) -I./include -MMD -MP -MF $@.d $(CPPFLAGS) $(DEP_CPPFLAGS) $(CXXFLAGS) $(DEP_CXXFLAGS) -o $@ $< $(LDFLAGS) $(LDLIBS) $(DEP_LIBS)
 
--include $(BINS:=.d)
+$(SCRIPT_BINS): bin/%: scripts/%.cpp
+	@mkdir -p $(@D)
+	$(CXX) -I./include -MMD -MP -MF $@.d $(CPPFLAGS) $(DEP_CPPFLAGS) $(CXXFLAGS) $(DEP_CXXFLAGS) -o $@ $< $(LDFLAGS) $(LDLIBS) $(DEP_LIBS)
+
+-include $(BINS:=.d) $(SCRIPT_BINS:=.d)
 
 TEST_BINS := bin/test_star_sweep_checkpoint \
 	bin/test_validate_extra_cut_checkpoint bin/test_pattern_catalogue \

@@ -14,9 +14,11 @@
 // CONJECTURE (false as stated at A(4,2), R=7): finding nothing below an
 // incumbent does not by itself certify the incumbent as a lower bound.
 //
-// Every down-set is visited at least once up to coordinate permutation (arm
-// lengths nonincreasing; equal arms are not tie-broken, so some orbits repeat).
-// Boundary is maintained incrementally.
+// Every down-set is visited once up to coordinate permutation: arm lengths
+// are nonincreasing, and equal-arm permutations are tie-broken by requiring
+// the lexicographically least sorted cell-code list (isCanonical).  Since a
+// canonical set has canonical sorted prefixes, noncanonical prefixes are pruned
+// during the walk.  Boundary is maintained incrementally.
 //
 // Build: g++ -O2 -o build/fold_model scripts/fold_model.cpp
 // Usage: fold_model n k RMAX [UB_R=value ...]   e.g.  fold_model 10 5 26
@@ -242,6 +244,88 @@ static int paretoCap = -1;
 static vector<int> paretoMinNK(4096, 1 << 29);
 static long long paretoCount = 0;
 static long long sizeCount[64];
+// True iff `cells` is the lexicographically least (as a sorted code list)
+// among its images under coordinate permutations inside blocks of equal arm
+// lengths.  Those permutations keep the arm lengths nonincreasing and are
+// exactly the other visited members of the orbit.
+static vector<int> canonDigs, canonMine, canonTrans;
+static vector<int> canonArm, canonImage, canonGs, canonGn, canonDest;
+static bool isCanonical() {
+    int *arm = canonArm.data();
+    int *image = canonImage.data();
+    for (int p = 0; p < k_; p++)
+        arm[p] = 1;
+    for (int c : cells) {
+        int x = c;
+        for (int p = 0; p < k_; p++) {
+            int d = x % q_;
+            x /= q_;
+            if (d + 1 > arm[p])
+                arm[p] = d + 1;
+        }
+    }
+    int *gs = canonGs.data(), *gn = canonGn.data();
+    int ng = 0;
+    for (int p = 0; p < k_; p++) {
+        if (p > 0 && arm[p] == arm[p - 1]) {
+            gn[ng - 1]++;
+        } else if (p + 1 < k_ && arm[p + 1] == arm[p]) {
+            gs[ng] = p;
+            gn[ng] = 1;
+            ng++;
+        }
+    }
+    if (ng == 0)
+        return true;
+
+    const int m = (int)cells.size();
+    int *digs = canonDigs.data();
+    int *mine = canonMine.data();
+    int *trans = canonTrans.data();
+    for (int i = 0; i < m; i++) {
+        mine[i] = cells[i];
+        int x = cells[i];
+        for (int p = 0; p < k_; p++) {
+            digs[i * k_ + p] = x % q_;
+            x /= q_;
+        }
+    }
+    for (int p = 0; p < k_; p++)
+        image[p] = p;
+    auto check = [&]() -> bool {
+        for (int i = 0; i < m; i++) {
+            int code = 0;
+            const int *row = digs + i * k_;
+            for (int p = 0; p < k_; p++)
+                code += row[p] * pw[image[p]];
+            trans[i] = code;
+        }
+        sort(trans, trans + m);
+        for (int i = 0; i < m; i++) {
+            if (trans[i] < mine[i])
+                return false;
+            if (trans[i] > mine[i])
+                return true;
+        }
+        return true;
+    };
+    auto enumerate = [&](auto &&self, int gi) -> bool {
+        if (gi == ng)
+            return check();
+        int start = gs[gi], len = gn[gi];
+        int *dest = canonDest.data() + gi * k_;
+        for (int j = 0; j < len; j++)
+            dest[j] = start + j;
+        do {
+            for (int j = 0; j < len; j++)
+                image[start + j] = dest[j];
+            if (!self(self, gi + 1))
+                return false;
+        } while (next_permutation(dest, dest + len));
+        return true;
+    };
+    return enumerate(enumerate, 0);
+}
 static void leaf() {
     if (paretoCap >= 0 && sz == RMAX && nb <= paretoCap) {
         int kap = kappaMin(1 << 20);
@@ -267,6 +351,8 @@ static void leaf() {
 }
 static void dfs(int last) {
     nodes++;
+    if (!isCanonical())
+        return;
     if (sz < 64)
         sizeCount[sz]++;
     if (sz >= 1)
@@ -326,6 +412,14 @@ int main(int argc, char **argv) {
     for (int i = 1; i < k_ + 2; i++)
         pw[i] = pw[i - 1] * q_;
     NW = pw[k_];
+    canonDigs.assign(static_cast<size_t>(RMAX + 1) * k_, 0);
+    canonMine.assign(RMAX + 1, 0);
+    canonTrans.assign(RMAX + 1, 0);
+    canonArm.assign(k_, 1);
+    canonImage.resize(k_);
+    canonGs.assign(k_, 0);
+    canonGn.assign(k_, 0);
+    canonDest.assign(k_ * k_, 0);
     inT.assign(NW, 0);
     mu.assign(NW, 0);
     lineCnt.assign(k_ * pw[k_ - 1] + 1, 0);
