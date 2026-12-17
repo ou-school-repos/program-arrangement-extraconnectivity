@@ -304,6 +304,9 @@ paper2:	##H @General Build the Paper 2 LaTeX draft (paper2/paper2.tex)
 	printf '\\renewcommand{\\PaperCommit}{%s%s}\n' "$$commit" "$$dirty" > paper2/buildinfo.tex; \
 	printf '  Paper 2 commit: %s%s\n' "$$commit" "$$dirty"
 	cd paper2 && latexmk -pdf -interaction=nonstopmode -halt-on-error paper2.tex
+	qpdf --linearize paper2/paper2.pdf paper2/paper2.pdf.tmp
+	mv paper2/paper2.pdf.tmp paper2/paper2.pdf
+	touch -r paper2/paper2.tex paper2/paper2.pdf
 	@$(call print_success,Paper 2 built: paper2/paper2.pdf)
 
 .PHONY: _paper/docs
