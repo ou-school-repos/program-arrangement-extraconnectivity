@@ -102,7 +102,12 @@ program: the large proofs and the unresolved slope problem remain in scope.
    `κ_g+g` follows from the connectivity of `V \ N[S]` for the single attaining
    witness `S` (`r* = g+1`), and is wired to `ArrVertex n K` via the
    Hamming-ball far region. It is instantiated concretely at `A(4,3)`
-   (`exact_gExtraDiagnosability_A_4_3`).
+   (`exact_gExtraDiagnosability_A_4_3`), and combining it with the
+   unconditional binary-range `κ_g` theorem yields the infinite family
+   `t̃_g(A(n,k)) = κ_g(A(n,k)) + g` for all non-plateau `g + 1 ≤ 2^k`
+   (`g + 1 ≠ 2^k - 1`) at large slack and vertex count
+   (`exact_diagnosability_binary_nonplateau`, including arbitrarily large `g`
+   and `g = 2^k - 1`).
 
 ## Theorem 2.4 and all-volume attainment: completed
 

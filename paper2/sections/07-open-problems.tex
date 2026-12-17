@@ -96,6 +96,13 @@ induction on $r$ is needed. In the star graph $n=k+1$ the ball has at most two
 points, and each point outside $N[S_r]$ keeps a neighbor outside it.
 The same pair $N(S),N[S]$ drives the diagnosability results of Xu et al., who
 obtain $t_g=\kappa_g+g$ for $g\le3$~\cite[Theorems~4--6]{xu2016arrangement}.
+In the binary range, combining the formal PMC bridge with the unconditional
+exact $\kappa_g$ theorem gives $t_g(A(n,k))=\kappa_g(A(n,k))+g$ for every
+non-plateau volume $g+1\le2^k$ ($g+1\ne2^k-1$) at large slack and vertex
+count, including arbitrarily large $g$ and the cube volume $g=2^k-1$
+(\texttt{exact\_diagnosability\_binary\_nonplateau}). The plateau volume
+$g=2^k-2$ is the cube-completion jump case and is not covered by the
+Hamming-ball witness of size $g+1$.
 
 The literal equality $\kappa_g(A(n,k))=\min_{g+1\le r\le2^d}H_{n,k}(r)$ holds
 for $k=2$ for every $n$, but it is \emph{false for every $k\ge6$}: at
@@ -161,17 +168,17 @@ and
 Consequently $\kappa_{25}(A(10,5))\ge298$ reduces to the profile bounds on
 the much smaller window $26\le r\le32$
 (\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_32}). The remaining open
-volumes are therefore $26\le r\le32$. An independent bottom-up C++ audit in
-\texttt{src/a105\_window\_states.cpp} gives the sharper finite arithmetic
-bound $\Phi_{9,4}(q)\ge173$ on $27\le q\le60$ (minimum $299$ at $r=33$),
-without formalized certificates. Feeding the recursion local-search values
-for $A(9,4)$ at every volume, which can only overestimate the profile, still
-leaves $468$ states open on $26\le r\le30$. Hence no better table for $A(9,4)$
-can close those five volumes: they require a finer slice state that tracks
-symbol overlap with the shared projection pool. Volumes $31$ and $32$ have
-only a handful of residual plain-recursion shapes and may yet close with
-sharper $A(9,4)$ bounds below volume $27$. No spectral-tail argument beyond
-this window is needed for the cascade reduction.
+volumes are therefore $26\le r\le32$. A separate bottom-up C++ calculation
+suggests the sharper bound $\Phi_{9,4}(q)\ge173$ on $27\le q\le60$ and, from
+it, a plain-recursion minimum of $299$ at $r=33$ for $A(10,5)$; this
+calculation is not part of the Lean certificate. Feeding local-search upper
+bounds for $\Phi_{9,4}$ into the recursion is useful as an optimistic
+diagnostic: it closes every plain-recursion state at $r=31,32$, but leaves
+$468$ states open on $26\le r\le30$. Since these inputs are upper bounds on
+the true profile, the result at $31,32$ identifies a promising target, not a
+proof; the five lower volumes appear to require a finer slice state tracking
+symbol overlap with the shared projection pool. No spectral-tail argument
+beyond this window is needed for the cascade reduction.
 \end{problem}
 
 These problems meet at the slicing framework. A dimension-uniform bound on

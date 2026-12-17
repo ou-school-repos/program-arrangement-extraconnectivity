@@ -108,6 +108,7 @@ lean_lib «Proofs» where
     `Arrangement.A105WindowBootstrap,
     `Arrangement.A105BootstrapWalk,
     `Arrangement.DiagnosabilityBridge,
+    `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,

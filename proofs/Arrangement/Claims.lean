@@ -27,8 +27,8 @@ import Arrangement.SliceCascade
 import Arrangement.A94ProfileCascade
 import Arrangement.A105WindowBootstrap
 import Arrangement.A105BootstrapWalk
-import Arrangement.A105BootstrapWalk
 import Arrangement.DiagnosabilityBridge
+import Arrangement.DiagnosabilityInstances
 import Arrangement.SemicubeKappa
 import Arrangement.SemicubeKappaTwo
 import Arrangement.XiTwoThirds
@@ -1602,20 +1602,6 @@ theorem kappa25_A105_ge_298_of_window_26_32
     (298 : ℕ∞) ≤ Arrangement.ExtraConnectivity.kappa 25 10 5 :=
   Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_32 h
 
-/-- The `A(10,5)` profile is at least `298` throughout volumes `33` to `60`,
-proved by the finite pruned slice-walk certificate. -/
-theorem boundary_profile_A105_ge_298_of_range {r : ℕ}
-    (hrlo : 33 ≤ r) (hrhi : r ≤ 60) :
-    298 ≤ boundary_profile r 10 5 :=
-  Arrangement.Bootstrap.profile_105_window hrlo hrhi
-
-/-- The `A(10,5)` lower bound reduces to the seven remaining volumes
-`26 ≤ r ≤ 32`. -/
-theorem kappa25_A105_ge_298_of_window_26_32
-    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 32 → 298 ≤ boundary_profile r 10 5) :
-    (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
-  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_32 h
-
 /-- **Certified `A(9,4)` profile lower bound** on volumes 22 through 1512. -/
 theorem boundary_profile_A94_ge_107_of_range {r : ℕ}
     (hrlo : 22 ≤ r) (hrhi : r ≤ 1512) :
@@ -1673,6 +1659,20 @@ theorem exact_diagnosability_hamming_ball {n k g : ℕ}
     Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank n k) g
       (Arrangement.Diagnosability.kappaG (Ank n k) g + g) :=
   Arrangement.Diagnosability.exact_diagnosability_hamming_ball hk hn hcond hmin hV
+
+/-- **UNCONDITIONAL BINARY-BAND PMC DIAGNOSABILITY.** For every non-plateau
+volume `g + 1 ≤ 2^k` (`g + 1 ≠ 2^k - 1`) and large slack, the exact
+`g`-extra conditional diagnosability of `A(n,k)` is `κ_g(A(n,k)) + g`,
+including arbitrarily large `g` and the cube volume `g = 2^k - 1`. -/
+theorem exact_diagnosability_binary_nonplateau {n k g : ℕ}
+    (hk : 3 ≤ k) (hn : k + 2 ≤ n) (hn2 : 2 * k ≤ n)
+    (hg : g + 1 ≤ 2 ^ k) (hne : g + 1 ≠ 2 ^ k - 1)
+    (hslack : (2 ^ k * k) ^ 4 ≤ n - k)
+    (hV : 2 * (hamming_profile (g + 1) n k + g) < Fintype.card (ArrVertex n k)) :
+    Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank n k) g
+      (Arrangement.Diagnosability.kappaG (Ank n k) g + g) :=
+  Arrangement.DiagnosabilityInstances.exact_diagnosability_binary_nonplateau
+    hk hn hn2 hg hne hslack hV
 
 /-- **PARTIAL-STAR PMC DIAGNOSABILITY.** A partial star of size `g + 1`
 attaining `κ_g(A(n,k))` through its open neighborhood gives exact
