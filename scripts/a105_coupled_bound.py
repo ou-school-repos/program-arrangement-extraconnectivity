@@ -4,7 +4,7 @@
 For a shape x (largest part x1) and pool size P, with f = proved Phi_{9,4},
   A_s = max(0, f(x_s) + x_s - P),   B = max(0, 4 - (P - x1)),
   plain   = max(sum f, 6P - r + sum A_s)
-  coupled = 6P - r + sum max(A_s, B) - B        (Lean `coupledList`)
+  coupled = 6P - r + A_1 + sum_{s>1} max(A_s, B)  (Lean `coupledList`)
 and the bound is min over x1 <= P <= r of max(plain, coupled).
 """
 
@@ -77,6 +77,11 @@ PROVED72 = [0, 10, 14, 17, 16, 19, 18, 20, 19, 18, 20, 19, 18, 19, 18, 17, 16] +
 ] * 10
 
 
+def coupled(r, P, a, b):
+    """Lean `coupledList`: the largest slice (first entry) keeps its own term."""
+    return 6 * P - r + a[0] + sum(max(y, b) for y in a[1:])
+
+
 def rung(r, table, K):
     """max(plain, coupled) one or two rungs down, A(K+5,K) -> A(K+6,K+1)."""
     best = 10**9
@@ -85,9 +90,7 @@ def rung(r, table, K):
         for P in range(shape[0], r + 1):
             a = [max(0, v + x - P) for v, x in zip(f, shape)]
             b = max(0, K - (P - shape[0]))
-            v = max(
-                sum(f), 6 * P - r + sum(a), 6 * P - r + sum(max(y, b) for y in a) - b
-            )
+            v = max(sum(f), 6 * P - r + sum(a), coupled(r, P, a, b))
             best = min(best, v)
     return best
 
@@ -106,7 +109,7 @@ def bound(shape, r, table=None):
     for P in range(shape[0], r + 1):
         a = [max(0, v + x - P) for v, x in zip(f, shape)]
         b = max(0, 4 - (P - shape[0]))
-        v = max(sum(f), 6 * P - r + sum(a), 6 * P - r + sum(max(y, b) for y in a) - b)
+        v = max(sum(f), 6 * P - r + sum(a), coupled(r, P, a, b))
         if best is None or v < best[0]:
             best = (v, P)
     return best

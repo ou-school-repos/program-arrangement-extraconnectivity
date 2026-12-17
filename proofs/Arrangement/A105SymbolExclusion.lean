@@ -7,10 +7,14 @@ import Arrangement.StarCut
 Plain slice recursion lets the pool absorb the whole boundary of every small
 slice.  It cannot: pool words that use the symbol `s0` are not in the slice
 `s0`, so at most `|P| - |Q_{s0}|` of them exist, while every vertex of another
-slice has `k` neighbors that use `s0`.  Hence each other occupied slice keeps at
-least `k - (|P| - |Q_{s0}|)` boundary words outside the pool.  Applied first at
-`A(8,3) → A(9,4)` it raises `Φ_{9,4}(19..26)`, and then at `A(9,4) → A(10,5)`
-it closes `30..32`, leaving `[26,29]`.
+slice has `k` neighbors that use `s0`.  If a vertex of another slice avoids
+`s0`, this forces at least `k - (|P| - |Q_{s0}|)` boundary words outside the
+pool; if it contains `s0`, replacing one of the other `k-1` coordinates by an
+unused symbol other than `s` forces `(k-1)(n-k-1) + 1 - (|P| - |Q_{s0}|)`
+instead.  The largest slice keeps its own profile term in the coupled list.
+Applied first at `A(8,3) → A(9,4)` this raises `Φ_{9,4}(19..26)` (with `low94'`
+up to `148, 155, 159` at volumes `19, 20, 21`), and then at
+`A(9,4) → A(10,5)` it closes `30..32`, leaving `[26,29]`.
 Numeric check: `scripts/a105_coupled_bound.py`.
 -/
 
@@ -18,6 +22,229 @@ namespace Arrangement.Bootstrap
 open Arrangement Finset
 
 open scoped Classical in
+/-- **Symbol exclusion, avoiding case.** If a vertex `q` of a nonempty
+secondary slice `s ≠ s0` avoids `s0`, its `k` single-coordinate replacements
+by `s0` force `k - (|P| - |Q_{s0}|)` boundary words outside the pool. -/
+lemma symbol_exclusion_avoids {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) {s s0 : Fin n} (hs : s ≠ s0)
+    {q : ArrVertex n k} (hq : q ∈ sliceAt S s) (hq0 : Avoids s0 q) :
+    k + (sliceAt S s0).card ≤
+      (sliceBdryOutside S s).card + (projectionPool S).card := by
+  have hqs : Avoids s q := sliceAt_avoids S s hq
+  have hqP : q ∈ projectionPool S := sliceAt_subset_pool S s hq
+  have hsub0 := sliceAt_subset_pool S s0
+  have hq0f : ∀ p, q.1 p ≠ s0 := fun p => hq0 p
+  let w : Fin k → ArrVertex n k := fun p => StarCut.setPos q p s0 hq0f
+  have hwinj : Function.Injective w := by
+    intro a b hab
+    by_contra h
+    have h1 := congrArg (fun x : ArrVertex n k => x.1 a) hab
+    dsimp only [w] at h1
+    rw [StarCut.setPos_same, StarCut.setPos_other _ _ _ _ h] at h1
+    exact hq0f a h1.symm
+  let W : Finset (ArrVertex n k) := univ.image w
+  have hWcard : W.card = k := by
+    dsimp only [W]
+    rw [Finset.card_image_of_injective _ hwinj]
+    simp
+  have hWsub : W ⊆ sliceBdryOutside S s ∪ (projectionPool S \ sliceAt S s0) := by
+    intro x hx
+    rw [mem_union, mem_sdiff]
+    rw [Finset.mem_image] at hx
+    obtain ⟨p, -, rfl⟩ := hx
+    have hw_s : Avoids s (w p) := by
+      intro i
+      by_cases hi : i = p
+      · subst hi
+        dsimp only [w]
+        rw [StarCut.setPos_same]
+        exact hs.symm
+      · dsimp only [w]
+        rw [StarCut.setPos_other _ _ _ _ hi]
+        exact hqs i
+    have hw_not0 : ¬ Avoids s0 (w p) := by
+      intro ha
+      exact ha p (by dsimp only [w]; rw [StarCut.setPos_same])
+    by_cases hP : w p ∈ projectionPool S
+    · exact Or.inr ⟨hP, fun hmem => hw_not0 (sliceAt_avoids S s0 hmem)⟩
+    · refine Or.inl (mem_sliceBdryOutside.mpr ⟨hw_s, ?_, ⟨q, hq, ?_⟩, hP⟩)
+      · intro hmem
+        exact hP (sliceAt_subset_pool S s hmem)
+      · exact StarCut.adj_setPos q p s0 hq0f
+  have hcard := (hWcard ▸ card_le_card hWsub).trans (card_union_le _ _)
+  rw [card_sdiff_of_subset hsub0] at hcard
+  have hPcard := card_le_card hsub0
+  omega
+
+open scoped Classical in
+/-- **Symbol exclusion, containing case.** If a vertex `q` of a nonempty
+secondary slice `s ≠ s0` already contains `s0`, then `q` together with the
+`(k-1)(n-k-1)` single-coordinate replacements by unused symbols other than `s`
+still contain `s0`, giving the sharper `(k-1)(n-k-1) + 1` bound. -/
+lemma symbol_exclusion_contains {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) {s s0 : Fin n}
+    {q : ArrVertex n k} (hq : q ∈ sliceAt S s) (hq0 : ¬ Avoids s0 q) :
+    (k - 1) * (n - k - 1) + 1 + (sliceAt S s0).card ≤
+      (sliceBdryOutside S s).card + (projectionPool S).card := by
+  have hqs : Avoids s q := sliceAt_avoids S s hq
+  have hqP : q ∈ projectionPool S := sliceAt_subset_pool S s hq
+  have hsub0 := sliceAt_subset_pool S s0
+  obtain ⟨p0, hp0⟩ : ∃ p0, q.1 p0 = s0 := by
+    by_contra h
+    apply hq0
+    intro i hi
+    exact h ⟨i, hi⟩
+  let T : Finset (Fin k) := univ.filter (fun p => p ≠ p0)
+  have hTcard : T.card = k - 1 := by
+    have hTeq : T = univ.erase p0 := by
+      ext p
+      simp [T, Finset.mem_erase, Ne]
+    rw [hTeq, Finset.card_erase_of_mem (mem_univ p0)]
+    simp
+  let U : Finset (Fin n) :=
+    univ.filter (fun t => (∀ r : Fin k, q.1 r ≠ t) ∧ t ≠ s)
+  have hUcard : U.card = n - k - 1 := by
+    let I : Finset (Fin n) := univ.image q.1
+    have hIcard : I.card = k := by
+      dsimp only [I]
+      rw [Finset.card_image_of_injective _ q.property]
+      simp
+    have hsI : s ∉ I := by
+      intro hmem
+      rw [Finset.mem_image] at hmem
+      obtain ⟨r, -, hr⟩ := hmem
+      exact hqs r hr
+    have hUeq : U = univ \ (I ∪ {s}) := by
+      ext t
+      simp only [U, I, Finset.mem_filter, Finset.mem_univ, true_and,
+        Finset.mem_sdiff, Finset.mem_union, Finset.mem_image,
+        Finset.mem_singleton, not_or, not_exists]
+    have hdisj : Disjoint I ({s} : Finset (Fin n)) := by
+      rw [Finset.disjoint_left]
+      intro t htI htS
+      rw [Finset.mem_singleton] at htS
+      subst htS
+      exact hsI htI
+    rw [hUeq, Finset.card_sdiff]
+    have hinter : (I ∪ {s}) ∩ Finset.univ = I ∪ {s} := by simp
+    rw [hinter, Finset.card_union_of_disjoint hdisj, hIcard]
+    simp
+    omega
+  let f : Fin k × Fin n → ArrVertex n k := fun pt =>
+    if h : ∀ r : Fin k, q.1 r ≠ pt.2 then StarCut.setPos q pt.1 pt.2 h else q
+  let Dom : Finset (Fin k × Fin n) := T.product U
+  have hDomcard : Dom.card = (k - 1) * (n - k - 1) := by
+    dsimp only [Dom]
+    rw [show (T.product U).card = T.card * U.card from Finset.card_product T U, hTcard, hUcard]
+  let W : Finset (ArrVertex n k) := Dom.image f
+  have hf_eq_U : ∀ pt ∈ Dom, ∀ (h : ∀ r : Fin k, q.1 r ≠ pt.2),
+      f pt = StarCut.setPos q pt.1 pt.2 h := by
+    intro pt hpt h
+    have hmemU : pt.2 ∈ U := (Finset.mem_product.mp hpt).2
+    have hh : ∀ r : Fin k, q.1 r ≠ pt.2 := by
+      dsimp only [U] at hmemU
+      rw [Finset.mem_filter] at hmemU
+      exact hmemU.2.1
+    dsimp only [f]
+    rw [dite_eq_left hh]
+  have hWcard : W.card = (k - 1) * (n - k - 1) := by
+    dsimp only [W]
+    rw [Finset.card_image_of_injOn]
+    · exact hDomcard
+    · intro pt hpt pt' hpt' heq
+      rcases pt with ⟨p, t⟩
+      rcases pt' with ⟨p', t'⟩
+      have hpT : p ∈ T := (Finset.mem_product.mp hpt).1
+      have htU : t ∈ U := (Finset.mem_product.mp hpt).2
+      have hp'T : p' ∈ T := (Finset.mem_product.mp hpt').1
+      have ht'U : t' ∈ U := (Finset.mem_product.mp hpt').2
+      have hp_ne : p ≠ p0 := by simpa [T] using hpT
+      have ht_avoid : ∀ r : Fin k, q.1 r ≠ t := by
+        dsimp only [U] at htU
+        rw [Finset.mem_filter] at htU
+        exact htU.2.1
+      have ht'_avoid : ∀ r : Fin k, q.1 r ≠ t' := by
+        dsimp only [U] at ht'U
+        rw [Finset.mem_filter] at ht'U
+        exact ht'U.2.1
+      have hf1 : f (p, t) = StarCut.setPos q p t ht_avoid := hf_eq_U (p, t) hpt ht_avoid
+      have hf2 : f (p', t') = StarCut.setPos q p' t' ht'_avoid :=
+        hf_eq_U (p', t') hpt' ht'_avoid
+      rw [hf1, hf2] at heq
+      by_cases hpp : p = p'
+      · subst hpp
+        have hv := congrArg (fun x : ArrVertex n k => x.1 p) heq
+        rw [StarCut.setPos_same, StarCut.setPos_same] at hv
+        exact Prod.ext rfl hv
+      · exfalso
+        have hv := congrArg (fun x : ArrVertex n k => x.1 p) heq
+        have h2 : (StarCut.setPos q p' t' ht'_avoid).1 p = q.1 p :=
+          StarCut.setPos_other q p' t' ht'_avoid hpp
+        rw [StarCut.setPos_same, h2] at hv
+        exact ht_avoid p hv.symm
+  have hW_props : ∀ w ∈ W, Avoids s w ∧ ¬ Avoids s0 w ∧
+      arr_adjacent q w ∧ w ≠ q := by
+    intro w hw
+    rw [Finset.mem_image] at hw
+    obtain ⟨pt, hpt, rfl⟩ := hw
+    rcases pt with ⟨p, t⟩
+    have hpT : p ∈ T := (Finset.mem_product.mp hpt).1
+    have htU : t ∈ U := (Finset.mem_product.mp hpt).2
+    have hp_ne : p ≠ p0 := by simpa [T] using hpT
+    have ht_avoid : ∀ r : Fin k, q.1 r ≠ t := by
+      dsimp only [U] at htU
+      rw [Finset.mem_filter] at htU
+      exact htU.2.1
+    have ht_ne_s : t ≠ s := by
+      dsimp only [U] at htU
+      rw [Finset.mem_filter] at htU
+      exact htU.2.2
+    have hfeq : f (p, t) = StarCut.setPos q p t ht_avoid := hf_eq_U (p, t) hpt ht_avoid
+    rw [hfeq]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro r
+      by_cases hr : r = p
+      · subst hr
+        rw [StarCut.setPos_same]
+        exact ht_ne_s
+      · rw [StarCut.setPos_other _ _ _ _ hr]
+        exact hqs r
+    · intro ha
+      exact ha p0 (by
+        rw [StarCut.setPos_other q p t ht_avoid (Ne.symm hp_ne)]
+        exact hp0)
+    · exact StarCut.adj_setPos q p t ht_avoid
+    · intro heq
+      have hv := congrArg (fun x : ArrVertex n k => x.1 p) heq
+      rw [StarCut.setPos_same] at hv
+      exact ht_avoid p hv.symm
+  have hqnotW : q ∉ W := by
+    intro hqW
+    exact (hW_props q hqW).2.2.2 rfl
+  have hWsub : W ∪ {q} ⊆ sliceBdryOutside S s ∪ (projectionPool S \ sliceAt S s0) := by
+    intro x hx
+    rw [mem_union, mem_sdiff]
+    rw [Finset.mem_union] at hx
+    rcases hx with hxW | hxq
+    · have hxprop := hW_props x hxW
+      by_cases hP : x ∈ projectionPool S
+      · exact Or.inr ⟨hP, fun hmem => hxprop.2.1 (sliceAt_avoids S s0 hmem)⟩
+      · refine Or.inl (mem_sliceBdryOutside.mpr ⟨hxprop.1, ?_, ⟨q, hq, hxprop.2.2.1⟩, hP⟩)
+        intro hmem
+        exact hP (sliceAt_subset_pool S s hmem)
+    · rw [Finset.mem_singleton] at hxq
+      subst hxq
+      exact Or.inr ⟨hqP, fun hmem => hq0 (sliceAt_avoids S s0 hmem)⟩
+  have hcardunion : (W ∪ {q}).card = W.card + 1 := by
+    rw [Finset.card_union_of_disjoint]
+    · simp
+    · rw [Finset.disjoint_singleton_right]
+      exact hqnotW
+  have hcard := (hcardunion.symm ▸ card_le_card hWsub).trans (card_union_le _ _)
+  rw [hWcard, card_sdiff_of_subset hsub0] at hcard
+  have hPcard := card_le_card hsub0
+  omega
+
 /-- **Symbol exclusion.** A nonempty slice `s ≠ s0` keeps at least
 `k - (|P| - |Q_{s0}|)` boundary words outside the projection pool `P`. -/
 theorem symbol_exclusion {n k : ℕ} (hk : k + 2 ≤ n)
@@ -26,86 +253,14 @@ theorem symbol_exclusion {n k : ℕ} (hk : k + 2 ≤ n)
     k + (sliceAt S s0).card ≤
       (sliceBdryOutside S s).card + (projectionPool S).card := by
   obtain ⟨q, hq⟩ := hne
-  have hqs : Avoids s q := sliceAt_avoids S s hq
-  have hqP : q ∈ projectionPool S := sliceAt_subset_pool S s hq
-  have hsub0 := sliceAt_subset_pool S s0
-  -- a symbol `t` whose insertion leaves `s0` in the word
-  obtain ⟨t, htq, hts, ht0⟩ : ∃ t : Fin n, (∀ p, q.1 p ≠ t) ∧ t ≠ s ∧
-      (t = s0 ∨ ∃ p0, q.1 p0 = s0) := by
-    by_cases h0 : ∃ p0, q.1 p0 = s0
-    · have : (insert s (univ.image q.1)).card < (univ : Finset (Fin n)).card := by
-        have h1 := card_insert_le s (univ.image q.1)
-        have h2 : (univ.image q.1).card ≤ k := card_image_le.trans (by simp)
-        rw [card_univ, Fintype.card_fin]; omega
-      obtain ⟨t, -, ht⟩ := exists_mem_notMem_of_card_lt_card this
-      rw [mem_insert, not_or] at ht
-      exact ⟨t, fun p hp => ht.2 (mem_image.mpr ⟨p, mem_univ _, hp⟩), ht.1, Or.inr h0⟩
-    · exact ⟨s0, fun p hp => h0 ⟨p, hp⟩, hs.symm, Or.inl rfl⟩
-  set T : Finset (Fin k) := univ.filter fun p => q.1 p ≠ s0 with hT
-  set w : Fin k → ArrVertex n k := fun p => StarCut.setPos q p t htq with hw
-  set U : Finset (ArrVertex n k) := T.image w ∪ univ.filter (fun x => x = q ∧ ¬ Avoids s0 q)
-    with hU
-  have hinj : Set.InjOn w T := by
-    intro a _ b _ hab
-    by_contra h
-    have h1 := congrArg (fun x : ArrVertex n k => x.1 a) hab
-    simp only [hw] at h1
-    rw [StarCut.setPos_same, StarCut.setPos_other _ _ _ _ h] at h1
-    exact htq a h1.symm
-  have hqw : ∀ p, w p ≠ q := by
-    intro p h
-    have h1 := congrArg (fun x : ArrVertex n k => x.1 p) h
-    simp only [hw] at h1
-    rw [StarCut.setPos_same] at h1
-    exact htq p h1.symm
-  have hcard : k ≤ U.card := by
-    have h1 : (T.image w).card = T.card := card_image_of_injOn hinj
-    by_cases h0 : Avoids s0 q
-    · have : T = univ := filter_true_of_mem fun p _ => h0 p
-      refine le_trans ?_ (card_le_card subset_union_left)
-      rw [h1, this, card_univ, Fintype.card_fin]
-    · obtain ⟨p0, hp0⟩ : ∃ p0, q.1 p0 = s0 := by simpa [Avoids] using h0
-      have h2 : T = univ.erase p0 := by
-        ext p
-        simp only [hT, mem_filter, mem_univ, true_and, mem_erase, and_true]
-        exact ⟨fun h hp => h (hp ▸ hp0),
-          fun h hp => h (q.2 (hp.trans hp0.symm))⟩
-      have h3 : univ.filter (fun x => x = q ∧ ¬ Avoids s0 q) = {q} := by
-        ext x; simp [h0]
-      have h4 : Disjoint (T.image w) {q} := by
-        rw [disjoint_singleton_right, mem_image]
-        rintro ⟨p, -, hp⟩
-        exact hqw p hp
-      rw [hU, h3, card_union_of_disjoint h4, h1, h2, card_erase_of_mem (mem_univ _),
-        card_univ, Fintype.card_fin, card_singleton]
-      omega
-  have hUsub : U ⊆ sliceBdryOutside S s ∪ (projectionPool S \ sliceAt S s0) := by
-    intro x hx
-    rw [mem_union, mem_sdiff]
-    rcases mem_union.mp hx with hx | hx
-    · obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
-      have hps : q.1 p ≠ s0 := (mem_filter.mp hp).2
-      have hws0 : ¬ Avoids s0 (w p) := by
-        intro h
-        rcases ht0 with h1 | ⟨p0, hp0⟩
-        · exact h p (by simp only [hw]; rw [StarCut.setPos_same, h1])
-        · have hne : p0 ≠ p := fun h => hps (h ▸ hp0)
-          exact h p0 (by simp only [hw]; rw [StarCut.setPos_other _ _ _ _ hne, hp0])
-      by_cases hP : w p ∈ projectionPool S
-      · exact Or.inr ⟨hP, fun h => hws0 (sliceAt_avoids S s0 h)⟩
-      · refine Or.inl (mem_sliceBdryOutside.mpr ⟨?_, ?_, ⟨q, hq, ?_⟩, hP⟩)
-        · intro i
-          by_cases hi : i = p
-          · subst hi; simp only [hw]; rw [StarCut.setPos_same]; exact hts
-          · simp only [hw]; rw [StarCut.setPos_other _ _ _ _ hi]; exact hqs i
-        · exact fun h => hP (sliceAt_subset_pool S s h)
-        · exact StarCut.adj_setPos _ _ _ _
-    · obtain ⟨-, rfl, h0⟩ := mem_filter.mp hx
-      exact Or.inr ⟨hqP, fun h => h0 (sliceAt_avoids S s0 h)⟩
-  have h1 := (hcard.trans (card_le_card hUsub)).trans (card_union_le _ _)
-  rw [card_sdiff_of_subset hsub0] at h1
-  have h2 := card_le_card hsub0
-  omega
+  by_cases hq0 : Avoids s0 q
+  · exact symbol_exclusion_avoids S hs hq hq0
+  · have hC := symbol_exclusion_contains S hq hq0
+    have h1 : 1 ≤ n - k - 1 := by omega
+    have h2 : k - 1 ≤ (k - 1) * (n - k - 1) := by
+      simpa using Nat.mul_le_mul_left (k - 1) h1
+    have hkC : k ≤ (k - 1) * (n - k - 1) + 1 := by omega
+    omega
 
 /-- Boundary words of one slice outside the pool: `Φ(x) + x - |P|`. -/
 lemma card_sliceBdryOutside_ge {N K : ℕ} (φ : ℕ → ℕ)
@@ -131,11 +286,15 @@ lemma card_sliceBdryOutside_ge {N K : ℕ} (φ : ℕ → ℕ)
   have h4 := card_le_card hsub
   omega
 
-/-- The coupled bound for a shape `l` whose first entry is some slice size. -/
+/-- The coupled bound for a shape `l` whose first entry is some slice size.
+The first (largest) slice keeps its own profile term `φ x0 + x0 - P`; every
+other occupied slice is raised to at least `K - (P - x0)`. -/
 def coupledList (N K R P : ℕ) (l : List ℕ) (φ : ℕ → ℕ) : ℕ :=
-  (N + 1 - K) * P - R +
-    ((l.map fun x => if x = 0 then 0 else max (φ x + x - P) (K - (P - l.headD 0))).sum -
-      (K - (P - l.headD 0)))
+  match l with
+  | [] => 0
+  | x0 :: rest =>
+    (N + 1 - K) * P - R + (φ x0 + x0 - P) +
+      (rest.map fun x => max (φ x + x - P) (K - (P - x0))).sum
 
 /-- Walk all shapes, pruning once `Σ φ` alone reaches the target. -/
 def walkWith (T : ℕ) (φ : ℕ → ℕ) (leaf : List ℕ → Bool) :
@@ -281,41 +440,74 @@ theorem coupledRung_sound {N K R T : ℕ} (hK : K + 2 ≤ N + 1) (φ : ℕ → �
     have h1 := of_decide_eq_true (List.all_eq_true.mp hleaf _ hi)
     rw [show l.headD 0 + (P - l.headD 0) = P by omega, ← hbound] at h1
     refine h1.trans (max_le hplain ?_)
-    set B := K - (P - l.headD 0) with hB
-    set g : ℕ → ℕ := fun x => if x = 0 then 0 else max (φ x + x - P) B with hg
     have hid := slice_identity S
     rw [hS, ← hP] at hid
-    rw [hid, coupledList, ← hB]
+    rw [hid]
+    clear_value l
+    obtain ⟨x0, rest, rfl⟩ := List.exists_cons_of_ne_nil hne
+    have hex0 : a s0 = x0 := by simpa using hs0
+    have hx0eq : (sliceAt S s0).card = x0 := by simpa [a] using hex0
+    have hx0P : x0 ≤ P := by
+      rw [← hx0eq]
+      exact Finset.card_le_card (sliceAt_subset_pool S s0)
+    have hx0pos : 0 < x0 := by
+      have h := (hmem x0 (by simp)).1
+      omega
+    change (N + 1 - K) * P - R + (φ x0 + x0 - P) +
+        (rest.map fun x => max (φ x + x - P) (K - (P - x0))).sum ≤
+      (N + 1 - K) * P - R + ∑ s : Fin (N + 1), (sliceBdryOutside S s).card
+    rw [Nat.add_assoc]
     refine Nat.add_le_add_left ?_ _
-    change (l.map g).sum - B ≤ _
-    rw [hmap g (by simp [hg]), tsub_le_iff_right]
-    have hhd : 0 < a s0 := by rw [hs0]; exact (hmem _ hhead).1
-    rw [← Finset.sum_erase_add univ _ (mem_univ s0),
-      ← Finset.sum_erase_add univ (fun s => (sliceBdryOutside S s).card) (mem_univ s0),
-      Nat.add_assoc]
-    refine Nat.add_le_add (Finset.sum_le_sum fun s hs => ?_) ?_
-    · have hss : s ≠ s0 := (mem_erase.mp hs).1
-      simp only [hg]
+    let g : ℕ → ℕ := fun x =>
+      if x = 0 then 0 else max (φ x + x - P) (K - (P - x0))
+    have hrest : (rest.map g).sum = ∑ s ∈ univ.erase s0, g (a s) := by
+      have hsum := hmap g (by simp [g])
+      rw [List.map_cons, List.sum_cons] at hsum
+      rw [← Finset.add_sum_erase univ (fun s => g (a s)) (mem_univ s0)] at hsum
+      rw [show a s0 = x0 from hex0] at hsum
+      omega
+    have hrest_bound : (rest.map g).sum ≤
+        ∑ s ∈ univ.erase s0, (sliceBdryOutside S s).card := by
+      rw [hrest]
+      refine Finset.sum_le_sum fun s hs => ?_
+      have hss : s ≠ s0 := (mem_erase.mp hs).1
+      simp only [g]
       split
       · exact Nat.zero_le _
       · rename_i h0
         have hpos : 0 < (sliceAt S s).card := Nat.pos_of_ne_zero h0
         refine max_le (card_sliceBdryOutside_ge φ hφ S s hpos) ?_
         have h2 := symbol_exclusion (by omega : K + 2 ≤ N + 1) S hss (card_pos.mp hpos)
-        have h3 : (sliceAt S s0).card = l.headD 0 := hs0
-        rw [← hP, h3] at h2
+        rw [← hP, hx0eq] at h2
         omega
-    · have h2 := card_sliceBdryOutside_ge φ hφ S s0 hhd
+    have hs0_bound : φ x0 + x0 - P ≤ (sliceBdryOutside S s0).card := by
+      have h2 := card_sliceBdryOutside_ge φ hφ S s0 (by rw [hx0eq]; exact hx0pos)
+      rw [hx0eq] at h2
       rw [← hP] at h2
-      simp only [hg]
-      rw [ite_eq_right (by omega)]
-      exact max_le (h2.trans (Nat.le_add_right _ _)) (Nat.le_add_left _ _)
+      exact h2
+    have hmapg_eq : (rest.map g).sum =
+        (rest.map fun x => max (φ x + x - P) (K - (P - x0))).sum := by
+      refine congrArg List.sum (List.map_congr_left fun x hx => ?_)
+      have hxne : x ≠ 0 := by
+        have h := (hmem x (by simp [hx])).1
+        omega
+      simp only [g, hxne, ite_false]
+    rw [hmapg_eq] at hrest_bound
+    calc
+      (φ x0 + x0 - P) +
+          (rest.map fun x => max (φ x + x - P) (K - (P - x0))).sum
+          ≤ (sliceBdryOutside S s0).card +
+              ∑ s ∈ univ.erase s0, (sliceBdryOutside S s).card :=
+            Nat.add_le_add hs0_bound hrest_bound
+      _ = ∑ s : Fin (N + 1), (sliceBdryOutside S s).card :=
+            Finset.add_sum_erase univ
+              (fun s : Fin (N + 1) => (sliceBdryOutside S s).card) (mem_univ s0)
 
 /-- `low94` raised at volumes `19..26` by the same bound one rung down. -/
 def low94' : ℕ → ℕ
-  | 19 => 145
-  | 20 => 152
-  | 21 => 156
+  | 19 => 148
+  | 20 => 155
+  | 21 => 159
   | 22 => 159
   | 23 => 165
   | 24 => 168
