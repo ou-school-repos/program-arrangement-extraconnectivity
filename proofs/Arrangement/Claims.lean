@@ -27,6 +27,7 @@ import Arrangement.SliceCascade
 import Arrangement.A94ProfileCascade
 import Arrangement.A105WindowBootstrap
 import Arrangement.A105BootstrapWalk
+import Arrangement.A105SymbolExclusion
 import Arrangement.DiagnosabilityBridge
 import Arrangement.DiagnosabilityInstances
 import Arrangement.SemicubeKappa
@@ -1602,6 +1603,13 @@ theorem kappa25_A105_ge_298_of_window_26_32
     (298 : ℕ∞) ≤ Arrangement.ExtraConnectivity.kappa 25 10 5 :=
   Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_32 h
 
+/-- **`κ₂₅(A(10,5)) ≥ 298` is reduced to the profile window `[26,30]`**
+(symbol-exclusion bound for `r = 31, 32`). -/
+theorem kappa25_A105_ge_298_of_window_26_30
+    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 30 → 298 ≤ boundary_profile r 10 5) :
+    (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
+  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_30 h
+
 /-- **Certified `A(9,4)` profile lower bound** on volumes 22 through 1512. -/
 theorem boundary_profile_A94_ge_107_of_range {r : ℕ}
     (hrlo : 22 ≤ r) (hrhi : r ≤ 1512) :
@@ -1673,6 +1681,16 @@ theorem exact_diagnosability_binary_nonplateau {n k g : ℕ}
       (Arrangement.Diagnosability.kappaG (Ank n k) g + g) :=
   Arrangement.DiagnosabilityInstances.exact_diagnosability_binary_nonplateau
     hk hn hn2 hg hne hslack hV
+
+/-- **Plateau diagnosability jump.** At `g = 2^k - 2` the exact PMC `g`-extra
+conditional diagnosability of `A(n,k)` is `κ_g + g + 1`. -/
+theorem exact_diagnosability_binary_plateau_jump {n k : ℕ}
+    (hk : 3 ≤ k) (hslack : (2 ^ k * k) ^ 4 ≤ n - k)
+    (hV : 2 * (hamming_profile (2 ^ k) n k + 2 ^ k - 1) <
+      Fintype.card (ArrVertex n k)) :
+    Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank n k) (2 ^ k - 2)
+      (Arrangement.Diagnosability.kappaG (Ank n k) (2 ^ k - 2) + (2 ^ k - 2) + 1) :=
+  Arrangement.DiagnosabilityInstances.exact_diagnosability_binary_plateau_jump hk hslack hV
 
 /-- **PARTIAL-STAR PMC DIAGNOSABILITY.** A partial star of size `g + 1`
 attaining `κ_g(A(n,k))` through its open neighborhood gives exact

@@ -107,6 +107,7 @@ lean_lib «Proofs» where
     `Arrangement.A94ProfileCascade,
     `Arrangement.A105WindowBootstrap,
     `Arrangement.A105BootstrapWalk,
+    `Arrangement.A105SymbolExclusion,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,

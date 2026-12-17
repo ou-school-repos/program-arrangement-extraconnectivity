@@ -100,9 +100,11 @@ In the binary range, combining the formal PMC bridge with the unconditional
 exact $\kappa_g$ theorem gives $t_g(A(n,k))=\kappa_g(A(n,k))+g$ for every
 non-plateau volume $g+1\le2^k$ ($g+1\ne2^k-1$) at large slack and vertex
 count, including arbitrarily large $g$ and the cube volume $g=2^k-1$
-(\texttt{exact\_diagnosability\_binary\_nonplateau}). The plateau volume
-$g=2^k-2$ is the cube-completion jump case and is not covered by the
-Hamming-ball witness of size $g+1$.
+(\texttt{exact\_diagnosability\_binary\_nonplateau}). At the plateau volume
+$g=2^k-2$ the value jumps to $t_g(A(n,k))=\kappa_g(A(n,k))+g+1$
+(\texttt{exact\_diagnosability\_binary\_plateau\_jump}): no set of size
+$2^k-1$ or $2^{k+1}-2$ has boundary as small as $\kappa_g$, and the cube $Q_k$
+gives the matching indistinguishable pair.
 
 The literal equality $\kappa_g(A(n,k))=\min_{g+1\le r\le2^d}H_{n,k}(r)$ holds
 for $k=2$ for every $n$, but it is \emph{false for every $k\ge6$}: at
@@ -110,9 +112,9 @@ $(n,g)=(2k,k^2)$ the full star is smaller than every Hamming candidate in the
 range. The Lean proof shows that the Hamming profile increases through
 $2^k-1$ and that its sole final cube-completion drop still leaves
 $H_{2k,k}(2^k)>H_{2k,k}(k^2+1)$, while the star boundary is smaller. The base
-instance $(n,k,g)=(11,6,30)$, where the closed radius-one star $S$ centered at
-any vertex has
-size $|S|=1+6\cdot5=31=g+1$ and external boundary
+instance $(n,k,g)=(11,6,30)$ demonstrates the gap: the closed radius-one star
+$S$ centered at any vertex has size $|S|=1+6\cdot5=31=g+1$ and external
+boundary
 \[
   |N(S)|=\frac12 k(k-1)m(m+1)=\frac12\cdot6\cdot5\cdot5\cdot6=450,
 \]
@@ -165,20 +167,19 @@ and
 \[
   \Phi_{10,5}(r)\ge298\qquad(33\le r\le60).
 \]
-Consequently $\kappa_{25}(A(10,5))\ge298$ reduces to the profile bounds on
-the much smaller window $26\le r\le32$
-(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_32}). The remaining open
-volumes are therefore $26\le r\le32$. A separate bottom-up C++ calculation
-suggests the sharper bound $\Phi_{9,4}(q)\ge173$ on $27\le q\le60$ and, from
-it, a plain-recursion minimum of $299$ at $r=33$ for $A(10,5)$; this
-calculation is not part of the Lean certificate. Feeding local-search upper
-bounds for $\Phi_{9,4}$ into the recursion is useful as an optimistic
-diagnostic: it closes every plain-recursion state at $r=31,32$, but leaves
-$468$ states open on $26\le r\le30$. Since these inputs are upper bounds on
-the true profile, the result at $31,32$ identifies a promising target, not a
-proof; the five lower volumes appear to require a finer slice state tracking
-symbol overlap with the shared projection pool. No spectral-tail argument
-beyond this window is needed for the cascade reduction.
+Plain recursion alone leaves $26\le r\le32$. The volumes $31$ and $32$ follow
+from one further constraint. Let $P$ be the projection pool and $Q_{s_0}$ a
+slice. A pool word using the symbol $s_0$ is not in $Q_{s_0}$, so there are at
+most $\lvert P\rvert-\lvert Q_{s_0}\rvert$ such words, while each vertex of another slice has
+four neighbors using $s_0$. Hence every other occupied slice keeps at least
+$4-(\lvert P\rvert-\lvert Q_{s_0}\rvert)$ boundary words outside the pool
+(\texttt{symbol\_exclusion}, for general $N,K$). With the same
+$\Phi_{9,4}$ table this gives $\Phi_{10,5}(r)\ge298$ for $r=31,32$, so
+$\kappa_{25}(A(10,5))\ge298$ reduces to the window $26\le r\le30$
+(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_30}). The combined bound still
+leaves $168$ slice shapes open there, only three of them at $r=30$
+(\texttt{scripts/a105\_coupled\_bound.py}). No spectral-tail argument beyond
+this window is needed for the cascade reduction.
 \end{problem}
 
 These problems meet at the slicing framework. A dimension-uniform bound on
