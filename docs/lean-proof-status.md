@@ -61,6 +61,11 @@ hypotheses.
 - No general exact formula for `\Phi_{n,k}(R)` is known from this development.
 - No theorem says the Hamming ball minimizes boundary for every feasible
   `(n,k,R)`; computational counterexamples rule out that blanket claim.
+- The literal finite-alphabet Hamming-ball formula for `κ_g(A(n,k))` is proved
+  for `k = 2` and has a proved upper bound for every `k ≥ 3`, but it is false
+  for every `k ≥ 6` (`not_generalKappaConjectureAt_two_mul`, already at
+  `(n,g)=(11,6,30)` and `(2k,k²)` generally). Pure Hamming optimality remains
+  open for `3 ≤ k ≤ 5`; `A(10,5)` is the benchmark.
 - The connected-pattern catalogue in `src/arrangement.cpp` is computational, and
   does not certify the unrestricted profile. The small-profile enumerator
   results are also computational certificates, not Lean theorems.
@@ -92,6 +97,14 @@ hypotheses.
   `A(n,k)`, and non-star families are still not in Lean.
 - The full characterization of intermediate `(D,X,budget)` phases is not
   formalized in Lean.
+
+The PMC diagnosability bridge is now in the default `Proofs` library:
+`DiagnosabilityBridge.lean` weakens the closed-neighborhood hypothesis to the
+single attaining witness `S`, wires it to `ArrVertex n k` using connectivity of
+the Hamming-ball far region (`k ≥ 3`, `n ≥ k + 2`), and is instantiated at
+`A(4,3)` (`exact_gExtraDiagnosability_A_4_3`, giving `t̃₀(A(4,3)) = 3`). The
+unconditional `A(10,5)` cascade (`SliceCascade.lean`) and its `A(9,4)` profile
+bound (`A94ProfileCascade.lean`) are likewise in the default library.
 
 ## Research modules (not in the capstone)
 

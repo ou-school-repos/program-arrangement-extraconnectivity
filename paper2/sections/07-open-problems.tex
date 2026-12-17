@@ -98,8 +98,13 @@ The same pair $N(S),N[S]$ drives the diagnosability results of Xu et al., who
 obtain $t_g=\kappa_g+g$ for $g\le3$~\cite[Theorems~4--6]{xu2016arrangement}.
 
 The literal equality $\kappa_g(A(n,k))=\min_{g+1\le r\le2^d}H_{n,k}(r)$ holds
-for $k=2$ for every $n$, but it is \emph{false for $k\ge6$}. At
-$(n,k,g)=(11,6,30)$, the closed radius-one star $S$ centered at any vertex has
+for $k=2$ for every $n$, but it is \emph{false for every $k\ge6$}: at
+$(n,g)=(2k,k^2)$ the full star is smaller than every Hamming candidate in the
+range. The Lean proof shows that the Hamming profile increases through
+$2^k-1$ and that its sole final cube-completion drop still leaves
+$H_{2k,k}(2^k)>H_{2k,k}(k^2+1)$, while the star boundary is smaller. The base
+instance $(n,k,g)=(11,6,30)$, where the closed radius-one star $S$ centered at
+any vertex has
 size $|S|=1+6\cdot5=31=g+1$ and external boundary
 \[
   |N(S)|=\frac12 k(k-1)m(m+1)=\frac12\cdot6\cdot5\cdot5\cdot6=450,

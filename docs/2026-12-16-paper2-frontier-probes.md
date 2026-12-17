@@ -37,7 +37,7 @@ the resulting `kappa_g` plateau theorem remain unformalized.
 ## 3. `A(10,5)` lower bound and the unconditional slice cascade
 
 The three-level heavy/light cascade `A(9,4) -> A(8,3) -> A(7,2)` is now
-formalized in `proofs/Arrangement/SliceCascade.lean` (Research library). With
+formalized in `proofs/Arrangement/SliceCascade.lean` (Proofs library). With
 heavy-slice thresholds `107 -> 36 -> 14`, the proved chain gives:
 
 - `a72_cascade_data`: for `|F| <= 13` in `A(7,2)`, the component complement has

@@ -103,6 +103,9 @@ lean_lib «Proofs» where
     `Arrangement.GeneralKappa,
     `Arrangement.GeneralKappaUpper,
     `Arrangement.StarPhaseTransition,
+    `Arrangement.SliceCascade,
+    `Arrangement.A94ProfileCascade,
+    `Arrangement.DiagnosabilityBridge,
     `Arrangement.BaseConnectivity,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,
@@ -142,8 +145,6 @@ lean_lib «Research» where
     `Arrangement.A105ProfileClosureResearch,
     `Arrangement.A105ResidualBridgeResearch,
     `Arrangement.A105SizeCap,
-    `Arrangement.SliceCascade,
-    `Arrangement.A94ProfileCascade,
     `Arrangement.A94StateUniquenessResearch,
     `Arrangement.RootedLayerArithmeticResearch,
     `Arrangement.RootedBoundsResearch,
@@ -153,7 +154,6 @@ lean_lib «Research» where
     `Arrangement.FaultResilienceArithmeticResearch,
     `Arrangement.FiberCascadeResearch,
     `Arrangement.ProductShellabilityResearch,
-    `Arrangement.DiagnosabilityBridge,
     `Arrangement.ClaimsResearch,
   ]
 

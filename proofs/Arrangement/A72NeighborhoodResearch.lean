@@ -37,8 +37,7 @@ lemma lineFirst_card (a : Fin 7) : (lineFirst a).card = 6 := by
       simp only [Finset.mem_coe, Finset.mem_erase, Finset.mem_univ, and_true] at hb
       let v : V72 := ⟨fun i => if i = i0 then a else b, by
         intro p q hpq
-        fin_cases p <;> fin_cases q <;> simp [i0, i1] at hpq ⊢
-        all_goals try rfl
+        fin_cases p <;> fin_cases q <;> simp [i0] at hpq ⊢
         · exfalso; exact hb hpq.symm
         · exfalso; exact hb hpq⟩
       refine ⟨v, ?_, ?_⟩
@@ -70,14 +69,13 @@ lemma lineSecond_card (b : Fin 7) : (lineSecond b).card = 6 := by
       simp only [Finset.mem_coe, Finset.mem_erase, Finset.mem_univ, and_true] at ha
       let v : V72 := ⟨fun i => if i = i0 then a else b, by
         intro p q hpq
-        fin_cases p <;> fin_cases q <;> simp [i0, i1] at hpq ⊢
-        all_goals try rfl
+        fin_cases p <;> fin_cases q <;> simp [i0] at hpq ⊢
         · exfalso; exact ha hpq
         · exfalso; exact ha hpq.symm⟩
       refine ⟨v, ?_, ?_⟩
       · simp only [Finset.mem_coe, lineSecond, Finset.mem_filter, Finset.mem_univ, true_and]
         simp [v, i0, i1]
-      · simp [v, i0, i1]
+      · simp [v, i0]
   rw [hbij, Finset.card_erase_of_mem (Finset.mem_univ b)]; simp
 
 def firstVals (Q : Finset V72) : Finset (Fin 7) :=
@@ -746,13 +744,11 @@ theorem A72_four_set_degree_ge3_boundary_ge_20
   have hp1 : 1 ≤ (firstVals Q).card := by
     apply Finset.card_pos.mpr
     refine ⟨v.val i0, ?_⟩
-    change v.val i0 ∈ firstVals Q
     rw [firstVals, Finset.mem_filter]
     exact ⟨Finset.mem_univ _, v, hvQ, rfl⟩
   have hs1 : 1 ≤ (secondVals Q).card := by
     apply Finset.card_pos.mpr
     refine ⟨v.val i1, ?_⟩
-    change v.val i1 ∈ secondVals Q
     rw [secondVals, Finset.mem_filter]
     exact ⟨Finset.mem_univ _, v, hvQ, rfl⟩
   -- need hvQ in erase_union_card_deg; adjust lemma signature? We'll patch by passing hvQ after
@@ -792,7 +788,7 @@ avoided symbol. -/
 def dummy72 : V72 :=
   ⟨fun i => if i = i0 then ⟨0, by decide⟩ else ⟨1, by decide⟩, by
     intro p q hpq
-    fin_cases p <;> fin_cases q <;> simp [i0, i1] at hpq ⊢⟩
+    fin_cases p <;> fin_cases q <;> simp [i0] at hpq ⊢⟩
 
 end
 end Arrangement

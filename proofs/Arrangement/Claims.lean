@@ -23,6 +23,9 @@ import Arrangement.SemicubePlateau
 import Arrangement.GeneralKappa
 import Arrangement.GeneralKappaUpper
 import Arrangement.StarPhaseTransition
+import Arrangement.SliceCascade
+import Arrangement.A94ProfileCascade
+import Arrangement.DiagnosabilityBridge
 import Arrangement.SemicubeKappa
 import Arrangement.SemicubeKappaTwo
 import Arrangement.XiTwoThirds
@@ -65,8 +68,8 @@ declaration, so the compiler checks that the digest says what the proofs prove.
 Nothing is assumed: there are no axioms and no `sorry`, and `ProofAudit.lean`
 re-checks that each claim here has no `sorryAx` in its dependency closure.
 
-Companion file `ClaimsResearch.lean` covers the `Research` library (exact
-slice/profile arithmetic behind `A(10,5)` and the shellability inputs) and the
+Companion file `ClaimsResearch.lean` covers the remaining `Research` library
+(exact slice/profile arithmetic behind `A(10,5)` and shellability inputs) and the
 `Refuted` library (statements shown false).
 
 ## Vocabulary (defined elsewhere; read these first)
@@ -1559,6 +1562,130 @@ theorem general_kappa_upper {n k g : ℕ} (hk : 3 ≤ k) (hn : k + 1 ≤ n) :
       ⨅ r ∈ Finset.Icc (g + 1) (2 ^ min k (n - k)), (hamming_profile r n k : ℕ∞) :=
   Arrangement.GeneralUpper.kappa_le_general_min hk hn
 
+/-- **Unconditional cascade remainder bound for `A(10,5)`.** -/
+theorem a105_cascade_remainder_cap :
+    ∀ F : Finset (ArrVertex 10 5), F.card ≤ 297 →
+      ∃ z ∈ Finset.univ \ F,
+        (Arrangement.Cascade.remSet F z).card ≤ 60 :=
+  Arrangement.Cascade.a105_cascade_remainder_cap
+
+/-- The cascade reduces the `A(10,5)` lower bound to the certified profile
+window `[26,60]`. -/
+theorem kappa25_A105_ge_298_of_profile_window
+    (hprof : ∀ r : ℕ, 26 ≤ r → r ≤ 60 → 298 ≤ boundary_profile r 10 5) :
+    (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
+  Arrangement.Cascade.kappa25_A105_ge_298_of_profile_window hprof
+
+/-- **Certified `A(9,4)` profile lower bound** on volumes 22 through 1512. -/
+theorem boundary_profile_A94_ge_107_of_range {r : ℕ}
+    (hrlo : 22 ≤ r) (hrhi : r ≤ 1512) :
+    107 ≤ boundary_profile r 9 4 :=
+  Arrangement.Cascade.boundary_profile_A94_ge_107_of_range hrlo hrhi
+
+/-- Generic PMC diagnosability theorem with the residual condition required
+only for the particular attaining witness. -/
+theorem exact_gExtraDiagnosability_bridge
+    {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} {g : ℕ}
+    (hV : 2 * (Arrangement.Diagnosability.kappaG G g + g) < Fintype.card V)
+    (hW : ∃ S : Finset V,
+      Arrangement.Diagnosability.IsConnectedSet G S ∧ S.card = g + 1 ∧
+        (Arrangement.Diagnosability.openNbr G S).card =
+          Arrangement.Diagnosability.kappaG G g ∧
+        Arrangement.Diagnosability.IsConnectedSet G
+          (Finset.univ \ Arrangement.Diagnosability.closedNbr G S) ∧
+        g < (Finset.univ \ Arrangement.Diagnosability.closedNbr G S).card) :
+    Arrangement.Diagnosability.IsExactGExtraDiagnosability G g
+      (Arrangement.Diagnosability.kappaG G g + g) :=
+  Arrangement.Diagnosability.exact_diagnosability_eq_kappa_add_g hV hW
+
+/-- The generic minimum `kappaG` agrees with the arrangement-graph `kappa`
+at any finite attained value. -/
+theorem kappaG_Ank_eq_of_eq_kappa {n k g : ℕ} {F : Finset (ArrVertex n k)}
+    (hF : ExtraConnectivity.IsGExtraCut F g)
+    (hk : ExtraConnectivity.kappa g n k = (F.card : ℕ∞)) :
+    Arrangement.Diagnosability.kappaG (Ank n k) g = F.card :=
+  Arrangement.Diagnosability.kappaG_Ank_eq_of_eq_kappa hF hk
+
+/-- The complement of the closed neighborhood of the Hamming ball
+`hamming_ball_subset r n k d` is connected and has more than `r - 1` vertices
+when `k ≥ 3` and `n ≥ k + 2`. -/
+theorem hamming_ball_closedNbr_condition {n k d r : ℕ}
+    (hk : 3 ≤ k) (hn : k + 2 ≤ n) (hdk : d ≤ k) (hnk : k + d ≤ n)
+    (hr : 1 ≤ r) (hrd : r ≤ 2 ^ d)
+    (hcard : (hamming_ball_subset r n k d hdk hnk).card = r) :
+    Arrangement.Diagnosability.IsConnectedSet (Ank n k)
+        (Finset.univ \ Arrangement.Diagnosability.closedNbr (Ank n k)
+          (hamming_ball_subset r n k d hdk hnk)) ∧
+      r - 1 < (Finset.univ \ Arrangement.Diagnosability.closedNbr (Ank n k)
+        (hamming_ball_subset r n k d hdk hnk)).card :=
+  Arrangement.Diagnosability.hamming_ball_closedNbr_condition hk hn hdk hnk hr hrd hcard
+
+/-- **HAMMING-BALL PMC DIAGNOSABILITY.** If the Hamming-ball boundary at
+`r = g + 1` realizes `κ_g(A(n,k))` for `k ≥ 3`, `n ≥ k + 2`, then the exact
+PMC `g`-extra conditional diagnosability is `κ_g(A(n,k)) + g`. -/
+theorem exact_diagnosability_hamming_ball {n k g : ℕ}
+    (hk : 3 ≤ k) (hn : k + 2 ≤ n)
+    (hcond : can_embed_hypercube (g + 1) n k)
+    (hmin : ExtraConnectivity.kappa g n k =
+      (hamming_profile (g + 1) n k : ℕ∞))
+    (hV : 2 * (hamming_profile (g + 1) n k + g) < Fintype.card (ArrVertex n k)) :
+    Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank n k) g
+      (Arrangement.Diagnosability.kappaG (Ank n k) g + g) :=
+  Arrangement.Diagnosability.exact_diagnosability_hamming_ball hk hn hcond hmin hV
+
+/-- **PARTIAL-STAR PMC DIAGNOSABILITY.** A partial star of size `g + 1`
+attaining `κ_g(A(n,k))` through its open neighborhood gives exact
+`g`-extra conditional diagnosability `κ_g(A(n,k)) + g`. -/
+theorem exact_diagnosability_partialStar {n k g : ℕ}
+    (hk : 3 ≤ k) (hkn : k < n) {v : ArrVertex n k}
+    {S : Finset (ArrVertex n k)} (hS : StarCut.PartialStar v S)
+    (hScard : S.card = g + 1)
+    (hopen : (Arrangement.Diagnosability.openNbr (Ank n k) S).card =
+      Arrangement.Diagnosability.kappaG (Ank n k) g)
+    (hV : 2 * (Arrangement.Diagnosability.kappaG (Ank n k) g + g) <
+      Fintype.card (ArrVertex n k)) :
+    Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank n k) g
+      (Arrangement.Diagnosability.kappaG (Ank n k) g + g) :=
+  Arrangement.Diagnosability.exact_diagnosability_partialStar hk hkn hS hScard hopen hV
+
+/-- **Instantiated exact PMC diagnosability at `A(4,3)`:** the zero-extra
+conditional diagnosability is `3`, matching `κ₀(A(4,3)) = 3`. -/
+theorem exact_gExtraDiagnosability_A_4_3 :
+    Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank 4 3) 0 3 := by
+  let v : ArrVertex 4 3 := Arrangement.A43.v43 0
+  have hPS : StarCut.PartialStar v ({v} : Finset (ArrVertex 4 3)) := by
+    constructor
+    · simp [v]
+    · intro u hu
+      rw [Finset.mem_singleton] at hu
+      exact Or.inl hu
+  have hFcard : (StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card = 3 := by
+    simpa [v] using Arrangement.A43.card_boundary_singleton_v43_zero
+  have hF : ExtraConnectivity.IsGExtraCut
+      (StarCut.boundary ({v} : Finset (ArrVertex 4 3))) 0 :=
+    ExtraConnectivity.star_boundary_isGExtraCut (by decide) (by decide) hPS 0 (by simp)
+  have hk : ExtraConnectivity.kappa 0 4 3 =
+      ((StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card : ℕ∞) := by
+    rw [Arrangement.A43.kappa_zero_A43, hFcard]
+    norm_num
+  have hKG : Arrangement.Diagnosability.kappaG (Ank 4 3) 0 =
+      (StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card :=
+    Arrangement.Diagnosability.kappaG_Ank_eq_of_eq_kappa hF hk
+  have hopen : (Arrangement.Diagnosability.openNbr (Ank 4 3) {v}).card =
+      Arrangement.Diagnosability.kappaG (Ank 4 3) 0 := by
+    rw [Arrangement.Diagnosability.openNbr_Ank_eq_boundary, hKG]
+  have hcardV : Fintype.card (ArrVertex 4 3) = 24 := by
+    rw [card_arrVertex_eq]
+    norm_num [Nat.descFactorial]
+  have hV : 2 * (Arrangement.Diagnosability.kappaG (Ank 4 3) 0 + 0) <
+      Fintype.card (ArrVertex 4 3) := by
+    rw [hKG, hFcard, hcardV]
+    norm_num
+  have hExact := Arrangement.Diagnosability.exact_diagnosability_partialStar
+    (by decide) (by decide) hPS (by simp) hopen hV
+  simpa [hKG, hFcard] using hExact
+
 /-- **General full-star upper bound.** For `3 ≤ k < n` and `g ≤ k(n-k)`,
 `κ_g(A(n,k)) ≤ binom(k,2)(n-k)(n-k+1)`. -/
 theorem general_kappa_star_upper {n k g : ℕ} (hk : 3 ≤ k) (hkn : k < n)
@@ -1572,6 +1699,12 @@ theorem general_kappa_star_upper {n k g : ℕ} (hk : 3 ≤ k) (hkn : k < n)
 theorem general_kappa_conjecture_false :
     ¬ Arrangement.GeneralKappaConjecture :=
   Arrangement.GeneralPhase.not_generalKappaConjecture
+
+/-- **Dimension-uniform refutation.** For every `k ≥ 6`, the Hamming lower
+envelope fails at `A(2k,k)` for `g = k²`; the radius-one star is smaller. -/
+theorem general_kappa_conjecture_fails_for_each_k {k : ℕ} (hk : 6 ≤ k) :
+    ¬ Arrangement.GeneralKappaConjectureAt (2 * k) k (k * k) :=
+  Arrangement.GeneralPhase.not_generalKappaConjectureAt_two_mul hk
 
 namespace OpenProblems
 

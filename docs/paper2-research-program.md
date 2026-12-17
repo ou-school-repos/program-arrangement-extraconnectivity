@@ -93,9 +93,11 @@ program: the large proofs and the unresolved slope problem remain in scope.
    critical-slack threshold `m_crit(K,g)`; pure Hamming optimality remains open
    for `3≤K≤5`, with `A(10,5)` (`298` versus star `300`) the benchmark. A
    generic PMC conditional-diagnosability bridge from `κ_g` is formalized in
-   `Arrangement/DiagnosabilityBridge.lean` (Research library): the exact formula
-   `κ_g+g` follows from a closed-neighborhood connectivity hypothesis and an
-   attained `g+1`-witness, without specializing to arrangement graphs.
+   `Arrangement/DiagnosabilityBridge.lean` (Proofs library): the exact formula
+   `κ_g+g` follows from the connectivity of `V \ N[S]` for the single attaining
+   witness `S` (`r* = g+1`), and is wired to `ArrVertex n K` via the
+   Hamming-ball far region. It is instantiated concretely at `A(4,3)`
+   (`exact_gExtraDiagnosability_A_4_3`).
 
 ## Theorem 2.4 and all-volume attainment: completed
 

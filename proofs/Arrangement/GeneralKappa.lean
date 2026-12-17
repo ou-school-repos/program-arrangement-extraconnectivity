@@ -8,9 +8,9 @@ For `d = min k (n-k)` (the largest cube that embeds with fresh symbols) and
 `g + 1 ≤ 2^d`, the Hamming-dominance question asks whether `κ_g(A(n,k))` is the
 least Hamming-ball boundary `hamming_profile r n k` over `g+1 ≤ r ≤ 2^d`. The
 minimum over `r` matters: the profile falls when `r` completes a `k`-cube. The
-universal version is refuted at `(n,k,g) = (11,6,30)` by the full-star cut;
-the question remains open in dimensions and parameter ranges not covered by
-proved results or that counterexample.
+universal version is refuted for every `k ≥ 6`: at `(n,g) = (2k,k²)`, the
+full-star cut lies strictly below every Hamming candidate in the range. The
+question remains open for `3 ≤ k ≤ 5` outside proved parameter ranges.
 
 `A(10,5)`, `g = 25` is one instance (value `298`). The case `k = 2` is proved
 here for every `n`, and `GeneralKappaUpper.lean` proves `≤` for `k ≥ 3`. Evidence for the lower bound at `k = 3, 4` is a local search

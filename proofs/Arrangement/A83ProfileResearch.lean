@@ -15,13 +15,6 @@ lemma sliceBoundary_empty83 {n k : ℕ} (s : Fin n) :
   ext w
   simp [sliceBoundary]
 
-local notation "V72'" => ArrVertex 7 2
-
-def dummy72' : V72' :=
-  ⟨fun i => if i = (⟨0, by decide⟩ : Fin 2) then ⟨0, by decide⟩ else ⟨1, by decide⟩, by
-    intro p q hpq
-    fin_cases p <;> fin_cases q <;> simp at hpq ⊢⟩
-
 lemma removeWord_mem_restrictFinset83 {m k : ℕ} (s : Fin (m + 1))
     (Q : Finset (ArrVertex (m + 1) k)) (hQ : ∀ q ∈ Q, Avoids s q)
     {q : ArrVertex (m + 1) k} (hq : q ∈ Q) :
@@ -143,14 +136,14 @@ lemma singleton_slice_cap_le_two
     (hcard0 : (sliceAt S s0).card = 4)
     (hP4 : (projectionPool S).card = 4)
     (hmax : ∀ v ∈ restrictFinset s0 (sliceAt S s0)
-      (fun q hq => sliceAt_avoids S s0 hq),
+      (fun _q hq => sliceAt_avoids S s0 hq),
       ((restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq)).filter
+        (fun _q hq => sliceAt_avoids S s0 hq)).filter
           (fun w => arr_adjacent v w)).card ≤ 2) :
     (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card ≤ 2 := by
   let Q0 := sliceAt S s0
   let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid
   have hQeqPool : Q0 = projectionPool S := by
     apply Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s0)
@@ -201,7 +194,7 @@ lemma singleton_slice_cap_le_two
     have hwQ : w ∈ Q := removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hqQ0
     have hmap_le : (sliceBoundary s Qs ∩ projectionPool S).card ≤
         (Q.filter (fun u => arr_adjacent w u)).card := by
-      let dummy : V72 := dummy72'
+      let dummy : V72 := dummy72
       let f : ArrVertex 8 2 → V72 := fun x =>
         if h : Avoids s0 x then removeWord s0 x h else dummy
       apply Finset.card_le_card_of_injOn f
@@ -213,7 +206,7 @@ lemma singleton_slice_cap_le_two
         have hxavoid0 : Avoids s0 x := sliceAt_avoids S s0 hxQ0
         have hx'Q : f x ∈ Q := by
           dsimp only [f]
-          rw [dif_pos hxavoid0]
+          rw [dite_eq_left hxavoid0]
           exact removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hxQ0
         have hxBdata := mem_sliceBoundary_iff.mp hxB
         obtain ⟨b, hbQs, hbadj⟩ := hxBdata.2.2
@@ -231,7 +224,7 @@ lemma singleton_slice_cap_le_two
         apply Finset.mem_filter.mpr
         refine ⟨hx'Q, ?_⟩
         dsimp only [f]
-        rw [dif_pos hxavoid0]
+        rw [dite_eq_left hxavoid0]
         exact hxadj
       · intro x hx y hy heq
         have hxI := Finset.mem_inter.mp hx
@@ -245,7 +238,7 @@ lemma singleton_slice_cap_le_two
           have hyQ0 : y ∈ Q0 := by rw [hQeqPool]; exact hyPool
           exact sliceAt_avoids S s0 hyQ0
         dsimp only [f] at heq
-        rw [dif_pos hxavoid0, dif_pos hyavoid0] at heq
+        rw [dite_eq_left hxavoid0, dite_eq_left hyavoid0] at heq
         calc
           x = addWord s0 (removeWord s0 x hxavoid0) :=
             (addWord_removeWord s0 x hxavoid0).symm
@@ -269,7 +262,7 @@ theorem A83_state_4_1_P4_ge_43
     intro h; rw [h] at hs1card; simp at hs1card
   let Q0 := sliceAt S s0
   let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid
   have hQcard : Q.card = 4 := by
     dsimp only [Q]
@@ -296,7 +289,7 @@ theorem A83_state_4_1_P4_ge_43
       intro s hpos
       exact (phi72_sound _ hpos).trans
         (profile_le_sliceBoundary s (sliceAt S s)
-          (fun q hq => sliceAt_avoids S s hq))
+          (fun _q hq => sliceAt_avoids S s hq))
     have hbound := cappedBoundLabel_le_external_neighbors_of_slice_bound
       (N := 7) (K := 2) (R := 5) (P := 4) S hS hP4.symm phi72 hφ cap hcap
     let a : Fin 8 → ℕ := fun s => (sliceAt S s).card
@@ -332,7 +325,7 @@ theorem A83_state_4_1_P4_ge_43
               4 ((sliceAt S s).card) (cap s)))
       omega
     exact hval.trans hbound
-  · push_neg at hmax
+  · push Not at hmax
     obtain ⟨v, hvQ, hvdeg_not⟩ := hmax
     have hvdeg : 3 ≤ (Q.filter (fun w => arr_adjacent v w)).card := by omega
     have hQout : 20 ≤ external_neighbors Q :=
@@ -363,7 +356,7 @@ theorem A83_state_4_1_P4_ge_43
       · subst s
         dsimp only [φ']
         rw [hs0card]
-        simp only [show (4 : ℕ) = 4 by rfl, ite_true]
+        simp only [ite_true]
         exact hsliceQ0
       · have hs_card1 : (sliceAt S s).card = 1 := by
           have hpos1 : 1 ≤ (sliceAt S s).card := hpos
@@ -402,7 +395,7 @@ theorem A83_state_4_1_P4_ge_43
         have hp : phi72 1 ≤ boundary_profile 1 7 2 :=
           phi72_sound 1 (by decide)
         have hprof' := profile_le_sliceBoundary s1 (sliceAt S s1)
-          (fun q hq => sliceAt_avoids S s1 hq)
+          (fun _q hq => sliceAt_avoids S s1 hq)
         rw [hs1card] at hprof'
         exact hp.trans hprof'
     have hbound := cappedBoundLabel_le_external_neighbors_of_slice_bound
@@ -660,15 +653,15 @@ lemma sliceBoundary_inter_pool_le_two_mul
     (hcard0 : (sliceAt S s0).card = 4)
     (hP4 : (projectionPool S).card = 4)
     (hmax : ∀ v ∈ restrictFinset s0 (sliceAt S s0)
-      (fun q hq => sliceAt_avoids S s0 hq),
+      (fun _q hq => sliceAt_avoids S s0 hq),
       ((restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq)).filter
+        (fun _q hq => sliceAt_avoids S s0 hq)).filter
           (fun w => arr_adjacent v w)).card ≤ 2) :
     (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card ≤
       2 * (sliceAt S s).card := by
   let Q0 := sliceAt S s0
   let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid
   have hQeqPool : Q0 = projectionPool S := by
     apply Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s0)
@@ -689,13 +682,13 @@ lemma sliceBoundary_inter_pool_le_two_mul
         have hbQ0 : b ∈ Q0 := by rw [hQeqPool]; exact hbPool
         have hbavoid : Avoids s0 b := sliceAt_avoids S s0 hbQ0
         dsimp only [g]
-        rw [dif_pos hbavoid]
+        rw [dite_eq_left hbavoid]
         have hwbQ : removeWord s0 b hbavoid ∈ Q :=
           removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hbQ0
         exact hmax (removeWord s0 b hbavoid) hwbQ
       _ = 2 * Qs.card := by simp [Nat.mul_comm]
   have hmap_le : (sliceBoundary s Qs ∩ projectionPool S).card ≤ T.card := by
-    let dummy : V72 := dummy72'
+    let dummy : V72 := dummy72
     let f : ArrVertex 8 2 → V72 := fun x =>
       if h : Avoids s0 x then removeWord s0 x h else dummy
     apply Finset.card_le_card_of_injOn f
@@ -707,7 +700,7 @@ lemma sliceBoundary_inter_pool_le_two_mul
       have hxavoid0 : Avoids s0 x := sliceAt_avoids S s0 hxQ0
       have hx'Q : f x ∈ Q := by
         dsimp only [f]
-        rw [dif_pos hxavoid0]
+        rw [dite_eq_left hxavoid0]
         exact removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hxQ0
       have hxBdata := mem_sliceBoundary_iff.mp hxB
       obtain ⟨b, hbQs, hbadj⟩ := hxBdata.2.2
@@ -723,9 +716,9 @@ lemma sliceBoundary_inter_pool_le_two_mul
         rw [Finset.mem_biUnion]
         refine ⟨b, hbQs, ?_⟩
         dsimp only [g]
-        rw [dif_pos hbavoid0]
+        rw [dite_eq_left hbavoid0]
         exact Finset.mem_filter.mpr ⟨hx'Q, by
-          dsimp only [f]; rw [dif_pos hxavoid0]; exact hxadj_map⟩
+          dsimp only [f]; rw [dite_eq_left hxavoid0]; exact hxadj_map⟩
       exact hxmemT
     · intro x hx y hy heq
       have hxI := Finset.mem_inter.mp hx
@@ -739,7 +732,7 @@ lemma sliceBoundary_inter_pool_le_two_mul
         have hyQ0 : y ∈ Q0 := by rw [hQeqPool]; exact hyPool
         exact sliceAt_avoids S s0 hyQ0
       dsimp only [f] at heq
-      rw [dif_pos hxavoid0, dif_pos hyavoid0] at heq
+      rw [dite_eq_left hxavoid0, dite_eq_left hyavoid0] at heq
       calc
         x = addWord s0 (removeWord s0 x hxavoid0) :=
           (addWord_removeWord s0 x hxavoid0).symm
@@ -799,7 +792,7 @@ theorem A83_state_9_4_4_1_P4_ge_55
     intro h; rw [h] at hs2card; simp at hs2card
   let Q0 := sliceAt S s0
   let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid
   have hQcard : Q.card = 4 := by
     dsimp only [Q]
@@ -812,7 +805,7 @@ theorem A83_state_9_4_4_1_P4_ge_55
     intro s hpos
     exact (phi72_sound _ hpos).trans
       (profile_le_sliceBoundary s (sliceAt S s)
-        (fun q hq => sliceAt_avoids S s hq))
+        (fun _q hq => sliceAt_avoids S s hq))
   by_cases hmax : ∀ v ∈ Q,
       (Q.filter (fun w => arr_adjacent v w)).card ≤ 2
   · let cap : Fin 8 → ℕ := fun s =>
@@ -865,7 +858,7 @@ theorem A83_state_9_4_4_1_P4_ge_55
               4 ((sliceAt S s).card) (cap s)))
       omega
     exact hval.trans hbound
-  · push_neg at hmax
+  · push Not at hmax
     obtain ⟨v, hvQ, hvdeg_not⟩ := hmax
     have hvdeg : 3 ≤ (Q.filter (fun w => arr_adjacent v w)).card := by omega
     have hQout : 20 ≤ external_neighbors Q :=
@@ -1047,15 +1040,15 @@ lemma sliceBoundary_inter_pool_le_three_mul
     (hcard0 : (sliceAt S s0).card = 6)
     (hP6 : (projectionPool S).card = 6)
     (hmax : ∀ v ∈ restrictFinset s0 (sliceAt S s0)
-      (fun q hq => sliceAt_avoids S s0 hq),
+      (fun _q hq => sliceAt_avoids S s0 hq),
       ((restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq)).filter
+        (fun _q hq => sliceAt_avoids S s0 hq)).filter
           (fun w => arr_adjacent v w)).card ≤ 3) :
     (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card ≤
       3 * (sliceAt S s).card := by
   let Q0 := sliceAt S s0
   let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid
   have hQeqPool : Q0 = projectionPool S := by
     apply Finset.eq_of_subset_of_card_le (sliceAt_subset_pool S s0)
@@ -1076,13 +1069,13 @@ lemma sliceBoundary_inter_pool_le_three_mul
         have hbQ0 : b ∈ Q0 := by rw [hQeqPool]; exact hbPool
         have hbavoid : Avoids s0 b := sliceAt_avoids S s0 hbQ0
         dsimp only [g]
-        rw [dif_pos hbavoid]
+        rw [dite_eq_left hbavoid]
         have hwbQ : removeWord s0 b hbavoid ∈ Q :=
           removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hbQ0
         exact hmax (removeWord s0 b hbavoid) hwbQ
       _ = 3 * Qs.card := by simp [Nat.mul_comm]
   have hmap_le : (sliceBoundary s Qs ∩ projectionPool S).card ≤ T.card := by
-    let dummy : V72 := dummy72'
+    let dummy : V72 := dummy72
     let f : ArrVertex 8 2 → V72 := fun x =>
       if h : Avoids s0 x then removeWord s0 x h else dummy
     apply Finset.card_le_card_of_injOn f
@@ -1094,7 +1087,7 @@ lemma sliceBoundary_inter_pool_le_three_mul
       have hxavoid0 : Avoids s0 x := sliceAt_avoids S s0 hxQ0
       have hx'Q : f x ∈ Q := by
         dsimp only [f]
-        rw [dif_pos hxavoid0]
+        rw [dite_eq_left hxavoid0]
         exact removeWord_mem_restrictFinset83 s0 Q0 hQ0avoid hxQ0
       have hxBdata := mem_sliceBoundary_iff.mp hxB
       obtain ⟨b, hbQs, hbadj⟩ := hxBdata.2.2
@@ -1108,9 +1101,9 @@ lemma sliceBoundary_inter_pool_le_three_mul
       rw [Finset.mem_biUnion]
       refine ⟨b, hbQs, ?_⟩
       dsimp only [g]
-      rw [dif_pos hbavoid0]
+      rw [dite_eq_left hbavoid0]
       exact Finset.mem_filter.mpr ⟨hx'Q, by
-        dsimp only [f]; rw [dif_pos hxavoid0]; exact hxadj_map⟩
+        dsimp only [f]; rw [dite_eq_left hxavoid0]; exact hxadj_map⟩
     · intro x hx y hy heq
       have hxI := Finset.mem_inter.mp hx
       have hyI := Finset.mem_inter.mp hy
@@ -1123,7 +1116,7 @@ lemma sliceBoundary_inter_pool_le_three_mul
         have hyQ0 : y ∈ Q0 := by rw [hQeqPool]; exact hyPool
         exact sliceAt_avoids S s0 hyQ0
       dsimp only [f] at heq
-      rw [dif_pos hxavoid0, dif_pos hyavoid0] at heq
+      rw [dite_eq_left hxavoid0, dite_eq_left hyavoid0] at heq
       calc
         x = addWord s0 (removeWord s0 x hxavoid0) :=
           (addWord_removeWord s0 x hxavoid0).symm
@@ -1221,7 +1214,7 @@ theorem A83_state_13_6_6_1_P6_ge_66
     intro h; rw [h] at hs2card; simp at hs2card
   let Q0 := sliceAt S s0
   let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid
   have hQcard : Q.card = 6 := by
     dsimp only [Q]
@@ -1234,7 +1227,7 @@ theorem A83_state_13_6_6_1_P6_ge_66
     intro s hpos
     exact (phi72_sound _ hpos).trans
       (profile_le_sliceBoundary s (sliceAt S s)
-        (fun q hq => sliceAt_avoids S s hq))
+        (fun _q hq => sliceAt_avoids S s hq))
   by_cases hmax : ∀ v ∈ Q,
       (Q.filter (fun w => arr_adjacent v w)).card ≤ 3
   · let cap : Fin 8 → ℕ := fun s =>
@@ -1287,7 +1280,7 @@ theorem A83_state_13_6_6_1_P6_ge_66
               6 ((sliceAt S s).card) (cap s)))
       omega
     exact hval.trans hbound
-  · push_neg at hmax
+  · push Not at hmax
     obtain ⟨v, hvQ, hvdeg_not⟩ := hmax
     have hvdeg : 4 ≤ (Q.filter (fun w => arr_adjacent v w)).card := by omega
     have hQout : 21 ≤ external_neighbors Q :=

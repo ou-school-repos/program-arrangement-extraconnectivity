@@ -118,7 +118,7 @@ exact formula (`kappa_two_semicube_plateau`, `SemicubeKappaTwo.lean`), for
 ## 3. `κ_25(A(10,5)) ≥ 298`
 
 The heavy/light slice cascade is now formalized unconditionally in
-`proofs/Arrangement/SliceCascade.lean` (Research library), with heavy thresholds
+`proofs/Arrangement/SliceCascade.lean` (Proofs library), with heavy thresholds
 `14 → 36 → 107` as the cascade rises in dimension:
 
 - `a72_cascade_data`: `|F| ≤ 13` in `A(7,2)` leaves complement `≤ 1`,

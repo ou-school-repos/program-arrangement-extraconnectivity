@@ -102,7 +102,7 @@ spectral tail in this reduction: components larger than 60 are already excluded
 when the cut has at most 297 vertices. Spectral estimates may still be useful
 independently, but the remaining task is the profile window `26 ≤ r ≤ 60`.
 
-The Research theorem `boundary_profile_A94_ge_107_of_range` now proves
+The theorem `boundary_profile_A94_ge_107_of_range` now proves
 $\Phi_{9,4}(r)\ge107$ for every $22\le r\le1512$, directly from the formal
 cascade. Feeding that child-profile bound into the exhaustive C++
 plain-recursion audit leaves no open arithmetic states at volumes $52\le

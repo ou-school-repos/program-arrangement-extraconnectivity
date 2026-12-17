@@ -473,14 +473,14 @@ $j = d$ yields
 \end{remark}
 
 \begin{corollary}[System-Level Diagnosability]\label{cor:diagnosis}
-Under the PMC model, suppose $|V(G)| > 2(\kappa_g(G)+g)$, deleting the
-closed neighborhood of every connected $(g+1)$-vertex set leaves a connected
-remainder of size greater than $g$, and some connected $(g+1)$-vertex set
-$S$ satisfies $|N(S)|=\kappa_g(G)$. Then the $g$-extra conditional
-diagnosability is
+Under the PMC model, suppose $|V(G)| > 2(\kappa_g(G)+g)$, and some connected
+$(g+1)$-vertex set $S$ satisfies $|N(S)|=\kappa_g(G)$ while deleting the
+closed neighborhood of this single witness $S$ leaves a connected remainder
+of size greater than $g$. Then the $g$-extra conditional diagnosability is
 $\widetilde t_g(G) = \kappa_g(G) + g$; see
 \cite[Theorems~4--6]{xu2016arrangement} for the arrangement-graph instances and
-\texttt{DiagnosabilityBridge.lean} for the general finite-graph statement. The
+\texttt{DiagnosabilityBridge.lean} for the general finite-graph statement and
+its arrangement-graph specialization. The
 witness pair $N(S),N[S]$ for a connected $(g+1)$-set $S$ explains the shift:
 $|N(S)|=\kappa_g(G)$ and $|N[S]|=\kappa_g(G)+g+1$, so $(g+1)$-fault-set
 indistinguishability fails at threshold $\kappa_g+g+1$. The boundary sandwich

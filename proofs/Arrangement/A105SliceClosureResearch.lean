@@ -144,11 +144,11 @@ lemma boxOutsideBoundary_card_le_sliceBdryOutside
       boxOf Sbox hSbox hdisj)
     (B1 : Finset (ArrVertex 9 4))
     (hBrestrict : restrictFinset s1 (sliceAt S s1)
-      (fun q hq => sliceAt_avoids S s1 hq) = B1) :
+      (fun _q hq => sliceAt_avoids S s1 hq) = B1) :
     (boxOutsideBoundary Sbox hSbox hdisj B1).card ≤
       (sliceBdryOutside S s1).card := by
   let hBavoid1 : ∀ q ∈ sliceAt S s1, Avoids s1 q :=
-    fun q hq => sliceAt_avoids S s1 hq
+    fun _q hq => sliceAt_avoids S s1 hq
   apply Finset.card_le_card_of_injOn
     (fun w : ArrVertex 9 4 => addWord s1 w)
   · intro w hw
@@ -165,7 +165,7 @@ lemma boxOutsideBoundary_card_le_sliceBdryOutside
           restrictFinset s1 (sliceAt S s1) hBavoid1 :=
         removeWord_mem_restrictFinset s1 (sliceAt S s1) hBavoid1 hmem
       have hrem : removeWord s1 (addWord s1 w) (hBavoid1 _ hmem) = w := by
-        simpa using removeWord_addWord s1 w
+        simp
       rw [hrem, hBrestrict] at hmemR
       exact hwB1 hmemR
     have hadj0 : ∃ b0 ∈ sliceAt S s1, arr_adjacent b0 (addWord s1 w) := by
@@ -195,7 +195,7 @@ lemma boxOutsideBoundary_card_le_sliceBdryOutside
           restrictFinset s1 (sliceAt S s0) hQavoid1 :=
         removeWord_mem_restrictFinset s1 (sliceAt S s0) hQavoid1 hmemQ0
       have hrem : removeWord s1 (addWord s1 w) (hQavoid1 _ hmemQ0) = w := by
-        simpa using removeWord_addWord s1 w
+        simp
       rw [hrem, hQrestrict] at hmemR
       exact hwbox hmemR
     exact ⟨hfwAvoid, hfwNotB0, hadj0, hfwNotPool⟩
@@ -243,7 +243,7 @@ theorem box_slice_state_external_neighbors_ge_298
     (hS0 : ∀ p : Fin 4, (S0 p).card = 2)
     (hdisj0 : ∀ p q : Fin 4, p ≠ q → Disjoint (S0 p) (S0 q))
     (hQrestrict0 : restrictFinset s0 (sliceAt S s0)
-      (fun q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0)
+      (fun _q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0)
     (S1 : Fin 4 → Finset (Fin 9))
     (hS1 : ∀ p : Fin 4, (S1 p).card = 2)
     (hdisj1 : ∀ p q : Fin 4, p ≠ q → Disjoint (S1 p) (S1 q))
@@ -251,7 +251,7 @@ theorem box_slice_state_external_neighbors_ge_298
       boxOf S1 hS1 hdisj1)
     (B1 : Finset (ArrVertex 9 4))
     (hBrestrict : restrictFinset s1 (sliceAt S s1)
-      (fun q hq => sliceAt_avoids S s1 hq) = B1)
+      (fun _q hq => sliceAt_avoids S s1 hq) = B1)
     (hBsub : B1 ⊆ boxOf S1 hS1 hdisj1)
     (hBcard : B1.card = 10) :
     298 ≤ external_neighbors S := by
@@ -260,7 +260,7 @@ theorem box_slice_state_external_neighbors_ge_298
     rw [hs0card, hP]
   have hQbd : 128 ≤ (sliceBoundary s0 (sliceAt S s0)).card :=
     sliceBoundary_ge_128_of_box (sliceAt S s0) s0
-      (fun q hq => sliceAt_avoids S s0 hq)
+      (fun _q hq => sliceAt_avoids S s0 hq)
       S0 hS0 hdisj0 hQrestrict0
   have hle := boxOutsideBoundary_card_le_sliceBdryOutside S s0 s1 hQeq
     hQavoid1 S1 hS1 hdisj1 hQrestrict1 B1 hBrestrict
@@ -294,16 +294,16 @@ theorem box_restriction_and_avoid_of_boundary_le131
     (hP : (projectionPool S).card = 16)
     (hbd : external_neighbors
       (restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq)) ≤ 131) :
+        (fun _q hq => sliceAt_avoids S s0 hq)) ≤ 131) :
     ∃ (S0 : Fin 4 → Finset (Fin 9))
       (hS0 : ∀ p : Fin 4, (S0 p).card = 2)
       (hdisj0 : ∀ p q : Fin 4, p ≠ q → Disjoint (S0 p) (S0 q)),
       restrictFinset s0 (sliceAt S s0)
-          (fun q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0 ∧
+          (fun _q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0 ∧
        (∀ q ∈ sliceAt S s0, Avoids s1 q) := by
   let Q0 := sliceAt S s0
   let hQ0avoid : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid
   have hQcard : Q.card = 16 := by
     dsimp only [Q]
@@ -400,14 +400,14 @@ theorem restrict_box_other_symbol
     (hS0 : ∀ p : Fin 4, (S0 p).card = 2)
     (hdisj0 : ∀ p q : Fin 4, p ≠ q → Disjoint (S0 p) (S0 q))
     (hQbox0 : restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0) :
+        (fun _q hq => sliceAt_avoids S s0 hq) = boxOf S0 hS0 hdisj0) :
     ∃ (S1 : Fin 4 → Finset (Fin 9))
       (hS1 : ∀ p : Fin 4, (S1 p).card = 2)
       (hdisj1 : ∀ p q : Fin 4, p ≠ q → Disjoint (S1 p) (S1 q)),
       restrictFinset s1 (sliceAt S s0) hQavoid1 = boxOf S1 hS1 hdisj1 := by
   let Q0 := sliceAt S s0
   let hQ0avoid0 : ∀ q ∈ Q0, Avoids s0 q :=
-    fun q hq => sliceAt_avoids S s0 hq
+    fun _q hq => sliceAt_avoids S s0 hq
   let Q := restrictFinset s0 Q0 hQ0avoid0
   let Q1 := restrictFinset s1 Q0 hQavoid1
   have hQ1card : Q1.card = 16 := by
@@ -434,7 +434,7 @@ theorem restrict_box_other_symbol
       exact Finset.mem_image.mpr ⟨v0, Finset.mem_univ _, rfl⟩
     have hqQ : boxWord S0 hS0 hdisj0 v0 ∈ Q := by
       change boxWord S0 hS0 hdisj0 v0 ∈
-        restrictFinset s0 (sliceAt S s0) (fun q hq => sliceAt_avoids S s0 hq)
+        restrictFinset s0 (sliceAt S s0) (fun _q hq => sliceAt_avoids S s0 hq)
       rw [hQbox0]
       exact hqQbox
     obtain ⟨q0, hq0, hrem⟩ :=
@@ -470,7 +470,7 @@ theorem restrict_box_other_symbol
       have hqcoord : q.val p ∈ S0 p := by
         have hqbox := hqQ
         change q ∈ restrictFinset s0 (sliceAt S s0)
-          (fun q hq => sliceAt_avoids S s0 hq) at hqbox
+          (fun _q hq => sliceAt_avoids S s0 hq) at hqbox
         rw [hQbox0] at hqbox
         have hqbox' := hqbox
         rw [boxOf_eq_symbolBox S0 hS0 hdisj0] at hqbox'
@@ -501,7 +501,7 @@ theorem restrict_box_other_symbol
         have hmap : mapSym (q.val p) =
             removeSym s1 (addSym s0 (q.val p)) hadd_ne := by
           dsimp only [mapSym]
-          rw [dif_pos hadd_ne]
+          rw [dite_eq_left hadd_ne]
         rw [hmap]
         exact hvval2.trans hrm
       rw [Finset.mem_image]
@@ -536,7 +536,7 @@ theorem box_slice_state_of_boundary_le131_ge_298
     (hP : (projectionPool S).card = 16)
     (hbd : external_neighbors
       (restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq)) ≤ 131) :
+        (fun _q hq => sliceAt_avoids S s0 hq)) ≤ 131) :
     298 ≤ external_neighbors S := by
   obtain ⟨S0, hS0, hdisj0, hQrestrict0, hQavoid1⟩ :=
     box_restriction_and_avoid_of_boundary_le131 S s0 s1 hs01
@@ -545,7 +545,7 @@ theorem box_slice_state_of_boundary_le131_ge_298
     restrict_box_other_symbol S s0 s1 hs01 hs0card hQavoid1
       S0 hS0 hdisj0 hQrestrict0
   let B1 : Finset (ArrVertex 9 4) :=
-    restrictFinset s1 (sliceAt S s1) (fun q hq => sliceAt_avoids S s1 hq)
+    restrictFinset s1 (sliceAt S s1) (fun _q hq => sliceAt_avoids S s1 hq)
   have hB1card : B1.card = 10 := by
     dsimp only [B1]
     rw [card_restrictFinset, hs1card]
@@ -558,7 +558,7 @@ theorem box_slice_state_of_boundary_le131_ge_298
     exact sliceAt_subset_pool S s1 hb
   have hB1sub : B1 ⊆ boxOf S1 hS1 hdisj1 := by
     have hsub := restrictFinset_subset_of_subset s1 (sliceAt S s1) (sliceAt S s0)
-      hB0subQ0 (fun q hq => sliceAt_avoids S s1 hq) hQavoid1
+      hB0subQ0 (fun _q hq => sliceAt_avoids S s1 hq) hQavoid1
     rw [hQrestrict1] at hsub
     exact hsub
   exact box_slice_state_external_neighbors_ge_298 S s0 s1 hs01 hS
@@ -637,14 +637,14 @@ theorem nonbox_slice_state_external_neighbors_ge_298
     (hP : (projectionPool S).card = 16)
     (hQbd : 132 ≤ external_neighbors
       (restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq))) :
+        (fun _q hq => sliceAt_avoids S s0 hq))) :
     298 ≤ external_neighbors S := by
   have hQboundary : 132 ≤ (sliceBoundary s0 (sliceAt S s0)).card := by
     rw [sliceBoundary_card_eq_external_neighbors_restrict s0 (sliceAt S s0)
-      (fun q hq => sliceAt_avoids S s0 hq)]
+      (fun _q hq => sliceAt_avoids S s0 hq)]
     exact hQbd
   let B1 : Finset (ArrVertex 9 4) :=
-    restrictFinset s1 (sliceAt S s1) (fun q hq => sliceAt_avoids S s1 hq)
+    restrictFinset s1 (sliceAt S s1) (fun _q hq => sliceAt_avoids S s1 hq)
   have hB1card : B1.card = 10 := by
     dsimp only [B1]
     rw [card_restrictFinset, hs1card]
@@ -652,7 +652,7 @@ theorem nonbox_slice_state_external_neighbors_ge_298
     profile_94_ten_ge_102.trans (boundary_profile_le B1 hB1card)
   have hBboundary : 102 ≤ (sliceBoundary s1 (sliceAt S s1)).card := by
     rw [sliceBoundary_card_eq_external_neighbors_restrict s1 (sliceAt S s1)
-      (fun q hq => sliceAt_avoids S s1 hq)]
+      (fun _q hq => sliceAt_avoids S s1 hq)]
     exact hB1prof
   have hBoutside : 96 ≤ (sliceBdryOutside S s1).card :=
     sliceBdryOutside_card_ge_96 S s1 hP hs1card hBboundary
@@ -675,12 +675,12 @@ theorem slice_state_16_10_P16_ge_298
     298 ≤ external_neighbors S := by
   by_cases hle : external_neighbors
       (restrictFinset s0 (sliceAt S s0)
-        (fun q hq => sliceAt_avoids S s0 hq)) ≤ 131
+        (fun _q hq => sliceAt_avoids S s0 hq)) ≤ 131
   · exact box_slice_state_of_boundary_le131_ge_298 S s0 s1 hs01 hS
       hs0card hs1card hzero hP hle
   · have hge : 132 ≤ external_neighbors
         (restrictFinset s0 (sliceAt S s0)
-          (fun q hq => sliceAt_avoids S s0 hq)) := by omega
+          (fun _q hq => sliceAt_avoids S s0 hq)) := by omega
     exact nonbox_slice_state_external_neighbors_ge_298 S s0 s1 hs01 hS
       hs0card hs1card hzero hP hge
 
