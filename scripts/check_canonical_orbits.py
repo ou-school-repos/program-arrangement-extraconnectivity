@@ -14,22 +14,54 @@ import sys
 
 
 def canon(S, k):
+    """Canonical form under symbol relabeling and coordinate permutations.
+
+    Anchors one vertex as (0,...,k-1), then explores only strictly increasing
+    relabeled-key orders with prefix pruning (instead of all R! vertex orders).
+    """
+    S = [tuple(v) for v in S]
+    n = len(S)
     best = None
     for perm in itertools.permutations(range(k)):
         T = [tuple(v[i] for i in perm) for v in S]
-        for order in itertools.permutations(T):
-            lab = {}
-            out = []
-            for v in order:
-                w = []
-                for c in v:
-                    if c not in lab:
-                        lab[c] = len(lab)
-                    w.append(lab[c])
-                out.append(tuple(w))
-            key = tuple(sorted(out))
-            if best is None or key < best:
-                best = key
+        for ai in range(n):
+            anchor = T[ai]
+            lab = {c: q for q, c in enumerate(anchor)}
+            keys = (tuple(range(k)),)
+
+            def dfs(depth, used, lab, nextlab, keys):
+                nonlocal best
+                if best is not None:
+                    for i in range(depth):
+                        if keys[i] != best[i]:
+                            if keys[i] > best[i]:
+                                return
+                            break
+                if depth == n:
+                    if best is None or keys < best:
+                        best = keys
+                    return
+                prev = keys[-1]
+                prefix_eq = best is not None and keys == best[:depth]
+                for j in range(n):
+                    if used & (1 << j):
+                        continue
+                    nl = lab.copy()
+                    nxt = nextlab
+                    w = []
+                    for c in T[j]:
+                        if c not in nl:
+                            nl[c] = nxt
+                            nxt += 1
+                        w.append(nl[c])
+                    key = tuple(w)
+                    if key <= prev:
+                        continue
+                    if prefix_eq and key > best[depth]:
+                        continue
+                    dfs(depth + 1, used | (1 << j), nl, nxt, keys + (key,))
+
+            dfs(1, 1 << ai, lab, k, keys)
     return best
 
 

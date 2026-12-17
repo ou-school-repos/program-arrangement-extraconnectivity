@@ -1,9 +1,10 @@
 """Second per-state gate at A(10,5), R=26 (from the other agent, moved from /tmp).
 
 Checks the star, the Hamming ball and an annealed 298 set coordinate by
-coordinate.  NOTE: it imports unified_slice_bound / extra_budget_bound from
-combined_slice_residue, so it is a second gate on the same bound code, not an
-independent reimplementation of it.
+coordinate.  NOTE: it imports extra_budget_bound from combined_slice_residue
+and reimplements the unified bound locally as fixed_unified; it does not
+import unified_slice_bound.  It is a second gate on the same formulas, not an
+independent reimplementation.
 """
 
 from __future__ import annotations
@@ -159,15 +160,21 @@ def sample_sets():
     for p in range(5):
         for y in range(5, 10):
             star.append(center[:p] + (y,) + center[p + 1 :])
-    return [("annealed-298", annealed), ("Hamming-298", ball), ("full-star-300", star)]
+    return [
+        ("annealed-298", annealed, 298),
+        ("Hamming-298", ball, 298),
+        ("full-star-300", star, 300),
+    ]
 
 
 def main():
     bound = build_state_bound()
-    for name, S in sample_sets():
+    for name, S, expected_boundary in sample_sets():
         actual = boundary(S)
         if len(S) != R:
             raise AssertionError((name, len(S)))
+        if actual != expected_boundary:
+            raise AssertionError((name, "boundary", actual, expected_boundary))
         checked = []
         for p, sym, part, P, e, delta in state_roots(S):
             if part == (21, 1, 1, 1, 1, 1) and P == 21:

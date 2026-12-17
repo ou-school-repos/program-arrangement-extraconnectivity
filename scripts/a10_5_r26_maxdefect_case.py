@@ -59,7 +59,12 @@ def main():
         witness.setdefault(b, T)
     print(f"6-subsets of Q_5 with 7 edges: {count}")
     print("boundary distribution:", dict(sorted(dist.items())))
-    print("min boundary over D=57 sets:", min(dist), "witness T:", witness[min(dist)])
+    print(
+        "min boundary over box-form D=57 sets (conditional reduction):",
+        min(dist),
+        "witness T:",
+        witness[min(dist)],
+    )
 
 
 if __name__ == "__main__":

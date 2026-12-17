@@ -1,8 +1,11 @@
-"""Fit |N(S)| = A_r + |dQ| - c_r*deg_Q(u) for S = Q x {9} + {u x i : i in I}.
+"""Sample boundary increments for concentrated (a, 1^r) splits in A(10,5).
 
-Q: a-subset of A(9,4) (symbols 0..8) containing u=(0,1,2,3); I: r singleton
-symbols from 4..8 (r<=5) or 4..9-exclusions; here symbols 4..8 only, so r<=5
-within A(9,4)-alphabet, slice symbol 9.  Prints (A_r, c_r) residual spread.
+Builds random S = Q x {9} + {u x i : i in I}, where Q is an a-subset of
+A(9,4) (symbols 0..8) containing u=(0,1,2,3) with prescribed degree
+d = |N_Q(u)|, and I is an r-subset of symbols 4..8 (so r<=5).  For each
+sampled degree d it collects the distinct values of
+boundary(S, 10) - boundary(Q, 9) and prints them grouped by d.  It does not
+fit any coefficients.
 Usage: fit_concentrated_identity.py a r trials [seed]
 """
 

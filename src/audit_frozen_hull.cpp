@@ -12,6 +12,9 @@
 // and coordinate permutations. It anchors one vertex, assigns symbol labels
 // by first appearance, and backtracks over the remaining vertex order with
 // prefix pruning. Family-mode formulas do not use this finite enumerator.
+// The enumerator holds at most MAXSYM = 128 symbols (7-bit keys), enough for
+// every k <= 8, R <= 16 since k*R <= 128, and exits with status 2 at the first
+// R that can need more.
 //
 // Components (k >= 3): two symbol-disjoint vertices differ in all k > 2
 // coordinates, so they never collide, and roots of symbol-disjoint parts are
@@ -41,7 +44,8 @@ namespace {
 
 constexpr int MAXK = 8;
 constexpr int MAXR = 16;
-constexpr int MAXSYM = 64;
+constexpr int MAXSYM = 128; // k*R <= 8*16 symbols
+constexpr int KEY_BITS = 7; // 7 bits per coordinate, 8*7 = 56 <= 64
 using Vertex = std::array<std::uint8_t, MAXK>;
 using Hull = std::vector<long>;
 
@@ -53,7 +57,7 @@ struct SetRec {
 static std::uint64_t vertexKey(const Vertex &v, int k) {
     std::uint64_t x = 0;
     for (int i = 0; i < k; ++i)
-        x = (x << 6) | v[static_cast<std::size_t>(i)];
+        x = (x << KEY_BITS) | v[static_cast<std::size_t>(i)];
     return x;
 }
 
@@ -131,7 +135,7 @@ class Canonicalizer {
                     nm[c] = nc;
                 }
                 tv[static_cast<std::size_t>(q)] = static_cast<std::uint8_t>(nc);
-                key = (key << 6) | static_cast<std::uint64_t>(nc);
+                key = (key << KEY_BITS) | static_cast<std::uint64_t>(nc);
             }
             if (!ok || key <= prevKey)
                 continue;
@@ -188,7 +192,7 @@ class Canonicalizer {
                     symMap[c] = static_cast<std::int8_t>(q);
                     tv[static_cast<std::size_t>(q)] =
                         static_cast<std::uint8_t>(q);
-                    key = (key << 6) | static_cast<std::uint64_t>(q);
+                    key = (key << KEY_BITS) | static_cast<std::uint64_t>(q);
                 }
                 curVerts[0] = tv;
                 curKeys[0] = key;
@@ -298,6 +302,14 @@ void evaluateSet(const SetRec &set, int k, int R, std::vector<long> &best,
 Hull classHull(int k, int R, bool connected, unsigned long long *classesOut) {
     if (R > MAXR) {
         std::fprintf(stderr, "R exceeds static canonical limit %d\n", MAXR);
+        std::exit(2);
+    }
+    // Path-like sets reach this many symbols; beyond MAXSYM they would be
+    // dropped (and vertexKey's 7-bit fields would collide).
+    const int symbols = connected ? k + (R - 1) * (k - 1) : R * k;
+    if (symbols > MAXSYM) {
+        std::fprintf(stderr, "k=%d R=%d needs up to %d symbols, limit is %d\n",
+                     k, R, symbols, MAXSYM);
         std::exit(2);
     }
     std::unordered_map<Canonicalizer::Key, SetRec, CanonKeyHash> level;
@@ -510,7 +522,7 @@ Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
         off[static_cast<std::size_t>(p)] = nsym;
         nsym += sides[static_cast<std::size_t>(p)];
     }
-    if (nsym >= 64)
+    if (nsym > MAXSYM)
         return {-1, -1};
     std::vector<std::array<unsigned char, MAXK>> verts;
     verts.reserve(static_cast<std::size_t>(R));
@@ -537,7 +549,7 @@ Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
         std::uint64_t key = 0;
         for (int p = 0; p < k; ++p)
             key |= static_cast<std::uint64_t>(v[static_cast<std::size_t>(p)])
-                   << (6 * p);
+                   << (KEY_BITS * p);
         return key;
     };
     std::unordered_set<std::uint64_t> members;
@@ -553,8 +565,8 @@ Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
             for (int q = 0; q < k; ++q) {
                 if (q == p)
                     continue;
-                key = (key << 6) | static_cast<std::uint64_t>(
-                                       v[static_cast<std::size_t>(q)]);
+                key = (key << KEY_BITS) | static_cast<std::uint64_t>(
+                                              v[static_cast<std::size_t>(q)]);
             }
             proj.insert(key);
         }
@@ -574,8 +586,10 @@ Point mixedBoxInitialProfile(const std::vector<int> &sides, int R) {
                 const std::uint64_t sym = static_cast<std::uint64_t>(
                     off[static_cast<std::size_t>(p)] + a);
                 const std::uint64_t mask =
-                    ~(static_cast<std::uint64_t>(63) << (6 * p));
-                const std::uint64_t wkey = (key & mask) | (sym << (6 * p));
+                    ~(static_cast<std::uint64_t>((1u << KEY_BITS) - 1u)
+                      << (KEY_BITS * p));
+                const std::uint64_t wkey =
+                    (key & mask) | (sym << (KEY_BITS * p));
                 if (members.find(wkey) == members.end())
                     bmult[wkey] |= (1U << p);
             }

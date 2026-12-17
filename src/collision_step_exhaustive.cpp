@@ -30,7 +30,8 @@
 // Whenever a step joins a smaller slice and the large slice has a power-of-two
 // size, the checker tests every hit for a large-slice witness (equivalently,
 // pi_p(w) in pi_p(L)). The check runs with or without --split; SPLIT_SUMMARY
-// reports its counts and the tool exits nonzero on any failure.
+// reports its counts and the tool exits nonzero on any failure, including a
+// failure of the split identity above.
 //
 // Example: collision_step_exhaustive 6 3 8 --tight=10
 
@@ -51,6 +52,11 @@ long long e_seq(int size) {
     for (int value = 0; value < size; ++value)
         total += __builtin_popcount(static_cast<unsigned>(value));
     return total;
+}
+
+// Number of bits in `value`; 0 for 0, where __builtin_clz is undefined.
+int bit_length(unsigned value) {
+    return value == 0 ? 0 : 32 - __builtin_clz(value);
 }
 
 int n;
@@ -241,6 +247,10 @@ int main(int argc, char **argv) {
             return 2;
         }
     }
+    if (R < 1) {
+        std::fprintf(stderr, "R must be at least 1\n");
+        return 2;
+    }
     parent_size = R - 1;
 
     std::vector<int> prefix;
@@ -306,7 +316,7 @@ int main(int argc, char **argv) {
     parent_defect = e_seq(parent_size);
     parent_roots = static_cast<long long>(parent_size) * k - parent_defect;
     const int p = __builtin_popcount(static_cast<unsigned>(R - 1));
-    target_delta = 1 + 32 - __builtin_clz(static_cast<unsigned>(R - 1)) - 2 * p;
+    target_delta = 1 + bit_length(static_cast<unsigned>(R - 1)) - 2 * p;
 
     std::fprintf(stderr,
                  "A(%d,%d) transition R-1=%d -> R=%d parents_target_D=%lld "
@@ -579,7 +589,7 @@ int main(int argc, char **argv) {
     std::printf("SPLIT_SUMMARY R=%d bound_sum_c=%d identity_failures=%lld "
                 "projection_checks=%lld projection_failures=%lld "
                 "sum_c_histogram:",
-                R, 32 - __builtin_clz(static_cast<unsigned>(R - 1)) - p,
+                R, bit_length(static_cast<unsigned>(R - 1)) - p,
                 split_identity_failures, projection_checks,
                 projection_failures);
     for (const auto &entry : sum_c_histogram)
@@ -599,5 +609,8 @@ int main(int argc, char **argv) {
                         position + 1 == k ? "" : ",");
         std::printf(")\n");
     }
-    return violations == 0 && projection_failures == 0 ? 0 : 1;
+    return violations == 0 && split_identity_failures == 0 &&
+                   projection_failures == 0
+               ? 0
+               : 1;
 }

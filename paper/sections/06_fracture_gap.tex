@@ -13,12 +13,17 @@ symbols in each, fixing all remaining coordinates, and taking every injective
 combination of those choices.  Thus a $d$-box has $2^d$ vertices.
 \end{definition}
 
-\noindent\textbf{Status.} Theorem~\ref{thm:fracture}, together with the
-needed slice recurrence and power-of-two partition arithmetic, is now
-formalized in Lean (\texttt{power\_of\_two\_fracture\_gap} in
-\texttt{FractureGap.lean}, and \texttt{power\_of\_two\_ladder\_unconditional}).
-The defect-fiber inequality used in the proof is also available from the proved
-slice recurrence; the statement below is retained for exposition.
+\noindent\textbf{Status.} Theorem~\ref{thm:fracture} is formalized
+unconditionally in Lean as \texttt{power\_of\_two\_fracture\_gap} in
+\texttt{FractureGap.lean}, and its ladder consequence as
+\texttt{power\_of\_two\_ladder\_unconditional}. Its arithmetic input,
+Lemma~\ref{lem:fracture-arith}, is proved for all $d$ in equivalent additive
+form as \texttt{partition\_gap\_arith} in \texttt{FractureArith.lean}. The
+defect-fiber inequality used below follows from the proved exact
+slice-defect recurrence in Lean. Lemma~\ref{lem:box-rigidity} is used only in
+the expository proof below; the Lean proof closes the two-slice case directly
+with the slice recurrence and a separate box-intersection bound, so box
+rigidity is not an additional hypothesis.
 
 \begin{lemma}[Box rigidity]\label{lem:box-rigidity}
 If $B$ is a $d$-box and $w\notin B$, then $w$ shares at most one coordinate
@@ -120,8 +125,8 @@ distinction between defect and internal edge count.
 
 The topological funnel discussion in Section~\ref{sec:funnel} should therefore
 be read as a program of conjectures and finite diagnostics except for the
-power-of-two gap theorem. The proven statements used by the paper include the defect
-upper bound, the exact boundary identities, the power-of-two fracture theorem,
-and the conditional restricted-boundary composition; the near-full secondary
-gap remains conjectural.
+power-of-two fracture theorem. The proven statements used by the paper include
+the defect upper bound, the exact boundary identities, the power-of-two
+fracture gap and equality theorem, and the conditional restricted-boundary
+composition; the near-full secondary gap remains conjectural.
 Continuity and the remaining equality classification stay open.

@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 
 def run(binary: str, *arguments: str) -> str:
@@ -18,9 +20,31 @@ def run(binary: str, *arguments: str) -> str:
     ).stdout
 
 
+def check_rejects_unsupported_arm(binary: str) -> None:
+    """A non-literal profile arm must fail instead of being partially read."""
+    proofs = Path("proofs/Arrangement")
+    profile = proofs / "A105ProfileClosureResearch.lean"
+    source = (proofs / "A105SliceClosureResearch.lean").read_text()
+    mutated = source.replace("| 1 => 20\n", "| 1 => 20 + 1\n", 1)
+    if mutated == source:
+        raise AssertionError("mutation target not found in phi94small")
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "slice.lean"
+        path.write_text(mutated)
+        result = subprocess.run(
+            [binary, "plain-residue", str(profile), str(path)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    if result.returncode == 0 or "unsupported line in phi94small" not in result.stderr:
+        raise AssertionError("auditor accepted an unsupported profile arm")
+
+
 def main() -> int:
     """Run the C++ subcommands and check the logged arithmetic findings."""
     binary = "./bin/audit_plain_residual_a105"
+    check_rejects_unsupported_arm(binary)
     lines = run(binary, "plain-residue").splitlines()
     expected_prefixes = (
         "closedTargetsAll entries: 1673",

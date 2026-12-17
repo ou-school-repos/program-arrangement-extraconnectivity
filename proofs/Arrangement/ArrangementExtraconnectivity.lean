@@ -1001,6 +1001,43 @@ lemma external_neighbors_le_total_coord {n k : ℕ} (V' : Finset (ArrVertex n k)
   unfold coord_boundary
   refine Finset.mem_filter.mpr ⟨Finset.mem_univ w, hw_not, v, hv, hdrop⟩
 
+/-- A combinatorial product box `B` (determined coordinatewise by allowed
+symbol pools `P p`) has zero cross-collisions: its coordinate boundaries are
+pairwise disjoint. This is the shared collision argument used by both
+`IsBox` and `IsProductBox`. -/
+lemma cross_collisions_eq_zero_of_forall_mem_iff {n k : ℕ}
+    {B : Finset (ArrVertex n k)} {P : Fin k → Finset (Fin n)}
+    (hmem : ∀ v : ArrVertex n k, v ∈ B ↔ ∀ p, v.1 p ∈ P p) :
+    cross_collisions B = 0 := by
+  classical
+  have hsame : ∀ (w v : ArrVertex n k) (p : Fin k),
+      drop_pos w p = drop_pos v p → ∀ r : Fin k, r ≠ p → w.1 r = v.1 r := by
+    intro w v p hd r hr
+    exact congrFun hd ⟨r, hr⟩
+  have hdisj : ∀ p ∈ (Finset.univ : Finset (Fin k)),
+      ∀ q ∈ (Finset.univ : Finset (Fin k)), p ≠ q →
+        Disjoint (coord_boundary B p) (coord_boundary B q) := by
+    intro p _ q _ hpq
+    rw [Finset.disjoint_left]
+    intro w hp hq
+    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ,
+      true_and] at hp hq
+    obtain ⟨hwB, v, hv, hdv⟩ := hp
+    obtain ⟨-, u, hu, hdu⟩ := hq
+    apply hwB
+    rw [hmem w]
+    intro r
+    by_cases hr : r = p
+    · subst hr
+      rw [hsame w u q hdu r hpq]
+      exact (hmem u).1 hu r
+    · rw [hsame w v p hdv r hr]
+      exact (hmem v).1 hv r
+  have hcard := Finset.card_biUnion hdisj (t := fun p => coord_boundary B p)
+  rw [← external_neighbors_eq_coord_union] at hcard
+  unfold cross_collisions total_coord_edges
+  omega
+
 /-- Ordered pair-overlap count for a finite family of finite sets. -/
 def ordered_overlap {α ι : Type*} [DecidableEq α] [DecidableEq ι]
     (s : Finset ι)

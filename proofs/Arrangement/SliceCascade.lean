@@ -118,7 +118,7 @@ lemma arr_adjacent_liftSlice_iff {m k : ℕ} (s : Fin (m + 1))
 
 lemma projLast_avoids_lastSym {n k : ℕ} (v : ArrVertex n (k + 1)) :
     Avoids (lastSym v) (projLast v) :=
-  avoids_iff_appendLast_projLast v
+  avoids_lastSym_projLast v
 
 lemma liftSlice_removeWord_projLast {m k : ℕ} (s : Fin (m + 1))
     (x : ArrVertex (m + 1) (k + 1)) (hx : lastSym x = s) :

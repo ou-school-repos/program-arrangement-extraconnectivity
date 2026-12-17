@@ -23,8 +23,9 @@ def C(r):
     return (r - 1) + sum(i.bit_length() for i in range(r)) - E(r)
 
 
-RMAX = int(sys.argv[1])
-K = int(sys.argv[2])
+ARGS = [arg for arg in sys.argv[1:] if arg != "--check-dx"]
+RMAX = int(ARGS[0])
+K = int(ARGS[1])
 CHECK_DX = "--check-dx" in sys.argv
 
 

@@ -1,9 +1,10 @@
 # Roadmap: from the `A(10,5), R=26` capstone to a parameterized theorem
 
-Status 2026-12-14. The current capstone is one instance:
-\(\Phi\_{10,5}(26)=298\). This note separates what is already parameterized from
-what is specialized, states the general theorem schema, and records the proof
-path and formalization milestones.
+Status 2026-12-14. The current capstone instance has only the upper bound
+\(\Phi\_{10,5}(26)\le298\) proved; the matching lower bound is the open goal
+(see [`lean-proof-status.md`](lean-proof-status.md)). This note separates what
+is already parameterized from what is specialized, states the general theorem
+schema, and records the proof path and formalization milestones.
 
 ## General target
 
@@ -21,7 +22,7 @@ for every (m,k,R,T) satisfying a finite local certificate,
 Phi_{m,k}(R) = T.
 ```
 
-The `A(10,5), R=26` capstone is the certificate instance
+The `A(10,5), R=26` capstone is the target certificate instance
 `(m,k,R,T) = (5,5,26,298)`. A full uniform formula for every `(m,k,R)` would be
 stronger still: it would require symbolic local bounds for all `(m,k)` and a
 uniform state-closure argument, not just a parameterized certificate checker.
@@ -96,8 +97,10 @@ theorem exact_profile_of_cert
 
 For `A(10,5), R=26, T=298`, the required witness is the Hamming-ball
 construction already formalized generally by `hamming_witness` on its embedding
-range, and the finite state certificate is the current
-`combined_slice_residue.py` plus the `(16,10), P=16` closure.
+range, which gives the upper bound. The candidate state certificate for the
+lower bound is `combined_slice_residue.py` plus the `(16,10), P=16` closure; it
+is not yet a complete certificate, since no formal bridge bounds actual sets in
+the other states by that evaluator.
 
 ## Branches of mathematics and where they converge
 
@@ -173,4 +176,4 @@ packaged as rational/integer certificates.
 
 The first milestone is therefore not "formalize 30,295 states by hand"; it is
 the parameterized `LocalCert`/`StateCert` theorem, with `(10,5,26,298)` as its
-first verified certificate.
+first target certificate.

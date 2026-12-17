@@ -68,7 +68,7 @@ def main():
         while len(S) < R:
             v = rng.choice(sorted(S))
             S.add(rng.choice(neighbors(v, n)))
-        cur = boundary(S, n, k) + 6 * abs(defect(S, k) - Dt)
+        cur = boundary(S, n, k) + m1 * abs(defect(S, k) - Dt)
         T = 3.0
         for step in range(a.steps):
             T = max(0.15, 3.0 * (1 - step / a.steps))
@@ -80,13 +80,13 @@ def main():
             S2 = (S - {out}) | {new}
             D2 = defect(S2, k)
             b2 = boundary(S2, n, k)
-            c2 = b2 + 6 * abs(D2 - Dt)
+            c2 = b2 + m1 * abs(D2 - Dt)
             if c2 <= cur or rng.random() < math.exp((cur - c2) / T):
                 S, cur = S2, c2
                 if D2 not in best or b2 < best[D2][0]:
                     best[D2] = (b2, sorted(S))
     print(f"A({n},{k}) R={R}  boundary = {total} - {m1}*D - X ; need boundary>={a.phi}")
-    print(" D   best|N|   X=total-m1*D-|N|   X-bound(10+6δ)  verdict")
+    print(" D   best|N|   X=total-m1*D-|N|   X-bound=total-m1*D-phi  verdict")
     for D in sorted(best, reverse=True):
         b = best[D][0]
         X = total - m1 * D - b

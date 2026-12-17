@@ -29,7 +29,10 @@ std::string read_file(const std::string &path) {
     return contents.str();
 }
 
-Profile parse_nat_function(const std::string &source, const std::string &name) {
+// Parses a Lean `ℕ → ℕ` match whose arms are all numeric literals, closed by
+// exactly `fallback`. Any other line is rejected rather than partially read.
+Profile parse_nat_function(const std::string &source, const std::string &name,
+                           const std::string &fallback) {
     const std::string marker = "def " + name + " : ℕ → ℕ";
     const std::size_t start = source.find(marker);
     if (start == std::string::npos)
@@ -40,15 +43,36 @@ Profile parse_nat_function(const std::string &source, const std::string &name) {
     if (end == std::string::npos)
         throw std::runtime_error("cannot delimit Lean definition: " + name);
     const std::string block = source.substr(start, end - start);
-    const std::regex row(R"(\|\s*(\d+)\s*=>\s*(\d+))");
+    const std::regex row(R"(\s*\|\s*(\d+)\s*=>\s*(\d+)\s*(?:--.*)?)");
+    std::istringstream lines(block);
+    std::string line;
+    std::getline(lines, line);
+    if (line != marker)
+        throw std::runtime_error("unsupported Lean definition header: " + line);
+    bool closed_by_fallback = false;
     Profile result;
-    for (std::sregex_iterator it(block.begin(), block.end(), row), last;
-         it != last; ++it) {
-        const int key = std::stoi((*it)[1].str());
-        const int value = std::stoi((*it)[2].str());
-        if (!result.emplace(key, value).second)
-            throw std::runtime_error("duplicate profile entry in " + name);
+    while (std::getline(lines, line)) {
+        const std::size_t first = line.find_first_not_of(" \t");
+        const std::size_t last = line.find_last_not_of(" \t");
+        const std::string text = first == std::string::npos
+                                     ? std::string()
+                                     : line.substr(first, last - first + 1);
+        std::smatch match;
+        if (!closed_by_fallback && text == fallback) {
+            closed_by_fallback = true;
+        } else if (!closed_by_fallback && std::regex_match(line, match, row)) {
+            const int key = std::stoi(match[1].str());
+            const int value = std::stoi(match[2].str());
+            if (!result.emplace(key, value).second)
+                throw std::runtime_error("duplicate profile entry in " + name);
+        } else {
+            throw std::runtime_error("unsupported line in " + name + ": " +
+                                     line);
+        }
     }
+    if (!closed_by_fallback)
+        throw std::runtime_error("expected final arm `" + fallback + "` in " +
+                                 name);
     if (result.empty())
         throw std::runtime_error("no numeric entries parsed from " + name);
     return result;
@@ -739,14 +763,15 @@ int main(int argc, char **argv) {
         const std::string a83_profile_source = read_file(a83_profile);
         const std::string a94_state_source = read_file(a94_state);
         const Profile phi94small =
-            parse_nat_function(a105_slice_source, "phi94small");
-        const Profile phi94ext_overrides =
-            parse_nat_function(a105_profile_source, "phi94ext");
+            parse_nat_function(a105_slice_source, "phi94small", "| _ => 0");
+        const Profile phi94ext_overrides = parse_nat_function(
+            a105_profile_source, "phi94ext", "| a => phi94small a");
         const Profile phi94ext =
             merge_profiles(phi94small, phi94ext_overrides, 26);
-        const Profile phi83 = parse_nat_function(a94_state_source, "phi83");
-        const Profile phi83better_overrides =
-            parse_nat_function(a83_profile_source, "phi83better");
+        const Profile phi83 =
+            parse_nat_function(a94_state_source, "phi83", "| _ => 0");
+        const Profile phi83better_overrides = parse_nat_function(
+            a83_profile_source, "phi83better", "| a => phi83 a");
         const Profile phi83better =
             merge_profiles(phi83, phi83better_overrides, 26);
         const std::set<Target> closed =

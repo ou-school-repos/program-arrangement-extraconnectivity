@@ -139,6 +139,8 @@ def main():
             if E(R) - D < (Pc - m_c) + (d - 1) * s_c - 2 * E(s_c):
                 bad["coord"] += 1
     print(f"coordinate-bound checks={cnt} bad={bad['coord']}")
+    if any(bad.values()):
+        sys.exit(1)
 
 
 if __name__ == "__main__":

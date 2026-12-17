@@ -62,6 +62,8 @@ def check(S, n, k):
 
 def main():
     n, k, trials = map(int, sys.argv[1:4])
+    if not 0 < k < n:
+        sys.exit("need 0 < k < n (with k = n no vertex has a neighbour)")
     rng = random.Random(int(sys.argv[4]) if len(sys.argv) > 4 else 0)
     V = list(permutations(range(n), k))
     for _ in range(trials):

@@ -65,7 +65,8 @@ The exit status is 1 only if a configuration exceeds the collision allowance
 ``zeros(m+b)`` or violates the box inequality
 ``box_mates - blocked <= zeros(m+b)``. Own-only hits and failures of the
 intermediate unblocked-fibre-mate estimate are diagnostics; the collision
-allowance can hold even when that estimate fails.
+allowance can hold even when that estimate fails.  The exit status is 2 if
+``--max-configs`` stops the scan before any failure is found.
 """
 
 from __future__ import annotations
@@ -189,6 +190,8 @@ def read_max_sets(stream) -> list[tuple[tuple[int, ...], ...]]:
             f"enumerator reported {expected_count} maximum-defect sets, "
             f"but supplied {len(unique_sets)} distinct MAXSET records"
         )
+    if not unique_sets:
+        raise SystemExit("no MAXSET records found on stdin")
     return unique_sets
 
 
@@ -360,26 +363,20 @@ def scan(
             )
         print(
             f"slice space A({n},{d}), |L|={m}, |C|={b}; "
-            f"max-defect {m}-sets <= {candidate_count}"
+            f"max-defect {m}-sets <= {candidate_count}",
+            flush=True,
         )
-        large_sets = [
+        # Stream maximum-defect sets lazily so --max-configs can stop the
+        # scan before enumerating the whole candidate space.
+        large_sets = (
             candidate
             for candidate in combinations(alphabet, m)
             if defect(m, candidate, d) == target_large
-        ]
-        print(f"maximum-defect {m}-sets: {len(large_sets)}")
+        )
 
     configs = 0
+    large_count = 0
     box_set_counts: dict[tuple[int, ...], int] = {}
-    for large in large_sets:
-        box = coordinate_box(large)
-        box_shape = (len(box),) + tuple(
-            sorted(
-                (len({word[q] for word in box}) for q in range(d)),
-                reverse=True,
-            )
-        )
-        box_set_counts[box_shape] = box_set_counts.get(box_shape, 0) + 1
     own_only_total = 0
     max_hits = 0
     bound_failures = 0
@@ -402,7 +399,15 @@ def scan(
     both_total = 0
     hit_total = 0
     for large in large_sets:
+        large_count += 1
         box = coordinate_box(large)
+        box_shape = (len(box),) + tuple(
+            sorted(
+                (len({word[q] for word in box}) for q in range(d)),
+                reverse=True,
+            )
+        )
+        box_set_counts[box_shape] = box_set_counts.get(box_shape, 0) + 1
         large_set = set(large)
         for v in large:
             remainder = [word for word in large if word != v]
@@ -421,9 +426,12 @@ def scan(
                     print(f"stopped after {max_configs} configurations")
                     print(
                         f"configs={configs - 1} hits={hit_total} "
-                        f"both={both_total} own_only={own_only_total}"
+                        f"both={both_total} own_only={own_only_total} "
+                        f"scanned_L_sets={large_count} (scan truncated)",
+                        flush=True,
                     )
-                    return int(bound_failures > 0 or box_failures > 0)
+                    # 2: truncated scan, so not a pass even with no failures.
+                    return 1 if bound_failures or box_failures else 2
                 own_only, both, hits = classify_hits(large, small, v, n)
                 own_only_total += own_only
                 both_total += both
@@ -447,12 +455,6 @@ def scan(
                 if hits > len(box_mates) - blocked:
                     hole_bound_failures += 1
                 excess = len(box_mates) - blocked - allowance
-                box_shape = (len(box),) + tuple(
-                    sorted(
-                        (len({word[q] for word in box}) for q in range(d)),
-                        reverse=True,
-                    )
-                )
                 box_configs_by_shape[box_shape] = (
                     box_configs_by_shape.get(box_shape, 0) + 1
                 )
@@ -461,6 +463,11 @@ def scan(
                 )
                 if excess > 0:
                     box_failures += 1
+
+    if large_count == 0:
+        raise SystemExit(f"no maximum-defect {m}-sets were generated for A({n},{d})")
+    if family in ("exhaustive", "stdin"):
+        print(f"maximum-defect {m}-sets: {large_count}")
 
     print(
         f"configs={configs} hits={hit_total} both={both_total} "

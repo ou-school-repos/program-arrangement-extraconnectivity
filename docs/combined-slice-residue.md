@@ -2,8 +2,8 @@
 
 Status 2026-12-14. This note records the combined sound slice bounds and the
 source-slice correction. The unresolved slice residue is reduced to a single
-state, `(16,10), P=16`, which is closed separately by plain recursion (see
-`docs/capstone-proof.md`).
+state, `(16,10), P=16`, which is closed separately by a binary-box/non-box case
+split (see `proofs/Arrangement/A105SliceClosureResearch.lean`).
 
 ## Ingredients
 
@@ -234,5 +234,6 @@ budget = M0*x + (M1-M0)*f_1,
 
 where `f_1` is the incidence of the large slice's symbol. A small exact DP over
 active incidences and this aggregate budget produces the single state above.
-The remaining state `(16,10), P=16` is closed by the binary-box/non-box argument
-in `docs/capstone-proof.md`.
+The remaining state `(16,10), P=16` is closed by the binary-box/non-box case
+split in `proofs/Arrangement/A105SliceClosureResearch.lean`
+(`slice_state_16_10_P16_ge_298`).

@@ -1,12 +1,20 @@
 """Check |N_A(S)| = |N_K(T)| + Lambda(S) for narrow sets S in A(n,k).
 
-S is narrow if every coordinate uses at most m+1 symbols (m=n-k).  T is S with
-each coordinate's symbols relabelled injectively into [m+1], a set in the
-Hamming graph K_{m+1}^k.  Lambda(S) = sum (mu(w)-1) over words w of the
-relabelled alphabet product that are (a) outside T, (b) adjacent to >= 2
-words of T (mu >= 2, mu = number of lines through w that meet T), and
-(c) NON-injective as words over the ORIGINAL symbols of S (i.e. repeat a
-symbol).  Random narrow sets over many (n,k,R).
+S is narrow if every coordinate uses at most m+1 symbols (m=n-k).  Pick an
+injective map ell_p: Sigma_p(S) -> [q] in each coordinate (q=m+1) and let
+T be the coordinatewise image of S in the Hamming graph K_q^k.  This gives a
+single globally consistent realization of the coordinate-labelled symbols
+(p,a): each maps to the real symbol ell_p^{-1}(a), and every word of T maps
+back to its word in S.
+
+Lambda(S) = sum (mu(w)-1) over words w of K_q^k that are (a) outside T,
+(b) adjacent along >= 2 lines meeting T (mu >= 2), and (c) whose
+coordinatewise inverse image under the ell_p is NOT a valid vertex of A(n,k)
+(i.e. repeats a real symbol).  Every mu >= 2 corner uses only symbols in the
+coordinate supports, so its inverse image is defined.  An external K-word
+whose real image lies in S cannot occur: injectivity of ell_p would force it
+into T, but we still explicitly exclude mapped points of S below.
+Random narrow sets and random per-coordinate injections over many (n,k,R).
 """
 
 import random
@@ -45,6 +53,40 @@ def nbr_count_A(S, n, k):
     return len(nb)
 
 
+def eval_injection(S, n, k, rel):
+    """Check the identity for S under a coordinatewise injective relabeling.
+
+    rel[p] maps each real symbol used in coordinate p injectively into [q].
+    Unused abstract labels are allowed and stand for fresh symbols on occupied
+    lines; they never occur in mu >= 2 corners, as those use only coordinate
+    supports.
+    """
+    q = n - k + 1
+    for p in range(k):
+        syms = {v[p] for v in S}
+        labels = list(rel[p].values())
+        assert set(rel[p]) == syms
+        assert len(labels) == len(set(labels)) and all(0 <= a < q for a in labels)
+    T = [tuple(rel[p][v[p]] for p in range(k)) for v in S]
+    assert len(set(T)) == len(S)
+    nK, mu = nbr_count_K(T, q, k)
+    inv = [{i: s for s, i in rel[p].items()} for p in range(k)]
+    lam = 0
+    for w, c in mu.items():
+        if c < 2:
+            continue
+        # Every mu >= 2 corner has all coordinates in the supports; a missing
+        # label would be a genuine bug in nbr_count_K or the support choice.
+        assert all(w[p] in inv[p] for p in range(k))
+        real = tuple(inv[p][w[p]] for p in range(k))
+        if real in S:
+            # Mapped point of S: it is internal, not an external corner.
+            continue
+        if len(set(real)) < k:
+            lam += c - 1
+    return nbr_count_A(S, n, k), nK, lam
+
+
 def trial(rng, n, k, R):
     m = n - k
     q = m + 1
@@ -54,34 +96,35 @@ def trial(rng, n, k, R):
     if len(cand) < R:
         return None
     S = rng.sample(cand, R)
-    # use only symbols appearing; relabel per coordinate
+    # Inject each coordinate's used symbols into arbitrary labels in [q],
+    # leaving possible gaps for unused abstract symbols.  Different coordinates
+    # may choose different labels for the same real symbol; the inverse maps
+    # below track the corresponding real labels and hence all collisions.
     rel = []
     for p in range(k):
         syms = sorted({v[p] for v in S})
-        rel.append({s: i for i, s in enumerate(syms)})
-    # pad each coordinate's alphabet to q abstract symbols; extra abstract
-    # symbols stand for unused real symbols (all distinct, never colliding)
-    T = [tuple(rel[p][v[p]] for p in range(k)) for v in S]
-    nK, mu = nbr_count_K(T, q, k)
-    inv = [{i: s for s, i in rel[p].items()} for p in range(k)]
-    lam = 0
-    for w, c in mu.items():
-        if c < 2:
-            continue
-        real = []
-        ok = True
-        for p in range(k):
-            if w[p] in inv[p]:
-                real.append(inv[p][w[p]])
-            else:
-                ok = False
-                break
-        if ok and len(set(real)) < k:
-            lam += c - 1
-    return nbr_count_A(S, n, k), nK, lam
+        labels = rng.sample(range(q), len(syms))
+        rel.append({s: a for s, a in zip(syms, labels)})
+    return eval_injection(S, n, k, rel)
+
+
+def check_regressions():
+    # Coordinatewise relabeling can turn two injective words into abstract
+    # repeats (T={(0,0),(1,1)}), but the inverse maps still detect the real
+    # collision at both corners: 8 = 6 + 2, not 6 + 0.
+    S = {(0, 1), (1, 0)}
+    rel = [{0: 0, 1: 1}, {0: 1, 1: 0}]
+    a, nk, lam = eval_injection(S, 4, 2, rel)
+    assert (a, nk, lam) == (8, 6, 2), (a, nk, lam)
+    # A non-symmetric support gives one valid corner and one collapsed corner.
+    S = {(0, 1), (1, 2)}
+    rel = [{0: 0, 1: 1}, {1: 0, 2: 1}]
+    a, nk, lam = eval_injection(S, 4, 2, rel)
+    assert (a, nk, lam) == (7, 6, 1), (a, nk, lam)
 
 
 def main():
+    check_regressions()
     rng = random.Random(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
     bad = tot = nonzero = 0
     for _ in range(3000):

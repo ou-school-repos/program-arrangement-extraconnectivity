@@ -1,4 +1,5 @@
 import Arrangement.AlphabetFreeze
+import Arrangement.FractureDefs
 import Mathlib.Data.Fintype.BigOperators
 
 /-!
@@ -212,46 +213,6 @@ lemma slopeThreshold_le_gap (k R g : ℕ) (hg : 1 ≤ g)
     have hCtopA : Ctop + A = R * R - R := by dsimp [A]; omega
     omega
   exact slopeThreshold_min hqual
-
-/-- A combinatorial product box: a subset determined coordinatewise by allowed
-symbol sets `P p` (without requiring the pools to have size `1` or `2`). -/
-def IsProductBox {n k : ℕ} (B : Finset (ArrVertex n k)) : Prop :=
-  ∃ P : Fin k → Finset (Fin n),
-    ∀ v : ArrVertex n k, v ∈ B ↔ ∀ p, v.1 p ∈ P p
-
-/-- Every combinatorial product box has zero cross-collisions. -/
-theorem IsProductBox.cross_collisions_eq_zero {n k : ℕ}
-    {B : Finset (ArrVertex n k)} (hB : IsProductBox B) :
-    cross_collisions B = 0 := by
-  classical
-  obtain ⟨P, hmem⟩ := hB
-  have hsame : ∀ (w v : ArrVertex n k) (p : Fin k),
-      drop_pos w p = drop_pos v p → ∀ r : Fin k, r ≠ p → w.1 r = v.1 r := by
-    intro w v p hd r hr
-    exact congrFun hd ⟨r, hr⟩
-  have hdisj : ∀ p ∈ (Finset.univ : Finset (Fin k)),
-      ∀ q ∈ (Finset.univ : Finset (Fin k)), p ≠ q →
-        Disjoint (coord_boundary B p) (coord_boundary B q) := by
-    intro p _ q _ hpq
-    rw [Finset.disjoint_left]
-    intro w hp hq
-    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hp hq
-    obtain ⟨hwB, v, hv, hdv⟩ := hp
-    obtain ⟨-, u, hu, hdu⟩ := hq
-    apply hwB
-    rw [hmem w]
-    intro r
-    by_cases hr : r = p
-    · subst hr
-      rw [hsame w u q hdu r hpq]
-      exact (hmem u).1 hu r
-    · rw [hsame w v p hdv r hr]
-      exact (hmem v).1 hv r
-  have hcard := Finset.card_biUnion hdisj (t := fun p => coord_boundary B p)
-  rw [← external_neighbors_eq_coord_union] at hcard
-  unfold cross_collisions total_coord_edges
-  omega
 
 lemma card_coord_boundary_inter_le {n k : ℕ}
     (V : Finset (ArrVertex n k)) {p q : Fin k} (hpq : p ≠ q) :

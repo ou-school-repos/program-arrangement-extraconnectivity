@@ -26,10 +26,12 @@ base k=1 is A(n,1) = K_n, where Phi(R) = n-R.
 Usage:
     python3 scripts/slice_induction_bound.py
     python3 scripts/slice_induction_bound.py 5 5 26
+    python3 scripts/slice_induction_bound.py --target 298
 """
 
 from __future__ import annotations
 
+import argparse
 from functools import lru_cache
 from math import factorial
 
@@ -181,75 +183,90 @@ def make_bounds(m: int, kmax: int, Rmax: int):
     return L
 
 
-def main():
-    m, kmax, Rmax = 5, 5, 26
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("m", nargs="?", type=int, default=5)
+    parser.add_argument("kmax", nargs="?", type=int, default=5)
+    parser.add_argument("Rmax", nargs="?", type=int, default=26)
+    parser.add_argument(
+        "--target",
+        type=int,
+        default=298,
+        help="report degree-augmented survivors strictly below this value",
+    )
+    args = parser.parse_args(argv)
+    m, kmax, Rmax, target = args.m, args.kmax, args.Rmax, args.target
+    if m < 1 or kmax < 1 or Rmax < 1:
+        parser.error("require m, kmax, Rmax >= 1")
     L = make_bounds(m, kmax, Rmax)
     for k in range(1, kmax + 1):
         n = m + k
         print(f"A({n},{k}) proved lower bounds:", [L[k][R] for R in range(1, Rmax + 1)])
-    print("L(A(10,5), R=26) =", L[5][26])
+    print(f"L(A({m + kmax},{kmax}), R={Rmax}) =", L[kmax][Rmax])
 
-    # Degree-augmented bound for A(10,5), R=26. This still ranges only over
-    # integer partitions, projection sizes, root degrees, and the proved local
-    # rooted-layer bound; it does not enumerate vertex sets.
-    m, k, R = 5, 5, 26
+    # Degree-augmented bound at the requested top level. This still ranges only
+    # over integer partitions, projection sizes, root degrees, and the proved
+    # local rooted-layer bound; it does not enumerate vertex sets.
+    m, k, R = m, kmax, Rmax
     n = m + k
-    depth = tuple(b_min(k - 1, m, d)[0] for d in range((k - 1) * m + 1))
+    if k >= 2:
+        depth = tuple(b_min(k - 1, m, d)[0] for d in range((k - 1) * m + 1))
 
-    @lru_cache(maxsize=None)
-    def root_bound(a, delta):
-        layered, _ = rooted_layered_lower(k - 1, m, depth, a, delta, root_in_Q=True)
-        return max(L[k - 1][a], layered)
+        @lru_cache(maxsize=None)
+        def root_bound(a, delta):
+            layered, _ = rooted_layered_lower(k - 1, m, depth, a, delta, root_in_Q=True)
+            return max(L[k - 1][a], layered)
 
-    survivors = []
-    all_pairs = 0
-    old_survivors = 0
-    for part in partitions(R, min(R, verts(n - 1, k - 1)), n):
-        terms = [L[k - 1][a] for a in part]
-        if any(value is None for value in terms):
-            continue
-        for P in range(part[0], R + 1):
-            all_pairs += 1
-            old_val = slice_lower_bound(m, k, R, part, terms, P)
-            if old_val is not None and old_val < 298:
-                old_survivors += 1
-            # This exact P=21 star-well case is closed separately by the
-            # rooted-profile argument; do not report the coarser relaxation.
-            if part == (21, 1, 1, 1, 1, 1) and P == 21:
+        survivors = []
+        all_pairs = 0
+        old_survivors = 0
+        for part in partitions(R, min(R, verts(n - 1, k - 1)), n):
+            terms = [L[k - 1][a] for a in part]
+            if any(value is None for value in terms):
                 continue
-            best = (10**9, None)
-            for delta in range(min((k - 1) * m, part[0] - 1) + 1):
-                bound = degree_augmented_slice_lower_bound(
-                    m, k, R, part, terms, P, root_bound, delta
-                )
-                if bound is not None and bound < best[0]:
-                    best = (bound, delta)
-            if best[0] < 298:
-                survivors.append((best[0], part, P, best[1]))
-    survivors.sort()
-    survivor_parts = {item[1] for item in survivors}
-    print(
-        "Plain slice bound A(10,5), R=26:",
-        f"{old_survivors} of {all_pairs} (partition,P) pairs below 298",
-    )
-    print(
-        "Degree-augmented A(10,5), R=26:",
-        f"{len(survivors)} of {all_pairs} (partition,P) pairs below 298 "
-        f"({len(survivor_parts)} partitions)",
-    )
-    print("Worst 30 survivors (bound, partition, P, Delta):")
-    print(survivors[:30])
-    by_partition = {}
-    for bound, part, projection_size, delta in survivors:
-        if part not in by_partition:
-            by_partition[part] = [bound, []]
-        by_partition[part][0] = min(by_partition[part][0], bound)
-        by_partition[part][1].append(projection_size)
-    print("Surviving partition shapes (best bound, P values below 298):")
-    for part, (bound, projection_sizes) in sorted(
-        by_partition.items(), key=lambda item: (item[1][0], item[0])
-    ):
-        print(bound, part, sorted(projection_sizes))
+            for P in range(part[0], R + 1):
+                all_pairs += 1
+                old_val = slice_lower_bound(m, k, R, part, terms, P)
+                if old_val is not None and old_val < target:
+                    old_survivors += 1
+                # This exact P=21 star-well case is closed separately by the
+                # rooted-profile argument; do not report the coarser relaxation.
+                if (m, k, R) == (5, 5, 26) and part == (21, 1, 1, 1, 1, 1) and P == 21:
+                    continue
+                best = (10**9, None)
+                for delta in range(min((k - 1) * m, part[0] - 1) + 1):
+                    bound = degree_augmented_slice_lower_bound(
+                        m, k, R, part, terms, P, root_bound, delta
+                    )
+                    if bound is not None and bound < best[0]:
+                        best = (bound, delta)
+                if best[0] < target:
+                    survivors.append((best[0], part, P, best[1]))
+        survivors.sort()
+        survivor_parts = {item[1] for item in survivors}
+        label = f"A({n},{k}), R={R}"
+        print(
+            f"Plain slice bound {label}:",
+            f"{old_survivors} of {all_pairs} (partition,P) pairs below {target}",
+        )
+        print(
+            f"Degree-augmented {label}:",
+            f"{len(survivors)} of {all_pairs} (partition,P) pairs below {target} "
+            f"({len(survivor_parts)} partitions)",
+        )
+        print("Worst 30 survivors (bound, partition, P, Delta):")
+        print(survivors[:30])
+        by_partition = {}
+        for bound, part, projection_size, delta in survivors:
+            if part not in by_partition:
+                by_partition[part] = [bound, []]
+            by_partition[part][0] = min(by_partition[part][0], bound)
+            by_partition[part][1].append(projection_size)
+        print("Surviving partition shapes (best bound, P values below target):")
+        for part, (bound, projection_sizes) in sorted(
+            by_partition.items(), key=lambda item: (item[1][0], item[0])
+        ):
+            print(bound, part, sorted(projection_sizes))
 
     # Sanity checks against exact small profiles: bound must not exceed exact.
     exact = {
@@ -266,7 +283,8 @@ def main():
             vals,
         )
         print(f"{name} bound={got} exact={vals}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -26,9 +26,8 @@
 
 namespace {
 
-using Vtx = std::array<std::uint16_t, 8>;
-constexpr std::uint16_t PAD = 0xFFFF;
-constexpr int STRIDE = 4096;
+using Vtx = std::array<std::uint32_t, 8>;
+constexpr std::uint32_t PAD = 0xFFFFFFFFu;
 
 struct Point {
     long d = -1;
@@ -36,9 +35,13 @@ struct Point {
     std::string name;
 };
 
-// Symbol `idx` of coordinate p; per-coordinate ranges keep tuples injective.
-std::uint16_t sym(int p, int idx) {
-    return static_cast<std::uint16_t>(p * STRIDE + idx);
+// Symbol `idx` of coordinate p; distinct coordinate tags keep tuples
+// injective even when families intentionally use different per-coordinate
+// symbol pools. The low 4 bits hold p (accepted k <= 8), leaving 28 bits for
+// idx.
+std::uint32_t sym(int p, int idx) {
+    return (static_cast<std::uint32_t>(idx) << 4) |
+           static_cast<std::uint32_t>(p);
 }
 
 bool contains(const std::vector<Vtx> &sorted, const Vtx &v) {
@@ -51,7 +54,7 @@ Point evaluate(const std::vector<Vtx> &vs, int k) {
     std::sort(sorted.begin(), sorted.end());
     if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
         return Point{}; // repeated vertex: not an R-set
-    std::vector<std::uint16_t> used;
+    std::vector<std::uint32_t> used;
     for (const Vtx &v : vs) {
         for (int i = 0; i < k; ++i)
             used.push_back(v[static_cast<std::size_t>(i)]);
@@ -77,7 +80,7 @@ Point evaluate(const std::vector<Vtx> &vs, int k) {
         rs.erase(std::unique(rs.begin(), rs.end()), rs.end());
         roots += static_cast<long>(rs.size());
         for (const Vtx &r : rs) {
-            for (std::uint16_t s : used) {
+            for (std::uint32_t s : used) {
                 bool in = false;
                 for (int j = 0; j < k - 1; ++j)
                     in = in || r[static_cast<std::size_t>(j)] == s;

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Soundness gate: no real set may beat a claimed proved profile bound.
+"""Exploratory annealing check against combined profiles (archived).
 
-Anneals low-boundary R-sets in A(8,3) and A(9,4) and asserts
-    actual |dQ| >= claimed lower bound
-for the combined profiles of combined_slice_residue.build_profiles.
-A violation means an unsound bound (a counterexample to the proof).
-Also reports the gap (annealed min - claimed bound).
+Anneals low-boundary R-sets in A(8,3) and A(9,4) and reports whether the
+annealed boundary falls below the combined profiles of
+combined_slice_residue.build_profiles, along with the gap
+(annealed min - claimed bound).  This is a heuristic search, not a proved
+soundness gate, and is not wired into the regression suite.  A violation
+reports a potential counterexample to the bound.
 Usage: regress_profile_vs_anneal.py [restarts=6] [steps=20000] [seed=1]
 """
 

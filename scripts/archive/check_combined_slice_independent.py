@@ -29,6 +29,7 @@ def wrap_plain(m, k, R, part, terms, P):
         want = ind.plain_bound(part, P, terms)
         counts["plain"] += 1
         state_vals.setdefault((part, P), {})["plain"] = got
+        state_vals.setdefault((part, P), {})["plain_terms"] = list(terms)
         if got != want:
             mismatches.append(("plain", part, P, got, want))
     return got
@@ -87,10 +88,11 @@ for (part, P), v in state_vals.items():
         final_mismatches.append((part, P, "old", actual_old, independent_old))
     valid = [x for x in (plain, unified, actual_old) if x is not None]
     actual_final = max(valid) if valid else None
+    plain_terms = v.get("plain_terms", [ind.PHI94[a] for a in part])
     indep_values = [
         x
         for x in (
-            ind.plain_bound(part, P, [ind.PHI94[a] for a in part]),
+            ind.plain_bound(part, P, plain_terms),
             ind.ordinary_bound(part, P, [ind.PHI94[a] for a in part]),
             independent_old,
         )
@@ -106,3 +108,5 @@ print("FUNCTION MISMATCHES", len(mismatches), mismatches[:20])
 print("FINAL MISMATCHES", len(final_mismatches), final_mismatches[:20])
 print("ORDINARY BELOW 298", len(below), sorted(below))
 print("EXTRA CALLS", len(extra_vals), sorted(extra_vals, key=lambda z: (z[0], z[1])))
+if mismatches or final_mismatches:
+    sys.exit(1)

@@ -30,15 +30,26 @@ PARTITIONS = (
 
 def main() -> None:
     start = time.time()
-    fam = region2.grow(max(max(part) for part in PARTITIONS))
+
+    def report(r: int, count: int, elapsed: float) -> None:
+        print(
+            f"  max-defect growth r={r}: {count} sets ({elapsed:.1f}s)",
+            flush=True,
+        )
+
+    fam = region2.grow(max(max(part) for part in PARTITIONS), progress=report)
+    print(
+        "max-defect family sizes:",
+        {size: len(fam[size]) for size in sorted({x for p in PARTITIONS for x in p})},
+        f"({time.time() - start:.1f}s)",
+        flush=True,
+    )
     largest_sizes = {max(part) for part in PARTITIONS}
     reps = {
         size: region2.orbit_reps(sorted(fam[size], key=sorted))
         for size in largest_sizes
     }
     print(
-        "max-defect family sizes:",
-        {size: len(fam[size]) for size in sorted({x for p in PARTITIONS for x in p})},
         "largest-slice orbit reps:",
         {size: len(rows) for size, rows in reps.items()},
         flush=True,

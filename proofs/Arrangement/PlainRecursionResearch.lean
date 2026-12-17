@@ -333,7 +333,7 @@ lemma sliceAt_subset_pool {n k : ℕ} (S : Finset (ArrVertex n (k + 1))) (s : Fi
 lemma sliceAt_avoids {n k : ℕ} (S : Finset (ArrVertex n (k + 1))) (s : Fin n)
     {q : ArrVertex n k} (hq : q ∈ sliceAt S s) : Avoids s q := by
   obtain ⟨v, hv, hlast, rfl⟩ := mem_sliceAt.mp hq
-  have havoid := avoids_iff_appendLast_projLast v
+  have havoid := avoids_lastSym_projLast v
   -- v = appendLast (projLast v) (lastSym v) avoids its last symbol
   have hlen : lastSym v = s := hlast
   simpa [hlen] using havoid

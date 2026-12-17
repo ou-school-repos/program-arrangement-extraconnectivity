@@ -13,6 +13,7 @@ Usage: check_k2_all_n.py [RMAX6]
 
 import itertools
 import sys
+from functools import lru_cache
 
 
 def G(t: int) -> int:
@@ -31,15 +32,39 @@ def paste(n: int, r: int) -> int:
     return (n - 1) * (s + 1) - r - G(s)
 
 
-def opt(n: int, r: int) -> int:
-    best = None
+@lru_cache(maxsize=None)
+def opt_table(n: int) -> tuple[int | None, ...]:
+    """All opt(n, r) for r=1..n(n-1) in O(n^2) total.
+
+    For a pool pair (a,b) with grid capacity g and base
+    H=(n-1)(a+b)-g, the cost at volume r<=g is H-r. Taking a suffix minimum
+    of H over capacities g>=r gives min(H)-r simultaneously for every r.
+    """
+    maxr = n * (n - 1)
+    by_grid: list[int | None] = [None] * (maxr + 1)
     for a in range(1, n + 1):
         for b in range(a, n + 1):
             grid = a * b - max(0, a + b - n)
-            if grid >= r:
-                v = (n - 1) * (a + b) - r - grid
-                best = v if best is None else min(best, v)
-    return best
+            if grid < 1:
+                continue
+            h = (n - 1) * (a + b) - grid
+            if by_grid[grid] is None or h < by_grid[grid]:
+                by_grid[grid] = h
+    out: list[int | None] = [None] * (maxr + 1)
+    best_h = None
+    for r in range(maxr, 0, -1):
+        h = by_grid[r]
+        if h is not None and (best_h is None or h < best_h):
+            best_h = h
+        if best_h is not None:
+            out[r] = best_h - r
+    return tuple(out)
+
+
+def opt(n: int, r: int) -> int:
+    value = opt_table(n)[r]
+    assert value is not None
+    return value
 
 
 def nbr_masks(n):
@@ -110,7 +135,7 @@ def main():
         (n, r)
         for n in range(2, 80)
         for r in range(1, n * (n - 1) + 1)
-        if paste(n, r) != opt(n, r)
+        if paste(n, r) != opt_table(n)[r]
     ]
     print(f"paste vs opt disagreements for n<80, all R: {len(cross)}")
     bp += len(cross)

@@ -115,8 +115,10 @@ lean_lib «Proofs» where
     `Arrangement.ProofAudit,
   ]
 
-/-- Research modules outside the `Proofs` capstone dependency chain. Build with
-    `lake build Research`; this is not part of the default target. -/
+/-- Research modules. Most are outside the `Proofs` capstone dependency chain,
+    but some (e.g. `Arrangement.CrossCollisionsResearch`) are imported
+    transitively by `Proofs` roots and are therefore also built by the default
+    target. Build the remaining modules with `lake build Research`. -/
 lean_lib «Research» where
   srcDir := "."
   roots := #[

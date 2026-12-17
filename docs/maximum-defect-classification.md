@@ -229,8 +229,9 @@ fibres, of sizes `a_1, …, a_s` and maximum `h'`. The defect-fibre inequality
     D(S) ≤ Σ_i E(a_i) + 2^d − h'.                            (4)
 
 If the partition is not `(2^{d−1}, 2^{d−1})`, the partition-gap lemma
-(`paper/sections/06_fracture_gap.tex`, Lemma 6.3; verified for `d ≤ 12` by
-`bin/fracture_arith_check`) bounds (4) by `E(2^d) − (d−1)`.
+(`lem:fracture-arith` in `paper/sections/06_fracture_gap.tex`; proved for all
+`d` in Lean as `partition_gap_arith` in `proofs/Arrangement/FractureArith.lean`)
+bounds (4) by `E(2^d) − (d−1)`.
 
 So assume the partition is `(h,h)`, `h = 2^{d−1}`. Write `δ_i = E(h) − D(S_i)`.
 The slice identity gives
@@ -249,9 +250,9 @@ so `|π_{−p}(S)| − h ≥ 1` and the total loss is at least `d−1`. If both 
 are non-box, `δ_1 + δ_2 ≥ 2(d−2) ≥ d−1` for `d ≥ 3`. The case `d = 2` is
 immediate. ∎
 
-The only non-graph input in Theorem 5 is the partition-gap arithmetic. The
-equality half no longer needs box rigidity, and the conditional box-rigidity
-lemma is no longer on the critical path.
+The partition-gap arithmetic input of Theorem 5 is proved for all `d` in Lean
+(`partition_gap_arith`), so the result is unconditional. The equality half no
+longer needs box rigidity, and box rigidity is not on the critical path.
 
 ## 8. Computational checks
 
@@ -289,13 +290,16 @@ The `A(6,3)` rows additionally use
 
 ## 9. What remains
 
-- **Partition arithmetic.** Prove the partition-gap lemma for all `d` to make
-  Theorem 5 fully unconditional. The equality case is already settled.
+- **Partition arithmetic.** Done: `partition_gap_arith` proves the partition-gap
+  lemma for all `d`, so Theorem 5 is unconditional. Its conclusion is also
+  formalized (by a separate Lean proof) as `power_of_two_fracture_gap` in
+  `proofs/Arrangement/FractureGap.lean`.
 - **Lean formalization.** The natural targets are the deletion identity, the
-  binary-ball shelling (type I), the ternary-lift induction (type II), and the
-  fracture equality. The classical edge-isoperimetric equality case is not in
-  Mathlib; it can be cited, or re-proved by the standard binary-compression
-  argument.
+  binary-ball shelling (type I), and the ternary-lift induction (type II); the
+  fracture equality itself is already formalized separately as
+  `power_of_two_fracture_gap`. The classical edge-isoperimetric equality case is
+  not in Mathlib; it can be cited, or re-proved by the standard
+  binary-compression argument.
 - **Symbol rigidity.** The classification implies rigidity (type (I) has `d`
   sides of size 2; type (II) has one 3 and `j−1` sides of size 2, and
   `d = j+1`), so the 2026-12-08 rigidity theorem can be recorded as a corollary

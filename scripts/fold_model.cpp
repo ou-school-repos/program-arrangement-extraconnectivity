@@ -8,13 +8,15 @@
 // colours (symbols the base word does not use) such that symbols sharing a word
 // of T, or a coordinate, differ (hard), and each external corner w (mu(w)>=2
 // lines meeting T) whose nonzero entries repeat a colour costs mu(w)-1.
-// "<= Phi_A" holds always (each coloured down-set is a real set; identity
-// |N_A| = |N_K| + Lambda, see scripts/check_folding_identity.py).  Equality is
-// the folded-compression CONJECTURE (unproved), so a minimum here is a
-// conditional lower bound only.
+// Phi_A <= Phi_model holds always (each coloured down-set is a real set;
+// identity |N_A| = |N_K| + Lambda, see scripts/check_folding_identity.py), so a
+// minimum here is an UPPER bound.  Equality is only the folded-compression
+// CONJECTURE (false as stated at A(4,2), R=7): finding nothing below an
+// incumbent does not by itself certify the incumbent as a lower bound.
 //
-// Every down-set is visited once, up to coordinate permutation (arm lengths
-// nonincreasing).  Boundary is maintained incrementally.
+// Every down-set is visited at least once up to coordinate permutation (arm
+// lengths nonincreasing; equal arms are not tie-broken, so some orbits repeat).
+// Boundary is maintained incrementally.
 //
 // Build: g++ -O2 -o build/fold_model scripts/fold_model.cpp
 // Usage: fold_model n k RMAX [UB_R=value ...]   e.g.  fold_model 10 5 26

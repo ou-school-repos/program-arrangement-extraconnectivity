@@ -300,7 +300,7 @@ lemma sliceLift_image_univ (s : Fin (m + 1)) :
   · rintro ⟨-, hlast⟩
     have havoid : Avoids s (projLast v) := by
       rw [← hlast]
-      exact avoids_iff_appendLast_projLast v
+      exact avoids_lastSym_projLast v
     let q := removeWord s (projLast v) havoid
     refine ⟨q, Finset.mem_univ _, ?_⟩
     apply Subtype.ext

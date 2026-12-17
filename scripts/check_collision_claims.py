@@ -55,15 +55,23 @@ if __name__ == "__main__":
     for n, k in [(5, 3), (7, 3), (9, 3)]:
         a = tuple(range(k))
         b = (k,) + a[1:]
-        print(f"adjacent pair A({n},{k}): (ext,D,X) =", stats({a, b}, n, k))
+        ext, D, X = stats({a, b}, n, k)
+        if (D, X) != (1, 0):
+            raise AssertionError(f"adjacent pair A({n},{k}): unexpected (D,X)={(D, X)}")
+        print(f"adjacent pair A({n},{k}): (ext,D,X) =", (ext, D, X))
     # 2. diagonal 2-slice matching, m = 2R-2
     for R in (2, 3, 4):
         k = 3
         n = 2 * R + (k - 2)
         S = {(i, R + i) + tuple(range(2 * R, 2 * R + k - 2)) for i in range(R)}
+        ext, D, X = stats(S, n, k)
+        if (D, X) != (0, R * R - R):
+            raise AssertionError(
+                f"S_diag R={R}: unexpected (D,X)={(D, X)}, expected (0, {R * R - R})"
+            )
         print(
             f"S_diag R={R} A({n},{k}) m={n - k}: (ext,D,X) =",
-            stats(S, n, k),
+            (ext, D, X),
             "R^2-R =",
             R * R - R,
             "E(R) =",
@@ -72,12 +80,21 @@ if __name__ == "__main__":
     # 3. d-boxes: X should be 0
     for d, n, k in [(2, 6, 3), (3, 8, 4), (3, 9, 4)]:
         S = set(hamming(2**d, n, k, d))
-        print(f"box d={d} A({n},{k}): (ext,D,X) =", stats(S, n, k))
+        ext, D, X = stats(S, n, k)
+        if X != 0:
+            raise AssertionError(f"box d={d} A({n},{k}): expected X=0, got {X}")
+        print(f"box d={d} A({n},{k}): (ext,D,X) =", (ext, D, X))
     # 4. A(10,5) R=26: full star vs Hamming ball
     st = star(10, 5)
     hb = set(hamming(26, 10, 5, 5))
     s_ext, s_D, s_X = stats(st, 10, 5)
     h_ext, h_D, h_X = stats(hb, 10, 5)
+    if len(st) != 26 or len(hb) != 26:
+        raise AssertionError(f"expected R=26 sets, got star={len(st)}, HB={len(hb)}")
+    if not h_ext < s_ext:
+        raise AssertionError(
+            f"expected Hamming ball boundary < star boundary, got {h_ext} >= {s_ext}"
+        )
     print("A(10,5) R=26 star :", (len(st), s_ext, s_D, s_X))
     print("A(10,5) R=26 HB   :", (len(hb), h_ext, h_D, h_X), "E(26) =", E(26))
     print(

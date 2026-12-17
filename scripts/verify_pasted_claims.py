@@ -9,6 +9,7 @@ conn:  k=3, R<=3 on alphabet 3R: is max collisions at each defect attained by
 
 import itertools
 import sys
+from functools import lru_cache
 
 
 def G(t):
@@ -44,19 +45,78 @@ def components(verts_alive, nb):
     return comps
 
 
-def kappa_exact(n, g):
+@lru_cache(maxsize=None)
+def _kappa_all(n):
+    """Exact g-extra connectivity for every 0 <= g <= G(n) by subset scan.
+
+    The rook graph A(n,2) has only n(n-1) vertices (12 for n=4, 20 for n=5).
+    We scan deletion sets F by increasing size once, using bitmask BFS. A set
+    F is a g-extra cut exactly when G-F has at least two components and the
+    smallest component has size >= g+1. For fixed F this simultaneously tests
+    every admissible g, and the scan stops once every g is either witnessed or
+    ruled out by the bound |F| <= n(n-1) - 2(g+1).
+    """
     verts = [(x, y) for x in range(n) for y in range(n) if x != y]
-    nb = {
-        v: [w for w in verts if w != v and (w[0] == v[0]) != (w[1] == v[1])]
-        for v in verts
-    }
-    for size in range(0, len(verts)):
-        for F in itertools.combinations(verts, size):
-            alive = set(verts) - set(F)
-            cs = components(alive, nb)
-            if len(cs) >= 2 and min(cs) >= g + 1:
-                return size
-    return None
+    N = len(verts)
+    adj = []
+    for i, v in enumerate(verts):
+        mask = 0
+        for j, w in enumerate(verts):
+            if i != j and (w[0] == v[0]) != (w[1] == v[1]):
+                mask |= 1 << j
+        adj.append(mask)
+    gmax = G(n)
+    results = [None] * (gmax + 1)
+    unresolved = set(range(gmax + 1))
+    # maxF[g] is the largest deletion set that could leave two (g+1)-components.
+    maxF = {g: N - 2 * (g + 1) for g in range(gmax + 1)}
+    allmask = (1 << N) - 1
+    max_k = max(maxF.values())
+    idx_bits = [1 << i for i in range(N)]
+    for k in range(max_k + 1):
+        for g in list(unresolved):
+            if k > maxF[g]:
+                unresolved.remove(g)
+        if not unresolved:
+            break
+        for comb in itertools.combinations(range(N), k):
+            fmask = 0
+            for idx in comb:
+                fmask |= idx_bits[idx]
+            remaining = allmask ^ fmask
+            num = 0
+            min_comp = N + 1
+            while remaining:
+                frontier = remaining & -remaining
+                remaining ^= frontier
+                comp = 0
+                while frontier:
+                    comp |= frontier
+                    nb = 0
+                    bits = frontier
+                    while bits:
+                        lsb = bits & -bits
+                        nb |= adj[lsb.bit_length() - 1]
+                        bits ^= lsb
+                    frontier = nb & remaining
+                    remaining ^= frontier
+                num += 1
+                size = comp.bit_count()
+                if size < min_comp:
+                    min_comp = size
+            if num >= 2:
+                for g in list(unresolved):
+                    if min_comp >= g + 1:
+                        results[g] = k
+                        unresolved.remove(g)
+                if not unresolved:
+                    break
+    return tuple(results)
+
+
+def kappa_exact(n, g):
+    values = _kappa_all(n)
+    return values[g] if 0 <= g < len(values) else None
 
 
 def kappa():
@@ -64,13 +124,13 @@ def kappa():
     for n in (4, 5):
         for g in range(0, G(n) + 1):
             f = kappa_formula(n, g)
-            e = kappa_exact(n, g) if f is not None else None
-            if f is None:
-                # formula says no cut exists
-                e = kappa_exact(n, g) if n == 4 else "skip"
-            ok = (e == f) or e == "skip"
+            e = kappa_exact(n, g)
+            ok = e == f
             bad += not ok
-            print(f"n={n} g={g} exact={e} formula={f}{'' if ok else '  MISMATCH'}")
+            note = " (verified no cut)" if e is None and f is None else ""
+            print(
+                f"n={n} g={g} exact={e} formula={f}{note}{'' if ok else '  MISMATCH'}"
+            )
     print("mismatches:", bad)
 
 

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Independent re-implementation of the plain slice recursion.
+"""Separate re-implementation of the plain slice recursion formula.
 
-Written from the slice identity alone (no import from slice_induction_bound's
-bound code except to compare).  Recomputes L_{9,4}(1..26) and the number of
-(partition,P) pairs at A(10,5), R=26 with bound < 298, and asserts they equal
-slice_induction_bound's values (20 34 47 ... 168; 482 pairs / 95 partitions).
+This mirrors the same bound formula and recurrence as
+slice_induction_bound (bound() re-writes slice_lower_bound(), and
+level()/parts() mirror make_bounds()/partitions()); it is not an independent
+derivation.  It recomputes L_{9,4}(1..26), comparing against
+slice_induction_bound.make_bounds, and checks the hard-coded pair/partition
+counts at A(10,5), R=26 (482 pairs / 95 partitions).
 """
 
 from math import factorial

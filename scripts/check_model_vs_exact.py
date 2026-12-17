@@ -28,7 +28,10 @@ def NA(S, n, k):
 def main():
     n, k, rmax = map(int, sys.argv[1:4])
     out = subprocess.run(
-        ["build/fold_model", str(n), str(k), str(rmax)], capture_output=True, text=True
+        ["build/fold_model", str(n), str(k), str(rmax)],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
     model = {}
     for line in out.splitlines():

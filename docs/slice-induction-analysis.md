@@ -113,8 +113,9 @@ incidence allocation is
 The positive part is necessary: if the outside-source cap is below `Delta`,
 that slice may lie entirely inside `Q_1`, so outside points cannot be assumed
 to reduce the absorption upper bound. The implementation applies this clamp;
-rerunning the A(9,4) lift and A(10,5) DP leaves their reported profiles and
-317-pair/61-partition residue unchanged.
+the current `degree_augmented_dp.py` leaves 406 pairs / 81 partitions, and
+`a94_degree_augmented.py` (with the A(9,4) lift below) leaves 316 pairs / 60
+partitions.
 
 ## Why the relaxation is not tight at R=26
 
@@ -143,7 +144,7 @@ overlap types (route 2).
 
 The slice bound may be applied in any of the 5 coordinates, so a set `S` with
 `|S|=26` in `A(10,5)` is open only if **every** coordinate's slice partition is
-among the survivors of `scripts/degree_augmented_dp.py 298`. Those survivors
+among the survivors of `scripts/degree_augmented_dp.py`. Those survivors
 (81 partitions) all have largest part `>=13`. Hence in every coordinate `p`
 some symbol `c_p` occupies `a_p>=13` points. Two facts follow:
 

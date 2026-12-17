@@ -1,4 +1,4 @@
-# Folded down-set model (conjectural lower bound for the profile)
+# Folded down-set model (candidate upper bound; conjectural equality for the profile)
 
 Status 2026-12-14. Computational and conditional; nothing here is a Lean
 theorem.
@@ -36,20 +36,27 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
 
 ## Evidence (`scripts/fold_model.cpp`, exhaustive over down-sets up to coordinate permutation)
 
+- Equal-length arms are not tie-broken, so every down-set count below is a count
+  of visits and can include several members of one orbit.
 - Reproduces exact profiles: A(6,3) R≤7, A(5,3) R≤7, A(6,4) R≤6 (including the
   non-Hamming values 24 and 27 at A(6,4), and 14,15,17 at A(5,3)).
 - Reproduces the earlier model values for A(8,4), R≤17 (…, 96, 105).
-- **A(10,5), R=26: model minimum is 298 (corrected run, 2026-12-14).** An
-  earlier version of this note reported the same value from "3.0M down-sets";
-  that enumeration was buggy (the candidate list was truncated by length after
-  child calls reordered it, so it missed and duplicated down-sets and never
-  visited the radius-1 ball), and that claim was withdrawn. After the fix (list
-  saved and restored; per-size counts now match an independent Python count in
-  `[5]^3` and `[5]^4`) the full run visits 393,175,911 down-sets (`kappa`
-  evaluated on 488,235 after pruning with the proved bound
-  `kappa >= min sum C(r_c,2)`) and finds nothing below the incumbent 298, which
-  the binary slice (kappa=0) attains. So the open 297 question is closed
-  _conditional on the conjecture_. Runtime about one hour single-threaded:
+- **A(10,5), R=26: model candidate minimum is 298 (corrected run, 2026-12-14).**
+  Since `Phi_A(R) <= min_T (N_K(T) + kappa(T))`, this model minimum is an
+  upper bound on `Phi_A(26)`, not a lower bound; it matches the already proved
+  Hamming-ball upper bound 298 and finds no down-set candidate giving a smaller
+  upper bound. An earlier version of this note reported the same value from
+  "3.0M down-sets"; that enumeration was buggy (the candidate list was
+  truncated by length after child calls reordered it, so it missed and
+  duplicated down-sets and never visited the radius-1 ball), and that claim was
+  withdrawn. After the fix (list saved and restored; per-size counts now match
+  an independent Python count in `[5]^3` and `[5]^4`) the full run visits
+  393,175,911 down-sets (`kappa` evaluated on 488,235 after pruning with the
+  proved bound `kappa >= min sum C(r_c,2)`) and finds nothing below the
+  incumbent 298, which the binary slice (kappa=0) attains. Only _conditional on
+  the unproved equality conjecture_ would this model minimum 298 imply the
+  matching lower bound `Phi_A(26) >= 298` and close the open 297 question.
+  Runtime about one hour single-threaded:
   `build/fold_model 10 5 26 UB26=298`.
 - **D=54, A(10,5), R=26:** the two-symbol `Q_5` stratum has minimum
   boundary 310. The eight fully tight multi-slice partitions have minimum 311
@@ -243,9 +250,10 @@ with an independent Python enumerator and kappa solver on cells whose box
 - `fold_model 9 5 16` (box `[5]^5`), R = 4..16: 60 73 83 93 100 112 121 130 136
   145 151 157 160, an exact match.
 
-This supports the enumerator and kappa code, so the conditional model value 298
-at A(10,5), R=26 is not an artifact of the earlier bug. It still rests on the
-unproved folded-compression conjecture and the narrow reduction. A seed-free run
+This supports the enumerator and kappa code, so the model minimum 298 at A(10,5),
+R=26 is not an artifact of the earlier bug. It is an upper bound on `Φ_A`;
+reading it as the exact value still rests on the unproved folded-compression
+conjecture and the narrow reduction at this cell. A seed-free run
 (no `UB26`) also returned `R=26 model=298 (N_K=298 + kappa=0)`.
 
 ## Proof skeleton (reduction, from collaborator notes; unverified)

@@ -355,7 +355,7 @@ void consider(const std::vector<int> &chosen, const State &state) {
             std::printf(")");
         }
         std::printf("\n");
-        std::exit(0);
+        std::exit(1);
     }
 
     const int needed = __builtin_popcount(static_cast<unsigned>(R - 1));
@@ -398,7 +398,9 @@ void search(int start, std::vector<int> &chosen, State &state) {
     }
 
     const int remaining = R - static_cast<int>(chosen.size());
-    if (state.roots + remaining * k < target_roots) {
+    // Skipped under a fiber cap (--binary): the consecutive-vertex witness
+    // may violate the cap, so enumerate through can_add instead.
+    if (maximum_fiber_size >= R && state.roots + remaining * k < target_roots) {
         // Every completion of this prefix has defect above E(R). Build one
         // valid completion so the search reports an explicit witness.
         std::vector<int> witness = chosen;

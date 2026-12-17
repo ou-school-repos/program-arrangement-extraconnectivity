@@ -156,9 +156,10 @@ def layer_report(sets: list[tuple[tuple[int, ...], ...]], k: int, m: int) -> int
         f"symbol_gain_failures={symbol_failures} "
         f"extra_histogram(sets:count)={histogram} "
         f"best_symbol_histogram(sets:count)={symbol_histogram} "
-        f"layer_failures={failures + missing + non_subcube + symbol_failures}"
+        "layer_failures="
+        f"{failures + missing + non_subcube + bad_layers + symbol_failures}"
     )
-    return failures + missing + non_subcube + symbol_failures
+    return failures + missing + non_subcube + bad_layers + symbol_failures
 
 
 def shelling_peel_report(

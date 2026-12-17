@@ -21,7 +21,7 @@ log_dir="${LOG_DIR:-$repo_root/.tmp/logs}"
 mkdir -p "$log_dir"
 
 log_path="$log_dir/${name}.log"
-tmp_path="$(mktemp "${TMPDIR:-/tmp}/run-logged.XXXXXX")"
+tmp_path="$(mktemp "$log_dir/.run-logged.XXXXXX")"
 trap 'rm -f -- "$tmp_path"' EXIT
 
 set +e
@@ -29,7 +29,7 @@ set +e
 status="${PIPESTATUS[0]}"
 set -e
 
+chmod 0644 "$tmp_path"
 mv "$tmp_path" "$log_path"
-chmod 0644 "$log_path"
 trap - EXIT
 exit "$status"

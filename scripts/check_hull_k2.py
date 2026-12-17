@@ -66,12 +66,17 @@ def slope_threshold(best):
 
 
 def main():
+    # Brute force is exponential but R=4 takes only ~8 s (367,290 4-subsets of
+    # A(8,2)); hull_fast_k2 covers larger R, or pass an explicit R.
     max_brute = int(sys.argv[1]) if len(sys.argv) > 1 else 4
+    failures = 0
     for R in range(1, max_brute + 1):
         best = hull(R)
         fast = hull_fast_k2(R)
         pred = {d: (2 * R - d) ** 2 // 4 - R for d in best}
         ok = all(best[d] == pred[d] for d in best)
+        fast_ok = fast == best
+        failures += (not ok) + (not fast_ok)
         print(
             R,
             "hull",
@@ -79,7 +84,7 @@ def main():
             "closed form ok:",
             ok,
             "fast matches brute:",
-            fast == best,
+            fast_ok,
             "slopeThreshold:",
             slope_threshold(best),
         )
@@ -88,6 +93,8 @@ def main():
         R = a * a
         got = slope_threshold(hull_fast_k2(R))
         want = a * (a + 1) // 2
+        ok = got == want
+        failures += not ok
         print(
             "a =",
             a,
@@ -96,8 +103,9 @@ def main():
             "slopeThreshold =",
             got,
             "formula ok:",
-            got == want,
+            ok,
         )
+    sys.exit(1 if failures else 0)
 
 
 if __name__ == "__main__":

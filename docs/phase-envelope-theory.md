@@ -233,12 +233,21 @@ the improved threshold. It does not itself prove that the Hamming ball is
 collision-maximal for every `R`.
 
 Update (2026-12-08): the written proof now supplies the missing structural
-input. The _symbol-rigidity theorem_ in `docs/shellability-strategies.md` gives
-`Σ_q(|π_q(S)|−1) = bit_length(m−1)` for every maximum-defect `S` of size `m`,
-which proves Lemma (A) and the exact non-power remainder lemma. With the
-valid-box weighting this closes the two-slice collision branch and reduces the
-tied-largest three-slice case to the finite Lemma F. The result is checked
-against the exhaustive maximum-defect dumps but is not yet formalized in Lean.
+input, at paper level only. The _symbol-rigidity theorem_ in
+`docs/shellability-strategies.md` states `Σ_q(|π_q(S)|−1) = bit_length(m−1)` for
+every maximum-defect `S` of size `m`, which gives Lemma (A) and the exact
+non-power remainder lemma. That direct proof relies on a two-slice bit-length
+lemma that is only sketched, and on the equality-partition lemma built on it;
+some of its arithmetic inputs are proved in Lean, these two lemmas are not.
+Rigidity also follows, again on paper, as a corollary of the classification in
+`docs/maximum-defect-classification.md` (computational checks in its §8). With
+the valid-box weighting it closes the two-slice collision branch and reduces the
+tied-largest three-slice case to Lemma F, which is an unproved conjecture
+supported only by finite scans. The valid-box bound (Lemma (A)) has been checked
+on the listed exhaustive scans in `A(5,3)` (`m=4..6`), `A(6,3)` (most volumes,
+including `m=4..10`), and `A(7,3)` (`m=6..8`); this is finite-host evidence, not
+a proof for general exhaustive dumps. Rigidity, Lemma (A), and Lemma F are not
+formalized in Lean.
 
 Also, “large `n`” alone is not enough if `k` is fixed below `d`: the Hamming
 pattern then remains infeasible. The maximum-defect conclusion applies to the

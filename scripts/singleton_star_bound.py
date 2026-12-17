@@ -49,10 +49,10 @@ def main():
                         cands.append(L94[a])
                     # An outside projection containing the big slice's fixed
                     # symbol is not a vertex of A(9,4). Its degree into Q is
-                    # at most 5, so use the unconditional recursive bound for
-                    # Q and the E<=5 singleton residual instead of the rooted
-                    # layer estimate.
-                    if E <= 5:
+                    # at most 6 (10 symbols less the 3 others and that one), so
+                    # use the unconditional recursive bound for Q and the E<=6
+                    # singleton residual instead of the rooted layer estimate.
+                    if E <= 6:
                         cands.append(L94[a])
                 if not cands:
                     continue

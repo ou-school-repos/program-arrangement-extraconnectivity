@@ -24,6 +24,8 @@ from slice_induction_bound import (
 def main():
     R = int(sys.argv[1]) if len(sys.argv) > 1 else 18
     target = int(sys.argv[2]) if len(sys.argv) > 2 else 148
+    if not 1 <= R <= 26:
+        raise SystemExit(f"R must be in 1..26 (got {R})")
     _, new83, _ = build_profiles(26)
     rows = []
     for part in partitions(R, min(R, verts(8, 3)), 9):

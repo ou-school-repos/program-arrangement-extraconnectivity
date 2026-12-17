@@ -186,16 +186,39 @@ def verify_one(swaps: int, h: int, low_degree: int, high_degree: int, cert: dict
     y = [as_fraction(v) for v in cert["eq"]]
     z = [as_fraction(v) for v in cert["ineq"]]
     q = {int(j): as_fraction(v) for j, v in cert["upper"]}
-    assert len(y) == len(equalities)
-    assert len(z) == len(inequalities)
-    assert all(v <= 0 for v in z)
-    assert all(v <= 0 and int(j) in upper for j, v in q.items())
+    if len(y) != len(equalities):
+        raise ValueError(
+            f"dual equality length mismatch for {(swaps, h)}: "
+            f"got {len(y)}, expected {len(equalities)}"
+        )
+    if len(z) != len(inequalities):
+        raise ValueError(
+            f"dual inequality length mismatch for {(swaps, h)}: "
+            f"got {len(z)}, expected {len(inequalities)}"
+        )
+    for i, v in enumerate(z):
+        if v > 0:
+            raise ValueError(
+                f"dual inequality sign violation for {(swaps, h)} row {i}: {v}"
+            )
+    for j, v in q.items():
+        if v > 0:
+            raise ValueError(
+                f"dual upper-bound sign violation for {(swaps, h)} var {j}: {v}"
+            )
+        if j not in upper:
+            raise ValueError(
+                f"dual upper-bound index out of range for {(swaps, h)}: {j}"
+            )
 
     for j, cost in enumerate(objective):
         lhs = sum(Fraction(row[j]) * y[i] for i, (row, _) in enumerate(equalities))
         lhs += sum(Fraction(row[j]) * z[i] for i, (row, _) in enumerate(inequalities))
         lhs += q.get(j, Fraction(0))
-        assert lhs <= cost, (swaps, h, j, lhs, cost)
+        if lhs > cost:
+            raise ValueError(
+                f"dual feasibility violation for {(swaps, h)} var {j}: {lhs} > {cost}"
+            )
 
     value = sum(Fraction(rhs) * y[i] for i, (_, rhs) in enumerate(equalities))
     value += sum(Fraction(rhs) * z[i] for i, (_, rhs) in enumerate(inequalities))
@@ -274,12 +297,16 @@ def generate(path: Path):
 def main():
     default_path = Path(__file__).with_name("data") / "o3_dual_certificates.json"
     args = sys.argv[1:]
+    path = default_path
     if args and args[0] == "--generate":
         path = Path(args[1]) if len(args) > 1 else default_path
         path.parent.mkdir(parents=True, exist_ok=True)
         generate(path)
-        args = args[2:]
-    path = Path(args[0]) if args else default_path
+        if len(args) > 2:
+            raise SystemExit(f"unexpected arguments after --generate: {args[2:]}")
+    elif args:
+        path = Path(args[0])
+    print(f"verifying certificate file: {path}")
     certs = json.loads(path.read_text())
     for family, max_s, max_l, low_degree, high_degree, expected in (
         ("a94", 26, 6, 10, 17, EXPECTED_94),
@@ -294,7 +321,11 @@ def main():
                 value, integer_lb = verify_one(swaps, h, low_degree, high_degree, cert)
                 lower_bounds.append(integer_lb)
             table.append(min(lower_bounds))
-        assert table == expected, (family, table, expected)
+        if table != expected:
+            raise ValueError(
+                f"exact dual table mismatch for {family}: "
+                f"got {table}, expected {expected}"
+            )
         print(f"{family}: exact dual table verified: {table}")
     print(f"PASS: exactly verified {len(certs)} rational dual certificates")
 

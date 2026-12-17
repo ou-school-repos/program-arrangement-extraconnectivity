@@ -55,7 +55,7 @@ lemma avoids_lastSym_of_proj_eq {v w : ArrVertex n (k + 1)}
       _ = v.1 (Fin.last k) := rfl
   exact (ne_of_lt (Fin.castSucc_lt_last i)) (v.2 heq)
 
-lemma avoids_iff_appendLast_projLast (v : ArrVertex n (k + 1)) :
+lemma avoids_lastSym_projLast (v : ArrVertex n (k + 1)) :
     Avoids (lastSym v) (projLast v) := by
   intro i hi
   have hvi : v.1 i.castSucc = (projLast v).1 i := rfl
@@ -65,7 +65,7 @@ lemma avoids_iff_appendLast_projLast (v : ArrVertex n (k + 1)) :
   exact (ne_of_lt (Fin.castSucc_lt_last i)) (v.2 this)
 
 lemma appendLast_projLast (v : ArrVertex n (k + 1)) :
-    appendLast (projLast v) (lastSym v) (avoids_iff_appendLast_projLast v) = v := by
+    appendLast (projLast v) (lastSym v) (avoids_lastSym_projLast v) = v := by
   apply Subtype.ext
   funext i
   induction i using Fin.lastCases with
@@ -245,7 +245,7 @@ lemma card_poolLifts (S : Finset (ArrVertex n (k + 1))) :
       refine ⟨hw', ?_⟩
       dsimp only [allowed]
       rw [Finset.mem_filter]
-      exact ⟨Finset.mem_univ _, avoids_iff_appendLast_projLast w⟩
+      exact ⟨Finset.mem_univ _, avoids_lastSym_projLast w⟩
     · intro u hu v hv heq
       have hp : projLast u = projLast v := congrArg Sigma.fst heq
       have hs : lastSym u = lastSym v := by
@@ -254,9 +254,9 @@ lemma card_poolLifts (S : Finset (ArrVertex n (k + 1))) :
       have hu' := appendLast_projLast u
       have hv' := appendLast_projLast v
       have happ : appendLast (projLast u) (lastSym u)
-            (avoids_iff_appendLast_projLast u) =
+            (avoids_lastSym_projLast u) =
           appendLast (projLast v) (lastSym v)
-            (avoids_iff_appendLast_projLast v) := by
+            (avoids_lastSym_projLast v) := by
         apply Subtype.ext
         funext i
         induction i using Fin.lastCases with
@@ -267,9 +267,9 @@ lemma card_poolLifts (S : Finset (ArrVertex n (k + 1))) :
             simpa using h
       calc
         u = appendLast (projLast u) (lastSym u)
-              (avoids_iff_appendLast_projLast u) := hu'.symm
+              (avoids_lastSym_projLast u) := hu'.symm
         _ = appendLast (projLast v) (lastSym v)
-              (avoids_iff_appendLast_projLast v) := happ
+              (avoids_lastSym_projLast v) := happ
         _ = v := hv'
     · intro p hp
       rcases p with ⟨q, s⟩
@@ -291,9 +291,9 @@ lemma eq_of_projLast_eq_of_lastSym_eq {u v : ArrVertex n (k + 1)}
   have hu' := appendLast_projLast u
   have hv' := appendLast_projLast v
   have happ : appendLast (projLast u) (lastSym u)
-        (avoids_iff_appendLast_projLast u) =
+        (avoids_lastSym_projLast u) =
       appendLast (projLast v) (lastSym v)
-        (avoids_iff_appendLast_projLast v) := by
+        (avoids_lastSym_projLast v) := by
     apply Subtype.ext
     funext i
     induction i using Fin.lastCases with
@@ -303,9 +303,9 @@ lemma eq_of_projLast_eq_of_lastSym_eq {u v : ArrVertex n (k + 1)}
         simpa using h
   calc
     u = appendLast (projLast u) (lastSym u)
-          (avoids_iff_appendLast_projLast u) := hu'.symm
+          (avoids_lastSym_projLast u) := hu'.symm
     _ = appendLast (projLast v) (lastSym v)
-          (avoids_iff_appendLast_projLast v) := happ
+          (avoids_lastSym_projLast v) := happ
     _ = v := hv'
 
 lemma filter_diff_eq_singleton_of_arr_adjacent {u v : ArrVertex n k}
@@ -395,7 +395,7 @@ theorem card_unoccupiedPoolExt (S : Finset (ArrVertex n (k + 1))) :
         exact (Finset.mem_filter.mp hw'.1).2.1
       have hsOcc : lastSym w ∉ occupiedLastSymbols S := hw'.2
       have hsAvoid : Avoids (lastSym w) (projLast w) :=
-        avoids_iff_appendLast_projLast w
+        avoids_lastSym_projLast w
       change Sigma.mk (projLast w) (lastSym w) ∈ T
       rw [Finset.mem_sigma]
       refine ⟨hp, ?_⟩
@@ -410,9 +410,9 @@ theorem card_unoccupiedPoolExt (S : Finset (ArrVertex n (k + 1))) :
       have hu' := appendLast_projLast u
       have hv' := appendLast_projLast v
       have happ : appendLast (projLast u) (lastSym u)
-            (avoids_iff_appendLast_projLast u) =
+            (avoids_lastSym_projLast u) =
           appendLast (projLast v) (lastSym v)
-            (avoids_iff_appendLast_projLast v) := by
+            (avoids_lastSym_projLast v) := by
         apply Subtype.ext
         funext i
         induction i using Fin.lastCases with
@@ -422,9 +422,9 @@ theorem card_unoccupiedPoolExt (S : Finset (ArrVertex n (k + 1))) :
             simpa using h
       calc
         u = appendLast (projLast u) (lastSym u)
-              (avoids_iff_appendLast_projLast u) := hu'.symm
+              (avoids_lastSym_projLast u) := hu'.symm
         _ = appendLast (projLast v) (lastSym v)
-              (avoids_iff_appendLast_projLast v) := happ
+              (avoids_lastSym_projLast v) := happ
         _ = v := hv'
     · intro p hp
       rcases p with ⟨q, s⟩
@@ -510,7 +510,7 @@ lemma card_bdryExt (S : Finset (ArrVertex n (k + 1))) :
         lastSym_eq_of_arr_adjacent_of_projLast_mem hvS hout hadj
       have hqout : projLast w ∉ projectionPool S := hout
       have havoids : Avoids (lastSym w) (projLast w) :=
-        avoids_iff_appendLast_projLast w
+        avoids_lastSym_projLast w
       have hqnotSlice : projLast w ∉ sliceAt S (lastSym w) := by
         intro hmem
         obtain ⟨u, huS, hulast, huproj⟩ := mem_sliceAt.mp hmem
@@ -561,7 +561,7 @@ lemma card_bdryExt (S : Finset (ArrVertex n (k + 1))) :
           refine ⟨v, hvS, ?_⟩
           have hq0avoid : Avoids s q0 := by
             obtain ⟨u, huS, hulast, huproj⟩ := mem_sliceAt.mp hq0mem
-            have huavoid := avoids_iff_appendLast_projLast u
+            have huavoid := avoids_lastSym_projLast u
             simpa [hulast, huproj] using huavoid
           have hq0append : appendLast q0 s hq0avoid = v := by
             apply Subtype.ext

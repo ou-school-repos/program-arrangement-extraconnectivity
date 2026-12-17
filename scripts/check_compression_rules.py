@@ -22,7 +22,7 @@ def report(T, n, k):
             print(f"  p={p}: unchanged")
             continue
         f1 = F(C, n, k)
-        gain = None if f1 is None else f1 - f0
+        gain = None if f0 is None or f1 is None else f1 - f0
         print(f"  p={p}: F(C_pT)={f1} gain={gain}")
         if gain is not None:
             total += gain

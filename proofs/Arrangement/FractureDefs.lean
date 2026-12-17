@@ -8,6 +8,29 @@ live here so the geometric proof (`FractureGap`) and `Claims` can both import
 them without an import cycle.
 -/
 
+namespace Arrangement
+
+open Finset
+
+/-- A combinatorial product box: a subset determined coordinatewise by allowed
+symbol sets `P p` (without requiring the pools to have size `1` or `2`). -/
+def IsProductBox {n k : ℕ} (B : Finset (ArrVertex n k)) : Prop :=
+  ∃ P : Fin k → Finset (Fin n),
+    ∀ v : ArrVertex n k, v ∈ B ↔ ∀ p, v.1 p ∈ P p
+
+/-- Every combinatorial product box has zero cross-collisions. The coordinate
+boundaries are pairwise disjoint: a vertex reached from the box by changing
+coordinate `p` agrees with a member off `p`, and, if also reached by changing
+`q ≠ p`, agrees with another member at `p`; then every coordinate lies in its
+allowed pool, so it is in the box. -/
+theorem IsProductBox.cross_collisions_eq_zero {n k : ℕ}
+    {B : Finset (ArrVertex n k)} (hB : IsProductBox B) :
+    cross_collisions B = 0 := by
+  obtain ⟨P, hmem⟩ := hB
+  exact cross_collisions_eq_zero_of_forall_mem_iff hmem
+
+end Arrangement
+
 namespace Arrangement.Claims
 
 open Finset
@@ -54,41 +77,11 @@ namespace Conditional
 
 open PaperLevel
 
-/-- **A `d`-box has zero cross-collisions.** The coordinate boundaries of a box
-are pairwise disjoint: a vertex reached from the box by changing coordinate `p`
-agrees with a member off `p`, and, if also reached by changing `q ≠ p`, agrees
-with another member at `p`; then every coordinate lies in its allowed pool, so it
-is in the box. -/
+/-- **A `d`-box has zero cross-collisions**, being a product box. -/
 theorem IsBox.cross_collisions_eq_zero {n k d : ℕ} {B : Finset (ArrVertex n k)}
     (h : IsBox d B) : cross_collisions B = 0 := by
-  obtain ⟨J, P, -, -, -, hmem⟩ := h
-  have hsame : ∀ (w v : ArrVertex n k) (p : Fin k),
-      drop_pos w p = drop_pos v p → ∀ r : Fin k, r ≠ p → w.1 r = v.1 r := by
-    intro w v p hd r hr
-    exact congrFun hd ⟨r, hr⟩
-  have hdisj : ∀ p ∈ (Finset.univ : Finset (Fin k)),
-      ∀ q ∈ (Finset.univ : Finset (Fin k)), p ≠ q →
-        Disjoint (coord_boundary B p) (coord_boundary B q) := by
-    intro p _ q _ hpq
-    rw [Finset.disjoint_left]
-    intro w hp hq
-    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hp hq
-    obtain ⟨hwB, v, hv, hdv⟩ := hp
-    obtain ⟨-, u, hu, hdu⟩ := hq
-    apply hwB
-    rw [hmem w]
-    intro r
-    by_cases hr : r = p
-    · subst hr
-      rw [hsame w u q hdu r hpq]
-      exact (hmem u).1 hu r
-    · rw [hsame w v p hdv r hr]
-      exact (hmem v).1 hv r
-  have hcard := Finset.card_biUnion hdisj (t := fun p => coord_boundary B p)
-  rw [← external_neighbors_eq_coord_union] at hcard
-  unfold cross_collisions total_coord_edges
-  omega
+  obtain ⟨_, P, -, -, -, hmem⟩ := h
+  exact IsProductBox.cross_collisions_eq_zero ⟨P, hmem⟩
 
 end Conditional
 

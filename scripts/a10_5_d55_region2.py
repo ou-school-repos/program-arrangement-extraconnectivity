@@ -44,23 +44,55 @@ def E(r):
 
 
 W4 = list(itertools.product(range(3), repeat=4))
+W4_PROJS = [tuple(w[:q] + w[q + 1 :] for q in range(4)) for w in W4]
 
 
 def pdef(S):
     return sum(len(S) - len({w[:q] + w[q + 1 :] for w in S}) for q in range(4))
 
 
-def grow(maxsize):
+def grow(maxsize, progress=None):
+    """Generate all max-defect r-subsets of [3]^4 up to ``maxsize``.
+
+    States are kept internally as frozensets of word indices and extended using
+    cached projections, which avoids recomputing the defect from scratch for
+    every candidate extension. ``progress``, when given, is called as
+    ``progress(r, count, elapsed_seconds)`` after each size level.
+    """
+    internal = {1: {frozenset([i]) for i in range(len(W4))}}
     fam = {1: {frozenset([w]) for w in W4}}
+    if progress is not None:
+        progress(1, len(fam[1]), 0.0)
+    start = time.time()
     for r in range(2, maxsize + 1):
+        target = E(r)
         nxt = set()
-        for S in fam[r - 1]:
-            for w in W4:
-                if w not in S:
-                    T = S | {w}
-                    if pdef(T) == E(r):
-                        nxt.add(T)
-        fam[r] = nxt
+        for S in internal[r - 1]:
+            psets = [set(), set(), set(), set()]
+            for i in S:
+                pw = W4_PROJS[i]
+                psets[0].add(pw[0])
+                psets[1].add(pw[1])
+                psets[2].add(pw[2])
+                psets[3].add(pw[3])
+            p0, p1, p2, p3 = psets
+            l0, l1, l2, l3 = len(p0), len(p1), len(p2), len(p3)
+            for j in range(len(W4)):
+                if j in S:
+                    continue
+                pw = W4_PROJS[j]
+                projsum = (
+                    (l0 if pw[0] in p0 else l0 + 1)
+                    + (l1 if pw[1] in p1 else l1 + 1)
+                    + (l2 if pw[2] in p2 else l2 + 1)
+                    + (l3 if pw[3] in p3 else l3 + 1)
+                )
+                if 4 * r - projsum == target:
+                    nxt.add(S | {j})
+        internal[r] = nxt
+        fam[r] = {frozenset(W4[i] for i in S) for S in nxt}
+        if progress is not None:
+            progress(r, len(fam[r]), time.time() - start)
     return fam
 
 
@@ -183,7 +215,14 @@ def pdef_full(words):
 def main():
     t0 = time.time()
     want = [tuple(map(int, a.split(","))) for a in sys.argv[1:]] or PARTS
-    fam = grow(max(p[0] for p in want))
+
+    def report(r, count, elapsed):
+        print(
+            f"  max-defect growth r={r}: {count} sets ({elapsed:.1f}s)",
+            flush=True,
+        )
+
+    fam = grow(max(p[0] for p in want), progress=report)
     print(
         "family sizes:",
         {r: len(v) for r, v in fam.items() if r in {x for p in want for x in p}},

@@ -96,11 +96,12 @@ meta
 *.fdb_latexmk
 *.fls
 buildinfo.tex
+*.pdf
+*.ots
 
 # xournalpp
 *.xopp
 *.png
-*.pdf
 
 # images
 *.jp*g
