@@ -2,12 +2,15 @@ import Arrangement.HullK2Rect
 import Arrangement.Capstone
 
 /-!
-# The general `(n, k)` extra-connectivity conjecture
+# The general `(n, k)` Hamming-dominance question
 
 For `d = min k (n-k)` (the largest cube that embeds with fresh symbols) and
-`g + 1 ≤ 2^d`, the conjecture is that `κ_g(A(n,k))` is the least Hamming-ball
-boundary `hamming_profile r n k` over `g+1 ≤ r ≤ 2^d`. The minimum over `r`
-matters: the profile falls when `r` completes a `k`-cube.
+`g + 1 ≤ 2^d`, the Hamming-dominance question asks whether `κ_g(A(n,k))` is the
+least Hamming-ball boundary `hamming_profile r n k` over `g+1 ≤ r ≤ 2^d`. The
+minimum over `r` matters: the profile falls when `r` completes a `k`-cube. The
+universal version is refuted at `(n,k,g) = (11,6,30)` by the full-star cut;
+the question remains open in dimensions and parameter ranges not covered by
+proved results or that counterexample.
 
 `A(10,5)`, `g = 25` is one instance (value `298`). The case `k = 2` is proved
 here for every `n`, and `GeneralKappaUpper.lean` proves `≤` for `k ≥ 3`. Evidence for the lower bound at `k = 3, 4` is a local search

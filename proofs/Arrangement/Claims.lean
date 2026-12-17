@@ -1541,10 +1541,11 @@ theorem three_slice_equality_shape {x y z : ℕ}
     ∃ j : ℕ, 0 < j ∧ y = 2 ^ (j - 1) ∧ z = 2 ^ (j - 1) :=
   Arrangement.three_slice_equality_shape hx hxy hyz heq
 
-/-! ## Open problems
+/-! ## Open problems and conjectures
 
-Stated as `Prop`s, **not** axioms or hypotheses of anything above. Each is open:
-no proof and no refutation is known here.
+These are stated as `Prop`s, **not** axioms or hypotheses of anything above.
+Their comments distinguish open statements from conjectures already refuted
+at a parameter instance.
 -/
 
 /-- **The general `(n,k)` conjecture for `k = 2`.** -/
