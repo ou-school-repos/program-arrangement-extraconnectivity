@@ -120,8 +120,11 @@ open.
 The header `include/finite_alphabet.hpp` defines:
 
 - `Graph::apply_symbol_transposition(S,a,b)` — global `S_n` automorphism;
-- `Graph::symbol_shift(S,a,b)` — apply `(a b)` only to words containing exactly
-  one of `a,b`, leave both/neither fixed (cardinality-preserving);
+- `Graph::symbol_shift(S,a,b)` — one-way shift C_{b->a}: a word containing `b`
+  but not `a` moves to its `(a b)` image unless that image is already in `S`;
+  all other words stay (cardinality-preserving). An earlier version swapped in
+  both directions, which is an involution and gave equal increase/decrease
+  counts by symmetry;
 - `Graph::guarded_b_to_a`, `Graph::push_repair_b_to_a` — the two compression
   operators from `scripts/dual_compression_check.py`.
 

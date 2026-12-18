@@ -184,7 +184,7 @@ pass to be corrected.
 | `scripts/max_defect_audit.py`          | 138   | 2026-12-17  | 2    | """Enumerate maximum-defect sets by growth through max-defect prefixes  |
 | `scripts/verify_pasted_claims.py`      | 253   | 2026-12-17  | 0    | """Checks of three pasted claims. Usage: verify_pasted_claims.py {kap   |
 | `scripts/vertex_boundary_lp.py`        | 183   | 2026-11-29  | 0    | """Mixed-integer vertex-boundary lower-bound model for arrangement gra  |
-| `src/arrangement.cpp`                  | 814   | 2026-09-19  | 5    | // Connected-pattern catalogue for arrangement-graph boundary candidate  |
+| `src/arrangement.cpp`                  | 814   | 2026-09-19  | 5    | // Connected-pattern catalogue for arrangement-graph boundary candidate |
 | `src/audit_anisotropic_top.cpp`        | 76    | 2026-12-17  | 0    | // Restricted-family diagnostic for the first anisotropic max-defect c  |
 | `src/audit_frozen_hull.cpp`            | 1090  | 2026-12-17  | 0    | // Exact frozen defect-collision hull of A(k\*R, k) by canonical (restr |
 | `src/audit_hull_families.cpp`          | 431   | 2026-12-17  | 0    | // Targeted-family sweep of the frozen defect-collision hull.           |
@@ -197,7 +197,7 @@ pass to be corrected.
 | `src/diagnose_defect_collision.cpp`    | 394   | 2026-11-26  | 0    | // Exhaustive diagnostic for the defect and collision inequalities.     |
 | `src/empirical_gamma_bound.cpp`        | 336   | 2026-11-26  | 0    | // Empirical audit of the L-J-Delta ledger.                             |
 | `src/envelope_sweep.cpp`               | 183   | 2026-11-26  | 0    | // Evaluate the affine lower envelope of a d2_pattern_catalogue file.   |
-| `src/exact_profile_d2.cpp`             | 158   | 2026-11-26  | 1    | // exact_profile_d2.cpp — minimum boundary among distance-two-connected  |
+| `src/exact_profile_d2.cpp`             | 158   | 2026-11-26  | 1    | // exact_profile_d2.cpp — minimum boundary among distance-two-connected |
 | `src/exact_profile_naive.cpp`          | 250   | 2026-11-26  | 0    | // Exact connected vertex-boundary profile for small arrangement graph  |
 | `src/max_defect_exhaustive.cpp`        | 584   | 2026-12-17  | 1    | // Exhaustive search for maximum-defect R-sets in A(n,k), with no       |
 | `src/optimal_chain_extract.cpp`        | 196   | 2026-12-16  | 0    | // Extract actual nested chains of optimal down-sets (cell-by-cell) fo  |

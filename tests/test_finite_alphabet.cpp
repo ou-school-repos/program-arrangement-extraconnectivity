@@ -91,10 +91,136 @@ void test_known_witness_and_provenance() {
     require(!arrangement::finite::spec_bindings().empty(),
             "spec bindings are present");
 
-    const auto pair = graph.make_set({Word{1, 0}, Word{0, 1}});
-    const auto repaired = graph.push_repair_b_to_a(pair, 0, 1);
+    const Graph small(3, 2);
+    const auto pair = small.make_set({Word{1, 0}, Word{0, 1}});
+    const auto repaired = small.push_repair_b_to_a(pair, 0, 1);
     require(repaired.has_value() && repaired->size() == 2,
             "push repair preserves a transposed pair");
+}
+
+// Partial star: centre (0..K-1) plus a[p] leaves along coordinate p, using the
+// free symbols K..n-1 assigned cyclically.  Returns the set and the number of
+// coordinates c[s] that use each free symbol s.
+struct StarBuild {
+    VertexSet set;
+    std::vector<int> symbol_uses;
+};
+
+StarBuild partial_star(const Graph &graph, const std::vector<int> &a) {
+    const int k = graph.k();
+    const int m = graph.n() - k;
+    Word center(static_cast<std::size_t>(k));
+    for (int i = 0; i < k; ++i)
+        center[static_cast<std::size_t>(i)] = i;
+    std::vector<Word> words{center};
+    std::vector<int> uses(static_cast<std::size_t>(m), 0);
+    for (int p = 0; p < k; ++p) {
+        for (int j = 0; j < a[static_cast<std::size_t>(p)]; ++j) {
+            const int s = (p + j) % m;
+            Word w = center;
+            w[static_cast<std::size_t>(p)] = k + s;
+            words.push_back(std::move(w));
+            ++uses[static_cast<std::size_t>(s)];
+        }
+    }
+    return {graph.make_set(words), uses};
+}
+
+// Star boundary formula, checked by brute force on small graphs:
+//   X = sum_{p<q} a_p a_q - sum_s C(c_s, 2)
+//   |dS| = (m+1)((K-1)R + 1) - K R - X,   R = 1 + sum a_p
+// and, for the full star (a_p = m), |dS| = K(K-1) m (m+1) / 2.
+void test_partial_star_formula() {
+    const int cases[][2] = {{5, 3}, {6, 3}, {7, 3}, {7, 4}, {8, 4}, {8, 5}};
+    for (const auto &nk : cases) {
+        const Graph graph(nk[0], nk[1]);
+        const int k = nk[1];
+        const int m = nk[0] - nk[1];
+        std::vector<std::vector<int>> shapes{
+            std::vector<int>(static_cast<std::size_t>(k), m)};
+        for (int shift = 0; shift <= m; ++shift) {
+            std::vector<int> a(static_cast<std::size_t>(k));
+            for (int p = 0; p < k; ++p)
+                a[static_cast<std::size_t>(p)] = (p * 2 + shift) % (m + 1);
+            shapes.push_back(a);
+        }
+        for (const auto &a : shapes) {
+            const auto built = partial_star(graph, a);
+            long long sum_a = 0;
+            long long e2 = 0;
+            for (int p = 0; p < k; ++p) {
+                sum_a += a[static_cast<std::size_t>(p)];
+                for (int q = p + 1; q < k; ++q)
+                    e2 +=
+                        static_cast<long long>(a[static_cast<std::size_t>(p)]) *
+                        a[static_cast<std::size_t>(q)];
+            }
+            long long same_symbol_pairs = 0;
+            for (const int c : built.symbol_uses)
+                same_symbol_pairs += static_cast<long long>(c) * (c - 1) / 2;
+            const long long x = e2 - same_symbol_pairs;
+            const long long r = 1 + sum_a;
+            const long long formula = (m + 1) * ((k - 1) * r + 1) - k * r - x;
+            const auto metrics = graph.metrics(built.set);
+            require(static_cast<long long>(metrics.size) == r,
+                    "partial star size");
+            require(static_cast<long long>(metrics.cross_collisions) == x,
+                    "partial star collision count X");
+            require(static_cast<long long>(metrics.external_boundary) ==
+                        formula,
+                    "partial star boundary formula");
+            bool full = true;
+            for (const int v : a)
+                full = full && v == m;
+            if (full)
+                require(formula == static_cast<long long>(k) * (k - 1) * m *
+                                       (m + 1) / 2,
+                        "full star closed form");
+        }
+    }
+}
+
+// Coset family: freeze K-r coordinates, let the other r range over all
+// injective words on the m+r symbols not used by the frozen part.  X = 0 and
+// |dS| = (K-r) m (m+r)!/m!, the number of vertices times (K-r) m.
+void test_coset_formula() {
+    const int cases[][3] = {{6, 3, 1}, {6, 3, 2}, {7, 4, 2}, {8, 4, 2}};
+    for (const auto &c : cases) {
+        const int n = c[0];
+        const int k = c[1];
+        const int r = c[2];
+        const int m = n - k;
+        const Graph graph(n, k);
+        std::vector<int> pool;
+        for (int s = k - r; s < n; ++s)
+            pool.push_back(s);
+        pool.resize(static_cast<std::size_t>(m + r));
+        std::vector<Word> words;
+        Word prefix(static_cast<std::size_t>(k - r));
+        for (int i = 0; i < k - r; ++i)
+            prefix[static_cast<std::size_t>(i)] = i;
+        // Enumerate injective r-words on the pool.
+        std::vector<Word> stack{prefix};
+        std::vector<Word> next;
+        for (int depth = 0; depth < r; ++depth) {
+            next.clear();
+            for (const auto &w : stack)
+                for (const int s : pool)
+                    if (std::find(w.begin(), w.end(), s) == w.end()) {
+                        Word v = w;
+                        v.push_back(s);
+                        next.push_back(std::move(v));
+                    }
+            stack = next;
+        }
+        words = stack;
+        const auto set = graph.make_set(words);
+        const auto metrics = graph.metrics(set);
+        require(metrics.cross_collisions == 0, "coset has no collisions");
+        require(metrics.external_boundary ==
+                    static_cast<std::size_t>((k - r) * m) * words.size(),
+                "coset boundary formula");
+    }
 }
 } // namespace
 
@@ -159,6 +285,8 @@ int run_checks() {
     }
 
     test_known_witness_and_provenance();
+    test_partial_star_formula();
+    test_coset_formula();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.

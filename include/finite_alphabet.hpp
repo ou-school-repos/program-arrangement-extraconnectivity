@@ -757,10 +757,12 @@ class Graph {
         return VertexSet(this, std::move(transformed));
     }
 
-    // Symbol-pair shift: apply (a b) only to words containing exactly one of
-    // a,b, and leave words containing both or neither fixed.  This is always a
-    // cardinality-preserving legal move (it is a bijection on that one-symbol
-    // class and cannot cross into the fixed class).
+    // One-way symbol shift C_{b->a}.  Words containing both or neither of a,b
+    // stay fixed, and so do words containing a but not b.  A word containing b
+    // but not a moves to its image under (a b), unless that image is already in
+    // the set (then the word stays, so the result has the same cardinality).
+    // This is a genuine compression-style move, not the bilateral swap, which
+    // is an involution and so cannot be boundary-monotone on average.
     [[maybe_unused]] [[nodiscard]] VertexSet
     symbol_shift(const VertexSet &set, const Symbol a, const Symbol b) const {
         require_symbol(a);
@@ -772,13 +774,10 @@ class Graph {
             const bool has_b =
                 std::find(word.begin(), word.end(), b) != word.end();
             Word next = word;
-            if (has_a != has_b) {
-                for (Symbol &symbol : next) {
-                    if (symbol == a)
-                        symbol = b;
-                    else if (symbol == b)
-                        symbol = a;
-                }
+            if (has_b && !has_a) {
+                std::replace(next.begin(), next.end(), b, a);
+                if (set.contains(next))
+                    next = word;
             }
             shifted.insert(std::move(next));
         }

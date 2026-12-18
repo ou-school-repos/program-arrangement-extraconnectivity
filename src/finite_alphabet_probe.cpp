@@ -119,7 +119,7 @@ class Engine {
                             has_b = true;
                         }
                     }
-                    info.one_of[static_cast<std::size_t>(id)] = has_a != has_b;
+                    info.one_of[static_cast<std::size_t>(id)] = has_b && !has_a;
                     info.swap_id[static_cast<std::size_t>(id)] =
                         lookup_[static_cast<std::size_t>(code_of(swapped))];
                     if (info.swap_id[static_cast<std::size_t>(id)] < 0)
@@ -192,14 +192,22 @@ class Engine {
         return result;
     }
 
+    // One-way shift C_{b->a}: a word containing b but not a moves to its
+    // (a b) image unless that image is already selected.
     std::vector<int> shifted(const std::vector<int> &selected,
                              const std::size_t pair_index) const {
         const PairInfo &info = pairs_[pair_index];
+        std::vector<char> present(words_.size(), 0);
+        for (const int id : selected)
+            present[static_cast<std::size_t>(id)] = 1;
         std::vector<int> result;
         result.reserve(selected.size());
         for (const int id : selected) {
             const std::size_t slot = static_cast<std::size_t>(id);
-            result.push_back(info.one_of[slot] ? info.swap_id[slot] : id);
+            const int image = info.swap_id[slot];
+            const bool move = info.one_of[slot] &&
+                              present[static_cast<std::size_t>(image)] == 0;
+            result.push_back(move ? image : id);
         }
         std::sort(result.begin(), result.end());
         return result;
