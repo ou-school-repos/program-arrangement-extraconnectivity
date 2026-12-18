@@ -16,6 +16,7 @@
 //   Star    : partial stars (all leaf vectors), balanced symbol assignment.
 //   Hybrid  : Q_d x partial-star_{k-d} on disjoint symbol pools.
 //   Coset   : freeze k-r coordinates, free r (finite_families.hpp).
+//   HarperBall : thickened Hamming balls with a common low-symbol pool.
 //   Complement : V minus (T and its neighbourhood) for any candidate T; since
 //             N(V - T - N(T)) is contained in N(T), it is at least as good as
 //             T. Added by the consumer (needs the neighbourhood), not
@@ -44,10 +45,11 @@ enum class Family {
     Folded,
     FoldedCube,
     CosetPrefix,
-    Complement
+    Complement,
+    HarperBall
 };
 
-inline constexpr std::size_t kFamilyCount = 9;
+inline constexpr std::size_t kFamilyCount = 10;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -69,11 +71,38 @@ inline constexpr std::size_t kFamilyCount = 9;
         return "cosetprefix";
     case Family::Complement:
         return "complement";
+    case Family::HarperBall:
+        return "harperball";
     }
     return "?";
 }
 
 namespace detail {
+
+template <class Sink>
+void emit_harper_balls(const Graph &graph, const int max_r, Sink &sink) {
+    const int n = graph.n();
+    const int k = graph.k();
+    const auto vertices = graph.vertices();
+    for (int pool_size = 0; pool_size <= n; ++pool_size) {
+        for (int radius = 0; radius <= k - 2; ++radius) {
+            std::vector<Word> words;
+            for (const auto &word : vertices) {
+                const int outside = static_cast<int>(std::count_if(
+                    word.begin(), word.end(), [pool_size](const int symbol) {
+                        return symbol >= pool_size;
+                    }));
+                if (outside <= radius) {
+                    words.push_back(word);
+                    if (static_cast<int>(words.size()) > max_r)
+                        break;
+                }
+            }
+            if (!words.empty() && static_cast<int>(words.size()) <= max_r)
+                sink(Family::HarperBall, words);
+        }
+    }
+}
 
 template <class Sink>
 void emit_boxes(const Graph &graph, const int max_r, Sink &sink) {
@@ -524,6 +553,7 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink) {
     }
 
     detail::emit_boxes(graph, max_r, sink);
+    detail::emit_harper_balls(graph, max_r, sink);
     if (k == 2 && n <= 8)
         detail::emit_folded_rectangles(graph, max_r, sink);
     detail::emit_hybrids(graph, max_r, sink);

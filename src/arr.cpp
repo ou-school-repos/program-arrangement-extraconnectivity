@@ -1109,7 +1109,7 @@ void run_regime_scan(const int n, const int k, const int max_r) {
     std::cout << "exact candidate-envelope scan A(" << n << "," << k
               << "), raw vertex-pinned subset upper bound="
               << static_cast<std::uint64_t>(total_subsets)
-              << "\nR exact Hamming box folded star hybrid coset "
+              << "\nR exact Hamming box folded star hybrid coset harperball "
                  "envelope gap\n";
     for (int R = 1; R <= max_r && R <= static_cast<int>(vertices.size()); ++R) {
         const int hamming = family_best(Family::Hamming, R);
@@ -1120,9 +1120,10 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         const int hybrid = family_best(Family::Hybrid, R);
         const int coset = std::min(family_best(Family::Coset, R),
                                    family_best(Family::CosetPrefix, R));
+        const int harperball = family_best(Family::HarperBall, R);
         const int complement = family_best(Family::Complement, R);
-        const int envelope =
-            std::min({hamming, box, folded, star, hybrid, coset, complement});
+        const int envelope = std::min({hamming, box, folded, star, hybrid,
+                                       coset, harperball, complement});
         int exact = envelope < kInf ? envelope + 1 : kInf;
         // Symbol relabelling acts transitively on vertices, so every nonempty
         // R-set has an isomorphic representative containing vertex id 0.
@@ -1208,7 +1209,7 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         std::cout << R << " " << exact << " " << show(hamming) << " "
                   << show(box) << " " << show(folded) << " " << show(star)
                   << " " << show(hybrid) << " " << show(coset) << " "
-                  << show(envelope) << " ";
+                  << show(harperball) << " " << show(envelope) << " ";
         if (envelope == std::numeric_limits<int>::max())
             std::cout << "-\n";
         else {

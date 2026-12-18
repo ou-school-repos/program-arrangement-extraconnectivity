@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <iostream>
 #include <numeric>
@@ -24,6 +25,90 @@ namespace {
 void require(const bool condition, const std::string &message) {
     if (!condition)
         throw std::runtime_error(message);
+}
+
+long double binomial(const int n, const int r) {
+    long double value = 1;
+    for (int i = 1; i <= r; ++i)
+        value = value * static_cast<long double>(n - i + 1) /
+                static_cast<long double>(i);
+    return value;
+}
+
+long double harper_h(const int k, const long double volume) {
+    long double best = 1;
+    for (int r = 0; r <= k - 2; ++r) {
+        long double lo = 0;
+        long double hi = 1;
+        for (int it = 0; it < 100; ++it) {
+            const long double t = (lo + hi) / 2;
+            long double v = 0;
+            for (int i = 0; i <= r; ++i)
+                v += binomial(k, i) * std::pow(t, k - i) * std::pow(1 - t, i);
+            if (v < volume)
+                lo = t;
+            else
+                hi = t;
+        }
+        const long double t = (lo + hi) / 2;
+        const long double boundary = binomial(k, r + 1) *
+                                     std::pow(t, k - r - 1) *
+                                     std::pow(1 - t, r + 1);
+        best = std::min(best, boundary);
+    }
+    return best;
+}
+
+void check_harper_transfer(const int n, const int k,
+                           const std::vector<int> &exact_profile) {
+    const long double ambient = std::pow(static_cast<long double>(n), k);
+    long double falling_k_minus_1 = 1;
+    for (int i = 0; i < k - 1; ++i)
+        falling_k_minus_1 *= static_cast<long double>(n - i);
+    long double falling_k =
+        falling_k_minus_1 * static_cast<long double>(n - k + 1);
+    const long double noninjective_words = ambient - falling_k;
+    for (std::size_t i = 0; i < exact_profile.size(); ++i) {
+        const long double r = static_cast<long double>(i + 1);
+        const long double correction =
+            std::min(static_cast<long double>(k * (k - 1)) * r,
+                     binomial(k, 2) * falling_k_minus_1);
+        const long double lower =
+            ambient * harper_h(k, r / ambient) - correction;
+        require(static_cast<long double>(exact_profile[i]) + 1e-9L >= lower,
+                "Harper transfer lower bound is below exact A(" +
+                    std::to_string(n) + "," + std::to_string(k) +
+                    ") profile at R=" + std::to_string(i + 1));
+    }
+    require(noninjective_words >= 0,
+            "ambient injectivity correction must be nonnegative");
+}
+
+void test_harper_transfer_sanity() {
+    // Exact profiles from exhaustive arr regime scans. This is a numerical
+    // sanity check of Harper's real-valued lower bound and the injectivity
+    // correction, not a proof of the transfer theorem.
+    check_harper_transfer(4, 3, {3, 4, 5, 6, 6, 6, 7, 8, 8, 7, 7, 6});
+    check_harper_transfer(5, 3, {6, 9, 11, 12, 14, 15, 17});
+}
+
+void test_harper_ball_candidate() {
+    const Graph graph(5, 3);
+    bool found_pool_box = false;
+    arrangement::finite::enumerate_candidates(
+        graph, 6,
+        [&](const arrangement::finite::Family family,
+            const std::vector<Word> &words) {
+            if (family != arrangement::finite::Family::HarperBall ||
+                words.size() != 6)
+                return;
+            const auto metrics = graph.metrics(graph.make_set(words));
+            if (metrics.external_boundary == 36)
+                found_pool_box = true;
+        });
+    require(found_pool_box,
+            "Harper-ball candidates include the 3-symbol injective box "
+            "in A(5,3)");
 }
 
 std::size_t boundary_size(const Graph &graph, const VertexSet &set) {
@@ -857,6 +942,8 @@ int run_checks() {
     test_leaf_deleted_star();
     test_box_downset_open_square_zero();
     test_s12_open_square_refutes_popcount_rule();
+    test_harper_transfer_sanity();
+    test_harper_ball_candidate();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.
