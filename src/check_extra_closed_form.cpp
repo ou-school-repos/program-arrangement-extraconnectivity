@@ -9,23 +9,27 @@
 //   R0 + max(0, T-Z-U0) - min(B, max(0, U0 - max(0, T-Z)))
 // with A=min(phi,qcap+x), M=min(phi,qcap), z=S-min(S,A), u=min(S,A)-min(S,M),
 // r=min(S,M), R0=sum(phi-r), Z=sum z, U0=sum u.
-// Build: g++ -O2 -std=c++17 -o check_extra_closed_form src/check_extra_closed_form.cpp
-// Run:   check_extra_closed_form [trials]   (exit 1 on any mismatch)
+// Build: g++ -O2 -std=c++17 -o check_extra_closed_form
+// src/check_extra_closed_form.cpp Run:   check_extra_closed_form [trials] (exit
+// 1 on any mismatch)
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
 #include <vector>
 using namespace std;
-struct Sl { int S, phi, qcap; };
+struct Sl {
+    int S, phi, qcap;
+};
 
-static int brute(const vector<Sl>& v, int x, int B, int T) {
+static int brute(const vector<Sl> &v, int x, int B, int T) {
     int best = 1 << 30;
     vector<int> f(v.size(), 0);
     // enumerate allocations recursively
-    auto rec = [&](auto&& self, size_t i, int rem, int res, int use) -> void {
+    auto rec = [&](auto &&self, size_t i, int rem, int res, int use) -> void {
         if (i == v.size()) {
-            if (rem == 0) best = min(best, res - min(B, use));
+            if (rem == 0)
+                best = min(best, res - min(B, use));
             return;
         }
         for (int fi = 0; fi <= min(rem, v[i].S); ++fi) {
@@ -39,17 +43,20 @@ static int brute(const vector<Sl>& v, int x, int B, int T) {
     return best;
 }
 
-static int closed(const vector<Sl>& v, int x, int B, int T) {
+static int closed(const vector<Sl> &v, int x, int B, int T) {
     int R0 = 0, Z = 0, U0 = 0;
-    for (auto& s : v) {
+    for (auto &s : v) {
         int A = min(s.phi, s.qcap + x), M = min(s.phi, s.qcap);
-        int z = s.S - min(s.S, A), u = min(s.S, A) - min(s.S, M), r = min(s.S, M);
-        R0 += s.phi - r; Z += z; U0 += u;
+        int z = s.S - min(s.S, A), u = min(s.S, A) - min(s.S, M),
+            r = min(s.S, M);
+        R0 += s.phi - r;
+        Z += z;
+        U0 += u;
     }
     return R0 + max(0, T - Z - U0) - min(B, max(0, U0 - max(0, T - Z)));
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
     long trials = argc > 1 ? atol(argv[1]) : 200000;
     mt19937 g(12345);
     auto R = [&](int lo, int hi) { return (int)(g() % (hi - lo + 1)) + lo; };
@@ -58,12 +65,19 @@ int main(int argc, char** argv) {
         int n = R(1, 4), x = R(0, 8);
         vector<Sl> v(n);
         int tot = 0;
-        for (auto& s : v) { s.S = R(0, 7); s.phi = R(0, 25); s.qcap = R(0, 25); tot += s.S; }
+        for (auto &s : v) {
+            s.S = R(0, 7);
+            s.phi = R(0, 25);
+            s.qcap = R(0, 25);
+            tot += s.S;
+        }
         int T = R(0, tot), B = R(0, 30);
         int a = brute(v, x, B, T), b = closed(v, x, B, T);
         ++done;
         if (a != b) {
-            if (++bad <= 5) std::printf("MISMATCH brute=%d closed=%d n=%d x=%d B=%d T=%d\n", a, b, n, x, B, T);
+            if (++bad <= 5)
+                std::printf("MISMATCH brute=%d closed=%d n=%d x=%d B=%d T=%d\n",
+                            a, b, n, x, B, T);
         }
     }
     std::printf("trials=%ld mismatches=%ld\n", done, bad);

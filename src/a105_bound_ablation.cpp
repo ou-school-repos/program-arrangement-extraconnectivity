@@ -358,8 +358,8 @@ int extraBound(const Part &part, int R, int P, const Profile &phi) {
             int constraint = 6 * P - R + bigres;
             int dpMinimum = 1'000'000;
             for (auto [us, cost] : dp[targetFs])
-                dpMinimum = std::min(dpMinimum,
-                                     cost - std::min(extraBudget, us));
+                dpMinimum =
+                    std::min(dpMinimum, cost - std::min(extraBudget, us));
             const int closedMinimum =
                 extraClosedForm(part, P, cap, targetFs, extraBudget, phi);
             if (dpMinimum != closedMinimum)
