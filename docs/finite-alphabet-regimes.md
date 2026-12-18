@@ -308,6 +308,33 @@ is `2` below the star term. The open work is to prove (7) for the
 finite-alphabet excess, which will certify that the remaining slice registers in
 (10) dominate all competitors and determine the crossover in (12).
 
+### K = 3: slice bound and all-n certificate
+
+Status: **computed certificate over Lean inputs**; the assembly is not
+formalized. Cut `S` by its last symbol into `Q_s`, a subset of `A(n-1,2)`, and
+let `P = |∪Q_s|`, `q_s = |Q_s|`, `φ(q) = Φ_{n-1,2}(q)` (**Lean**
+`boundary_profile_two_small/_large`). By `slice_identity`,
+
+    |N(S)| >= min_{P, q} max( Σ φ(q_s),
+                              (n-2)P - R + Σ max(0, φ(q_s) - (P - q_s)) ),
+
+because a word of `P \ Q_s` lies in at most `c_s <= P - q_s` slice boundaries
+and `Σ c_s <= (n-2)P - R` (`include/finite_slice_bound.hpp`, `arr slice3`).
+
+For `n >= max(R+2, 7)` every branch equals
+`(n-2)(P + Σ s*(q_s)) - kP - R - Σ ⌊s*(q_s)²/4⌋`, with `k` slices,
+`s*(q) = ⌈2√q⌉`, `P = max q_s`. So a fixed witness with boundary equal to the
+bound at `n0`, and root count `U` equal to the least slope, settles all
+`n >= n0` once the bound follows the same line up to `max(R+2, 7)`
+(`test_slice_bound_three`). Hence `Φ_{n,3}(R) = v + (n - n0) U` for
+
+- `R ∈ {1,2,3,4,6,7,8,10,11,12}` and all `n >= 7`;
+- `R ∈ {14,...,18, 23,...,27}` and all `n >= 10`.
+
+Open: at `R = 5, 9` the bound is one below the best candidate (`A(7,3)`, `R=5`:
+32 against the exact 33), so the bound itself loses there. `R = 13, 19..22` are
+not certified from base 10; which side is loose is not known.
+
 ## 7. Provenance rule for C++ experiments
 
 `include/finite_provenance.hpp` provides `Certified<T>` with

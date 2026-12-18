@@ -1,0 +1,122 @@
+#ifndef FINITE_SLICE_BOUND_HPP
+#define FINITE_SLICE_BOUND_HPP
+
+// Slice lower bound for Phi_{n,3}(R), valid for every n >= 4.
+//
+// Cut S by the symbol s in the last coordinate into Q_s, a subset of A(n-1,2).
+// With P = |union of the Q_s|, the slice identity reads
+//   |N(S)| = (n-2)P - R + sum_s |B_s(Q_s) \ P|.           Lean: slice_identity
+// Each |B_s(Q_s)| >= Phi_{n-1,2}(q_s), a word of P \ Q_s lies in at most
+// c_s <= P - q_s of these boundaries, and sum_s c_s <= (n-2)P - R.
+// Minimising over P and the slice sizes gives a bound that needs no scan of
+// A(n,3).
+
+#include <algorithm>
+#include <cstddef>
+#include <stdexcept>
+#include <vector>
+
+namespace arrangement::finite {
+
+// Exact profile of A(n,2). Lean: boundary_profile_two_small / _large.
+[[nodiscard]] inline long long profile_two(const int n, const int q) {
+    if (n < 2 || q < 0 || q > n * (n - 1))
+        throw std::invalid_argument("profile_two out of range");
+    if (q == 0)
+        return 0;
+    const auto s_star = [](const long long v) {
+        long long s = 0;
+        while (s * s < 4 * v)
+            ++s;
+        return s;
+    };
+    if (q <= n * n / 4) {
+        const long long s = s_star(q);
+        return (n - 1) * s - q - s * s / 4;
+    }
+    const long long s = s_star(q + 1 - n);
+    return (n - 1) * (s + 1) - q - s * s / 4;
+}
+
+// Least coefficient of n over all branches of the bound: P + sum_s s*(q_s),
+// with P = max q_s and s*(q) = ceil(2 sqrt q). For n >= max(R+2, 7) every
+// branch is affine in n with such a coefficient.
+[[nodiscard]] inline long long slice_min_slope_three(const int R) {
+    if (R < 1)
+        throw std::invalid_argument("slice_min_slope_three out of range");
+    std::vector<long long> s_star(static_cast<std::size_t>(R) + 1, 0);
+    for (int q = 1; q <= R; ++q) {
+        long long s = s_star[static_cast<std::size_t>(q - 1)];
+        while (s * s < 4LL * q)
+            ++s;
+        s_star[static_cast<std::size_t>(q)] = s;
+    }
+    long long best = -1;
+    for (int largest = 1; largest <= R; ++largest) {
+        // Least sum of s* over slice sizes <= largest adding to R - largest.
+        std::vector<long long> sum(static_cast<std::size_t>(R - largest) + 1,
+                                   -1);
+        sum[0] = 0;
+        for (int left = 1; left <= R - largest; ++left)
+            for (int q = 1; q <= std::min(left, largest); ++q) {
+                const long long value =
+                    sum[static_cast<std::size_t>(left - q)] +
+                    s_star[static_cast<std::size_t>(q)];
+                auto &cell = sum[static_cast<std::size_t>(left)];
+                if (cell < 0 || value < cell)
+                    cell = value;
+            }
+        const long long total =
+            largest + s_star[static_cast<std::size_t>(largest)] + sum.back();
+        if (best < 0 || total < best)
+            best = total;
+    }
+    return best;
+}
+
+// Lower bound on Phi_{n,3}(R). Slice sizes are partitions of R into at most n
+// parts, each at most (n-1)(n-2).
+[[nodiscard]] inline long long slice_bound_three(const int n, const int R) {
+    if (n < 4 || R < 1 || R > n * (n - 1) * (n - 2))
+        throw std::invalid_argument("slice_bound_three out of range");
+    const int slice_cap = (n - 1) * (n - 2);
+    long long best = -1;
+    std::vector<int> parts;
+    const auto evaluate = [&]() {
+        const int largest = parts.front();
+        const int pool_cap = std::min(R, n * (n - 1));
+        for (int P = largest; P <= pool_cap; ++P) {
+            const long long base = static_cast<long long>(n - 2) * P - R;
+            long long all = 0;
+            long long forced = base;
+            for (const int q : parts) {
+                const long long phi = profile_two(n - 1, q);
+                all += phi;
+                forced += std::max(0LL, phi - (P - q));
+            }
+            const long long value = std::max(all, forced);
+            if (best < 0 || value < best)
+                best = value;
+        }
+    };
+    const auto split = [&](const auto &self, const int left,
+                           const int cap) -> void {
+        if (left == 0) {
+            evaluate();
+            return;
+        }
+        if (static_cast<int>(parts.size()) == n)
+            return;
+        for (int q = std::min(left, cap); q >= 1; --q) {
+            parts.push_back(q);
+            self(self, left - q, q);
+            parts.pop_back();
+        }
+    };
+    split(split, R, slice_cap);
+    return best;
+}
+
+} // namespace arrangement::finite
+
+#endif

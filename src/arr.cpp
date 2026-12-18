@@ -38,6 +38,7 @@
 #include "finite_alphabet.hpp"
 #include "finite_candidates.hpp"
 #include "finite_families.hpp"
+#include "finite_slice_bound.hpp"
 
 #include <algorithm>
 #include <array>
@@ -1048,6 +1049,31 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
     }
 }
 
+// Slice lower bound against the best explicit candidate, for k = 3.
+void run_slice_three(const int n, const int max_r) {
+    const Graph graph(n, 3);
+    std::vector<std::size_t> upper(static_cast<std::size_t>(max_r) + 1,
+                                   std::numeric_limits<std::size_t>::max());
+    arrangement::finite::enumerate_candidates(
+        graph, max_r,
+        [&](const arrangement::finite::Family, const std::vector<Word> &words) {
+            const std::size_t R = words.size();
+            if (R < 1 || R > static_cast<std::size_t>(max_r))
+                return;
+            upper[R] = std::min(
+                upper[R],
+                graph.external_neighbors(graph.make_set(words)).size());
+        });
+    std::cout << "A(" << n << ",3)\nR lower upper gap\n";
+    for (int R = 1; R <= max_r; ++R) {
+        const long long lower = arrangement::finite::slice_bound_three(n, R);
+        const auto best =
+            static_cast<long long>(upper[static_cast<std::size_t>(R)]);
+        std::cout << R << " " << lower << " " << best << " " << best - lower
+                  << "\n";
+    }
+}
+
 void run_regime_scan(const int n, const int k, const int max_r) {
     if (max_r < 1)
         throw std::invalid_argument("regime max_r must be positive");
@@ -1294,7 +1320,8 @@ int main(int argc, char **argv) {
         if (argc < 2) {
             std::cerr << "usage: arr shift n k ex_r random "
                          "random_max_r | xtable n k max_r | regime n k max_r | "
-                         "upper n k max_r | split-check n k max_r [budget]\n";
+                         "upper n k max_r | slice3 n max_r | split-check n k "
+                         "max_r [budget]\n";
             return 2;
         }
         const std::string command = argv[1];
@@ -1320,6 +1347,12 @@ int main(int argc, char **argv) {
                 throw std::invalid_argument("upper expects n k max_r");
             run_candidate_upper(std::atoi(argv[2]), std::atoi(argv[3]),
                                 std::atoi(argv[4]));
+            return 0;
+        }
+        if (command == "slice3") {
+            if (argc != 4)
+                throw std::invalid_argument("slice3 expects n max_r");
+            run_slice_three(std::atoi(argv[2]), std::atoi(argv[3]));
             return 0;
         }
         if (command == "regime") {

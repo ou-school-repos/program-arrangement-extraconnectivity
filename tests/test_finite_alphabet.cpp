@@ -2,6 +2,7 @@
 #include "finite_candidates.hpp"
 #include "finite_families.hpp"
 #include "finite_provenance.hpp"
+#include "finite_slice_bound.hpp"
 
 #include <algorithm>
 #include <array>
@@ -1000,8 +1001,90 @@ void test_large_alphabet_results() {
     check_collision_volume(5, 3, 4);
 }
 
+// Certificate that Phi_{n,3}(R) = v + (n-n0)U for every n >= n0.
+// Upper: a candidate T in A(n0,3) with |N(T)| = slice bound = v and U roots; a
+// fixed set has boundary (n-2)U - 3R - X, so it grows by exactly U per symbol.
+// Lower: for n >= N = max(R+2, 7) every branch of the slice minimum is affine
+// in n with slope at least U, so equality at n0..N persists.
+void check_slice_certificate(const int n0, const std::vector<int> &volumes) {
+    const int max_r = volumes.back();
+    const Graph graph(n0, 3);
+    std::vector<std::size_t> best(static_cast<std::size_t>(max_r) + 1,
+                                  std::size_t{1} << 30);
+    std::vector<std::size_t> roots = best;
+    arrangement::finite::enumerate_candidates(
+        graph, max_r,
+        [&](const arrangement::finite::Family, const std::vector<Word> &words) {
+            const std::size_t R = words.size();
+            if (R < 1 || R > static_cast<std::size_t>(max_r))
+                return;
+            const auto set = graph.make_set(words);
+            const std::size_t boundary = graph.external_neighbors(set).size();
+            const std::size_t U = graph.metrics(set).unique_root_sum;
+            if (std::tie(boundary, U) < std::tie(best[R], roots[R])) {
+                best[R] = boundary;
+                roots[R] = U;
+            }
+        });
+    for (const int R : volumes) {
+        const auto at = static_cast<std::size_t>(R);
+        const auto value = arrangement::finite::slice_bound_three(n0, R);
+        const auto slope = arrangement::finite::slice_min_slope_three(R);
+        require(static_cast<long long>(best[at]) == value,
+                "a candidate meets the slice bound at the base alphabet");
+        require(static_cast<long long>(roots[at]) == slope,
+                "the witness has the least slope of the slice bound");
+        for (int n = n0 + 1; n <= std::max(R + 2, 7); ++n)
+            require(arrangement::finite::slice_bound_three(n, R) ==
+                        value + (n - n0) * slope,
+                    "the slice bound stays on the witness line");
+    }
+}
+
+// Exhaustive minimum of |N(S)| over R-sets; symbol symmetry pins one vertex.
+std::size_t least_boundary(const Graph &graph, const int R) {
+    const auto vertex_set = graph.vertices();
+    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
+    std::vector<Word> chosen{vertices.front()};
+    std::size_t best = vertices.size();
+    const auto extend = [&](const auto &self, const std::size_t begin) -> void {
+        if (static_cast<int>(chosen.size()) == R) {
+            best = std::min(
+                best, graph.external_neighbors(graph.make_set(chosen)).size());
+            return;
+        }
+        for (std::size_t i = begin; i < vertices.size(); ++i) {
+            chosen.push_back(vertices[i]);
+            self(self, i + 1);
+            chosen.pop_back();
+        }
+    };
+    extend(extend, 1);
+    return best;
+}
+
+void test_slice_bound_three() {
+    for (const int n : {3, 4, 5}) {
+        const Graph graph(n, 2);
+        for (int q = 1; q <= 4; ++q)
+            require(static_cast<long long>(least_boundary(graph, q)) ==
+                        arrangement::finite::profile_two(n, q),
+                    "profile_two is the exact A(n,2) profile");
+    }
+    for (const int n : {4, 5}) {
+        const Graph graph(n, 3);
+        for (int R = 1; R <= 4; ++R)
+            require(arrangement::finite::slice_bound_three(n, R) <=
+                        static_cast<long long>(least_boundary(graph, R)),
+                    "slice bound is below the exact A(n,3) profile");
+    }
+    check_slice_certificate(7, {1, 2, 3, 4, 6, 7, 8, 10, 11, 12});
+    check_slice_certificate(10, {14, 15, 16, 17, 18, 23, 24, 25, 26, 27});
+}
+
 int run_checks() {
     test_large_alphabet_results();
+    test_slice_bound_three();
     test_wedge_bound();
     test_box_downsets_have_no_open_squares();
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model
