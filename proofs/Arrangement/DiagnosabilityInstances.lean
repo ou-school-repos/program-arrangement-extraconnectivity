@@ -3,6 +3,7 @@ import Arrangement.KappaRangeClosed
 import Arrangement.CubeClosureArithmetic
 import Arrangement.CrossCollisionsResearch
 import Arrangement.Capstone
+import Arrangement.A43ExtraConnectivity
 import Mathlib.Tactic
 
 /-!
@@ -294,5 +295,42 @@ theorem exact_diagnosability_binary_plateau_jump {n k : ℕ}
   rw [hKG'] at hc₁ hc₂
   rw [hKG] at hdiag
   exact hdiag F₁ F₂ hne (hw _ hF₁) (hw _ hF₂) (by omega) (by omega)
+
+/-- **Instantiated exact PMC diagnosability at `A(4,3)`:** the zero-extra
+conditional diagnosability is `3`, matching `κ₀(A(4,3)) = 3`. -/
+theorem exact_gExtraDiagnosability_A_4_3 :
+    IsExactGExtraDiagnosability (Ank 4 3) 0 3 := by
+  let v : ArrVertex 4 3 := Arrangement.A43.v43 0
+  have hPS : StarCut.PartialStar v ({v} : Finset (ArrVertex 4 3)) := by
+    constructor
+    · simp [v]
+    · intro u hu
+      rw [Finset.mem_singleton] at hu
+      exact Or.inl hu
+  have hFcard : (StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card = 3 := by
+    simpa [v] using Arrangement.A43.card_boundary_singleton_v43_zero
+  have hF : ExtraConnectivity.IsGExtraCut
+      (StarCut.boundary ({v} : Finset (ArrVertex 4 3))) 0 :=
+    ExtraConnectivity.star_boundary_isGExtraCut (by decide) (by decide) hPS 0 (by simp)
+  have hk : ExtraConnectivity.kappa 0 4 3 =
+      ((StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card : ℕ∞) := by
+    rw [Arrangement.A43.kappa_zero_A43, hFcard]
+    norm_num
+  have hKG : Arrangement.Diagnosability.kappaG (Ank 4 3) 0 =
+      (StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card :=
+    Arrangement.Diagnosability.kappaG_Ank_eq_of_eq_kappa hF hk
+  have hopen : (Arrangement.Diagnosability.openNbr (Ank 4 3) {v}).card =
+      Arrangement.Diagnosability.kappaG (Ank 4 3) 0 := by
+    rw [Arrangement.Diagnosability.openNbr_Ank_eq_boundary, hKG]
+  have hcardV : Fintype.card (ArrVertex 4 3) = 24 := by
+    rw [card_arrVertex_eq]
+    norm_num [Nat.descFactorial]
+  have hV : 2 * (Arrangement.Diagnosability.kappaG (Ank 4 3) 0 + 0) <
+      Fintype.card (ArrVertex 4 3) := by
+    rw [hKG, hFcard, hcardV]
+    norm_num
+  have hExact := Arrangement.Diagnosability.exact_diagnosability_partialStar
+    (by decide) (by decide) hPS (by simp) hopen hV
+  simpa [hKG, hFcard] using hExact
 
 end Arrangement.DiagnosabilityInstances

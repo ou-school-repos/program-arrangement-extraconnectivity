@@ -367,11 +367,11 @@ theorem kappa_ge_iInf_profile_lower {g : ℕ} (L : ℕ → ℕ)
 proved Hamming sandwich on admissible component sizes. -/
 theorem kappa_ge_hamming_sandwich_lower (g n k : ℕ) (hnk : k ≤ n) :
     (⨅ r : {r : ℕ // g + 1 ≤ r ∧ 2 * r ≤ Fintype.card (ArrVertex n k)},
-        (max 0 (((r.1 * k - E_seq r.1) * (n - k)) -
+        (((r.1 * k - E_seq r.1) * (n - k) -
           sandwich_error r.1) : ℕ∞)) ≤ kappa g n k := by
   classical
   refine kappa_ge_iInf_profile_lower (n := n) (k := k) (g := g)
-    (L := fun r => max 0 (((r * k - E_seq r) * (n - k)) - sandwich_error r)) ?_
+    (L := fun r => (r * k - E_seq r) * (n - k) - sandwich_error r) ?_
   intro r hr1 hr2
   have hcard : r ≤ (Finset.univ : Finset (ArrVertex n k)).card := by
     have hN : (Finset.univ : Finset (ArrVertex n k)).card =
@@ -381,7 +381,7 @@ theorem kappa_ge_hamming_sandwich_lower (g n k : ℕ) (hnk : k ≤ n) :
   have hH := hamming_linear_le_profile_add_error r n k hnk ⟨V, hVcard⟩
   have hsub : (r * k - E_seq r) * (n - k) - sandwich_error r ≤
       boundary_profile r n k := by omega
-  exact max_le (Nat.zero_le _) hsub
+  exact hsub
 
 /-- Exact `g`-extra-connectivity from a valid partial-star cut and matching
 lower bounds on the admissible fixed-volume profiles. -/

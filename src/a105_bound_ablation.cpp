@@ -271,6 +271,29 @@ prune(const std::vector<CostMap> &maps) {
     return out;
 }
 
+// Closed form for the small-slice allocation problem. The old DP minimizes
+// residual cost minus capped useful absorption at total incidence T.
+int extraClosedForm(const Part &part, int P, int cap, int T, int budget,
+                    const Profile &phi) {
+    int base = 0, zeroSteps = 0, usefulSteps = 0;
+    for (std::size_t i = 1; i < part.size(); ++i) {
+        const int b = part[i];
+        const int slack = P - b;
+        const int qcap = b * cap;
+        const int A = std::min(phi.at(b), qcap + (P - part[0]));
+        const int M = std::min(phi.at(b), qcap);
+        const int z = slack - std::min(slack, A);
+        const int u = std::min(slack, A) - std::min(slack, M);
+        const int r = std::min(slack, M);
+        base += phi.at(b) - r;
+        zeroSteps += z;
+        usefulSteps += u;
+    }
+    const int tail = std::max(0, T - zeroSteps - usefulSteps);
+    const int available = std::max(0, usefulSteps - std::max(0, T - zeroSteps));
+    return base + tail - std::min(budget, available);
+}
+
 int extraBound(const Part &part, int R, int P, const Profile &phi) {
     int a0 = part[0], x = P - a0, s = static_cast<int>(part.size());
     if (R > 6 * P)
@@ -333,9 +356,16 @@ int extraBound(const Part &part, int R, int P, const Profile &phi) {
             int bigres = std::max(0, G - (x - f0));
             int extraBudget = m0 * x + delta * f0;
             int constraint = 6 * P - R + bigres;
+            int dpMinimum = 1'000'000;
             for (auto [us, cost] : dp[targetFs])
-                best = std::min(best,
-                                constraint + cost - std::min(extraBudget, us));
+                dpMinimum = std::min(dpMinimum,
+                                     cost - std::min(extraBudget, us));
+            const int closedMinimum =
+                extraClosedForm(part, P, cap, targetFs, extraBudget, phi);
+            if (dpMinimum != closedMinimum)
+                throw std::runtime_error(
+                    "closed-form extra allocation disagrees with Pareto DP");
+            best = std::min(best, constraint + dpMinimum);
         }
     }
     return best == 1'000'000 ? -1 : best;

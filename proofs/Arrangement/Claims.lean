@@ -55,30 +55,33 @@ import Arrangement.EdgeCollision
 import Arrangement.HullK2General
 import Arrangement.HullK2All
 import Arrangement.HullK2Rect
+import Arrangement.HullThreshold
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
-Date: 2026-12-15
--/
-
-/-!
 # Claims: the statements this project proves
 
 A reader-facing digest of the default `Proofs` library. Every theorem here
-restates a result *by its full type* and discharges it with the existing
-declaration, so the compiler checks that each statement matches the Lean definitions it
-mentions. (It cannot check that those definitions, e.g. `ArrVertex`,
-`cross_collisions`, `E_seq`, match the mathematics.) Some modules imported
-below (`EseqAttainmentResearch`, `HullK2*`, ...) are research-origin files
-promoted into the default library.
-Nothing is assumed: there are no axioms and no `sorry`, and `ProofAudit.lean`
-re-checks that each claim here has no `sorryAx` in its dependency closure.
+restates a result *by its full type* and discharges it with an existing
+declaration, so the compiler checks that each statement matches the Lean
+definitions it mentions. That does not certify that the definitions themselves
+formalize the intended combinatorics (for example `ArrVertex`,
+`cross_collisions`, and `E_seq` are definitions, not theorems).
 
-Companion file `ClaimsResearch.lean` covers the remaining `Research` library
-(exact slice/profile arithmetic behind `A(10,5)` and shellability inputs) and the
-`Refuted` library (statements shown false).
+The `PaperLevel` propositions below are not added as axioms; where one is used
+as a hypothesis, it appears explicitly in the theorem type. `ProofAudit.lean`
+checks audited claims for `sorryAx` in their dependency closures; that check
+does not rule out Lean's standard axioms or validate the modeling definitions.
+Several imported modules (`EseqAttainmentResearch`, `HullK2*`, ...) are
+research-origin files that have been promoted into the default `Proofs`
+library; their public results are restated in the "Promoted Research spine"
+below. Companion file `ClaimsResearch.lean` covers the remaining `Research`
+library (exact slice/profile arithmetic behind `A(10,5)` and shellability
+inputs) and the `Refuted` library (statements shown false).
+
+Last reviewed: 2026-12-17.
 
 ## Vocabulary (defined elsewhere; read these first)
 
@@ -91,7 +94,20 @@ Companion file `ClaimsResearch.lean` covers the remaining `Research` library
 | `boundary_profile R n k` | `Φ_{n,k}(R)`: least `external_neighbors` over `R`-subsets |
 | `E_seq R` | `E(R)`, cumulative popcount (OEIS A000788): max defect of `R` vertices |
 | `sum_unique_roots V` | `Σ_p |π_p(V)|`, distinct roots after dropping coordinate `p` |
+| `DefectVal R V` | defect `D(V) = R·k − Σ_p |π_p(V)|` of an `R`-set; `PaperLevel.defect` is the same expression |
+| `cross_collisions V` | `X(V)`: coordinate-boundary incidences minus distinct external neighbors (multiplicity excess) |
+| `collisionMax k R d` | max `X(W)` over `R`-sets in `A(k·R,k)` with defect `d` |
+| `maxRealizedDefect k R` | max defect realized by an `R`-set in `A(k·R,k)` |
+| `slopeThreshold k R` | `μ*(k,R)`: least integer slope dominating `X` at every feasible defect below `maxRealizedDefect` |
 | `C_constant R` | internal collision constant of the Hamming ball |
+| `sigma K R` | `σ_K(R)`: Lev–Rudnev minimal coordinate-projection sum |
+| `cube K R` | `K·R − σ_K(R)`, the cube-order defect |
+| `G t` | `⌊t²/4⌋`, the largest product `a·b` with `a+b=t` |
+| `sStar R` | least `s` with `4R ≤ s²` |
+| `boxSigma n s i` | projection sum of the closed box `(s+1)^i·s^(n-i)` |
+| `Xi k R` | `Ξ(k,R)`: predicted top collision count across the two-band range |
+| `ternary_profile R n k` | ternary-band boundary value `R·k·(n−k) − ((n−k+1)·E(R) + Ξ(k,R))` |
+| `T24 N` | Lev–Rudnev Theorem 2.4 in list form |
 | `can_embed_hypercube R n k` | embedding gate `k + ⌈log₂ R⌉ ≤ n ∧ ⌈log₂ R⌉ ≤ k` |
 | `hamming_profile R n k` | `(R·k − E(R))(n−k) − C(R)`: boundary of the embedded Hamming ball |
 | `sandwich_error R` | `E(R) + R² − R`, volume-only additive error |
@@ -100,47 +116,55 @@ Companion file `ClaimsResearch.lean` covers the remaining `Research` library
 
 ## Headline findings (read this as the abstract)
 
-Items 1–4, 6, 7 are **general theory** (Part I); 5 and 8 are finite instances
-(Part II).
+Part I (§§1–6) is general theory, Part II (§§7–10) collects finite instances,
+and Part III states the conditional interface. The promoted research spine
+then restates the research-origin results now compiled in the default library.
 
-1. **Defect bound.** `R` vertices lose at most `E(R)` roots; this is tight and
-   `E` is superadditive (§1).
-2. **Boundary sandwich.** The least `R`-vertex boundary lies within an explicit
-   volume-only error of the Hamming-ball value, which is attained (§2). The
-   *exact* Hamming claim is **false in general** (see `ClaimsResearch.lean`, §R4:
-`A(10,5)`), but **true in the eventual regime** `R² − R < n − k + 1` under the
-embedding gate (item 3).
-3. **Eventual regime.** When `R² − R < n − k + 1` (and the embedding gate
-   holds), minimizers have maximum defect, the profile is an exact formula in
+1. **Defect framework (§1).** `R` vertices lose at most `E(R)` roots, and `E` is
+   superadditive. The exact score identity expresses the profile as a baseline
+   minus the best defect–collision score; specializations to `k = 2` give the
+   exact profile and `κ_g` formulas there.
+2. **Boundary sandwich (§2).** On the embedding range, `Φ` lies within the
+   explicit volume-only error `E(R) + R² − R` of the Hamming-ball value, which
+   is attained.
+3. **Eventual regime (§3).** When `R² − R < n − k + 1` and the embedding gate
+   holds, minimizers have maximum defect, the profile is an exact formula in
    their collision count, and `boundary_profile = hamming_profile` outright
-   (`eventual_hamming_exact`, §3).
-4. **Extra-connectivity upper bounds** from stars: linear in `g`, and an exact
-   closed form for the full star (§4).
-5. **Exact value** `κ₀(A(4,3)) = 3` (§7) and `κ_g(A(10,5)) ≤ 298`, where the
-   Hamming ball beats the full star (300) (§8).
-6. **Reductions.** `κ_g` lower bounds follow from boundary-profile lower
-   bounds, or from fault-resilience statements (§5).
-7. **Penalty / phase comparison.** An exact identity prices a defect deficit at
-   `ΔD·(n−k+1)` of boundary, giving the paper's asymptotic penalty theorem and
-   a large-alphabet dominance result (§6).
-8. **Failure of geometric compression** in `A(4,2)`: 5 → 7 (§10). (The
-   `A(10,5)` 300 vs 298 crossover is item 5.)
-9. **Paper-level claims** (fracture gap, A000788 asymptotics, conjectures)
-   stated as `Prop`s with a status table (`PaperLevel`); the power-of-two
-   fracture gap is proved in Lean and re-exported as
-   `power_of_two_fracture_gap_holds`.
-10. **Part III**: `d`-boxes have zero cross-collisions (proved), and a
-    power-of-two ladder giving the exact profile at `R = 2^d` once the alphabet
-    slack exceeds `R² − R`. Its fracture-gap hypothesis is now proved, so the
-    `Conditional` form is kept for reference and `power_of_two_ladder_unconditional`
-    is the hypothesis-free statement.
-11. **Promoted research spine** (late sections): semicube plateaus,
-    `kappa_exact_closed`, `kappa_range_closed`, `kappa_ternary_range_closed`,
-    the Lev–Rudnev T24 bound and the exact `k = 2` profile.
+   (`eventual_hamming_exact`). The universal Hamming equality is false in
+   general: at `A(11,6)` with `R = 31`, the full star has boundary `450 < 476`
+   (`ClaimsResearch.lean`, §R4), outside this eventual threshold.
+4. **Star upper bounds (§4) and reductions (§5).** Partial stars give a
+   linear-in-`g` bound and the full star has the exact closed form
+   `C(k,2)(n−k)(n−k+1)`. Profile lower bounds and fault-resilience statements
+   transfer to lower bounds on `κ_g`.
+5. **Penalty and phase comparison (§6).** An exact identity prices a defect
+   deficit at `ΔD·(n−k+1)` of boundary, yielding the asymptotic penalty theorem
+   and a large-alphabet dominance result.
+6. **Finite instances (Part II).** `κ₀(A(4,3)) = 3` (§7);
+   `κ_g(A(10,5)) ≤ 298` for `g ≤ 25`, beating the full-star value `300`
+   (§§8–9); geometric compression can increase boundary in `A(4,2)` (§10).
+   Exactness at `A(10,5)` is not claimed here; it remains
+   `OpenProblems.kappa_A_10_5_eq_298`.
+7. **Promoted research spine.** Lev–Rudnev Theorem 2.4 and all-volume
+   cube-order defect/attainment; the exact `k = 2` profile; semicube plateaus;
+   and exact `κ_g` closed forms on the binary and ternary bands, including
+   `kappa_exact_closed`, `kappa_range_closed`, and
+   `kappa_ternary_range_closed`.
+8. **Part III.** `d`-boxes have zero cross-collisions, and the power-of-two
+   ladder gives the exact profile at `R = 2^d` once alphabet slack exceeds
+   `R² − R`. The fracture-gap hypothesis is proved, so
+   `power_of_two_ladder_unconditional` is the hypothesis-free form and the
+   `Conditional` version is kept only for reference.
+9. **Paper-level status table (`PaperLevel`).** Cited results and open
+   statements are recorded as unassumed `Prop`s with a status table.
+   `PowerOfTwoFractureGap` and `PartitionGapArithmetic` are proved in Lean and
+   re-exported. `StarVsHammingClassification` is scan-supported only: it is
+   not a Lean theorem and is not an assumption of any result above.
 
-Notation: `D(V) = R·k − sum_unique_roots V` is the defect; `X(V) =
-cross_collisions V` counts cross-collisions; natural-number subtraction is
-truncated, and each use is guarded by the hypotheses of its theorem.
+Notation: `D(V)` is `DefectVal` (or `PaperLevel.defect`), `X(V)` is
+`cross_collisions V`, and all natural-number subtraction is truncated, so a
+statement whose numerical expression goes negative becomes a vacuous bound
+(`0 ≤ ...`) rather than an assertion about signed numbers.
 -/
 
 namespace Arrangement.Claims
@@ -497,7 +521,9 @@ theorem profile_lower_of_frozen_bound {n k R B : ℕ} (hk : 0 < k) (hnk : k ≤ 
 
 /-! ## §2 Unconditional boundary sandwich -/
 
-/-- **Global lower bound** for every vertex set, no embedding gate needed. -/
+/-- **Global lower bound** for every vertex set, no embedding gate needed.
+The expression uses truncated natural-number subtraction, so when the lower
+bound is negative it reads as `0 ≤ external_neighbors V`. -/
 theorem global_boundary_lower_bound {n k : ℕ} (V : Finset (ArrVertex n k))
     (hnk : k ≤ n) :
     (V.card * k - E_seq V.card) * (n - k + 1) - V.card * k -
@@ -565,6 +591,13 @@ theorem eventual_hamming_exact_iff_collisions {n k : ℕ} (R : ℕ)
           cross_collisions V ≤ cross_collisions W :=
   eventual_hamming_exact_iff R h hlarge
 
+/-- **Eventual Hamming exactness throughout the binary range.** -/
+theorem eventual_hamming_exact {N K R : ℕ}
+    (h : can_embed_hypercube R N K)
+    (hlarge : R * R - R < N - K + 1) :
+    boundary_profile R N K = hamming_profile R N K :=
+  Arrangement.ExtraConnectivity.eventual_hamming_exact h hlarge
+
 /-- **Conditional exact eventual threshold.** Suppose `H` is a reference
 `R`-set with maximum defect `Dmax`, `H` maximizes collisions among all
 maximum-defect `R`-sets, and the collision gain of every lower-defect set is
@@ -585,39 +618,8 @@ theorem max_defect_minimizer_of_slope_bound {n k R Dmax μ : ℕ}
         μ * (Dmax - (R * k - sum_unique_roots S)))
     (hμ : μ ≤ n - k + 1) :
     ∀ S : Finset (ArrVertex n k), S.card = R →
-      external_neighbors H ≤ external_neighbors S := by
-  intro S hS
-  have hHid := score_identity H hHcard hnk
-  have hSid := score_identity S hS hnk
-  by_cases hmax : R * k - sum_unique_roots S = Dmax
-  · have hXle := hcoll S hS hmax
-    rw [hHdef] at hHid
-    have hSid' : external_neighbors S + (n - k + 1) * Dmax +
-        cross_collisions S = R * k * (n - k) := by
-      simpa [hmax] using hSid
-    omega
-  · have hDSle := hDmax S hS
-    have hlt : R * k - sum_unique_roots S < Dmax := by omega
-    have hXle := hslope S hS hlt
-    let dS := R * k - sum_unique_roots S
-    let Δ := Dmax - dS
-    have hdadd : dS + Δ = Dmax := Nat.add_sub_of_le hDSle
-    have hΔmul : μ * Δ ≤ (n - k + 1) * Δ := Nat.mul_le_mul_right Δ hμ
-    have hscore : (n - k + 1) * dS + cross_collisions S ≤
-        (n - k + 1) * Dmax + cross_collisions H := by
-      have h1 : (n - k + 1) * dS + cross_collisions S ≤
-          (n - k + 1) * dS + (cross_collisions H + μ * Δ) :=
-        Nat.add_le_add_left hXle _
-      have h2 : (n - k + 1) * dS + (cross_collisions H + μ * Δ) ≤
-          (n - k + 1) * Dmax + cross_collisions H := by
-        have hmul : (n - k + 1) * dS + (n - k + 1) * Δ =
-            (n - k + 1) * Dmax := by
-          rw [← Nat.mul_add, hdadd]
-        omega
-      exact le_trans h1 h2
-    rw [hHdef] at hHid
-    dsimp [dS] at hscore
-    omega
+      external_neighbors H ≤ external_neighbors S :=
+  Arrangement.HullThreshold.max_defect_minimizer_of_slope_bound hnk hHcard hHdef hDmax hcoll hslope hμ
 
 /-- **Strict version.** If the slope threshold is strict, `μ < m+1`, then every
 strictly lower-defect `R`-set has strictly larger boundary than `H`. -/
@@ -633,38 +635,8 @@ theorem max_defect_strict_of_slope_bound {n k R Dmax μ : ℕ}
     (hμ : μ < n - k + 1) :
     ∀ S : Finset (ArrVertex n k), S.card = R →
       R * k - sum_unique_roots S < Dmax →
-      external_neighbors H < external_neighbors S := by
-  intro S hS hlt
-  have hHid := score_identity H hHcard hnk
-  have hSid := score_identity S hS hnk
-  have hDSle := hDmax S hS
-  have hXle := hslope S hS hlt
-  let dS := R * k - sum_unique_roots S
-  let Δ := Dmax - dS
-  have hdadd : dS + Δ = Dmax := Nat.add_sub_of_le hDSle
-  have hΔpos : 0 < Δ := by
-    dsimp [Δ, dS]
-    omega
-  have hμle : μ + 1 ≤ n - k + 1 := by omega
-  have hΔmul : μ * Δ + Δ ≤ (n - k + 1) * Δ := by
-    have h := Nat.mul_le_mul_right Δ hμle
-    rw [Nat.add_mul, Nat.one_mul] at h
-    exact h
-  have hscore : (n - k + 1) * dS + cross_collisions S <
-      (n - k + 1) * Dmax + cross_collisions H := by
-    have h1 : (n - k + 1) * dS + cross_collisions S ≤
-        (n - k + 1) * dS + (cross_collisions H + μ * Δ) :=
-      Nat.add_le_add_left hXle _
-    have h2 : (n - k + 1) * dS + (cross_collisions H + μ * Δ) <
-        (n - k + 1) * Dmax + cross_collisions H := by
-      have hmul : (n - k + 1) * dS + (n - k + 1) * Δ =
-          (n - k + 1) * Dmax := by
-        rw [← Nat.mul_add, hdadd]
-      omega
-    exact lt_of_le_of_lt h1 h2
-  rw [hHdef] at hHid
-  dsimp [dS] at hscore
-  omega
+      external_neighbors H < external_neighbors S :=
+  Arrangement.HullThreshold.max_defect_strict_of_slope_bound hnk hHcard hHdef hDmax hslope hμ
 
 /-- **Finite-hull threshold theorem.** For `n ≥ k·R` (`k > 0`), let `H` be an
 embedding of a maximum-defect, collision-maximizing `R`-set in the frozen
@@ -684,87 +656,8 @@ theorem max_defect_minimizer_at_slopeThreshold {n k R : ℕ}
       (slopeThreshold k R < n - k + 1 →
         ∀ S : Finset (ArrVertex n k), S.card = R →
           DefectVal R S < maxRealizedDefect k R →
-          external_neighbors H < external_neighbors S) := by
-  classical
-  obtain ⟨V, hV⟩ := hexN
-  obtain ⟨W0, hW0card, -, -⟩ := alphabet_freezing hk V hV
-  obtain ⟨H0, hH0card, hH0def, hH0X⟩ :=
-    exists_maxDefect_collisionMax (k := k) (R := R) ⟨W0, hW0card⟩
-  let H : Finset (ArrVertex n k) := H0.image (embedVertex hkR)
-  have hHcard : H.card = R := by
-    dsimp [H]
-    rw [Finset.card_image_of_injective _ (embedVertex_injective hkR)]
-    exact hH0card
-  have hHroots : sum_unique_roots H = sum_unique_roots H0 :=
-    sum_unique_roots_embed hkR H0
-  have hHX : cross_collisions H = cross_collisions H0 :=
-    cross_collisions_embed hkR H0
-  have hHdefVal : DefectVal R H = maxRealizedDefect k R := by
-    unfold DefectVal
-    rw [hHroots]
-    exact hH0def
-  have hHXeq : cross_collisions H = collisionMax k R (maxRealizedDefect k R) := by
-    rw [hHX, hH0X]
-  -- Defect of a set is unchanged by freezing/relabeling.
-  have hDmax : ∀ S : Finset (ArrVertex n k), S.card = R →
-      DefectVal R S ≤ maxRealizedDefect k R := by
-    intro S hS
-    obtain ⟨W, hWcard, hWroots, -⟩ := alphabet_freezing hk S hS
-    have hD : DefectVal R S = DefectVal R W := by
-      unfold DefectVal
-      rw [hWroots]
-    rw [hD]
-    exact maxRealizedDefect_upper W hWcard
-  have hcoll : ∀ S : Finset (ArrVertex n k), S.card = R →
-      DefectVal R S = maxRealizedDefect k R →
-      cross_collisions S ≤ cross_collisions H := by
-    intro S hS hSdef
-    obtain ⟨W, hWcard, hWroots, hWX⟩ := alphabet_freezing hk S hS
-    have hD : DefectVal R S = DefectVal R W := by
-      unfold DefectVal
-      rw [hWroots]
-    have hWdef : DefectVal R W = maxRealizedDefect k R := hD.symm.trans hSdef
-    have hWle : cross_collisions W ≤
-        collisionMax k R (maxRealizedDefect k R) := by
-      unfold collisionMax
-      apply Finset.le_sup
-      simp [hWcard, hWdef]
-    calc
-      cross_collisions S = cross_collisions W := hWX.symm
-      _ ≤ collisionMax k R (maxRealizedDefect k R) := hWle
-      _ = cross_collisions H := hHXeq.symm
-  have hslope : ∀ S : Finset (ArrVertex n k), S.card = R →
-      DefectVal R S < maxRealizedDefect k R →
-      cross_collisions S ≤ cross_collisions H +
-        slopeThreshold k R *
-          (maxRealizedDefect k R - DefectVal R S) := by
-    intro S hS hlt
-    obtain ⟨W, hWcard, hWroots, hWX⟩ := alphabet_freezing hk S hS
-    have hD : DefectVal R S = DefectVal R W := by
-      unfold DefectVal
-      rw [hWroots]
-    have hfeas : FeasibleDefect k R (DefectVal R S) :=
-      ⟨W, hWcard, hD.symm⟩
-    have hspec := slopeThreshold_spec k R (DefectVal R S) hfeas hlt
-    have hWle : cross_collisions W ≤ collisionMax k R (DefectVal R S) := by
-      unfold collisionMax
-      apply Finset.le_sup
-      simp [hWcard, hD.symm]
-    calc
-      cross_collisions S = cross_collisions W := hWX.symm
-      _ ≤ collisionMax k R (DefectVal R S) := hWle
-      _ ≤ collisionMax k R (maxRealizedDefect k R) +
-            slopeThreshold k R *
-              (maxRealizedDefect k R - DefectVal R S) := hspec
-      _ = cross_collisions H +
-            slopeThreshold k R *
-              (maxRealizedDefect k R - DefectVal R S) := by rw [hHXeq]
-  refine ⟨H, hHcard, hHdefVal, hHXeq, ?_, ?_⟩
-  · exact max_defect_minimizer_of_slope_bound hnk hHcard hHdefVal
-      hDmax hcoll hslope hμ
-  · intro hltμ S hS hlt
-    exact max_defect_strict_of_slope_bound hnk hHcard hHdefVal
-      hDmax hslope hltμ S hS hlt
+          external_neighbors H < external_neighbors S) :=
+  Arrangement.HullThreshold.max_defect_minimizer_at_slopeThreshold hk hnk hkR hexN hμ
 
 /-- **Unconditional existence form of the finite-hull threshold theorem.**
 For `n ≥ k·R`, no separate existence hypothesis is needed. -/
@@ -776,14 +669,8 @@ theorem max_defect_minimizer_at_slopeThreshold_unconditional {n k R : ℕ}
       DefectVal R H = maxRealizedDefect k R ∧
       cross_collisions H = collisionMax k R (maxRealizedDefect k R) ∧
       (∀ S : Finset (ArrVertex n k), S.card = R →
-        external_neighbors H ≤ external_neighbors S) := by
-  obtain ⟨W, hW⟩ := exists_finset_card_kR hk R
-  have hexN : ∃ V : Finset (ArrVertex n k), V.card = R := by
-    refine ⟨W.image (embedVertex hkR), ?_⟩
-    rw [Finset.card_image_of_injective _ (embedVertex_injective hkR), hW]
-  obtain ⟨H, hHcard, hHdef, hHX, hmin, -⟩ :=
-    max_defect_minimizer_at_slopeThreshold hk hnk hkR hexN hμ
-  exact ⟨H, hHcard, hHdef, hHX, hmin⟩
+        external_neighbors H ≤ external_neighbors S) :=
+  Arrangement.HullThreshold.max_defect_minimizer_at_slopeThreshold_unconditional hk hnk hkR hμ
 
 /-- **Exact frozen-hull reduction.** For `n ≥ max(k, k·R)` (`0 < k`), the
 boundary profile is determined with equality by the single finite support
@@ -792,33 +679,8 @@ hypothesis is needed. -/
 theorem frozen_hull_exact {n k R : ℕ} (hk : 0 < k) (hnk : k ≤ n)
     (hkR : k * R ≤ n) :
     boundary_profile R n k + frozenMaxScore k R (n - k + 1) =
-      R * k * (n - k) := by
-  classical
-  obtain ⟨W₀, hW₀⟩ := exists_finset_card_kR hk R
-  have hne : (Finset.univ.powersetCard R :
-      Finset (Finset (ArrVertex (k * R) k))).Nonempty :=
-    ⟨W₀, Finset.mem_powersetCard_univ.mpr hW₀⟩
-  obtain ⟨W, hWmem, hWsup⟩ := Finset.exists_mem_eq_sup _ hne
-    (fun W : Finset (ArrVertex (k * R) k) =>
-      (n - k + 1) * (R * k - sum_unique_roots W) + cross_collisions W)
-  have hWcard : W.card = R := Finset.mem_powersetCard_univ.mp hWmem
-  let V := W.image (embedVertex hkR)
-  have hVcard : V.card = R := by
-    rw [Finset.card_image_of_injective _ (embedVertex_injective hkR), hWcard]
-  have hloc := alphabet_localization hkR W
-  have hVid := score_identity V hVcard hnk
-  have hup : boundary_profile R n k ≤ external_neighbors V :=
-    boundary_profile_le V hVcard
-  have hlow := profile_lower_of_frozen_bound hk hnk ⟨V, hVcard⟩
-    (B := frozenMaxScore k R (n - k + 1)) (fun U hU => by
-      unfold frozenMaxScore
-      exact Finset.le_sup
-        (f := fun W : Finset (ArrVertex (k * R) k) =>
-          (n - k + 1) * (R * k - sum_unique_roots W) + cross_collisions W)
-        (Finset.mem_powersetCard_univ.mpr hU))
-  rw [hloc.1, hloc.2] at hVid
-  change frozenMaxScore k R (n - k + 1) = _ at hWsup
-  omega
+      R * k * (n - k) :=
+  Arrangement.HullThreshold.frozen_hull_exact hk hnk hkR
 
 /-- **Conditional witness-and-slope exactness for small alphabets.** If
 `V₀ ⊆ A(n,k)` is an `R`-set with minimal root count over the frozen universe
@@ -913,12 +775,12 @@ theorem kappa_exact_of_cut_and_profile {n k g : ℕ}
     kappa g n k = (F.card : ℕ∞) :=
   kappa_eq_of_cut_of_profile_lower hcut hprof
 
-/-- **Unconditional lower bound** on `κ_g` from the Hamming sandwich. (The
-`max 0` is a no-op on natural numbers; subtraction is truncated, so the bound
-may be `0` when the volume term is dominated by the error.) -/
+/-- **Unconditional lower bound** on `κ_g` from the Hamming sandwich.
+Subtraction is truncated, so the bound may be `0` when the volume term is
+dominated by the error. -/
 theorem kappa_lower_from_sandwich (g n k : ℕ) (hnk : k ≤ n) :
     (⨅ r : {r : ℕ // g + 1 ≤ r ∧ 2 * r ≤ Fintype.card (ArrVertex n k)},
-        (max 0 (((r.1 * k - E_seq r.1) * (n - k)) -
+        (((r.1 * k - E_seq r.1) * (n - k) -
           sandwich_error r.1) : ℕ∞)) ≤ kappa g n k :=
   kappa_ge_hamming_sandwich_lower g n k hnk
 
@@ -1100,11 +962,13 @@ def CrossCollisionDensityBound : Prop :=
       + 2 ^ (bit_length (R - 1) + 1)
 
 /-- **Full-star versus embedded Hamming ball at volume `R = k·(n−k)+1`.**
-Among all `A(n,k)` where the Hamming ball of volume `k·(n−k)+1` embeds, its
-boundary is at most the full-star boundary exactly at `A(10,5)` and `A(11,5)`.
-The closed forms are `|∂star| = C(k,2)·m·(m+1)` and
-`hamming_profile R n k`; this is a certified scan target, not yet a paper
-theorem or Lean proof. -/
+Unproved conjecture (scan-supported only). Among all `A(n,k)` where the
+Hamming ball of volume `k·(n−k)+1` embeds, its boundary is conjectured to be at
+most the full-star boundary exactly at `A(10,5)` and `A(11,5)`. The closed
+forms are `|∂star| = C(k,2)·m·(m+1)` and `hamming_profile R n k`. This is a
+finite-check target (checked for `k ≤ 40`, `m ≤ 400` by
+`scripts/check_star_vs_hamming.py`), not a paper theorem or Lean proof; it is
+not an assumption of any theorem above. -/
 def StarVsHammingClassification : Prop :=
   ∀ n k : ℕ, 3 ≤ k → k < n →
     can_embed_hypercube (k * (n - k) + 1) n k →
@@ -1123,11 +987,11 @@ namespace Conditional
 
 open PaperLevel
 
-/-- **Power-of-two ladder (conditional).** This is the conditional form of the
-ladder: the fracture gap hypothesis `PowerOfTwoFractureGap` is already proved
-in Lean (`Arrangement.power_of_two_fracture_gap`, re-exported as
-`power_of_two_fracture_gap_holds`), and `power_of_two_ladder_unconditional`
-records the hypothesis-free statement. -/
+/-- **Power-of-two ladder (historical conditional form).** The fracture-gap
+hypothesis `PowerOfTwoFractureGap` is now proved in Lean
+(`Arrangement.power_of_two_fracture_gap`, re-exported as
+`power_of_two_fracture_gap_holds`); see `power_of_two_ladder_unconditional` in
+the promoted spine for the hypothesis-free form. -/
 theorem power_of_two_ladder (hgap : PowerOfTwoFractureGap)
     {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
     (hB : IsBox d B) (hcard : B.card = 2 ^ d)
@@ -1146,7 +1010,13 @@ end Conditional
 
 Public restatements of the completed fracture, attainment, collision and
 large-slack connectivity spine now compiled in the default `Proofs` library.
+The modules behind them (`FractureGap`, `FractureArith`, `FractureLadder`,
+`EseqAttainmentResearch`, `MaxDefectCollisions`, `LevRudnev*`,
+`KappaRangeClosed`, `KappaTernaryClosed`, ...) were originally developed under
+`Research` and are now part of the default library.
 -/
+
+/-! ### Fracture, attainment, and cube order -/
 
 /-- **Power-of-two fracture gap and equality.** -/
 theorem power_of_two_fracture_gap_holds : PaperLevel.PowerOfTwoFractureGap :=
@@ -1155,6 +1025,20 @@ theorem power_of_two_fracture_gap_holds : PaperLevel.PowerOfTwoFractureGap :=
 /-- **Power-of-two partition gap.** -/
 theorem partition_gap_arithmetic_holds : PaperLevel.PartitionGapArithmetic :=
   Arrangement.partition_gap_arith
+
+/-- **Power-of-two ladder, unconditionally.** The fracture gap is discharged
+by `Arrangement.power_of_two_fracture_gap`, so the ladder holds with no
+assumption beyond the slack inequality. -/
+theorem power_of_two_ladder_unconditional
+    {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
+    (hB : IsBox d B) (hcard : B.card = 2 ^ d)
+    (hslack : 2 ^ d * 2 ^ d - 2 ^ d < max 1 (d - 1) * (n - k + 1)) :
+    (∀ S : Finset (ArrVertex n k), S.card = 2 ^ d →
+        external_neighbors B ≤ external_neighbors S) ∧
+      boundary_profile (2 ^ d) n k = external_neighbors B ∧
+      boundary_profile (2 ^ d) n k + (n - k + 1) * E_seq (2 ^ d) =
+        2 ^ d * k * (n - k) :=
+  power_of_two_ladder Arrangement.power_of_two_fracture_gap hnk hB hcard hslack
 
 /-- **Slice-recursion upper bound on the maximum defect.** -/
 theorem defect_le_Fk {K : ℕ} {n : ℕ} (S : Finset (ArrVertex n K)) :
@@ -1240,47 +1124,15 @@ theorem cross_collisions_le_Xi :
         cross_collisions S ≤ Xi K R :=
   Arrangement.cross_collisions_le_Xi
 
+/-! ### Slope threshold bounds -/
+
 /-- **Power-of-two slope bound.** For `2 ≤ d ≤ k`, the fracture gap and the
 zero-collision box top give `μ*(k,2^d) ≤ ceil((4^d-2^d)/(d-1))`. -/
 theorem slopeThreshold_power_two {k d : ℕ} (hk : 2 ≤ k) (hd : 2 ≤ d)
     (hdk : d ≤ k) :
     slopeThreshold k (2 ^ d) ≤
-      (2 ^ d * 2 ^ d - 2 ^ d + (d - 1) - 1) / (d - 1) := by
-  have hR : 1 ≤ 2 ^ d := Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ (by norm_num))
-  have hmax : maxRealizedDefect k (2 ^ d) = E_seq (2 ^ d) := by
-    apply (maxRealizedDefect_eq_E_seq_iff (by omega) hR).2
-    have hpow : 2 ^ d ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hdk
-    have htop : 2 ^ k ≤ 3 * 2 ^ (k - 1) := by
-      obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-      rw [show 2 ^ (j + 1) = 2 * 2 ^ j by rw [pow_succ]; ring,
-        show j + 1 - 1 = j by omega]
-      omega
-    omega
-  have hgap : ∀ e : ℕ, FeasibleDefect k (2 ^ d) e →
-      e < maxRealizedDefect k (2 ^ d) →
-      e + (d - 1) ≤ maxRealizedDefect k (2 ^ d) := by
-    intro e hfe helt
-    rcases hfe with ⟨W, hWcard, hWdef⟩
-    have hdef : PaperLevel.defect W = e := by
-      simpa [PaperLevel.defect, DefectVal, hWcard] using hWdef
-    have hnotbox : ¬ PaperLevel.IsBox d W := by
-      intro hbox
-      have heq := (power_of_two_fracture_gap (k * 2 ^ d) k d W hWcard).1.mpr hbox
-      have heqE : e = E_seq (2 ^ d) := by
-        calc
-          e = PaperLevel.defect W := hdef.symm
-          _ = E_seq (2 ^ d) := heq
-      omega
-    have hg := (power_of_two_fracture_gap (k * 2 ^ d) k d W hWcard).2 hnotbox
-    rw [hdef] at hg
-    rw [hmax]
-    exact hg
-  have htopcoll : collisionMax k (2 ^ d) (maxRealizedDefect k (2 ^ d)) = 0 := by
-    rw [hmax]
-    exact collisionMax_pow_two_of_le (by omega) hdk
-  have hs := slopeThreshold_le_gap k (2 ^ d) (d - 1) (by omega) hgap
-  rw [htopcoll] at hs
-  simpa [Nat.sub_sub] using hs
+      (2 ^ d * 2 ^ d - 2 ^ d + (d - 1) - 1) / (d - 1) :=
+  Arrangement.HullThreshold.slopeThreshold_power_two hk hd hdk
 
 /-- **Fixed-dimension slope upper bound** from the root-pair collision estimate. -/
 theorem slopeThreshold_fixedK_upper {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
@@ -1296,19 +1148,6 @@ theorem slopeThreshold_fixedK_lower {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
 theorem two_mul_collisionMax_top_le {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     2 * collisionMax K R (maxRealizedDefect K R) ≤ sigma K R ^ 2 :=
   Arrangement.two_mul_collisionMax_top_le hK hR
-
-/-- **Root-pair slope upper bound**, `O(R^(2-2/K))`; see
-`slope_linear_upper_bound` for the linear one. This is a compatibility alias of
-`slopeThreshold_fixedK_upper`. -/
-theorem slope_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
-    slopeThreshold K R ≤ (sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2 :=
-  slopeThreshold_fixedK_upper hK hR
-
-/-- **Universal diagonal slope lower bound** in terms of the cube-order defect.
-This is a compatibility alias of `slopeThreshold_fixedK_lower`. -/
-theorem slope_lower_bound {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
-    2 * (R * R - R) ≤ sigma K R ^ 2 + 2 * (slopeThreshold K R * cube K R) :=
-  slopeThreshold_fixedK_lower hK hR
 
 /-- **Small-deficit overlap bound**: the vertices reached through two given
 coordinates number at most `4|W| + Δ²`, with `Δ = U(W) - σ_K(|W|)`. -/
@@ -1341,6 +1180,8 @@ theorem exact_profile_linear_slack {n K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
         collisionMax K R (maxRealizedDefect K R) =
       (n - K + 1) * sigma K R :=
   Arrangement.exact_profile_linear_slack hK hR hn hslack
+
+/-! ### Semi-cube plateaus and all-`g` sandwich -/
 
 /-- **`σ` is constant on the last `s` volumes below a semi-cube.** -/
 theorem sigma_semicube_sub {n s i d : ℕ} (hi : i < n + 1) (hd : d < s) :
@@ -1418,6 +1259,8 @@ theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K)
         (((m + 1) * sigma K (g + 1) - (g + 1) * K : ℕ) : ℕ∞)) :=
   Arrangement.kappa_all_g_sandwich hK hm
 
+/-! ### Binary and ternary `κ_g` closed forms -/
+
 /-- **Frozen Hamming-ball collision value.** -/
 theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (hk : 1 ≤ k) (hR : 1 ≤ R)
     (hd : bit_length (R - 1) ≤ k) :
@@ -1440,13 +1283,6 @@ theorem cross_collisions_hamming_ball_frozen {k R : ℕ} (hk : 1 ≤ k) (hR : 1 
           exact hnk)) =
       C_constant R - E_seq R :=
   Arrangement.cross_collisions_hamming_ball_frozen hk hR hd
-
-/-- **Eventual Hamming exactness throughout the binary range.** -/
-theorem eventual_hamming_exact {N K R : ℕ}
-    (h : can_embed_hypercube R N K)
-    (hlarge : R * R - R < N - K + 1) :
-    boundary_profile R N K = hamming_profile R N K :=
-  Arrangement.ExtraConnectivity.eventual_hamming_exact h hlarge
 
 /-- **Unconditional exact `κ_g` at large slack (non-plateau points).** -/
 theorem kappa_exact_closed {n' k g : ℕ} (hk : 2 ≤ k) (hg : g + 1 ≤ 2 ^ (k + 1))
@@ -1683,40 +1519,8 @@ theorem exact_diagnosability_partialStar {n k g : ℕ}
 /-- **Instantiated exact PMC diagnosability at `A(4,3)`:** the zero-extra
 conditional diagnosability is `3`, matching `κ₀(A(4,3)) = 3`. -/
 theorem exact_gExtraDiagnosability_A_4_3 :
-    Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank 4 3) 0 3 := by
-  let v : ArrVertex 4 3 := Arrangement.A43.v43 0
-  have hPS : StarCut.PartialStar v ({v} : Finset (ArrVertex 4 3)) := by
-    constructor
-    · simp [v]
-    · intro u hu
-      rw [Finset.mem_singleton] at hu
-      exact Or.inl hu
-  have hFcard : (StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card = 3 := by
-    simpa [v] using Arrangement.A43.card_boundary_singleton_v43_zero
-  have hF : ExtraConnectivity.IsGExtraCut
-      (StarCut.boundary ({v} : Finset (ArrVertex 4 3))) 0 :=
-    ExtraConnectivity.star_boundary_isGExtraCut (by decide) (by decide) hPS 0 (by simp)
-  have hk : ExtraConnectivity.kappa 0 4 3 =
-      ((StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card : ℕ∞) := by
-    rw [Arrangement.A43.kappa_zero_A43, hFcard]
-    norm_num
-  have hKG : Arrangement.Diagnosability.kappaG (Ank 4 3) 0 =
-      (StarCut.boundary ({v} : Finset (ArrVertex 4 3))).card :=
-    Arrangement.Diagnosability.kappaG_Ank_eq_of_eq_kappa hF hk
-  have hopen : (Arrangement.Diagnosability.openNbr (Ank 4 3) {v}).card =
-      Arrangement.Diagnosability.kappaG (Ank 4 3) 0 := by
-    rw [Arrangement.Diagnosability.openNbr_Ank_eq_boundary, hKG]
-  have hcardV : Fintype.card (ArrVertex 4 3) = 24 := by
-    rw [card_arrVertex_eq]
-    norm_num [Nat.descFactorial]
-  have hV : 2 * (Arrangement.Diagnosability.kappaG (Ank 4 3) 0 + 0) <
-      Fintype.card (ArrVertex 4 3) := by
-    rw [hKG, hFcard, hcardV]
-    norm_num
-  have hExact := Arrangement.Diagnosability.exact_diagnosability_partialStar
-    (by decide) (by decide) hPS (by simp) hopen hV
-  simpa [hKG, hFcard] using hExact
-
+    Arrangement.Diagnosability.IsExactGExtraDiagnosability (Ank 4 3) 0 3 :=
+  Arrangement.DiagnosabilityInstances.exact_gExtraDiagnosability_A_4_3
 /-- **General full-star upper bound.** For `3 ≤ k < n` and `g ≤ k(n-k)`,
 `κ_g(A(n,k)) ≤ binom(k,2)(n-k)(n-k+1)`. -/
 theorem general_kappa_star_upper {n k g : ℕ} (hk : 3 ≤ k) (hkn : k < n)

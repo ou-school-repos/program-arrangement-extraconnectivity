@@ -111,6 +111,7 @@ lean_lib «Proofs» where
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,
+    `Arrangement.HullThreshold,
     `Arrangement.Claims,
     `Arrangement.ProofAudit,
   ]

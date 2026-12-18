@@ -2,6 +2,7 @@ import Arrangement.BaseConnectivity
 import Arrangement.EdgeCollision
 import Arrangement.BoxKappaUpper
 import Arrangement.FractureLadder
+import Arrangement.Claims
 import Arrangement.CubeClosureArithmetic
 
 /-!
