@@ -34,7 +34,7 @@ For arbitrary fixed $g$, the leading coefficient is also determined. Put
 $A=g+1$, $B_0=KA$, and $M=\lfloor B_0^2/4\rfloor$. If $m=n-K\ge B_0^2$,
 then
 \[
- (m+1)\sig_K(A)-M(M+K)
+ (m+1)\sig_K(A)-M\bigl(\sig_K(A)+1\bigr)
  \le \kappa_g(A(K+m,K))
  \le (m+1)\sig_K(A)-AK.
 \]
@@ -43,7 +43,10 @@ In particular,
  \lim_{n\to\infty}\frac{\kappa_g(A(n,K))}{n}=\sig_K(g+1)
  \quad(K\ge3,\ g\ge0).
 \]
-This is a leading-order result for all $g$, not an exact finite-slack formula.
+Unlike the earlier quartic-error estimate, the lower bound here is already
+positive at the stated quadratic slack: $M\le m/4$ and $\sig_K(A)\ge1$ imply
+$(m+1)\sig_K(A)-M(\sig_K(A)+1)>0$. This is a leading-order result for all
+$g$, not an exact finite-slack formula.
 The binary/ternary exact formulas and the all-$g$ sandwich are machine checked
 in \texttt{KappaRange\allowbreak Closed.lean},
 \texttt{KappaTernary\allowbreak Closed.lean}, and

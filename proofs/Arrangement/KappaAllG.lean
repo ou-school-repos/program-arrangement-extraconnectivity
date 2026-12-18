@@ -2,6 +2,8 @@ import Arrangement.LevRudnevAttain
 import Arrangement.BaseConnectivity
 import Arrangement.FreshSymbolCut
 import Arrangement.ProfileBridge
+import Arrangement.CollisionVolume
+import Arrangement.LevRudnevDeficit
 
 /-!
 # Extra-connectivity for every `g`, up to an additive constant
@@ -27,6 +29,20 @@ theorem sigma_mono : ∀ (K : ℕ) {a b : ℕ}, a ≤ b → sigma K a ≤ sigma 
     rw [alpha_sigma_kedge K a b hab, alpha_sigma_kedge K b b le_rfl]
     exact Nat.add_le_add (alpha_mono K 0 hab)
       (Finset.sum_le_sum (fun c _ => ih (alpha_mono K c hab)))
+
+/-- A nonempty set has at least one root in every coordinate. -/
+private theorem sum_unique_roots_ge_k_of_nonempty {n k : ℕ}
+    (V : Finset (ArrVertex n k)) (hne : V.Nonempty) :
+    k ≤ sum_unique_roots V := by
+  classical
+  rw [sum_unique_roots_eq_sum]
+  calc
+    k = ∑ _p : Fin k, 1 := by simp
+    _ ≤ ∑ p : Fin k, unique_roots p V :=
+      Finset.sum_le_sum fun p _ => by
+        unfold unique_roots
+        obtain ⟨v, hv⟩ := hne
+        exact Finset.card_pos.mpr ⟨drop_pos v p, Finset.mem_image.mpr ⟨v, hv, rfl⟩⟩
 
 /-- **All-`g` upper bound.** -/
 theorem kappa_le_sigma {K m g : ℕ} (hK : 2 ≤ K) (hm : (g + 1) * (K + 1) ≤ m) :
@@ -64,7 +80,7 @@ theorem kappa_le_sigma {K m g : ℕ} (hK : 2 ≤ K) (hm : (g + 1) * (K + 1) ≤ 
 
 /-- The `g`-dependent additive error in the lower bound. -/
 def kappaError (K g : ℕ) : ℕ :=
-  (((g + 1) * K) ^ 2 / 4) * (((g + 1) * K) ^ 2 / 4 + K)
+  (((g + 1) * K) ^ 2 / 4) * (sigma K (g + 1) + 1)
 
 /-- **All-`g` lower bound** at large slack. -/
 theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^ 2 ≤ n' - k) :
@@ -77,20 +93,37 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
   have hB2 : B0 ^ 2 ≤ m := by simpa [hmdef] using hm
   have hBB : B0 ≤ B0 ^ 2 := by rw [sq]; exact Nat.le_mul_self _
   have h9 : 3 * B0 ≤ B0 ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hB3
-  have hE : kappaError (k + 1) g = Rm * (Rm + (k + 1)) := by rw [hRm, hB0]; rfl
-  have hBE : B0 ≤ kappaError (k + 1) g := by
-    rw [hE]
-    have h1 : B0 ≤ Rm * 3 := by omega
-    have h2 : Rm * 3 ≤ Rm * (Rm + (k + 1)) := Nat.mul_le_mul_left _ (by omega)
-    omega
+  have hE : kappaError (k + 1) g = Rm * (sigma (k + 1) (g + 1) + 1) := by
+    change B0 ^ 2 / 4 * _ = _
+    rw [hRm]
   have hsig : sigma (k + 1) (g + 1) ≤ B0 := by
     have := sigma_le_mul (k + 1) (g + 1)
     rw [hB0, Nat.mul_comm]; exact this
-  apply kappa_ge_of_capped_profile (n' := n') (k := k) (g := g) hk B0 (by omega)
-    (by simpa [hmdef] using hB2)
-  · have h1 : (m + 1) * sigma (k + 1) (g + 1) ≤ (m + 1) * B0 := Nat.mul_le_mul_left _ hsig
+  have hsigpos : 1 ≤ sigma (k + 1) (g + 1) := by
+    have h1 : sigma (k + 1) 1 = k + 1 := sigma_one (by omega)
+    have := sigma_mono (k + 1) (by omega : 1 ≤ g + 1)
+    omega
+  have hRmlo : Rm * 4 ≤ B0 ^ 2 := Nat.div_mul_le_self _ _
+  have hRmhi : B0 ^ 2 < 4 * (Rm + 1) := by
+    have := (Nat.div_lt_iff_lt_mul (by omega : 0 < 4)).mp
+      (Nat.lt_succ_self Rm)
+    rw [hRm] at this
+    omega
+  have hRmB0 : B0 ≤ 2 * Rm := by nlinarith [h9, hRmlo, hRmhi]
+  have hErrorB0 : B0 ≤ kappaError (k + 1) g := by
+    rw [hE]
+    have hfactor : 2 ≤ sigma (k + 1) (g + 1) + 1 := by omega
+    calc B0 ≤ 2 * Rm := hRmB0
+      _ ≤ Rm * (sigma (k + 1) (g + 1) + 1) := by
+        nlinarith [Nat.mul_le_mul_left Rm hfactor]
+  have hLB : (m + 1) * sigma (k + 1) (g + 1) - kappaError (k + 1) g ≤
+      B0 * m + 1 := by
+    have h1 : (m + 1) * sigma (k + 1) (g + 1) ≤ (m + 1) * B0 :=
+      Nat.mul_le_mul_left _ hsig
     have h2 : (m + 1) * B0 = B0 * m + B0 := by ring
-    rw [← hmdef]; omega
+    omega
+  apply kappa_ge_of_capped_profile (n' := n') (k := k) (g := g) hk B0 (by omega)
+    (by simpa [hmdef] using hB2) (by rw [← hmdef]; exact hLB)
   intro r hr1 hr4
   have hrRm : r ≤ Rm := by omega
   have hrm : r ≤ m := by omega
@@ -115,9 +148,10 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
     have hD := defect_le_Fk (k + 1) V
     unfold Claims.PaperLevel.defect at hD
     rw [hV, Fk_eq_cube] at hD
-    have hX := cross_collision_bound_factor_one V
+    have hVpos : 0 < V.card := by rw [hV]; omega
+    have hne : V.Nonempty := Finset.card_pos.mp hVpos
+    have hX := collision_volume_bound V hne
     rw [hV] at hX
-    have hX' : cross_collisions V ≤ r * r := le_trans hX (Nat.sub_le _ _)
     have hmono := sigma_mono (k + 1) hr1
     have hcs := cube_add_sigma (k + 1) r
     have h1 : (m + 1) * (r * (k + 1) - sum_unique_roots V) + (m + 1) * sigma (k + 1) r
@@ -127,10 +161,135 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
     have h2 : (m + 1) * ((k + 1) * r) = r * (k + 1) * m + r * (k + 1) := by ring
     have h3 : (m + 1) * sigma (k + 1) (g + 1) ≤ (m + 1) * sigma (k + 1) r :=
       Nat.mul_le_mul_left _ hmono
-    have h4 : r * r + r * (k + 1) ≤ kappaError (k + 1) g := by
-      rw [hE, ← Nat.mul_add]
-      exact Nat.mul_le_mul hrRm (Nat.add_le_add_right hrRm _)
-    omega
+    have hrquarter : 4 * r ≤ B0 ^ 2 := by
+      have := hrRm
+      rw [hRm] at this
+      omega
+    have hcoef : k * r ≤ (k + 1) * (m + 1) := by
+      have hfour : 4 * r ≤ m := by omega
+      nlinarith
+    have hscore := hid
+    have hU : k + 1 ≤ sum_unique_roots V := sum_unique_roots_ge_k_of_nonempty V hne
+    have hUupper := sum_unique_roots_le_rk r V hV
+    have hscore' : external_neighbors V + (k + 1) * r + cross_collisions V =
+        (m + 1) * sum_unique_roots V := by
+      have hsub : r * (k + 1) - sum_unique_roots V + sum_unique_roots V =
+          r * (k + 1) := Nat.sub_add_cancel hUupper
+      have hadd := congrArg (fun x => x + (m + 1) * sum_unique_roots V) hscore
+      have hmul : (m + 1) * (r * (k + 1) - sum_unique_roots V) +
+          (m + 1) * sum_unique_roots V = (m + 1) * (r * (k + 1)) := by
+        rw [← Nat.mul_add, hsub]
+      have hcomm : (m + 1) * (r * (k + 1)) =
+          r * (k + 1) * m + r * (k + 1) := by ring
+      have hadd' : external_neighbors V +
+          ((m + 1) * (r * (k + 1) - sum_unique_roots V) +
+            (m + 1) * sum_unique_roots V) + cross_collisions V =
+          r * (k + 1) * m + (m + 1) * sum_unique_roots V := by
+        simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hadd
+      have hadd'' : r * (k + 1) * m +
+          (external_neighbors V + (k + 1) * r + cross_collisions V) =
+          r * (k + 1) * m + (m + 1) * sum_unique_roots V := by
+        rw [hmul, hcomm] at hadd'
+        calc
+          _ = external_neighbors V +
+              (r * (k + 1) * m + r * (k + 1)) + cross_collisions V := by ring
+          _ = _ := hadd'
+      exact Nat.add_left_cancel hadd''
+    have hX' : (k + 1) * cross_collisions V ≤
+        k * r * (sum_unique_roots V - (k + 1)) := by
+      have hk : k + 1 - 1 = k := by omega
+      rw [hk] at hX
+      exact hX
+    have hcollision' : (k + 1) * cross_collisions V +
+        k * r * (k + 1) ≤ k * r * sum_unique_roots V := by
+      have hsub : sum_unique_roots V - (k + 1) + (k + 1) =
+          sum_unique_roots V := Nat.sub_add_cancel hU
+      calc
+        (k + 1) * cross_collisions V + k * r * (k + 1) ≤
+            k * r * (sum_unique_roots V - (k + 1)) + k * r * (k + 1) :=
+          Nat.add_le_add_right hX' _
+        _ = k * r * sum_unique_roots V := by rw [← Nat.mul_add, hsub]
+    have hrest : (k + 1) * (k + 1) * r + (k + 1) * cross_collisions V ≤
+        (k + 1) * r + k * r * sum_unique_roots V := by
+      have hidRest : (k + 1) * (k + 1) * r =
+          (k + 1) * r + k * r * (k + 1) := by ring
+      rw [hidRest]
+      simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+        Nat.add_le_add_left hcollision' ((k + 1) * r)
+    have hmulscore := congrArg (fun x => (k + 1) * x) hscore'
+    have hmulscore' : (k + 1) * external_neighbors V +
+        (k + 1) * (k + 1) * r + (k + 1) * cross_collisions V =
+        (k + 1) * ((m + 1) * sum_unique_roots V) := by
+      calc
+        _ = (k + 1) * (external_neighbors V + (k + 1) * r +
+            cross_collisions V) := by ring
+        _ = _ := hmulscore
+    have hN : (k + 1) * external_neighbors V + (k + 1) * r ≥
+        ((k + 1) * (m + 1) - k * r) * sum_unique_roots V := by
+      have htotal : (k + 1) * ((m + 1) * sum_unique_roots V) ≤
+          (k + 1) * external_neighbors V + (k + 1) * r +
+            k * r * sum_unique_roots V := by
+        calc
+          (k + 1) * ((m + 1) * sum_unique_roots V) =
+              (k + 1) * external_neighbors V +
+                (k + 1) * (k + 1) * r +
+                (k + 1) * cross_collisions V := hmulscore'.symm
+          _ ≤ _ := by
+            simpa [Nat.add_assoc] using
+              Nat.add_le_add_left hrest ((k + 1) * external_neighbors V)
+      have hcoefEq : ((k + 1) * (m + 1) - k * r) + k * r =
+          (k + 1) * (m + 1) := by
+        apply Nat.sub_add_cancel
+        omega
+      have hcoefU : ((k + 1) * (m + 1) - k * r) * sum_unique_roots V +
+          k * r * sum_unique_roots V =
+          (k + 1) * ((m + 1) * sum_unique_roots V) := by
+        calc
+          _ = (((k + 1) * (m + 1) - k * r) + k * r) * sum_unique_roots V := by ring
+          _ = _ := by rw [hcoefEq]; ring
+      rw [← hcoefU] at htotal
+      omega
+    have hroot := sigma_le_sum_unique_roots V
+    rw [hV] at hroot
+    have hNsig : (k + 1) * external_neighbors V + (k + 1) * r ≥
+        ((k + 1) * (m + 1) - k * r) * sigma (k + 1) (g + 1) := by
+      apply le_trans _ hN
+      exact Nat.mul_le_mul_left _ (le_trans hmono hroot)
+    have hError : r * (sigma (k + 1) (g + 1) + 1) ≤ kappaError (k + 1) g := by
+      rw [hE]
+      exact Nat.mul_le_mul_right _ hrRm
+    have hDesired : (k + 1) * ((m + 1) * sigma (k + 1) (g + 1)) ≤
+        (k + 1) * (external_neighbors V + kappaError (k + 1) g) := by
+      have hcoefEq : ((k + 1) * (m + 1) - k * r) + k * r =
+          (k + 1) * (m + 1) := Nat.sub_add_cancel hcoef
+      have hlargeEq : ((k + 1) * (m + 1) - k * r) *
+          sigma (k + 1) (g + 1) +
+            (k + 1) * r * (sigma (k + 1) (g + 1) + 1) =
+          (k + 1) * (m + 1) * sigma (k + 1) (g + 1) +
+            r * sigma (k + 1) (g + 1) + (k + 1) * r := by
+        have hkr : (k + 1) * r = k * r + r := by ring
+        calc
+          _ = (((k + 1) * (m + 1) - k * r) + k * r) *
+              sigma (k + 1) (g + 1) + r * sigma (k + 1) (g + 1) +
+                k * r + r := by rw [hkr]; ring
+          _ = _ := by rw [hcoefEq]; ring
+      have hsum := Nat.add_le_add hNsig (Nat.mul_le_mul_left (k + 1) hError)
+      rw [← Nat.mul_assoc] at hsum
+      rw [hlargeEq] at hsum
+      have htargetAssoc : (k + 1) * ((m + 1) * sigma (k + 1) (g + 1)) =
+          (k + 1) * (m + 1) * sigma (k + 1) (g + 1) := by ring
+      have hfinal : (k + 1) * ((m + 1) * sigma (k + 1) (g + 1)) ≤
+          (k + 1) * external_neighbors V +
+            (k + 1) * kappaError (k + 1) g := by
+        rw [htargetAssoc]
+        omega
+      calc
+        _ ≤ _ := hfinal
+        _ = _ := by ring
+    have hKpos : 0 < k + 1 := by omega
+    have hDesired' := Nat.le_of_mul_le_mul_left hDesired hKpos
+    exact_mod_cast (show (m + 1) * sigma (k + 1) (g + 1) -
+      kappaError (k + 1) g ≤ external_neighbors V by omega)
 
 /-- **All-`(K,g)` sandwich**: `κ_g(A(K+m,K)) = (m+1) σ_K(g+1) + O_{K,g}(1)`. -/
 theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K) (hm : ((g + 1) * K) ^ 2 ≤ m) :

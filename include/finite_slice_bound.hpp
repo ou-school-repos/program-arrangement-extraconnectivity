@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -173,11 +174,33 @@ namespace arrangement::finite {
                                 slice.outside = outside;
                         }
                 }
+                // Optimistic forced-bound completion for any remaining volume.
+                // The recurrence ignores the slice-count cap and ordering, so
+                // it can only underestimate the eventual forced sum.
+                constexpr long long kInf =
+                    std::numeric_limits<long long>::max() / 4;
+                std::vector<long long> dp_forced(
+                    static_cast<std::size_t>(R) + 1, kInf);
+                dp_forced[0] = 0;
+                for (int x = 1; x <= R; ++x)
+                    for (int q = 1; q <= std::min(x, top); ++q) {
+                        const Slice &slice = table[static_cast<std::size_t>(q)];
+                        if (slice.outside >= 0 &&
+                            dp_forced[static_cast<std::size_t>(x - q)] < kInf)
+                            dp_forced[static_cast<std::size_t>(x)] = std::min(
+                                dp_forced[static_cast<std::size_t>(x)],
+                                slice.outside +
+                                    dp_forced[static_cast<std::size_t>(x - q)]);
+                    }
                 // Slices have at most P words, since P counts their union.
                 const auto split = [&](const auto &self, const int left,
                                        const int cap, const long long all,
                                        const long long forced) -> void {
                     if (best >= 0 && std::max(all, forced) >= best)
+                        return;
+                    if (best >= 0 &&
+                        forced + dp_forced[static_cast<std::size_t>(left)] >=
+                            best)
                         return;
                     if (left == 0) {
                         best = std::max(all, forced);

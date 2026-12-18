@@ -1,4 +1,9 @@
 import Arrangement.EventualProfile
+import Arrangement.StarNoFourCycle
+import Arrangement.SquareCollisions
+import Arrangement.RootedLayerGraph
+import Arrangement.RootedLayerShadow3
+import Arrangement.RootedLayerO3
 import Arrangement.SliceBasic
 import Arrangement.FractureDefs
 import Arrangement.FractureArith
