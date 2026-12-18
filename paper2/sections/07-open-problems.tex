@@ -140,9 +140,11 @@ which repeats $s^\ast$ and is not a vertex. Hence two vertices have at most
 one common neighbour, and no $4$-cycle exists.
 \end{proof}
 
+\begin{sloppypar}
 Both statements are machine-checked in Lean (\texttt{StarNoFourCycle.lean}:
 \texttt{graphFar\_card\_and\_boundary}, \texttt{star\_no\_four\_cycle\_corner}). Lemma~\ref{lem:no-four-cycle} explains why square-connected
 collisions vanish identically at $m=1$ in the scans of $A(4,3)$.
+\end{sloppypar}
 
 \begin{lemma}[No open squares in box downsets]\label{lem:box-downset}
 Give each symbol pool $P_p$, $p\in[k]$, a total order, put

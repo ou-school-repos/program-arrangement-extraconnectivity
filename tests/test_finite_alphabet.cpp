@@ -701,11 +701,10 @@ void check_box_downsets(const int n, const int k, const int max_pool) {
             bool disjoint = true;
             for (std::size_t q = 0; q < p; ++q) {
                 const Word &other = pools[choice[q]];
-                disjoint =
-                    disjoint && std::find_first_of(
-                                    pools[c].begin(), pools[c].end() - 1,
-                                    other.begin(),
-                                    other.end() - 1) == pools[c].end() - 1;
+                disjoint = disjoint && std::find_first_of(
+                                           pools[c].begin(), pools[c].end() - 1,
+                                           other.begin(), other.end() - 1) ==
+                                           pools[c].end() - 1;
             }
             if (!disjoint)
                 continue;
