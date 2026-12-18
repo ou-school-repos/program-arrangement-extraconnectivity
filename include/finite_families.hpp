@@ -25,9 +25,7 @@ namespace arrangement::finite {
 
 struct StarBuild {
     VertexSet set;
-    // Public output read by callers in src/arr.cpp and
-    // tests/test_finite_alphabet.cpp. cppcheck-suppress unusedStructMember
-    std::vector<int> symbol_uses; // c_s: coordinates whose leaves use symbol s
+    std::vector<int> symbol_uses; // c_s: coordinates using free symbol s
 };
 
 struct StarFormula {
@@ -80,6 +78,12 @@ star_formula(const int n, const int k, const std::vector<int> &a,
     f.boundary =
         (m + 1) * ((k - 1) * f.size + 1) - k * f.size - f.cross_collisions;
     return f;
+}
+
+[[nodiscard]] inline StarFormula star_formula(const int n, const int k,
+                                              const std::vector<int> &a,
+                                              const StarBuild &built) {
+    return star_formula(n, k, a, built.symbol_uses);
 }
 
 [[nodiscard]] inline VertexSet coset_family(const Graph &graph, const int r) {
