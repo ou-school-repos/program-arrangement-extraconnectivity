@@ -114,6 +114,46 @@ $7$-subsets. The family list is a search observation, not a
 completeness theorem: no tested graph exhibits a sixth family, but none
 is ruled out.
 
+\begin{lemma}[Complement closure]\label{lem:complement-closure}
+Let $G$ be a finite graph and $T\subseteq V(G)$. Put $S=V\setminus(T\cup
+N(T))$. Then $|S|=|V|-|T|-|N(T)|$ and $|N(S)|\le|N(T)|$.
+\end{lemma}
+\begin{proof}
+$T$ and $N(T)$ are disjoint, which gives the size. If $y\in S$ and $x\sim y$,
+then $x\notin T$ (else $y\in N(T)$ or $y\in T$). If moreover $x\notin S$, then
+$x\in N(T)$ because $x\notin T\cup N(T)$ would put $x$ in $S$. Hence
+$N(S)\subseteq N(T)$.
+\end{proof}
+
+\begin{lemma}[No $4$-cycles at $m=1$]\label{lem:no-four-cycle}
+For $k\ge2$ the graph $A(k+1,k)$ contains no $4$-cycle.
+\end{lemma}
+\begin{proof}
+Let $w$ be a vertex; it omits exactly one symbol $s^\ast$. A neighbour of $w$
+changes one coordinate $p$ to a symbol unused elsewhere in $w$, so the new
+symbol is $s^\ast$. Thus the neighbours of $w$ are $w^{(p)}$ ($p\in[k]$),
+obtained by setting coordinate $p$ to $s^\ast$, and distinct neighbours use
+distinct coordinates. Two such neighbours $w^{(p)},w^{(q)}$ with $p\ne q$ differ
+in coordinates $p$ and $q$, so a common neighbour $x\ne w$ would have to be
+obtained from $w^{(p)}$ by changing coordinate $q$ to $s^\ast$ (or symmetrically),
+which repeats $s^\ast$ and is not a vertex. Hence two vertices have at most
+one common neighbour, and no $4$-cycle exists.
+\end{proof}
+
+Both statements are written in Lean (\texttt{StarNoFourCycle.lean}:
+\texttt{graphFar\_card\_and\_boundary}, \texttt{star\_no\_four\_cycle\_corner});
+that file has not yet passed the project gate, so the proofs above are the
+reference. Lemma~\ref{lem:no-four-cycle} explains why square-connected
+collisions vanish identically at $m=1$ in the scans of $A(4,3)$.
+
+\paragraph{Hamming balls are not optimal for $n<2k$.}
+A direct computation (exact boundary of explicit sets, pinned in
+\texttt{tests/test\_finite\_alphabet.cpp}) shows that in $A(11,6)$ the
+punctured radius-one star with $R=30$ has boundary $451$, whereas the
+cube-order Hamming ball of the same volume has boundary $468$. The Hamming
+benchmarks of this section therefore should not be extrapolated to
+$n<2k$, where the Hamming ball is not the minimizer at this volume.
+
 \begin{problem}[The general finite-alphabet Hamming--Star envelope]
 Let $H_{n,k}(r)=(rk-E(r))(n-k)-C(r)$ be the Hamming-ball profile, where $E(r)$
 counts the ones in the binary expansions of $0,\dots,r-1$ and $C(r)$ is its
