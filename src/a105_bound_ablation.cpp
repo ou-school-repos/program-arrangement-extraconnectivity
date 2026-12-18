@@ -121,6 +121,8 @@ Profile readPhi(const std::string &root) {
     auto ext =
         readFile(root + "/proofs/Arrangement/A105ProfileClosureResearch.lean");
     auto sym = readFile(root + "/proofs/Arrangement/A105SymbolExclusion.lean");
+    auto freq =
+        readFile(root + "/proofs/Arrangement/A105FrequencyCoupled.lean");
     auto walk = readFile(root + "/proofs/Arrangement/A105BootstrapWalk.lean");
     Profile small = parseFunction(a105, "phi94small", "| _ => 0");
     Profile extArms = parseFunction(ext, "phi94ext", "| a => phi94small a");
@@ -138,6 +140,11 @@ Profile readPhi(const std::string &root) {
     }
     Profile raised = parseFunction(sym, "low94'", "| x => low94 x");
     for (auto [x, y] : raised)
+        result[x] = y;
+    // The joint f0 certificate raises Phi_{9,4}(22) from 159 to 161; mirror
+    // `low94f` so the C++ profile matches the one `check105_f0` is run against.
+    Profile raisedF = parseFunction(freq, "low94f", "| x => low94' x");
+    for (auto [x, y] : raisedF)
         result[x] = y;
     // This is the proved A105BootstrapWalk low94 branch for 27..60.
     const std::regex lowDecl(
@@ -978,15 +985,15 @@ int main(int argc, char **argv) {
         }
         const auto startTime = std::chrono::steady_clock::now();
         Profile phi = readPhi(argv[1]);
-        std::cout << "Lean profile input: low94' parsed from "
-                     "A105SymbolExclusion.lean, "
+        std::cout << "Lean profile input: low94'/low94f parsed from "
+                     "A105SymbolExclusion.lean and A105FrequencyCoupled.lean, "
                   << "phi94ext/phi94small fallback, 170 tail from "
                      "A105BootstrapWalk.lean\n";
         std::cout << "containing-slice coverage: "
                   << (gCoverage ? "on (M - f0 on charged slices)"
                                 : "off (K - f0 everywhere)")
                   << "\n";
-        runAblation(phi, gCoverage ? "Lean low94' + coverage" : "Lean low94'",
+        runAblation(phi, gCoverage ? "Lean low94f + coverage" : "Lean low94f",
                     true);
         if (closedOnly)
             std::cout << "closed-form evaluations: " << closedFormEvals

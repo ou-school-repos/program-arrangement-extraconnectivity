@@ -31,8 +31,8 @@ long long bestSplit(int m, int k, int l, int h, bool pEqualsRMinusOne) {
             if (pEqualsRMinusOne && p != r - 1)
                 continue;
             for (int q = 1; q <= p + 1; ++q)
-                best = std::max(best, ceilDiv(o3Num(m, k, l, h, r, p, q),
-                                              choose2(r)));
+                best = std::max(
+                    best, ceilDiv(o3Num(m, k, l, h, r, p, q), choose2(r)));
         }
     }
     return best;
@@ -57,10 +57,10 @@ void report(const char *name, int m, int k, const std::vector<int> &table) {
 
 int main() {
     report("A(9,4)", 5, 4,
-           {0, 10, 20, 27, 30, 31, 33, 35, 36, 36, 37, 37, 37, 37, 37, 37, 37,
-            36, 36, 36, 35, 35, 34, 34, 33, 33, 32});
+           {0,  10, 20, 27, 30, 31, 33, 35, 36, 36, 37, 37, 37, 37,
+            37, 37, 37, 36, 36, 36, 35, 35, 34, 34, 33, 33, 32});
     report("A(8,3)", 5, 3,
-           {0, 5, 10, 12, 13, 14, 13, 14, 14, 14, 14, 14, 13, 13, 12, 12, 11,
-            11, 10, 10, 9, 8, 8, 7, 6, 6, 5});
+           {0,  5,  10, 12, 13, 14, 13, 14, 14, 14, 14, 14, 13, 13,
+            12, 12, 11, 11, 10, 10, 9,  8,  8,  7,  6,  6,  5});
     return 0;
 }

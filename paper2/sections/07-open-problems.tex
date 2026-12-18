@@ -140,7 +140,7 @@ $300$, as the sharp boundary case.
 \begin{problem}[The $A(10,5)$ benchmark]
 Hamming balls give
 $\kappa_{25}(A(10,5))\le298$. Prove the matching lower bound, which requires
-$\Phi_{10,5}(r)\ge298$ on the remaining window $26\le r\le29$. This is a finite
+$\Phi_{10,5}(r)\ge298$ on the remaining window $26\le r\le28$. This is a finite
 benchmark for the general finite-alphabet program, not a substitute for it.
 Related isoperimetric structure on the transposition graph of $S_n$ is studied
 by Ellis--Filmus--Friedgut ~\cite{ellis2017lowdegree}; the partial-permutation
@@ -179,11 +179,17 @@ $K-(\lvert P\rvert-\lvert Q_{s_0}\rvert)$ boundary words outside the pool
 (\texttt{symbol\_exclusion}, for general $N,K$). Applied first at
 $A(8,3)\to A(9,4)$ it raises $\Phi_{9,4}$ on volumes $19$ to $26$, for example
 to $\Phi_{9,4}(23)\ge165$ and $\Phi_{9,4}(24)\ge168$; applied again at
-$A(9,4)\to A(10,5)$ it gives $\Phi_{10,5}(r)\ge298$ for $30\le r\le32$. Hence
-$\kappa_{25}(A(10,5))\ge298$ reduces to the window $26\le r\le29$
-(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_29}). There $110$ slice shapes
-remain open, only two of them at $r=29$
-(\texttt{scripts/a105\_coupled\_bound.py}). No spectral-tail argument beyond
+$A(9,4)\to A(10,5)$ it gives $\Phi_{10,5}(r)\ge298$ for $30\le r\le32$. The
+volume $29$ closes under the joint pool-frequency bound: writing $f_{s_0}$ for
+the pool words that use $s_0$, such a word lies in a secondary slice rather than
+$Q_{s_0}$, so coupling $f_{s_0}$ into the vertical leakage of $Q_{s_0}$ and into
+the symbol-exclusion floor of every other occupied slice raises
+$\Phi_{9,4}(22)$ from $159$ to $161$ and gives $\Phi_{10,5}(29)\ge298$
+(\texttt{A105FrequencyCoupled.lean}). Hence
+$\kappa_{25}(A(10,5))\ge298$ reduces to the window $26\le r\le28$
+(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_28}). There $106$ slice shapes
+still fail the plain-plus-symbol-exclusion bound on that window
+(\texttt{src/a105\_bound\_ablation.cpp}). No spectral-tail argument beyond
 this window is needed for the cascade reduction.
 \end{problem}
 
