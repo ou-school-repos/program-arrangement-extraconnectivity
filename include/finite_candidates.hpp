@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -39,10 +40,11 @@ enum class Family {
     Coset,
     Extend,
     Extend2,
-    Folded
+    Folded,
+    FoldedCube
 };
 
-inline constexpr std::size_t kFamilyCount = 8;
+inline constexpr std::size_t kFamilyCount = 9;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -62,6 +64,8 @@ inline constexpr std::size_t kFamilyCount = 8;
         return "extend2";
     case Family::Folded:
         return "folded";
+    case Family::FoldedCube:
+        return "foldedcube";
     }
     return "?";
 }
@@ -310,6 +314,142 @@ void emit_folded_boxes(const Graph &graph, const int max_r, Sink &sink) {
 
 } // namespace detail
 
+// Recursive cube order on pool-index tuples: compare the largest index, then
+// which coordinates attain it, then recurse on the remaining coordinates.  It
+// completes each semi-cube face before opening the next (binary colex on
+// {0,1}^k, ternary and semi-cube shells on mixed boxes).
+[[nodiscard]] inline bool cube_prec(const std::vector<int> &a,
+                                    const std::vector<int> &b) {
+    int ma = 0;
+    int mb = 0;
+    for (std::size_t p = 0; p < a.size(); ++p) {
+        ma = std::max(ma, a[p]);
+        mb = std::max(mb, b[p]);
+    }
+    if (ma != mb)
+        return ma < mb;
+    if (ma == 0)
+        return false;
+    std::uint64_t mask_a = 0;
+    std::uint64_t mask_b = 0;
+    std::vector<int> sub_a;
+    std::vector<int> sub_b;
+    for (std::size_t p = 0; p < a.size(); ++p) {
+        if (a[p] == ma)
+            mask_a |= std::uint64_t{1} << p;
+        else
+            sub_a.push_back(a[p]);
+        if (b[p] == ma)
+            mask_b |= std::uint64_t{1} << p;
+        else
+            sub_b.push_back(b[p]);
+    }
+    if (mask_a != mask_b)
+        return mask_a < mask_b;
+    return cube_prec(sub_a, sub_b);
+}
+
+namespace detail {
+
+// Canonical folded boxes anchored at the base word: P_p[0] = p, each pool then
+// holds up to `max_extra` further symbols (base symbols other than p, or
+// outside symbols introduced in order of first use).  Within a pool, symbols
+// used by fewer pools come first, so excised diagonal cells sit at the back of
+// the cube order.  Emits every cube-order prefix as Family::FoldedCube.
+template <class Sink>
+void emit_folded_cube_boxes(const Graph &graph, const int max_r, Sink &sink) {
+    const int n = graph.n();
+    const int k = graph.k();
+    const int m = n - k;
+    const int max_extra = k <= 3 ? std::min(m, 2) : 1;
+    std::vector<std::vector<int>> pools(static_cast<std::size_t>(k));
+    for (int p = 0; p < k; ++p)
+        pools[static_cast<std::size_t>(p)] = {p};
+
+    const auto emit_current = [&]() {
+        std::vector<int> freq(static_cast<std::size_t>(n), 0);
+        for (const auto &pool : pools)
+            for (const int symbol : pool)
+                ++freq[static_cast<std::size_t>(symbol)];
+        auto ordered = pools;
+        for (auto &pool : ordered)
+            std::stable_sort(pool.begin() + 1, pool.end(),
+                             [&](const int x, const int y) {
+                                 return freq[static_cast<std::size_t>(x)] <
+                                        freq[static_cast<std::size_t>(y)];
+                             });
+        struct Entry {
+            std::vector<int> index;
+            Word word;
+        };
+        std::vector<Entry> entries;
+        std::vector<int> index(static_cast<std::size_t>(k), 0);
+        Word word(static_cast<std::size_t>(k), 0);
+        std::uint64_t used = 0;
+        const auto build = [&](const auto &self, const int p) -> void {
+            if (p == k) {
+                entries.push_back({index, word});
+                return;
+            }
+            const auto &pool = ordered[static_cast<std::size_t>(p)];
+            for (int j = 0; j < static_cast<int>(pool.size()); ++j) {
+                const int symbol = pool[static_cast<std::size_t>(j)];
+                if ((used >> symbol) & 1U)
+                    continue;
+                index[static_cast<std::size_t>(p)] = j;
+                word[static_cast<std::size_t>(p)] = symbol;
+                used |= std::uint64_t{1} << symbol;
+                self(self, p + 1);
+                used ^= std::uint64_t{1} << symbol;
+            }
+        };
+        build(build, 0);
+        std::sort(entries.begin(), entries.end(),
+                  [](const Entry &lhs, const Entry &rhs) {
+                      return cube_prec(lhs.index, rhs.index);
+                  });
+        std::vector<Word> prefix;
+        for (const Entry &entry : entries) {
+            prefix.push_back(entry.word);
+            if (static_cast<int>(prefix.size()) > max_r)
+                break;
+            sink(Family::FoldedCube, prefix);
+        }
+    };
+
+    const auto choose = [&](const auto &self, const int p, const int min_symbol,
+                            const int next_outside) -> void {
+        if (p == k) {
+            emit_current();
+            return;
+        }
+        self(self, p + 1, 0, next_outside);
+        auto &pool = pools[static_cast<std::size_t>(p)];
+        if (static_cast<int>(pool.size()) - 1 >= max_extra)
+            return;
+        const int limit = std::min(n - 1, next_outside);
+        for (int symbol = min_symbol; symbol <= limit; ++symbol) {
+            if (symbol == p)
+                continue;
+            pool.push_back(symbol);
+            self(self, p, symbol + 1,
+                 symbol == next_outside ? next_outside + 1 : next_outside);
+            pool.pop_back();
+        }
+    };
+    choose(choose, 0, 0, k);
+}
+
+} // namespace detail
+
+// Only the canonical cube-order folded boxes (cheap enough for tests on the
+// larger graphs, where the two-vertex extension families are not).
+template <class Sink>
+void enumerate_folded_cube_candidates(const Graph &graph, const int max_r,
+                                      Sink &&sink) {
+    detail::emit_folded_cube_boxes(graph, max_r, sink);
+}
+
 template <class Sink>
 void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
                           const int extend_depth = 1) {
@@ -338,6 +478,7 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
     if (k == 2 && n <= 8)
         detail::emit_folded_rectangles(graph, max_r, sink);
     detail::emit_hybrids(graph, max_r, sink);
+    detail::emit_folded_cube_boxes(graph, max_r, sink);
     if (static_cast<long long>(n) * k <= 18)
         detail::emit_folded_boxes(graph, max_r, sink);
 

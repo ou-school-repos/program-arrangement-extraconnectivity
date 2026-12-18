@@ -205,8 +205,10 @@ void test_candidate_envelope_a53_r5() {
             // 0: disjoint-pool families, 1: Extend, 2: Folded.
             const std::size_t index =
                 family == arrangement::finite::Family::Extend   ? 1
-                : family == arrangement::finite::Family::Folded ? 2
-                                                                : 0;
+                : (family == arrangement::finite::Family::Folded ||
+                   family == arrangement::finite::Family::FoldedCube)
+                    ? 2
+                    : 0;
             if (boundary < best[index]) {
                 best[index] = boundary;
                 best_family[index] = arrangement::finite::family_name(family);
@@ -241,14 +243,46 @@ void test_candidate_envelope_a63_r10_needs_two_extras() {
             // 0: one-vertex families, 1: Extend2, 2: Folded.
             const std::size_t index =
                 family == arrangement::finite::Family::Extend2  ? 1
-                : family == arrangement::finite::Family::Folded ? 2
-                                                                : 0;
+                : (family == arrangement::finite::Family::Folded ||
+                   family == arrangement::finite::Family::FoldedCube)
+                    ? 2
+                    : 0;
             best[index] = std::min(best[index], boundary);
         },
         2);
     require(best[0] == 34, "A(6,3) R=10 one-vertex candidates give 34");
     require(best[1] == 30, "A(6,3) R=10 two-vertex extension reaches 30");
     require(best[2] == 30, "A(6,3) R=10 folded box prefix also reaches 30");
+}
+
+// Canonical cube-order folded boxes reproduce, with one generator, every
+// witness that needed extension vertices: A(5,3) R=5 and R=7 (the docs' 17),
+// A(7,3) R=14 and A(7,4) R=10.  The values are upper bounds from explicit sets.
+int folded_cube_min(const int n, const int k, const int target) {
+    const Graph graph(n, k);
+    std::array<int, 1> best{1 << 30};
+    arrangement::finite::enumerate_folded_cube_candidates(
+        graph, target,
+        [&](const arrangement::finite::Family family,
+            const std::vector<Word> &words) {
+            if (family != arrangement::finite::Family::FoldedCube ||
+                static_cast<int>(words.size()) != target)
+                return;
+            best[0] = std::min(
+                best[0],
+                static_cast<int>(
+                    graph.external_neighbors(graph.make_set(words)).size()));
+        });
+    return best[0];
+}
+
+void test_folded_cube_witnesses() {
+    require(folded_cube_min(5, 3, 5) == 14, "A(5,3) R=5 folded cube is 14");
+    require(folded_cube_min(5, 3, 7) == 17,
+            "A(5,3) R=7 folded cube is 17, below the full star 18");
+    require(folded_cube_min(6, 3, 10) == 30, "A(6,3) R=10 folded cube is 30");
+    require(folded_cube_min(7, 3, 14) == 51, "A(7,3) R=14 folded cube is 51");
+    require(folded_cube_min(7, 4, 10) == 58, "A(7,4) R=10 folded cube is 58");
 }
 
 int run_checks() {
@@ -317,6 +351,7 @@ int run_checks() {
     test_coset_formula();
     test_candidate_envelope_a53_r5();
     test_candidate_envelope_a63_r10_needs_two_extras();
+    test_folded_cube_witnesses();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.
