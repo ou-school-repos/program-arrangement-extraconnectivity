@@ -144,13 +144,15 @@ Both statements are machine-checked in Lean (\texttt{StarNoFourCycle.lean}:
 \texttt{graphFar\_card\_and\_boundary}, \texttt{star\_no\_four\_cycle\_corner}). Lemma~\ref{lem:no-four-cycle} explains why square-connected
 collisions vanish identically at $m=1$ in the scans of $A(4,3)$.
 
-\paragraph{Hamming balls are not optimal for $n<2k$.}
+\paragraph{Hamming balls are not always optimal.}
 A direct computation (exact boundary of explicit sets, pinned in
-\texttt{tests/test\_finite\_alphabet.cpp}) shows that in $A(11,6)$ the
-punctured radius-one star with $R=30$ has boundary $451$, whereas the
-cube-order Hamming ball of the same volume has boundary $468$. The Hamming
-benchmarks of this section therefore should not be extrapolated to
-$n<2k$, where the Hamming ball is not the minimizer at this volume.
+\texttt{tests/test\_finite\_alphabet.cpp}) shows that the punctured
+radius-one star, of volume $R=km$, beats the cube-order Hamming ball of the same
+volume in $A(11,6)$ ($R=30$: boundary $451$ against $468$) and in $A(12,6)$
+($R=36$: $631$ against $668$), but not in $A(10,5)$ ($R=25$: $301$ against
+$292$). The Hamming benchmarks of this section therefore should not be
+extrapolated to volumes near $km$ when $k\ge6$. These are explicit upper
+bounds on $\Phi$; the exact minimum in these graphs is untested.
 
 \begin{problem}[The general finite-alphabet Hamming--Star envelope]
 Let $H_{n,k}(r)=(rk-E(r))(n-k)-C(r)$ be the Hamming-ball profile, where $E(r)$

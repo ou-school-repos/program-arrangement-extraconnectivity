@@ -94,6 +94,16 @@ void test_punctured_star_collision_examples() {
                         468 &&
                     metrics.external_boundary < 468,
                 "A(11,6) R=30: punctured star (451) beats Hamming ball (468)");
+    }    {
+        // The crossover is not specific to n<2k: A(12,6), R=36 also has it.
+        const Graph graph(12, 6);
+        const auto metrics = graph.metrics(punctured_star(graph));
+        require(metrics.size == 36 && metrics.defect == 30 &&
+                    metrics.cross_collisions == 455 &&
+                    metrics.external_boundary == 631,
+                "A(12,6) punctured star has R=36, D=30, X=455, boundary=631");
+        require(graph.metrics(hamming_ball(graph, 36)).external_boundary == 668,
+                "A(12,6) R=36: Hamming ball has boundary 668 > star 631");
     }
 }
 
