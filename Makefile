@@ -217,6 +217,9 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	./bin/test_pattern_catalogue
 	./bin/test_envelope_sweep ./bin/envelope_sweep
+	./bin/test_finite_alphabet
+	./bin/test_model_agreement
+	./bin/test_closed_forms
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
