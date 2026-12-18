@@ -591,8 +591,22 @@ void run_xtable(const Engine &engine, const int max_r) {
         std::vector<int> example;
     };
     std::map<std::pair<int, int>, Entry> table;
-    std::vector<int> chosen;
+    std::vector<int> chosen{0};
+    std::vector<int> disagreement(static_cast<std::size_t>(engine.k()), 0);
+    std::vector<int> outside_frequency(
+        static_cast<std::size_t>(engine.n() - engine.k()), 0);
     for (int size = 1; size <= max_r && size <= vertex_count; ++size) {
+        auto can_reach_canonical = [&](const int need) {
+            for (int p = 0; p + 1 < engine.k(); ++p)
+                if (disagreement[static_cast<std::size_t>(p)] + need <
+                    disagreement[static_cast<std::size_t>(p + 1)])
+                    return false;
+            for (int s = 0; s + 1 < engine.n() - engine.k(); ++s)
+                if (outside_frequency[static_cast<std::size_t>(s)] + need <
+                    outside_frequency[static_cast<std::size_t>(s + 1)])
+                    return false;
+            return true;
+        };
         auto rec = [&](auto &&self, const int begin) -> void {
             if (static_cast<int>(chosen.size()) == size) {
                 const auto metrics = engine.metrics(chosen);
@@ -631,21 +645,52 @@ void run_xtable(const Engine &engine, const int max_r) {
             }
             const int remaining = size - static_cast<int>(chosen.size());
             for (int id = begin; id + remaining <= vertex_count; ++id) {
+                const Word &word = engine.words()[static_cast<std::size_t>(id)];
+                for (int p = 0; p < engine.k(); ++p)
+                    if (word[static_cast<std::size_t>(p)] != p)
+                        ++disagreement[static_cast<std::size_t>(p)];
+                for (int p = 0; p < engine.k(); ++p) {
+                    const int symbol = word[static_cast<std::size_t>(p)];
+                    if (symbol >= engine.k())
+                        ++outside_frequency[static_cast<std::size_t>(
+                            symbol - engine.k())];
+                }
                 chosen.push_back(id);
-                self(self, id + 1);
+                if (can_reach_canonical(remaining - 1))
+                    self(self, id + 1);
                 chosen.pop_back();
+                for (int p = 0; p < engine.k(); ++p)
+                    if (word[static_cast<std::size_t>(p)] != p)
+                        --disagreement[static_cast<std::size_t>(p)];
+                for (int p = 0; p < engine.k(); ++p) {
+                    const int symbol = word[static_cast<std::size_t>(p)];
+                    if (symbol >= engine.k())
+                        --outside_frequency[static_cast<std::size_t>(
+                            symbol - engine.k())];
+                }
             }
         };
-        // Vertex transitivity preserves Delta, X, the collision split, and
-        // star membership, so extremal sets may be represented with id 0.
-        chosen.assign(1, 0);
-        rec(rec, 1);
+        if (size == 1) {
+            const auto metrics = engine.metrics(chosen);
+            const auto split = engine.collision_split(chosen);
+            Entry &entry = table[{1, e_seq(1) - metrics.defect}];
+            entry.max_x = metrics.collisions;
+            entry.bridged_x = split.bridged;
+            entry.unbridged_x = split.unbridged;
+            entry.count = 1;
+            entry.example = chosen;
+            entry.anchored_star = true;
+            entry.closed_star = true;
+            entry.max_mu = split.max_multiplicity;
+        } else {
+            rec(rec, 1);
+        }
         std::cout << "  enumerated R=" << size << "\n";
     }
     std::cout << "xtable A(" << engine.n() << "," << engine.k() << ")\n";
     std::cout << "R delta maxX bridged_at_maxX unbridged_at_maxX "
                  "maxBridged maxUnbridged maxMu fiber "
-                 "fiberBridged fiberUnbridged pinnedCount "
+                 "fiberBridged fiberUnbridged canonicalCount "
                  "anchored_star closed_star example\n";
     for (const auto &[key, entry] : table) {
         std::cout << key.first << " " << key.second << " " << entry.max_x << " "
@@ -832,10 +877,8 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                 static_cast<long double>(vertices.size() - r + 1) / (r - 1);
         total_subsets += choose;
     }
-    if (total_subsets > 55'000'000)
-        throw std::invalid_argument(
-            "vertex-pinned exact regime scan exceeds 55 million subsets; "
-            "lower max_r");
+    constexpr std::uint64_t kLeafCap = 60'000'000;
+    std::uint64_t evaluated_leaves = 0;
 
     // best[f][R]: least boundary over the candidates of family f and size R.
     constexpr int kInf = std::numeric_limits<int>::max();
@@ -851,8 +894,20 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                 return;
             auto &cell = best[static_cast<std::size_t>(family)]
                              [static_cast<std::size_t>(R)];
-            cell = std::min(cell, static_cast<int>(engine.boundary(
-                                      ids_of(engine, graph.make_set(words)))));
+            const auto candidate = graph.make_set(words);
+            const int boundary =
+                static_cast<int>(engine.boundary(ids_of(engine, candidate)));
+            cell = std::min(cell, boundary);
+            // Complement closure: S = V - T - N(T) has |N(S)| <= |N(T)|.
+            const int rest = static_cast<int>(vertices.size()) - R - boundary;
+            if (rest < 1 || rest > max_r)
+                return;
+            const std::vector<Word> remaining =
+                arrangement::finite::complement_closure(graph, vertices, words);
+            auto &comp = best[static_cast<std::size_t>(
+                arrangement::finite::Family::Complement)][remaining.size()];
+            comp = std::min(comp, static_cast<int>(engine.boundary(ids_of(
+                                      engine, graph.make_set(remaining)))));
         });
     using arrangement::finite::Family;
     const auto family_best = [&](const Family family, const int R) {
@@ -861,7 +916,7 @@ void run_regime_scan(const int n, const int k, const int max_r) {
     };
 
     std::cout << "exact candidate-envelope scan A(" << n << "," << k
-              << "), vertex-pinned subsets="
+              << "), raw vertex-pinned subset upper bound="
               << static_cast<std::uint64_t>(total_subsets)
               << "\nR exact Hamming box folded star hybrid coset extend "
                  "envelope gap\n";
@@ -871,8 +926,25 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         // R-set has an isomorphic representative containing vertex id 0.
         std::vector<int> witness{0};
         std::vector<int> chosen{0};
+        std::vector<int> disagreement(static_cast<std::size_t>(k), 0);
+        std::vector<int> outside_frequency(static_cast<std::size_t>(n - k), 0);
+        const auto can_reach_canonical = [&](const int need) {
+            for (int p = 0; p + 1 < k; ++p)
+                if (disagreement[static_cast<std::size_t>(p)] + need <
+                    disagreement[static_cast<std::size_t>(p + 1)])
+                    return false;
+            for (int s = 0; s + 1 < n - k; ++s)
+                if (outside_frequency[static_cast<std::size_t>(s)] + need <
+                    outside_frequency[static_cast<std::size_t>(s + 1)])
+                    return false;
+            return true;
+        };
         auto rec = [&](auto &&self, const int begin) -> void {
             if (static_cast<int>(chosen.size()) == R) {
+                if (++evaluated_leaves > kLeafCap)
+                    throw std::invalid_argument(
+                        "exact regime scan exceeded 60 million canonical "
+                        "leaves; lower max_r");
                 const int value = static_cast<int>(engine.boundary(chosen));
                 if (value < exact) {
                     exact = value;
@@ -883,9 +955,27 @@ void run_regime_scan(const int n, const int k, const int max_r) {
             const int need = R - static_cast<int>(chosen.size());
             for (int id = begin; id + need <= static_cast<int>(vertices.size());
                  ++id) {
+                const Word &word = engine.words()[static_cast<std::size_t>(id)];
+                for (int p = 0; p < k; ++p)
+                    if (word[static_cast<std::size_t>(p)] != p)
+                        ++disagreement[static_cast<std::size_t>(p)];
+                for (int p = 0; p < k; ++p) {
+                    const int symbol = word[static_cast<std::size_t>(p)];
+                    if (symbol >= k)
+                        ++outside_frequency[static_cast<std::size_t>(symbol - k)];
+                }
                 chosen.push_back(id);
-                self(self, id + 1);
+                if (can_reach_canonical(need - 1))
+                    self(self, id + 1);
                 chosen.pop_back();
+                for (int p = 0; p < k; ++p)
+                    if (word[static_cast<std::size_t>(p)] != p)
+                        --disagreement[static_cast<std::size_t>(p)];
+                for (int p = 0; p < k; ++p) {
+                    const int symbol = word[static_cast<std::size_t>(p)];
+                    if (symbol >= k)
+                        --outside_frequency[static_cast<std::size_t>(symbol - k)];
+                }
             }
         };
         rec(rec, 1);
@@ -899,8 +989,9 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         const int coset = std::min(family_best(Family::Coset, R),
                                    family_best(Family::CosetPrefix, R));
         const int extend = family_best(Family::Extend, R);
-        const int envelope =
-            std::min({hamming, box, folded, star, hybrid, coset, extend});
+        const int complement = family_best(Family::Complement, R);
+        const int envelope = std::min(
+            {hamming, box, folded, star, hybrid, coset, extend, complement});
         auto show = [](const int x) {
             return x == std::numeric_limits<int>::max() ? std::string("-")
                                                         : std::to_string(x);
@@ -925,6 +1016,7 @@ void run_regime_scan(const int n, const int k, const int max_r) {
             std::cout << "\n";
         }
     }
+    std::cout << "canonical exact leaves evaluated=" << evaluated_leaves << "\n";
 }
 
 int run_s11_projection(const int n, const int k, const int max_r) {
