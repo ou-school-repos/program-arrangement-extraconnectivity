@@ -183,6 +183,26 @@ $P_2=\{3<2\}$ and the downset $S=\{(3,2),(1,3)\}$; the word $(3,3)$ is not a
 vertex, and the single collision at $w=(1,2)$ is an open square. The maxima of
 the pools may be shared without restriction.
 
+\begin{lemma}[Wedge bound]\label{lem:wedge}
+For $S\subseteq V(A(n,k))$, $z\in S$ and $p\in[k]$, let $d_p(z)$ be the number of
+vertices of $S$ that differ from $z$ exactly in coordinate $p$. Then the number
+of square-connected collisions of $S$ is at most
+\[
+  \sum_{z\in S}\sum_{p<q}d_p(z)\,d_q(z).
+\]
+\end{lemma}
+\begin{proof}
+A spanning forest of $H_w$ has $|D(w)|-c(H_w)$ edges, so the number of
+square-connected collisions is at most the number of pairs $(w,\{p,q\})$ with
+$w\in\bd S$ and $pq$ an edge of $H_w$. For each such pair, with $p<q$, fix a
+square: vertices $u,v,z\in S$ where $u$ and $v$ differ from $w$ exactly in
+coordinates $p$ and $q$, and $z$ is $w$ with $u_p$ and $v_q$ substituted. Then
+$v$ differs from $z$ exactly in coordinate $p$, and $u$ exactly in coordinate
+$q$. The data $(z,\{p,q\},v,u)$ determine $w$, since $w_p=v_p$, $w_q=u_q$ and
+$w_r=z_r$ for $r\ne p,q$. So the assignment is injective, and for fixed $z$ and
+$\{p,q\}$ there are at most $d_p(z)\,d_q(z)$ choices of $(v,u)$.
+\end{proof}
+
 \paragraph{Hamming balls are not always optimal.}
 A direct computation (exact boundary of explicit sets, pinned in
 \texttt{tests/test\_finite\_alphabet.cpp}) shows that the punctured

@@ -730,7 +730,57 @@ void test_box_downsets_have_no_open_squares() {
             "shared non-maximal pool symbol leaves an open square");
 }
 
+// square_connected <= sum over z in S of sum_{p<q} d_p(z) d_q(z), for every
+// subset of A(n,k) with at most max_size vertices.
+void check_wedge_bound(const int n, const int k, const std::size_t max_size) {
+    const Graph graph(n, k);
+    const auto vertex_set = graph.vertices();
+    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
+    std::vector<Word> chosen;
+    const auto visit = [&](const auto &self, const std::size_t from) -> void {
+        std::size_t wedges = 0;
+        for (const Word &z : chosen) {
+            std::vector<std::size_t> degree(static_cast<std::size_t>(k), 0);
+            for (const Word &other : chosen) {
+                std::size_t differences = 0;
+                std::size_t where = 0;
+                for (std::size_t p = 0; p < z.size(); ++p)
+                    if (z[p] != other[p]) {
+                        ++differences;
+                        where = p;
+                    }
+                if (differences == 1)
+                    ++degree[where];
+            }
+            std::size_t earlier = 0;
+            for (const std::size_t d : degree) {
+                wedges += earlier * d;
+                earlier += d;
+            }
+        }
+        const auto report = graph.collision_report(graph.make_set(chosen));
+        require(report.square_connected_collisions <= wedges,
+                "wedge bound on square-connected collisions");
+        if (chosen.size() == max_size)
+            return;
+        for (std::size_t i = from; i < vertices.size(); ++i) {
+            chosen.push_back(vertices[i]);
+            self(self, i + 1);
+            chosen.pop_back();
+        }
+    };
+    visit(visit, 0);
+}
+
+void test_wedge_bound() {
+    check_wedge_bound(3, 2, 6);
+    check_wedge_bound(4, 2, 12);
+    check_wedge_bound(4, 3, 5);
+    check_wedge_bound(5, 3, 4);
+}
+
 int run_checks() {
+    test_wedge_bound();
     test_box_downsets_have_no_open_squares();
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model
     // against the Lean-named identities listed by core_checks/slice_checks.
