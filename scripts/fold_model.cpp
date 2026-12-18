@@ -41,6 +41,7 @@ static vector<int> mu, lineCnt;
 static int nb = 0, sz = 0;
 static vector<int> cells; // cells of T in insertion order
 static vector<int> addable;
+static vector<int> curArm, armHistory; // per-coordinate max digit+1, with undo stack
 static long long nodes = 0, leavesEval = 0;
 static vector<int> best, bestNK, bestKappa;
 static vector<vector<int>> bestSet;
@@ -54,9 +55,13 @@ static void addCell(int c) {
     if (mu[c] >= 1)
         nb--;
     for (int p = 0; p < k_; p++) {
+        int d = (c / pw[p]) % q_;
+        armHistory[static_cast<size_t>(sz) * k_ + p] = curArm[p];
+        if (d + 1 > curArm[p])
+            curArm[p] = d + 1;
         int L = lineId(c, p);
         if (lineCnt[L]++ == 0) {
-            int base = c - ((c / pw[p]) % q_) * pw[p];
+            int base = c - d * pw[p];
             for (int a = 0; a < q_; a++) {
                 int w = base + a * pw[p];
                 if (++mu[w] == 1 && !inT[w])
@@ -83,6 +88,8 @@ static void delCell(int c) {
         nb++;
     inT[c] = 0;
     sz--;
+    for (int p = 0; p < k_; p++)
+        curArm[p] = armHistory[static_cast<size_t>(sz) * k_ + p];
     cells.pop_back();
 }
 static bool eligible(int u) { // u not in T; all prerequisites present
@@ -104,10 +111,7 @@ static bool eligible(int u) { // u not in T; all prerequisites present
 }
 // ---- folding cost ---------------------------------------------------------
 static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
-    vector<int> side(k_, 1);
-    for (int c : cells)
-        for (int p = 0; p < k_; p++)
-            side[p] = max(side[p], (c / pw[p]) % q_ + 1);
+    vector<int> side(curArm.begin(), curArm.begin() + k_);
     vector<int> off(k_ + 1, 0);
     for (int p = 0; p < k_; p++)
         off[p + 1] = off[p] + side[p] - 1;
@@ -154,9 +158,13 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
             corners.push_back({nz, mu[w] - 1});
     }
     vector<int> deg(N, 0);
+    vector<vector<int>> adj(N); // hard neighbours, so colouring skips a scan
     for (int i = 0; i < N; i++)
         for (int j = 0; j < N; j++)
-            deg[i] += hard[i][j];
+            if (hard[i][j]) {
+                deg[i]++;
+                adj[i].push_back(j);
+            }
     vector<int> order(N);
     for (int i = 0; i < N; i++)
         order[i] = i;
@@ -174,15 +182,17 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
         byLast[last].push_back((int)ci);
     }
     vector<int> col(N, -1);
+    vector<int> colorCount(m_, 0);
     int bestK = cutoff; // want < cutoff
     bool found = false;
     // recursive lambda via std::function-free manual stack
     struct Rec {
         static void go(int i, int cost, int maxc, int m, int Nn,
                        vector<int> &orderRef, vector<int> &colRef,
-                       vector<vector<char>> &hardRef,
+                       vector<vector<int>> &adjRef,
                        vector<vector<int>> &byLastRef,
                        vector<pair<vector<int>, int>> &cornersRef,
+                       vector<int> &cntRef,
                        int &bestKRef, bool &foundRef) {
             if (cost >= bestKRef)
                 return;
@@ -191,14 +201,69 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
                 foundRef = true;
                 return;
             }
+            // Every same-colour pair of nonzero symbols is charged to a
+            // distinct external corner, so final kappa >= sum_c C(r_c,2).
+            // Water-fill the remaining vertices into the current colour
+            // classes to get a lower bound on that pair count.
+            if (m > 0 && m <= 8) {
+                int cts[8];
+                for (int j = 0; j < m; j++)
+                    cts[j] = cntRef[j];
+                for (int j = 1; j < m; j++) {
+                    int val = cts[j], jj = j - 1;
+                    while (jj >= 0 && cts[jj] > val) {
+                        cts[jj + 1] = cts[jj];
+                        jj--;
+                    }
+                    cts[jj + 1] = val;
+                }
+                int lo = cts[0], hi = Nn;
+                while (lo < hi) {
+                    int mid = (lo + hi + 1) / 2;
+                    int sum = 0;
+                    for (int t = 0; t < m; t++)
+                        sum += max(cts[t], mid);
+                    if (sum <= Nn)
+                        lo = mid;
+                    else
+                        hi = mid - 1;
+                }
+                int h = lo;
+                int sumBase = 0;
+                long long pairs = 0;
+                for (int t = 0; t < m; t++) {
+                    int val = max(cts[t], h);
+                    sumBase += val;
+                    pairs += 1LL * val * (val - 1) / 2;
+                }
+                int extra = Nn - sumBase;
+                pairs += 1LL * extra * h;
+                if (pairs >= bestKRef)
+                    return;
+            }
             int v = orderRef[i];
-            for (int c = 0; c < min(m, maxc + 2); c++) {
-                bool ok = true;
-                for (int u = 0; u < Nn && ok; u++)
-                    if (hardRef[v][u] && colRef[u] == c)
-                        ok = false;
-                if (!ok)
+            unsigned long long forbidden = 0;
+            if (m <= 64) {
+                for (int u : adjRef[v]) {
+                    int cu = colRef[u];
+                    if (cu >= 0)
+                        forbidden |= 1ULL << cu;
+                }
+            }
+            const int cmax = min(m, maxc + 2);
+            for (int c = 0; c < cmax; c++) {
+                if (m <= 64 && ((forbidden >> c) & 1ULL))
                     continue;
+                if (m > 64) {
+                    bool ok = true;
+                    for (int u : adjRef[v])
+                        if (colRef[u] == c) {
+                            ok = false;
+                            break;
+                        }
+                    if (!ok)
+                        continue;
+                }
                 colRef[v] = c;
                 int add = 0;
                 for (int ci : byLastRef[v]) {
@@ -213,13 +278,16 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
                     if (dup)
                         add += cornersRef[ci].second;
                 }
+                cntRef[c]++;
                 go(i + 1, cost + add, max(maxc, c), m, Nn, orderRef, colRef,
-                   hardRef, byLastRef, cornersRef, bestKRef, foundRef);
+                   adjRef, byLastRef, cornersRef, cntRef, bestKRef, foundRef);
+                cntRef[c]--;
                 colRef[v] = -1;
             }
         }
     };
-    Rec::go(0, 0, -1, m_, N, order, col, hard, byLast, corners, bestK, found);
+    Rec::go(0, 0, -1, m_, N, order, col, adj, byLast, corners, colorCount,
+            bestK, found);
     return found ? bestK : -1;
 }
 // Proved lower bound (docs/folding-transfer.md): with e = sum of (side-1)
@@ -234,11 +302,10 @@ static int kappaLB(int e) {
     return ss * ((qq + 1) * qq / 2) + (m_ - ss) * (qq * (qq - 1) / 2);
 }
 static int sideExcess() {
-    vector<int> side(k_, 1);
-    for (int c : cells)
-        for (int p = 0; p < k_; p++)
-            side[p] = max(side[p], (c / pw[p]) % q_ + 1);
-    return accumulate(side.begin(), side.end(), 0) - k_;
+    int total = 0;
+    for (int p = 0; p < k_; p++)
+        total += curArm[p];
+    return total - k_;
 }
 static int paretoCap = -1;
 static vector<int> paretoMinNK(4096, 1 << 29);
@@ -249,21 +316,10 @@ static long long sizeCount[64];
 // lengths.  Those permutations keep the arm lengths nonincreasing and are
 // exactly the other visited members of the orbit.
 static vector<int> canonDigs, canonMine, canonTrans;
-static vector<int> canonArm, canonImage, canonGs, canonGn, canonDest;
+static vector<int> canonArm, canonImage, canonGs, canonGn, canonSameCol;
 static bool isCanonical() {
-    int *arm = canonArm.data();
+    const int *arm = curArm.data();
     int *image = canonImage.data();
-    for (int p = 0; p < k_; p++)
-        arm[p] = 1;
-    for (int c : cells) {
-        int x = c;
-        for (int p = 0; p < k_; p++) {
-            int d = x % q_;
-            x /= q_;
-            if (d + 1 > arm[p])
-                arm[p] = d + 1;
-        }
-    }
     int *gs = canonGs.data(), *gn = canonGn.data();
     int ng = 0;
     for (int p = 0; p < k_; p++) {
@@ -290,6 +346,22 @@ static bool isCanonical() {
             x /= q_;
         }
     }
+    // Coordinates with identical columns (same digit in every cell) are
+    // interchangeable without changing the transformed set; fix their relative
+    // order to avoid redundant permutation branches.
+    int *sameCol = canonSameCol.data();
+    fill(sameCol, sameCol + k_ * k_, 0);
+    for (int gi = 0; gi < ng; gi++) {
+        int start = gs[gi], len = gn[gi];
+        for (int p = start; p < start + len; p++)
+            for (int r = p + 1; r < start + len; r++) {
+                bool same = true;
+                for (int i = 0; i < m && same; i++)
+                    if (digs[i * k_ + p] != digs[i * k_ + r])
+                        same = false;
+                sameCol[p * k_ + r] = sameCol[r * k_ + p] = same ? 1 : 0;
+            }
+    }
     for (int p = 0; p < k_; p++)
         image[p] = p;
     auto check = [&]() -> bool {
@@ -313,16 +385,30 @@ static bool isCanonical() {
         if (gi == ng)
             return check();
         int start = gs[gi], len = gn[gi];
-        int *dest = canonDest.data() + gi * k_;
-        for (int j = 0; j < len; j++)
-            dest[j] = start + j;
-        do {
-            for (int j = 0; j < len; j++)
-                image[start + j] = dest[j];
-            if (!self(self, gi + 1))
-                return false;
-        } while (next_permutation(dest, dest + len));
-        return true;
+        auto assign = [&](auto &&aself, int j, int used) -> bool {
+            if (j == len)
+                return self(self, gi + 1);
+            int old = start + j;
+            for (int k = 0; k < len; k++) {
+                if (used & (1 << k))
+                    continue;
+                int dest = start + k;
+                bool ok = true;
+                for (int q = start; q < old; q++)
+                    if (sameCol[old * k_ + q] && dest <= image[q]) {
+                        ok = false;
+                        break;
+                    }
+                if (!ok)
+                    continue;
+                image[old] = dest;
+                if (!aself(aself, j + 1, used | (1 << k)))
+                    return false;
+            }
+            image[old] = old;
+            return true;
+        };
+        return assign(assign, 0, 0);
     };
     return enumerate(enumerate, 0);
 }
@@ -416,10 +502,12 @@ int main(int argc, char **argv) {
     canonMine.assign(RMAX + 1, 0);
     canonTrans.assign(RMAX + 1, 0);
     canonArm.assign(k_, 1);
+    curArm.assign(k_, 1);
+    armHistory.assign(static_cast<size_t>(RMAX + 1) * k_, 1);
     canonImage.resize(k_);
     canonGs.assign(k_, 0);
     canonGn.assign(k_, 0);
-    canonDest.assign(k_ * k_, 0);
+    canonSameCol.assign(k_ * k_, 0);
     inT.assign(NW, 0);
     mu.assign(NW, 0);
     lineCnt.assign(k_ * pw[k_ - 1] + 1, 0);
