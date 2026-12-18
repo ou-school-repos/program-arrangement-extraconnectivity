@@ -180,9 +180,9 @@ from both of these, because $u$ and $v$ are vertices; and $u_p\ne v_q$ by the
 disjointness hypothesis. So $z\in B$. Since $z\le u$, we get $z\in S$, and
 $z,u,v,w$ is the required square.
 \end{proof}
-The corner assertion is machine-checked as
-\texttt{Arrangement.box\_downset\_corner} in
-\texttt{Arrangement/SquareCollisions.lean}.
+Lean checks the corner assertion
+(see \texttt{box\_downset\_corner} in the file
+\texttt{SquareCollisions.lean}).\sloppy\par\fussy
 
 The disjointness hypothesis cannot be dropped. In $A(4,2)$ take $P_1=\{3<1\}$,
 $P_2=\{3<2\}$ and the downset $S=\{(3,2),(1,3)\}$; the word $(3,3)$ is not a
@@ -208,9 +208,8 @@ $q$. The data $(z,\{p,q\},v,u)$ determine $w$, since $w_p=v_p$, $w_q=u_q$ and
 $w_r=z_r$ for $r\ne p,q$. So the assignment is injective, and for fixed $z$ and
 $\{p,q\}$ there are at most $d_p(z)\,d_q(z)$ choices of $(v,u)$.
 \end{proof}
-The square-pair-to-wedge injection is machine-checked as
-\texttt{Arrangement.card\_squarePairs\_le} in
-\texttt{Arrangement/SquareCollisions.lean}. The finite graph inequality
+The square-pair-to-wedge injection is machine-checked in Lean
+(\texttt{card\_squarePairs\_le}, same file). The finite graph inequality
 $|D(w)|-c(H_w)\le |E(H_w)|$ used to pass from spanning forests to all square
 pairs is not formalized there.
 

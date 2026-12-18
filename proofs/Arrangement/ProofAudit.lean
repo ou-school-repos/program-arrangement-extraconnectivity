@@ -366,3 +366,5 @@ assert_no_sorry Arrangement.graphFar_card_and_boundary
 assert_no_sorry Arrangement.star_no_four_cycle_corner
 assert_no_sorry Arrangement.box_downset_corner
 assert_no_sorry Arrangement.card_squarePairs_le
+assert_no_sorry Arrangement.card_le_compMinima_add
+assert_no_sorry Arrangement.card_squareConnected_le

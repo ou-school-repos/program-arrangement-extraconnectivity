@@ -10,9 +10,11 @@ pool symbols are pairwise disjoint, any two directions from an outside vertex
 close up into a square.
 
 `card_squarePairs_le`: the number of pairs (outside vertex, pair of directions)
-bounding such a square is at most the number of wedges inside the set.  The
-spanning-forest step from this count to square-connected collisions is not
-formalized here.
+bounding such a square is at most the number of wedges inside the set.
+
+`card_squareConnected_le`: hence the square-connected collisions are at most
+the number of wedges.  Components of the bridge graph are represented by their
+least coordinate (`compMinima`).
 -/
 
 set_option autoImplicit false
@@ -171,5 +173,155 @@ theorem card_squarePairs_le (S : Finset (ArrVertex n k)) :
           exact hq.symm.trans hq'
         · exact (ho r hrp hrq).symm.trans (ho' r hrp hrq)
     rw [hw]
+
+/-- Two coordinates are bridged when `E` holds the pair in either order. -/
+def bridgeAdj (E : Finset (Fin k × Fin k)) (p q : Fin k) : Prop :=
+  (p, q) ∈ E ∨ (q, p) ∈ E
+
+open scoped Classical in
+/-- The least member in `V` of each component of the bridge graph. -/
+noncomputable def compMinima (V : Finset (Fin k)) (E : Finset (Fin k × Fin k)) :
+    Finset (Fin k) :=
+  V.filter fun p => ∀ q ∈ V, Relation.ReflTransGen (bridgeAdj E) p q → p ≤ q
+
+private theorem bridge_symm (E : Finset (Fin k × Fin k)) {p q : Fin k}
+    (h : Relation.ReflTransGen (bridgeAdj E) p q) :
+    Relation.ReflTransGen (bridgeAdj E) q p := by
+  induction h with
+  | refl => exact .refl
+  | tail _ hcd ih => exact .head (Or.symm hcd) ih
+
+/-- A walk using the new pair `(a, b)` starts and ends in the old components of
+`a` or `b`. -/
+private theorem bridge_insert (E : Finset (Fin k × Fin k)) (a b x q : Fin k)
+    (h : Relation.ReflTransGen (bridgeAdj (insert (a, b) E)) x q) :
+    Relation.ReflTransGen (bridgeAdj E) x q ∨
+      ((Relation.ReflTransGen (bridgeAdj E) x a ∨
+          Relation.ReflTransGen (bridgeAdj E) x b) ∧
+        (Relation.ReflTransGen (bridgeAdj E) a q ∨
+          Relation.ReflTransGen (bridgeAdj E) b q)) := by
+  induction h with
+  | refl => exact Or.inl .refl
+  | @tail c d _ hcd ih =>
+    have hcases : bridgeAdj E c d ∨ (c = a ∧ d = b) ∨ (c = b ∧ d = a) := by
+      rcases hcd with h | h
+      · rcases Finset.mem_insert.mp h with h | h
+        · exact Or.inr (Or.inl (Prod.mk.inj h))
+        · exact Or.inl (Or.inl h)
+      · rcases Finset.mem_insert.mp h with h | h
+        · exact Or.inr (Or.inr ⟨(Prod.mk.inj h).2, (Prod.mk.inj h).1⟩)
+        · exact Or.inl (Or.inr h)
+    rcases hcases with hold | hnew
+    · rcases ih with h | ⟨hx, hc | hc⟩
+      · exact Or.inl (h.tail hold)
+      · exact Or.inr ⟨hx, Or.inl (hc.tail hold)⟩
+      · exact Or.inr ⟨hx, Or.inr (hc.tail hold)⟩
+    · have hx : Relation.ReflTransGen (bridgeAdj E) x a ∨
+          Relation.ReflTransGen (bridgeAdj E) x b := by
+        rcases ih with h | ⟨hx, -⟩
+        · rcases hnew with ⟨rfl, -⟩ | ⟨rfl, -⟩
+          · exact Or.inl h
+          · exact Or.inr h
+        · exact hx
+      refine Or.inr ⟨hx, ?_⟩
+      rcases hnew with ⟨-, rfl⟩ | ⟨-, rfl⟩
+      · exact Or.inr .refl
+      · exact Or.inl .refl
+
+/-- Spanning-forest count: `|V|` minus the number of components is at most the
+number of pairs. -/
+theorem card_le_compMinima_add (V : Finset (Fin k)) (E : Finset (Fin k × Fin k)) :
+    V.card ≤ (compMinima V E).card + E.card := by
+  classical
+  induction E using Finset.induction_on with
+  | empty =>
+    have h : compMinima V (∅ : Finset (Fin k × Fin k)) = V := by
+      refine Finset.filter_true_of_mem fun p _ q _ hpq => ?_
+      induction hpq with
+      | refl => exact le_rfl
+      | tail _ hcd _ => simp [bridgeAdj] at hcd
+    rw [h, Finset.card_empty, add_zero]
+  | @insert e E he ih =>
+    obtain ⟨a, b⟩ := e
+    have hlost : (compMinima V E \ compMinima V (insert (a, b) E)).card ≤ 1 := by
+      refine Finset.card_le_one.mpr fun x hx y hy => ?_
+      obtain ⟨hxE, hxn⟩ := Finset.mem_sdiff.mp hx
+      obtain ⟨hyE, hyn⟩ := Finset.mem_sdiff.mp hy
+      obtain ⟨hxV, hxmin⟩ := Finset.mem_filter.mp hxE
+      obtain ⟨hyV, hymin⟩ := Finset.mem_filter.mp hyE
+      -- A lost minimum reaches a smaller member through the new pair.
+      have hwit : ∀ t ∈ V,
+          (∀ q ∈ V, Relation.ReflTransGen (bridgeAdj E) t q → t ≤ q) →
+          t ∉ compMinima V (insert (a, b) E) →
+          ∃ q ∈ V, q < t ∧
+            (Relation.ReflTransGen (bridgeAdj E) t a ∨
+              Relation.ReflTransGen (bridgeAdj E) t b) ∧
+            (Relation.ReflTransGen (bridgeAdj E) a q ∨
+              Relation.ReflTransGen (bridgeAdj E) b q) := by
+        intro t htV htmin htn
+        have h : ¬∀ q ∈ V,
+            Relation.ReflTransGen (bridgeAdj (insert (a, b) E)) t q → t ≤ q :=
+          fun h => htn (Finset.mem_filter.mpr ⟨htV, h⟩)
+        push Not at h
+        obtain ⟨q, hqV, hreach, hlt⟩ := h
+        rcases bridge_insert E a b t q hreach with hold | hnew
+        · exact absurd (htmin q hqV hold) (not_le.mpr hlt)
+        · exact ⟨q, hqV, hlt, hnew⟩
+      have hsame : ∀ c, Relation.ReflTransGen (bridgeAdj E) x c →
+          Relation.ReflTransGen (bridgeAdj E) y c → x = y := fun c hxc hyc =>
+        le_antisymm (hxmin y hyV (hxc.trans (bridge_symm E hyc)))
+          (hymin x hxV (hyc.trans (bridge_symm E hxc)))
+      obtain ⟨q, hqV, hqx, hxab, hq⟩ := hwit x hxV hxmin hxn
+      obtain ⟨r, hrV, hry, hyab, hr⟩ := hwit y hyV hymin hyn
+      rcases hxab with hxa | hxb
+      · rcases hyab with hya | hyb
+        · exact hsame a hxa hya
+        · have h1 : y ≤ q := by
+            rcases hq with haq | hbq
+            · exact absurd (hxmin q hqV (hxa.trans haq)) (not_le.mpr hqx)
+            · exact hymin q hqV (hyb.trans hbq)
+          have h2 : x ≤ r := by
+            rcases hr with har | hbr
+            · exact hxmin r hrV (hxa.trans har)
+            · exact absurd (hymin r hrV (hyb.trans hbr)) (not_le.mpr hry)
+          exact absurd ((h1.trans_lt hqx).trans_le h2) (not_lt.mpr hry.le)
+      · rcases hyab with hya | hyb
+        · have h1 : y ≤ q := by
+            rcases hq with haq | hbq
+            · exact hymin q hqV (hya.trans haq)
+            · exact absurd (hxmin q hqV (hxb.trans hbq)) (not_le.mpr hqx)
+          have h2 : x ≤ r := by
+            rcases hr with har | hbr
+            · exact absurd (hymin r hrV (hya.trans har)) (not_le.mpr hry)
+            · exact hxmin r hrV (hxb.trans hbr)
+          exact absurd ((h1.trans_lt hqx).trans_le h2) (not_lt.mpr hry.le)
+        · exact hsame b hxb hyb
+    have hsplit := Finset.card_le_card_sdiff_add_card
+      (s := compMinima V E) (t := compMinima V (insert (a, b) E))
+    rw [Finset.card_insert_of_notMem he]
+    omega
+
+/-- Coordinates in which some member of `S` differs from `w` alone. -/
+def lineDirs (S : Finset (ArrVertex n k)) (w : ArrVertex n k) : Finset (Fin k) :=
+  Finset.univ.filter fun p => (lineNbrs S w p).Nonempty
+
+open scoped Classical in
+/-- Wedge bound for square-connected collisions, `∑ (|D(w)| - c(H_w))`. -/
+theorem card_squareConnected_le (S : Finset (ArrVertex n k)) :
+    (∑ w, ((lineDirs S w).card -
+      (compMinima (lineDirs S w)
+        (Finset.univ.filter fun pq => IsSquarePair S (w, pq))).card)) ≤
+      ∑ z ∈ S, ∑ pq ∈ Finset.univ.filter (fun pq : Fin k × Fin k => pq.1 < pq.2),
+        (lineNbrs S z pq.1).card * (lineNbrs S z pq.2).card := by
+  refine le_trans ?_ (card_squarePairs_le S)
+  have hsum : (Finset.univ.filter (IsSquarePair S)).card =
+      ∑ w, (Finset.univ.filter fun pq => IsSquarePair S (w, pq)).card := by
+    simp only [Finset.card_filter]
+    exact Fintype.sum_prod_type _
+  rw [hsum]
+  refine Finset.sum_le_sum fun w _ => ?_
+  have h := card_le_compMinima_add (lineDirs S w)
+    (Finset.univ.filter fun pq => IsSquarePair S (w, pq))
+  omega
 
 end Arrangement
