@@ -106,6 +106,60 @@ Interpretation:
    the missing step is the stability/Turán count of distance-2 pairs in terms of
    root-excess `Δ`.
 
+### Extended bridged/unbridged scans (computed)
+
+The optimized `xtable` scan now tracks the bridged and unbridged parts of `X`
+independently. Additional exact scans were run with
+`./bin/arr xtable 7 3 5`, `./bin/arr xtable 6 4 5`, and
+`./bin/arr xtable 6 3 6`. In all three graphs, and in the earlier
+`A(4,3)`, `A(5,3)`, and `A(6,3)` scans, every tested `Δ=0` row has
+`maxUnbridged = 0`. This is computational evidence for a structural question,
+not a proof that every maximum-defect set has this property.
+
+Selected maximum-collision rows from the new scans are:
+
+| Graph and volume | `maxX` by increasing `Δ` | `m` |
+| --- | --- | ---: |
+| `A(7,3)`, `R=5` | `2, 5, 7, 9, 12, 16` | 4 |
+| `A(6,4)`, `R=5` | `1, 4, 5, 7, 8, 11` | 2 |
+| `A(6,3)`, `R=6` | `2, 4, 6, 8, 11, 14, 15, 18` | 3 |
+
+The last row and the earlier small scans are consistent with a small additive
+remainder in `X - m Δ` on these particular ranges. It is not a dimension-uniform
+bound: for example, the punctured radius-one star in `A(10,5)` has `R=25`,
+`Δ=33`, and `X_unbridged=204`, so `X - m Δ = 39`. The `A(4,3)` half-volume
+example has `X=24`, `Δ=20`, and `m=1`, giving remainder 4. Any proposed
+collision-defect inequality must state its dependence on the parameters and
+must account for these star and complement constructions. In particular, the
+`A(4,3)`, `R=12` row `X=24`, `Δ=20` is the maximum-collision independent-set
+example, not the boundary-minimizing complement closure.
+
+For the `A(10,5)` benchmark, the exact identity (4) gives a useful calibrated
+target without asserting a general collision conjecture. In the ternary range,
+`|N(S)| = 5·5R - 6E(R) + 6Δ(S) - X(S)`. Thus `Φ_{10,5}(R) ≥ 298` at the
+remaining volumes is equivalent to the following three inequalities for all
+`R`-sets:
+
+| `R` | `25R - 6E(R)` | Required bound |
+| ---: | ---: | --- |
+| 26 | 308 | `X(S) - 6Δ(S) ≤ 10` |
+| 27 | 315 | `X(S) - 6Δ(S) ≤ 17` |
+| 28 | 316 | `X(S) - 6Δ(S) ≤ 18` |
+
+The cube-order Hamming witnesses have `Δ=0` and collision counts `10, 10, 8`,
+respectively. These inequalities are targets equivalent to the open profile
+lower bounds; the `xtable` scans above do not test `A(10,5)` at these volumes.
+
+At `Δ=E(R)`, a useful source of examples lies in a single two-coordinate
+fiber `A(m+2,2)`. If its `R` selected words use distinct first-coordinate
+symbols and distinct second-coordinate symbols, and no selected word repeats a
+symbol, then its collision count is `R(R-1)-|A∩B|`, where `A` and `B` are the
+two symbol pools. Since their union has at most `m+2` symbols, the smallest
+possible overlap is `max(0,2R-m-2)`; for `R≤m+2` this gives the fiber
+construction value
+`R(R-1)-max(0,2R-m-2)`. The formula describes this fiber construction, not a
+claim that it maximizes `X` over all sets in `A(n,K)`.
+
 The natural conjecture to test next is a two-variable inequality
 
     X(S) ≤ C_max(K,R) + μ(K,R,n) Δ(S)   (or a piecewise version),   (7)
