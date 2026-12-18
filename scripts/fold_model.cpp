@@ -427,8 +427,19 @@ static void leaf() {
         bestSet[r] = cells;
     }
 }
+// Progress heartbeat on stderr (the results print only at the end).  Every
+// 2^24 nodes: node count, kappa evaluations and the best value found so far
+// for each size R.
+static void progress() {
+    fprintf(stderr, "[progress] nodes=%lld kappa=%lld best:", nodes, leavesEval);
+    for (int r = 1; r <= RMAX; r++)
+        if (best[r] < (1 << 29))
+            fprintf(stderr, " %d:%d", r, best[r]);
+    fprintf(stderr, "\n");
+}
 static void dfs(int last) {
-    nodes++;
+    if ((++nodes & ((1LL << 24) - 1)) == 0)
+        progress();
     if (!isCanonical())
         return;
     if (sz < 64)
