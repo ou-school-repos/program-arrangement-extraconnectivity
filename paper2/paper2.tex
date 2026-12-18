@@ -36,6 +36,7 @@ peer reviewed}}}}%
 \pagestyle{plain}
 
 % -- Theorems --------------------------------------------------------------
+\newcommand{\qend}[1]{#1''}% used by plain-quoted.bst
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -124,7 +125,7 @@ The use of proprietary tree-search harnesses, automated Lean feedback loops, and
 verification further accelerated this work, particularly hypothesis generation and testing,
 as well as research procurement, selecting relevant materials, and their Lean formalization.
 
-\bibliographystyle{plain}
+\bibliographystyle{../paper/plain-quoted}
 \bibliography{../paper/references}
 
 \end{document}

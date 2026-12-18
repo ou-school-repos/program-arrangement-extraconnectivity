@@ -60,6 +60,7 @@ peer reviewed}}}}%
 \pagestyle{plain}
 
 % -- Theorem environments ------------------------------------------------
+\newcommand{\qend}[1]{#1''}% used by plain-quoted.bst
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -172,7 +173,7 @@ computational evidence; a complete classification of the profile remains open.
 % ════════════════════════════════════════════════════════════════════════
 \input{sections/12_appendix_alternative_strategies}
 
-\bibliographystyle{plain}
+\bibliographystyle{plain-quoted}
 % \nocite{*}
 \bibliography{references}
 
