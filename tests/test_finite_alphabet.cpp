@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <iterator>
 #include <numeric>
 #include <stdexcept>
 #include <string>
@@ -25,6 +26,10 @@ namespace {
 void require(const bool condition, const std::string &message) {
     if (!condition)
         throw std::runtime_error(message);
+}
+
+std::size_t boundary_size(const Graph &graph, const VertexSet &set) {
+    return graph.external_neighbors(set).size();
 }
 
 long double binomial(const int n, const int r) {
@@ -109,10 +114,6 @@ void test_harper_ball_candidate() {
     require(found_pool_box,
             "Harper-ball candidates include the 3-symbol injective box "
             "in A(5,3)");
-}
-
-std::size_t boundary_size(const Graph &graph, const VertexSet &set) {
-    return graph.external_neighbors(set).size();
 }
 
 VertexSet full_star(const Graph &graph) {
@@ -864,7 +865,125 @@ void test_wedge_bound() {
     check_wedge_bound(5, 3, 4);
 }
 
+// Harper's bound on the Hamming graph K_n^k itself, over every downset of
+// [n]^k (compression reduces the problem to downsets).
+void check_harper_downsets(const int n, const int k) {
+    std::size_t total = 1;
+    for (int i = 0; i < k; ++i)
+        total *= static_cast<std::size_t>(n);
+    std::vector<std::size_t> stride(static_cast<std::size_t>(k), 1);
+    for (std::size_t p = 1; p < stride.size(); ++p)
+        stride[p] = stride[p - 1] * static_cast<std::size_t>(n);
+    const auto digit = [&](const std::size_t at, const std::size_t p) {
+        return at / stride[p] % static_cast<std::size_t>(n);
+    };
+    std::vector<long double> bound(total + 1, 0);
+    for (std::size_t size = 1; size < total; ++size)
+        bound[size] = static_cast<long double>(total) *
+                      harper_h(k, static_cast<long double>(size) /
+                                      static_cast<long double>(total));
+    std::vector<char> in(total, 0);
+    const auto visit = [&](const auto &self, const std::size_t at,
+                           const std::size_t size) -> void {
+        if (at == total) {
+            std::size_t boundary = 0;
+            for (std::size_t w = 0; w < total; ++w) {
+                if (in[w] != 0)
+                    continue;
+                bool adjacent = false;
+                // In a downset a line meets the set iff its least point does.
+                for (std::size_t p = 0; p < stride.size(); ++p)
+                    adjacent = adjacent || in[w - digit(w, p) * stride[p]] != 0;
+                boundary += adjacent ? 1U : 0U;
+            }
+            require(static_cast<long double>(boundary) + 1e-9L >= bound[size],
+                    "Harper bound fails on K_" + std::to_string(n) + "^" +
+                        std::to_string(k) + " at size " + std::to_string(size));
+            return;
+        }
+        self(self, at + 1, size);
+        for (std::size_t p = 0; p < stride.size(); ++p)
+            if (digit(at, p) > 0 && in[at - stride[p]] == 0)
+                return;
+        in[at] = 1;
+        self(self, at + 1, size + 1);
+        in[at] = 0;
+    };
+    visit(visit, 0, 0);
+}
+
+// Every common-pool ball has boundary C(k,r+1) (j)_{k-r-1} (n-j)_{r+1}.
+void check_harper_ball_boundaries(const int n, const int k) {
+    const Graph graph(n, k);
+    const auto falling = [](const int from, const int length) {
+        long double value = 1;
+        for (int i = 0; i < length; ++i)
+            value *= std::max(0, from - i);
+        return value;
+    };
+    const auto vertex_set = graph.vertices();
+    for (int r = 0; r <= k - 2; ++r)
+        for (int j = k - r; j <= n; ++j) {
+            std::vector<Word> words;
+            std::copy_if(vertex_set.begin(), vertex_set.end(),
+                         std::back_inserter(words), [j, r](const Word &word) {
+                             return std::count_if(word.begin(), word.end(),
+                                                  [j](const int x) {
+                                                      return x >= j;
+                                                  }) <= r;
+                         });
+            const long double expected = binomial(k, r + 1) *
+                                         falling(j, k - r - 1) *
+                                         falling(n - j, r + 1);
+            require(static_cast<long double>(boundary_size(
+                        graph, graph.make_set(words))) == expected,
+                    "common-pool ball boundary formula");
+        }
+}
+
+// k X <= (k-1) R (U - k), over every subset of at most max_size vertices.
+void check_collision_volume(const int n, const int k,
+                            const std::size_t max_size) {
+    const Graph graph(n, k);
+    const auto vertex_set = graph.vertices();
+    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
+    std::vector<Word> chosen;
+    const auto visit = [&](const auto &self, const std::size_t from) -> void {
+        if (!chosen.empty()) {
+            const auto metrics = graph.metrics(graph.make_set(chosen));
+            const std::size_t size = chosen.size();
+            const std::size_t roots =
+                static_cast<std::size_t>(k) * size - metrics.defect;
+            require(static_cast<std::size_t>(k) * metrics.cross_collisions <=
+                        static_cast<std::size_t>(k - 1) * size *
+                            (roots - static_cast<std::size_t>(k)),
+                    "collision volume bound");
+        }
+        if (chosen.size() == max_size)
+            return;
+        for (std::size_t i = from; i < vertices.size(); ++i) {
+            chosen.push_back(vertices[i]);
+            self(self, i + 1);
+            chosen.pop_back();
+        }
+    };
+    visit(visit, 0);
+}
+
+void test_large_alphabet_results() {
+    check_harper_downsets(3, 2);
+    check_harper_downsets(6, 2);
+    check_harper_downsets(3, 3);
+    check_harper_downsets(4, 3);
+    check_harper_ball_boundaries(6, 3);
+    check_harper_ball_boundaries(7, 4);
+    check_collision_volume(4, 2, 12);
+    check_collision_volume(4, 3, 5);
+    check_collision_volume(5, 3, 4);
+}
+
 int run_checks() {
+    test_large_alphabet_results();
     test_wedge_bound();
     test_box_downsets_have_no_open_squares();
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model

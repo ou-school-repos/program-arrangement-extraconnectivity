@@ -79,7 +79,8 @@ Exact scans of $\Phi_{n,K}(R)$, symmetry-reduced by pinning one vertex
 candidate list on $A(4,2)$ through $R=6$, $A(5,2)$ through $10$,
 $A(6,2)$ through $9$, $A(7,2)$ through $7$, $A(4,3)$ through $12$,
 $A(5,3)$ through $7$, $A(6,3)$ through $6$, $A(7,3)$ through $5$,
-$A(8,3)$ through $4$, $A(5,4)$ through $6$, and $A(6,4)$ through $4$:
+$A(8,3)$ through $4$, $A(5,4)$ through $6$, and $A(6,4)$ through $5$, $A(7,4)$ through $5$,
+and $A(8,4)$ through $3$:
 in every row the exact minimum is attained by one of five families.
 \emph{(i)} Folded-box prefixes: cube-order initial segments of
 $\bigl(\prod_p P_p\bigr)\cap A(n,K)$ for arbitrary, possibly overlapping
@@ -340,51 +341,3 @@ These problems meet at the slicing framework. A dimension-uniform bound on
 slice overlap would sharpen slope stability, while finite-alphabet
 slice-resilience estimates address the injectivity obstruction absent from
 the frozen grid model.
-
-\paragraph{A large-alphabet profile from Harper's continuous bound.}
-Harper's solution of the continuous vertex-isoperimetric problem for product
-grids gives a lower bound for the Hamming graph $(K_n)^k$ by embedding its
-compressed sets into the unit cube~\cite[Theorems~1--2 and Section~3.1]{harper1999hamming}.
-For $0<v<1$, define
-\[
- h_k(v)=\min_{0\le r\le k-2}\binom{k}{r+1}t_r(v)^{k-r-1}
-                  (1-t_r(v))^{r+1},\qquad
- v=\sum_{i=0}^{r}\binom{k}{i}t_r(v)^{k-i}(1-t_r(v))^i.
-\]
-The uniform $n$-grid embedding preserves volume and external vertex-boundary
-exactly, so the Hamming-graph profile is at least $n^kh_k(R/n^k)$. Passing
-to the induced arrangement graph removes only non-injective boundary words.
-Each injective word has $k(k-1)$ such one-coordinate neighbors, and the total
-number of ambient words with exactly one repeated coordinate pair is
-$\binom{k}{2}(n)_{k-1}$. Thus, for $n\ge k\ge2$ and $1\le R\le(n)_k$,
-\[
- \Phi_{n,k}(R)\ge n^kh_k(R/n^k)
-   -\min\!\left\{k(k-1)R,\binom{k}{2}(n)_{k-1}\right\}.
-\]
-
-For fixed $k$, this lower bound has a matching asymptotic upper bound whenever
-$R\to\infty$ and $(n)_k-R\gg n^{k-1}$. If $R=o(n^k)$, take all injective
-words from a pool of $s$ symbols, where $(s)_k\le R\le(s+1)_k$, and delete
-$(s+1)_k-R$ words; the boundary is at most
-$k(n-s-1)(s+1)_{k-1}+O_k(s^{k-1})=(1+o(1))knR^{1-1/k}$, while
-$h_k(v)\sim kv^{1-1/k}$ as $v\downarrow0$. At densities bounded away from
-zero, discretize a minimizing Harper thickened ball, enlarge it by
-$O_k(n^{k-1})$ words to cover the omitted non-injective words, intersect with
-$A(n,k)$, and trim to size $R$; this changes the boundary by only
-$O_k(n^{k-1})$. The same error is lower order near density one under the stated
-complement-size hypothesis. Consequently
-\[
- \Phi_{n,k}(R)=(1+o_k(1))n^kh_k(R/n^k)
-\]
-in this growing-volume range. This asymptotic statement does not settle the
-finite-alphabet benchmark: at $(n,k,R)=(10,5,26)$ the transfer error is larger
-than its lower-bound main term.
-
-The discrete candidates suggested by Harper's extremizers are thickened boxes
-\[
- \left\{x\in A(n,k):\bigl|\{p:x_p\notin P\}\bigr|\le r\right\},
-\]
-where $P$ is one common symbol pool. For $k\ge4$, intermediate values of
-$r$ give families beyond boxes and their complement closures. Their finite
-arrangement-graph boundaries, and whether they improve the currently scanned
-candidate envelope, remain to be tested.

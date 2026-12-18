@@ -79,27 +79,50 @@ inline constexpr std::size_t kFamilyCount = 10;
 
 namespace detail {
 
+// Words over [n] with at most `radius` entries outside the symbols
+// {0..pool_size-1}.  The size is sum_i C(k,i) (j)_{k-i} (n-j)_i, so oversized
+// balls are skipped without generating anything.
 template <class Sink>
 void emit_harper_balls(const Graph &graph, const int max_r, Sink &sink) {
     const int n = graph.n();
     const int k = graph.k();
-    const auto vertices = graph.vertices();
+    const auto falling = [](const int from, const int length) {
+        double value = 1;
+        for (int i = 0; i < length; ++i)
+            value *= std::max(0, from - i);
+        return value;
+    };
     for (int pool_size = 0; pool_size <= n; ++pool_size) {
         for (int radius = 0; radius <= k - 2; ++radius) {
-            std::vector<Word> words;
-            for (const auto &word : vertices) {
-                const int outside = static_cast<int>(std::count_if(
-                    word.begin(), word.end(), [pool_size](const int symbol) {
-                        return symbol >= pool_size;
-                    }));
-                if (outside <= radius) {
-                    words.push_back(word);
-                    if (static_cast<int>(words.size()) > max_r)
-                        break;
-                }
+            double size = 0;
+            double choose = 1;
+            for (int i = 0; i <= radius; ++i) {
+                size += choose * falling(pool_size, k - i) *
+                        falling(n - pool_size, i);
+                choose = choose * (k - i) / (i + 1);
             }
-            if (!words.empty() && static_cast<int>(words.size()) <= max_r)
-                sink(Family::HarperBall, words);
+            if (size < 1 || size > max_r)
+                continue;
+            std::vector<Word> words;
+            Word word;
+            const auto extend = [&](const auto &self,
+                                    const int outside) -> void {
+                if (static_cast<int>(word.size()) == k) {
+                    words.push_back(word);
+                    return;
+                }
+                for (int symbol = 0; symbol < n; ++symbol) {
+                    const int next = outside + (symbol >= pool_size ? 1 : 0);
+                    if (next > radius || std::find(word.begin(), word.end(),
+                                                   symbol) != word.end())
+                        continue;
+                    word.push_back(symbol);
+                    self(self, next);
+                    word.pop_back();
+                }
+            };
+            extend(extend, 0);
+            sink(Family::HarperBall, words);
         }
     }
 }

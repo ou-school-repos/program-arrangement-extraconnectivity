@@ -1,0 +1,100 @@
+\section{The profile for large alphabets}
+\label{sec:p2-large-alphabet}
+
+Fix $K\ge2$. The graph $A(n,K)$ is the subgraph of the Hamming graph $K_n^K$
+(all words in $[n]^K$) induced on the injective words, so results for $K_n^K$
+transfer to it. For $0<t<1$ and $0\le r\le K-2$ put
+\[
+  v_r(t)=\sum_{i=0}^{r}\binom Ki t^{K-i}(1-t)^i,\qquad
+  b_r(t)=\binom K{r+1}t^{K-r-1}(1-t)^{r+1},
+\]
+and let $h_K(v)=\min_r b_r(v_r^{-1}(v))$ on $[0,1]$, with
+$h_K(0)=h_K(1)=0$. Harper~\cite[\S2, Theorems~1 and~2]{harper1999hamming}
+proved, by compression and a continuous limit, that every set $T$ of words in
+$K_n^K$ has at least $n^Kh_K(\lvert T\rvert/n^K)$ external neighbours. The
+results of this section rest on that theorem and are not machine-checked.
+
+Write $(n)_K=n(n-1)\cdots(n-K+1)$.
+
+\begin{proposition}\label{prop:harper-transfer}
+For $n\ge K\ge2$ and $1\le R\le(n)_K$,
+\[
+  \Phi_{n,K}(R)\ge n^Kh_K(R/n^K)
+  -\min\Bigl(K(K-1)R,\ \tbinom K2(n)_{K-1}\Bigr).
+\]
+\end{proposition}
+\begin{proof}
+Let $S$ be a set of $R$ vertices. Its neighbours in $K_n^K$ are its neighbours
+in $A(n,K)$ together with non-injective words, each obtained from some $u\in S$
+by overwriting one entry by another. Each $u$ yields at most $K(K-1)$ such
+words. Each such word has exactly one coincident pair of positions, and there
+are $\binom K2(n)_{K-1}$ words of that kind in all.
+\end{proof}
+
+\begin{theorem}\label{thm:large-alphabet}
+Fix $K\ge2$, let $n\to\infty$, and let $R=R(n)$ satisfy $R\to\infty$ and
+$((n)_K-R)/n^{K-1}\to\infty$. Then
+\[
+  \Phi_{n,K}(R)=(1+o(1))\,n^Kh_K(R/n^K).
+\]
+\end{theorem}
+\begin{proof}
+We may pass to a subsequence with $R/n^K\to\lambda\in[0,1]$. Note that
+$h_K(v)\sim Kv^{1-1/K}$ as $v\to0$, since $r=0$ then gives the smallest value,
+and that $h_K(v)\sim1-v$ as $v\to1$.
+
+For the lower bound we compare the error in
+Proposition~\ref{prop:harper-transfer} with the main term. If $\lambda=0$, the
+main term is asymptotic to $KnR^{1-1/K}$ and the error is $O(R)=o(nR^{1-1/K})$.
+If $0<\lambda<1$, the main term has order $n^K$ and the error is $O(n^{K-1})$.
+If $\lambda=1$, the main term is asymptotic to $n^K-R\ge(n)_K-R$, and the
+error is again $O(n^{K-1})$.
+
+For the upper bound, if $\lambda=1$ then
+$\lvert\bd S\rvert\le(n)_K-R\le n^K-R$ for every $R$-set $S$. Otherwise we
+choose a larger set $Q$ and delete $\lvert Q\rvert-R$ vertices from it; this
+adds at most that many vertices to the boundary. If $\lambda=0$, let
+$s=\lceil R^{1/K}\rceil+K-1$ and let $Q$ consist of the injective words over a
+fixed set of $s$ symbols. Then $\lvert Q\rvert\ge(s-K+1)^K\ge R$ and
+$\lvert Q\rvert-R\le s^K-R=o(nR^{1-1/K})$, while $\lvert\bd Q\rvert\le
+Ks^{K-1}(n-s)=(1+o(1))KnR^{1-1/K}$. If $0<\lambda<1$, let $r$ attain
+$h_K(\lambda)$ and let $T_j$ be the set of words in $[n]^K$ with at most $r$
+entries outside a fixed set of $j$ symbols, the sets of $j$ symbols being
+nested. Let $Q_j$ consist of the injective words of $T_j$, and take the least
+$j$ with $\lvert Q_j\rvert\ge R$. Since
+$\lvert Q_j\rvert=n^Kv_r(j/n)+O(n^{K-1})$, we have $j/n\to v_r^{-1}(\lambda)$,
+and $\lvert Q_j\rvert-R\le\lvert T_j\setminus T_{j-1}\rvert=O(n^{K-1})$. A
+vertex outside $Q_j$ with a neighbour in $Q_j$ lies outside $T_j$, so
+$\lvert\bd Q_j\rvert\le\binom K{r+1}j^{K-r-1}(n-j)^{r+1}
+=(1+o(1))n^Kh_K(\lambda)$.
+\end{proof}
+
+For bounded $R$ the conclusion fails, because Harper's bound comes from a
+continuous limit: there the projection minimum $\sigma_K(R)$ of
+Section~\ref{sec:p2-projection} gives the slope in $n$. The sets $Q_j$ with
+$r=0$ are boxes, and with $r\ge1$ they are balls around a box; the latter are
+a natural addition to the candidate families of Section~\ref{sec:p2-frontiers}
+when $j>1$.
+
+\begin{proposition}\label{prop:collision-volume}
+For $n\ge K\ge2$ and every set $S$ of $R\ge1$ vertices of $A(n,K)$,
+\[
+  K\,X(S)\le(K-1)\,R\,\bigl(U(S)-K\bigr),
+\]
+and consequently, with $m=n-K$,
+\[
+  \lvert\bd S\rvert\ge\Bigl(m+1-\tfrac{K-1}{K}R\Bigr)U(S)-R .
+\]
+\end{proposition}
+\begin{proof}
+For a vertex $w\notin S$ let $\mu(w)$ be the number of coordinates in which
+some vertex of $S$ differs from $w$ alone. Take a line in direction $p$ that
+meets $S$ in $a$ points, and a point $w$ of the line outside $S$ with
+$\mu(w)\ge2$. Some $v\in S$ differs from $w$ only in a coordinate $q\ne p$, so
+$w_p=v_p$; hence $v$ is off the line and determines $w$. There are therefore at
+most $R-a$ such points. Summing over the $U(S)$ lines, $\lvert\pi_p(S)\rvert$
+of them in direction $p$, gives
+$\sum_{\mu(w)\ge2}\mu(w)\le R\,(U(S)-K)$. Since
+$\mu(w)-1\le\frac{K-1}{K}\mu(w)$, the first inequality follows. The second is
+the identity $\lvert\bd S\rvert=(m+1)U(S)-KR-X(S)$.
+\end{proof}
