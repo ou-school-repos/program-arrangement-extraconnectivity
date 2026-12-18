@@ -431,7 +431,8 @@ static void leaf() {
 // 2^24 nodes: node count, kappa evaluations and the best value found so far
 // for each size R.
 static void progress() {
-    fprintf(stderr, "[progress] nodes=%lld kappa=%lld best:", nodes, leavesEval);
+    fprintf(stderr, "[progress] nodes=%lld kappa=%lld best:", nodes,
+            leavesEval);
     for (int r = 1; r <= RMAX; r++)
         if (best[r] < (1 << 29))
             fprintf(stderr, " %d:%d", r, best[r]);
