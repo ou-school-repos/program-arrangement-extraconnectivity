@@ -304,7 +304,14 @@ void emit_coset_prefixes(const Graph &graph, const int max_r, Sink &sink) {
         std::vector<bool> seen(coset.size(), false);
         std::vector<std::size_t> order{0};
         seen[0] = true;
-        for (std::size_t head = 0; head < order.size(); ++head) {
+        // Only the first max_r vertices of the BFS order are requested. Stop
+        // once that prefix is complete rather than traversing the full coset;
+        // large sub-arrangements (for example A(11,6)) otherwise turn this
+        // candidate-only scan into a quadratic whole-graph traversal.
+        for (std::size_t head = 0;
+             head < order.size() &&
+             order.size() < static_cast<std::size_t>(max_r);
+             ++head) {
             const Word &at = coset[order[head]];
             for (std::size_t j = 0; j < coset.size(); ++j) {
                 if (seen[j])
@@ -520,7 +527,11 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink) {
     if (k == 2 && n <= 8)
         detail::emit_folded_rectangles(graph, max_r, sink);
     detail::emit_hybrids(graph, max_r, sink);
-    detail::emit_folded_cube_boxes(graph, max_r, sink);
+    // The canonical pool search is useful on small instances but grows
+    // quickly in (n,k). Keep the general candidate scan bounded; large-
+    // alphabet upper-bound runs still include Hamming, stars and cosets.
+    if (static_cast<long long>(n) * k <= 32)
+        detail::emit_folded_cube_boxes(graph, max_r, sink);
     detail::emit_coset_prefixes(graph, max_r, sink);
     if (static_cast<long long>(n) * k <= 18)
         detail::emit_folded_boxes(graph, max_r, sink);

@@ -41,8 +41,8 @@
 
 #include <algorithm>
 #include <array>
-#include <cstddef>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <functional>
@@ -935,6 +935,53 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
     // No Engine here: it preallocates O(|V|^2 k / 64) words (tens of GB for
     // A(11,6)); candidate sets are tiny, so count their boundary directly.
     const Graph graph(n, k);
+    int symbol_bits = 1;
+    while ((1 << symbol_bits) < n && symbol_bits < 31)
+        ++symbol_bits;
+    const bool packed = n <= 64 && symbol_bits * k <= 64;
+    const auto direct_boundary = [&](const std::vector<Word> &words) {
+        if (!packed)
+            return graph.external_neighbors(graph.make_set(words)).size();
+        const unsigned int width = static_cast<unsigned int>(symbol_bits);
+        const std::uint64_t field = (std::uint64_t{1} << width) - 1;
+        std::vector<std::uint64_t> inside;
+        inside.reserve(words.size());
+        std::vector<std::uint64_t> neighbors;
+        neighbors.reserve(words.size() * static_cast<std::size_t>(k) *
+                          static_cast<std::size_t>(n - k));
+        for (const Word &word : words) {
+            std::uint64_t code = 0;
+            std::vector<bool> used(static_cast<std::size_t>(n), false);
+            for (int p = 0; p < k; ++p) {
+                const unsigned int shift =
+                    static_cast<unsigned int>(p * symbol_bits);
+                const int symbol = word[static_cast<std::size_t>(p)];
+                code |= static_cast<std::uint64_t>(symbol) << shift;
+                used[static_cast<std::size_t>(symbol)] = true;
+            }
+            inside.push_back(code);
+            for (int p = 0; p < k; ++p) {
+                const unsigned int shift =
+                    static_cast<unsigned int>(p * symbol_bits);
+                const std::uint64_t clear = ~(field << shift);
+                for (int symbol = 0; symbol < n; ++symbol) {
+                    if (used[static_cast<std::size_t>(symbol)])
+                        continue;
+                    neighbors.push_back(
+                        (code & clear) |
+                        (static_cast<std::uint64_t>(symbol) << shift));
+                }
+            }
+        }
+        std::sort(inside.begin(), inside.end());
+        std::sort(neighbors.begin(), neighbors.end());
+        const auto end = std::unique(neighbors.begin(), neighbors.end());
+        const auto count = static_cast<std::size_t>(std::count_if(
+            neighbors.begin(), end, [&](const std::uint64_t value) {
+                return !std::binary_search(inside.begin(), inside.end(), value);
+            }));
+        return count;
+    };
     constexpr int kInf = std::numeric_limits<int>::max();
     std::array<std::vector<int>, arrangement::finite::kFamilyCount> best;
     for (auto &row : best)
@@ -963,10 +1010,7 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
                 return;
             auto &cell = best[static_cast<std::size_t>(family)]
                              [static_cast<std::size_t>(R)];
-            cell = std::min(
-                cell,
-                static_cast<int>(
-                    graph.external_neighbors(graph.make_set(words)).size()));
+            cell = std::min(cell, static_cast<int>(direct_boundary(words)));
         });
     const auto show = [](const int x) {
         return x == kInf ? std::string("-") : std::to_string(x);
