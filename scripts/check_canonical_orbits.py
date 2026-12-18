@@ -72,7 +72,7 @@ def connected(S):
     while stack:
         i = stack.pop()
         for j in range(len(S)):
-            if j not in seen and set(S[i]) & set(S[j]):
+            if j not in seen and sum(a != b for a, b in zip(S[i], S[j])) == 1:
                 seen.add(j)
                 stack.append(j)
     return len(seen) == len(S)

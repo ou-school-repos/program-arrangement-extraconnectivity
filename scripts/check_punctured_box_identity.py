@@ -14,8 +14,9 @@ for k in range(2, 11):
         if d + E(u) + E(u + 1) != k * u:
             bad += 1
             print("identity fails", k, u)
-        if u >= 1 and d <= 0 and False:
-            pass
+        if u >= 1 and d <= 0:
+            bad += 1
+            print("deficit positive for u>=1 fails", k, u, d)
         if (d == 0) != (u == 0):
             bad += 1
             print("deficit zero iff u=0 fails", k, u, d)
