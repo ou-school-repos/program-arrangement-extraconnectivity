@@ -5,6 +5,7 @@
 // subsets of {ordinary, extra, degree_aug}.  This is a reproducible arithmetic
 // diagnostic, not a proof of the graph-theoretic bounds' hypotheses.
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <fstream>
 #include <functional>
@@ -22,7 +23,43 @@
 namespace {
 using Profile = std::map<int, int>;
 using Part = std::vector<int>;
-std::uint64_t closedFormChecks = 0;
+std::uint64_t closedFormEvals = 0;
+std::uint64_t dpComparisons = 0;
+long long extraDpNanos = 0;
+long long extraClosedNanos = 0;
+bool closedOnly = false;
+
+long long nowNanos() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
+std::string partString(const Part &part) {
+    std::ostringstream out;
+    out << "(";
+    for (std::size_t i = 0; i < part.size(); ++i) {
+        if (i)
+            out << ",";
+        out << part[i];
+    }
+    out << ")";
+    return out.str();
+}
+
+[[noreturn]] void closedFormMismatch(const Part &part, int R, int P, int cap,
+                                     int e, int f0, int targetFs, int budget,
+                                     int dpMinimum, int closedMinimum,
+                                     bool a94) {
+    std::ostringstream out;
+    out << "closed-form " << (a94 ? "A(9,4) " : "")
+        << "extra allocation disagrees with Pareto DP: part="
+        << partString(part) << " R=" << R << " P=" << P << " e=" << e
+        << " cap=" << cap << " f0=" << f0 << " T=" << targetFs
+        << " budget=" << budget << " dp=" << dpMinimum
+        << " closed=" << closedMinimum;
+    throw std::runtime_error(out.str());
+}
 
 std::string readFile(const std::string &path) {
     std::ifstream in(path);
@@ -274,10 +311,53 @@ prune(const std::vector<CostMap> &maps) {
     return out;
 }
 
+using FrontierTable = std::vector<std::vector<std::pair<int, int>>>;
+
+// Shared Pareto DP builder for the small-slice extra-allocation problem.
+// Both the A(10,5) stage and the one-rung A(9,4) lift pass their stage
+// constants through `cap`, `x`, `maxFs`, and `usCap`.
+FrontierTable buildExtraFrontier(const Part &part, int P, int cap, int x,
+                                 int maxFs, int usCap, const Profile &phi) {
+    std::vector<CostMap> dp(maxFs + 1), next(maxFs + 1);
+    dp[0][0] = 0;
+    for (std::size_t i = 1; i < part.size(); ++i) {
+        for (auto &m : next)
+            m.clear();
+        int b = part[i], qcap = b * cap;
+        int maxFi = std::min(P - b, maxFs);
+        for (int fs = 0; fs <= maxFs; ++fs) {
+            for (const auto &[oldUs, oldCost] : dp[fs]) {
+                for (int fi = 0; fi <= std::min(maxFi, maxFs - fs); ++fi) {
+                    int slack = P - fi - b;
+                    int residual =
+                        std::max(0, phi.at(b) - std::min(slack, qcap));
+                    int need = std::max(0, std::min(phi.at(b), slack) - qcap);
+                    int use = std::min(x, need);
+                    int nu = std::min(usCap, oldUs + use);
+                    int cost = oldCost + residual;
+                    auto it = next[fs + fi].find(nu);
+                    if (it == next[fs + fi].end() || cost < it->second)
+                        next[fs + fi][nu] = cost;
+                }
+            }
+        }
+        dp.swap(next);
+    }
+    return prune(dp);
+}
+
 // Closed form for the small-slice allocation problem. The old DP minimizes
 // residual cost minus capped useful absorption at total incidence T.
 int extraClosedForm(const Part &part, int P, int cap, int T, int budget,
                     const Profile &phi) {
+    int totalSlack = 0;
+    for (std::size_t i = 1; i < part.size(); ++i)
+        totalSlack += P - part[i];
+    if (T < 0 || T > totalSlack)
+        throw std::runtime_error(
+            "extraClosedForm precondition T <= sum(P-b) violated: part=" +
+            partString(part) + " P=" + std::to_string(P) + " T=" +
+            std::to_string(T) + " totalSlack=" + std::to_string(totalSlack));
     int base = 0, zeroSteps = 0, usefulSteps = 0;
     for (std::size_t i = 1; i < part.size(); ++i) {
         const int b = part[i];
@@ -314,44 +394,24 @@ int extraBound(const Part &part, int R, int P, const Profile &phi) {
                         [&](int total, int a) { return total + P - a; }));
     int usCap = m0 * x + delta * f0max;
     int best = 1'000'000;
-    std::map<int, std::vector<std::vector<std::pair<int, int>>>> cache;
+    std::map<int, FrontierTable> cache;
     for (int e = 0; e <= 20; ++e) {
         int G = rootG(a0, e, phi);
         if (G < 0)
             continue;
         int cap = std::min(16, e);
-        auto itCache = cache.find(cap);
-        if (itCache == cache.end()) {
-            std::vector<CostMap> dp(maxFs + 1), next(maxFs + 1);
-            dp[0][0] = 0;
-            for (std::size_t i = 1; i < part.size(); ++i) {
-                for (auto &m : next)
-                    m.clear();
-                int b = part[i], qcap = b * cap;
-                int maxFi = std::min(P - b, maxFs);
-                for (int fs = 0; fs <= maxFs; ++fs) {
-                    for (const auto &[oldUs, oldCost] : dp[fs]) {
-                        for (int fi = 0; fi <= std::min(maxFi, maxFs - fs);
-                             ++fi) {
-                            int slack = P - fi - b;
-                            int residual =
-                                std::max(0, phi.at(b) - std::min(slack, qcap));
-                            int need =
-                                std::max(0, std::min(phi.at(b), slack) - qcap);
-                            int use = std::min(x, need);
-                            int nu = std::min(usCap, oldUs + use);
-                            int cost = oldCost + residual;
-                            auto it = next[fs + fi].find(nu);
-                            if (it == next[fs + fi].end() || cost < it->second)
-                                next[fs + fi][nu] = cost;
-                        }
-                    }
-                }
-                dp.swap(next);
+        const FrontierTable *dpPtr = nullptr;
+        if (!closedOnly) {
+            auto itCache = cache.find(cap);
+            if (itCache == cache.end()) {
+                long long t0 = nowNanos();
+                FrontierTable table =
+                    buildExtraFrontier(part, P, cap, x, maxFs, usCap, phi);
+                extraDpNanos += nowNanos() - t0;
+                itCache = cache.emplace(cap, std::move(table)).first;
             }
-            itCache = cache.emplace(cap, prune(dp)).first;
+            dpPtr = &itCache->second;
         }
-        const auto &dp = itCache->second;
         for (int f0 = 0; f0 <= f0max; ++f0) {
             int targetFs = std::max(0, qactive - f0);
             if (targetFs > maxFs)
@@ -359,17 +419,34 @@ int extraBound(const Part &part, int R, int P, const Profile &phi) {
             int bigres = std::max(0, G - (x - f0));
             int extraBudget = m0 * x + delta * f0;
             int constraint = 6 * P - R + bigres;
-            int dpMinimum = 1'000'000;
-            for (auto [us, cost] : dp[targetFs])
-                dpMinimum =
-                    std::min(dpMinimum, cost - std::min(extraBudget, us));
+            long long tClosed = nowNanos();
             const int closedMinimum =
                 extraClosedForm(part, P, cap, targetFs, extraBudget, phi);
-            ++closedFormChecks;
-            if (dpMinimum != closedMinimum)
-                throw std::runtime_error(
-                    "closed-form extra allocation disagrees with Pareto DP");
-            best = std::min(best, constraint + dpMinimum);
+            extraClosedNanos += nowNanos() - tClosed;
+            ++closedFormEvals;
+            int candidate;
+            if (closedOnly) {
+                candidate = closedMinimum;
+            } else {
+                const auto &frontier = (*dpPtr)[targetFs];
+                if (frontier.empty())
+                    throw std::runtime_error(
+                        "empty Pareto DP frontier at part=" + partString(part) +
+                        " R=" + std::to_string(R) + " P=" + std::to_string(P) +
+                        " e=" + std::to_string(e) + " f0=" +
+                        std::to_string(f0) + " T=" + std::to_string(targetFs));
+                int dpMinimum = 1'000'000;
+                for (auto [us, cost] : frontier)
+                    dpMinimum =
+                        std::min(dpMinimum, cost - std::min(extraBudget, us));
+                ++dpComparisons;
+                if (dpMinimum != closedMinimum)
+                    closedFormMismatch(part, R, P, cap, e, f0, targetFs,
+                                       extraBudget, dpMinimum, closedMinimum,
+                                       false);
+                candidate = dpMinimum;
+            }
+            best = std::min(best, constraint + candidate);
         }
     }
     return best == 1'000'000 ? -1 : best;
@@ -502,40 +579,23 @@ int extraBound83to94(const Part &part, int R, int P, const Profile &phi) {
                                                   }));
     int usCap = m0 * x + delta * f0max;
     int best = 1'000'000;
-    std::map<int, std::vector<std::vector<std::pair<int, int>>>> cache;
+    std::map<int, FrontierTable> cache;
     for (int e = 0; e <= 15; ++e) {
         int G = rootG83(a0, e, phi);
         if (G < 0)
             continue;
         int cap = std::min(15, e);
-        auto it = cache.find(cap);
-        if (it == cache.end()) {
-            std::vector<CostMap> dp(maxFs + 1), next(maxFs + 1);
-            dp[0][0] = 0;
-            for (std::size_t i = 1; i < part.size(); ++i) {
-                for (auto &m : next)
-                    m.clear();
-                int b = part[i], qcap = b * cap;
-                int maxFi = std::min(P - b, maxFs);
-                for (int fs = 0; fs <= maxFs; ++fs)
-                    for (const auto &[oldUs, oldCost] : dp[fs])
-                        for (int fi = 0; fi <= std::min(maxFi, maxFs - fs);
-                             ++fi) {
-                            int slack = P - fi - b;
-                            int residual =
-                                std::max(0, phi.at(b) - std::min(slack, qcap));
-                            int need =
-                                std::max(0, std::min(phi.at(b), slack) - qcap);
-                            int use = std::min(x, need);
-                            int nu = std::min(usCap, oldUs + use);
-                            int cost = oldCost + residual;
-                            auto jt = next[fs + fi].find(nu);
-                            if (jt == next[fs + fi].end() || cost < jt->second)
-                                next[fs + fi][nu] = cost;
-                        }
-                dp.swap(next);
+        const FrontierTable *dpPtr = nullptr;
+        if (!closedOnly) {
+            auto it = cache.find(cap);
+            if (it == cache.end()) {
+                long long t0 = nowNanos();
+                FrontierTable table =
+                    buildExtraFrontier(part, P, cap, x, maxFs, usCap, phi);
+                extraDpNanos += nowNanos() - t0;
+                it = cache.emplace(cap, std::move(table)).first;
             }
-            it = cache.emplace(cap, prune(dp)).first;
+            dpPtr = &it->second;
         }
         for (int f0 = 0; f0 <= f0max; ++f0) {
             int targetFs = std::max(0, qactive - f0);
@@ -544,8 +604,34 @@ int extraBound83to94(const Part &part, int R, int P, const Profile &phi) {
             int bigres = std::max(0, G - (x - f0));
             int budget = m0 * x + delta * f0;
             int constraint = 6 * P - R + bigres;
-            for (auto [us, cost] : it->second[targetFs])
-                best = std::min(best, constraint + cost - std::min(budget, us));
+            long long tClosed = nowNanos();
+            const int closedMinimum =
+                extraClosedForm(part, P, cap, targetFs, budget, phi);
+            extraClosedNanos += nowNanos() - tClosed;
+            ++closedFormEvals;
+            int candidate;
+            if (closedOnly) {
+                candidate = closedMinimum;
+            } else {
+                const auto &frontier = (*dpPtr)[targetFs];
+                if (frontier.empty())
+                    throw std::runtime_error(
+                        "empty A(9,4) Pareto DP frontier at part=" +
+                        partString(part) + " R=" + std::to_string(R) +
+                        " P=" + std::to_string(P) + " e=" + std::to_string(e) +
+                        " f0=" + std::to_string(f0) +
+                        " T=" + std::to_string(targetFs));
+                int dpMinimum = 1'000'000;
+                for (auto [us, cost] : frontier)
+                    dpMinimum =
+                        std::min(dpMinimum, cost - std::min(budget, us));
+                ++dpComparisons;
+                if (dpMinimum != closedMinimum)
+                    closedFormMismatch(part, R, P, cap, e, f0, targetFs, budget,
+                                       dpMinimum, closedMinimum, true);
+                candidate = dpMinimum;
+            }
+            best = std::min(best, constraint + candidate);
         }
     }
     return best == 1'000'000 ? -1 : best;
@@ -668,18 +754,31 @@ void runAblation(const Profile &phi, const std::string &label, bool showRows) {
 
 int main(int argc, char **argv) {
     try {
-        if (argc != 2) {
-            std::cerr << "usage: a105_bound_ablation REPO_ROOT\n";
+        if (argc != 2 && argc != 3) {
+            std::cerr << "usage: a105_bound_ablation REPO_ROOT "
+                         "[--closed-only]\n";
             return 2;
         }
+        if (argc == 3) {
+            if (std::string(argv[2]) != "--closed-only") {
+                std::cerr << "unknown option: " << argv[2] << "\n";
+                return 2;
+            }
+            closedOnly = true;
+        }
+        const auto startTime = std::chrono::steady_clock::now();
         Profile phi = readPhi(argv[1]);
         std::cout << "Lean profile input: low94' parsed from "
                      "A105SymbolExclusion.lean, "
                   << "phi94ext/phi94small fallback, 170 tail from "
                      "A105BootstrapWalk.lean\n";
         runAblation(phi, "Lean low94'", true);
-        std::cout << "closed-form/DP exact comparisons: " << closedFormChecks
-                  << "\n";
+        if (closedOnly)
+            std::cout << "closed-form evaluations: " << closedFormEvals
+                      << " (Pareto DP skipped)\n";
+        else
+            std::cout << "closed-form evaluations: " << closedFormEvals
+                      << ", DP comparisons: " << dpComparisons << "\n";
         Profile phi83 = readPhi83(argv[1]);
         Profile lifted = phi;
         std::cout << "\none-rung A(8,3)->A(9,4) coupled profile checks:\n";
@@ -691,8 +790,23 @@ int main(int argc, char **argv) {
             lifted[r] = std::max(lifted[r], value);
         }
         runAblation(lifted, "with one-rung profile lifts", true);
-        std::cout << "closed-form/DP exact comparisons: " << closedFormChecks
-                  << "\n";
+        if (closedOnly) {
+            std::cout << "closed-form evaluations: " << closedFormEvals
+                      << " (Pareto DP skipped)\n";
+        } else {
+            std::cout << "closed-form evaluations: " << closedFormEvals
+                      << ", DP comparisons: " << dpComparisons << "\n";
+        }
+        const auto elapsed =
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - startTime);
+        std::cout << "phase timings: extra_dp_ms="
+                  << static_cast<double>(extraDpNanos) / 1e6
+                  << " extra_closed_ms="
+                  << static_cast<double>(extraClosedNanos) / 1e6 << "\n";
+        std::cout << "elapsed_ms: " << elapsed.count() << " ("
+                  << (closedOnly ? "closed-form-only" : "DP+closed-form check")
+                  << ")\n";
     } catch (const std::exception &e) {
         std::cerr << "error: " << e.what() << "\n";
         return 1;
