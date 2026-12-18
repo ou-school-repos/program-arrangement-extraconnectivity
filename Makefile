@@ -113,6 +113,7 @@ $(SCRIPT_BINS): bin/%: scripts/%.cpp
 
 TEST_BINS := bin/test_star_sweep_checkpoint \
 	bin/test_validate_extra_cut_checkpoint bin/test_pattern_catalogue \
+	bin/test_finite_alphabet \
 	bin/test_arrangement_core bin/test_envelope_sweep
 bin/test_star_sweep_checkpoint: CXXFLAGS += -fopenmp
 bin/test_validate_extra_cut_checkpoint: CXXFLAGS += -fopenmp

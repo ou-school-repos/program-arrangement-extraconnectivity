@@ -350,9 +350,9 @@ FrontierTable buildExtraFrontier(const Part &part, int P, int cap, int x,
 // residual cost minus capped useful absorption at total incidence T.
 int extraClosedForm(const Part &part, int P, int cap, int T, int budget,
                     const Profile &phi) {
-    int totalSlack = 0;
-    for (std::size_t i = 1; i < part.size(); ++i)
-        totalSlack += P - part[i];
+    const int totalSlack =
+        std::accumulate(part.begin() + 1, part.end(), 0,
+                        [P](int total, int a) { return total + P - a; });
     if (T < 0 || T > totalSlack)
         throw std::runtime_error(
             "extraClosedForm precondition T <= sum(P-b) violated: part=" +
