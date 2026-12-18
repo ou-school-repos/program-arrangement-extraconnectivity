@@ -138,7 +138,7 @@ In every listed volume with a `Δ=0` cell, the maximum slack is attained at
 `Δ=0`; the `A(5,3)`, `R=7` scan has no `Δ=0` cell and has maximum slack `-2`.
 These computations support a small-volume pattern, not a dimension-uniform
 bound. The slope `m` is weaker: for example, the punctured radius-one star in
-`A(10,5)` has `R=25`, `Δ=33`, and `X_unbridged=204`, so `X - m Δ = 39`. The
+`A(10,5)` has `R=25`, `Δ=34` (`E(25)=54`), and `X=204`, so `X - m Δ = 34`. The
 `A(4,3)`, `R=12` maximum-collision independent-set example has `X=24`, `Δ=20`,
 and `m=1`, giving `X-mΔ=4`; it is not the boundary-minimizing complement
 closure. Any proposed collision-defect inequality must state its parameter range
@@ -178,7 +178,7 @@ regime. The Lean `slope_linear_upper_bound` gives `μ ≤ K(K-1)(4R+Δ)`-type
 control and `2X ≤ K(K-1)(4R+Δ²)`, but the dimension-uniform sharp constant is
 open.
 
-### Boundary form of the collision-defect question (computed slack)
+### Boundary form of the collision-defect question
 
 Write `m = n-k`, `E(R)` for the cube-order defect maximum and
 `base(R) = mkR - (m+1)E(R)`. The exact identity `|N(S)| = (m+1)U - kR - X` with
@@ -186,28 +186,21 @@ Write `m = n-k`, `E(R)` for the cube-order defect maximum and
 
     |N(S)| = base(R) + (m+1)Δ(S) - X(S).
 
-So a bound `X(S) <= (m+1)Δ(S) + c` is _equivalent_ to
-`|N(S)| >= base(R) - c + Δ(S)`, and in particular to
-`Φ_{n,k}(R) >= base(R) - c`. The relevant slope is `m+1`, not `m`. For the
-benchmark `(n,k,R) = (10,5,26)` the target is `X - 6Δ <= 10` (the Hamming ball
-has `Δ=0`, `X=10`, boundary `298`).
+So a bound `X(S) <= (m+1)Δ(S) + c` is _equivalent_ to `|N(S)| >= base(R) - c`
+(no extra `Δ` term), and hence to `Φ_{n,k}(R) >= base(R) - c`. The relevant
+slope is `m+1`, not `m`. The per-volume slack table above (`xtable`) measures
+exactly `max(X-(m+1)Δ)`.
 
-`./bin/arr xtable n k R` now prints, per `R`, `max(X-(m+1)Δ)` and `max(X-mΔ)`
-over all vertex-pinned sets (exact). Results:
-
-| Graph    | `R` range | max over `R` of `max(X-(m+1)Δ)` |
-| -------- | --------- | ------------------------------: |
-| `A(4,3)` | `≤ 8`     |                               0 |
-| `A(5,3)` | `≤ 7`     |                               1 |
-| `A(6,3)` | `≤ 6`     |                               2 |
-| `A(7,3)` | `≤ 5`     |                               2 |
-| `A(6,4)` | `≤ 5`     |                               1 |
-
-In every row with a `Δ=0` set, the slack equals the maximum `X` over `Δ=0` sets,
-and all `Δ>0` rows lie strictly below it. This is small-`R` evidence only: all
-scans stop well below `R = km`, so star-sized volumes (where `X - mΔ` is
-unbounded, see above) and the `A(10,5)` window are untested. Do not cite this as
-a conjecture until a scan or proof reaches that regime.
+In every scanned volume with a `Δ=0` cell, the maximum slack is attained at
+`Δ=0`, but `Δ>0` rows can tie it: in `A(6,4)`, `R=5` the folded box (`Δ=0`,
+`X=1`) and the balanced 4-leaf star (`Δ=1`, `X=4`, witness
+`0123,0124,0143,0523,5123`) both give slack 1 and boundary 24. `A(5,3)`, `R=7`
+has no `Δ=0` cell because a 7-subset of a `2×2×2` box would be needed to reach
+`D=E(7)=9`, while folded `2×2×2` boxes in `A(5,3)` hold at most 6 words; the
+best is the folded `2×3×2` prefix (`Δ≥1`, boundary 17). All scans stop well
+below `R = km`, so star-sized volumes (where `X - mΔ` is unbounded) and the
+`A(10,5)` window are untested. Do not cite this as a conjecture until a scan or
+proof reaches that regime.
 
 ## 4. Point 3: symbol-pair shifts fail unconditionally
 

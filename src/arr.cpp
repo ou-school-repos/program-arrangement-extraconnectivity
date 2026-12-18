@@ -624,12 +624,13 @@ void run_xtable(const Engine &engine, const int max_r) {
                 Entry &entry = table[{size, delta}];
                 const bool new_max_x = metrics.collisions > entry.max_x;
                 // The split components are each at most X, while every
-                // multiplicity satisfies mu <= X + 1. Skip the expensive
-                // per-vertex split unless one of those maxima can improve.
+                // multiplicity satisfies mu <= min(k, X + 1). Skip the
+                // expensive per-vertex split unless one of those maxima can
+                // improve.
                 const bool inspect_split =
                     new_max_x || metrics.collisions > entry.max_bridged ||
                     metrics.collisions > entry.max_unbridged ||
-                    metrics.collisions + 1 > entry.max_mu;
+                    std::min(engine.k(), metrics.collisions + 1) > entry.max_mu;
                 if (inspect_split) {
                     const auto split =
                         engine.collision_split(chosen, new_max_x);
