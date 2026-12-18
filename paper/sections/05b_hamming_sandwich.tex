@@ -51,8 +51,10 @@ subtracting the $Rk$ incidences from vertices of $S$ yields
 For a finite family of sets, twice the excess incidence count is at most the
 ordered pair-overlap count: an element of multiplicity $t$ contributes
 $2(t-1)\leq t(t-1)$. Applied to the coordinate boundaries, this gives
-$2X(S)$ no larger than the ordered overlap count. The global witness-pair
-charging injection bounds that count by $2(R^2-R)$, hence
+$2X(S)$ no larger than the ordered overlap count. The global injection of ordered overlaps into ordered source pairs with an
+orientation bit, formalized as \texttt{coordinate\_ordered\_overlap\_le\_global\_bound}
+(via \texttt{tagged\_coordinate\_overlaps\_card\_le}) in
+\texttt{ArrangementExtraconnectivity.lean}, bounds that count by $2(R^2-R)$, hence
 $X(S)\leq R(R-1)$. Substitution gives
 \[
  |N(S)|\geq(Rk-E(R))(m+1)-Rk-R(R-1),
@@ -93,3 +95,44 @@ profile estimate only: deriving $\kappa_g$ additionally requires proving
 that deleting a candidate boundary gives the required component sizes and
 that every admissible extra cut is controlled by such a component. No such
 reduction is asserted here.
+
+\subsection{The exact \texorpdfstring{\(k=2\)}{k=2} profile and extra-connectivity}\label{subsec:k2-exact}
+
+The special case \(k=2\) is now completely solved in Lean for every alphabet
+size \(n\ge2\) and every volume.  Put
+\[
+G(t)=\left\lfloor\frac{t^2}{4}\right\rfloor,\qquad
+s^*(R)=\min\{s\in\mathbb N:4R\le s^2\},\qquad
+\operatorname{rectBoundary}(n,s)=(n-1)s-2G(s).
+\]
+Then, for every \(n\ge2\):
+\begin{itemize}
+\item for \(R\le G(n)\),
+  \[
+    \Phi_{n,2}(R)+R+G(s^*(R))=(n-1)s^*(R);
+  \]
+\item for \(G(n)<R\le n(n-1)\), with \(R'=R+1-n\),
+  \[
+    \Phi_{n,2}(R)+R+G(s^*(R'))
+      =(n-1)\bigl(s^*(R')+1\bigr);
+  \]
+\item for \(g+1\le G(n)\),
+  \[
+    \kappa_g(A(n,2))
+      =\left(\min\{\operatorname{rectBoundary}(n,s^*(g+1)),
+                    \operatorname{rectBoundary}(n,n)\}\right)_{\mathbb N},
+  \]
+  while for \(g\ge G(n)\) no \(g\)-extra cut exists and
+  \(\kappa_g(A(n,2))=\top\).
+\end{itemize}
+These statements are formalized as
+\texttt{boundary\_\allowbreak profile\_\allowbreak two\_\allowbreak small},
+\texttt{boundary\_\allowbreak profile\_\allowbreak two\_\allowbreak large},
+\texttt{kappa\_\allowbreak two\_\allowbreak formula}, and
+\texttt{kappa\_\allowbreak two\_\allowbreak top}.  The maximum defect, maximum collision count, and
+slope threshold at \(k=2\) also have exact closed forms
+(\texttt{maxRealizedDefect\_\allowbreak two\_\allowbreak general},
+\texttt{collisionMax\_\allowbreak two\_\allowbreak general},
+\texttt{slopeThreshold\_\allowbreak two\_\allowbreak general}), and the square case
+\(R=a^2\) gives the clean values \(D_{\max}=2a^2-2a\), \(C_{\max}=0\), and
+\(\mu^*(2,a^2)=a(a+1)/2\).

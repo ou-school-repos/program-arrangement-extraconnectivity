@@ -13,6 +13,18 @@ symbols in each, fixing all remaining coordinates, and taking every injective
 combination of those choices.  Thus a $d$-box has $2^d$ vertices.
 \end{definition}
 
+\noindent\textbf{Status.} Theorem~\ref{thm:fracture} is formalized
+unconditionally in Lean in \texttt{FractureGap.lean} as
+\texttt{power\_\allowbreak of\_\allowbreak two\_\allowbreak fracture\_\allowbreak gap}, and its ladder consequence as
+\texttt{power\_\allowbreak of\_\allowbreak two\_\allowbreak ladder\_\allowbreak unconditional}. Its arithmetic input,
+Lemma~\ref{lem:fracture-arith}, is proved for all $d$ in equivalent additive
+form as \texttt{partition\_gap\_arith} in \texttt{FractureArith.lean}. The
+defect-fiber inequality used below follows from the proved exact
+slice-defect recurrence in Lean. Lemma~\ref{lem:box-rigidity} is used only in
+the expository proof below; the Lean proof closes the two-slice case directly
+with the slice recurrence and a separate box-intersection bound, so box
+rigidity is not an additional hypothesis.
+
 \begin{lemma}[Box rigidity]\label{lem:box-rigidity}
 If $B$ is a $d$-box and $w\notin B$, then $w$ shares at most one coordinate
 root with $B$.  If $B$ and $B'$ are distinct $d$-boxes, then
@@ -20,7 +32,9 @@ $|B\cap B'|\le 2^{d-1}$.
 \end{lemma}
 
 \begin{lemma}[Power-of-two partition gap]\label{lem:fracture-arith}
-Let $h=2^{d-1}$.  For every non-balanced partition of $2^d$,
+Let $h=2^{d-1}$.  For every partition of $2^d$ into at least two positive parts other than the
+balanced partition $(h,h)$ (the \emph{non-balanced} partitions; for $(h,h)$
+equality holds with value $\Eseq(2^d)$),
 
 \[
 \sum_i \Eseq(a_i)+2^d-\max_i a_i
@@ -51,6 +65,11 @@ D(S)\le \Eseq(2^d)-(d-1).
 Thus the intermediate values
 $\Eseq(2^d)-d+2,\ldots,\Eseq(2^d)-1$ are impossible.
 \end{theorem}
+
+\noindent The \emph{defect-fiber inequality} used below is the assertion
+that if $S$ is sliced in a coordinate into nonempty fibers of sizes $a_i$, then
+$D(S)\le\sum_i\Eseq(a_i)+|S|-\max_i a_i$. It follows from the exact
+slice-defect recurrence formalized in Lean; it is not an additional hypothesis.
 
 \begin{proof}
 Induct on $d$.  Slice $S$ in a coordinate with at least two nonempty
@@ -106,8 +125,8 @@ distinction between defect and internal edge count.
 
 The topological funnel discussion in Section~\ref{sec:funnel} should therefore
 be read as a program of conjectures and finite diagnostics except for the
-power-of-two gap theorem. The proven statements used by the paper include the defect
-upper bound, the exact boundary identities, the power-of-two fracture theorem,
-and the conditional restricted-boundary composition; the near-full secondary
-gap remains conjectural.
+power-of-two fracture theorem. The proven statements used by the paper include
+the defect upper bound, the exact boundary identities, the power-of-two
+fracture gap and equality theorem, and the conditional restricted-boundary
+composition; the near-full secondary gap remains conjectural.
 Continuity and the remaining equality classification stay open.

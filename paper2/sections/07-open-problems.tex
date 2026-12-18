@@ -1,0 +1,199 @@
+\section{Open problems}
+\label{sec:p2-frontiers}
+
+The results above leave four active problems. They are not peripheral
+directions: each asks for a specific strengthening of the proved theory, and
+each has a concrete formal or computational starting point.
+
+\begin{problem}[Dimension-uniform slope stability]
+For each fixed dimension $K$, the paper proves
+$\mu^*(K,R)=\Theta_K(R)$. Can the constants be made independent of $K$?
+The diagonal lower scale suggests the sharper candidate
+\[
+  \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right).
+\]
+The current proof sums a two-coordinate overlap estimate over coordinate
+pairs. This loses dimension factors because it counts roots independently
+without accounting for agreement on their shared $K-2$ coordinates.
+The constant in such a bound cannot be $1$: the three points $(0,1)$,
+$(2,3)$, $(4,5)$ of $A(6,2)$ have $X=6$ and $\Delta=2$, so
+$2X=12>3\log_2 4+4$. A candidate consistent with exhaustive small cases and
+local searches is $2X\le\frac43\bigl(R\lceil\log_2R\rceil+\Delta^2\bigr)$.
+These are search observations, not certified extremal bounds. Such a bound
+would give a dimension-uniform $O(R\log R)$ estimate. A one-slice
+telescoping route through the potential $\mathrm{CL}(R)=R\lceil\log_2R\rceil$
+was also tested: single-star sets with $R=K+1$ are symmetric across all
+coordinates, so their best-coordinate and averaged step ratios coincide. They
+refute the candidates $\mathrm{STEP}_{LG}\le2$, $\mathrm{STEP}_{BL}\le2$,
+and $\mathrm{STEP}_{CL}\le4/3$ (the $K=32,R=33$ star gives ratios
+$9.590$, $10.333$, and $31/19$), while the $C=2$ one-slice candidate for
+$\mathrm{CL}$ is not crossed on the tested range. This is evidence against
+those step inequalities, not a proof of a replacement step bound. Up to the
+ternary band no logarithm is needed: every set with defect $E(R)$,
+$R\le3\cdot2^{K-1}$, has $3X\le2R$.
+\end{problem}
+
+\paragraph{A proved semi-cube plateau theorem.}
+For $K\ge3$, a closed semi-cube
+\[
+  M=(s+1)^i s^{K-i},\qquad 0\le i<K,
+\]
+and $0\le d<s$, the Lean development proves
+\[
+ \sigma_K(M-d)=\sigma_K(M),\qquad C_{\max}(K,M-d)=(K-1)d.
+\]
+At large slack $m\ge(MK)^4$ it also proves
+\[
+ \Phi_{K+m,K}(M-d)=\Phi_{K+m,K}(M)+d,
+ \qquad
+ \kappa_{M-s}=\cdots=\kappa_{M-1}=(m+1)\sigma_K(M)-MK.
+\]
+These are formalized in \texttt{Semicube\allowbreak List.lean},
+\texttt{Semicube\allowbreak Box.lean}, and
+\texttt{Semicube\allowbreak Kappa.lean}. For $K=2$,
+the plateau follows separately from the exact rectangle formula in
+\texttt{Semicube\allowbreak Kappa\allowbreak Two.lean}. The open
+collision problem is global: determine $C_{\max}(K,R)$ for arbitrary $R$
+above the ternary range, where the mixed-box fiber identity shows that
+orientation matters.
+
+\begin{problem}[Finite-alphabet isoperimetry and extra connectivity]
+Determine the boundary profile $\Phi_{n,K}(R)$ and extra-connectivity
+$\kappa_g(A(n,K))$ when injectivity couples coordinates, in particular when
+$n<KR$. The frozen-alphabet projection theorem gives an exact answer only
+when coordinate symbols can be encoded in disjoint classes; it does not
+provide a compression theorem for general $A(n,K)$. Computer-assisted values
+for $g\le6$ are reported in the literature only above dimension thresholds
+$k\ge23,30,37$ (for $g=4,5,6$, with $n-k\ge3$) and do not give a
+dimension-uniform finite-alphabet theorem. A general solution should
+identify the right finite-alphabet slice state, including overlap between the
+projection pool and symbols used in each slice, prove a sharp recurrence or a
+substitute, and characterize equality. The exact slice identities and
+mixed-box fiber formula in this paper provide constraints for such a theory,
+but do not yet determine the finite-alphabet profile.
+\end{problem}
+
+\begin{problem}[The general finite-alphabet Hamming--Star envelope]
+Let $H_{n,k}(r)=(rk-E(r))(n-k)-C(r)$ be the Hamming-ball profile, where $E(r)$
+counts the ones in the binary expansions of $0,\dots,r-1$ and $C(r)$ is its
+collision count, and let $d=\min(k,n-k)$. The Hamming-ball upper bound is proved
+for every $3\le k<n$ with $g+1\le2^d$ (\texttt{kappa\_le\_general\_min} in
+\texttt{GeneralKappaUpper.lean}):
+\[
+  \kappa_g(A(n,k))\le\min_{g+1\le r\le2^d}H_{n,k}(r).
+\]
+The cut is $N(S_r)$ for the cube-order initial segment $S_r$, the standard
+neighborhood-separator construction, which Xu, Lin, Zhou, and Hsieh also use
+for arrangement graphs~\cite[Theorems~1--3]{xu2016arrangement}. What needed
+proof is that no component outside $N[S_r]$ is small; a breadth-first search
+over $482$ small triples $(n,k,r)$ found none before we had the argument.
+For $n\ge k+2$, give coordinate $p$ a
+pool of one or two symbols so that $S_r$ lives inside the pools, and call the
+vertices with at least two coordinates outside their pools the core. The core
+misses $N[S_r]$, every other vertex outside $N[S_r]$ reaches it in at most two
+moves, and the core is connected: push all coordinates out of their pools, then
+set them one at a time to a fixed cyclic shift of the pool symbols. No
+induction on $r$ is needed. In the star graph $n=k+1$ the ball has at most two
+points, and each point outside $N[S_r]$ keeps a neighbor outside it.
+The same pair $N(S),N[S]$ drives the diagnosability results of Xu et al., who
+obtain $t_g=\kappa_g+g$ for $g\le3$~\cite[Theorems~4--6]{xu2016arrangement}.
+In the binary range, combining the formal PMC bridge with the unconditional
+exact $\kappa_g$ theorem gives $t_g(A(n,k))=\kappa_g(A(n,k))+g$ for every
+non-plateau volume $g+1\le2^k$ ($g+1\ne2^k-1$) at large slack and vertex
+count, including arbitrarily large $g$ and the cube volume $g=2^k-1$
+(\texttt{exact\_diagnosability\_binary\_nonplateau}). At the plateau volume
+$g=2^k-2$ the value jumps to $t_g(A(n,k))=\kappa_g(A(n,k))+g+1$
+(\texttt{exact\_diagnosability\_binary\_plateau\_jump}): no set of size
+$2^k-1$ or $2^{k+1}-2$ has boundary as small as $\kappa_g$, and the cube $Q_k$
+gives the matching indistinguishable pair.
+
+The literal equality $\kappa_g(A(n,k))=\min_{g+1\le r\le2^d}H_{n,k}(r)$ holds
+for $k=2$ for every $n$, but it is \emph{false for every $k\ge6$}: at
+$(n,g)=(2k,k^2)$ the full star is smaller than every Hamming candidate in the
+range. The Lean proof shows that the Hamming profile increases through
+$2^k-1$ and that its sole final cube-completion drop still leaves
+$H_{2k,k}(2^k)>H_{2k,k}(k^2+1)$, while the star boundary is smaller. The base
+instance $(n,k,g)=(11,6,30)$ demonstrates the gap: the closed radius-one star
+$S$ centered at any vertex has size $|S|=1+6\cdot5=31=g+1$ and external
+boundary
+\[
+  |N(S)|=\frac12 k(k-1)m(m+1)=\frac12\cdot6\cdot5\cdot5\cdot6=450,
+\]
+whereas $\min\{H_{11,6}(31),H_{11,6}(32)\}=\min\{476,480\}=476$. The outer
+region is connected and large, so $N(S)$ is a valid $30$-extra cut and
+$\kappa_{30}(A(11,6))\le450<476$. In general, the full star gives
+$\kappa_g(A(n,k))\le\binom{k}{2}(n-k)(n-k+1)$ for $g\le k(n-k)$; these bounds
+and the refutation are formalized in \texttt{StarPhaseTransition.lean} and
+\texttt{FullStarBasic.lean}. This is the finite-alphabet phase transition:
+near cube order, paying a linear projection penalty $(m+1)\Delta(S)$ is
+dominated when $X(S)$ is linear, but at finite alphabet a star unlocks
+quadratic cross-collisions $X(S)=\Theta(r^2)$ and can beat the Hamming ball.
+The open problem is the \emph{lower envelope} over binary cube-order sets,
+stars, and mixed-box/high-collision configurations---equivalently, the
+critical-slack threshold $m_{\mathrm{crit}}(k,g)$ above which cube-order
+projections beat every high-collision configuration. In particular, pure
+Hamming optimality remains open for $3\le k\le5$, with the benchmark
+$(n,k,g)=(10,5,25)$, where the Hamming value is $298$ and the full star gives
+$300$, as the sharp boundary case.
+\end{problem}
+
+\begin{problem}[The $A(10,5)$ benchmark]
+Hamming balls give
+$\kappa_{25}(A(10,5))\le298$. Prove the matching lower bound, which requires
+$\Phi_{10,5}(r)\ge298$ on the remaining window $26\le r\le28$. This is a finite
+benchmark for the general finite-alphabet program, not a substitute for it.
+Related isoperimetric structure on the transposition graph of $S_n$ is studied
+by Ellis--Filmus--Friedgut ~\cite{ellis2017lowdegree}; the partial-permutation
+constraint in $A(10,5)$ requires additional control.
+
+The unconditional heavy/light cascade in \texttt{SliceCascade.lean} uses
+thresholds $14\to36\to107$ and proves that every fault set
+$F\subseteq A(10,5)$ with $|F|\le297$ leaves a component whose complement
+has at most $60$ vertices. Thus the extra-connectivity lower bound follows if
+$\Phi_{10,5}(r)\ge298$ on the surviving profile window
+(\texttt{kappa25\_A105\_ge\_298\_of\_profile\_window}). A further formal
+consequence of the $A(9,4)$ cascade is $\Phi_{9,4}(r)\ge107$ for
+$22\le r\le1512$.
+
+The window has now been certified and shrunk in Lean. The exact two-branch
+identity for the plain slice recursion is proved in
+\texttt{A105Window\allowbreak Bootstrap.lean}
+(\texttt{plainBoundListFull\_\allowbreak eq\_\allowbreak two\_\allowbreak branch}),
+exposing its piecewise-linear pool dependence. Building on this, the pruned
+slice-shape walk in \texttt{A105BootstrapWalk.lean} proves in the kernel that
+\[
+  \Phi_{8,3}(r)\ge45,\qquad \Phi_{9,4}(r)\ge170\quad(27\le r\le60),
+\]
+and
+\[
+  \Phi_{10,5}(r)\ge298\qquad(33\le r\le60).
+\]
+Plain recursion alone leaves $26\le r\le32$. The volumes $30$, $31$ and $32$
+follow from one further constraint. Let $P$ be the projection pool and
+$Q_{s_0}$ a slice. A pool word using the symbol $s_0$ is not in $Q_{s_0}$, so
+there are at most $\lvert P\rvert-\lvert Q_{s_0}\rvert$ such words, while each
+vertex of another slice supplies $K$ distinct words that use $s_0$, avoid its
+slice symbol, and are the vertex itself or one of its neighbors. Hence every
+other occupied slice keeps at least
+$K-(\lvert P\rvert-\lvert Q_{s_0}\rvert)$ boundary words outside the pool
+(\texttt{symbol\_exclusion}, for general $N,K$). Applied first at
+$A(8,3)\to A(9,4)$ it raises $\Phi_{9,4}$ on volumes $19$ to $26$, for example
+to $\Phi_{9,4}(23)\ge165$ and $\Phi_{9,4}(24)\ge168$; applied again at
+$A(9,4)\to A(10,5)$ it gives $\Phi_{10,5}(r)\ge298$ for $30\le r\le32$. The
+volume $29$ closes under the joint pool-frequency bound: writing $f_{s_0}$ for
+the pool words that use $s_0$, such a word lies in a secondary slice rather than
+$Q_{s_0}$, so coupling $f_{s_0}$ into the vertical leakage of $Q_{s_0}$ and into
+the symbol-exclusion floor of every other occupied slice raises
+$\Phi_{9,4}(22)$ from $159$ to $161$ and gives $\Phi_{10,5}(29)\ge298$
+(\texttt{A105FrequencyCoupled.lean}). Hence
+$\kappa_{25}(A(10,5))\ge298$ reduces to the window $26\le r\le28$
+(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_28}). There $106$ slice shapes
+still fail the plain-plus-symbol-exclusion bound on that window
+(\texttt{src/a105\_bound\_ablation.cpp}). No spectral-tail argument beyond
+this window is needed for the cascade reduction.
+\end{problem}
+
+These problems meet at the slicing framework. A dimension-uniform bound on
+slice overlap would sharpen slope stability, while finite-alphabet
+slice-resilience estimates address the injectivity obstruction absent from
+the frozen grid model.

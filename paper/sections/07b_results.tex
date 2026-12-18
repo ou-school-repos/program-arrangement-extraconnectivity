@@ -7,7 +7,7 @@ $A(10,5)$, $R = 26$.  The strict inequality
 $\SliceBoundary{} < \StarBoundary{}$ is an exact, order-independent statement:
 both numbers are the cardinalities of the external-boundary sets of fixed
 induced subgraphs.  It is one explicit counterexample to the claim that the
-canonical Star construction is always optimal; it does not identify a universal
+Star construction is always optimal; it does not identify a universal
 crossover threshold. The comparison is governed by the full-Star parameters
 $(m,j)$; this finite
 crossover is not a universal threshold at $m\ge5$ and does not establish Star
@@ -42,26 +42,30 @@ branch has been saturated, so the marginal boundary cost stays high.
 	\label{fig:trace}
 \end{figure}
 
-\subsection{CP-SAT certification}\label{subsec:cert}
+\subsection{CP-SAT diagnostic (no certified lower bound)}\label{subsec:cert}
 
-The crossover supplies an upper bound; a lower bound requires an exhaustive
-certificate.  Appendix~\ref{app:computational} gives the Boolean encoding:
+The crossover supplies an upper bound; a lower bound would require an exhaustive
+certificate, which we do not have.  Appendix~\ref{app:computational} gives the Boolean encoding:
 binary variables $x_v, y_v$ per vertex, the volume constraint, and the boundary
 implication, solved with the OR-Tools CP-SAT engine under an explicit symmetry
 pin.  Because $A(10,5)$ is vertex-transitive, fixing one vertex in the subset
 loses no minimum --- every $26$-subset is automorphic to one containing the
-pinned vertex, and boundary size is invariant under automorphisms --- so the
-certified floor is \emph{global}:
+pinned vertex, and boundary size is invariant under automorphisms --- so a
+verified floor on the pinned search would transfer to all subsets.
+
+The only complete diagnostic run available ended with status \texttt{UNKNOWN},
+found no incumbent, and internally raised its objective bound to
+$\CPBestBound{}$ after $3606.62$ seconds.  This is a solver-reported dual bound,
+not a proof: the program emits neither an UNSAT certificate nor a checkable
+clause database, and the log is a local run record rather than a checked-in
+artifact.  We therefore assert no lower bound.  The proved statement is only
+the explicit upper bound
 \[
-	|\extbd(S)| \ge \CertFloor{} \quad\text{for every } S \text{ with } |S| = 26,
+	\min_{|S| = 26} |\extbd(S)| \le \SliceBoundary{},
 \]
-and the true optimum is bracketed as
-\[
-	\CertFloor{} \le \min_{|S| = 26} |\extbd(S)| \le \SliceBoundary{}.
-\]
-We do not claim more: the search cutoff of $\HuntTarget{}$ (one below the
-slice) has so far produced no feasible witness, so $\HuntTarget{}$ remains a
-search target rather than a certified upper bound.
+witnessed by the $26$-element slice.  The search cutoff of $\HuntTarget{}$ (one
+below the slice) has so far produced no feasible witness, so $\HuntTarget{}$
+remains a search target rather than a certified upper bound.
 
 \begin{remark}[Annealing corroboration]
 Starting from the Hamming ball, a connected boundary-preserving

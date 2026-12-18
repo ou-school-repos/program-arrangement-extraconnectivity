@@ -95,11 +95,13 @@ meta
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+buildinfo.tex
+*.pdf
+*.ots
 
 # xournalpp
 *.xopp
 *.png
-*.pdf
 
 # images
 *.jp*g
@@ -228,3 +230,7 @@ dmypy.json
 *.diff
 *.patch
 *.log
+
+# Lean build artifacts written beside sources
+proofs/Arrangement/*.olean
+proofs/Arrangement/*.ilean

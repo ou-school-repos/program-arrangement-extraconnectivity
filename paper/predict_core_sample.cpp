@@ -58,7 +58,7 @@ template <typename SymT> static std::vector<Vertex<SymT>> build_hamming_ball() {
     return verts;
 }
 
-// -- Formula computation via construction -- O(R^3) --------------------
+// -- Formula computation via construction -- O(R^4 * log R) ------------
 
 template <typename SymT>
 static std::pair<int64_t, int64_t>
@@ -121,7 +121,7 @@ compute_formula(const std::vector<Vertex<SymT>> &verts) {
     return {nk1, constant};
 }
 
-// -- Brute-force verification -- O(R^3 * log R) -------------------------
+// -- Brute-force verification -- O(R^4 * log R) -------------------------
 
 template <typename SymT>
 static int64_t brute_force_neighbors(const std::vector<Vertex<SymT>> &verts,

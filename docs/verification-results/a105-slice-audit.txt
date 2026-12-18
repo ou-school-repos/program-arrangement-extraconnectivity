@@ -1,0 +1,96 @@
+Profiles parsed directly from Lean definitions.
+A(10,5), R=26 plain-bound audit (Lean phi94ext)
+closedTargetsAll entries: 1673
+omitted shapes: 88
+omitted shapes with no sub-298 feasible state: 0
+sub-298 feasible (shape,P) states: 461
+weakest states (bound, partition, P, deficit):
+  244  (21,1,1,1,1,1)  P=21  deficit=54
+  249  (21,1,1,1,1,1)  P=22  deficit=49
+  254  (21,1,1,1,1,1)  P=23  deficit=44
+  258  (22,1,1,1,1)  P=22  deficit=40
+  259  (20,2,1,1,1,1)  P=20  deficit=39
+  259  (20,2,1,1,1,1)  P=21  deficit=39
+  259  (21,1,1,1,1,1)  P=24  deficit=39
+  259  (21,2,1,1,1)  P=21  deficit=39
+  263  (20,2,1,1,1,1)  P=22  deficit=35
+  263  (21,2,1,1,1)  P=22  deficit=35
+  263  (22,1,1,1,1)  P=23  deficit=35
+  264  (21,1,1,1,1,1)  P=25  deficit=34
+  265  (20,1,1,1,1,1,1)  P=20  deficit=33
+  265  (20,1,1,1,1,1,1)  P=21  deficit=33
+  265  (20,1,1,1,1,1,1)  P=22  deficit=33
+
+A(9,4) middle-range plain-bound check (Lean phi83better)
+  R=27 min=173 at (20,2,1,1,1,1,1), P=20
+  R=28 min=177 at (16,8,1,1,1,1), P=16
+  R=29 min=181 at (22,1,1,1,1,1,1,1), P=22
+  R=30 min=186 at (22,2,2,1,1,1,1), P=22
+  R=31 min=190 at (16,12,1,1,1), P=16
+  R=32 min=189 at (16,12,1,1,1,1), P=16
+  R=33 min=195 at (16,13,1,1,1,1), P=16
+  R=34 min=197 at (16,14,1,1,1,1), P=16
+  R=35 min=199 at (16,16,1,1,1), P=16
+  R=36 min=198 at (16,16,1,1,1,1), P=16
+  R=37 min=205 at (17,16,1,1,1,1), P=17
+  R=38 min=208 at (17,17,1,1,1,1), P=17
+states checked with P<=31: 1141567
+arithmetic threshold 149: PASS (finite arithmetic only; Lean proof still required)
+
+A(9,4) middle-range two-piece envelope check
+envelope <= phi83better on 1..22: PASS
+phi(1)=15, phi(2)=24, phi(q)=2q+26 for q>=3
+states checked: 1141567, overall minimum=157 at R=27 (12,12,1,1,1), P=12
+threshold 149: PASS (finite arithmetic only; Lean proof still required)
+
+A(9,4) R=27..33 check with no child-profile assumption above 26
+  R=27 min=135 at (27), P=27 below 173
+  R=28 min=134 at (27,1), P=27 below 173
+  R=29 min=133 at (27,2), P=27 below 173
+  R=30 min=132 at (27,2,1), P=27 below 173
+  R=31 min=131 at (27,2,2), P=27 below 173
+  R=32 min=130 at (27,2,2,1), P=27 below 173
+  R=33 min=129 at (27,2,2,2), P=27 below 173
+
+Recursive plain lower profiles above the certified tables
+A(7,2) R=27..33: 9 8 7 6 5 4 3
+A(8,3) R=27..33: 81 80 83 84 85 85 87
+  A(9,4) R=27 min=173 at (20,2,1,1,1,1,1), P=20
+  A(9,4) R=28 min=177 at (16,8,1,1,1,1), P=16
+  A(9,4) R=29 min=181 at (22,1,1,1,1,1,1,1), P=22
+  A(9,4) R=30 min=186 at (23,1,1,1,1,1,1,1), P=23
+  A(9,4) R=31 min=190 at (24,1,1,1,1,1,1,1), P=24
+  A(9,4) R=32 min=189 at (16,12,1,1,1,1), P=16
+  A(9,4) R=33 min=194 at (24,2,2,2,1,1,1), P=24
+
+A(10,5) post-cascade arithmetic window (Lean phi94ext)
+  R=27 compatible states=2267 sub-298=275 min=257 at (22,1,1,1,1,1), P=22
+  R=28 compatible states=2065 sub-298=159 min=267 at (23,1,1,1,1,1), P=23
+  R=29 compatible states=1714 sub-298=98 min=277 at (24,1,1,1,1,1), P=24
+  R=30 compatible states=1606 sub-298=38 min=282 at (24,1,1,1,1,1,1), P=24
+  R=31 compatible states=1363 sub-298=10 min=283 at (25,1,1,1,1,1,1), P=25
+  R=32 compatible states=1121 sub-298=4 min=292 at (26,1,1,1,1,1,1), P=26
+  R=33 compatible states=888 sub-298=0 min=311 at (26,2,2,1,1,1), P=26
+  R=34 compatible states=685 sub-298=0 min=328 at (16,16,1,1), P=16
+  R=35 compatible states=463 sub-298=0 min=341 at (17,17,1), P=17
+  R=36 compatible states=304 sub-298=0 min=348 at (19,16,1), P=19
+  R=37 compatible states=196 sub-298=0 min=353 at (20,16,1), P=20
+  R=38 compatible states=163 sub-298=0 min=355 at (21,16,1), P=21
+  R=39 compatible states=119 sub-298=0 min=368 at (20,19), P=20
+  R=40 compatible states=126 sub-298=0 min=370 at (20,20), P=20
+  R=41 compatible states=92 sub-298=0 min=373 at (21,20), P=21
+  R=42 compatible states=60 sub-298=0 min=372 at (21,21), P=21
+
+General linear-envelope sharpness check (small cases)
+states checked: 276180
+minimum slack (exact - analytic): 0
+states with sharp equality: 205295
+largest positive gap: 48 at R=12 first-part=8 P=12
+arithmetic soundness: PASS (Lean theorem gives the inequality)
+
+A(9,4) R=27..38 piecewise-envelope analytic bound
+envelope pointwise check on 1..22: PASS
+absorption refinement on checked states: PASS (0 failures)
+states checked (P<=31): 1163563
+analytic minimum: 157 at R=27 (12,12,1,1,1), P=12 (exact plainBound with envelope there: 157; with phi83better: 177)
+threshold 149: PASS (finite arithmetic only; Lean proof still required)

@@ -4,8 +4,9 @@
 	We denote the set $\{1, 2, \dots, m\}$ by $[m]$.
 \end{definition}
 
-\begin{definition}[Arrangement Graph]
-The arrangement graph $A(n,k)$ has vertex set $V = \{f:[k]\hookrightarrow[n]\}$.
+\begin{definition}[Arrangement Graph]\label{def:arrangement}
+The arrangement graph $A(n,k)$ \cite{day1992arrangement} has vertex set
+$V = \{f:[k]\hookrightarrow[n]\}$.
 Distinct vertices $u,v$ are adjacent, written $u\sim v$, when there is a
 position $p\in[k]$ such that $u_q=v_q$ for every $q\neq p$ and
 $v_p\notin\{u_q:q\in[k]\}$. Equivalently, two injective $k$-tuples are
@@ -72,21 +73,30 @@ of this spine; it is not a definition of the full Star for arbitrary volume.
 \end{definition}
 
 \begin{definition}[Binary Hypercube Slice]\label{def:slice}
-Partition the $n$ symbols into $k$ disjoint pairs $P_1,\dots,P_k$ and allow
-coordinate $i$ to draw only from $P_i$.  The $2^k$ resulting injective tuples
-induce a subgraph isomorphic to the Boolean hypercube $Q_k$: two such tuples
+Let $d\le k$ with $2d\le n$.  Partition $2d$ of the symbols into disjoint pairs
+$P_1,\dots,P_d$, fix the remaining $k-d$ coordinates to $k-d$ further distinct
+symbols (this requires $n\ge k+d$), and allow coordinate $i\le d$ to draw only
+from $P_i$.  The $2^d$ resulting injective tuples
+induce a subgraph isomorphic to the Boolean hypercube $Q_d$: two such tuples
 differ in exactly one coordinate precisely when their binary labels have
 Hamming distance $1$.  The \emph{binary slice} $\mathcal{C}_R$ of size $R$ is
-the subgraph induced by the first $R$ of these tuples in binary order.
+the subgraph induced by the first $R$ of these tuples in binary order, with
+$d=\lceil\log_2 R\rceil$ (a truncated $d$-dimensional Hamming ball in a
+partial slice).  The \emph{full} slice $Q_k$ is the case $d=k$, which needs
+$n\ge 2k$; the partial slice with $d<k$ is what is used when $n<2k$.  For
+instance, the Hamming-ball competitor (boundary $476$) in the $A(11,6)$, $R=31$
+example is the partial slice with $d=5$ and one coordinate fixed; the competing
+full Star of boundary $450$ there is not a slice.
 \end{definition}
 
 \begin{proposition}[Star--slice crossover at $A(10,5)$]\label{prop:crossover}
 At $A(10,5)$ and $R = 26$,
 \[
-	|\extbd(S_{26})| = \StarBoundary{}, \qquad
+	|\extbd(S_{5})| = \StarBoundary{}, \qquad
 	|\extbd(\mathcal{C}_{26})| = \SliceBoundary{},
 \]
-so the canonical Star is not a boundary-minimizing $26$-element subset.
+where $S_5$ is the full Star of size $1+5\cdot 5=26$; it is not a
+boundary-minimizing $26$-element subset.
 \end{proposition}
 
 Both values are the external-boundary cardinalities of fixed induced subgraphs
@@ -103,7 +113,7 @@ two constants that arise from building the ball vertex by vertex.
 
 \begin{definition}[Hamming Ball and its Constants]\label{def:constants}
 The \emph{lexicographic Hamming Ball} $\mathrm{HB}_R$ consists of the first $R$
-vertices in colexicographic (binary) order. When vertex $i$ $(i \ge 1)$ joins
+vertices in lexicographic/numeric (binary) order. When vertex $i$ $(i \ge 1)$ joins
 $\mathrm{HB}_{i}$, it occupies the $d_i = \lceil \log_2(i+1) \rceil$-th
 dimension level of the embedding hypercube and therefore interacts with exactly
 $d_i$ coordinates of the existing ball, of which $\mathrm{popcount}(i)$ are
@@ -115,8 +125,9 @@ in $\mathrm{HB}_{i}$, creating an internal (defect) link.
 		\Eseq(R)   & = \sum_{i=0}^{R-1} \mathrm{popcount}(i)                         &  & \text{(cumulative binary weight, OEIS A000788 \cite{oeis_A000788})}, \label{eq:eseq} \\
 		\Cconst(R) & = (R-1) + \sum_{i=1}^{R-1} \lceil \log_2(i+1) \rceil - \Eseq(R) &  & \text{(boundary correction constant)}. \label{eq:cconst-def}
 	\end{align}
-The quantity $\Eseq(R)$ is the maximum defect achievable by any $R$-element
-subset (Theorem~\ref{thm:defect}), and $\Cconst(R)$ is the correction in the
+The quantity $\Eseq(R)$ is a universal upper bound on the defect of any
+$R$-element subset (Theorem~\ref{thm:defect}), attained by $\mathrm{HB}_R$
+whenever the Hamming ball embeds, and $\Cconst(R)$ is the correction in the
 boundary of the Hamming-ball candidate (Proposition~\ref{prop:hb-eval}), satisfying
 $\Cconst(R) = \Eseq(R) + X(\mathrm{HB}_R)$ by construction, where $X$ denotes
 the cross-collision count (defined formally in Section~\ref{sec:defect}).

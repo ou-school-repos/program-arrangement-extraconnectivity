@@ -273,7 +273,7 @@ entropy of the root-distribution (fiber sizes) at coordinate $p$ and
 $S(V')=\sum_p H_p(V')$, the conjecture that the Hamming Ball minimizes
 $S(V')$ --- the entropy analogue of Theorem~\ref{thm:defect} --- is
 false already at $R=3$ in $A(5,3)$ (exhaustively checked over all
-$487{,}635$ subsets at $R\le4$): the true minimizer
+$523{,}686$ subsets of size at most $4$): the true minimizer
 $\{(0,1,2),(0,1,3),(0,1,4)\}$ achieves $S=3.17$ against the Hamming
 Ball's $S=3.42$, while having a \emph{larger} boundary ($12$ vs.\ $11$)
 --- the functional does not merely miss the exact staircase, it
@@ -390,13 +390,17 @@ is the non-vacuous form of the aggregation bound called for in the
 paragraph above, now stated with the direct-adjacency terms the
 earlier framing was missing.
 
-One direction of this closes unconditionally. Writing $X$ for the
-number of direct cross-edges between $F_a$ and $F_b$ and $D(S)$ for
-the internal-edge count (defect) of a subset $S$, edge double-counting
-gives $D(V')=D(F_a)+D(F_b)+X$ for any disjoint split. Combined with
-$D(S)\le\Eseq(|S|)$ for every subset (proved unconditionally by strong
+One ingredient of this is unconditional. Writing $X$ for the
+number of direct cross-edges between $F_a$ and $F_b$ and $E(S)$ for
+the internal-edge count of a subset $S$, edge double-counting
+gives $E(V')=E(F_a)+E(F_b)+X$ for any disjoint split. (This is the edge
+count, which differs from the root defect $D(S)=|S|k-U(S)$: a triangle on one
+line has three edges but defect $2$. The conversion of this identity into a
+statement about $D$ and the bound $D\le\Eseq$ below is not justified by edge
+counting alone and is left as an open step.) Combined with
+$D(S)\le\Eseq(|S|)$ (a bound on defect, not on $E$) for every subset (proved unconditionally by strong
 induction on $R$, no tightness hypothesis, in the Lean development's
-\texttt{sum\_unique\_roots\_lower\_bound}), this gives
+\texttt{sum\_unique\_roots\_lower\_bound}), this would give, if cross-edges are counted by defect rather than by edges,
 $X\le\Eseq(c_a+c_b)-D(F_a)-D(F_b)$ for any disjoint split, and
 $X\le\Delta\Eseq:=\Eseq(c_a+c_b)-\Eseq(c_a)-\Eseq(c_b)$ specifically
 when both fibers are themselves tight and Hamming-ball-isomorphic in

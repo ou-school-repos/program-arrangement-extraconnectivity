@@ -3,8 +3,9 @@
 // Three-tier prediction:
 //   1. O(R)         — analytical: A000788 coefficient + cumulative-zeros
 //   constant
-//   2. O(R^3)       — construction: Hamming ball + formula computation
-//   3. O(R^3 log R) — verification: brute-force neighbor enumeration (R ≤ 260)
+//   2. O(R^4 log R) — construction: Hamming ball + formula computation
+//   3. O(R^4 log R) — verification: brute-force neighbor enumeration (R ≤ 260)
+//   (both carry a factor K = Θ(R) for vertex sorting/deduplication)
 //
 // Note on the R ≤ 260 verification cap: brute_force_neighbors's final
 // deduplicated neighbor count is itself Theta(R^3) (see

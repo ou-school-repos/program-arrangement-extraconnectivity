@@ -1,0 +1,130 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{accsupp}
+\usepackage{etoolbox}
+\usepackage[colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\AtBeginEnvironment{thebibliography}{\raggedright}
+
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric,
+decorations.pathreplacing}
+
+% -- Preprint watermark ---------------------------------------------------
+\usepackage{eso-pic}
+\newcommand{\nocopytext}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
+\AddToShipoutPictureBG{%
+  \put(\LenToUnit{0.5\paperwidth},\LenToUnit{0.955\paperheight}){%
+\makebox(0,0){\nocopytext{\textcolor{gray!25}{\large\textit{Preprint --- not
+peer reviewed}}}}%
+  }%
+  \put(\LenToUnit{0.5\paperwidth},\LenToUnit{0.04\paperheight}){%
+\makebox(0,0){\nocopytext{\textcolor{gray!25}{\large\textit{Preprint --- not
+peer reviewed}}}}%
+  }%
+}
+
+% -- Non-copyable page numbers ---------------------------------------------
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\nocopytext{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\pagestyle{plain}
+
+% -- Theorems --------------------------------------------------------------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Open problem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newcommand{\N}{\mathbb N}
+\newcommand{\sig}{\sigma}
+\newcommand{\E}{E}
+\newcommand{\bd}{\partial}
+\newcommand{\kappaextra}{\kappa}
+
+% -- Title -----------------------------------------------------------------
+\makeatletter
+\newcommand{\subtitle}[1]{%
+  \g@addto@macro\@title{\par\vspace{0.35em}{\large\normalfont #1}}%
+}
+\makeatother
+\title{Toward a general theory of extra-connectivity in $A(n,k)$}
+\subtitle{All-Volume Defect, Extra-Connectivity, and Slope Stability\ in Arrangement Graphs}
+\author{%
+  Shane Jaroch \\
+  % \small Independent Researcher \\
+  \small \href{mailto:sjjaroch@oakland.edu}{\texttt{sjjaroch@oakland.edu}}
+}
+\date{\today}
+
+% -- PDF metadata / provenance ---------------------------------------------
+\providecommand{\PaperCommit}{unknown}
+\InputIfFileExists{buildinfo.tex}{}{}
+\hypersetup{
+  pdftitle={All-Volume Defect, Extra-Connectivity, and Slope Stability in Arrangement Graphs},
+  pdfauthor={Shane Jaroch},
+  pdfsubject={Preprint built from commit \PaperCommit},
+  pdfkeywords={arrangement graphs, extra-connectivity, isoperimetric inequalities, projection defect, Hamming cube}
+}
+\pdfinfo{/SourceCommit (\PaperCommit)}
+
+% -- Begin document --------------------------------------------------------
+\begin{document}
+\maketitle
+
+% -- Abstract --------------------------------------------------------------
+\begin{abstract}
+We study the external vertex boundary of subsets of the arrangement graph
+$A(n,K)$, whose vertices are injective $K$-words over an $n$-symbol alphabet.
+Our results connect this finite-alphabet problem to projection minimization in
+the integer grid, then use exact slice and collision identities to obtain
+large-slack extra-connectivity formulas. We formalize the Lev--Rudnev
+projection theorem and its partition inequality, obtaining the exact maximum
+root defect at every volume. We also determine the maximum-defect collision
+count through the binary and ternary ranges, prove exact large-slack
+$\kappa_g$ formulas there, and establish linear slope stability for each
+fixed dimension. An exact weighted fiber identity explains why mixed boxes
+produce orientation effects beyond the ternary range. The paper closes with
+several active boundaries of the theory: a dimension-uniform slope estimate,
+global collision optimization beyond the ternary range, and finite-alphabet
+lower bounds including $A(10,5)$.
+\end{abstract}
+
+% -- Main sections ---------------------------------------------------------
+\input{sections/01-introduction}
+\input{sections/02-projection-defect}
+\input{sections/03-fracture-collisions}
+\input{sections/04-extra-connectivity}
+\input{sections/05-mixed-boxes}
+\input{sections/06-slope}
+\input{sections/07-open-problems}
+
+% -- Lean 4 section --------------------------------------------------------
+\section*{Lean 4 proofs}
+The formal statements are maintained in the theorem ledger
+\texttt{proofs/\allowbreak Arrangement/\allowbreak Claims.lean}; checked declarations are audited by
+\texttt{proofs/\allowbreak Arrangement/\allowbreak ProofAudit.lean}. The corresponding Lean modules
+are identified in each section. Computations cited below are reproducible
+checks and are not used as substitutes for the stated proofs.
+
+% -- Citations -------------------------------------------------------------
+\section*{AI assistance}
+The code, proofs, hypothesis generation and testing, and proofreading were assisted by the
+following AI models: Gemini 4 Carbon/Neon/Deep Think, Claude Opus 5.5 + Fable 5.2, GPT-6 + GPT-5.6,
+and DeepSeek V4.1.
+
+The use of proprietary tree-search harnesses, automated Lean feedback loops, and multi-agent
+verification further accelerated this work, particularly hypothesis generation and testing,
+as well as research procurement, selecting relevant materials, and their Lean formalization.
+
+\bibliographystyle{plain}
+\bibliography{../paper/references}
+
+\end{document}
