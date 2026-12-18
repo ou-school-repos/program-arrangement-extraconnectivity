@@ -161,8 +161,9 @@ int layer(int a, int d, bool inside) {
     }
     return best;
 }
-int layer83(int a, int d) {
-    int l1 = 15 - d, t = a - 1 - d;
+int layer83(int a, int d, bool inside = true) {
+    int l1 = inside ? 15 - d : (d > 0 ? 1 : 0);
+    int t = inside ? a - 1 - d : a - d;
     if (t < 0 || t >= static_cast<int>(O3_83.size()))
         return -1;
     int best = 1'000'000;
@@ -463,6 +464,133 @@ int rungBound83to94(int R, const Profile &phi) {
     return best;
 }
 
+int rootG83(int a, int e, const Profile &phi) {
+    int best = 1'000'000;
+    if (e <= a - 1) {
+        int v = layer83(a, e);
+        if (v >= 0)
+            best = std::min(best, std::max(phi.at(a), v));
+    }
+    if (e <= a) {
+        int v = layer83(a, e, false);
+        if (v >= 0)
+            best = std::min(best, std::max(phi.at(a), v));
+        else if (e <= 6)
+            best = std::min(best, phi.at(a));
+    }
+    if (e <= 6)
+        best = std::min(best, phi.at(a));
+    return best == 1'000'000 ? -1 : best;
+}
+
+int ordinaryBound83to94(const Part &part, int R, int P, const Profile &phi) {
+    int best = 1'000'000, x = P - part[0];
+    if (x < 0 || R > 6 * P)
+        return -1;
+    for (int e = 0; e <= 15; ++e) {
+        int G = rootG83(part[0], e, phi);
+        if (G < 0)
+            continue;
+        std::vector<int> caps{x};
+        for (std::size_t i = 1; i < part.size(); ++i)
+            caps.push_back(part[i] * std::min(15, e) + x);
+        int v = incidenceBound(part, R, P, phi, caps, G, 9, 3);
+        if (v >= 0)
+            best = std::min(best, v);
+    }
+    return best == 1'000'000 ? -1 : best;
+}
+
+int extraBound83to94(const Part &part, int R, int P, const Profile &phi) {
+    int a0 = part[0], x = P - a0, s = static_cast<int>(part.size());
+    if (x < 0 || R > 6 * P)
+        return -1;
+    int quota = 3 * P;
+    int qactive = std::max(0, quota - (9 - s) * P);
+    int r = s - 1;
+    int m0 = std::max(0, std::min(r, 5) - 1);
+    int m1 = std::max(0, std::min(r, 6) - 1);
+    int delta = m1 - m0;
+    int f0max = std::min(x, quota);
+    int maxFs = std::min(qactive, std::accumulate(part.begin() + 1, part.end(),
+                                                  0, [&](int total, int b) {
+                                                      return total + P - b;
+                                                  }));
+    int usCap = m0 * x + delta * f0max;
+    int best = 1'000'000;
+    std::map<int, std::vector<std::vector<std::pair<int, int>>>> cache;
+    for (int e = 0; e <= 15; ++e) {
+        int G = rootG83(a0, e, phi);
+        if (G < 0)
+            continue;
+        int cap = std::min(15, e);
+        auto it = cache.find(cap);
+        if (it == cache.end()) {
+            std::vector<CostMap> dp(maxFs + 1), next(maxFs + 1);
+            dp[0][0] = 0;
+            for (std::size_t i = 1; i < part.size(); ++i) {
+                for (auto &m : next)
+                    m.clear();
+                int b = part[i], qcap = b * cap;
+                int maxFi = std::min(P - b, maxFs);
+                for (int fs = 0; fs <= maxFs; ++fs)
+                    for (const auto &[oldUs, oldCost] : dp[fs])
+                        for (int fi = 0; fi <= std::min(maxFi, maxFs - fs);
+                             ++fi) {
+                            int slack = P - fi - b;
+                            int residual =
+                                std::max(0, phi.at(b) - std::min(slack, qcap));
+                            int need =
+                                std::max(0, std::min(phi.at(b), slack) - qcap);
+                            int use = std::min(x, need);
+                            int nu = std::min(usCap, oldUs + use);
+                            int cost = oldCost + residual;
+                            auto jt = next[fs + fi].find(nu);
+                            if (jt == next[fs + fi].end() || cost < jt->second)
+                                next[fs + fi][nu] = cost;
+                        }
+                dp.swap(next);
+            }
+            it = cache.emplace(cap, prune(dp)).first;
+        }
+        for (int f0 = 0; f0 <= f0max; ++f0) {
+            int targetFs = std::max(0, qactive - f0);
+            if (targetFs > maxFs)
+                continue;
+            int bigres = std::max(0, G - (x - f0));
+            int budget = m0 * x + delta * f0;
+            int constraint = 6 * P - R + bigres;
+            for (auto [us, cost] : it->second[targetFs])
+                best = std::min(best, constraint + cost - std::min(budget, us));
+        }
+    }
+    return best == 1'000'000 ? -1 : best;
+}
+
+Profile liftPhi94OneRung(const Profile &phi83) {
+    Profile lifted;
+    for (int R = 1; R <= 26; ++R) {
+        int best = 1'000'000;
+        Part cur;
+        enumerateParts(R, R, 9, cur, [&](const Part &part) {
+            int firstP = std::max(part[0], (R + 5) / 6);
+            for (int P = firstP; P <= R; ++P) {
+                int base = std::max(plainBound(part, R, P, phi83),
+                                    coupledBound83to94(part, R, P, phi83));
+                int ob = ordinaryBound83to94(part, R, P, phi83);
+                int eb = extraBound83to94(part, R, P, phi83);
+                int db = degreeAugBound83to94(part, R, P, phi83);
+                best = std::min(best, std::max({base, ob, eb, db}));
+            }
+        });
+        if (best == 1'000'000)
+            throw std::runtime_error("no feasible A(9,4) lift at R=" +
+                                     std::to_string(R));
+        lifted[R] = best;
+    }
+    return lifted;
+}
+
 struct State {
     int R = 0;
     Part part;
@@ -569,8 +697,9 @@ int main(int argc, char **argv) {
         Profile phi83 = readPhi83(argv[1]);
         Profile lifted = phi;
         std::cout << "\none-rung A(8,3)->A(9,4) coupled profile checks:\n";
+        Profile rung = liftPhi94OneRung(phi83);
         for (int r : {18, 20, 22}) {
-            int value = rungBound83to94(r, phi83);
+            int value = rung.at(r);
             std::cout << "  Phi94(" << r << ") lower bound " << value
                       << " (existing low94'=" << phi.at(r) << ")\n";
             lifted[r] = std::max(lifted[r], value);

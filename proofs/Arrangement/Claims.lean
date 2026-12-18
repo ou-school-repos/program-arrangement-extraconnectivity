@@ -1031,14 +1031,14 @@ by `Arrangement.power_of_two_fracture_gap`, so the ladder holds with no
 assumption beyond the slack inequality. -/
 theorem power_of_two_ladder_unconditional
     {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
-    (hB : IsBox d B) (hcard : B.card = 2 ^ d)
+    (hB : PaperLevel.IsBox d B) (hcard : B.card = 2 ^ d)
     (hslack : 2 ^ d * 2 ^ d - 2 ^ d < max 1 (d - 1) * (n - k + 1)) :
     (∀ S : Finset (ArrVertex n k), S.card = 2 ^ d →
         external_neighbors B ≤ external_neighbors S) ∧
       boundary_profile (2 ^ d) n k = external_neighbors B ∧
       boundary_profile (2 ^ d) n k + (n - k + 1) * E_seq (2 ^ d) =
         2 ^ d * k * (n - k) :=
-  power_of_two_ladder Arrangement.power_of_two_fracture_gap hnk hB hcard hslack
+  Arrangement.power_of_two_ladder_unconditional hnk hB hcard hslack
 
 /-- **Slice-recursion upper bound on the maximum defect.** -/
 theorem defect_le_Fk {K : ℕ} {n : ℕ} (S : Finset (ArrVertex n K)) :

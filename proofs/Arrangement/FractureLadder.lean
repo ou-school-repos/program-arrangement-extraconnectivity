@@ -84,3 +84,24 @@ theorem power_of_two_ladder (hgap : PowerOfTwoFractureGap)
 
 
 end Arrangement.Claims
+
+namespace Arrangement
+
+open Arrangement.Claims.PaperLevel
+
+/-- **Power-of-two ladder, unconditionally.** The fracture gap is discharged
+by `Arrangement.power_of_two_fracture_gap`, so the ladder holds with no
+assumption beyond the slack inequality. -/
+theorem power_of_two_ladder_unconditional
+    {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
+    (hB : Claims.PaperLevel.IsBox d B) (hcard : B.card = 2 ^ d)
+    (hslack : 2 ^ d * 2 ^ d - 2 ^ d < max 1 (d - 1) * (n - k + 1)) :
+    (∀ S : Finset (ArrVertex n k), S.card = 2 ^ d →
+        external_neighbors B ≤ external_neighbors S) ∧
+      boundary_profile (2 ^ d) n k = external_neighbors B ∧
+      boundary_profile (2 ^ d) n k + (n - k + 1) * E_seq (2 ^ d) =
+        2 ^ d * k * (n - k) :=
+  Arrangement.Claims.power_of_two_ladder Arrangement.power_of_two_fracture_gap
+    hnk hB hcard hslack
+
+end Arrangement

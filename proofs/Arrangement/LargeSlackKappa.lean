@@ -2,7 +2,6 @@ import Arrangement.BaseConnectivity
 import Arrangement.EdgeCollision
 import Arrangement.BoxKappaUpper
 import Arrangement.FractureLadder
-import Arrangement.Claims
 import Arrangement.CubeClosureArithmetic
 
 /-!
@@ -137,7 +136,7 @@ lemma box_profile_ge {n' k d : ℕ} (hk : 2 ≤ k) (hd : 1 ≤ d)
         calc m + 1 = 1 * (m + 1) := by ring
           _ ≤ _ := Nat.mul_le_mul_right _ this
       omega
-    exact ((Claims.power_of_two_ladder_unconditional hnK hB hcard hslack).1 V (by omega))
+    exact ((Arrangement.power_of_two_ladder_unconditional hnK hB hcard hslack).1 V (by omega))
   · refine set_bound (by omega) hB hcard hnK V r hVr (by omega) ?_
     rw [hnm]
     have h16 : 16 * (r * r) ≤ B0 ^ 4 := by
@@ -228,7 +227,7 @@ theorem kappa_pow_two_exact {n' k d : ℕ} (hk : 2 ≤ k) (hd : 1 ≤ d)
           calc m + 1 = 1 * (m + 1) := by ring
             _ ≤ _ := Nat.mul_le_mul_right _ this
         omega
-      exact ((Claims.power_of_two_ladder_unconditional hnK hB hcard hslack).1 V (by omega))
+      exact ((Arrangement.power_of_two_ladder_unconditional hnK hB hcard hslack).1 V (by omega))
     · refine set_bound (by omega) hB hcard hnK V r hVr (by omega) ?_
       rw [hnm]
       have h16 : 16 * (r * r) ≤ B0 ^ 4 := by
