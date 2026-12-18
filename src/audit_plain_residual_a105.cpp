@@ -106,11 +106,26 @@ std::set<Target> parse_closed_targets(const std::string &source) {
     const std::size_t end = source.find("]\n", start + marker.size());
     if (end == std::string::npos)
         throw std::runtime_error("cannot delimit closedTargetsAll");
-    const std::string block = source.substr(start, end - start);
-    const std::regex row(R"(\((\d+),\s*\[([0-9,\s]+)\]\))");
+    const std::size_t entries_start = start + marker.size();
+    const std::string block = source.substr(entries_start, end - entries_start);
+    const std::regex row(
+        R"(\(\s*(\d+)\s*,\s*\[\s*([0-9]+(?:\s*,\s*[0-9]+)*)?\s*\]\s*\))");
     std::set<Target> result;
+    std::size_t cursor = 0;
+    bool first_entry = true;
     for (std::sregex_iterator it(block.begin(), block.end(), row), last;
          it != last; ++it) {
+        const std::size_t match_start =
+            static_cast<std::size_t>(it->position());
+        const std::string gap = block.substr(cursor, match_start - cursor);
+        const std::string separator =
+            std::regex_replace(gap, std::regex(R"(^\s+|\s+$)"), "");
+        if ((first_entry && !separator.empty()) ||
+            (!first_entry && separator != ","))
+            throw std::runtime_error("invalid separator in closedTargetsAll: " +
+                                     gap);
+        first_entry = false;
+        cursor = match_start + static_cast<std::size_t>(it->length());
         const int largest = std::stoi((*it)[1].str());
         std::vector<int> sizes;
         std::istringstream values((*it)[2].str());
@@ -124,6 +139,8 @@ std::set<Target> parse_closed_targets(const std::string &source) {
         if (!result.emplace(largest, std::move(sizes)).second)
             throw std::runtime_error("duplicate closedTargetsAll entry");
     }
+    if (block.substr(cursor).find_first_not_of(" \t\r\n") != std::string::npos)
+        throw std::runtime_error("unparsed trailing text in closedTargetsAll");
     if (result.empty())
         throw std::runtime_error("no closedTargetsAll entries parsed");
     return result;
