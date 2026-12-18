@@ -59,6 +59,8 @@ VertexSet punctured_star(const Graph &graph) {
     return graph.make_set(words);
 }
 
+VertexSet hamming_ball(const Graph &graph, int volume);
+
 void test_punctured_star_collision_examples() {
     {
         const Graph graph(7, 4);
@@ -80,6 +82,18 @@ void test_punctured_star_collision_examples() {
         require(metrics.cross_collisions - 5 * (54 - metrics.defect) == 34,
                 "A(10,5) punctured star has Delta=34 and X-m Delta=34");
     }
+    {
+        const Graph graph(11, 6);
+        const auto metrics = graph.metrics(punctured_star(graph));
+        // k=6, m=5: Delta=E(30)-D=71-24=47, X-(m+1)Delta=305-282=23.
+        require(metrics.size == 30 && metrics.defect == 24 &&
+                    metrics.cross_collisions == 305 &&
+                    metrics.external_boundary == 451,
+                "A(11,6) punctured star has R=30, D=24, X=305, boundary=451");
+        require(graph.metrics(hamming_ball(graph, 30)).external_boundary == 468 &&
+                    metrics.external_boundary < 468,
+                "A(11,6) R=30: punctured star (451) beats Hamming ball (468)");
+    }
 }
 
 void test_even_permutation_set_a43() {
@@ -92,12 +106,15 @@ void test_even_permutation_set_a43() {
             for (std::size_t j = i + 1; j < permutation.size(); ++j)
                 inversions += permutation[i] > permutation[j] ? 1 : 0;
         if (inversions % 2 == 0)
-            even_words.emplace_back(permutation.begin(), permutation.begin() + 3);
+            even_words.emplace_back(permutation.begin(),
+                                    permutation.begin() + 3);
     } while (std::next_permutation(permutation.begin(), permutation.end()));
     const auto metrics = graph.metrics(graph.make_set(even_words));
     require(metrics.size == 12 && metrics.defect == 0 &&
-                metrics.cross_collisions == 24 && metrics.external_boundary == 12,
-            "A(4,3) even-permutation class has R=12, D=0 (Delta=E(12)=20), X=24, boundary=12");
+                metrics.cross_collisions == 24 &&
+                metrics.external_boundary == 12,
+            "A(4,3) even-permutation class has R=12, D=0 (Delta=E(12)=20), "
+            "X=24, boundary=12");
 }
 
 void test_single_fiber_collision_formula() {
@@ -143,15 +160,15 @@ void test_single_fiber_collision_formula() {
                     found_matching = true;
                     break;
                 }
-            } while (std::next_permutation(permutation.begin(),
-                                           permutation.end()));
+            } while (
+                std::next_permutation(permutation.begin(), permutation.end()));
             require(found_matching, "single-fiber derangement exists");
             const auto metrics = graph.metrics(graph.make_set(words));
             const int predicted = r * (r - 1) - overlap;
-            require(metrics.cross_collisions ==
-                        static_cast<std::size_t>(predicted),
-                    "single-fiber collision formula for m=" +
-                        std::to_string(m) + ", R=" + std::to_string(r));
+            require(
+                metrics.cross_collisions == static_cast<std::size_t>(predicted),
+                "single-fiber collision formula for m=" + std::to_string(m) +
+                    ", R=" + std::to_string(r));
         }
     }
 }
@@ -440,8 +457,11 @@ void test_complement_closure_a43() {
 // base(5)=m k R-(m+1)E(5)=40-15=25, so |N|=25+3*1-4=24.
 void test_a64_r5_star_slack_tie() {
     const Graph graph(6, 4);
-    const auto metrics = graph.metrics(graph.make_set(
-        {{0, 1, 2, 3}, {0, 1, 2, 4}, {0, 1, 4, 3}, {0, 5, 2, 3}, {5, 1, 2, 3}}));
+    const auto metrics = graph.metrics(graph.make_set({{0, 1, 2, 3},
+                                                       {0, 1, 2, 4},
+                                                       {0, 1, 4, 3},
+                                                       {0, 5, 2, 3},
+                                                       {5, 1, 2, 3}}));
     require(metrics.size == 5 && metrics.defect == 4 &&
                 metrics.cross_collisions == 4 &&
                 metrics.external_boundary == 24,
