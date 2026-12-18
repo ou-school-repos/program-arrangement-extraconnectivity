@@ -8,7 +8,11 @@
 // Usage: ./slice_defect_recursion KMAX RMAX   (prints F_K(R) and E_seq(R))
 #include <bits/stdc++.h>
 using namespace std;
-int main(int, char **argv) {
+int main(int argc, char **argv) {
+    if (argc != 3 || atoi(argv[1]) < 1 || atoi(argv[2]) < 0) {
+        fprintf(stderr, "usage: %s KMAX RMAX (KMAX>=1, RMAX>=0)\n", argv[0]);
+        return 2;
+    }
     int KM = atoi(argv[1]), RM = atoi(argv[2]);
     vector<vector<long>> F(KM + 1, vector<long>(RM + 1, 0));
     for (int R = 1; R <= RM; R++)

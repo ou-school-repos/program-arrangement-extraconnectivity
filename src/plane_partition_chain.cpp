@@ -4,58 +4,13 @@
 // finds Umin, pass 2 collects the optimal plane partitions, then a DP finds
 // chain-reachable ones. Build: g++ -O2 -std=c++17 -o plane_partition_chain
 // src/plane_partition_chain.cpp Usage: ./plane_partition_chain RMAX
+#include "plane_partition_enumerator.hpp"
 #include <bits/stdc++.h>
 using namespace std;
-typedef vector<vector<int>> PP;
+typedef PlanePartition PP;
 int RMAX;
 vector<long> best;
 vector<set<PP>> opt;
-bool collect = false;
-PP cur;
-void rec(int tot, long foot, long sumFirst, long row0sum) {
-    if (tot > 0) {
-        long U = foot + sumFirst + row0sum;
-        if (!collect)
-            best[tot] = min(best[tot], U);
-        else if (U == best[tot])
-            opt[tot].insert(cur);
-    }
-    int budget = RMAX - tot;
-    if (budget <= 0 || cur.empty())
-        return;
-    const vector<int> prev = cur.back();
-    vector<int> row;
-    function<void(int, int, int)> gen = [&](int pos, int sum, int lastv) {
-        if (!row.empty()) {
-            cur.push_back(row);
-            rec(tot + sum, foot + (long)row.size(), sumFirst + row[0], row0sum);
-            cur.pop_back();
-        }
-        if (pos >= (int)prev.size())
-            return;
-        int hi = min(lastv, prev[pos]);
-        for (int v = 1; v <= hi && sum + v <= budget; v++) {
-            row.push_back(v);
-            gen(pos + 1, sum + v, v);
-            row.pop_back();
-        }
-    };
-    gen(0, 0, INT_MAX);
-}
-void first(int sum, vector<int> &r0) {
-    if (!r0.empty()) {
-        long s0 = accumulate(r0.begin(), r0.end(), 0L);
-        cur.assign(1, r0);
-        rec(sum, r0.size(), r0[0], s0);
-        cur.clear();
-    }
-    int lastv = r0.empty() ? RMAX : r0.back();
-    for (int v = 1; v <= lastv && sum + v <= RMAX; v++) {
-        r0.push_back(v);
-        first(sum + v, r0);
-        r0.pop_back();
-    }
-}
 // remove one removable cell (a corner); returns all PPs obtained
 vector<PP> removals(const PP &p) {
     vector<PP> out;
@@ -78,15 +33,20 @@ vector<PP> removals(const PP &p) {
         }
     return out;
 }
-int main(int, char **argv) {
-    RMAX = atoi(argv[1]);
+int main(int argc, char **argv) {
+    if (argc != 2 || (RMAX = atoi(argv[1])) < 1) {
+        fprintf(stderr, "usage: %s RMAX (RMAX>=1)\n", argv[0]);
+        return 2;
+    }
     best.assign(RMAX + 1, LONG_MAX);
-    vector<int> r0;
-    first(0, r0);
-    collect = true;
+    enumerate_plane_partitions(RMAX, [&](const PP &, int tot, long U) {
+        best[tot] = min(best[tot], U);
+    });
     opt.assign(RMAX + 1, {});
-    r0.clear();
-    first(0, r0);
+    enumerate_plane_partitions(RMAX, [&](const PP &p, int tot, long U) {
+        if (U == best[tot])
+            opt[tot].insert(p);
+    });
     vector<set<PP>> reach(RMAX + 1);
     reach[1] = opt[1];
     int firstFail = -1;

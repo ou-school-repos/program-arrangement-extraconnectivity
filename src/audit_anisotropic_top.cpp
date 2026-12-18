@@ -1,6 +1,8 @@
-// Exhaustive check of the first anisotropic max-defect collision tie-break.
-// In A(42,3), use a 3x2x{0,1} box and append a 2-point third slice.
-// Enumerate every 2-subset of the 3x2 pool and report its defect/collisions.
+// Restricted-family diagnostic for the first anisotropic max-defect collision
+// tie-break (NOT a full certificate; the general tie-break remains open).
+// In A(42,3), use a fixed 3x2x{0,1} box and append a 2-point third slice.
+// Enumerate every 2-subset of the 3x2 pool (15 pairs, this family only) and
+// report its defect/collisions.
 #include <algorithm>
 #include <array>
 #include <iostream>

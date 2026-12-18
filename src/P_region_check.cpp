@@ -31,7 +31,11 @@ void decomp(int n, ll m, ll &K, int &i, ll &M) {
             return;
         }
 }
-int main(int, char **argv) {
+int main(int argc, char **argv) {
+    if (argc != 3 || atoi(argv[1]) < 2 || atoi(argv[2]) < 1) {
+        fprintf(stderr, "usage: %s NMAX HMAX (NMAX>=2, HMAX>=1)\n", argv[0]);
+        return 2;
+    }
     int NM = atoi(argv[1]), HM = atoi(argv[2]);
     int MM = 4000;
     sg.assign(NM + 1, vector<ll>(MM + 2, 0));
@@ -51,36 +55,60 @@ int main(int, char **argv) {
         {
             set<ll> cs;
             int d = N - 1;
-            for (ll K = 1; K <= 60; K++)
+            for (ll K = 1; ipow(K, d) <= MM; K++)
                 for (int i = 0; i < d; i++) {
                     ll v = ipow(K + 1, i) * ipow(K, d - i);
-                    if (v <= 400)
+                    if (v <= MM)
                         cs.insert(v);
                 }
             cl.assign(cs.begin(), cs.end());
         }
-        long viol = 0;
+        long viol = 0, skipped = 0, checked = 0, noFail = 0, failBeyond = 0;
         ll minViolOverF = LLONG_MAX;
         for (size_t k = 0; k + 1 < cl.size(); k++) {
             ll I = cl[k], F = cl[k + 1] - I;
             for (int H = 1; H <= HM; H++) {
+                // The scan covers D <= MM - H*I; the claim needs D <= H*F.
+                if (H * (I + F) > MM) {
+                    skipped++;
+                    continue;
+                }
+                checked++;
+                bool anyFail = false;
                 for (ll D = 0; H * I + D <= MM; D++) {
                     ll lhs = sg[N][H * I + D],
                        rhs = I + H * sg[N - 1][I] + (D > 0 ? sg[N - 1][D] : 0);
                     if (lhs > rhs) { // first violation in D for this (I,H)
-                        viol++;
-                        if (D <= H * F)
+                        anyFail = true;
+                        minViolOverF = min(minViolOverF, D - H * F);
+                        if (D <= H * F) {
+                            viol++;
                             printf("BAD N=%d I=%lld F=%lld H=%d: first failing "
                                    "D=%lld <= H*F=%lld\n",
                                    N, I, F, H, D, H * F);
-                        minViolOverF = min(minViolOverF, D - H * F);
+                        } else {
+                            failBeyond++;
+                        }
                         break;
                     }
                 }
+                if (!anyFail)
+                    noFail++;
             }
         }
-        printf("N=%d: (I,H) pairs with a failing D: %ld; min (firstFail - H*F) "
-               "= %lld  [>0 means P holds for all D<=H*F]\n",
-               N, viol, minViolOverF);
+        printf("N=%d: (I,H) pairs fully checked for D<=H*F: %ld; violations: "
+               "%ld; holds: %ld (first failure beyond H*F: %ld, no failure "
+               "through scan MM-H*I: %ld)",
+               N, checked, viol, checked - viol, failBeyond, noFail);
+        if (minViolOverF != LLONG_MAX)
+            printf("; min (firstFail - H*F) over pairs with a failure = %lld",
+                   minViolOverF);
+        else
+            printf("; no failing D observed");
+        if (skipped)
+            printf("  (%ld (I,H) pairs skipped: H*(I+F) exceeds scan MM=%d; "
+                   "D<=H*F not checked)",
+                   skipped, MM);
+        printf("\n");
     }
 }

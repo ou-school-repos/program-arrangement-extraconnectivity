@@ -14,6 +14,12 @@ vector<vector<int>> verts; // id -> tuple
 map<vector<int>, int> idOf;
 vector<vector<int>> nbr; // adjacency
 int main(int argc, char **argv) {
+    if (argc < 4 || argc > 5 || atoi(argv[1]) < 1 ||
+        atoi(argv[2]) < atoi(argv[1]) || atoi(argv[3]) < 1) {
+        fprintf(stderr, "usage: %s K N RMAX [UCAP] (1<=K<=N, RMAX>=1)\n",
+                argv[0]);
+        return 2;
+    }
     K = atoi(argv[1]);
     N = atoi(argv[2]);
     int RMAX = atoi(argv[3]);
@@ -91,6 +97,11 @@ int main(int argc, char **argv) {
             "R=%d sets=%zu Umin=%ld minBdAtUmin=%ld minBd=%ld (at U=%ld) %s\n",
             R, level.size(), umin, bAtUmin, bmin, uAtBmin,
             bmin == bAtUmin ? "OK" : "VIOLATION: min boundary not at min U");
+        if (UCAP != LONG_MAX)
+            printf(
+                "  [restricted to kept sets with U<=%ld; verdict/minBd cover "
+                "only those]\n",
+                UCAP);
         fflush(stdout);
         if (R == RMAX)
             break;

@@ -31,7 +31,11 @@ void decomp(int n, ll m, ll &K, int &i, ll &M) {
             return;
         }
 }
-int main(int, char **argv) {
+int main(int argc, char **argv) {
+    if (argc != 3 || atoi(argv[1]) < 1 || atoi(argv[2]) < 1) {
+        fprintf(stderr, "usage: %s DMAX RMAX (DMAX>=1, RMAX>=1)\n", argv[0]);
+        return 2;
+    }
     int DM = atoi(argv[1]), RM = atoi(argv[2]);
     sg.assign(DM + 2, vector<ll>(RM + 2, 0));
     for (int m = 1; m <= RM; m++)

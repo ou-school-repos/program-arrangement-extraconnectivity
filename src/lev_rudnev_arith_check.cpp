@@ -44,6 +44,10 @@ ll boxSigma(int n, ll K, int i) {
     return s;
 }
 int main(int argc, char **argv) {
+    if (argc != 3 || atoi(argv[1]) < 1 || atoi(argv[2]) < 1) {
+        fprintf(stderr, "usage: %s NMAX MMAX (NMAX>=1, MMAX>=1)\n", argv[0]);
+        return 2;
+    }
     NM = atoi(argv[1]);
     MM = atoi(argv[2]);
     sg.assign(NM + 1, vector<ll>(MM + 1, 0));
@@ -121,4 +125,5 @@ int main(int argc, char **argv) {
         bad += nb;
     }
     printf("total failures: %lld\n", bad);
+    return bad ? 1 : 0;
 }

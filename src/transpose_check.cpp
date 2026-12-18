@@ -110,7 +110,11 @@ void rec(ll rem, ll mx, vector<ll> &L) {
         L.pop_back();
     }
 }
-int main(int, char **v) {
+int main(int argc, char **v) {
+    if (argc != 3 || atoi(v[1]) < 2 || atoi(v[2]) < 2) {
+        fprintf(stderr, "usage: %s N RMAX (N>=2, RMAX>=2)\n", v[0]);
+        return 2;
+    }
     N = atoi(v[1]);
     int RM = atoi(v[2]);
     for (int R = 2; R <= RM; R++) {
@@ -119,4 +123,5 @@ int main(int, char **v) {
     }
     printf("N=%d R<=%d lists(H>s+1)=%lld  Phi-fail=%lld  len-fail=%lld\n", N,
            RM, tot, bad, badlen);
+    return (bad || badlen) ? 1 : 0;
 }

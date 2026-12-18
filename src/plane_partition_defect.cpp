@@ -9,59 +9,24 @@
 // Prints F_3(R) for R=1..RMAX for comparison with slice_defect_recursion.
 // Build: g++ -O2 -std=c++17 -o plane_partition_defect
 // src/plane_partition_defect.cpp Usage: ./plane_partition_defect RMAX
+#include "plane_partition_enumerator.hpp"
 #include <bits/stdc++.h>
 using namespace std;
 int RMAX;
 vector<long> best; // min U per size
 long long nodes = 0;
-vector<int> row0;
-// prev: previous row; tot: total cells so far; U parts
-void rec(const vector<int> &prev, int tot, long foot, long sumFirst,
-         long row0sum) {
-    nodes++;
-    long U = foot + sumFirst + row0sum;
-    if (tot > 0 && U < best[tot])
-        best[tot] = U;
-    // choose next row: a nonincreasing sequence <= prev componentwise, length
-    // <= prev length
-    int budget = RMAX - tot;
-    if (budget <= 0)
-        return;
-    vector<int> row;
-    function<void(int, int, int)> gen = [&](int pos, int sum, int lastv) {
-        // current row prefix = row (possibly empty).  Emit if nonempty.
-        if (!row.empty()) {
-            rec(row, tot + sum, foot + (long)row.size(), sumFirst + row[0],
-                row0sum);
-        }
-        if (pos >= (int)prev.size())
-            return;
-        int hi = min(lastv, prev[pos]);
-        for (int v = 1; v <= hi && sum + v <= budget; v++) {
-            row.push_back(v);
-            gen(pos + 1, sum + v, v);
-            row.pop_back();
-        }
-    };
-    gen(0, 0, INT_MAX);
-}
-int main(int, char **argv) {
-    RMAX = atoi(argv[1]);
+int main(int argc, char **argv) {
+    if (argc != 2 || (RMAX = atoi(argv[1])) < 1) {
+        fprintf(stderr, "usage: %s RMAX (RMAX>=1)\n", argv[0]);
+        return 2;
+    }
     best.assign(RMAX + 1, LONG_MAX);
-    // first row r_0: any partition; build it, then recurse on the later rows
-    vector<int> r0;
-    function<void(int, int)> gen0 = [&](int sum, int lastv) {
-        if (!r0.empty()) {
-            long s0 = accumulate(r0.begin(), r0.end(), 0L);
-            rec(r0, sum, (long)r0.size(), r0[0], s0);
-        }
-        for (int v = 1; v <= lastv && sum + v <= RMAX; v++) {
-            r0.push_back(v);
-            gen0(sum + v, v);
-            r0.pop_back();
-        }
-    };
-    gen0(0, RMAX);
+    enumerate_plane_partitions(RMAX,
+                               [&](const PlanePartition &, int tot, long U) {
+                                   nodes++;
+                                   if (U < best[tot])
+                                       best[tot] = U;
+                               });
     printf("K=3:");
     for (int R = 1; R <= RMAX; R++)
         printf(" %ld", 3L * R - best[R]);

@@ -108,5 +108,5 @@ int main(int argc, char **argv) {
                 }
             }
     printf("equality cases=%ld exceptions=%ld\n", cases, bad);
-    return 0;
+    return bad ? 1 : 0;
 }

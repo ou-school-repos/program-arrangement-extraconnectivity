@@ -33,6 +33,10 @@ ll cube(int K, ll R) {
         }
 }
 int main(int argc, char **argv) {
+    if (argc != 3 || atoi(argv[1]) < 1 || atoi(argv[2]) < 1) {
+        fprintf(stderr, "usage: %s KMAX RMAX (KMAX>=1, RMAX>=1)\n", argv[0]);
+        return 2;
+    }
     int KM = atoi(argv[1]), RM = atoi(argv[2]);
     Fs.assign(KM + 1, vector<ll>(RM + 1, 0));
     for (int R = 1; R <= RM; R++)

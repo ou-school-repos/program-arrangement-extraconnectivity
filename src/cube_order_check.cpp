@@ -34,7 +34,14 @@ bool prec(const P &x, const P &y) { // x strictly before y
         }
     return prec(dx, dy);
 }
-int main(int, char **argv) {
+int main(int argc, char **argv) {
+    if (argc != 4 || atoi(argv[1]) < 2 || atoi(argv[2]) < 1 ||
+        atoi(argv[3]) < 0) {
+        fprintf(stderr,
+                "usage: %s KMAX RMAX SMAX (KMAX>=2, RMAX>=1, SMAX>=0)\n",
+                argv[0]);
+        return 2;
+    }
     int KM = atoi(argv[1]), RM = atoi(argv[2]), SM = atoi(argv[3]);
     // slice recursion table
     vector<vector<long>> Fs(KM + 1, vector<long>(RM + 1, 0));
@@ -73,6 +80,10 @@ int main(int, char **argv) {
             }
         };
         gen(0);
+        if ((int)pts.size() < RM) {
+            fprintf(stderr, "SMAX too small: (SMAX+1)^%d < RMAX=%d\n", K, RM);
+            return 2;
+        }
         sort(pts.begin(), pts.end(), prec);
         vector<set<P>> proj(K);
         for (int R = 1; R <= RM && R <= (int)pts.size(); R++) {
@@ -97,4 +108,5 @@ int main(int, char **argv) {
         }
     }
     printf("K<=%d R<=%d: %ld mismatches\n", KM, RM, bad);
+    return bad ? 1 : 0;
 }

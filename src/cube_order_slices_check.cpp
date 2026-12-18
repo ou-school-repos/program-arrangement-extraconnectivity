@@ -51,9 +51,20 @@ vector<P> allPts(int K, int SM) {
     return pts;
 }
 int main(int argc, char **argv) {
+    if (argc != 4 || atoi(argv[1]) < 2 || atoi(argv[2]) < 1 ||
+        atoi(argv[3]) < 0) {
+        fprintf(stderr,
+                "usage: %s KMAX RMAX SMAX (KMAX>=2, RMAX>=1, SMAX>=0)\n",
+                argv[0]);
+        return 2;
+    }
     int KM = atoi(argv[1]), RM = atoi(argv[2]), SM = atoi(argv[3]);
     for (int K = 2; K <= KM; K++) {
         auto pts = allPts(K, SM), low = allPts(K - 1, SM);
+        if ((int)pts.size() < RM) {
+            fprintf(stderr, "SMAX too small: (SMAX+1)^%d < RMAX=%d\n", K, RM);
+            return 2;
+        }
         for (int p = 0; p < K; p++) {
             long fa = 0, fb = 0, fc = 0;
             vector<int> prevSizes;
