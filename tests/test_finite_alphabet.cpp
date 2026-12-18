@@ -182,16 +182,14 @@ void test_coset_formula() {
 }
 } // namespace
 
-// Candidate envelope on A(5,3), R = 5.  The exact minimum boundary is 14 (an
-// exhaustive scan over all 5-subsets, `arr regime 5 3 5`); the witness is a Q2
-// plus one pendant vertex that reuses a symbol across pools, so only the Extend
-// family reaches it.  Every other family stops at 15.
+// Candidate envelope on A(5,3), R = 5. The folded-box prefix reaches the
+// exact minimum 14; the other candidate families have minimum 15.
 void test_candidate_envelope_a53_r5() {
     const Graph graph(5, 3);
     constexpr int kInf = 1 << 30;
     int best_r4 = kInf;
-    std::array<int, 3> best{kInf, kInf, kInf};
-    std::array<const char *, 3> best_family{"?", "?", "?"};
+    std::array<int, 2> best{kInf, kInf};
+    std::array<const char *, 2> best_family{"?", "?"};
     arrangement::finite::enumerate_candidates(
         graph, 5,
         [&](const arrangement::finite::Family family,
@@ -202,12 +200,11 @@ void test_candidate_envelope_a53_r5() {
                 best_r4 = std::min(best_r4, boundary);
             if (words.size() != 5)
                 return;
-            // 0: disjoint-pool families, 1: Extend, 2: Folded.
+            // 0: the other families, 1: folded boxes.
             const std::size_t index =
-                family == arrangement::finite::Family::Extend ? 1
-                : (family == arrangement::finite::Family::Folded ||
-                   family == arrangement::finite::Family::FoldedCube)
-                    ? 2
+                family == arrangement::finite::Family::Folded ||
+                        family == arrangement::finite::Family::FoldedCube
+                    ? 1
                     : 0;
             if (boundary < best[index]) {
                 best[index] = boundary;
@@ -215,44 +212,32 @@ void test_candidate_envelope_a53_r5() {
             }
         });
     require(best_r4 == 12, "A(5,3) R=4 candidate minimum is 12");
-    require(best[0] == 15, "A(5,3) R=5 non-extension families give 15");
-    require(best[1] == 14, "A(5,3) R=5 extension family reaches exact 14");
-    require(best[2] == 14, "A(5,3) R=5 folded 2x2x2 box prefix reaches 14");
+    require(best[0] == 15, "A(5,3) R=5 other families give 15");
+    require(best[1] == 14, "A(5,3) R=5 folded box prefix reaches exact 14");
     require(std::string(best_family[0]) != "?" &&
-                std::string(best_family[1]) != "?" &&
-                std::string(best_family[2]) != "?",
+                std::string(best_family[1]) != "?",
             "candidate families are named");
 }
 
-// A(6,3), R = 10: the known non-star witness (a 3-cube plus two vertices,
-// boundary 30, docs/small-exact-profile-results.md).  One extra vertex on a box
-// prefix is not enough: the best one-vertex candidate is 34, and only the
-// two-vertex extension reaches 30.
-void test_candidate_envelope_a63_r10_needs_two_extras() {
+// A(6,3), R = 10: the folded-box prefix reaches the known boundary 30,
+// replacing the former two-vertex extension candidate.
+void test_candidate_envelope_a63_r10_folded_box() {
     const Graph graph(6, 3);
     constexpr int kInf = 1 << 30;
-    std::array<int, 3> best{kInf, kInf, kInf};
+    int best = kInf;
     arrangement::finite::enumerate_candidates(
         graph, 10,
         [&](const arrangement::finite::Family family,
             const std::vector<Word> &words) {
-            if (words.size() != 10)
+            if (family != arrangement::finite::Family::FoldedCube ||
+                words.size() != 10)
                 return;
-            const int boundary = static_cast<int>(
-                graph.external_neighbors(graph.make_set(words)).size());
-            // 0: one-vertex families, 1: Extend2, 2: Folded.
-            const std::size_t index =
-                family == arrangement::finite::Family::Extend2 ? 1
-                : (family == arrangement::finite::Family::Folded ||
-                   family == arrangement::finite::Family::FoldedCube)
-                    ? 2
-                    : 0;
-            best[index] = std::min(best[index], boundary);
-        },
-        2);
-    require(best[0] == 34, "A(6,3) R=10 one-vertex candidates give 34");
-    require(best[1] == 30, "A(6,3) R=10 two-vertex extension reaches 30");
-    require(best[2] == 30, "A(6,3) R=10 folded box prefix also reaches 30");
+            best = std::min(
+                best,
+                static_cast<int>(
+                    graph.external_neighbors(graph.make_set(words)).size()));
+        });
+    require(best == 30, "A(6,3) R=10 folded box reaches boundary 30");
 }
 
 // Canonical cube-order folded boxes reproduce, with one generator, every
@@ -403,7 +388,7 @@ int run_checks() {
     test_hamming_embedding_when_n_lt_2k();
     test_coset_formula();
     test_candidate_envelope_a53_r5();
-    test_candidate_envelope_a63_r10_needs_two_extras();
+    test_candidate_envelope_a63_r10_folded_box();
     test_folded_cube_witnesses();
     test_coset_prefix_a54_r5();
     test_complement_closure_a43();

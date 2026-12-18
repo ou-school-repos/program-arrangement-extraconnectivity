@@ -16,13 +16,10 @@
 //   Star    : partial stars (all leaf vectors), balanced symbol assignment.
 //   Hybrid  : Q_d x partial-star_{k-d} on disjoint symbol pools.
 //   Coset   : freeze k-r coordinates, free r (finite_families.hpp).
-//   Extend  : a disjoint-box prefix of size R-1 plus any single vertex; the
-//             only family that reuses symbols across pools.
 //   Complement : V minus (T and its neighbourhood) for any candidate T; since
 //             N(V - T - N(T)) is contained in N(T), it is at least as good as
 //             T. Added by the consumer (needs the neighbourhood), not
 //             enumerated here.
-//   Extend2 : prefix of size R-2 plus any two vertices (extend_depth >= 2).
 
 #include "finite_alphabet.hpp"
 #include "finite_families.hpp"
@@ -44,15 +41,13 @@ enum class Family {
     Star,
     Hybrid,
     Coset,
-    Extend,
-    Extend2,
     Folded,
     FoldedCube,
     CosetPrefix,
     Complement
 };
 
-inline constexpr std::size_t kFamilyCount = 11;
+inline constexpr std::size_t kFamilyCount = 9;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -66,10 +61,6 @@ inline constexpr std::size_t kFamilyCount = 11;
         return "hybrid";
     case Family::Coset:
         return "coset";
-    case Family::Extend:
-        return "extend";
-    case Family::Extend2:
-        return "extend2";
     case Family::Folded:
         return "folded";
     case Family::FoldedCube:
@@ -85,8 +76,7 @@ inline constexpr std::size_t kFamilyCount = 11;
 namespace detail {
 
 template <class Sink>
-void emit_boxes(const Graph &graph, const std::vector<Word> &vertices,
-                const int max_r, const int extend_depth, Sink &sink) {
+void emit_boxes(const Graph &graph, const int max_r, Sink &sink) {
     const int n = graph.n();
     const int k = graph.k();
     std::vector<int> capacities(static_cast<std::size_t>(k), 1);
@@ -122,31 +112,6 @@ void emit_boxes(const Graph &graph, const std::vector<Word> &vertices,
             if (R > max_r)
                 break;
             sink(Family::Box, words);
-            if (R + 1 > max_r)
-                continue;
-            for (const Word &extra : vertices) {
-                if (std::find(words.begin(), words.end(), extra) != words.end())
-                    continue;
-                std::vector<Word> grown = words;
-                grown.push_back(extra);
-                sink(Family::Extend, grown);
-            }
-            if (extend_depth < 2 || R + 2 > max_r)
-                continue;
-            for (std::size_t i = 0; i < vertices.size(); ++i) {
-                if (std::find(words.begin(), words.end(), vertices[i]) !=
-                    words.end())
-                    continue;
-                for (std::size_t j = i + 1; j < vertices.size(); ++j) {
-                    if (std::find(words.begin(), words.end(), vertices[j]) !=
-                        words.end())
-                        continue;
-                    std::vector<Word> grown = words;
-                    grown.push_back(vertices[i]);
-                    grown.push_back(vertices[j]);
-                    sink(Family::Extend2, grown);
-                }
-            }
         }
     };
     const auto rec = [&](const auto &self, const int p,
@@ -516,8 +481,7 @@ complement_closure(const Graph &graph, const std::vector<Word> &vertices,
     return remaining;
 }
 
-// Only the canonical cube-order folded boxes (cheap enough for tests on the
-// larger graphs, where the two-vertex extension families are not).
+// Only the canonical cube-order folded boxes.
 template <class Sink>
 void enumerate_folded_cube_candidates(const Graph &graph, const int max_r,
                                       Sink &&sink) {
@@ -532,12 +496,9 @@ void enumerate_coset_prefix_candidates(const Graph &graph, const int max_r,
 }
 
 template <class Sink>
-void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
-                          const int extend_depth = 1) {
+void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink) {
     const int n = graph.n();
     const int k = graph.k();
-    const auto vertex_set = graph.vertices();
-    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
 
     // Hamming prefixes of the d-cube.
     const int d = std::min(k, n - k);
@@ -555,7 +516,7 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
         }
     }
 
-    detail::emit_boxes(graph, vertices, max_r, extend_depth, sink);
+    detail::emit_boxes(graph, max_r, sink);
     if (k == 2 && n <= 8)
         detail::emit_folded_rectangles(graph, max_r, sink);
     detail::emit_hybrids(graph, max_r, sink);

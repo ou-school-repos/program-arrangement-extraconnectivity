@@ -801,9 +801,7 @@ std::vector<int> ids_of(const Engine &engine, const VertexSet &set) {
 }
 
 // Candidate-only upper bounds (no exhaustive scan, so no subset cap): the
-// least boundary of each family per volume, with two-vertex extensions.  When
-// extend2 beats every one-vertex family at some R, a single extra vertex on a
-// box prefix is not enough there.
+// least boundary of each remaining family per volume.
 void run_candidate_upper(const int n, const int k, const int max_r) {
     if (max_r < 1)
         throw std::invalid_argument("upper max_r must be positive");
@@ -824,8 +822,7 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
                              [static_cast<std::size_t>(R)];
             cell = std::min(cell, static_cast<int>(engine.boundary(
                                       ids_of(engine, graph.make_set(words)))));
-        },
-        2);
+        });
     const auto show = [](const int x) {
         return x == kInf ? std::string("-") : std::to_string(x);
     };
@@ -918,7 +915,7 @@ void run_regime_scan(const int n, const int k, const int max_r) {
     std::cout << "exact candidate-envelope scan A(" << n << "," << k
               << "), raw vertex-pinned subset upper bound="
               << static_cast<std::uint64_t>(total_subsets)
-              << "\nR exact Hamming box folded star hybrid coset extend "
+              << "\nR exact Hamming box folded star hybrid coset "
                  "envelope gap\n";
     for (int R = 1; R <= max_r && R <= static_cast<int>(vertices.size()); ++R) {
         int exact = std::numeric_limits<int>::max();
@@ -962,7 +959,8 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                 for (int p = 0; p < k; ++p) {
                     const int symbol = word[static_cast<std::size_t>(p)];
                     if (symbol >= k)
-                        ++outside_frequency[static_cast<std::size_t>(symbol - k)];
+                        ++outside_frequency[static_cast<std::size_t>(symbol -
+                                                                     k)];
                 }
                 chosen.push_back(id);
                 if (can_reach_canonical(need - 1))
@@ -974,7 +972,8 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                 for (int p = 0; p < k; ++p) {
                     const int symbol = word[static_cast<std::size_t>(p)];
                     if (symbol >= k)
-                        --outside_frequency[static_cast<std::size_t>(symbol - k)];
+                        --outside_frequency[static_cast<std::size_t>(symbol -
+                                                                     k)];
                 }
             }
         };
@@ -988,10 +987,9 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         const int hybrid = family_best(Family::Hybrid, R);
         const int coset = std::min(family_best(Family::Coset, R),
                                    family_best(Family::CosetPrefix, R));
-        const int extend = family_best(Family::Extend, R);
         const int complement = family_best(Family::Complement, R);
-        const int envelope = std::min(
-            {hamming, box, folded, star, hybrid, coset, extend, complement});
+        const int envelope =
+            std::min({hamming, box, folded, star, hybrid, coset, complement});
         auto show = [](const int x) {
             return x == std::numeric_limits<int>::max() ? std::string("-")
                                                         : std::to_string(x);
@@ -999,7 +997,7 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         std::cout << R << " " << exact << " " << show(hamming) << " "
                   << show(box) << " " << show(folded) << " " << show(star)
                   << " " << show(hybrid) << " " << show(coset) << " "
-                  << show(extend) << " " << show(envelope) << " ";
+                  << show(envelope) << " ";
         if (envelope == std::numeric_limits<int>::max())
             std::cout << "-\n";
         else {
@@ -1016,7 +1014,8 @@ void run_regime_scan(const int n, const int k, const int max_r) {
             std::cout << "\n";
         }
     }
-    std::cout << "canonical exact leaves evaluated=" << evaluated_leaves << "\n";
+    std::cout << "canonical exact leaves evaluated=" << evaluated_leaves
+              << "\n";
 }
 
 int run_s11_projection(const int n, const int k, const int max_r) {
