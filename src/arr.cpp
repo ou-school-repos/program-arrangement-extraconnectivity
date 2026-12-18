@@ -1,23 +1,42 @@
-// Cheap rerunnable probes for the finite-alphabet program.
+// arr: one rerunnable tool for the finite-alphabet program.
 //
-//   finite_alphabet_probe shift <n> <k> <exhaustive_max_r> <random_trials>
-//   finite_alphabet_probe xtable <n> <k> <max_r>
+//   arr shift <n> <k> <exhaustive_max_r> <random_trials> <random_max_r>
+//   arr xtable <n> <k> <max_r>
+//   arr star <n> <k> <a_0> ... <a_{k-1}>
+//   arr coset <n> <k> <r>
+//   arr common-neighbors [n k]
+//   arr s11-projection <n> <k> <max_r>
 //
-// `shift` tests the symbol-pair shift on all subsets through exhaustive_max_r
-// and on random larger subsets: apply (a b) only to words containing exactly
-// one of a,b.  It reports whether the boundary ever increases.
+// `shift` tests the one-way symbol shift C_{b->a} (a word containing b but
+// not a moves to its (a b) image unless that is occupied) on all subsets
+// through exhaustive_max_r and on random larger subsets, and counts boundary
+// increases, decreases and ties.
 //
 // `xtable` exhaustively tabulates max X(S) for each (R, Delta(S)), where
 // Delta(S) = E(R) - D(S), and records whether extremal representatives are
 // contained in a closed radius-one star.
 //
+// `star` / `coset` build the closed-form candidate families, compare the brute
+// force boundary with the closed form, and exit nonzero on a mismatch.
+//
+// `common-neighbors` reports the maximum number of common neighbours of two
+// distinct vertices (any roots, both roots avoiding symbol 0, and counting
+// only common neighbours that avoid symbol 0).
+//
+// `s11-projection` checks, over all subsets up to max_r, that whenever no word
+// contains both a and b, the one-way shift never increases the root count U(S).
+//
 // This is evidence/search code.  The Lean-checked definitions live in
 // include/finite_alphabet.hpp and proofs/Arrangement.
+
+#include "finite_alphabet.hpp"
+#include "finite_families.hpp"
 
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -476,10 +495,148 @@ void run_xtable(const Engine &engine, const int max_r) {
 
 } // namespace
 
+namespace {
+using arrangement::finite::Graph;
+using arrangement::finite::VertexSet;
+using arrangement::finite::Word;
+
+int run_star(const int n, const int k, const std::vector<int> &a) {
+    const Graph graph(n, k);
+    const auto built = arrangement::finite::partial_star(graph, a);
+    const auto f =
+        arrangement::finite::star_formula(n, k, a, built.symbol_uses);
+    const auto metrics = graph.metrics(built.set);
+    std::cout << "star A(" << n << "," << k << ") R=" << metrics.size
+              << " X=" << metrics.cross_collisions
+              << " boundary=" << metrics.external_boundary
+              << " | formula R=" << f.size << " X=" << f.cross_collisions
+              << " boundary=" << f.boundary << "\n";
+    const bool ok =
+        static_cast<long long>(metrics.size) == f.size &&
+        static_cast<long long>(metrics.cross_collisions) ==
+            f.cross_collisions &&
+        static_cast<long long>(metrics.external_boundary) == f.boundary;
+    std::cout << (ok ? "OK" : "MISMATCH") << "\n";
+    return ok ? 0 : 1;
+}
+
+int run_coset(const int n, const int k, const int r) {
+    const Graph graph(n, k);
+    const auto set = arrangement::finite::coset_family(graph, r);
+    const auto metrics = graph.metrics(set);
+    const std::size_t formula =
+        static_cast<std::size_t>((k - r) * (n - k)) * set.size();
+    std::cout << "coset A(" << n << "," << k << ") r=" << r
+              << " R=" << metrics.size << " X=" << metrics.cross_collisions
+              << " boundary=" << metrics.external_boundary
+              << " formula=" << formula << "\n";
+    const bool ok =
+        metrics.cross_collisions == 0 && metrics.external_boundary == formula;
+    std::cout << (ok ? "OK" : "MISMATCH") << "\n";
+    return ok ? 0 : 1;
+}
+
+void run_common_neighbors(const int n, const int k) {
+    const Graph graph(n, k);
+    const auto all = graph.vertices();
+    const auto best = [&](const bool avoid0, const bool nbr_avoid0) {
+        Word u(static_cast<std::size_t>(k));
+        for (int i = 0; i < k; ++i)
+            u[static_cast<std::size_t>(i)] = avoid0 ? i + 1 : i;
+        const auto nu = graph.neighbors(u);
+        std::size_t best_count = 0;
+        for (const Word &v : all) {
+            if (v == u)
+                continue;
+            if (avoid0 && std::find(v.begin(), v.end(), 0) != v.end())
+                continue;
+            std::size_t count = 0;
+            for (const Word &w : graph.neighbors(v)) {
+                if (nu.find(w) == nu.end())
+                    continue;
+                if (nbr_avoid0 && std::find(w.begin(), w.end(), 0) != w.end())
+                    continue;
+                ++count;
+            }
+            best_count = std::max(best_count, count);
+        }
+        return best_count;
+    };
+    std::cout << "max common nbrs, any roots: " << best(false, false) << "\n"
+              << "max common nbrs, both roots avoid 0: " << best(true, false)
+              << "\n"
+              << "max common nbrs avoiding 0, both roots avoid 0: "
+              << best(true, true) << "\n";
+}
+
+std::size_t root_sum(const Graph &graph, const VertexSet &set) {
+    std::size_t total = 0;
+    for (int p = 0; p < graph.k(); ++p)
+        total += graph.unique_roots(set, p);
+    return total;
+}
+
+int run_s11_projection(const int n, const int k, const int max_r) {
+    const Graph graph(n, k);
+    const auto vertex_set = graph.vertices();
+    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
+    std::size_t checked = 0;
+    std::size_t s11_free = 0;
+    std::size_t u_increases = 0;
+    std::size_t boundary_increases = 0;
+    std::vector<std::size_t> pick;
+    const std::size_t v = vertices.size();
+    const auto examine = [&]() {
+        std::vector<Word> words;
+        for (const std::size_t i : pick)
+            words.push_back(vertices[i]);
+        const auto set = graph.make_set(words);
+        ++checked;
+        for (int a = 0; a < n; ++a) {
+            for (int b = 0; b < n; ++b) {
+                if (a == b)
+                    continue;
+                bool both = false;
+                for (const Word &w : words)
+                    both =
+                        both || (std::find(w.begin(), w.end(), a) != w.end() &&
+                                 std::find(w.begin(), w.end(), b) != w.end());
+                if (both)
+                    continue;
+                ++s11_free;
+                const auto shifted = graph.symbol_shift(set, a, b);
+                if (root_sum(graph, shifted) > root_sum(graph, set))
+                    ++u_increases;
+                if (graph.external_neighbors(shifted).size() >
+                    graph.external_neighbors(set).size())
+                    ++boundary_increases;
+            }
+        }
+    };
+    std::function<void(std::size_t)> rec = [&](const std::size_t start) {
+        if (!pick.empty())
+            examine();
+        if (static_cast<int>(pick.size()) == max_r)
+            return;
+        for (std::size_t i = start; i < v; ++i) {
+            pick.push_back(i);
+            rec(i + 1);
+            pick.pop_back();
+        }
+    };
+    rec(0);
+    std::cout << "s11-projection A(" << n << "," << k << ") subsets<=" << max_r
+              << ": checked=" << checked << " s11-free shifts=" << s11_free
+              << " U-increases=" << u_increases
+              << " boundary-increases=" << boundary_increases << "\n";
+    return u_increases == 0 ? 0 : 1;
+}
+} // namespace
+
 int main(int argc, char **argv) {
     try {
         if (argc < 2) {
-            std::cerr << "usage: finite_alphabet_probe shift n k ex_r random "
+            std::cerr << "usage: arr shift n k ex_r random "
                          "random_max_r | xtable n k max_r\n";
             return 2;
         }
@@ -500,6 +657,37 @@ int main(int argc, char **argv) {
             const Engine engine(std::atoi(argv[2]), std::atoi(argv[3]));
             run_xtable(engine, std::atoi(argv[4]));
             return 0;
+        }
+        if (command == "star") {
+            if (argc < 4)
+                throw std::invalid_argument("star expects n k a_0..a_{k-1}");
+            const int n = std::atoi(argv[2]);
+            const int k = std::atoi(argv[3]);
+            if (argc != 4 + k)
+                throw std::invalid_argument(
+                    "star expects exactly k leaf counts");
+            std::vector<int> a;
+            for (int i = 0; i < k; ++i)
+                a.push_back(std::atoi(argv[4 + i]));
+            return run_star(n, k, a);
+        }
+        if (command == "coset") {
+            if (argc != 5)
+                throw std::invalid_argument("coset expects n k r");
+            return run_coset(std::atoi(argv[2]), std::atoi(argv[3]),
+                             std::atoi(argv[4]));
+        }
+        if (command == "common-neighbors") {
+            const int n = argc == 4 ? std::atoi(argv[2]) : 10;
+            const int k = argc == 4 ? std::atoi(argv[3]) : 4;
+            run_common_neighbors(n, k);
+            return 0;
+        }
+        if (command == "s11-projection") {
+            if (argc != 5)
+                throw std::invalid_argument("s11-projection expects n k max_r");
+            return run_s11_projection(std::atoi(argv[2]), std::atoi(argv[3]),
+                                      std::atoi(argv[4]));
         }
         throw std::invalid_argument("unknown command: " + command);
     } catch (const std::exception &error) {

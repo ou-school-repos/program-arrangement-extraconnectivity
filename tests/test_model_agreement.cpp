@@ -55,9 +55,8 @@ CoreMetrics core_metrics(const Instance &instance,
             const int root = instance.root_id[static_cast<std::size_t>(p)]
                                              [static_cast<std::size_t>(id)];
             roots.insert(root);
-            for (const int other :
-                 instance.lines[static_cast<std::size_t>(p)]
-                               [static_cast<std::size_t>(root)])
+            for (const int other : instance.lines[static_cast<std::size_t>(
+                     p)][static_cast<std::size_t>(root)])
                 if (in_set[static_cast<std::size_t>(other)] == 0)
                     outside.insert(other);
         }
@@ -132,11 +131,11 @@ int main() {
                 const int size = 1 + static_cast<int>(rng() % 30U);
                 std::set<int> chosen;
                 while (static_cast<int>(chosen.size()) < std::min(size, v))
-                    chosen.insert(static_cast<int>(
-                        rng() % static_cast<unsigned>(v)));
-                compare_on_subset(instance, graph,
-                                  std::vector<int>(chosen.begin(),
-                                                   chosen.end()));
+                    chosen.insert(
+                        static_cast<int>(rng() % static_cast<unsigned>(v)));
+                compare_on_subset(
+                    instance, graph,
+                    std::vector<int>(chosen.begin(), chosen.end()));
                 ++compared;
             }
         }

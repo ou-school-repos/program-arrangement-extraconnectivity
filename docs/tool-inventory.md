@@ -25,6 +25,21 @@ pass to be corrected.
   `independent_bound_audit.py` and `a105_stage_ablation.cpp` all implement stage
   bounds with different tables).
 
+## Progress log
+
+- 2026-12-17: `src/arr.cpp` (formerly `finite_alphabet_probe.cpp`) is now the
+  single exploration tool: `shift`, `xtable`, `star`, `coset`,
+  `common-neighbors`, `s11-projection`. It replaces `scripts/check_star_boundary.py`
+  and `scripts/check_common_neighbors.py` (both removed).
+- `tests/test_model_agreement.cpp` checks the enumerated `Instance` model
+  (`arrangement_core.hpp`) against the reference `finite::Graph` on identical
+  subsets. The five headers are deliberately not merged: `finite_alphabet.hpp`
+  is the readable spec model, `arrangement_utils.hpp`/`bfs_utils.hpp` are the
+  packed engines used by the large validators, and `arrangement_core.hpp` is the
+  enumerated model used by the `profile_dp_*` tools. Tests keep them in step.
+- Makefile build profiles are inferred from include names, so headers keep
+  their filenames.
+
 ## Proposed layout
 
 1. `include/arr/` : one graph model (adopt `finite_alphabet.hpp`'s `Graph` after
@@ -241,7 +256,7 @@ pass to be corrected.
 | `scripts/verify_split_identities.py`        | 174   | 2026-09-16  | 1    | """Check exact split accounting on bounded pools; finite checks are no  |
 | `src/cube_order_check.cpp`                  | 112   | 2026-12-17  | 1    | // Generate initial segments of the Lev-Rudnev cube order on N_0^K dir  |
 | `src/cube_order_slices_check.cpp`           | 116   | 2026-12-17  | 1    | // For prefixes I_K(R) of the cube order, slice along coordinate p and  |
-| `src/finite_alphabet_probe.cpp`             | 501   | uncommitted | 1    | // Cheap rerunnable probes for the finite-alphabet program.             |
+| `src/arr.cpp`             | 501   | uncommitted | 1    | // Cheap rerunnable probes for the finite-alphabet program.             |
 | `src/greedy_cap_check.cpp`                  | 79    | 2026-12-17  | 1    | // Is the greedy partition (c,...,c, r mod c) optimal for min sum       |
 | `src/hb_conjecture_check.cpp`               | 232   | 2026-12-17  | 1    | // Falsification test for the general (n,k) extra-connectivity candida  |
 | `src/lev_rudnev_arith_check.cpp`            | 129   | 2026-12-17  | 1    | // Arithmetic checks for the Lev-Rudnev theory (Discrete Compute Geom   |

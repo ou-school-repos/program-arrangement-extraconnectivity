@@ -72,12 +72,12 @@ boxes, punctured boxes, and two-copy configurations in (6) gives the full
 
 ## 3. Point 2: collision–defect probe
 
-`src/finite_alphabet_probe.cpp` computes exact maximum `X(S)` for every
+`src/arr.cpp` computes exact maximum `X(S)` for every
 `(R, Δ(S))` by exhaustive subset enumeration. Reproduction:
 
-    make bin/finite_alphabet_probe
-    ./bin/finite_alphabet_probe xtable 5 3 4
-    ./bin/finite_alphabet_probe xtable 6 3 4
+    make bin/arr
+    ./bin/arr xtable 5 3 4
+    ./bin/arr xtable 6 3 4
 
 Computed snapshots (not proofs):
 
@@ -120,7 +120,7 @@ open.
 The header `include/finite_alphabet.hpp` defines:
 
 - `Graph::apply_symbol_transposition(S,a,b)` — global `S_n` automorphism;
-- `Graph::symbol_shift(S,a,b)` — one-way shift C_{b->a}: a word containing `b`
+- `Graph::symbol_shift(S,a,b)` — one-way shift C\_{b->a}: a word containing `b`
   but not `a` moves to its `(a b)` image unless that image is already in `S`;
   all other words stay (cardinality-preserving). An earlier version swapped in
   both directions, which is an involution and gave equal increase/decrease
@@ -130,9 +130,9 @@ The header `include/finite_alphabet.hpp` defines:
 
 The shift experiment is rerunnable:
 
-    ./bin/finite_alphabet_probe shift 6 3 4 0 1
-    ./bin/finite_alphabet_probe shift 7 3 2 2000 9
-    ./bin/finite_alphabet_probe shift 7 4 2 1000 8
+    ./bin/arr shift 6 3 4 0 1
+    ./bin/arr shift 7 3 2 2000 9
+    ./bin/arr shift 7 4 2 1000 8
 
 Computed results:
 
