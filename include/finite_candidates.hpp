@@ -86,22 +86,60 @@ template <class Sink>
 void emit_harper_balls(const Graph &graph, const int max_r, Sink &sink) {
     const int n = graph.n();
     const int k = graph.k();
-    const auto falling = [](const int from, const int length) {
-        double value = 1;
+    const auto capped_product = [max_r](std::size_t a, const std::size_t b) {
+        const auto cap = static_cast<std::size_t>(max_r);
+        if (a > cap || b > cap || (b != 0 && a > cap / b))
+            return cap + 1;
+        return a * b;
+    };
+    const auto falling = [&capped_product](const int from, const int length) {
+        if (length > from)
+            return std::size_t{0};
+        std::size_t value = 1;
         for (int i = 0; i < length; ++i)
-            value *= std::max(0, from - i);
+            value = capped_product(value, static_cast<std::size_t>(from - i));
+        return value;
+    };
+    const auto choose_capped = [max_r](const int top, const int bottom) {
+        const auto cap = static_cast<std::size_t>(max_r);
+        const int r = std::min(bottom, top - bottom);
+        std::size_t value = 1;
+        for (int i = 1; i <= r; ++i) {
+            // Reduce before multiplying, keeping the intermediate exact.
+            auto numerator = static_cast<std::size_t>(top - r + i);
+            auto denominator = static_cast<std::size_t>(i);
+            const auto from_numerator = std::gcd(numerator, denominator);
+            numerator /= from_numerator;
+            denominator /= from_numerator;
+            const auto from_value = std::gcd(value, denominator);
+            const auto reduced_value = value / from_value;
+            denominator /= from_value;
+            if (denominator != 1 ||
+                (numerator != 0 && reduced_value > cap / numerator))
+                return cap + 1;
+            value = reduced_value * numerator;
+        }
         return value;
     };
     for (int pool_size = 0; pool_size <= n; ++pool_size) {
         for (int radius = 0; radius <= k - 2; ++radius) {
-            double size = 0;
-            double choose = 1;
+            std::size_t size = 0;
             for (int i = 0; i <= radius; ++i) {
-                size += choose * falling(pool_size, k - i) *
-                        falling(n - pool_size, i);
-                choose = choose * (k - i) / (i + 1);
+                const auto low = falling(pool_size, k - i);
+                const auto high = falling(n - pool_size, i);
+                if (low == 0 || high == 0)
+                    continue;
+                const auto choices = choose_capped(k, i);
+                const auto term =
+                    capped_product(choices, capped_product(low, high));
+                if (term > static_cast<std::size_t>(max_r) ||
+                    size > static_cast<std::size_t>(max_r) - term) {
+                    size = static_cast<std::size_t>(max_r) + 1;
+                    break;
+                }
+                size += term;
             }
-            if (size < 1 || size > max_r)
+            if (size == 0 || size > static_cast<std::size_t>(max_r))
                 continue;
             std::vector<Word> words;
             Word word;

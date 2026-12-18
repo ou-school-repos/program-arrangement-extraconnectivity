@@ -922,7 +922,18 @@ void check_harper_ball_boundaries(const int n, const int k) {
         return value;
     };
     const auto vertex_set = graph.vertices();
-    for (int r = 0; r <= k - 2; ++r)
+    for (int r = 0; r <= k - 2; ++r) {
+        for (int j = 0; j < k - r; ++j) {
+            std::vector<Word> words;
+            std::copy_if(vertex_set.begin(), vertex_set.end(),
+                         std::back_inserter(words), [j, r](const Word &word) {
+                             return std::count_if(word.begin(), word.end(),
+                                                  [j](const int x) {
+                                                      return x >= j;
+                                                  }) <= r;
+                         });
+            require(words.empty(), "common-pool ball is empty below k-r");
+        }
         for (int j = k - r; j <= n; ++j) {
             std::vector<Word> words;
             std::copy_if(vertex_set.begin(), vertex_set.end(),
@@ -932,6 +943,12 @@ void check_harper_ball_boundaries(const int n, const int k) {
                                                       return x >= j;
                                                   }) <= r;
                          });
+            long double expected_size = 0;
+            for (int i = 0; i <= r; ++i)
+                expected_size +=
+                    binomial(k, i) * falling(j, k - i) * falling(n - j, i);
+            require(static_cast<long double>(words.size()) == expected_size,
+                    "common-pool ball size formula");
             const long double expected = binomial(k, r + 1) *
                                          falling(j, k - r - 1) *
                                          falling(n - j, r + 1);
@@ -939,6 +956,7 @@ void check_harper_ball_boundaries(const int n, const int k) {
                         graph, graph.make_set(words))) == expected,
                     "common-pool ball boundary formula");
         }
+    }
 }
 
 // k X <= (k-1) R (U - k), over every subset of at most max_size vertices.
