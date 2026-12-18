@@ -242,11 +242,14 @@ audit/plain-residual: bin/audit_plain_residual_a105 ##H @Audit Run the A(10,5) R
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .PHONY: lean
+# Serialized with flock: two concurrent `lake build`s recompile the same heavy
+# decide-kernel modules and get OOM-killed (exit 137).  Use `make lean`, not a
+# bare `lake build`, when another session may be building.
 lean: _lean/cache	##H @Lean Build Lean 4 proofs (proofs/)
 	@$(call print_info,Building Lean proofs)
 	mkdir -p .tmp
-	cd proofs && lake build 2>&1 | tee $(CURDIR)/.tmp/out-build-lean.log
-	cd proofs && lake env lean Arrangement/ProofAudit.lean
+	cd proofs && flock $(CURDIR)/.tmp/lean.lock lake build 2>&1 | tee $(CURDIR)/.tmp/out-build-lean.log
+	cd proofs && flock $(CURDIR)/.tmp/lean.lock lake env lean Arrangement/ProofAudit.lean
 	@$(call print_success,Lean proofs verified.)
 
 .PHONY: _lean/cache
