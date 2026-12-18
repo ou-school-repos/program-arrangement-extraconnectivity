@@ -235,7 +235,9 @@ class Engine {
     // vertex, choose its least incident coordinate direction as an anchor;
     // each other incident direction contributes exactly one of the mu-1
     // units. This deliberately counts X, not the larger pair sum C(mu,2).
-    CollisionSplit collision_split(const std::vector<int> &selected) const {
+    CollisionSplit
+    collision_split(const std::vector<int> &selected,
+                    const bool include_fiber_details = true) const {
         std::vector<char> present(words_.size(), 0);
         for (const int id : selected)
             present[static_cast<std::size_t>(id)] = 1;
@@ -306,18 +308,22 @@ class Engine {
             };
             auto record_edge = [&](const std::size_t i, const std::size_t j,
                                    const bool bridged) {
-                std::ostringstream key;
-                key << "omit(" << dirs[i] << ',' << dirs[j] << ")=";
-                for (int p = 0; p < k_; ++p)
-                    if (p != dirs[i] && p != dirs[j])
-                        key << words_[w][static_cast<std::size_t>(p)];
-                auto &counts = fiber_counts[key.str()];
+                if (include_fiber_details) {
+                    std::ostringstream key;
+                    key << "omit(" << dirs[i] << ',' << dirs[j] << ")=";
+                    for (int p = 0; p < k_; ++p)
+                        if (p != dirs[i] && p != dirs[j])
+                            key << words_[w][static_cast<std::size_t>(p)];
+                    auto &counts = fiber_counts[key.str()];
+                    if (bridged)
+                        ++counts.first;
+                    else
+                        ++counts.second;
+                }
                 if (bridged) {
                     ++result.bridged;
-                    ++counts.first;
                 } else {
                     ++result.unbridged;
-                    ++counts.second;
                 }
             };
             for (std::size_t i = 0; i < direction_count; ++i)
@@ -333,14 +339,16 @@ class Engine {
                         record_edge(i, j, false);
                     }
         }
-        int largest = -1;
-        for (const auto &[fiber, counts] : fiber_counts) {
-            const int total = counts.first + counts.second;
-            if (total > largest) {
-                largest = total;
-                result.largest_fiber = fiber;
-                result.largest_fiber_bridged = counts.first;
-                result.largest_fiber_unbridged = counts.second;
+        if (include_fiber_details) {
+            int largest = -1;
+            for (const auto &[fiber, counts] : fiber_counts) {
+                const int total = counts.first + counts.second;
+                if (total > largest) {
+                    largest = total;
+                    result.largest_fiber = fiber;
+                    result.largest_fiber_bridged = counts.first;
+                    result.largest_fiber_unbridged = counts.second;
+                }
             }
         }
         return result;
@@ -614,25 +622,40 @@ void run_xtable(const Engine &engine, const int max_r) {
                 if (delta < 0)
                     throw std::logic_error("negative Delta: D > E(R)");
                 Entry &entry = table[{size, delta}];
-                const auto split = engine.collision_split(chosen);
-                if (split.bridged + split.unbridged != metrics.collisions)
-                    throw std::logic_error(
-                        "bridged/unbridged split does not sum to X");
-                entry.max_bridged = std::max(entry.max_bridged, split.bridged);
-                entry.max_unbridged =
-                    std::max(entry.max_unbridged, split.unbridged);
-                entry.max_mu = std::max(entry.max_mu, split.max_multiplicity);
-                if (metrics.collisions > entry.max_x) {
+                const bool new_max_x = metrics.collisions > entry.max_x;
+                // The split components are each at most X, while every
+                // multiplicity satisfies mu <= X + 1. Skip the expensive
+                // per-vertex split unless one of those maxima can improve.
+                const bool inspect_split =
+                    new_max_x || metrics.collisions > entry.max_bridged ||
+                    metrics.collisions > entry.max_unbridged ||
+                    metrics.collisions + 1 > entry.max_mu;
+                if (inspect_split) {
+                    const auto split =
+                        engine.collision_split(chosen, new_max_x);
+                    if (split.bridged + split.unbridged != metrics.collisions)
+                        throw std::logic_error(
+                            "bridged/unbridged split does not sum to X");
+                    entry.max_bridged =
+                        std::max(entry.max_bridged, split.bridged);
+                    entry.max_unbridged =
+                        std::max(entry.max_unbridged, split.unbridged);
+                    entry.max_mu =
+                        std::max(entry.max_mu, split.max_multiplicity);
+                    if (new_max_x) {
+                        entry.bridged_x = split.bridged;
+                        entry.unbridged_x = split.unbridged;
+                        entry.largest_fiber = split.largest_fiber;
+                        entry.fiber_bridged = split.largest_fiber_bridged;
+                        entry.fiber_unbridged = split.largest_fiber_unbridged;
+                        entry.count = 1;
+                        entry.anchored_star = engine.star_closed(chosen, true);
+                        entry.closed_star = engine.star_closed(chosen, false);
+                        entry.example = chosen;
+                    }
+                }
+                if (new_max_x) {
                     entry.max_x = metrics.collisions;
-                    entry.bridged_x = split.bridged;
-                    entry.unbridged_x = split.unbridged;
-                    entry.largest_fiber = split.largest_fiber;
-                    entry.fiber_bridged = split.largest_fiber_bridged;
-                    entry.fiber_unbridged = split.largest_fiber_unbridged;
-                    entry.count = 1;
-                    entry.anchored_star = engine.star_closed(chosen, true);
-                    entry.closed_star = engine.star_closed(chosen, false);
-                    entry.example = chosen;
                 } else if (metrics.collisions == entry.max_x) {
                     ++entry.count;
                     if (entry.anchored_star &&
