@@ -6,6 +6,7 @@
 //   arr coset <n> <k> <r>
 //   arr common-neighbors [n k]
 //   arr s11-projection <n> <k> <max_r>
+//   arr split-check <n> <k> <max_r> [budget]
 //
 // `shift` tests the one-way symbol shift C_{b->a} (a word containing b but
 // not a moves to its (a b) image unless that is occupied) on all subsets
@@ -25,6 +26,11 @@
 //
 // `s11-projection` checks, over all subsets up to max_r, that whenever no word
 // contains both a and b, the one-way shift never increases the root count U(S).
+//
+// `split-check` compares Engine::collision_split with the reference
+// finite::Graph::collision_report on every subset up to max_r (capped by the
+// optional budget, default 1000000), so the two independent implementations of
+// the square_connected / open_square decomposition of X cannot drift apart.
 //
 // This is evidence/search code.  The Lean-checked definitions live in
 // include/finite_alphabet.hpp and proofs/Arrangement.
@@ -761,6 +767,64 @@ using arrangement::finite::Graph;
 using arrangement::finite::VertexSet;
 using arrangement::finite::Word;
 
+// split-check: compare the Engine's per-vertex split with the reference
+// finite::Graph::collision_report on every subset of size <= max_r, up to
+// `budget` subsets in lexicographic order.  Both implement the same
+// square_connected / open_square decomposition of X over different data
+// structures (word ids and lines vs. words), so they must agree exactly; a
+// mismatch throws and exits nonzero.
+void run_split_check(const Engine &engine, const int max_r,
+                     const std::uint64_t budget) {
+    const Graph graph(engine.n(), engine.k());
+    const auto &all = engine.words();
+    std::vector<int> chosen;
+    std::uint64_t compared = 0;
+    bool exhausted = true;
+    auto rec = [&](auto &&self, const int begin) -> void {
+        if (compared >= budget) {
+            exhausted = false;
+            return;
+        }
+        if (!chosen.empty()) {
+            std::vector<Word> selected;
+            selected.reserve(chosen.size());
+            std::transform(
+                chosen.begin(), chosen.end(),
+                std::back_inserter(selected), [&all](const int id) {
+                    return all[static_cast<std::size_t>(id)];
+                });
+            const auto split = engine.collision_split(chosen, false);
+            const auto report =
+                graph.collision_report(graph.make_set(selected));
+            if (static_cast<std::size_t>(split.square_connected) !=
+                    report.square_connected_collisions ||
+                static_cast<std::size_t>(split.open_square) !=
+                    report.open_square_collisions)
+                throw std::logic_error(
+                    "split mismatch at R=" + std::to_string(chosen.size()) +
+                    ": engine " + std::to_string(split.square_connected) +
+                    "/" + std::to_string(split.open_square) +
+                    " vs reference " +
+                    std::to_string(report.square_connected_collisions) + "/" +
+                    std::to_string(report.open_square_collisions));
+            ++compared;
+        }
+        if (static_cast<int>(chosen.size()) >= max_r)
+            return;
+        for (int id = begin; id < static_cast<int>(all.size()); ++id) {
+            chosen.push_back(id);
+            self(self, id + 1);
+            chosen.pop_back();
+            if (!exhausted)
+                return;
+        }
+    };
+    rec(rec, 0);
+    std::cout << "split-check A(" << engine.n() << "," << engine.k()
+              << ") R<=" << max_r << ": compared " << compared << " subsets"
+              << (exhausted ? "" : " (budget reached)") << "\n";
+}
+
 int run_star(const int n, const int k, const std::vector<int> &a) {
     const Graph graph(n, k);
     const auto built = arrangement::finite::partial_star(graph, a);
@@ -1128,7 +1192,7 @@ int main(int argc, char **argv) {
         if (argc < 2) {
             std::cerr << "usage: arr shift n k ex_r random "
                          "random_max_r | xtable n k max_r | regime n k max_r | "
-                         "upper n k max_r\n";
+                         "upper n k max_r | split-check n k max_r [budget]\n";
             return 2;
         }
         const std::string command = argv[1];
@@ -1161,6 +1225,16 @@ int main(int argc, char **argv) {
                 throw std::invalid_argument("regime expects n k max_r");
             run_regime_scan(std::atoi(argv[2]), std::atoi(argv[3]),
                             std::atoi(argv[4]));
+            return 0;
+        }
+        if (command == "split-check") {
+            if (argc != 5 && argc != 6)
+                throw std::invalid_argument(
+                    "split-check expects n k max_r [budget]");
+            const Engine engine(std::atoi(argv[2]), std::atoi(argv[3]));
+            const std::uint64_t budget =
+                argc == 6 ? std::strtoull(argv[5], nullptr, 10) : 1000000;
+            run_split_check(engine, std::atoi(argv[4]), budget);
             return 0;
         }
         if (command == "star") {

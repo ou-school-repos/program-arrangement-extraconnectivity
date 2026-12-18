@@ -106,6 +106,10 @@ struct CollisionReport {
     std::size_t external_distance_two_incidences = 0;
     std::size_t max_distance_two_common_neighbors = 0;
     std::map<Word, std::size_t> multiplicities;
+    // X = square_connected_collisions + open_square_collisions, the spanning
+    // forest / open-square decomposition computed in collision_report.
+    std::size_t square_connected_collisions = 0;
+    std::size_t open_square_collisions = 0;
 };
 
 // One-line bindings for manual inspection or generated spec tables.
@@ -712,6 +716,89 @@ class Graph {
                     std::max(report.max_distance_two_common_neighbors, common);
             }
         }
+        // square_connected / open_square decomposition of X, mirroring
+        // Engine::collision_split in src/arr.cpp.  For an exterior vertex w
+        // let D(w) be the coordinates p whose w-line meets S, so that
+        // X = sum_w (|D(w)| - 1) = total_coord_edges - |boundary|.  Two
+        // directions p, q in D(w) are bridged when some u in S on w's p-line
+        // and v in S on w's q-line complete the fourth square corner
+        // z = (u_p, v_q, w_{-pq}) into S.  A spanning forest of the bridge
+        // graph on D(w) contributes |D(w)| - c units to square_connected, and
+        // the remaining c - 1 units are open squares.
+        for (const Word &w : boundary) {
+            std::vector<int> dirs;
+            std::vector<std::vector<Symbol>> sources;
+            for (int coordinate = 0; coordinate < k_; ++coordinate) {
+                std::vector<Symbol> src;
+                Word candidate = w;
+                for (Symbol symbol = 0; symbol < n_; ++symbol) {
+                    if (symbol == w[static_cast<std::size_t>(coordinate)])
+                        continue;
+                    bool fresh = true;
+                    for (int other = 0; other < k_; ++other)
+                        if (other != coordinate &&
+                            w[static_cast<std::size_t>(other)] == symbol) {
+                            fresh = false;
+                            break;
+                        }
+                    if (!fresh)
+                        continue;
+                    candidate[static_cast<std::size_t>(coordinate)] = symbol;
+                    if (set.contains(candidate))
+                        src.push_back(symbol);
+                }
+                if (!src.empty()) {
+                    dirs.push_back(coordinate);
+                    sources.push_back(std::move(src));
+                }
+            }
+            const std::size_t mu = dirs.size();
+            if (mu < 2)
+                continue;
+            std::vector<std::vector<char>> bridged(
+                mu, std::vector<char>(mu, static_cast<char>(0)));
+            for (std::size_t i = 0; i < mu; ++i)
+                for (std::size_t j = i + 1; j < mu; ++j) {
+                    for (const Symbol a : sources[i]) {
+                        for (const Symbol b : sources[j]) {
+                            Word corner = w;
+                            corner[static_cast<std::size_t>(dirs[i])] = a;
+                            corner[static_cast<std::size_t>(dirs[j])] = b;
+                            if (set.contains(corner)) {
+                                bridged[i][j] = bridged[j][i] = 1;
+                                break;
+                            }
+                        }
+                        if (bridged[i][j])
+                            break;
+                    }
+                }
+            std::vector<char> seen(mu, static_cast<char>(0));
+            std::size_t components = 0;
+            for (std::size_t i = 0; i < mu; ++i) {
+                if (seen[i])
+                    continue;
+                ++components;
+                seen[i] = 1;
+                std::vector<std::size_t> stack{i};
+                while (!stack.empty()) {
+                    const std::size_t at = stack.back();
+                    stack.pop_back();
+                    for (std::size_t j = 0; j < mu; ++j)
+                        if (bridged[at][j] && !seen[j]) {
+                            seen[j] = 1;
+                            stack.push_back(j);
+                        }
+                }
+            }
+            report.square_connected_collisions += mu - components;
+            report.open_square_collisions += components - 1;
+        }
+        if (report.square_connected_collisions +
+                report.open_square_collisions !=
+            report.cross_collisions)
+            throw std::logic_error(
+                "square_connected/open_square split does not sum to X");
         return report;
     }
 
@@ -732,6 +819,17 @@ class Graph {
              report.max_distance_two_common_neighbors <= 2,
              "max_common_neighbors=" +
                  std::to_string(report.max_distance_two_common_neighbors)});
+        checks.push_back(
+            {"square_connected_open_square_split",
+             "square_connected + open_square = X (background; not a Lean name)",
+             report.square_connected_collisions +
+                     report.open_square_collisions ==
+                 report.cross_collisions,
+             "X=" + std::to_string(report.cross_collisions) +
+                 " square_connected=" +
+                 std::to_string(report.square_connected_collisions) +
+                 " open_square=" +
+                 std::to_string(report.open_square_collisions)});
         return checks;
     }
 

@@ -64,16 +64,24 @@ VertexSet hamming_ball(const Graph &graph, int volume);
 void test_punctured_star_collision_examples() {
     {
         const Graph graph(7, 4);
-        const auto metrics = graph.metrics(punctured_star(graph));
+        const auto star = punctured_star(graph);
+        const auto metrics = graph.metrics(star);
         require(metrics.size == 12 && metrics.defect == 8 &&
                     metrics.cross_collisions == 39,
                 "A(7,4) punctured star has R=12, D=8, X=39");
         require(20 - metrics.defect == 12,
                 "A(7,4) punctured star has Delta=12");
+        // The closing corner of every punctured-star square is the deleted
+        // center, so no collision can be square_connected.
+        const auto report = graph.collision_report(star);
+        require(report.square_connected_collisions == 0 &&
+                    report.open_square_collisions == 39,
+                "A(7,4) punctured star: square_connected=0, open_square=39");
     }
     {
         const Graph graph(10, 5);
-        const auto metrics = graph.metrics(punctured_star(graph));
+        const auto star = punctured_star(graph);
+        const auto metrics = graph.metrics(star);
         require(metrics.size == 25 && metrics.defect == 20 &&
                     metrics.cross_collisions == 204 &&
                     metrics.external_boundary == 301,
@@ -81,10 +89,15 @@ void test_punctured_star_collision_examples() {
         // E(25)=54, hence Delta=34 and X-m Delta=34 for m=5.
         require(metrics.cross_collisions - 5 * (54 - metrics.defect) == 34,
                 "A(10,5) punctured star has Delta=34 and X-m Delta=34");
+        const auto report = graph.collision_report(star);
+        require(report.square_connected_collisions == 0 &&
+                    report.open_square_collisions == 204,
+                "A(10,5) punctured star: square_connected=0, open_square=204");
     }
     {
         const Graph graph(11, 6);
-        const auto metrics = graph.metrics(punctured_star(graph));
+        const auto star = punctured_star(graph);
+        const auto metrics = graph.metrics(star);
         // k=6, m=5: Delta=E(30)-D=71-24=47, X-(m+1)Delta=305-282=23.
         require(metrics.size == 30 && metrics.defect == 24 &&
                     metrics.cross_collisions == 305 &&
@@ -94,16 +107,26 @@ void test_punctured_star_collision_examples() {
                         468 &&
                     metrics.external_boundary < 468,
                 "A(11,6) R=30: punctured star (451) beats Hamming ball (468)");
-    }    {
+        const auto report = graph.collision_report(star);
+        require(report.square_connected_collisions == 0 &&
+                    report.open_square_collisions == 305,
+                "A(11,6) punctured star: square_connected=0, open_square=305");
+    }
+    {
         // The crossover is not specific to n<2k: A(12,6), R=36 also has it.
         const Graph graph(12, 6);
-        const auto metrics = graph.metrics(punctured_star(graph));
+        const auto star = punctured_star(graph);
+        const auto metrics = graph.metrics(star);
         require(metrics.size == 36 && metrics.defect == 30 &&
                     metrics.cross_collisions == 455 &&
                     metrics.external_boundary == 631,
                 "A(12,6) punctured star has R=36, D=30, X=455, boundary=631");
         require(graph.metrics(hamming_ball(graph, 36)).external_boundary == 668,
                 "A(12,6) R=36: Hamming ball has boundary 668 > star 631");
+        const auto report = graph.collision_report(star);
+        require(report.square_connected_collisions == 0 &&
+                    report.open_square_collisions == 455,
+                "A(12,6) punctured star: square_connected=0, open_square=455");
     }
 }
 
@@ -174,12 +197,21 @@ void test_single_fiber_collision_formula() {
             } while (
                 std::next_permutation(permutation.begin(), permutation.end()));
             require(found_matching, "single-fiber derangement exists");
-            const auto metrics = graph.metrics(graph.make_set(words));
+            const auto fiber = graph.make_set(words);
+            const auto metrics = graph.metrics(fiber);
             const int predicted = r * (r - 1) - overlap;
             require(
                 metrics.cross_collisions == static_cast<std::size_t>(predicted),
                 "single-fiber collision formula for m=" + std::to_string(m) +
                     ", R=" + std::to_string(r));
+            // The fiber's closing corner is never selected: every collision is
+            // an open square (square_connected = 0, open_square = X).
+            const auto report = graph.collision_report(fiber);
+            require(report.square_connected_collisions == 0 &&
+                        report.open_square_collisions ==
+                            static_cast<std::size_t>(predicted),
+                    "single-fiber square_connected=0, open_square=X for m=" +
+                        std::to_string(m) + ", R=" + std::to_string(r));
         }
     }
 }
@@ -479,6 +511,66 @@ void test_a64_r5_star_slack_tie() {
             "A(6,4) R=5 4-leaf star has D=4 (Delta=1), X=4, boundary 24");
     require(static_cast<int>(metrics.cross_collisions) - 3 * (5 - 4) == 1,
             "A(6,4) R=5 star slack X-(m+1)Delta equals 1");
+    // All four collisions close their square through the folded-box corner, so
+    // the Delta=1 star is entirely square_connected (open_square = 0).
+    const auto report =
+        graph.collision_report(graph.make_set({{0, 1, 2, 3},
+                                               {0, 1, 2, 4},
+                                               {0, 1, 4, 3},
+                                               {0, 5, 2, 3},
+                                               {5, 1, 2, 3}}));
+    require(report.square_connected_collisions == 4 &&
+                report.open_square_collisions == 0,
+            "A(6,4) R=5 star: square_connected=4, open_square=0");
+}
+
+// Cube-order box downset in A(6,3): the weight-at-most-2 part of the cube on
+// the disjoint pools {0,1} x {2,3} x {4,5}.  It is coordinatewise downward
+// closed, has D = E(7) = 9 (so Delta = 0), and every collision of it closes
+// its square: open_square = 0 as the general downset lemma predicts.
+void test_box_downset_open_square_zero() {
+    const Graph graph(6, 3);
+    std::vector<Word> words;
+    for (int a = 0; a < 2; ++a)
+        for (int b = 0; b < 2; ++b)
+            for (int c = 0; c < 2; ++c)
+                if (a + b + c <= 2)
+                    words.push_back({a, 2 + b, 4 + c});
+    const auto box = graph.make_set(words);
+    const auto metrics = graph.metrics(box);
+    require(metrics.size == 7 && metrics.defect == 9 &&
+                metrics.cross_collisions == 2,
+            "A(6,3) weight-2 box downset has R=7, D=E(7)=9, X=2");
+    const auto report = graph.collision_report(box);
+    require(report.square_connected_collisions == 2 &&
+                report.open_square_collisions == 0,
+            "A(6,3) box downset at Delta=0 has open_square=0");
+}
+
+// Refutation of the tempting rule "Delta < popcount(R-1) => open_square = 0".
+// S_12 in A(8,4) (bitstrings over the disjoint pools {0,1}x{2,3}x{4,5}x{6,7})
+// has Delta = E(12) - D = 20 - 18 = 2 < 3 = popcount(11), yet w = 1010 has two
+// active directions whose closing corner 0110 is absent, so open_square >= 1.
+void test_s12_open_square_refutes_popcount_rule() {
+    const Graph graph(8, 4);
+    auto bit = [](const char *b) {
+        return Word{b[0] == '0' ? 0 : 1, b[1] == '0' ? 2 : 3,
+                    b[2] == '0' ? 4 : 5, b[3] == '0' ? 6 : 7};
+    };
+    std::vector<Word> words;
+    for (const char *b :
+         {"0000", "0001", "0100", "0101", "1001", "1100", "1101", "0010",
+          "0011", "0111", "1111", "1110"})
+        words.push_back(bit(b));
+    const auto set = graph.make_set(words);
+    const auto metrics = graph.metrics(set);
+    require(metrics.size == 12 && metrics.defect == 18,
+            "A(8,4) S_12 has R=12, D=18 (Delta=2 < popcount(11)=3)");
+    const auto report = graph.collision_report(set);
+    require(report.cross_collisions == 8 &&
+                report.square_connected_collisions == 7 &&
+                report.open_square_collisions == 1,
+            "A(8,4) S_12 has X=8 with open_square=1 despite Delta=2 < 3");
 }
 
 int run_checks() {
@@ -554,6 +646,8 @@ int run_checks() {
     test_even_permutation_set_a43();
     test_single_fiber_collision_formula();
     test_a64_r5_star_slack_tie();
+    test_box_downset_open_square_zero();
+    test_s12_open_square_refutes_popcount_rule();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.
