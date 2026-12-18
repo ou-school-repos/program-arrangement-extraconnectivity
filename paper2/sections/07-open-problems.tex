@@ -73,6 +73,45 @@ mixed-box fiber formula in this paper provide constraints for such a theory,
 but do not yet determine the finite-alphabet profile.
 \end{problem}
 
+\paragraph{An empirical candidate envelope.}
+Exact scans of $\Phi_{n,K}(R)$, symmetry-reduced by pinning one vertex
+(\texttt{arr regime} in \texttt{src/arr.cpp}), show no gap against a
+candidate list on $A(4,2)$ through $R=6$, $A(5,2)$ through $6$,
+$A(5,3)$ through $7$, $A(5,4)$ through $5$, $A(6,3)$ through $5$,
+$A(6,4)$ through $4$, $A(7,3)$ through $4$, and $A(4,3)$ through $12$:
+in every row the exact minimum is attained by one of five families.
+\emph{(i)} Folded-box prefixes: cube-order initial segments of
+$\bigl(\prod_p P_p\bigr)\cap A(n,K)$ for arbitrary, possibly overlapping
+symbol pools $P_p$, with symbols private to one pool ordered before
+shared symbols. \emph{(ii)} Coset prefixes, which reduce to smaller
+instances through the exact identity
+\[
+  |N(\{\mathrm{base}\}\times S')|=(K-r)m\,|S'|+|N(S')|,
+  \qquad S'\subseteq A(m+r,r),
+\]
+obtained by changing any of the $K-r$ frozen coordinates to any of the
+$m$ unused symbols, and hence
+$\Phi_{n,K}(R)\le (K-r)m\,R+\Phi_{m+r,r}(R)$; at $A(5,4)$ with $r=2$
+this attains the exact values $4,6,8,10,11,12$ for $1\le R\le6$.
+\emph{(iii)} Radius-$t$ balls and partial stars. \emph{(iv)} Hybrids of
+a folded box and a star. \emph{(v)} Complement closures $V\setminus
+(T\cup N(T))$ of any set $T$.
+
+Two structural lessons belong to the general theory. First, the profile
+need not be monotone in $R$: $A(4,3)$ gives
+$3,4,5,6,6,6,7,8,8,7,7,6$ for $1\le R\le12$, and rows $10$--$12$ are
+complement closures of rows $7$ and $6$. Indeed, for any graph and any
+$T$, the set $S=V\setminus(T\cup N(T))$ has
+$|S|=|V|-|T|-|N(T)|$ and no neighbour in $T$, so
+$N(S)\subseteq N(T)$ and $|N(S)|\le|N(T)|$. Any extremal-family
+conjecture must therefore be closed under this operation, which governs
+the profile above roughly $|V|/3$. Second, folded boxes can beat stars
+at the star's own full volume: $\Phi_{5,3}(7)=17<18$, the boundary of
+the full radius-one star, confirmed over all $50{,}553{,}266$ rooted
+$7$-subsets. The family list is a search observation, not a
+completeness theorem: no tested graph exhibits a sixth family, but none
+is ruled out.
+
 \begin{problem}[The general finite-alphabet Hamming--Star envelope]
 Let $H_{n,k}(r)=(rk-E(r))(n-k)-C(r)$ be the Hamming-ball profile, where $E(r)$
 counts the ones in the binary expansions of $0,\dots,r-1$ and $C(r)$ is its
