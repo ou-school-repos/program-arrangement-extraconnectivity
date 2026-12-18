@@ -214,7 +214,12 @@ def main(argv=None):
 
         @lru_cache(maxsize=None)
         def root_bound(a, delta):
-            layered, _ = rooted_layered_lower(k - 1, m, depth, a, delta, root_in_Q=True)
+            try:
+                layered, _ = rooted_layered_lower(
+                    k - 1, m, depth, a, delta, root_in_Q=True
+                )
+            except ValueError:
+                layered = 0
             return max(L[k - 1][a], layered)
 
         survivors = []
