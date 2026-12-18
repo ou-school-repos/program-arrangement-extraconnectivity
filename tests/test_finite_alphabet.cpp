@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <cstdint>
 #include <iostream>
 #include <iterator>
@@ -1004,20 +1005,89 @@ void test_large_alphabet_results() {
 // Certificate that Phi_{n,3}(R) = v + (n-n0)U for every n >= n0.
 // Upper: a candidate T in A(n0,3) with |N(T)| = slice bound = v and U roots; a
 // fixed set has boundary (n-2)U - 3R - X, so it grows by exactly U per symbol.
-// Lower: for n >= N = max(R+2, 7) every branch of the slice minimum is affine
+// Lower: for n >= N = max(2R+1, 7) every projected slice branch is affine
 // in n with slope at least U, so equality at n0..N persists.
-// A 20-vertex downset of a 3x3x3 box on disjoint pools: slice sizes 8, 8, 4.
-// It is not a cube-order prefix and beats every generated candidate by one.
-std::vector<Word> stacked_twenty() {
-    std::vector<Word> words;
-    for (int s = 0; s < 3; ++s)
-        for (int i = 0; i < 3; ++i)
-            for (int j = 0; j < 3; ++j) {
-                if (s < 2 ? (i == 2 && j == 2) : (i > 1 || j > 1))
-                    continue;
-                words.push_back({3 * i, 3 * j + 1, 3 * s + 2});
-            }
-    return words;
+// Enumerate 4x4x4 downsets by choosing four nested Young diagrams.
+template <int Side, class Visitor>
+void visit_stacked_young_downsets(Visitor &&visit) {
+    static_assert(Side >= 1 && Side <= 4);
+    using Shape = std::array<int, 4>;
+    std::vector<Shape> shapes;
+    const auto rows = [&](const auto &self, const int i, const int cap,
+                          Shape shape) -> void {
+        if (i == Side) {
+            shapes.push_back(shape);
+            return;
+        }
+        for (int x = 0; x <= cap; ++x) {
+            shape[static_cast<std::size_t>(i)] = x;
+            self(self, i + 1, x, shape);
+        }
+    };
+    rows(rows, 0, 4, {});
+    std::array<Shape, 4> stack{};
+    const auto extend = [&](const auto &self, const int layer,
+                            const Shape &upper) -> void {
+        if (layer == Side) {
+            std::vector<Word> words;
+            for (int s = 0; s < Side; ++s)
+                for (int i = 0; i < Side; ++i)
+                    for (int j = 0; j < stack[static_cast<std::size_t>(s)]
+                                                [static_cast<std::size_t>(i)];
+                         ++j)
+                        words.push_back({Side * i, Side * j + 1, Side * s + 2});
+            visit(words);
+            return;
+        }
+        for (const Shape &shape : shapes) {
+            bool contained = true;
+            for (int i = 0; i < 4; ++i)
+                contained = contained &&
+                    shape[static_cast<std::size_t>(i)] <=
+                        upper[static_cast<std::size_t>(i)];
+            if (!contained)
+                continue;
+            stack[static_cast<std::size_t>(layer)] = shape;
+            self(self, layer + 1, shape);
+        }
+    };
+    extend(extend, 0, Shape{Side, Side, Side, Side});
+}
+
+void check_stacked_young_certificates() {
+    constexpr int n0 = 16;
+    const Graph graph(n0, 3);
+    std::array<std::size_t, 65> best{};
+    std::array<std::size_t, 65> roots{};
+    best.fill(std::size_t{1} << 30);
+    roots.fill(std::size_t{1} << 30);
+    visit_stacked_young_downsets<4>([&](const std::vector<Word> &words) {
+        const std::size_t R = words.size();
+        if (R < 28 || R > 64)
+            return;
+        const auto set = graph.make_set(words);
+        const auto metrics = graph.metrics(set);
+        const auto boundary = metrics.external_boundary;
+        const auto U = metrics.unique_root_sum;
+        if (std::tie(boundary, U) < std::tie(best[R], roots[R])) {
+            best[R] = boundary;
+            roots[R] = U;
+        }
+    });
+    for (int R = 28; R <= 64; ++R) {
+        const auto at = static_cast<std::size_t>(R);
+        const auto slope = arrangement::finite::slice_min_slope_three(R);
+        require(roots[at] == static_cast<std::size_t>(slope),
+                "a stacked Young downset attains the minimum root slope");
+        const long long base = arrangement::finite::slice_bound_three_projected(n0, R);
+        require(best[at] == static_cast<std::size_t>(base),
+                "stacked Young downsets meet the projected slice bound");
+        const int cutoff = std::max(2 * R + 1, 7);
+        for (int n = n0; n <= cutoff; ++n)
+            require(arrangement::finite::slice_bound_three_projected(n, R) ==
+                        base + (n - n0) * static_cast<long long>(slope),
+                    "the projected bound stays on the witness line to cutoff");
+    }
 }
 
 // The table of the paper's K = 3 theorem:
@@ -1052,12 +1122,8 @@ void check_slice_certificate(const int n0, const int first, const int last) {
         [&](const arrangement::finite::Family, const std::vector<Word> &words) {
             offer(words);
         });
-    if (last >= 20 && n0 >= 9) {
-        const auto set = graph.make_set(stacked_twenty());
-        require(graph.external_neighbors(set).size() < best[20],
-                "the stacked set beats every generated candidate at R = 20");
-        offer(stacked_twenty());
-    }
+    if (last >= 20 && n0 >= 9)
+        visit_stacked_young_downsets<3>(offer);
     for (int R = first; R <= last; ++R) {
         const auto at = static_cast<std::size_t>(R);
         const auto slope = arrangement::finite::slice_min_slope_three(R);
@@ -1122,6 +1188,8 @@ void test_slice_bound_three() {
     check_slice_certificate(6, 5, 8);
     check_slice_certificate(7, 9, 12);
     check_slice_certificate(10, 13, 27);
+    if (std::getenv("ARR_RUN_SLOW_K3_CERT") != nullptr)
+        check_stacked_young_certificates();
 }
 
 int run_checks() {

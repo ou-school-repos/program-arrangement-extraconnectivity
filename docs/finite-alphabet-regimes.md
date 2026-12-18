@@ -357,8 +357,10 @@ independent of `n`, and each branch is affine with coefficient
 the maximum there: each slice has `outside_s >= all_s - (P - q_s)`, so the
 forced sum exceeds it by at least `P(n-2-k) >= 0`.
 
-The test now runs only the projected certificate, through `max(2R+1,7)`, for
-every `R <= 27`; the column below records where the plain bound also suffices.
+The regular test checks the projected certificate through `max(2R+1,7)` for
+every `R <= 27`; an opt-in exhaustive `4×4×4` stacked Young-downset sweep
+(`ARR_RUN_SLOW_K3_CERT=1`) supplies sigma-root witnesses for `28 <= R <= 64`.
+The column below records where the plain bound also suffices through 27.
 It is the statement of the paper's Theorem `thm:three`:
 `Φ_{n,3}(R) = (n-2) σ_3(R) - c_R`, with `c_R` pinned in `kCorrection`.
 
@@ -380,7 +382,11 @@ square). Its boundary at `n = 10` is 126, while the best generated candidate
 gives 127 (`stacked_twenty`). Both have `U = 24 = σ_3(20)`, so the gap of one
 persists for every `n >= 10`: a maximum-defect set that is not a cube-order
 prefix collects one more collision. Only the test supplies this set, so
-`arr slice3` still shows a gap of one at `R = 20`.
+`arr slice3` still shows a gap of one at `R = 20`. The opt-in 4×4×4 Young-downset
+sweep extends the matching projected-bound certificates through `R = 64` at
+`n0 = 16`; for each volume, the test checks the witness line at every alphabet
+size through `max(2R+1,7)`, after which the branches are affine with sufficient
+slope.
 
 ## 7. Provenance rule for C++ experiments
 
