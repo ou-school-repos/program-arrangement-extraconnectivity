@@ -123,15 +123,26 @@ Selected maximum-collision rows from the new scans are:
 | `A(6,4)`, `R=5`  | `1, 4, 5, 7, 8, 11`          |   2 |
 | `A(6,3)`, `R=6`  | `2, 4, 6, 8, 11, 14, 15, 18` |   3 |
 
-The last row and the earlier small scans are consistent with a small additive
-remainder in `X - m Δ` on these particular ranges. It is not a dimension-uniform
-bound: for example, the punctured radius-one star in `A(10,5)` has `R=25`,
-`Δ=33`, and `X_unbridged=204`, so `X - m Δ = 39`. The `A(4,3)` half-volume
-example has `X=24`, `Δ=20`, and `m=1`, giving remainder 4. Any proposed
-collision-defect inequality must state its dependence on the parameters and must
-account for these star and complement constructions. In particular, the
-`A(4,3)`, `R=12` row `X=24`, `Δ=20` is the maximum-collision independent-set
-example, not the boundary-minimizing complement closure.
+The scan's per-volume slack summary computes `max_S (X(S) - (m+1) Δ(S))`
+directly from the `xtable` cells. Its maxima are:
+
+| Graph and scanned range | Maximum slack | Volumes attaining it |
+| ----------------------- | ------------: | -------------------- |
+| `A(4,3)`, `R≤12`        |             0 | `R=1,2,3`            |
+| `A(5,3)`, `R≤7`         |             1 | `R=3,5`              |
+| `A(6,3)`, `R≤6`         |             2 | `R=5,6`              |
+| `A(7,3)`, `R≤5`         |             2 | `R=5`                |
+| `A(6,4)`, `R≤5`         |             1 | `R=3,5`              |
+
+In every listed volume with a `Δ=0` cell, the maximum slack is attained at
+`Δ=0`; the `A(5,3)`, `R=7` scan has no `Δ=0` cell and has maximum slack `-2`.
+These computations support a small-volume pattern, not a dimension-uniform
+bound. The slope `m` is weaker: for example, the punctured radius-one star in
+`A(10,5)` has `R=25`, `Δ=33`, and `X_unbridged=204`, so `X - m Δ = 39`. The
+`A(4,3)`, `R=12` maximum-collision independent-set example has `X=24`, `Δ=20`,
+and `m=1`, giving `X-mΔ=4`; it is not the boundary-minimizing complement
+closure. Any proposed collision-defect inequality must state its parameter range
+and account for these star and complement constructions.
 
 For the `A(10,5)` benchmark, the exact identity (4) gives a useful calibrated
 target without asserting a general collision conjecture. In the ternary range,
