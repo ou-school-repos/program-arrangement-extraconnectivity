@@ -729,6 +729,23 @@ void run_xtable(const Engine &engine, const int max_r) {
                       << ",";
         std::cout << "\n";
     }
+    // Collision-defect slack: for each R, max over Delta of X - slope*Delta.
+    // slope = m+1 is the boundary-lower-bound slope (|N| = base + (m+1)D - X);
+    // slope = m is shown for comparison.
+    const int m = engine.n() - engine.k();
+    std::cout << "slack R max(X-(m+1)Delta) max(X-m*Delta)\n";
+    std::map<int, std::array<int, 2>> slack;
+    for (const auto &[key, entry] : table) {
+        auto [it, fresh] = slack.try_emplace(
+            key.first, std::array<int, 2>{std::numeric_limits<int>::min(),
+                                          std::numeric_limits<int>::min()});
+        it->second[0] =
+            std::max(it->second[0], entry.max_x - (m + 1) * key.second);
+        it->second[1] = std::max(it->second[1], entry.max_x - m * key.second);
+        (void)fresh;
+    }
+    for (const auto &[R, v] : slack)
+        std::cout << "slack " << R << " " << v[0] << " " << v[1] << "\n";
 }
 
 } // namespace
