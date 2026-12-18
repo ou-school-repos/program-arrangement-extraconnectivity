@@ -42,6 +42,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <functional>
@@ -938,10 +939,25 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
     std::array<std::vector<int>, arrangement::finite::kFamilyCount> best;
     for (auto &row : best)
         row.assign(static_cast<std::size_t>(max_r) + 1, kInf);
+    // Progress goes to stderr so the table on stdout stays machine-readable.
+    constexpr std::uint64_t kProgressEvery = 20'000;
+    std::uint64_t seen = 0;
+    const auto started = std::chrono::steady_clock::now();
     arrangement::finite::enumerate_candidates(
         graph, max_r,
         [&](const arrangement::finite::Family family,
             const std::vector<Word> &words) {
+            if (++seen % kProgressEvery == 0) {
+                const auto secs =
+                    std::chrono::duration_cast<std::chrono::seconds>(
+                        std::chrono::steady_clock::now() - started)
+                        .count();
+                std::cerr << "upper A(" << n << "," << k << "): " << seen
+                          << " candidates, family="
+                          << arrangement::finite::family_name(family)
+                          << ", last R=" << words.size() << ", " << secs
+                          << "s\n";
+            }
             const int R = static_cast<int>(words.size());
             if (R < 1 || R > max_r)
                 return;
