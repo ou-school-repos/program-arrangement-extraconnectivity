@@ -4,9 +4,11 @@
 #include "finite_provenance.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using arrangement::finite::coset_family;
@@ -187,9 +189,9 @@ void test_coset_formula() {
 void test_candidate_envelope_a53_r5() {
     const Graph graph(5, 3);
     constexpr int kInf = 1 << 30;
-    int best_other = kInf;
-    int best_extend = kInf;
     int best_r4 = kInf;
+    std::array<int, 2> best{kInf, kInf};
+    std::array<const char *, 2> best_family{"?", "?"};
     arrangement::finite::enumerate_candidates(
         graph, 5,
         [&](const arrangement::finite::Family family,
@@ -200,14 +202,44 @@ void test_candidate_envelope_a53_r5() {
                 best_r4 = std::min(best_r4, boundary);
             if (words.size() != 5)
                 return;
-            int &slot = family == arrangement::finite::Family::Extend
-                            ? best_extend
-                            : best_other;
-            slot = std::min(slot, boundary);
+            const std::size_t index =
+                family == arrangement::finite::Family::Extend ? 1 : 0;
+            if (boundary < best[index]) {
+                best[index] = boundary;
+                best_family[index] = arrangement::finite::family_name(family);
+            }
         });
     require(best_r4 == 12, "A(5,3) R=4 candidate minimum is 12");
-    require(best_other == 15, "A(5,3) R=5 non-extension families give 15");
-    require(best_extend == 14, "A(5,3) R=5 extension family reaches exact 14");
+    require(best[0] == 15, "A(5,3) R=5 non-extension families give 15");
+    require(best[1] == 14, "A(5,3) R=5 extension family reaches exact 14");
+    require(std::string(best_family[0]) != "?" &&
+                std::string(best_family[1]) != "?",
+            "candidate families are named");
+}
+
+// A(6,3), R = 10: the known non-star witness (a 3-cube plus two vertices,
+// boundary 30, docs/small-exact-profile-results.md).  One extra vertex on a box
+// prefix is not enough: the best one-vertex candidate is 34, and only the
+// two-vertex extension reaches 30.
+void test_candidate_envelope_a63_r10_needs_two_extras() {
+    const Graph graph(6, 3);
+    constexpr int kInf = 1 << 30;
+    std::array<int, 2> best{kInf, kInf};
+    arrangement::finite::enumerate_candidates(
+        graph, 10,
+        [&](const arrangement::finite::Family family,
+            const std::vector<Word> &words) {
+            if (words.size() != 10)
+                return;
+            const int boundary = static_cast<int>(
+                graph.external_neighbors(graph.make_set(words)).size());
+            const std::size_t index =
+                family == arrangement::finite::Family::Extend2 ? 1 : 0;
+            best[index] = std::min(best[index], boundary);
+        },
+        2);
+    require(best[0] == 34, "A(6,3) R=10 one-vertex candidates give 34");
+    require(best[1] == 30, "A(6,3) R=10 two-vertex extension reaches 30");
 }
 
 int run_checks() {
@@ -275,6 +307,7 @@ int run_checks() {
     test_hamming_embedding_when_n_lt_2k();
     test_coset_formula();
     test_candidate_envelope_a53_r5();
+    test_candidate_envelope_a63_r10_needs_two_extras();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.

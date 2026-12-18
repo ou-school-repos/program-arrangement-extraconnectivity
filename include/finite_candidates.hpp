@@ -18,6 +18,7 @@
 //   Coset   : freeze k-r coordinates, free r (finite_families.hpp).
 //   Extend  : a disjoint-box prefix of size R-1 plus any single vertex; the
 //             only family that reuses symbols across pools.
+//   Extend2 : prefix of size R-2 plus any two vertices (extend_depth >= 2).
 
 #include "finite_alphabet.hpp"
 #include "finite_families.hpp"
@@ -30,7 +31,9 @@
 
 namespace arrangement::finite {
 
-enum class Family { Hamming, Box, Star, Hybrid, Coset, Extend };
+enum class Family { Hamming, Box, Star, Hybrid, Coset, Extend, Extend2 };
+
+inline constexpr std::size_t kFamilyCount = 7;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -46,6 +49,8 @@ enum class Family { Hamming, Box, Star, Hybrid, Coset, Extend };
         return "coset";
     case Family::Extend:
         return "extend";
+    case Family::Extend2:
+        return "extend2";
     }
     return "?";
 }
@@ -54,7 +59,7 @@ namespace detail {
 
 template <class Sink>
 void emit_boxes(const Graph &graph, const std::vector<Word> &vertices,
-                const int max_r, Sink &sink) {
+                const int max_r, const int extend_depth, Sink &sink) {
     const int n = graph.n();
     const int k = graph.k();
     std::vector<int> capacities(static_cast<std::size_t>(k), 1);
@@ -98,6 +103,22 @@ void emit_boxes(const Graph &graph, const std::vector<Word> &vertices,
                 std::vector<Word> grown = words;
                 grown.push_back(extra);
                 sink(Family::Extend, grown);
+            }
+            if (extend_depth < 2 || R + 2 > max_r)
+                continue;
+            for (std::size_t i = 0; i < vertices.size(); ++i) {
+                if (std::find(words.begin(), words.end(), vertices[i]) !=
+                    words.end())
+                    continue;
+                for (std::size_t j = i + 1; j < vertices.size(); ++j) {
+                    if (std::find(words.begin(), words.end(), vertices[j]) !=
+                        words.end())
+                        continue;
+                    std::vector<Word> grown = words;
+                    grown.push_back(vertices[i]);
+                    grown.push_back(vertices[j]);
+                    sink(Family::Extend2, grown);
+                }
             }
         }
     };
@@ -210,7 +231,8 @@ void emit_hybrids(const Graph &graph, const int max_r, Sink &sink) {
 } // namespace detail
 
 template <class Sink>
-void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink) {
+void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
+                          const int extend_depth = 1) {
     const int n = graph.n();
     const int k = graph.k();
     const auto vertex_set = graph.vertices();
@@ -232,7 +254,7 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink) {
         }
     }
 
-    detail::emit_boxes(graph, vertices, max_r, sink);
+    detail::emit_boxes(graph, vertices, max_r, extend_depth, sink);
     if (k == 2 && n <= 8)
         detail::emit_folded_rectangles(graph, max_r, sink);
     detail::emit_hybrids(graph, max_r, sink);

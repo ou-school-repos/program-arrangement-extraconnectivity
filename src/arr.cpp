@@ -595,6 +595,58 @@ std::vector<int> ids_of(const Engine &engine, const VertexSet &set) {
     return ids;
 }
 
+// Candidate-only upper bounds (no exhaustive scan, so no subset cap): the
+// least boundary of each family per volume, with two-vertex extensions.  When
+// extend2 beats every one-vertex family at some R, a single extra vertex on a
+// box prefix is not enough there.
+void run_candidate_upper(const int n, const int k, const int max_r) {
+    if (max_r < 1)
+        throw std::invalid_argument("upper max_r must be positive");
+    const Graph graph(n, k);
+    const Engine engine(n, k);
+    constexpr int kInf = std::numeric_limits<int>::max();
+    std::array<std::vector<int>, arrangement::finite::kFamilyCount> best;
+    for (auto &row : best)
+        row.assign(static_cast<std::size_t>(max_r) + 1, kInf);
+    arrangement::finite::enumerate_candidates(
+        graph, max_r,
+        [&](const arrangement::finite::Family family,
+            const std::vector<Word> &words) {
+            const int R = static_cast<int>(words.size());
+            if (R < 1 || R > max_r)
+                return;
+            auto &cell = best[static_cast<std::size_t>(family)]
+                             [static_cast<std::size_t>(R)];
+            cell = std::min(cell, static_cast<int>(engine.boundary(
+                                      ids_of(engine, graph.make_set(words)))));
+        },
+        2);
+    const auto show = [](const int x) {
+        return x == kInf ? std::string("-") : std::to_string(x);
+    };
+    std::cout << "candidate upper bounds A(" << n << "," << k << ")\nR";
+    for (std::size_t f = 0; f < best.size(); ++f)
+        std::cout << " "
+                  << arrangement::finite::family_name(
+                         static_cast<arrangement::finite::Family>(f));
+    std::cout << " best extend2_strict\n";
+    for (int R = 1; R <= max_r; ++R) {
+        int one_vertex = kInf;
+        std::cout << R;
+        for (std::size_t f = 0; f < best.size(); ++f) {
+            const int value = best[f][static_cast<std::size_t>(R)];
+            std::cout << " " << show(value);
+            if (f + 1 != best.size())
+                one_vertex = std::min(one_vertex, value);
+        }
+        const int extend2 =
+            best[static_cast<std::size_t>(arrangement::finite::Family::Extend2)]
+                [static_cast<std::size_t>(R)];
+        std::cout << " " << show(std::min(one_vertex, extend2)) << " "
+                  << (extend2 < one_vertex ? "YES" : "no") << "\n";
+    }
+}
+
 void run_regime_scan(const int n, const int k, const int max_r) {
     if (max_r < 1)
         throw std::invalid_argument("regime max_r must be positive");
@@ -614,7 +666,7 @@ void run_regime_scan(const int n, const int k, const int max_r) {
 
     // best[f][R]: least boundary over the candidates of family f and size R.
     constexpr int kInf = std::numeric_limits<int>::max();
-    std::array<std::vector<int>, 6> best;
+    std::array<std::vector<int>, arrangement::finite::kFamilyCount> best;
     for (auto &row : best)
         row.assign(static_cast<std::size_t>(max_r) + 1, kInf);
     arrangement::finite::enumerate_candidates(
@@ -759,7 +811,8 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) {
             std::cerr << "usage: arr shift n k ex_r random "
-                         "random_max_r | xtable n k max_r | regime n k max_r\n";
+                         "random_max_r | xtable n k max_r | regime n k max_r | "
+                         "upper n k max_r\n";
             return 2;
         }
         const std::string command = argv[1];
@@ -778,6 +831,13 @@ int main(int argc, char **argv) {
                 throw std::invalid_argument("xtable expects n k max_r");
             const Engine engine(std::atoi(argv[2]), std::atoi(argv[3]));
             run_xtable(engine, std::atoi(argv[4]));
+            return 0;
+        }
+        if (command == "upper") {
+            if (argc != 5)
+                throw std::invalid_argument("upper expects n k max_r");
+            run_candidate_upper(std::atoi(argv[2]), std::atoi(argv[3]),
+                                std::atoi(argv[4]));
             return 0;
         }
         if (command == "regime") {
