@@ -109,28 +109,27 @@ Interpretation:
 ### Extended bridged/unbridged scans (computed)
 
 The optimized `xtable` scan now tracks the bridged and unbridged parts of `X`
-independently. Additional exact scans were run with
-`./bin/arr xtable 7 3 5`, `./bin/arr xtable 6 4 5`, and
-`./bin/arr xtable 6 3 6`. In all three graphs, and in the earlier
-`A(4,3)`, `A(5,3)`, and `A(6,3)` scans, every tested `Δ=0` row has
-`maxUnbridged = 0`. This is computational evidence for a structural question,
-not a proof that every maximum-defect set has this property.
+independently. Additional exact scans were run with `./bin/arr xtable 7 3 5`,
+`./bin/arr xtable 6 4 5`, and `./bin/arr xtable 6 3 6`. In all three graphs, and
+in the earlier `A(4,3)`, `A(5,3)`, and `A(6,3)` scans, every tested `Δ=0` row
+has `maxUnbridged = 0`. This is computational evidence for a structural
+question, not a proof that every maximum-defect set has this property.
 
 Selected maximum-collision rows from the new scans are:
 
-| Graph and volume | `maxX` by increasing `Δ` | `m` |
-| --- | --- | ---: |
-| `A(7,3)`, `R=5` | `2, 5, 7, 9, 12, 16` | 4 |
-| `A(6,4)`, `R=5` | `1, 4, 5, 7, 8, 11` | 2 |
-| `A(6,3)`, `R=6` | `2, 4, 6, 8, 11, 14, 15, 18` | 3 |
+| Graph and volume | `maxX` by increasing `Δ`     | `m` |
+| ---------------- | ---------------------------- | --: |
+| `A(7,3)`, `R=5`  | `2, 5, 7, 9, 12, 16`         |   4 |
+| `A(6,4)`, `R=5`  | `1, 4, 5, 7, 8, 11`          |   2 |
+| `A(6,3)`, `R=6`  | `2, 4, 6, 8, 11, 14, 15, 18` |   3 |
 
 The last row and the earlier small scans are consistent with a small additive
 remainder in `X - m Δ` on these particular ranges. It is not a dimension-uniform
 bound: for example, the punctured radius-one star in `A(10,5)` has `R=25`,
 `Δ=33`, and `X_unbridged=204`, so `X - m Δ = 39`. The `A(4,3)` half-volume
 example has `X=24`, `Δ=20`, and `m=1`, giving remainder 4. Any proposed
-collision-defect inequality must state its dependence on the parameters and
-must account for these star and complement constructions. In particular, the
+collision-defect inequality must state its dependence on the parameters and must
+account for these star and complement constructions. In particular, the
 `A(4,3)`, `R=12` row `X=24`, `Δ=20` is the maximum-collision independent-set
 example, not the boundary-minimizing complement closure.
 
@@ -140,23 +139,22 @@ target without asserting a general collision conjecture. In the ternary range,
 remaining volumes is equivalent to the following three inequalities for all
 `R`-sets:
 
-| `R` | `25R - 6E(R)` | Required bound |
-| ---: | ---: | --- |
-| 26 | 308 | `X(S) - 6Δ(S) ≤ 10` |
-| 27 | 315 | `X(S) - 6Δ(S) ≤ 17` |
-| 28 | 316 | `X(S) - 6Δ(S) ≤ 18` |
+| `R` | `25R - 6E(R)` | Required bound      |
+| --: | ------------: | ------------------- |
+|  26 |           308 | `X(S) - 6Δ(S) ≤ 10` |
+|  27 |           315 | `X(S) - 6Δ(S) ≤ 17` |
+|  28 |           316 | `X(S) - 6Δ(S) ≤ 18` |
 
 The cube-order Hamming witnesses have `Δ=0` and collision counts `10, 10, 8`,
 respectively. These inequalities are targets equivalent to the open profile
 lower bounds; the `xtable` scans above do not test `A(10,5)` at these volumes.
 
-At `Δ=E(R)`, a useful source of examples lies in a single two-coordinate
-fiber `A(m+2,2)`. If its `R` selected words use distinct first-coordinate
-symbols and distinct second-coordinate symbols, and no selected word repeats a
-symbol, then its collision count is `R(R-1)-|A∩B|`, where `A` and `B` are the
-two symbol pools. Since their union has at most `m+2` symbols, the smallest
-possible overlap is `max(0,2R-m-2)`; for `R≤m+2` this gives the fiber
-construction value
+At `Δ=E(R)`, a useful source of examples lies in a single two-coordinate fiber
+`A(m+2,2)`. If its `R` selected words use distinct first-coordinate symbols and
+distinct second-coordinate symbols, and no selected word repeats a symbol, then
+its collision count is `R(R-1)-|A∩B|`, where `A` and `B` are the two symbol
+pools. Since their union has at most `m+2` symbols, the smallest possible
+overlap is `max(0,2R-m-2)`; for `R≤m+2` this gives the fiber construction value
 `R(R-1)-max(0,2R-m-2)`. The formula describes this fiber construction, not a
 claim that it maximizes `X` over all sets in `A(n,K)`.
 
@@ -168,6 +166,37 @@ with `μ` matching the star family at small slack and `O(R)` in the frozen
 regime. The Lean `slope_linear_upper_bound` gives `μ ≤ K(K-1)(4R+Δ)`-type
 control and `2X ≤ K(K-1)(4R+Δ²)`, but the dimension-uniform sharp constant is
 open.
+
+### Boundary form of the collision-defect question (computed slack)
+
+Write `m = n-k`, `E(R)` for the cube-order defect maximum and
+`base(R) = mkR - (m+1)E(R)`. The exact identity `|N(S)| = (m+1)U - kR - X` with
+`Δ = U - σ_k(R)` gives
+
+    |N(S)| = base(R) + (m+1)Δ(S) - X(S).
+
+So a bound `X(S) <= (m+1)Δ(S) + c` is _equivalent_ to
+`|N(S)| >= base(R) - c + Δ(S)`, and in particular to
+`Φ_{n,k}(R) >= base(R) - c`. The relevant slope is `m+1`, not `m`. For the
+benchmark `(n,k,R) = (10,5,26)` the target is `X - 6Δ <= 10` (the Hamming ball
+has `Δ=0`, `X=10`, boundary `298`).
+
+`./bin/arr xtable n k R` now prints, per `R`, `max(X-(m+1)Δ)` and `max(X-mΔ)`
+over all vertex-pinned sets (exact). Results:
+
+| Graph    | `R` range | max over `R` of `max(X-(m+1)Δ)` |
+| -------- | --------- | ------------------------------: |
+| `A(4,3)` | `≤ 8`     |                               0 |
+| `A(5,3)` | `≤ 7`     |                               1 |
+| `A(6,3)` | `≤ 6`     |                               2 |
+| `A(7,3)` | `≤ 5`     |                               2 |
+| `A(6,4)` | `≤ 5`     |                               1 |
+
+In every row with a `Δ=0` set, the slack equals the maximum `X` over `Δ=0` sets,
+and all `Δ>0` rows lie strictly below it. This is small-`R` evidence only: all
+scans stop well below `R = km`, so star-sized volumes (where `X - mΔ` is
+unbounded, see above) and the `A(10,5)` window are untested. Do not cite this as
+a conjecture until a scan or proof reaches that regime.
 
 ## 4. Point 3: symbol-pair shifts fail unconditionally
 
