@@ -25,7 +25,19 @@ namespace arrangement::finite {
 
 struct StarBuild {
     VertexSet set;
-    std::vector<int> symbol_uses; // c_s: coordinates using free symbol s
+
+    [[nodiscard]] const std::vector<int> &symbol_uses() const {
+        return symbol_uses_;
+    }
+
+  private:
+    std::vector<int> symbol_uses_;
+
+    StarBuild(VertexSet set_, std::vector<int> uses)
+        : set(std::move(set_)), symbol_uses_(std::move(uses)) {}
+
+    friend StarBuild partial_star(const Graph &graph,
+                                  const std::vector<int> &a);
 };
 
 struct StarFormula {
@@ -52,7 +64,7 @@ struct StarFormula {
             ++uses[static_cast<std::size_t>(s)];
         }
     }
-    return {graph.make_set(words), uses};
+    return StarBuild(graph.make_set(words), std::move(uses));
 }
 
 [[nodiscard]] inline StarFormula
@@ -83,7 +95,7 @@ star_formula(const int n, const int k, const std::vector<int> &a,
 [[nodiscard]] inline StarFormula star_formula(const int n, const int k,
                                               const std::vector<int> &a,
                                               const StarBuild &built) {
-    return star_formula(n, k, a, built.symbol_uses);
+    return star_formula(n, k, a, built.symbol_uses());
 }
 
 [[nodiscard]] inline VertexSet coset_family(const Graph &graph, const int r) {

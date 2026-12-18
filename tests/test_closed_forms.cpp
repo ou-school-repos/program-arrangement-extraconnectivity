@@ -39,8 +39,10 @@ std::size_t exact_min_boundary(const int n, const int r) {
     const auto rec = [&](const auto &self, const std::size_t start) -> void {
         if (static_cast<int>(pick.size()) == r) {
             std::vector<Word> words;
-            for (const std::size_t i : pick)
-                words.push_back(vertices[i]);
+            words.resize(pick.size());
+            std::transform(
+                pick.begin(), pick.end(), words.begin(),
+                [&vertices](const std::size_t i) { return vertices[i]; });
             best = std::min(
                 best, graph.external_neighbors(graph.make_set(words)).size());
             return;
@@ -57,7 +59,7 @@ std::size_t exact_min_boundary(const int n, const int r) {
 
 void test_k2_profile() {
     const int cases[][2] = {{4, 2}, {5, 2}, {6, 2}, {6, 3}, {7, 3}, {8, 4}};
-    for (const auto &c : cases) {
+    for (const auto *const c : cases) {
         const int n = c[0];
         const int r = c[1];
         require(static_cast<long long>(exact_min_boundary(n, r)) ==

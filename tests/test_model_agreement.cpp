@@ -76,8 +76,11 @@ CoreMetrics core_metrics(const Instance &instance,
 void compare_on_subset(const Instance &instance, const Graph &graph,
                        const std::vector<int> &subset) {
     std::vector<Word> words;
-    for (const int id : subset)
-        words.push_back(instance.vertices[static_cast<std::size_t>(id)]);
+    words.resize(subset.size());
+    std::transform(subset.begin(), subset.end(), words.begin(),
+                   [&instance](const int id) {
+                       return instance.vertices[static_cast<std::size_t>(id)];
+                   });
     const auto set = graph.make_set(words);
     const auto metrics = graph.metrics(set);
     const CoreMetrics core = core_metrics(instance, subset);

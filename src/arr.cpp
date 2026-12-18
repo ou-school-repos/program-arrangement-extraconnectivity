@@ -503,8 +503,7 @@ using arrangement::finite::Word;
 int run_star(const int n, const int k, const std::vector<int> &a) {
     const Graph graph(n, k);
     const auto built = arrangement::finite::partial_star(graph, a);
-    const auto f =
-        arrangement::finite::star_formula(n, k, a, built.symbol_uses);
+    const auto f = arrangement::finite::star_formula(n, k, a, built);
     const auto metrics = graph.metrics(built.set);
     std::cout << "star A(" << n << "," << k << ") R=" << metrics.size
               << " X=" << metrics.cross_collisions
@@ -588,8 +587,10 @@ int run_s11_projection(const int n, const int k, const int max_r) {
     const std::size_t v = vertices.size();
     const auto examine = [&]() {
         std::vector<Word> words;
-        for (const std::size_t i : pick)
-            words.push_back(vertices[i]);
+        words.reserve(pick.size());
+        std::transform(
+            pick.begin(), pick.end(), std::back_inserter(words),
+            [&vertices](const std::size_t i) { return vertices[i]; });
         const auto set = graph.make_set(words);
         ++checked;
         for (int a = 0; a < n; ++a) {

@@ -122,7 +122,7 @@ void test_partial_star_formula() {
         }
         for (const auto &a : shapes) {
             const auto built = partial_star(graph, a);
-            const auto f = star_formula(nk[0], k, a, built.symbol_uses);
+            const auto f = star_formula(nk[0], k, a, built);
             const auto metrics = graph.metrics(built.set);
             require(static_cast<long long>(metrics.size) == f.size,
                     "partial star size");
