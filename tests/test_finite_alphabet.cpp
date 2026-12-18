@@ -44,6 +44,118 @@ VertexSet full_star(const Graph &graph) {
     return graph.make_set(words);
 }
 
+VertexSet punctured_star(const Graph &graph) {
+    std::vector<Word> words;
+    Word center(static_cast<std::size_t>(graph.k()));
+    for (int i = 0; i < graph.k(); ++i)
+        center[static_cast<std::size_t>(i)] = i;
+    for (int position = 0; position < graph.k(); ++position) {
+        for (int symbol = graph.k(); symbol < graph.n(); ++symbol) {
+            Word word = center;
+            word[static_cast<std::size_t>(position)] = symbol;
+            words.push_back(std::move(word));
+        }
+    }
+    return graph.make_set(words);
+}
+
+void test_punctured_star_collision_examples() {
+    {
+        const Graph graph(7, 4);
+        const auto metrics = graph.metrics(punctured_star(graph));
+        require(metrics.size == 12 && metrics.defect == 8 &&
+                    metrics.cross_collisions == 39,
+                "A(7,4) punctured star has R=12, D=8, X=39");
+        require(20 - metrics.defect == 12,
+                "A(7,4) punctured star has Delta=12");
+    }
+    {
+        const Graph graph(10, 5);
+        const auto metrics = graph.metrics(punctured_star(graph));
+        require(metrics.size == 25 && metrics.defect == 20 &&
+                    metrics.cross_collisions == 204 &&
+                    metrics.external_boundary == 301,
+                "A(10,5) punctured star has R=25, D=20, X=204, boundary=301");
+        // E(25)=54, hence Delta=34 and X-m Delta=34 for m=5.
+        require(metrics.cross_collisions - 5 * (54 - metrics.defect) == 34,
+                "A(10,5) punctured star has Delta=34 and X-m Delta=34");
+    }
+}
+
+void test_even_permutation_set_a43() {
+    const Graph graph(4, 3);
+    std::vector<int> permutation{0, 1, 2, 3};
+    std::vector<Word> even_words;
+    do {
+        int inversions = 0;
+        for (std::size_t i = 0; i < permutation.size(); ++i)
+            for (std::size_t j = i + 1; j < permutation.size(); ++j)
+                inversions += permutation[i] > permutation[j] ? 1 : 0;
+        if (inversions % 2 == 0)
+            even_words.emplace_back(permutation.begin(), permutation.begin() + 3);
+    } while (std::next_permutation(permutation.begin(), permutation.end()));
+    const auto metrics = graph.metrics(graph.make_set(even_words));
+    require(metrics.size == 12 && metrics.defect == 0 &&
+                metrics.cross_collisions == 24 && metrics.external_boundary == 12,
+            "A(4,3) even-permutation class has R=12, D=0 (Delta=E(12)=20), X=24, boundary=12");
+}
+
+void test_single_fiber_collision_formula() {
+    // In A(m+2,2), place a matching between two R-symbol pools whose union
+    // has size m+2. Each exterior fiber point then has the predicted collision
+    // multiplicity R(R-1)-|A cap B|.
+    for (const int m : {1, 2, 3, 4}) {
+        const int n = m + 2;
+        const Graph graph(n, 2);
+        for (int r = 2; r <= m + 2; ++r) {
+            const int overlap = std::max(0, 2 * r - m - 2);
+            std::vector<int> left(static_cast<std::size_t>(r));
+            std::vector<int> right(static_cast<std::size_t>(r));
+            // A and B share exactly `overlap` symbols. Keep a derangement
+            // matching, so every selected word is injective.
+            for (int i = 0; i < r; ++i)
+                left[static_cast<std::size_t>(i)] = i;
+            int next = r;
+            for (int i = 0; i < r; ++i) {
+                if (i < overlap)
+                    right[static_cast<std::size_t>(i)] = i;
+                else
+                    right[static_cast<std::size_t>(i)] = next++;
+            }
+            std::vector<int> permutation(static_cast<std::size_t>(r));
+            for (int i = 0; i < r; ++i)
+                permutation[static_cast<std::size_t>(i)] = i;
+            std::vector<Word> words;
+            bool found_matching = false;
+            do {
+                bool valid = true;
+                for (int i = 0; i < r; ++i)
+                    valid = valid &&
+                            left[static_cast<std::size_t>(i)] !=
+                                right[static_cast<std::size_t>(
+                                    permutation[static_cast<std::size_t>(i)])];
+                if (valid) {
+                    for (int i = 0; i < r; ++i)
+                        words.push_back(
+                            {left[static_cast<std::size_t>(i)],
+                             right[static_cast<std::size_t>(
+                                 permutation[static_cast<std::size_t>(i)])]});
+                    found_matching = true;
+                    break;
+                }
+            } while (std::next_permutation(permutation.begin(),
+                                           permutation.end()));
+            require(found_matching, "single-fiber derangement exists");
+            const auto metrics = graph.metrics(graph.make_set(words));
+            const int predicted = r * (r - 1) - overlap;
+            require(metrics.cross_collisions ==
+                        static_cast<std::size_t>(predicted),
+                    "single-fiber collision formula for m=" +
+                        std::to_string(m) + ", R=" + std::to_string(r));
+        }
+    }
+}
+
 VertexSet hamming_ball(const Graph &graph, const int volume) {
     const int k = graph.k();
     const int n = graph.n();
@@ -323,6 +435,21 @@ void test_complement_closure_a43() {
     require(best[0] == 7, "A(4,3) R=10 complement closure reaches exact 7");
 }
 
+// A(6,4), R=5: the balanced 4-leaf star (Delta=1, X=4) ties the Delta=0 folded
+// box on slack X-(m+1)Delta=1 (m=2) and attains the same boundary 24.
+// base(5)=m k R-(m+1)E(5)=40-15=25, so |N|=25+3*1-4=24.
+void test_a64_r5_star_slack_tie() {
+    const Graph graph(6, 4);
+    const auto metrics = graph.metrics(graph.make_set(
+        {{0, 1, 2, 3}, {0, 1, 2, 4}, {0, 1, 4, 3}, {0, 5, 2, 3}, {5, 1, 2, 3}}));
+    require(metrics.size == 5 && metrics.defect == 4 &&
+                metrics.cross_collisions == 4 &&
+                metrics.external_boundary == 24,
+            "A(6,4) R=5 4-leaf star has D=4 (Delta=1), X=4, boundary 24");
+    require(static_cast<int>(metrics.cross_collisions) - 3 * (5 - 4) == 1,
+            "A(6,4) R=5 star slack X-(m+1)Delta equals 1");
+}
+
 int run_checks() {
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model
     // against the Lean-named identities listed by core_checks/slice_checks.
@@ -392,6 +519,10 @@ int run_checks() {
     test_folded_cube_witnesses();
     test_coset_prefix_a54_r5();
     test_complement_closure_a43();
+    test_punctured_star_collision_examples();
+    test_even_permutation_set_a43();
+    test_single_fiber_collision_formula();
+    test_a64_r5_star_slack_tie();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.
