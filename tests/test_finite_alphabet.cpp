@@ -1066,7 +1066,7 @@ std::size_t least_boundary(const Graph &graph, const int R) {
 void test_slice_bound_three() {
     for (const int n : {3, 4, 5}) {
         const Graph graph(n, 2);
-        for (int q = 1; q <= 4; ++q)
+        for (int q = 1; q <= n * (n - 1); ++q)
             require(static_cast<long long>(least_boundary(graph, q)) ==
                         arrangement::finite::profile_two(n, q),
                     "profile_two is the exact A(n,2) profile");
@@ -1078,6 +1078,8 @@ void test_slice_bound_three() {
                         static_cast<long long>(least_boundary(graph, R)),
                     "slice bound is below the exact A(n,3) profile");
     }
+    check_slice_certificate(5, {1, 2, 3, 4});
+    check_slice_certificate(6, {1, 2, 3, 4, 6, 7, 8});
     check_slice_certificate(7, {1, 2, 3, 4, 6, 7, 8, 10, 11, 12});
     check_slice_certificate(10, {14, 15, 16, 17, 18, 23, 24, 25, 26, 27});
 }

@@ -321,19 +321,32 @@ let `P = |∪Q_s|`, `q_s = |Q_s|`, `φ(q) = Φ_{n-1,2}(q)` (**Lean**
 because a word of `P \ Q_s` lies in at most `c_s <= P - q_s` slice boundaries
 and `Σ c_s <= (n-2)P - R` (`include/finite_slice_bound.hpp`, `arr slice3`).
 
-For `n >= max(R+2, 7)` every branch equals
-`(n-2)(P + Σ s*(q_s)) - kP - R - Σ ⌊s*(q_s)²/4⌋`, with `k` slices,
-`s*(q) = ⌈2√q⌉`, `P = max q_s`. So a fixed witness with boundary equal to the
-bound at `n0`, and root count `U` equal to the least slope, settles all
-`n >= n0` once the bound follows the same line up to `max(R+2, 7)`
-(`test_slice_bound_three`). Hence `Φ_{n,3}(R) = v + (n - n0) U` for
+**All-n step.** Take `n >= max(R+2, 7)`.
 
-- `R ∈ {1,2,3,4,6,7,8,10,11,12}` and all `n >= 7`;
+- *Branches.* The feasible `(P, q)` no longer depend on `n`, since
+  `q_s, P <= R <= n-2`. Every slice is in the small-volume `K = 2` range
+  (`R <= ⌊(n-1)²/4⌋`), each `max(0, ·)` term is positive, and the second sum
+  exceeds the first by `P(n-2-k) >= 0` for `k` slices. So every branch equals
+  `(n-2)(P + Σ s*(q_s)) - kP - R - Σ ⌊s*(q_s)²/4⌋`, with `s*(q) = ⌈2√q⌉` and
+  `P = max q_s`: affine in `n`.
+- *Witness.* A word using a new symbol in coordinate `p` can be adjacent to the
+  fixed set `T` only through `p`. So `U(T)` and `X(T)` do not change with `n`,
+  and by `score_identity` `|N(T)|` grows by exactly `U` per added symbol.
+
+Hence if `T` meets the bound at `n0`, its `U` equals the least branch slope, and
+the bound follows the same line up to `max(R+2, 7)`, the two agree for all
+`n >= n0` (`test_slice_bound_three`). So `Φ_{n,3}(R) = v + (n - n0) U` for
+
+- `R ∈ {1,...,4}` and all `n >= 5`;
+- `R ∈ {6,7,8}` and all `n >= 6`;
+- `R ∈ {10,11,12}` and all `n >= 7`;
 - `R ∈ {14,...,18, 23,...,27}` and all `n >= 10`.
 
 Open: at `R = 5, 9` the bound is one below the best candidate (`A(7,3)`, `R=5`:
-32 against the exact 33), so the bound itself loses there. `R = 13, 19..22` are
-not certified from base 10; which side is loose is not known.
+32 against the exact 33), so the bound itself loses there. `R = 13, 19..22`
+are not certified from base 10. The candidate gap there grows between `n = 10`
+and `n = 14` (`R=19`: 4, then 14), which points to missing candidates of least
+root count, not yet checked.
 
 ## 7. Provenance rule for C++ experiments
 
