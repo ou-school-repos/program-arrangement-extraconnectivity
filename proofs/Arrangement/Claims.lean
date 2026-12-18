@@ -7,6 +7,7 @@ import Arrangement.FractureGap
 import Arrangement.FractureLadder
 import Arrangement.EseqAttainmentResearch
 import Arrangement.MaxDefectCollisions
+import Arrangement.CollisionVolume
 import Arrangement.SliceBoxFiber
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -217,6 +218,14 @@ theorem coordinate_fiber_identity {n k : ℕ} (V : Finset (ArrVertex n k))
 theorem collision_charging {n k : ℕ} (V : Finset (ArrVertex n k)) :
     cross_collisions V ≤ V.card * V.card - V.card :=
   cross_collision_bound_factor_one V
+
+/-- **Collision volume bound.** The excess multiplicity is at most the
+dimension fraction `(k-1)/k` of the shared-line incidence budget. -/
+theorem collision_volume {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hne : V.Nonempty) :
+    k * cross_collisions V ≤
+      (k - 1) * V.card * (sum_unique_roots V - k) :=
+  collision_volume_bound V hne
 
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies

@@ -5,6 +5,7 @@ import Arrangement.RootedLayerShadow3
 import Arrangement.RootedLayerO3
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
+import Arrangement.CollisionVolume
 import Arrangement.SliceIncidenceGraph
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
