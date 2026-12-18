@@ -68,7 +68,11 @@ Date: 2026-12-15
 
 A reader-facing digest of the default `Proofs` library. Every theorem here
 restates a result *by its full type* and discharges it with the existing
-declaration, so the compiler checks that the digest says what the proofs prove.
+declaration, so the compiler checks that each statement matches the Lean definitions it
+mentions. (It cannot check that those definitions, e.g. `ArrVertex`,
+`cross_collisions`, `E_seq`, match the mathematics.) Some modules imported
+below (`EseqAttainmentResearch`, `HullK2*`, ...) are research-origin files
+promoted into the default library.
 Nothing is assumed: there are no axioms and no `sorry`, and `ProofAudit.lean`
 re-checks that each claim here has no `sorryAx` in its dependency closure.
 
@@ -103,9 +107,13 @@ Items 1–4, 6, 7 are **general theory** (Part I); 5 and 8 are finite instances
    `E` is superadditive (§1).
 2. **Boundary sandwich.** The least `R`-vertex boundary lies within an explicit
    volume-only error of the Hamming-ball value, which is attained (§2). The
-   *exact* Hamming claim is **false** (see `ClaimsResearch.lean`, §R4).
-3. **Eventual regime.** When `R² − R < n − k + 1`, minimizers have maximum
-   defect and the profile is an exact formula in their collision count (§3).
+   *exact* Hamming claim is **false in general** (see `ClaimsResearch.lean`, §R4:
+`A(10,5)`), but **true in the eventual regime** `R² − R < n − k + 1` under the
+embedding gate (item 3).
+3. **Eventual regime.** When `R² − R < n − k + 1` (and the embedding gate
+   holds), minimizers have maximum defect, the profile is an exact formula in
+   their collision count, and `boundary_profile = hamming_profile` outright
+   (`eventual_hamming_exact`, §3).
 4. **Extra-connectivity upper bounds** from stars: linear in `g`, and an exact
    closed form for the full star (§4).
 5. **Exact value** `κ₀(A(4,3)) = 3` (§7) and `κ_g(A(10,5)) ≤ 298`, where the
@@ -115,16 +123,24 @@ Items 1–4, 6, 7 are **general theory** (Part I); 5 and 8 are finite instances
 7. **Penalty / phase comparison.** An exact identity prices a defect deficit at
    `ΔD·(n−k+1)` of boundary, giving the paper's asymptotic penalty theorem and
    a large-alphabet dominance result (§6).
-8. **Star–slice crossover** at `A(10,5)`: 300 vs 298 (§9), and **failure of
-   geometric compression** in `A(4,2)`: 5 → 7 (§10).
+8. **Failure of geometric compression** in `A(4,2)`: 5 → 7 (§10). (The
+   `A(10,5)` 300 vs 298 crossover is item 5.)
 9. **Paper-level claims** (fracture gap, A000788 asymptotics, conjectures)
    stated as `Prop`s with a status table (`PaperLevel`); the power-of-two
    fracture gap is proved in Lean and re-exported as
    `power_of_two_fracture_gap_holds`.
-10. **Conditional theorems** (Part III): `d`-boxes have zero cross-collisions
-    (proved), and a power-of-two ladder giving the exact profile at `R = 2^d`
-    once the alphabet slack exceeds `R² − R`; the gap-free form is
-    `power_of_two_ladder_unconditional`.
+10. **Part III**: `d`-boxes have zero cross-collisions (proved), and a
+    power-of-two ladder giving the exact profile at `R = 2^d` once the alphabet
+    slack exceeds `R² − R`. Its fracture-gap hypothesis is now proved, so the
+    `Conditional` form is kept for reference and `power_of_two_ladder_unconditional`
+    is the hypothesis-free statement.
+11. **Promoted research spine** (late sections): semicube plateaus,
+    `kappa_exact_closed`, `kappa_range_closed`, `kappa_ternary_range_closed`,
+    the Lev–Rudnev T24 bound and the exact `k = 2` profile.
+
+Notation: `D(V) = R·k − sum_unique_roots V` is the defect; `X(V) =
+cross_collisions V` counts cross-collisions; natural-number subtraction is
+truncated, and each use is guarded by the hypotheses of its theorem.
 -/
 
 namespace Arrangement.Claims
@@ -531,7 +547,10 @@ theorem eventual_profile_identity {n k : ℕ} (R : ℕ)
       (R * k - E_seq R) * (n - k + 1) :=
   eventual_profile_formula R h hlarge V hV hmin
 
-/-- **Characterization of Hamming exactness**: the Hamming ball is optimal iff no
+/-- **Historical stepping stone (now trivial on the left).** Since
+`eventual_hamming_exact` proves the left side outright under the same
+hypotheses, this iff only records that the collision inequality always holds.
+Characterization of Hamming exactness: the Hamming ball is optimal iff no
 maximum-defect set has *more* cross-collisions than a Hamming-valued one
 (collisions are subtracted from the boundary, so the minimizer maximizes them
 among maximum-defect sets). -/
@@ -894,7 +913,9 @@ theorem kappa_exact_of_cut_and_profile {n k g : ℕ}
     kappa g n k = (F.card : ℕ∞) :=
   kappa_eq_of_cut_of_profile_lower hcut hprof
 
-/-- **Unconditional lower bound** on `κ_g` from the Hamming sandwich. -/
+/-- **Unconditional lower bound** on `κ_g` from the Hamming sandwich. (The
+`max 0` is a no-op on natural numbers; subtraction is truncated, so the bound
+may be `0` when the volume term is dominated by the error.) -/
 theorem kappa_lower_from_sandwich (g n k : ℕ) (hnk : k ≤ n) :
     (⨅ r : {r : ℕ // g + 1 ≤ r ∧ 2 * r ≤ Fintype.card (ArrVertex n k)},
         (max 0 (((r.1 * k - E_seq r.1) * (n - k)) -
