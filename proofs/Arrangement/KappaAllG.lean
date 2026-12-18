@@ -67,14 +67,14 @@ def kappaError (K g : ℕ) : ℕ :=
   (((g + 1) * K) ^ 2 / 4) * (((g + 1) * K) ^ 2 / 4 + K)
 
 /-- **All-`g` lower bound** at large slack. -/
-theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^ 4 ≤ n' - k) :
+theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^ 2 ≤ n' - k) :
     (((n' - k + 1) * sigma (k + 1) (g + 1) - kappaError (k + 1) g : ℕ) : ℕ∞) ≤
       kappa g (n' + 1) (k + 1) := by
   set B0 := (g + 1) * (k + 1) with hB0
   set m := n' - k with hmdef
   set Rm := B0 ^ 2 / 4 with hRm
   have hB3 : 3 ≤ B0 := by rw [hB0]; nlinarith
-  have hB2 : B0 ^ 2 ≤ B0 ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
+  have hB2 : B0 ^ 2 ≤ m := by simpa [hmdef] using hm
   have hBB : B0 ≤ B0 ^ 2 := by rw [sq]; exact Nat.le_mul_self _
   have h9 : 3 * B0 ≤ B0 ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hB3
   have hE : kappaError (k + 1) g = Rm * (Rm + (k + 1)) := by rw [hRm, hB0]; rfl
@@ -87,7 +87,7 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
     have := sigma_le_mul (k + 1) (g + 1)
     rw [hB0, Nat.mul_comm]; exact this
   apply kappa_ge_of_capped_profile (n' := n') (k := k) (g := g) hk B0 (by omega)
-    (by omega)
+    (by simpa [hmdef] using hB2)
   · have h1 : (m + 1) * sigma (k + 1) (g + 1) ≤ (m + 1) * B0 := Nat.mul_le_mul_left _ hsig
     have h2 : (m + 1) * B0 = B0 * m + B0 := by ring
     rw [← hmdef]; omega
@@ -133,7 +133,7 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
     omega
 
 /-- **All-`(K,g)` sandwich**: `κ_g(A(K+m,K)) = (m+1) σ_K(g+1) + O_{K,g}(1)`. -/
-theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K) (hm : ((g + 1) * K) ^ 4 ≤ m) :
+theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K) (hm : ((g + 1) * K) ^ 2 ≤ m) :
     (((m + 1) * sigma K (g + 1) - kappaError K g : ℕ) : ℕ∞) ≤ kappa g (K + m) K ∧
     kappa g (K + m) K ≤ (((m + 1) * sigma K (g + 1) - (g + 1) * K : ℕ) : ℕ∞) := by
   obtain ⟨k, rfl⟩ : ∃ k, K = k + 1 := ⟨K - 1, by omega⟩
@@ -142,8 +142,6 @@ theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K) (hm : ((g + 1) * K) ^ 
     have h1 : (g + 1) * (k + 1 + 1) ≤ 2 * ((g + 1) * (k + 1)) := by nlinarith
     have h2 : 2 * ((g + 1) * (k + 1)) ≤ ((g + 1) * (k + 1)) ^ 2 := by
       rw [sq]; exact Nat.mul_le_mul_right _ (by omega)
-    have h3 : ((g + 1) * (k + 1)) ^ 2 ≤ ((g + 1) * (k + 1)) ^ 4 :=
-      Nat.pow_le_pow_right (by omega) (by omega)
     omega
   have hlow := sigma_le_kappa (n' := k + m) (k := k) (g := g) (by omega)
     (by rw [show k + m - k = m by omega]; exact hm)

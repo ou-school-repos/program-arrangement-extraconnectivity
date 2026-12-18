@@ -1253,7 +1253,7 @@ theorem sigma_mono : ∀ (K : ℕ) {a b : ℕ}, a ≤ b → sigma K a ≤ sigma 
 
 /-- **All-`(K,g)` large-slack extra-connectivity sandwich.** -/
 theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K)
-    (hm : ((g + 1) * K) ^ 4 ≤ m) :
+    (hm : ((g + 1) * K) ^ 2 ≤ m) :
     ((((m + 1) * sigma K (g + 1) - kappaError K g : ℕ) : ℕ∞) ≤
         kappa g (K + m) K ∧
       kappa g (K + m) K ≤
