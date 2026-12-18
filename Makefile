@@ -255,8 +255,10 @@ _lean/cache:	##H @Lean Download pre-built Mathlib cache
 .PHONY: audit-a105-slices
 audit-a105-slices: bin/audit_plain_residual_a105 ##H @Audit Run the unified A105/A94 arithmetic audits
 	@mkdir -p docs/verification-results
-	./bin/audit_plain_residual_a105 all \
-		| tee docs/verification-results/a105-slice-audit.txt
+	@tmp=$$(mktemp docs/verification-results/.a105-slice-audit.txt.XXXXXX); \
+	trap 'rm -f -- "$$tmp"' EXIT; \
+	./bin/audit_plain_residual_a105 all | tee "$$tmp" && \
+	mv -- "$$tmp" docs/verification-results/a105-slice-audit.txt
 
 .PHONY: _lean/docs-setup
 _lean/docs/setup:	##H @Lean Fetch doc-gen4 dep (run once)
