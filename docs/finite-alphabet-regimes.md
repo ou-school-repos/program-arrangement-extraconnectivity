@@ -72,8 +72,8 @@ boxes, punctured boxes, and two-copy configurations in (6) gives the full
 
 ## 3. Point 2: collision–defect probe
 
-`src/arr.cpp` computes exact maximum `X(S)` for every
-`(R, Δ(S))` by exhaustive subset enumeration. Reproduction:
+`src/arr.cpp` computes exact maximum `X(S)` for every `(R, Δ(S))` by exhaustive
+subset enumeration. Reproduction:
 
     make bin/arr
     ./bin/arr xtable 5 3 4

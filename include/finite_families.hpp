@@ -25,8 +25,8 @@ namespace arrangement::finite {
 
 struct StarBuild {
     VertexSet set;
-    // Public output read by callers in src/arr.cpp and tests/test_finite_alphabet.cpp.
-    // cppcheck-suppress unusedStructMember
+    // Public output read by callers in src/arr.cpp and
+    // tests/test_finite_alphabet.cpp. cppcheck-suppress unusedStructMember
     std::vector<int> symbol_uses; // c_s: coordinates whose leaves use symbol s
 };
 
