@@ -14,7 +14,8 @@ proved, by compression and a continuous limit, that every set $T$ of words in
 $K_n^K$ has at least $n^Kh_K(\lvert T\rvert/n^K)$ external neighbours. The
 uniform grid embedding in Harper's argument preserves the volume and boundary
 exactly, so this discrete inequality has no rounding loss. The
-results of this section rest on that theorem and are not machine-checked.
+transfer proposition and asymptotic theorem below use Harper's result and are
+not machine-checked.
 
 Write $(n)_K=n(n-1)\cdots(n-K+1)$.
 
@@ -38,7 +39,7 @@ the result.
 
 For later use, define the common-pool thickened ball
 \[
- B_{n,K}(r,j)=\{w\in A(n,K):|\{p:w_p\ge j\}|\le r\},
+ B_{n,K}(r,j)=\{w\in A(n,K):|\{p:w_p>j\}|\le r\},
  \qquad 0\le r\le K-2.
 \]
 It is empty if $j<K-r$. For $K-r\le j\le n$, splitting coordinates between
@@ -52,8 +53,9 @@ formulas
 \end{align*}
 Here $(a)_b=a(a-1)\cdots(a-b+1)$, interpreted as zero when $b>a$.
 The boundary formula holds because an exterior neighbour must have exactly
-$r+1$ high coordinates; it can enter the ball by changing one of its
-$K-r-1$ low coordinates to an unused low symbol.
+$r+1$ high coordinates; it can enter the ball by changing one of those high
+coordinates to an unused low symbol. At least $j-(K-r-1)\ge1$ low symbols are
+unused.
 
 \begin{theorem}\label{thm:large-alphabet}
 Fix $K\ge2$, let $n\to\infty$, and let $R=R(n)$ satisfy $R\to\infty$ and
@@ -93,7 +95,8 @@ $h_K(v)=Kv^{1-1/K}(1-v^{1/K})$ on this small-volume interval.
 
 Finally suppose $0<\lambda<1$. Passing to a further subsequence, choose a
 fixed $r$ attaining $h_K(R/n^K)$, and let $j$ be the least pool size with
-$|B_{n,K}(r,j)|\ge R$. The exact size formula shows $j/n\to t_r(\lambda)$,
+$|B_{n,K}(r,j)|\ge R$. The exact size formula shows
+$j/n\to v_r^{-1}(\lambda)$,
 and consecutive sizes differ by
 $O_K(n^{K-1})$. The exact boundary formula therefore gives
 $|\partial B_{n,K}(r,j)|=n^Kh_K(R/n^K)+O_K(n^{K-1})$. Deleting the excess
@@ -103,8 +106,10 @@ cases establish the theorem.
 \end{proof}
 
 For bounded $R$ the conclusion fails, because Harper's bound comes from a
-continuous limit: there the projection minimum $\sigma_K(R)$ of
-Section~\ref{sec:p2-projection} gives the slope in $n$. The sets $Q_j$ with
+continuous limit: there the projection minimum $\sigma_K(R)$ from
+Section~\ref{sec:p2-projection} gives the slope in $n$; the exact
+binary/ternary range is in Section~\ref{sec:p2-kappa}, and
+Section~\ref{sec:p2-slope} gives the linear-slack profile. The sets $Q_j$ with
 $r=0$ are boxes, and with $r\ge1$ they are balls around a box; the latter are
 a natural addition to the candidate families of Section~\ref{sec:p2-frontiers}
 when $j>1$.
@@ -135,5 +140,5 @@ When the coefficient of $U(S)$ in the second inequality is nonnegative, one
 may further use $U(S)\ge\sigma_K(R)$ to obtain
 $|\bd S|\ge(m+1-\frac{K-1}{K}R)\sigma_K(R)-R$. This estimate is useful
 outside the binary range; on the binary range the exactness results of
-Section~\ref{sec:p2-projection} are stronger, and the large-slack theorem of
-Section~6 addresses its own $n\ge KR$ regime.
+Section~\ref{sec:p2-kappa} are stronger, and the large-slack theorem of
+Section~\ref{sec:p2-slope} addresses its own $n\ge KR$ regime.
