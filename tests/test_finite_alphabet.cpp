@@ -1052,8 +1052,12 @@ void check_slice_certificate(const int n0, const int first, const int last) {
         [&](const arrangement::finite::Family, const std::vector<Word> &words) {
             offer(words);
         });
-    if (last >= 20 && n0 >= 9)
+    if (last >= 20 && n0 >= 9) {
+        const auto set = graph.make_set(stacked_twenty());
+        require(graph.external_neighbors(set).size() < best[20],
+                "the stacked set beats every generated candidate at R = 20");
         offer(stacked_twenty());
+    }
     for (int R = first; R <= last; ++R) {
         const auto at = static_cast<std::size_t>(R);
         const auto slope = arrangement::finite::slice_min_slope_three(R);

@@ -63,8 +63,12 @@ second term in~\eqref{eq:three-bound} exceeds the first by at least
 $P(n-2-k)\ge0$. Every admissible choice therefore contributes an affine
 function of $n$ with coefficient $P+\sum_s(a_s+b_s)$. Since
 $a_sb_s\ge q_s$ gives $a_s+b_s\ge\sig_2(q_s)$, and $P\ge\max_sq_s$, this
-coefficient is at least $\sig_3(R)$ by the recursion for $\sig_3$
-(Section~\ref{sec:p2-projection}). So if $\Lambda_n(R)\ge(n-2)\sig_3(R)-c$
+coefficient is at least $\sig_3(R)$ by the projection partition inequality of
+Section~\ref{sec:p2-projection},
+$\sig_3(R)\le\max_sq_s+\sum_s\sig_2(q_s)$. Conversely, slicing a grid set that
+attains $\sig_3(R)$ shows that $\sig_3(R)$ is at least this expression for its
+slice sizes, so $\sig_3(R)$ is the least such value, which is how the test
+computes it. So if $\Lambda_n(R)\ge(n-2)\sig_3(R)-c$
 holds at $n=N$, it holds for every $n\ge N$.
 
 \paragraph{Upper bounds.}
