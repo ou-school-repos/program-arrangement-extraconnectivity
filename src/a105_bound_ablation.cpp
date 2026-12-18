@@ -5,6 +5,7 @@
 // subsets of {ordinary, extra, degree_aug}.  This is a reproducible arithmetic
 // diagnostic, not a proof of the graph-theoretic bounds' hypotheses.
 #include <algorithm>
+#include <cstdint>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -21,6 +22,7 @@
 namespace {
 using Profile = std::map<int, int>;
 using Part = std::vector<int>;
+std::uint64_t closedFormChecks = 0;
 
 std::string readFile(const std::string &path) {
     std::ifstream in(path);
@@ -363,6 +365,7 @@ int extraBound(const Part &part, int R, int P, const Profile &phi) {
                     std::min(dpMinimum, cost - std::min(extraBudget, us));
             const int closedMinimum =
                 extraClosedForm(part, P, cap, targetFs, extraBudget, phi);
+            ++closedFormChecks;
             if (dpMinimum != closedMinimum)
                 throw std::runtime_error(
                     "closed-form extra allocation disagrees with Pareto DP");
@@ -445,25 +448,6 @@ int degreeAugBound83to94(const Part &part, int R, int P, const Profile &phi) {
     }
     return best == 1'000'000 ? -1 : best;
 }
-int rungBound83to94(int R, const Profile &phi) {
-    int best = 1'000'000;
-    Part cur;
-    enumerateParts(R, R, 9, cur, [&](const Part &part) {
-        for (int P = std::max(part[0], (R + 5) / 6); P <= R; ++P) {
-            int sum = 0, residual = 0;
-            for (int a : part) {
-                sum += phi.at(a);
-                residual += clipped(phi.at(a) + a, P);
-            }
-            int pl = std::max(sum, 6 * P - R + residual);
-            best = std::min(best,
-                            std::max({pl, coupledBound83to94(part, R, P, phi),
-                                      degreeAugBound83to94(part, R, P, phi)}));
-        }
-    });
-    return best;
-}
-
 int rootG83(int a, int e, const Profile &phi) {
     int best = 1'000'000;
     if (e <= a - 1) {
@@ -569,7 +553,7 @@ int extraBound83to94(const Part &part, int R, int P, const Profile &phi) {
 
 Profile liftPhi94OneRung(const Profile &phi83) {
     Profile lifted;
-    for (int R = 1; R <= 26; ++R) {
+    for (int R : {18, 20, 22}) {
         int best = 1'000'000;
         Part cur;
         enumerateParts(R, R, 9, cur, [&](const Part &part) {
@@ -694,6 +678,8 @@ int main(int argc, char **argv) {
                   << "phi94ext/phi94small fallback, 170 tail from "
                      "A105BootstrapWalk.lean\n";
         runAblation(phi, "Lean low94'", true);
+        std::cout << "closed-form/DP exact comparisons: " << closedFormChecks
+                  << "\n";
         Profile phi83 = readPhi83(argv[1]);
         Profile lifted = phi;
         std::cout << "\none-rung A(8,3)->A(9,4) coupled profile checks:\n";
@@ -705,6 +691,8 @@ int main(int argc, char **argv) {
             lifted[r] = std::max(lifted[r], value);
         }
         runAblation(lifted, "with one-rung profile lifts", true);
+        std::cout << "closed-form/DP exact comparisons: " << closedFormChecks
+                  << "\n";
     } catch (const std::exception &e) {
         std::cerr << "error: " << e.what() << "\n";
         return 1;

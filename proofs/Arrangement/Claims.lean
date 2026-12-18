@@ -162,9 +162,10 @@ then restates the research-origin results now compiled in the default library.
    not a Lean theorem and is not an assumption of any result above.
 
 Notation: `D(V)` is `DefectVal` (or `PaperLevel.defect`), `X(V)` is
-`cross_collisions V`, and all natural-number subtraction is truncated, so a
-statement whose numerical expression goes negative becomes a vacuous bound
-(`0 ≤ ...`) rather than an assertion about signed numbers.
+`cross_collisions V`, and all natural-number subtraction is truncated. In
+particular, a lower-bound inequality whose subtracted expression goes negative
+collapses to the vacuous bound `0 ≤ ...` rather than a statement about signed
+numbers.
 -/
 
 namespace Arrangement.Claims
@@ -244,9 +245,9 @@ theorem root_collision_suppression {n k : ℕ} (V : Finset (ArrVertex n k)) :
     2 * cross_collisions V ≤ sum_unique_roots V * sum_unique_roots V :=
   two_mul_cross_collisions_le_sq_roots V
 
-/-- **Universal diagonal lower bound.** For `k ≥ 2`, the frozen defect-0
-diagonal matching forces
-`R² − R ≤ X_max + μ*·D_max`. -/
+/-- **Universal diagonal lower bound.** For `k ≥ 2`, the collision-charging
+bound and the definition of `slopeThreshold` give
+`R² − R ≤ collisionMax(k,R,D_max) + μ*(k,R)·D_max`. -/
 theorem slopeThreshold_diagonal_lower {k R : ℕ} (hk : 2 ≤ k) :
     R * R - R ≤
       collisionMax k R (maxRealizedDefect k R) +
