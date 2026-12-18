@@ -204,7 +204,7 @@ void test_candidate_envelope_a53_r5() {
                 return;
             // 0: disjoint-pool families, 1: Extend, 2: Folded.
             const std::size_t index =
-                family == arrangement::finite::Family::Extend   ? 1
+                family == arrangement::finite::Family::Extend ? 1
                 : (family == arrangement::finite::Family::Folded ||
                    family == arrangement::finite::Family::FoldedCube)
                     ? 2
@@ -242,7 +242,7 @@ void test_candidate_envelope_a63_r10_needs_two_extras() {
                 graph.external_neighbors(graph.make_set(words)).size());
             // 0: one-vertex families, 1: Extend2, 2: Folded.
             const std::size_t index =
-                family == arrangement::finite::Family::Extend2  ? 1
+                family == arrangement::finite::Family::Extend2 ? 1
                 : (family == arrangement::finite::Family::Folded ||
                    family == arrangement::finite::Family::FoldedCube)
                     ? 2
@@ -283,6 +283,25 @@ void test_folded_cube_witnesses() {
     require(folded_cube_min(6, 3, 10) == 30, "A(6,3) R=10 folded cube is 30");
     require(folded_cube_min(7, 3, 14) == 51, "A(7,3) R=14 folded cube is 51");
     require(folded_cube_min(7, 4, 10) == 58, "A(7,4) R=10 folded cube is 58");
+}
+
+// A(5,4), R = 5: the exact minimum is 11 (`arr regime 5 4 5`), a 5-vertex path
+// inside a coset (a copy of A(3,2) = C6).  Whole cosets cannot reach it; BFS
+// prefixes of the coset do.
+void test_coset_prefix_a54_r5() {
+    const Graph graph(5, 4);
+    std::array<int, 1> best{1 << 30};
+    arrangement::finite::enumerate_coset_prefix_candidates(
+        graph, 5,
+        [&](const arrangement::finite::Family, const std::vector<Word> &words) {
+            if (words.size() != 5)
+                return;
+            best[0] = std::min(
+                best[0],
+                static_cast<int>(
+                    graph.external_neighbors(graph.make_set(words)).size()));
+        });
+    require(best[0] == 11, "A(5,4) R=5 coset prefix reaches exact 11");
 }
 
 int run_checks() {
@@ -352,6 +371,7 @@ int run_checks() {
     test_candidate_envelope_a53_r5();
     test_candidate_envelope_a63_r10_needs_two_extras();
     test_folded_cube_witnesses();
+    test_coset_prefix_a54_r5();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.

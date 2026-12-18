@@ -878,10 +878,12 @@ void run_regime_scan(const int n, const int k, const int max_r) {
 
         const int hamming = family_best(Family::Hamming, R);
         const int box = family_best(Family::Box, R);
-        const int folded = family_best(Family::Folded, R);
+        const int folded = std::min(family_best(Family::Folded, R),
+                                    family_best(Family::FoldedCube, R));
         const int star = family_best(Family::Star, R);
         const int hybrid = family_best(Family::Hybrid, R);
-        const int coset = family_best(Family::Coset, R);
+        const int coset = std::min(family_best(Family::Coset, R),
+                                   family_best(Family::CosetPrefix, R));
         const int extend = family_best(Family::Extend, R);
         const int envelope =
             std::min({hamming, box, folded, star, hybrid, coset, extend});

@@ -41,10 +41,11 @@ enum class Family {
     Extend,
     Extend2,
     Folded,
-    FoldedCube
+    FoldedCube,
+    CosetPrefix
 };
 
-inline constexpr std::size_t kFamilyCount = 9;
+inline constexpr std::size_t kFamilyCount = 10;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -66,6 +67,8 @@ inline constexpr std::size_t kFamilyCount = 9;
         return "folded";
     case Family::FoldedCube:
         return "foldedcube";
+    case Family::CosetPrefix:
+        return "cosetprefix";
     }
     return "?";
 }
@@ -312,6 +315,45 @@ void emit_folded_boxes(const Graph &graph, const int max_r, Sink &sink) {
     rec(rec, 0);
 }
 
+// Breadth-first prefixes of each coset family (the sub-arrangement A(m+r, r)
+// with k-r coordinates frozen).  Adjacency is "differ in one coordinate"; the
+// BFS from the first word visits neighbours in lexicographic order, so in a
+// 6-cycle it yields the 5-path that attains A(5,4)'s exact R=5 profile.
+template <class Sink>
+void emit_coset_prefixes(const Graph &graph, const int max_r, Sink &sink) {
+    const int k = graph.k();
+    for (int r = 1; r <= k; ++r) {
+        const WordSet coset_set = coset_family(graph, r).words();
+        const std::vector<Word> coset(coset_set.begin(), coset_set.end());
+        if (coset.empty())
+            continue;
+        std::vector<bool> seen(coset.size(), false);
+        std::vector<std::size_t> order{0};
+        seen[0] = true;
+        for (std::size_t head = 0; head < order.size(); ++head) {
+            const Word &at = coset[order[head]];
+            for (std::size_t j = 0; j < coset.size(); ++j) {
+                if (seen[j])
+                    continue;
+                int differ = 0;
+                for (std::size_t p = 0; p < at.size(); ++p)
+                    differ += at[p] != coset[j][p] ? 1 : 0;
+                if (differ == 1) {
+                    seen[j] = true;
+                    order.push_back(j);
+                }
+            }
+        }
+        std::vector<Word> prefix;
+        for (const std::size_t id : order) {
+            prefix.push_back(coset[id]);
+            if (static_cast<int>(prefix.size()) > max_r)
+                break;
+            sink(Family::CosetPrefix, prefix);
+        }
+    }
+}
+
 } // namespace detail
 
 // Recursive cube order on pool-index tuples: compare the largest index, then
@@ -450,6 +492,13 @@ void enumerate_folded_cube_candidates(const Graph &graph, const int max_r,
     detail::emit_folded_cube_boxes(graph, max_r, sink);
 }
 
+// Only the BFS coset prefixes.
+template <class Sink>
+void enumerate_coset_prefix_candidates(const Graph &graph, const int max_r,
+                                       Sink &&sink) {
+    detail::emit_coset_prefixes(graph, max_r, sink);
+}
+
 template <class Sink>
 void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
                           const int extend_depth = 1) {
@@ -479,6 +528,7 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
         detail::emit_folded_rectangles(graph, max_r, sink);
     detail::emit_hybrids(graph, max_r, sink);
     detail::emit_folded_cube_boxes(graph, max_r, sink);
+    detail::emit_coset_prefixes(graph, max_r, sink);
     if (static_cast<long long>(n) * k <= 18)
         detail::emit_folded_boxes(graph, max_r, sink);
 
