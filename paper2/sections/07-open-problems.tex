@@ -144,6 +144,34 @@ Both statements are machine-checked in Lean (\texttt{StarNoFourCycle.lean}:
 \texttt{graphFar\_card\_and\_boundary}, \texttt{star\_no\_four\_cycle\_corner}). Lemma~\ref{lem:no-four-cycle} explains why square-connected
 collisions vanish identically at $m=1$ in the scans of $A(4,3)$.
 
+\begin{lemma}[No open squares in box downsets]\label{lem:box-downset}
+Give each symbol pool $P_p$, $p\in[k]$, a total order, put
+$B=\bigl(\prod_pP_p\bigr)\cap V(A(n,k))$, and let $S\subseteq B$ be closed
+downward in $B$ for the coordinatewise order. Suppose that the sets
+$P_p\setminus\{\max P_p\}$ are pairwise disjoint. Let $w\notin S$, and let
+$D(w)$ be the set of coordinates in which some vertex of $S$ differs from $w$
+and agrees with $w$ elsewhere. Then every two coordinates of $D(w)$ bound a
+square with its other three corners in $S$. Consequently $S$ has no open
+squares, and all of its collisions are square-connected.
+\end{lemma}
+\begin{proof}
+Take distinct $p,q\in D(w)$ and $u,v\in S$ that differ from $w$ exactly in
+coordinate $p$, respectively $q$. Every coordinate of $w$ other than $p$
+agrees with $u$, and $w_p=v_p$, so $w$ lies in $\prod_rP_r$; hence $w\in B$.
+If $w_p\le u_p$ then $w\le u$, which would put $w$ in $S$. Thus $u_p<w_p$, and
+similarly $v_q<w_q$. In particular neither $u_p$ nor $v_q$ is the maximum of
+its pool. Let $z$ agree with $w$ except that $z_p=u_p$ and $z_q=v_q$. The
+entries of $z$ other than the pair $u_p,v_q$ are distinct from each other and
+from both of these, because $u$ and $v$ are vertices; and $u_p\ne v_q$ by the
+disjointness hypothesis. So $z\in B$. Since $z\le u$, we get $z\in S$, and
+$z,u,v,w$ is the required square.
+\end{proof}
+
+The disjointness hypothesis cannot be dropped. In $A(4,2)$ take $P_1=\{2<0\}$,
+$P_2=\{2<1\}$ and the downset $S=\{(2,1),(0,2)\}$; the word $(2,2)$ is not a
+vertex, and the single collision at $w=(0,1)$ is an open square. The maxima of
+the pools may be shared without restriction.
+
 \paragraph{Hamming balls are not always optimal.}
 A direct computation (exact boundary of explicit sets, pinned in
 \texttt{tests/test\_finite\_alphabet.cpp}) shows that the punctured

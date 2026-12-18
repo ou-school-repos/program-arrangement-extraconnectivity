@@ -614,7 +614,125 @@ void test_s12_open_square_refutes_popcount_rule() {
             "A(8,4) S_12 has X=8 with open_square=1 despite Delta=2 < 3");
 }
 
+// Box downsets whose non-maximal pool symbols are pairwise disjoint have no
+// open squares.  Exhausts every ordered pool tuple (pools up to max_pool) and
+// every downset of the box.
+void check_box_downsets(const int n, const int k, const int max_pool) {
+    const Graph graph(n, k);
+    std::vector<Word> pools;
+    const auto grow = [&](const auto &self, const Word &prefix) -> void {
+        if (!prefix.empty())
+            pools.push_back(prefix);
+        if (static_cast<int>(prefix.size()) == max_pool)
+            return;
+        for (int symbol = 0; symbol < n; ++symbol) {
+            if (std::find(prefix.begin(), prefix.end(), symbol) != prefix.end())
+                continue;
+            Word next = prefix;
+            next.push_back(symbol);
+            self(self, next);
+        }
+    };
+    grow(grow, Word{});
+
+    std::vector<std::size_t> choice(static_cast<std::size_t>(k), 0);
+    std::size_t checked = 0;
+    const auto check_box = [&]() {
+        // Box vertices as pool-index vectors, in lexicographic order, which is
+        // a linear extension of the coordinatewise order.
+        std::vector<std::vector<int>> indices;
+        std::vector<Word> words;
+        std::vector<int> index;
+        Word word;
+        const auto build = [&](const auto &self, const std::size_t p) -> void {
+            if (p == choice.size()) {
+                indices.push_back(index);
+                words.push_back(word);
+                return;
+            }
+            const Word &pool = pools[choice[p]];
+            for (std::size_t j = 0; j < pool.size(); ++j) {
+                if (std::find(word.begin(), word.end(), pool[j]) != word.end())
+                    continue;
+                index.push_back(static_cast<int>(j));
+                word.push_back(pool[j]);
+                self(self, p + 1);
+                index.pop_back();
+                word.pop_back();
+            }
+        };
+        build(build, 0);
+
+        std::vector<char> in(words.size(), 0);
+        std::vector<Word> chosen;
+        const auto downsets = [&](const auto &self,
+                                  const std::size_t at) -> void {
+            if (at == words.size()) {
+                const auto report =
+                    graph.collision_report(graph.make_set(chosen));
+                require(report.open_square_collisions == 0,
+                        "box downset has an open square");
+                ++checked;
+                return;
+            }
+            self(self, at + 1);
+            for (std::size_t i = 0; i < at; ++i) {
+                bool below = true;
+                for (std::size_t p = 0; p < choice.size(); ++p)
+                    below = below && indices[i][p] <= indices[at][p];
+                if (below && in[i] == 0)
+                    return;
+            }
+            in[at] = 1;
+            chosen.push_back(words[at]);
+            self(self, at + 1);
+            chosen.pop_back();
+            in[at] = 0;
+        };
+        downsets(downsets, 0);
+    };
+
+    const auto tuples = [&](const auto &self, const std::size_t p) -> void {
+        if (p == choice.size()) {
+            check_box();
+            return;
+        }
+        for (std::size_t c = 0; c < pools.size(); ++c) {
+            bool disjoint = true;
+            for (std::size_t q = 0; q < p; ++q) {
+                const Word &other = pools[choice[q]];
+                disjoint =
+                    disjoint && std::find_first_of(
+                                    pools[c].begin(), pools[c].end() - 1,
+                                    other.begin(),
+                                    other.end() - 1) == pools[c].end() - 1;
+            }
+            if (!disjoint)
+                continue;
+            choice[p] = c;
+            self(self, p + 1);
+        }
+    };
+    tuples(tuples, 0);
+    require(checked > 0, "box downset scan is empty");
+}
+
+void test_box_downsets_have_no_open_squares() {
+    check_box_downsets(4, 2, 3);
+    check_box_downsets(3, 2, 3);
+    check_box_downsets(5, 3, 2);
+    check_box_downsets(6, 3, 2);
+    // Sharpness: symbol 2 is non-maximal in both pools {2<0} and {2<1}.
+    const Graph graph(4, 2);
+    const auto report =
+        graph.collision_report(graph.make_set({{2, 1}, {0, 2}}));
+    require(report.open_square_collisions > 0 &&
+                report.square_connected_collisions == 0,
+            "shared non-maximal pool symbol leaves an open square");
+}
+
 int run_checks() {
+    test_box_downsets_have_no_open_squares();
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model
     // against the Lean-named identities listed by core_checks/slice_checks.
     const Graph graph(3, 2);
