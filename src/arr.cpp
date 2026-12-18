@@ -182,6 +182,24 @@ class Engine {
         return popcount(mask);
     }
 
+    void add_neighbors_to(std::vector<std::uint64_t> &mask,
+                          const int id) const {
+        if (mask.size() != static_cast<std::size_t>(bits_))
+            throw std::invalid_argument("neighbor mask has wrong size");
+        const std::uint64_t *neighbors = all_bits(id);
+        for (int w = 0; w < bits_; ++w)
+            mask[static_cast<std::size_t>(w)] |=
+                neighbors[static_cast<std::size_t>(w)];
+    }
+
+    static std::size_t
+    boundary_from_mask(const std::vector<std::uint64_t> &mask,
+                       const std::vector<int> &selected) {
+        std::vector<std::uint64_t> external = mask;
+        clear_selected(external, selected);
+        return popcount(external);
+    }
+
     struct Metrics {
         int defect = 0;
         int collisions = 0;
@@ -913,8 +931,9 @@ std::vector<int> ids_of(const Engine &engine, const VertexSet &set) {
 void run_candidate_upper(const int n, const int k, const int max_r) {
     if (max_r < 1)
         throw std::invalid_argument("upper max_r must be positive");
+    // No Engine here: it preallocates O(|V|^2 k / 64) words (tens of GB for
+    // A(11,6)); candidate sets are tiny, so count their boundary directly.
     const Graph graph(n, k);
-    const Engine engine(n, k);
     constexpr int kInf = std::numeric_limits<int>::max();
     std::array<std::vector<int>, arrangement::finite::kFamilyCount> best;
     for (auto &row : best)
@@ -928,8 +947,10 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
                 return;
             auto &cell = best[static_cast<std::size_t>(family)]
                              [static_cast<std::size_t>(R)];
-            cell = std::min(cell, static_cast<int>(engine.boundary(
-                                      ids_of(engine, graph.make_set(words)))));
+            cell = std::min(
+                cell,
+                static_cast<int>(
+                    graph.external_neighbors(graph.make_set(words)).size()));
         });
     const auto show = [](const int x) {
         return x == kInf ? std::string("-") : std::to_string(x);
@@ -1020,17 +1041,38 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                    [static_cast<std::size_t>(R)];
     };
 
+    const auto show = [](const int x) {
+        return x == std::numeric_limits<int>::max() ? std::string("-")
+                                                    : std::to_string(x);
+    };
+
     std::cout << "exact candidate-envelope scan A(" << n << "," << k
               << "), raw vertex-pinned subset upper bound="
               << static_cast<std::uint64_t>(total_subsets)
               << "\nR exact Hamming box folded star hybrid coset "
                  "envelope gap\n";
     for (int R = 1; R <= max_r && R <= static_cast<int>(vertices.size()); ++R) {
-        int exact = std::numeric_limits<int>::max();
+        const int hamming = family_best(Family::Hamming, R);
+        const int box = family_best(Family::Box, R);
+        const int folded = std::min(family_best(Family::Folded, R),
+                                    family_best(Family::FoldedCube, R));
+        const int star = family_best(Family::Star, R);
+        const int hybrid = family_best(Family::Hybrid, R);
+        const int coset = std::min(family_best(Family::Coset, R),
+                                   family_best(Family::CosetPrefix, R));
+        const int complement = family_best(Family::Complement, R);
+        const int envelope =
+            std::min({hamming, box, folded, star, hybrid, coset, complement});
+        int exact = envelope < kInf ? envelope + 1 : kInf;
         // Symbol relabelling acts transitively on vertices, so every nonempty
         // R-set has an isomorphic representative containing vertex id 0.
         std::vector<int> witness{0};
         std::vector<int> chosen{0};
+        const std::size_t bit_words = static_cast<std::size_t>(engine.bits());
+        std::vector<std::vector<std::uint64_t>> neighbors_by_depth(
+            static_cast<std::size_t>(R) + 1,
+            std::vector<std::uint64_t>(bit_words, 0));
+        engine.add_neighbors_to(neighbors_by_depth[1], 0);
         std::vector<int> disagreement(static_cast<std::size_t>(k), 0);
         std::vector<int> outside_frequency(static_cast<std::size_t>(n - k), 0);
         const auto can_reach_canonical = [&](const int need) {
@@ -1045,40 +1087,56 @@ void run_regime_scan(const int n, const int k, const int max_r) {
             return true;
         };
         auto rec = [&](auto &&self, const int begin) -> void {
-            if (static_cast<int>(chosen.size()) == R) {
+            const int depth = static_cast<int>(chosen.size());
+            const int need = R - depth;
+            const int current_boundary =
+                static_cast<int>(engine.boundary_from_mask(
+                    neighbors_by_depth[static_cast<std::size_t>(depth)],
+                    chosen));
+            if (need == 0) {
                 if (++evaluated_leaves > kLeafCap)
                     throw std::invalid_argument(
                         "exact regime scan exceeded 60 million canonical "
                         "leaves; lower max_r");
-                const int value = static_cast<int>(engine.boundary(chosen));
-                if (value < exact) {
-                    exact = value;
+                if (current_boundary < exact) {
+                    exact = current_boundary;
                     witness = chosen;
                 }
                 return;
             }
-            const int need = R - static_cast<int>(chosen.size());
+            if (exact < kInf && current_boundary >= need &&
+                current_boundary - need >= exact)
+                return;
             for (int id = begin; id + need <= static_cast<int>(vertices.size());
                  ++id) {
-                const Word &word = engine.words()[static_cast<std::size_t>(id)];
+                const Word &selected_word =
+                    engine.words()[static_cast<std::size_t>(id)];
                 for (int p = 0; p < k; ++p)
-                    if (word[static_cast<std::size_t>(p)] != p)
+                    if (selected_word[static_cast<std::size_t>(p)] != p)
                         ++disagreement[static_cast<std::size_t>(p)];
                 for (int p = 0; p < k; ++p) {
-                    const int symbol = word[static_cast<std::size_t>(p)];
+                    const int symbol =
+                        selected_word[static_cast<std::size_t>(p)];
                     if (symbol >= k)
                         ++outside_frequency[static_cast<std::size_t>(symbol -
                                                                      k)];
                 }
                 chosen.push_back(id);
+                const int child_depth = depth + 1;
+                auto &child_neighbors =
+                    neighbors_by_depth[static_cast<std::size_t>(child_depth)];
+                child_neighbors =
+                    neighbors_by_depth[static_cast<std::size_t>(depth)];
+                engine.add_neighbors_to(child_neighbors, id);
                 if (can_reach_canonical(need - 1))
                     self(self, id + 1);
                 chosen.pop_back();
                 for (int p = 0; p < k; ++p)
-                    if (word[static_cast<std::size_t>(p)] != p)
+                    if (selected_word[static_cast<std::size_t>(p)] != p)
                         --disagreement[static_cast<std::size_t>(p)];
                 for (int p = 0; p < k; ++p) {
-                    const int symbol = word[static_cast<std::size_t>(p)];
+                    const int symbol =
+                        selected_word[static_cast<std::size_t>(p)];
                     if (symbol >= k)
                         --outside_frequency[static_cast<std::size_t>(symbol -
                                                                      k)];
@@ -1087,21 +1145,6 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         };
         rec(rec, 1);
 
-        const int hamming = family_best(Family::Hamming, R);
-        const int box = family_best(Family::Box, R);
-        const int folded = std::min(family_best(Family::Folded, R),
-                                    family_best(Family::FoldedCube, R));
-        const int star = family_best(Family::Star, R);
-        const int hybrid = family_best(Family::Hybrid, R);
-        const int coset = std::min(family_best(Family::Coset, R),
-                                   family_best(Family::CosetPrefix, R));
-        const int complement = family_best(Family::Complement, R);
-        const int envelope =
-            std::min({hamming, box, folded, star, hybrid, coset, complement});
-        auto show = [](const int x) {
-            return x == std::numeric_limits<int>::max() ? std::string("-")
-                                                        : std::to_string(x);
-        };
         std::cout << R << " " << exact << " " << show(hamming) << " "
                   << show(box) << " " << show(folded) << " " << show(star)
                   << " " << show(hybrid) << " " << show(coset) << " "
