@@ -614,6 +614,10 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                               std::numeric_limits<int>::max());
     std::vector<int> hybrid_by_r(static_cast<std::size_t>(max_r) + 1,
                                  std::numeric_limits<int>::max());
+    // One-vertex extensions of box prefixes: the best box set of size R-1 plus
+    // any single further vertex (reuses symbols across pools, unlike boxes).
+    std::vector<int> extend_by_r(static_cast<std::size_t>(max_r) + 1,
+                                 std::numeric_limits<int>::max());
     // Scan mixed boxes on pairwise-disjoint coordinate pools.  Rank-sum
     // initial segments give the cube, ternary and semi-cube candidates.
     std::vector<int> capacities(static_cast<std::size_t>(k), 1);
@@ -657,6 +661,21 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                     static_cast<int>(engine.boundary(ids_of(engine, family)));
                 box_by_r[static_cast<std::size_t>(R)] =
                     std::min(box_by_r[static_cast<std::size_t>(R)], boundary);
+                if (R + 1 <= max_r) {
+                    const std::vector<int> base = ids_of(engine, family);
+                    for (int id = 0; id < static_cast<int>(vertices.size());
+                         ++id) {
+                        if (std::binary_search(base.begin(), base.end(), id))
+                            continue;
+                        std::vector<int> grown = base;
+                        grown.push_back(id);
+                        const int value =
+                            static_cast<int>(engine.boundary(grown));
+                        extend_by_r[static_cast<std::size_t>(R) + 1] = std::min(
+                            extend_by_r[static_cast<std::size_t>(R) + 1],
+                            value);
+                    }
+                }
             }
             return;
         }
@@ -769,9 +788,10 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         enumerate_hybrids(enumerate_hybrids, 0, 0);
     }
 
-    std::cout << "exact candidate-envelope scan A(" << n << "," << k
-              << "), subsets=" << static_cast<std::uint64_t>(total_subsets)
-              << "\nR exact Hamming box star hybrid coset envelope gap\n";
+    std::cout
+        << "exact candidate-envelope scan A(" << n << "," << k
+        << "), subsets=" << static_cast<std::uint64_t>(total_subsets)
+        << "\nR exact Hamming box star hybrid coset extend envelope gap\n";
     for (int R = 1; R <= max_r && R <= static_cast<int>(vertices.size()); ++R) {
         int exact = std::numeric_limits<int>::max();
         std::vector<int> witness;
@@ -846,14 +866,17 @@ void run_regime_scan(const int n, const int k, const int max_r) {
         }
         const int box = box_by_r[static_cast<std::size_t>(R)];
         const int hybrid = hybrid_by_r[static_cast<std::size_t>(R)];
-        const int envelope = std::min({hamming, box, star, hybrid, coset});
+        const int extend = extend_by_r[static_cast<std::size_t>(R)];
+        const int envelope =
+            std::min({hamming, box, star, hybrid, coset, extend});
         auto show = [](const int x) {
             return x == std::numeric_limits<int>::max() ? std::string("-")
                                                         : std::to_string(x);
         };
         std::cout << R << " " << exact << " " << show(hamming) << " "
                   << show(box) << " " << show(star) << " " << show(hybrid)
-                  << " " << show(coset) << " " << show(envelope) << " ";
+                  << " " << show(coset) << " " << show(extend) << " "
+                  << show(envelope) << " ";
         if (envelope == std::numeric_limits<int>::max())
             std::cout << "-\n";
         else {
