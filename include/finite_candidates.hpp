@@ -18,6 +18,10 @@
 //   Coset   : freeze k-r coordinates, free r (finite_families.hpp).
 //   Extend  : a disjoint-box prefix of size R-1 plus any single vertex; the
 //             only family that reuses symbols across pools.
+//   Complement : V minus (T and its neighbourhood) for any candidate T; since
+//             N(V - T - N(T)) is contained in N(T), it is at least as good as
+//             T. Added by the consumer (needs the neighbourhood), not
+//             enumerated here.
 //   Extend2 : prefix of size R-2 plus any two vertices (extend_depth >= 2).
 
 #include "finite_alphabet.hpp"
@@ -26,6 +30,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <numeric>
 #include <tuple>
 #include <utility>
@@ -43,10 +48,11 @@ enum class Family {
     Extend2,
     Folded,
     FoldedCube,
-    CosetPrefix
+    CosetPrefix,
+    Complement
 };
 
-inline constexpr std::size_t kFamilyCount = 10;
+inline constexpr std::size_t kFamilyCount = 11;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -70,6 +76,8 @@ inline constexpr std::size_t kFamilyCount = 10;
         return "foldedcube";
     case Family::CosetPrefix:
         return "cosetprefix";
+    case Family::Complement:
+        return "complement";
     }
     return "?";
 }
@@ -491,6 +499,22 @@ void emit_folded_cube_boxes(const Graph &graph, const int max_r, Sink &sink) {
 }
 
 } // namespace detail
+
+// V minus (T and its external neighbourhood).  Every neighbour of the result
+// lies in N(T), so |N(closure)| <= |N(T)|: a candidate T of size R and boundary
+// b yields a candidate of size |V| - R - b with boundary at most b.
+[[nodiscard]] inline std::vector<Word>
+complement_closure(const Graph &graph, const std::vector<Word> &vertices,
+                   const std::vector<Word> &words) {
+    const VertexSet inside = graph.make_set(words);
+    const WordSet neighbours = graph.external_neighbors(inside);
+    std::vector<Word> remaining;
+    std::copy_if(vertices.begin(), vertices.end(),
+                 std::back_inserter(remaining), [&](const Word &v) {
+                     return !inside.contains(v) && neighbours.count(v) == 0;
+                 });
+    return remaining;
+}
 
 // Only the canonical cube-order folded boxes (cheap enough for tests on the
 // larger graphs, where the two-vertex extension families are not).

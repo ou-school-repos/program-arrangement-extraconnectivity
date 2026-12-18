@@ -308,6 +308,36 @@ void test_coset_prefix_a54_r5() {
     require(best[0] == 11, "A(5,4) R=5 coset prefix reaches exact 11");
 }
 
+// Complement closure.  A(4,3) is the 24-vertex star graph (m = 1).  Its exact
+// profile is non-monotone: R=10 has boundary 7 although every disjoint-pool,
+// folded, star, hybrid and coset candidate gives 8.  The R=7 optimum
+// (boundary 7) has closure of size 24 - 7 - 7 = 10 with boundary <= 7.
+void test_complement_closure_a43() {
+    const Graph graph(4, 3);
+    const auto vertex_set = graph.vertices();
+    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
+    std::array<int, 2> best{1 << 30,
+                            0}; // best closure boundary at size 10; violations
+    arrangement::finite::enumerate_candidates(
+        graph, 9,
+        [&](const arrangement::finite::Family, const std::vector<Word> &words) {
+            const int boundary = static_cast<int>(
+                graph.external_neighbors(graph.make_set(words)).size());
+            const auto closure =
+                arrangement::finite::complement_closure(graph, vertices, words);
+            if (closure.empty())
+                return;
+            const int closure_boundary = static_cast<int>(
+                graph.external_neighbors(graph.make_set(closure)).size());
+            if (closure_boundary > boundary)
+                best[1] += 1;
+            if (closure.size() == 10)
+                best[0] = std::min(best[0], closure_boundary);
+        });
+    require(best[1] == 0, "|N(closure)| <= |N(T)| for every candidate T");
+    require(best[0] == 7, "A(4,3) R=10 complement closure reaches exact 7");
+}
+
 int run_checks() {
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model
     // against the Lean-named identities listed by core_checks/slice_checks.
@@ -376,6 +406,7 @@ int run_checks() {
     test_candidate_envelope_a63_r10_needs_two_extras();
     test_folded_cube_witnesses();
     test_coset_prefix_a54_r5();
+    test_complement_closure_a43();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.
