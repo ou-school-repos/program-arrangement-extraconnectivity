@@ -39,12 +39,14 @@
 #include <functional>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <numeric>
 #include <random>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -155,6 +157,12 @@ class Engine {
     [[maybe_unused]] int bits() const { return bits_; }
     const std::vector<Word> &words() const { return words_; }
     const std::vector<PairInfo> &pairs() const { return pairs_; }
+    int vertex_id(const Word &word) const {
+        const int id = lookup_.at(static_cast<std::size_t>(code_of(word)));
+        if (id < 0)
+            throw std::invalid_argument("word is not a vertex of this graph");
+        return id;
+    }
 
     std::size_t boundary(const std::vector<int> &selected) const {
         std::vector<std::uint64_t> mask(static_cast<std::size_t>(bits_), 0);
@@ -575,6 +583,295 @@ std::size_t root_sum(const Graph &graph, const VertexSet &set) {
     return total;
 }
 
+std::vector<int> ids_of(const Engine &engine, const VertexSet &set) {
+    std::vector<int> ids;
+    ids.resize(set.size());
+    std::transform(
+        set.words().begin(), set.words().end(), ids.begin(),
+        [&engine](const Word &word) { return engine.vertex_id(word); });
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
+void run_regime_scan(const int n, const int k, const int max_r) {
+    if (max_r < 1)
+        throw std::invalid_argument("regime max_r must be positive");
+    const Graph graph(n, k);
+    const Engine engine(n, k);
+    const auto vertex_set = graph.vertices();
+    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
+    long double total_subsets = 0;
+    long double choose = 1;
+    for (int r = 1; r <= max_r && r <= static_cast<int>(vertices.size()); ++r) {
+        choose *= static_cast<long double>(vertices.size() - r + 1) / r;
+        total_subsets += choose;
+    }
+    if (total_subsets > 50'000'000)
+        throw std::invalid_argument(
+            "exact regime scan exceeds 50 million subsets; lower max_r");
+
+    std::vector<int> box_by_r(static_cast<std::size_t>(max_r) + 1,
+                              std::numeric_limits<int>::max());
+    std::vector<int> hybrid_by_r(static_cast<std::size_t>(max_r) + 1,
+                                 std::numeric_limits<int>::max());
+    // Scan mixed boxes on pairwise-disjoint coordinate pools.  Rank-sum
+    // initial segments give the cube, ternary and semi-cube candidates.
+    std::vector<int> capacities(static_cast<std::size_t>(k), 1);
+    auto enumerate_boxes = [&](auto &&self, const int p,
+                               const int used) -> void {
+        if (p == k) {
+            struct RankedWord {
+                int rank = 0;
+                Word word;
+            };
+            std::vector<RankedWord> ordered;
+            Word word(static_cast<std::size_t>(k));
+            auto build = [&](auto &&build_self, const int q, const int rank,
+                             const int start) -> void {
+                if (q == k) {
+                    ordered.push_back({rank, word});
+                    return;
+                }
+                for (int j = 0; j < capacities[static_cast<std::size_t>(q)];
+                     ++j) {
+                    word[static_cast<std::size_t>(q)] = start + j;
+                    build_self(build_self, q + 1, rank + j,
+                               start + capacities[static_cast<std::size_t>(q)]);
+                }
+            };
+            build(build, 0, 0, 0);
+            std::sort(ordered.begin(), ordered.end(),
+                      [](const RankedWord &lhs, const RankedWord &rhs) {
+                          return std::tie(lhs.rank, lhs.word) <
+                                 std::tie(rhs.rank, rhs.word);
+                      });
+            std::vector<Word> words;
+            words.reserve(ordered.size());
+            for (const auto &entry : ordered) {
+                words.push_back(entry.word);
+                const int R = static_cast<int>(words.size());
+                if (R > max_r)
+                    break;
+                const auto family = graph.make_set(words);
+                const int boundary =
+                    static_cast<int>(engine.boundary(ids_of(engine, family)));
+                box_by_r[static_cast<std::size_t>(R)] =
+                    std::min(box_by_r[static_cast<std::size_t>(R)], boundary);
+            }
+            return;
+        }
+        for (int c = 1; used + c + (k - p - 1) <= n; ++c) {
+            capacities[static_cast<std::size_t>(p)] = c;
+            self(self, p + 1, used + c);
+        }
+    };
+    enumerate_boxes(enumerate_boxes, 0, 0);
+
+    // For k=2, also scan every folded rectangle A×B, omitting the diagonal
+    // cells forced out by injectivity.  This includes the folded 2×3 example
+    // in A(4,2).
+    if (k == 2 && n <= 8) {
+        const int mask_limit = 1 << n;
+        for (int row_mask = 1; row_mask < mask_limit; ++row_mask) {
+            for (int col_mask = 1; col_mask < mask_limit; ++col_mask) {
+                std::vector<std::tuple<int, int, int, Word>> ordered;
+                std::vector<int> rows;
+                std::vector<int> cols;
+                for (int s = 0; s < n; ++s) {
+                    if ((row_mask >> s) & 1)
+                        rows.push_back(s);
+                    if ((col_mask >> s) & 1)
+                        cols.push_back(s);
+                }
+                for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+                    for (int j = 0; j < static_cast<int>(cols.size()); ++j)
+                        if (rows[static_cast<std::size_t>(i)] !=
+                            cols[static_cast<std::size_t>(j)])
+                            ordered.emplace_back(
+                                i + j, i, j,
+                                Word{rows[static_cast<std::size_t>(i)],
+                                     cols[static_cast<std::size_t>(j)]});
+                std::sort(
+                    ordered.begin(), ordered.end(),
+                    [](const auto &lhs, const auto &rhs) {
+                        return std::tie(std::get<0>(lhs), std::get<1>(lhs),
+                                        std::get<2>(lhs)) <
+                               std::tie(std::get<0>(rhs), std::get<1>(rhs),
+                                        std::get<2>(rhs));
+                    });
+                std::vector<Word> words;
+                words.reserve(ordered.size());
+                for (const auto &entry : ordered) {
+                    words.push_back(std::get<3>(entry));
+                    const int R = static_cast<int>(words.size());
+                    if (R > max_r)
+                        break;
+                    const auto family = graph.make_set(words);
+                    const int boundary = static_cast<int>(
+                        engine.boundary(ids_of(engine, family)));
+                    box_by_r[static_cast<std::size_t>(R)] = std::min(
+                        box_by_r[static_cast<std::size_t>(R)], boundary);
+                }
+            }
+        }
+    }
+
+    // Product candidates Q_d × partial-star_{k-d}, with disjoint symbol pools
+    // for the binary coordinates and the residual arrangement graph.
+    const int m = n - k;
+    for (int d = 1; d <= std::min(k - 2, m - 1); ++d) {
+        const int residual_k = k - d;
+        const int residual_m = m - d;
+        std::vector<int> leaves(static_cast<std::size_t>(residual_k), 0);
+        auto enumerate_hybrids = [&](auto &&self, const int p,
+                                     const int leaf_total) -> void {
+            if (p < residual_k) {
+                for (int count = 0; count <= residual_m &&
+                                    1 + leaf_total + count <= max_r / (1 << d);
+                     ++count) {
+                    leaves[static_cast<std::size_t>(p)] = count;
+                    self(self, p + 1, leaf_total + count);
+                }
+                return;
+            }
+            const int R = (1 << d) * (1 + leaf_total);
+            std::vector<Word> residual{
+                Word(static_cast<std::size_t>(residual_k))};
+            for (int q = 0; q < residual_k; ++q)
+                residual.front()[static_cast<std::size_t>(q)] = 2 * d + q;
+            int next_symbol = 0;
+            for (int q = 0; q < residual_k; ++q)
+                for (int j = 0; j < leaves[static_cast<std::size_t>(q)]; ++j) {
+                    Word leaf = residual.front();
+                    leaf[static_cast<std::size_t>(q)] =
+                        2 * d + residual_k + next_symbol++ % residual_m;
+                    residual.push_back(std::move(leaf));
+                }
+            std::vector<Word> words;
+            words.reserve(static_cast<std::size_t>(R));
+            for (int mask = 0; mask < (1 << d); ++mask)
+                for (const Word &tail : residual) {
+                    Word word(static_cast<std::size_t>(k));
+                    for (int q = 0; q < d; ++q)
+                        word[static_cast<std::size_t>(q)] =
+                            2 * q + ((mask >> q) & 1);
+                    for (int q = 0; q < residual_k; ++q)
+                        word[static_cast<std::size_t>(d + q)] =
+                            tail[static_cast<std::size_t>(q)];
+                    words.push_back(std::move(word));
+                }
+            const auto family = graph.make_set(words);
+            const int boundary =
+                static_cast<int>(engine.boundary(ids_of(engine, family)));
+            hybrid_by_r[static_cast<std::size_t>(R)] =
+                std::min(hybrid_by_r[static_cast<std::size_t>(R)], boundary);
+        };
+        enumerate_hybrids(enumerate_hybrids, 0, 0);
+    }
+
+    std::cout << "exact candidate-envelope scan A(" << n << "," << k
+              << "), subsets=" << static_cast<std::uint64_t>(total_subsets)
+              << "\nR exact Hamming box star hybrid coset envelope gap\n";
+    for (int R = 1; R <= max_r && R <= static_cast<int>(vertices.size()); ++R) {
+        int exact = std::numeric_limits<int>::max();
+        std::vector<int> witness;
+        std::vector<int> chosen;
+        auto rec = [&](auto &&self, const int begin) -> void {
+            if (static_cast<int>(chosen.size()) == R) {
+                const int value = static_cast<int>(engine.boundary(chosen));
+                if (value < exact) {
+                    exact = value;
+                    witness = chosen;
+                }
+                return;
+            }
+            const int need = R - static_cast<int>(chosen.size());
+            for (int id = begin; id + need <= static_cast<int>(vertices.size());
+                 ++id) {
+                chosen.push_back(id);
+                self(self, id + 1);
+                chosen.pop_back();
+            }
+        };
+        rec(rec, 0);
+
+        int hamming = std::numeric_limits<int>::max();
+        const int d = std::min(k, n - k);
+        if (d < 30 && R <= (1 << d)) {
+            std::vector<Word> words;
+            words.reserve(static_cast<std::size_t>(R));
+            for (int mask = 0; mask < R; ++mask) {
+                Word word(static_cast<std::size_t>(k));
+                for (int p = 0; p < k; ++p)
+                    if (p < d)
+                        word[static_cast<std::size_t>(p)] =
+                            k - d + 2 * p + ((mask >> p) & 1);
+                    else
+                        word[static_cast<std::size_t>(p)] = p - d;
+                words.push_back(std::move(word));
+            }
+            hamming = static_cast<int>(
+                engine.boundary(ids_of(engine, graph.make_set(words))));
+        }
+
+        int star = std::numeric_limits<int>::max();
+        if (R <= 1 + k * (n - k)) {
+            std::vector<int> a(static_cast<std::size_t>(k), 0);
+            auto stars = [&](auto &&self, const int p,
+                             const int remaining) -> void {
+                if (p == k) {
+                    if (remaining != 0)
+                        return;
+                    const auto built =
+                        arrangement::finite::partial_star(graph, a);
+                    star = std::min(star, static_cast<int>(engine.boundary(
+                                              ids_of(engine, built.set))));
+                    return;
+                }
+                for (int leaves = 0; leaves <= n - k && leaves <= remaining;
+                     ++leaves) {
+                    a[static_cast<std::size_t>(p)] = leaves;
+                    self(self, p + 1, remaining - leaves);
+                }
+            };
+            stars(stars, 0, R - 1);
+        }
+
+        int coset = std::numeric_limits<int>::max();
+        for (int r = 0; r <= k; ++r) {
+            const auto family = arrangement::finite::coset_family(graph, r);
+            if (static_cast<int>(family.size()) == R)
+                coset = std::min(coset, static_cast<int>(engine.boundary(
+                                            ids_of(engine, family))));
+        }
+        const int box = box_by_r[static_cast<std::size_t>(R)];
+        const int hybrid = hybrid_by_r[static_cast<std::size_t>(R)];
+        const int envelope = std::min({hamming, box, star, hybrid, coset});
+        auto show = [](const int x) {
+            return x == std::numeric_limits<int>::max() ? std::string("-")
+                                                        : std::to_string(x);
+        };
+        std::cout << R << " " << exact << " " << show(hamming) << " "
+                  << show(box) << " " << show(star) << " " << show(hybrid)
+                  << " " << show(coset) << " " << show(envelope) << " ";
+        if (envelope == std::numeric_limits<int>::max())
+            std::cout << "-\n";
+        else {
+            const int gap = envelope - exact;
+            std::cout << gap;
+            if (gap > 0) {
+                std::cout << " witness=";
+                for (const int id : witness)
+                    std::cout
+                        << word_string(
+                               engine.words()[static_cast<std::size_t>(id)])
+                        << ",";
+            }
+            std::cout << "\n";
+        }
+    }
+}
+
 int run_s11_projection(const int n, const int k, const int max_r) {
     const Graph graph(n, k);
     const auto vertex_set = graph.vertices();
@@ -638,7 +935,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) {
             std::cerr << "usage: arr shift n k ex_r random "
-                         "random_max_r | xtable n k max_r\n";
+                         "random_max_r | xtable n k max_r | regime n k max_r\n";
             return 2;
         }
         const std::string command = argv[1];
@@ -657,6 +954,13 @@ int main(int argc, char **argv) {
                 throw std::invalid_argument("xtable expects n k max_r");
             const Engine engine(std::atoi(argv[2]), std::atoi(argv[3]));
             run_xtable(engine, std::atoi(argv[4]));
+            return 0;
+        }
+        if (command == "regime") {
+            if (argc != 5)
+                throw std::invalid_argument("regime expects n k max_r");
+            run_regime_scan(std::atoi(argv[2]), std::atoi(argv[3]),
+                            std::atoi(argv[4]));
             return 0;
         }
         if (command == "star") {

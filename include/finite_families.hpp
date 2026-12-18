@@ -50,14 +50,27 @@ struct StarFormula {
                                             const std::vector<int> &a) {
     const int k = graph.k();
     const int m = graph.n() - k;
+    if (static_cast<int>(a.size()) != k)
+        throw std::invalid_argument(
+            "partial_star needs one leaf count per coordinate");
+    if (std::any_of(a.begin(), a.end(), [m](const int leaves) {
+            return leaves < 0 || leaves > m;
+        })) {
+        throw std::invalid_argument(
+            "partial_star leaf count is outside [0,n-k]");
+    }
     Word center(static_cast<std::size_t>(k));
     for (int i = 0; i < k; ++i)
         center[static_cast<std::size_t>(i)] = i;
     std::vector<Word> words{center};
     std::vector<int> uses(static_cast<std::size_t>(m), 0);
+    int next_symbol = 0;
     for (int p = 0; p < k; ++p) {
         for (int j = 0; j < a[static_cast<std::size_t>(p)]; ++j) {
-            const int s = (p + j) % m;
+            // Balance symbol usage globally.  Restarting the cyclic assignment
+            // at each coordinate can leave a symbol highly overused when the
+            // leaf counts are noncontiguous.
+            const int s = next_symbol++ % m;
             Word w = center;
             w[static_cast<std::size_t>(p)] = k + s;
             words.push_back(std::move(w));

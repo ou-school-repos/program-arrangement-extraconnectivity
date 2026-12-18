@@ -141,6 +141,22 @@ void test_partial_star_formula() {
                         "full star closed form");
         }
     }
+
+    // A noncontiguous leaf vector used to restart the symbol cycle at each
+    // coordinate and overuse one outside symbol.  The balanced assignment is
+    // part of the minimizing partial-star construction.
+    const Graph balance_graph(5, 3);
+    const auto balanced = partial_star(balance_graph, {1, 0, 1});
+    const auto uses = balanced.symbol_uses();
+    require(uses.size() == 2 && uses[0] == 1 && uses[1] == 1,
+            "partial-star symbols are balanced across coordinates");
+}
+
+void test_hamming_embedding_when_n_lt_2k() {
+    const Graph graph(5, 3);
+    const VertexSet ball = hamming_ball(graph, 4);
+    require(graph.metrics(ball).external_boundary == 12,
+            "A(5,3) embedded Q2 has boundary 12");
 }
 
 // Coset family: freeze K-r coordinates, let the other r range over all
@@ -225,6 +241,7 @@ int run_checks() {
 
     test_known_witness_and_provenance();
     test_partial_star_formula();
+    test_hamming_embedding_when_n_lt_2k();
     test_coset_formula();
 
     // The experiment intentionally does not assert shift monotonicity. Its
