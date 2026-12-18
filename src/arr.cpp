@@ -579,6 +579,8 @@ void run_xtable(const Engine &engine, const int max_r) {
         int max_x = -1;
         int bridged_x = 0;
         int unbridged_x = 0;
+        int max_bridged = 0;
+        int max_unbridged = 0;
         int max_mu = 0;
         std::string largest_fiber;
         int fiber_bridged = 0;
@@ -598,15 +600,18 @@ void run_xtable(const Engine &engine, const int max_r) {
                 if (delta < 0)
                     throw std::logic_error("negative Delta: D > E(R)");
                 Entry &entry = table[{size, delta}];
+                const auto split = engine.collision_split(chosen);
+                if (split.bridged + split.unbridged != metrics.collisions)
+                    throw std::logic_error(
+                        "bridged/unbridged split does not sum to X");
+                entry.max_bridged = std::max(entry.max_bridged, split.bridged);
+                entry.max_unbridged =
+                    std::max(entry.max_unbridged, split.unbridged);
+                entry.max_mu = std::max(entry.max_mu, split.max_multiplicity);
                 if (metrics.collisions > entry.max_x) {
                     entry.max_x = metrics.collisions;
-                    const auto split = engine.collision_split(chosen);
-                    if (split.bridged + split.unbridged != metrics.collisions)
-                        throw std::logic_error(
-                            "bridged/unbridged split does not sum to X");
                     entry.bridged_x = split.bridged;
                     entry.unbridged_x = split.unbridged;
-                    entry.max_mu = split.max_multiplicity;
                     entry.largest_fiber = split.largest_fiber;
                     entry.fiber_bridged = split.largest_fiber_bridged;
                     entry.fiber_unbridged = split.largest_fiber_unbridged;
@@ -631,16 +636,21 @@ void run_xtable(const Engine &engine, const int max_r) {
                 chosen.pop_back();
             }
         };
-        rec(rec, 0);
+        // Vertex transitivity preserves Delta, X, the collision split, and
+        // star membership, so extremal sets may be represented with id 0.
+        chosen.assign(1, 0);
+        rec(rec, 1);
         std::cout << "  enumerated R=" << size << "\n";
     }
     std::cout << "xtable A(" << engine.n() << "," << engine.k() << ")\n";
-    std::cout << "R delta maxX bridged unbridged maxMu fiber "
-                 "fiberBridged fiberUnbridged count "
+    std::cout << "R delta maxX bridged_at_maxX unbridged_at_maxX "
+                 "maxBridged maxUnbridged maxMu fiber "
+                 "fiberBridged fiberUnbridged pinnedCount "
                  "anchored_star closed_star example\n";
     for (const auto &[key, entry] : table) {
         std::cout << key.first << " " << key.second << " " << entry.max_x << " "
                   << entry.bridged_x << " " << entry.unbridged_x << " "
+                  << entry.max_bridged << " " << entry.max_unbridged << " "
                   << entry.max_mu << " " << entry.largest_fiber << " "
                   << entry.fiber_bridged << " " << entry.fiber_unbridged << " "
                   << entry.count << " " << (entry.anchored_star ? "yes" : "no")
@@ -789,11 +799,15 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
             const int value = best[f][static_cast<std::size_t>(R)];
             std::cout << " " << show(value);
             overall = std::min(overall, value);
-            if (f != static_cast<std::size_t>(Family::Folded))
+            if (f != static_cast<std::size_t>(Family::Folded) &&
+                f != static_cast<std::size_t>(Family::FoldedCube))
                 rest = std::min(rest, value);
         }
-        const int folded = best[static_cast<std::size_t>(Family::Folded)]
-                               [static_cast<std::size_t>(R)];
+        const int folded =
+            std::min(best[static_cast<std::size_t>(Family::Folded)]
+                         [static_cast<std::size_t>(R)],
+                     best[static_cast<std::size_t>(Family::FoldedCube)]
+                         [static_cast<std::size_t>(R)]);
         std::cout << " " << show(overall) << " "
                   << (folded == kInf   ? "n/a"
                       : folded < rest  ? "better"

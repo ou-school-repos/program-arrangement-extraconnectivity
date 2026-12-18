@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -402,8 +403,10 @@ template <class Sink>
 void emit_folded_cube_boxes(const Graph &graph, const int max_r, Sink &sink) {
     const int n = graph.n();
     const int k = graph.k();
-    const int m = n - k;
-    const int max_extra = k <= 3 ? std::min(m, 2) : 1;
+    // At most two extra symbols per pool, and for k >= 4 at most five in total
+    // (enough for the pinned witnesses and the A(3,2) coset inside A(5,4)).
+    const int max_extra = std::min(n - 1, 2);
+    const int total_budget = k <= 3 ? 2 * k : 5;
     std::vector<std::vector<int>> pools(static_cast<std::size_t>(k));
     for (int p = 0; p < k; ++p)
         pools[static_cast<std::size_t>(p)] = {p};
@@ -467,7 +470,12 @@ void emit_folded_cube_boxes(const Graph &graph, const int max_r, Sink &sink) {
         }
         self(self, p + 1, 0, next_outside);
         auto &pool = pools[static_cast<std::size_t>(p)];
-        if (static_cast<int>(pool.size()) - 1 >= max_extra)
+        const int total_extra = std::accumulate(
+            pools.begin(), pools.end(), 0, [](const int total, const auto &q) {
+                return total + static_cast<int>(q.size()) - 1;
+            });
+        if (static_cast<int>(pool.size()) - 1 >= max_extra ||
+            total_extra >= total_budget)
             return;
         const int limit = std::min(n - 1, next_outside);
         for (int symbol = min_symbol; symbol <= limit; ++symbol) {

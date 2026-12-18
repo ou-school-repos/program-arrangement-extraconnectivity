@@ -283,6 +283,10 @@ void test_folded_cube_witnesses() {
     require(folded_cube_min(6, 3, 10) == 30, "A(6,3) R=10 folded cube is 30");
     require(folded_cube_min(7, 3, 14) == 51, "A(7,3) R=14 folded cube is 51");
     require(folded_cube_min(7, 4, 10) == 58, "A(7,4) R=10 folded cube is 58");
+    // k = 4: the coset A(3,2) inside A(5,4) is a folded box with two size-3
+    // pools, so these need the raised per-pool and total extra-symbol budget.
+    require(folded_cube_min(5, 4, 5) == 11, "A(5,4) R=5 folded cube is 11");
+    require(folded_cube_min(5, 4, 6) == 12, "A(5,4) R=6 folded cube is 12");
 }
 
 // A(5,4), R = 5: the exact minimum is 11 (`arr regime 5 4 5`), a 5-vertex path
