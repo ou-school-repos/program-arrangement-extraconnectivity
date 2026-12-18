@@ -98,7 +98,6 @@ void test_leaf_deleted_star() {
     }
 }
 
-
 void test_punctured_star_collision_examples() {
     {
         const Graph graph(7, 4);
