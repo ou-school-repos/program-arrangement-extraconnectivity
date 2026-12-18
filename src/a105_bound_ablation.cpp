@@ -1,0 +1,435 @@
+// Exact-integer ablation of the A(10,5) residual slice bounds.
+//
+// Reads phi94ext and low94' from the Lean source, constructs the 110 states
+// left by the proved plain+symbol-exclusion bound at R=26..29, and tests all
+// subsets of {ordinary, extra, degree_aug}.  This is a reproducible arithmetic
+// diagnostic, not a proof of the graph-theoretic bounds' hypotheses.
+#include <algorithm>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <regex>
+#include <set>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+#include <vector>
+
+namespace {
+using Profile = std::map<int, int>;
+using Part = std::vector<int>;
+
+std::string readFile(const std::string &path) {
+    std::ifstream in(path);
+    if (!in) throw std::runtime_error("cannot read " + path);
+    std::ostringstream out;
+    out << in.rdbuf();
+    return out.str();
+}
+
+// Strictly parse a numeric Lean match function. A permitted final fallback is
+// checked literally; all other nonblank lines must be numeric match arms.
+Profile parseFunction(const std::string &src, const std::string &name,
+                      const std::string &fallback) {
+    const std::string marker = "def " + name + " : ℕ → ℕ";
+    auto start = src.find(marker);
+    if (start == std::string::npos) throw std::runtime_error("missing " + name);
+    auto end = src.find("\n\n", start);
+    if (end == std::string::npos) throw std::runtime_error("unterminated " + name);
+    std::istringstream lines(src.substr(start, end - start));
+    std::string line;
+    std::getline(lines, line);
+    if (line != marker) throw std::runtime_error("unexpected header in " + name);
+    const std::regex arm(R"(^\s*\|\s*(\d+)\s*=>\s*(\d+)\s*(?:--.*)?$)");
+    Profile values;
+    bool foundFallback = false;
+    while (std::getline(lines, line)) {
+        auto first = line.find_first_not_of(" \t\r");
+        if (first == std::string::npos) continue;
+        auto last = line.find_last_not_of(" \t\r");
+        std::string text = line.substr(first, last - first + 1);
+        if (text == fallback) {
+            foundFallback = true;
+            continue;
+        }
+        std::smatch m;
+        if (!std::regex_match(line, m, arm))
+            throw std::runtime_error("unsupported line in " + name + ": " + line);
+        if (!values.emplace(std::stoi(m[1]), std::stoi(m[2])).second)
+            throw std::runtime_error("duplicate arm in " + name);
+    }
+    if (!foundFallback) throw std::runtime_error("missing fallback in " + name);
+    return values;
+}
+
+Profile readPhi(const std::string &root) {
+    auto a105 = readFile(root + "/proofs/Arrangement/A105SliceClosureResearch.lean");
+    auto ext = readFile(root + "/proofs/Arrangement/A105ProfileClosureResearch.lean");
+    auto sym = readFile(root + "/proofs/Arrangement/A105SymbolExclusion.lean");
+    auto walk = readFile(root + "/proofs/Arrangement/A105BootstrapWalk.lean");
+    Profile small = parseFunction(a105, "phi94small", "| _ => 0");
+    Profile extArms = parseFunction(ext, "phi94ext", "| a => phi94small a");
+    Profile result;
+    for (int x = 1; x <= 26; ++x) {
+        auto e = extArms.find(x);
+        auto s = small.find(x);
+        if (e != extArms.end()) result[x] = e->second;
+        else if (s != small.end()) result[x] = s->second;
+        else throw std::runtime_error("phi94ext table misses volume " + std::to_string(x));
+    }
+    Profile raised = parseFunction(sym, "low94'", "| x => low94 x");
+    for (auto [x, y] : raised) result[x] = y;
+    // This is the proved A105BootstrapWalk low94 branch for 27..60.
+    const std::regex lowDecl(R"(def low94 \(x : ℕ\) : ℕ := if x ≤ 26 then phi94ext x else if x ≤ 60 then 170 else 0)");
+    if (!std::regex_search(walk, lowDecl))
+        throw std::runtime_error("could not verify low94 27..60 fallback in Lean source");
+    for (int x = 27; x <= 29; ++x) result[x] = 170;
+    return result;
+}
+
+Profile readPhi83(const std::string &root) {
+    auto baseSrc = readFile(root + "/proofs/Arrangement/A94StateUniquenessResearch.lean");
+    auto betterSrc = readFile(root + "/proofs/Arrangement/A83ProfileResearch.lean");
+    Profile base = parseFunction(baseSrc, "phi83", "| _ => 0");
+    Profile overrides = parseFunction(betterSrc, "phi83better", "| a => phi83 a");
+    Profile out;
+    for (int x=1;x<=26;++x) {
+        auto a=overrides.find(x), b=base.find(x);
+        if(a!=overrides.end()) out[x]=a->second;
+        else if(b!=base.end()) out[x]=b->second;
+        else throw std::runtime_error("phi83better misses volume "+std::to_string(x));
+    }
+    return out;
+}
+
+int choose2(int x) { return x * (x - 1) / 2; }
+int balPair(int r, int d) {
+    int q = d / r, rem = d % r;
+    return rem * choose2(q + 1) + (r - rem) * choose2(q);
+}
+int bMin(int k, int m, int d) {
+    return d * (k - 1) * m - choose2(d) + balPair(k, d) + balPair(m, d);
+}
+
+// The independently dual-certified O3 boundary table used by the rooted
+// layer inequality. Its certificate is scripts/check_o3_degree_codegree_lp.py.
+const std::vector<int> O3 = {0,10,20,27,30,31,33,35,36,36,37,37,37,37,
+                             37,37,37,36,36,36,35,35,34,34,33,33,32};
+const std::vector<int> O3_83 = {0,5,10,12,13,14,13,14,14,14,14,14,13,13,
+                                12,12,11,11,10,10,9,8,8,7,6,6,5};
+
+int layer(int a, int d, bool inside) {
+    int l1 = inside ? 20 - d : (d > 0 ? 1 : 0);
+    int t = inside ? a - 1 - d : a - d;
+    if (t < 0 || t >= static_cast<int>(O3.size())) return -1;
+    int best = 1'000'000;
+    for (int t2 = 0; t2 <= t; ++t2) {
+        int t3 = t - t2;
+        int shadow = std::max(0, 10 * t2 - choose2(t2) - t3);
+        best = std::min(best, l1 + std::max(0, bMin(4, 5, d) - t2) +
+                                  std::max(shadow, O3[t3]));
+    }
+    return best;
+}
+int layer83(int a,int d) {
+    int l1=15-d, t=a-1-d;
+    if(t<0||t>=static_cast<int>(O3_83.size()))return -1;
+    int best=1'000'000;
+    for(int t2=0;t2<=t;++t2){
+        int t3=t-t2;
+        int shadow=std::max(0,5*t2-choose2(t2)-t3);
+        best=std::min(best,l1+std::max(0,bMin(3,5,d)-t2)+std::max(shadow,O3_83[t3]));
+    }
+    return best;
+}
+
+int clipped(int a, int b) { return std::max(0, a - b); }
+int maxProfile(const Part &part, const Profile &phi) {
+    int sum = 0;
+    for (int a : part) sum += phi.at(a);
+    return sum;
+}
+
+int plainBound(const Part &part, int R, int P, const Profile &phi) {
+    int sumPhi = maxProfile(part, phi), residual = 0;
+    for (int a : part) residual += clipped(phi.at(a) + a, P);
+    return std::max(sumPhi, 6 * P - R + residual);
+}
+int coupledBound(const Part &part, int R, int P, const Profile &phi) {
+    int out = 6 * P - R + clipped(phi.at(part[0]) + part[0], P);
+    int B = clipped(4, P - part[0]);
+    for (std::size_t i = 1; i < part.size(); ++i)
+        out += std::max(clipped(phi.at(part[i]) + part[i], P), B);
+    return out;
+}
+
+int rootG(int a, int e, const Profile &phi) {
+    int best = 1'000'000;
+    if (e <= a - 1) {
+        int v = layer(a, e, true);
+        if (v >= 0) best = std::min(best, std::max(phi.at(a), v));
+    }
+    if (e <= a) {
+        int v = layer(a, e, false);
+        if (v >= 0) best = std::min(best, std::max(phi.at(a), v));
+    }
+    if (e <= 6) best = std::min(best, phi.at(a));
+    return best == 1'000'000 ? -1 : best;
+}
+
+int incidenceBound(const Part &part, int R, int P, const Profile &phi,
+                   const std::vector<int> &caps, int largestPhi,
+                   int alphabet, int childDegree) {
+    int quota = childDegree * P, s = static_cast<int>(part.size());
+    int lead = alphabet - childDegree;
+    if (R > lead * P || quota > alphabet * P - R) return -1;
+    int active = std::max(0, quota - (alphabet - s) * P);
+    int base = 0, free = 0;
+    for (std::size_t i = 0; i < part.size(); ++i) {
+        int a = part[i], value = i == 0 ? largestPhi : phi.at(a);
+        int c = value - P + a;
+        int floor = std::max(0, value - caps[i]);
+        int b = std::max(floor, c);
+        int u = std::min(P - a, std::max(0, b - c));
+        base += b;
+        free += u;
+    }
+    return lead * P - R + base + std::max(0, active - free);
+}
+
+int ordinaryBound(const Part &part, int R, int P, const Profile &phi) {
+    int best = 1'000'000, x = P - part[0];
+    if (R > 6 * P) return -1;
+    for (int e = 0; e <= 20; ++e) {
+        int G = rootG(part[0], e, phi);
+        if (G < 0) continue;
+        std::vector<int> caps{ x };
+        for (std::size_t i = 1; i < part.size(); ++i)
+            caps.push_back(part[i] * std::min(16, e) + x);
+        int v = incidenceBound(part, R, P, phi, caps, G, 10, 4);
+        if (v >= 0) best = std::min(best, v);
+    }
+    return best == 1'000'000 ? -1 : best;
+}
+
+using CostMap = std::map<int, int>; // useful -> minimum residual cost
+std::vector<std::vector<std::pair<int,int>>> prune(
+    const std::vector<CostMap> &maps) {
+    std::vector<std::vector<std::pair<int,int>>> out(maps.size());
+    for (std::size_t fs = 0; fs < maps.size(); ++fs) {
+        int bestCost = 1'000'000;
+        for (auto it = maps[fs].rbegin(); it != maps[fs].rend(); ++it) {
+            if (it->second < bestCost) {
+                out[fs].push_back(*it);
+                bestCost = it->second;
+            }
+        }
+    }
+    return out;
+}
+
+int extraBound(const Part &part, int R, int P, const Profile &phi) {
+    int a0 = part[0], x = P - a0, s = static_cast<int>(part.size());
+    if (R > 6 * P) return -1;
+    int quota = 4 * P;
+    int qactive = std::max(0, quota - (10 - s) * P);
+    int r = s - 1;
+    int m0 = std::max(0, std::min(r, 5) - 1);
+    int m1 = std::max(0, std::min(r, 6) - 1);
+    int delta = m1 - m0;
+    int f0max = std::min(x, quota);
+    int maxFs = std::min(qactive, [&] {
+        int z = 0; for (std::size_t i=1;i<part.size();++i) z += P-part[i]; return z;
+    }());
+    int usCap = m0 * x + delta * f0max;
+    int best = 1'000'000;
+    std::map<int, std::vector<std::vector<std::pair<int,int>>>> cache;
+    for (int e = 0; e <= 20; ++e) {
+        int G = rootG(a0, e, phi);
+        if (G < 0) continue;
+        int cap = std::min(16, e);
+        auto itCache = cache.find(cap);
+        if (itCache == cache.end()) {
+            std::vector<CostMap> dp(maxFs + 1), next(maxFs + 1);
+            dp[0][0] = 0;
+            for (std::size_t i = 1; i < part.size(); ++i) {
+                for (auto &m : next) m.clear();
+                int b = part[i], qcap = b * cap;
+                int maxFi = std::min(P - b, maxFs);
+                for (int fs = 0; fs <= maxFs; ++fs) {
+                    for (const auto &[oldUs, oldCost] : dp[fs]) {
+                        for (int fi = 0; fi <= std::min(maxFi, maxFs-fs); ++fi) {
+                            int slack = P - fi - b;
+                            int residual = std::max(0, phi.at(b) - std::min(slack,qcap));
+                            int need = std::max(0, std::min(phi.at(b),slack)-qcap);
+                            int use = std::min(x,need);
+                            int nu = std::min(usCap,oldUs+use);
+                            int cost = oldCost + residual;
+                            auto it = next[fs+fi].find(nu);
+                            if (it == next[fs+fi].end() || cost < it->second)
+                                next[fs+fi][nu] = cost;
+                        }
+                    }
+                }
+                dp.swap(next);
+            }
+            itCache = cache.emplace(cap, prune(dp)).first;
+        }
+        const auto &dp = itCache->second;
+        for (int f0=0;f0<=f0max;++f0) {
+            int targetFs=std::max(0,qactive-f0);
+            if (targetFs>maxFs) continue;
+            int bigres=std::max(0,G-(x-f0));
+            int extraBudget=m0*x+delta*f0;
+            int constraint=6*P-R+bigres;
+            for (auto [us,cost] : dp[targetFs])
+                best=std::min(best,constraint+cost-std::min(extraBudget,us));
+        }
+    }
+    return best==1'000'000 ? -1 : best;
+}
+
+int degreeAugBound(const Part &part, int R, int P, const Profile &phi) {
+    int a0=part[0], x=P-a0, best=1'000'000;
+    if (R>6*P) return -1;
+    for (int d=0;d<=std::min(20,a0-1);++d) {
+        int rooted=layer(a0,d,true);
+        if (rooted<0) continue;
+        int value=std::max(phi.at(a0),rooted);
+        int perVertex=4*std::min(4,d+1), inside=std::min(20,d);
+        std::vector<int> caps{x};
+        for (std::size_t i=1;i<part.size();++i) {
+            int b=part[i];
+            caps.push_back(b*inside+std::min(b,x)*std::max(0,perVertex-inside)+x);
+        }
+        int v=incidenceBound(part,R,P,phi,caps,value,10,4);
+        if(v>=0) best=std::min(best,v);
+    }
+    return best==1'000'000 ? -1 : best;
+}
+
+void enumerateParts(int rem,int cap,int slots,Part &cur,
+                    const std::function<void(const Part&)> &visit) {
+    if(rem==0){visit(cur);return;}
+    if(slots==0)return;
+    for(int x=std::min(rem,cap);x>=1;--x){
+        if(x*slots<rem)break;
+        cur.push_back(x); enumerateParts(rem-x,x,slots-1,cur,visit); cur.pop_back();
+    }
+}
+
+int coupledBound83to94(const Part &part,int R,int P,const Profile &phi) {
+    int out=6*P-R+clipped(phi.at(part[0])+part[0],P);
+    int B=clipped(3,P-part[0]);
+    for(std::size_t i=1;i<part.size();++i)
+        out+=std::max(clipped(phi.at(part[i])+part[i],P),B);
+    return out;
+}
+int degreeAugBound83to94(const Part &part,int R,int P,const Profile &phi) {
+    int a0=part[0],x=P-a0,best=1'000'000;
+    if(R>6*P)return -1;
+    for(int d=0;d<=std::min(15,a0-1);++d){
+        int rooted=layer83(a0,d);
+        if(rooted<0)continue;
+        int value=std::max(phi.at(a0),rooted);
+        int perVertex=3*std::min(4,d+1),inside=std::min(15,d);
+        std::vector<int> caps{x};
+        for(std::size_t i=1;i<part.size();++i){
+            int b=part[i];
+            caps.push_back(b*inside+std::min(b,x)*std::max(0,perVertex-inside)+x);
+        }
+        int v=incidenceBound(part,R,P,phi,caps,value,9,3);
+        if(v>=0)best=std::min(best,v);
+    }
+    return best==1'000'000?-1:best;
+}
+int rungBound83to94(int R,const Profile &phi) {
+    int best=1'000'000;
+    Part cur;
+    enumerateParts(R,R,9,cur,[&](const Part &part){
+        for(int P=std::max(part[0],(R+5)/6);P<=R;++P){
+            int sum=0,residual=0;
+            for(int a:part){sum+=phi.at(a);residual+=clipped(phi.at(a)+a,P);}
+            int pl=std::max(sum,6*P-R+residual);
+            best=std::min(best,std::max({pl,coupledBound83to94(part,R,P,phi),
+                                        degreeAugBound83to94(part,R,P,phi)}));
+        }
+    });
+    return best;
+}
+
+struct State { int R; Part part; int P; int base, ordinary, extra, degree; };
+
+void runAblation(const Profile &phi,const std::string &label,bool showRows) {
+    std::vector<State> open;
+    for(int R=26;R<=29;++R){
+        Part cur;
+        enumerateParts(R,R,10,cur,[&](const Part &part){
+            int first=std::max(part[0],(R+5)/6);
+            for(int P=first;P<=R;++P){
+                int base=std::max(plainBound(part,R,P,phi),coupledBound(part,R,P,phi));
+                if(base>=298)continue;
+                open.push_back({R,part,P,base,ordinaryBound(part,R,P,phi),
+                                extraBound(part,R,P,phi),degreeAugBound(part,R,P,phi)});
+            }
+        });
+    }
+    std::map<int,int> statesByR, shapesByR;
+    std::map<std::pair<int,Part>,bool> seenShape;
+    for(const auto &s:open){++statesByR[s.R];seenShape[{s.R,s.part}]=true;}
+    for(auto [key,_]:seenShape)++shapesByR[key.first];
+    std::cout<<"\n"<<label<<" coupled-base open states: "<<open.size()<<"\n";
+    for(int R=26;R<=29;++R)std::cout<<"R="<<R<<" states="<<statesByR[R]
+        <<" shapes="<<shapesByR[R]<<"\n";
+    std::cout<<"stage subsets (coupled bound always included):\n";
+    for(int mask=0;mask<8;++mask){
+        int survivors=0; std::map<int,int> byR;
+        std::set<std::pair<int,Part>> survivorShapes;
+        for(const auto &s:open){
+            int b=s.base;
+            if(mask&1)b=std::max(b,s.ordinary);
+            if(mask&2)b=std::max(b,s.extra);
+            if(mask&4)b=std::max(b,s.degree);
+            if(b<298){++survivors;++byR[s.R];survivorShapes.insert({s.R,s.part});}
+        }
+        std::cout<<"  ";
+        if(mask==0)std::cout<<"none";
+        else {if(mask&1)std::cout<<"ordinary ";if(mask&2)std::cout<<"extra ";if(mask&4)std::cout<<"degree_aug ";}
+        std::cout<<": survivors="<<survivors;
+        for(int R=26;R<=29;++R)std::cout<<" R"<<R<<"="<<byR[R];
+        std::cout<<" shapes="<<survivorShapes.size()<<"\n";
+    }
+    if(showRows){
+        std::cout<<"remaining rows with all three stages:\n";
+        for(const auto &s:open){
+            int b=std::max({s.base,s.ordinary,s.extra,s.degree});
+            if(b<298){std::cout<<"  R="<<s.R<<" part=(";for(int x:s.part)std::cout<<x<<",";
+                std::cout<<") P="<<s.P<<" base="<<s.base<<" ordinary="<<s.ordinary
+                         <<" extra="<<s.extra<<" degree="<<s.degree<<"\n";}
+        }
+    }
+}
+
+} // namespace
+
+int main(int argc,char **argv) {
+    try {
+        if(argc!=2){std::cerr<<"usage: a105_bound_ablation REPO_ROOT\n";return 2;}
+        Profile phi=readPhi(argv[1]);
+        std::cout<<"Lean profile input: low94' parsed from A105SymbolExclusion.lean, "
+                 <<"phi94ext/phi94small fallback, 170 tail from A105BootstrapWalk.lean\n";
+        runAblation(phi,"Lean low94'",true);
+        Profile phi83=readPhi83(argv[1]);
+        Profile lifted=phi;
+        std::cout<<"\none-rung A(8,3)->A(9,4) coupled profile checks:\n";
+        for(int r:{18,20,22}){
+            int value=rungBound83to94(r,phi83);
+            std::cout<<"  Phi94("<<r<<") lower bound "<<value
+                     <<" (existing low94'="<<phi.at(r)<<")\n";
+            lifted[r]=std::max(lifted[r],value);
+        }
+        runAblation(lifted,"with one-rung profile lifts",true);
+    } catch(const std::exception &e){std::cerr<<"error: "<<e.what()<<"\n";return 1;}
+}
