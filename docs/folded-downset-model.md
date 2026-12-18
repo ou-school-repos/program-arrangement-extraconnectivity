@@ -56,8 +56,13 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
   incumbent 298, which the binary slice (kappa=0) attains. Only _conditional on
   the unproved equality conjecture_ would this model minimum 298 imply the
   matching lower bound `Phi_A(26) >= 298` and close the open 297 question.
-  Runtime about one hour single-threaded:
-  `build/fold_model 10 5 26 UB26=298`.
+  Runtime: about one hour single-threaded for the original enumerator
+  (`10 5 22` took 173 s). The current enumerator visits one representative per
+  coordinate-permutation orbit and prunes the colouring search with the
+  partial pair-charge bound; `10 5 22` takes 8.1 s with identical minima.
+  An unseeded `fold_model 10 5 26` (no `UB26`) also finishes with R=26 model
+  minimum 298 (run not timed). It prints progress to stderr every 2^24 nodes.
+  `make bin/fold_model && bin/fold_model 10 5 26 UB26=298`.
 - **D=54, A(10,5), R=26:** the two-symbol `Q_5` stratum has minimum
   boundary 310. The eight fully tight multi-slice partitions have minimum 311
   (`scripts/a10_5_d54_tight_slices.py`). The seven `U=55` partitions with one
@@ -72,7 +77,8 @@ two-coordinate corner, as proved in [folding-transfer.md](folding-transfer.md).
   proof needs a restricted scope (for example `m ≥ 3` or `n` large relative to
   `R`) or a richer normal form.
 - Reproduce:
-  `g++ -O2 -o build/fold_model scripts/fold_model.cpp && build/fold_model 10 5 26 UB26=298`.
+  `make bin/fold_model && bin/fold_model 10 5 26 UB26=298` (drop `UB26=298` for an
+  unseeded search).
 
 ## Compression with folding: single-coordinate compression is not monotone (2026-12-14)
 
