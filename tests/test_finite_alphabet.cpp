@@ -90,7 +90,8 @@ void test_punctured_star_collision_examples() {
                     metrics.cross_collisions == 305 &&
                     metrics.external_boundary == 451,
                 "A(11,6) punctured star has R=30, D=24, X=305, boundary=451");
-        require(graph.metrics(hamming_ball(graph, 30)).external_boundary == 468 &&
+        require(graph.metrics(hamming_ball(graph, 30)).external_boundary ==
+                        468 &&
                     metrics.external_boundary < 468,
                 "A(11,6) R=30: punctured star (451) beats Hamming ball (468)");
     }

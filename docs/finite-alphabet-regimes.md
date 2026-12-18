@@ -106,14 +106,15 @@ Interpretation:
    the missing step is the stability/Turán count of distance-2 pairs in terms of
    root-excess `Δ`.
 
-### Extended bridged/unbridged scans (computed)
+### Extended square_connected/open_square scans (computed)
 
-The optimized `xtable` scan now tracks the bridged and unbridged parts of `X`
-independently. Additional exact scans were run with `./bin/arr xtable 7 3 5`,
-`./bin/arr xtable 6 4 5`, and `./bin/arr xtable 6 3 6`. In all three graphs, and
-in the earlier `A(4,3)`, `A(5,3)`, and `A(6,3)` scans, every tested `Δ=0` row
-has `maxUnbridged = 0`. This is computational evidence for a structural
-question, not a proof that every maximum-defect set has this property.
+The optimized `xtable` scan now tracks the square_connected and open_square
+parts of `X` independently. Additional exact scans were run with
+`./bin/arr xtable 7 3 5`, `./bin/arr xtable 6 4 5`, and
+`./bin/arr xtable 6 3 6`. In all three graphs, and in the earlier `A(4,3)`,
+`A(5,3)`, and `A(6,3)` scans, every tested `Δ=0` row has `maxOpenSquare = 0`.
+This is computational evidence for a structural question, not a proof that every
+maximum-defect set has this property.
 
 Selected maximum-collision rows from the new scans are:
 

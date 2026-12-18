@@ -183,12 +183,12 @@ class Engine {
     };
 
     struct CollisionSplit {
-        int bridged = 0;
-        int unbridged = 0;
+        int square_connected = 0;
+        int open_square = 0;
         int max_multiplicity = 0;
         std::string largest_fiber;
-        int largest_fiber_bridged = 0;
-        int largest_fiber_unbridged = 0;
+        int largest_fiber_square_connected = 0;
+        int largest_fiber_open_square = 0;
     };
 
     Metrics metrics(const std::vector<int> &selected) const {
@@ -294,9 +294,9 @@ class Engine {
                     }
                 }
             // Select a spanning forest of the bridge graph first. Its edge
-            // count is the maximum number of independent bridged units;
-            // connect the bridge components with unbridged edges to reach the
-            // required total mu-1 exactly.
+            // count is the maximum number of independent square_connected
+            // units; connect the bridge components with open_square edges to
+            // reach the required total mu-1 exactly.
             std::vector<std::size_t> parent(direction_count);
             std::iota(parent.begin(), parent.end(), std::size_t{0});
             auto root = [&](std::size_t x) {
@@ -307,7 +307,7 @@ class Engine {
                 return x;
             };
             auto record_edge = [&](const std::size_t i, const std::size_t j,
-                                   const bool bridged) {
+                                   const bool square_connected) {
                 if (include_fiber_details) {
                     std::ostringstream key;
                     key << "omit(" << dirs[i] << ',' << dirs[j] << ")=";
@@ -315,15 +315,15 @@ class Engine {
                         if (p != dirs[i] && p != dirs[j])
                             key << words_[w][static_cast<std::size_t>(p)];
                     auto &counts = fiber_counts[key.str()];
-                    if (bridged)
+                    if (square_connected)
                         ++counts.first;
                     else
                         ++counts.second;
                 }
-                if (bridged) {
-                    ++result.bridged;
+                if (square_connected) {
+                    ++result.square_connected;
                 } else {
-                    ++result.unbridged;
+                    ++result.open_square;
                 }
             };
             for (std::size_t i = 0; i < direction_count; ++i)
@@ -346,8 +346,8 @@ class Engine {
                 if (total > largest) {
                     largest = total;
                     result.largest_fiber = fiber;
-                    result.largest_fiber_bridged = counts.first;
-                    result.largest_fiber_unbridged = counts.second;
+                    result.largest_fiber_square_connected = counts.first;
+                    result.largest_fiber_open_square = counts.second;
                 }
             }
         }
@@ -585,14 +585,14 @@ void run_xtable(const Engine &engine, const int max_r) {
     const int vertex_count = static_cast<int>(engine.vertex_count());
     struct Entry {
         int max_x = -1;
-        int bridged_x = 0;
-        int unbridged_x = 0;
-        int max_bridged = 0;
-        int max_unbridged = 0;
+        int square_connected_x = 0;
+        int open_square_x = 0;
+        int max_square_connected = 0;
+        int max_open_square = 0;
         int max_mu = 0;
         std::string largest_fiber;
-        int fiber_bridged = 0;
-        int fiber_unbridged = 0;
+        int fiber_square_connected = 0;
+        int fiber_open_square = 0;
         std::size_t count = 0;
         bool anchored_star = true;
         bool closed_star = true;
@@ -628,27 +628,31 @@ void run_xtable(const Engine &engine, const int max_r) {
                 // expensive per-vertex split unless one of those maxima can
                 // improve.
                 const bool inspect_split =
-                    new_max_x || metrics.collisions > entry.max_bridged ||
-                    metrics.collisions > entry.max_unbridged ||
+                    new_max_x ||
+                    metrics.collisions > entry.max_square_connected ||
+                    metrics.collisions > entry.max_open_square ||
                     std::min(engine.k(), metrics.collisions + 1) > entry.max_mu;
                 if (inspect_split) {
                     const auto split =
                         engine.collision_split(chosen, new_max_x);
-                    if (split.bridged + split.unbridged != metrics.collisions)
-                        throw std::logic_error(
-                            "bridged/unbridged split does not sum to X");
-                    entry.max_bridged =
-                        std::max(entry.max_bridged, split.bridged);
-                    entry.max_unbridged =
-                        std::max(entry.max_unbridged, split.unbridged);
+                    if (split.square_connected + split.open_square !=
+                        metrics.collisions)
+                        throw std::logic_error("square_connected/open_square "
+                                               "split does not sum to X");
+                    entry.max_square_connected = std::max(
+                        entry.max_square_connected, split.square_connected);
+                    entry.max_open_square =
+                        std::max(entry.max_open_square, split.open_square);
                     entry.max_mu =
                         std::max(entry.max_mu, split.max_multiplicity);
                     if (new_max_x) {
-                        entry.bridged_x = split.bridged;
-                        entry.unbridged_x = split.unbridged;
+                        entry.square_connected_x = split.square_connected;
+                        entry.open_square_x = split.open_square;
                         entry.largest_fiber = split.largest_fiber;
-                        entry.fiber_bridged = split.largest_fiber_bridged;
-                        entry.fiber_unbridged = split.largest_fiber_unbridged;
+                        entry.fiber_square_connected =
+                            split.largest_fiber_square_connected;
+                        entry.fiber_open_square =
+                            split.largest_fiber_open_square;
                         entry.count = 1;
                         entry.anchored_star = engine.star_closed(chosen, true);
                         entry.closed_star = engine.star_closed(chosen, false);
@@ -699,8 +703,8 @@ void run_xtable(const Engine &engine, const int max_r) {
             const auto split = engine.collision_split(chosen);
             Entry &entry = table[{1, e_seq(1) - metrics.defect}];
             entry.max_x = metrics.collisions;
-            entry.bridged_x = split.bridged;
-            entry.unbridged_x = split.unbridged;
+            entry.square_connected_x = split.square_connected;
+            entry.open_square_x = split.open_square;
             entry.count = 1;
             entry.example = chosen;
             entry.anchored_star = true;
@@ -712,18 +716,19 @@ void run_xtable(const Engine &engine, const int max_r) {
         std::cout << "  enumerated R=" << size << "\n";
     }
     std::cout << "xtable A(" << engine.n() << "," << engine.k() << ")\n";
-    std::cout << "R delta maxX bridged_at_maxX unbridged_at_maxX "
-                 "maxBridged maxUnbridged maxMu fiber "
-                 "fiberBridged fiberUnbridged canonicalCount "
+    std::cout << "R delta maxX square_connected_at_maxX open_square_at_maxX "
+                 "maxSquareConnected maxOpenSquare maxMu fiber "
+                 "fiberSquareConnected fiberOpenSquare canonicalCount "
                  "anchored_star closed_star example\n";
     for (const auto &[key, entry] : table) {
         std::cout << key.first << " " << key.second << " " << entry.max_x << " "
-                  << entry.bridged_x << " " << entry.unbridged_x << " "
-                  << entry.max_bridged << " " << entry.max_unbridged << " "
-                  << entry.max_mu << " " << entry.largest_fiber << " "
-                  << entry.fiber_bridged << " " << entry.fiber_unbridged << " "
-                  << entry.count << " " << (entry.anchored_star ? "yes" : "no")
-                  << " " << (entry.closed_star ? "yes" : "no") << " ";
+                  << entry.square_connected_x << " " << entry.open_square_x
+                  << " " << entry.max_square_connected << " "
+                  << entry.max_open_square << " " << entry.max_mu << " "
+                  << entry.largest_fiber << " " << entry.fiber_square_connected
+                  << " " << entry.fiber_open_square << " " << entry.count << " "
+                  << (entry.anchored_star ? "yes" : "no") << " "
+                  << (entry.closed_star ? "yes" : "no") << " ";
         for (const int id : entry.example)
             std::cout << word_string(
                              engine.words()[static_cast<std::size_t>(id)])
