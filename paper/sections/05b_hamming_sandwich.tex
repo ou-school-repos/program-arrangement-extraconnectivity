@@ -96,7 +96,7 @@ that deleting a candidate boundary gives the required component sizes and
 that every admissible extra cut is controlled by such a component. No such
 reduction is asserted here.
 
-\subsection{The exact \(k=2\) profile and extra-connectivity}\label{subsec:k2-exact}
+\subsection{The exact \texorpdfstring{\(k=2\)}{k=2} profile and extra-connectivity}\label{subsec:k2-exact}
 
 The special case \(k=2\) is now completely solved in Lean for every alphabet
 size \(n\ge2\) and every volume.  Put
@@ -125,12 +125,14 @@ Then, for every \(n\ge2\):
   while for \(g\ge G(n)\) no \(g\)-extra cut exists and
   \(\kappa_g(A(n,2))=\top\).
 \end{itemize}
-These statements are formalized as \texttt{boundary\_profile\_two\_small},
-\texttt{boundary\_profile\_two\_large}, \texttt{kappa\_two\_formula}, and
-\texttt{kappa\_two\_top}.  The maximum defect, maximum collision count, and
+These statements are formalized as
+\texttt{boundary\_\allowbreak profile\_\allowbreak two\_\allowbreak small},
+\texttt{boundary\_\allowbreak profile\_\allowbreak two\_\allowbreak large},
+\texttt{kappa\_\allowbreak two\_\allowbreak formula}, and
+\texttt{kappa\_\allowbreak two\_\allowbreak top}.  The maximum defect, maximum collision count, and
 slope threshold at \(k=2\) also have exact closed forms
-(\texttt{maxRealizedDefect\_two\_general},
-\texttt{collisionMax\_two\_general},
-\texttt{slopeThreshold\_two\_general}), and the square case
+(\texttt{maxRealizedDefect\_\allowbreak two\_\allowbreak general},
+\texttt{collisionMax\_\allowbreak two\_\allowbreak general},
+\texttt{slopeThreshold\_\allowbreak two\_\allowbreak general}), and the square case
 \(R=a^2\) gives the clean values \(D_{\max}=2a^2-2a\), \(C_{\max}=0\), and
 \(\mu^*(2,a^2)=a(a+1)/2\).

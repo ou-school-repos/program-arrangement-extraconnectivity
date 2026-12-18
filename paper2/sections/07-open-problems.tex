@@ -48,10 +48,11 @@ At large slack $m\ge(MK)^4$ it also proves
  \qquad
  \kappa_{M-s}=\cdots=\kappa_{M-1}=(m+1)\sigma_K(M)-MK.
 \]
-These results are formalized in \texttt{SemicubeList.lean},
-\texttt{SemicubeBox.lean}, and \texttt{SemicubeKappa.lean}. For $K=2$,
+These are formalized in \texttt{Semicube\allowbreak List.lean},
+\texttt{Semicube\allowbreak Box.lean}, and
+\texttt{Semicube\allowbreak Kappa.lean}. For $K=2$,
 the plateau follows separately from the exact rectangle formula in
-\texttt{SemicubeKappaTwo.lean}. The open
+\texttt{Semicube\allowbreak Kappa\allowbreak Two.lean}. The open
 collision problem is global: determine $C_{\max}(K,R)$ for arbitrary $R$
 above the ternary range, where the mixed-box fiber identity shows that
 orientation matters.
@@ -137,7 +138,7 @@ $300$, as the sharp boundary case.
 \end{problem}
 
 \begin{problem}[The $A(10,5)$ benchmark]
-The Hamming-ball construction gives
+Hamming balls give
 $\kappa_{25}(A(10,5))\le298$. Prove the matching lower bound, which requires
 $\Phi_{10,5}(r)\ge298$ on the remaining window $26\le r\le29$. This is a finite
 benchmark for the general finite-alphabet program, not a substitute for it.
@@ -156,7 +157,8 @@ $22\le r\le1512$.
 
 The window has now been certified and shrunk in Lean. The exact two-branch
 identity for the plain slice recursion is proved in
-\texttt{A105WindowBootstrap.lean} (\texttt{plainBoundListFull\_eq\_two\_branch}),
+\texttt{A105Window\allowbreak Bootstrap.lean}
+(\texttt{plainBoundListFull\_\allowbreak eq\_\allowbreak two\_\allowbreak branch}),
 exposing its piecewise-linear pool dependence. Building on this, the pruned
 slice-shape walk in \texttt{A105BootstrapWalk.lean} proves in the kernel that
 \[

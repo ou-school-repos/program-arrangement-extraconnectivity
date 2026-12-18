@@ -5,7 +5,9 @@
 \usepackage{tikz}
 \usepackage{xcolor}
 \usepackage{accsupp}
+\usepackage{etoolbox}
 \usepackage[colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\AtBeginEnvironment{thebibliography}{\raggedright}
 
 \usetikzlibrary{positioning, arrows.meta, shapes.geometric,
 decorations.pathreplacing}
@@ -106,9 +108,9 @@ lower bounds including $A(10,5)$.
 
 % -- Lean 4 section --------------------------------------------------------
 \section*{Lean 4 proofs}
-The formal statements are maintained in the project theorem ledger
-\texttt{proofs/Arrangement/Claims.lean}; checked declarations are audited by
-\texttt{proofs/Arrangement/ProofAudit.lean}. The corresponding Lean modules
+The formal statements are maintained in the theorem ledger
+\texttt{proofs/\allowbreak Arrangement/\allowbreak Claims.lean}; checked declarations are audited by
+\texttt{proofs/\allowbreak Arrangement/\allowbreak ProofAudit.lean}. The corresponding Lean modules
 are identified in each section. Computations cited below are reproducible
 checks and are not used as substitutes for the stated proofs.
 

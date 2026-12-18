@@ -5,6 +5,7 @@ Usage: python3 scripts/check_common_neighbors.py [n k]   (default 10 4)
 Also reports the max when both roots avoid symbol 0 (the s0 case).
 By symmetry fix u = (0..k-1) up to the orbit of v; we enumerate all v.
 """
+
 import sys
 from itertools import permutations
 
@@ -17,7 +18,7 @@ def nbrs(w):
     for p in range(k):
         for a in range(n):
             if a not in used:
-                out.add(w[:p] + (a,) + w[p + 1:])
+                out.add(w[:p] + (a,) + w[p + 1 :])
     return out
 
 
