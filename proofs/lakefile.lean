@@ -114,6 +114,7 @@ lean_lib «Proofs» where
     `Arrangement.RootedLayerShadow3,
     `Arrangement.RootedLayerO3,
     `Arrangement.StarNoFourCycle,
+    `Arrangement.SquareCollisions,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,

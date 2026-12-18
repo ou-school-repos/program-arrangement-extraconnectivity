@@ -4,6 +4,7 @@ import Arrangement.RootedLayerGraph
 import Arrangement.RootedLayerShadow3
 import Arrangement.RootedLayerO3
 import Arrangement.StarNoFourCycle
+import Arrangement.SquareCollisions
 import Arrangement.SliceIncidenceGraph
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
@@ -363,3 +364,5 @@ assert_no_sorry Arrangement.bonferroni_pairs
 assert_no_sorry Arrangement.incidence_sum_le_available_minus_one
 assert_no_sorry Arrangement.graphFar_card_and_boundary
 assert_no_sorry Arrangement.star_no_four_cycle_corner
+assert_no_sorry Arrangement.box_downset_corner
+assert_no_sorry Arrangement.card_squarePairs_le
