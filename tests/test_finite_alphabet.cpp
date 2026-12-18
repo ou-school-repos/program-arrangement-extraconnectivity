@@ -1006,7 +1006,27 @@ void test_large_alphabet_results() {
 // fixed set has boundary (n-2)U - 3R - X, so it grows by exactly U per symbol.
 // Lower: for n >= N = max(R+2, 7) every branch of the slice minimum is affine
 // in n with slope at least U, so equality at n0..N persists.
-void check_slice_certificate(const int n0, const std::vector<int> &volumes) {
+// A 20-vertex downset of a 3x3x3 box on disjoint pools: slice sizes 8, 8, 4.
+// It is not a cube-order prefix and beats every generated candidate by one.
+std::vector<Word> stacked_twenty() {
+    std::vector<Word> words;
+    for (int s = 0; s < 3; ++s)
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j) {
+                if (s < 2 ? (i == 2 && j == 2) : (i > 1 || j > 1))
+                    continue;
+                words.push_back({3 * i, 3 * j + 1, 3 * s + 2});
+            }
+    return words;
+}
+
+void check_slice_certificate(const int n0, const std::vector<int> &volumes,
+                             const bool projected = false) {
+    const auto bound = [projected](const int n, const int R) {
+        return projected
+                   ? arrangement::finite::slice_bound_three_projected(n, R)
+                   : arrangement::finite::slice_bound_three(n, R);
+    };
     const int max_r = volumes.back();
     const Graph graph(n0, 3);
     std::vector<std::size_t> best(static_cast<std::size_t>(max_r) + 1,
@@ -1026,17 +1046,24 @@ void check_slice_certificate(const int n0, const std::vector<int> &volumes) {
                 roots[R] = U;
             }
         });
+    if (std::find(volumes.begin(), volumes.end(), 20) != volumes.end()) {
+        const auto set = graph.make_set(stacked_twenty());
+        const std::size_t boundary = graph.external_neighbors(set).size();
+        require(boundary < best[20], "the stacked set beats the candidates");
+        best[20] = boundary;
+        roots[20] = graph.metrics(set).unique_root_sum;
+    }
     for (const int R : volumes) {
         const auto at = static_cast<std::size_t>(R);
-        const auto value = arrangement::finite::slice_bound_three(n0, R);
+        const auto value = bound(n0, R);
         const auto slope = arrangement::finite::slice_min_slope_three(R);
         require(static_cast<long long>(best[at]) == value,
                 "a candidate meets the slice bound at the base alphabet");
         require(static_cast<long long>(roots[at]) == slope,
                 "the witness has the least slope of the slice bound");
-        for (int n = n0 + 1; n <= std::max(R + 2, 7); ++n)
-            require(arrangement::finite::slice_bound_three(n, R) ==
-                        value + (n - n0) * slope,
+        const int affine_from = std::max(projected ? 2 * R + 1 : R + 2, 7);
+        for (int n = n0 + 1; n <= affine_from; ++n)
+            require(bound(n, R) == value + (n - n0) * slope,
                     "the slice bound stays on the witness line");
     }
 }
@@ -1078,6 +1105,16 @@ void test_slice_bound_three() {
                         static_cast<long long>(least_boundary(graph, R)),
                     "slice bound is below the exact A(n,3) profile");
     }
+    for (const int n : {4, 5}) {
+        const Graph graph(n, 3);
+        for (int R = 1; R <= 5; ++R)
+            require(arrangement::finite::slice_bound_three_projected(n, R) <=
+                        static_cast<long long>(least_boundary(graph, R)),
+                    "projected slice bound is below the exact profile");
+    }
+    check_slice_certificate(6, {5}, true);
+    check_slice_certificate(7, {9}, true);
+    check_slice_certificate(10, {13, 19, 20, 21, 22}, true);
     check_slice_certificate(5, {1, 2, 3, 4});
     check_slice_certificate(6, {1, 2, 3, 4, 6, 7, 8});
     check_slice_certificate(7, {1, 2, 3, 4, 6, 7, 8, 10, 11, 12});

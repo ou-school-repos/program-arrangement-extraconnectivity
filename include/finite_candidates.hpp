@@ -77,6 +77,41 @@ inline constexpr std::size_t kFamilyCount = 10;
     return "?";
 }
 
+// Recursive cube order on pool-index tuples: compare the largest index, then
+// which coordinates attain it, then recurse on the remaining coordinates.  It
+// completes each semi-cube face before opening the next (binary colex on
+// {0,1}^k, ternary and semi-cube shells on mixed boxes).
+[[nodiscard]] inline bool cube_prec(const std::vector<int> &a,
+                                    const std::vector<int> &b) {
+    int ma = 0;
+    int mb = 0;
+    for (std::size_t p = 0; p < a.size(); ++p) {
+        ma = std::max(ma, a[p]);
+        mb = std::max(mb, b[p]);
+    }
+    if (ma != mb)
+        return ma < mb;
+    if (ma == 0)
+        return false;
+    std::uint64_t mask_a = 0;
+    std::uint64_t mask_b = 0;
+    std::vector<int> sub_a;
+    std::vector<int> sub_b;
+    for (std::size_t p = 0; p < a.size(); ++p) {
+        if (a[p] == ma)
+            mask_a |= std::uint64_t{1} << p;
+        else
+            sub_a.push_back(a[p]);
+        if (b[p] == ma)
+            mask_b |= std::uint64_t{1} << p;
+        else
+            sub_b.push_back(b[p]);
+    }
+    if (mask_a != mask_b)
+        return mask_a < mask_b;
+    return cube_prec(sub_a, sub_b);
+}
+
 namespace detail {
 
 // Words over [n] with at most `radius` entries outside the symbols
@@ -174,17 +209,20 @@ void emit_boxes(const Graph &graph, const int max_r, Sink &sink) {
         struct Ranked {
             int rank = 0;
             Word word;
+            std::vector<int> index;
         };
         std::vector<Ranked> ordered;
         Word word(static_cast<std::size_t>(k));
+        std::vector<int> index(static_cast<std::size_t>(k));
         const auto build = [&](const auto &self, const int q, const int rank,
                                const int start) -> void {
             if (q == k) {
-                ordered.push_back({rank, word});
+                ordered.push_back({rank, word, index});
                 return;
             }
             for (int j = 0; j < capacities[static_cast<std::size_t>(q)]; ++j) {
                 word[static_cast<std::size_t>(q)] = start + j;
+                index[static_cast<std::size_t>(q)] = j;
                 self(self, q + 1, rank + j,
                      start + capacities[static_cast<std::size_t>(q)]);
             }
@@ -195,14 +233,23 @@ void emit_boxes(const Graph &graph, const int max_r, Sink &sink) {
                       return std::tie(lhs.rank, lhs.word) <
                              std::tie(rhs.rank, rhs.word);
                   });
-        std::vector<Word> words;
-        for (const auto &entry : ordered) {
-            words.push_back(entry.word);
-            const int R = static_cast<int>(words.size());
-            if (R > max_r)
-                break;
-            sink(Family::Box, words);
-        }
+        // Prefixes in rank-sum order, then in cube order: neither family of
+        // prefixes contains the other's minimisers.
+        const auto emit = [&]() {
+            std::vector<Word> words;
+            for (const auto &entry : ordered) {
+                words.push_back(entry.word);
+                if (static_cast<int>(words.size()) > max_r)
+                    break;
+                sink(Family::Box, words);
+            }
+        };
+        emit();
+        std::sort(ordered.begin(), ordered.end(),
+                  [](const Ranked &lhs, const Ranked &rhs) {
+                      return cube_prec(lhs.index, rhs.index);
+                  });
+        emit();
     };
     const auto rec = [&](const auto &self, const int p,
                          const int used) -> void {
@@ -426,41 +473,6 @@ void emit_coset_prefixes(const Graph &graph, const int max_r, Sink &sink) {
 }
 
 } // namespace detail
-
-// Recursive cube order on pool-index tuples: compare the largest index, then
-// which coordinates attain it, then recurse on the remaining coordinates.  It
-// completes each semi-cube face before opening the next (binary colex on
-// {0,1}^k, ternary and semi-cube shells on mixed boxes).
-[[nodiscard]] inline bool cube_prec(const std::vector<int> &a,
-                                    const std::vector<int> &b) {
-    int ma = 0;
-    int mb = 0;
-    for (std::size_t p = 0; p < a.size(); ++p) {
-        ma = std::max(ma, a[p]);
-        mb = std::max(mb, b[p]);
-    }
-    if (ma != mb)
-        return ma < mb;
-    if (ma == 0)
-        return false;
-    std::uint64_t mask_a = 0;
-    std::uint64_t mask_b = 0;
-    std::vector<int> sub_a;
-    std::vector<int> sub_b;
-    for (std::size_t p = 0; p < a.size(); ++p) {
-        if (a[p] == ma)
-            mask_a |= std::uint64_t{1} << p;
-        else
-            sub_a.push_back(a[p]);
-        if (b[p] == ma)
-            mask_b |= std::uint64_t{1} << p;
-        else
-            sub_b.push_back(b[p]);
-    }
-    if (mask_a != mask_b)
-        return mask_a < mask_b;
-    return cube_prec(sub_a, sub_b);
-}
 
 namespace detail {
 

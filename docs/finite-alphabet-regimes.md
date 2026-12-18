@@ -323,30 +323,50 @@ and `Σ c_s <= (n-2)P - R` (`include/finite_slice_bound.hpp`, `arr slice3`).
 
 **All-n step.** Take `n >= max(R+2, 7)`.
 
-- *Branches.* The feasible `(P, q)` no longer depend on `n`, since
+- _Branches._ The feasible `(P, q)` no longer depend on `n`, since
   `q_s, P <= R <= n-2`. Every slice is in the small-volume `K = 2` range
   (`R <= ⌊(n-1)²/4⌋`), each `max(0, ·)` term is positive, and the second sum
   exceeds the first by `P(n-2-k) >= 0` for `k` slices. So every branch equals
   `(n-2)(P + Σ s*(q_s)) - kP - R - Σ ⌊s*(q_s)²/4⌋`, with `s*(q) = ⌈2√q⌉` and
   `P = max q_s`: affine in `n`.
-- *Witness.* A word using a new symbol in coordinate `p` can be adjacent to the
+- _Witness._ A word using a new symbol in coordinate `p` can be adjacent to the
   fixed set `T` only through `p`. So `U(T)` and `X(T)` do not change with `n`,
   and by `score_identity` `|N(T)|` grows by exactly `U` per added symbol.
 
 Hence if `T` meets the bound at `n0`, its `U` equals the least branch slope, and
 the bound follows the same line up to `max(R+2, 7)`, the two agree for all
-`n >= n0` (`test_slice_bound_three`). So `Φ_{n,3}(R) = v + (n - n0) U` for
+`n >= n0` (`test_slice_bound_three`).
 
-- `R ∈ {1,...,4}` and all `n >= 5`;
-- `R ∈ {6,7,8}` and all `n >= 6`;
-- `R ∈ {10,11,12}` and all `n >= 7`;
-- `R ∈ {14,...,18, 23,...,27}` and all `n >= 10`.
+**Projection refinement** (`slice_bound_three_projected`). Let `A_s`, `B_s` be
+the coordinate projections of `Q_s`, of sizes `a, b`. In `A(n-1,2)` the set
+`Q_s ∪ B_s(Q_s)` is exactly the words with first symbol in `A_s` or second in
+`B_s`, so `|B_s(Q_s)| >= (n-2)(a+b) - q - ab + max(0, a+b-(n-1))`. If `∪Q_s` has
+projections of sizes `α, β`, then `c_s <= min(P-q, αβ - (α-a)(β-b) - q)` and
+`α-a, β-b <= P-q`.
 
-Open: at `R = 5, 9` the bound is one below the best candidate (`A(7,3)`, `R=5`:
-32 against the exact 33), so the bound itself loses there. `R = 13, 19..22`
-are not certified from base 10. The candidate gap there grows between `n = 10`
-and `n = 14` (`R=19`: 4, then 14), which points to missing candidates of least
-root count, not yet checked.
+Its all-`n` threshold is `max(2R+1, 7)`: there `a + b <= 2R <= n-1`, so no
+overlap term or `max(0, ·)` truncation is active, the feasible set is
+independent of `n`, and each branch is affine with coefficient
+`P + Σ(a_s+b_s) >= P + Σ s*(q_s)`.
+
+So `Φ_{n,3}(R) = v + (n - n0) U`, for **every `R <= 27`**, with:
+
+| `R`          | all `n >=` | lower bound |
+| ------------ | ---------: | ----------- |
+| 1–4          |          5 | plain       |
+| 5            |          6 | projected   |
+| 6–8          |          6 | plain       |
+| 9            |          7 | projected   |
+| 10–12        |          7 | plain       |
+| 13, 19–22    |         10 | projected   |
+| 14–18, 23–27 |         10 | plain       |
+
+These are the bases tested, not proved least thresholds.
+
+**`R = 20` is not a cube-order prefix.** On a `3×3×3` box with disjoint pools,
+take the slices `8, 8, 4` (the `3×3` square less one corner, twice, then a `2×2`
+square). Its boundary at `n = 10` is 126, while the best generated candidate
+gives 127 (`stacked_twenty`).
 
 ## 7. Provenance rule for C++ experiments
 

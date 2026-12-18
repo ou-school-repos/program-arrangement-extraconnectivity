@@ -117,6 +117,90 @@ namespace arrangement::finite {
     return best;
 }
 
+// Sharper form of slice_bound_three. Write A_s, B_s for the two coordinate
+// projections of Q_s (sizes a, b). In A(n-1,2) the set Q_s together with its
+// neighbourhood is exactly the words with first symbol in A_s or second in
+// B_s. Hence
+//   |B_s(Q_s)| >= (n-2)(a+b) - q - ab + max(0, a+b-(n-1)),
+// and, if the union of all slices has projections of sizes alpha and beta,
+//   c_s <= min(P-q, alpha*beta - (alpha-a)(beta-b) - q),
+// with alpha - a <= P - q and beta - b <= P - q. For n >= max(2R+1, 7) every
+// branch is affine in n with coefficient at least slice_min_slope_three(R).
+[[nodiscard]] inline long long slice_bound_three_projected(const int n,
+                                                           const int R) {
+    if (n < 4 || R < 1 || R > n * (n - 1) * (n - 2))
+        throw std::invalid_argument("slice_bound_three_projected out of range");
+    const int symbols = n - 1;
+    const int slice_cap = symbols * (n - 2);
+    // For one slice: least boundary, and least boundary outside the pool.
+    struct Slice {
+        long long all = -1;
+        long long outside = -1;
+    };
+    long long best = -1;
+    int parts = 0;
+    std::vector<Slice> table;
+    for (int P = 1; P <= std::min(R, n * (n - 1)); ++P) {
+        const int side = std::min(P, n);
+        for (int alpha = 1; alpha <= side; ++alpha)
+            for (int beta = alpha; beta <= side; ++beta) {
+                if (alpha * beta - std::max(0, alpha + beta - n) < P)
+                    continue;
+                const int top = std::min(P, slice_cap);
+                table.assign(static_cast<std::size_t>(top) + 1, Slice{});
+                for (int q = 1; q <= top; ++q) {
+                    Slice &slice = table[static_cast<std::size_t>(q)];
+                    const int spare = P - q;
+                    const int a_top = std::min({alpha, q, symbols});
+                    const int b_top = std::min({beta, q, symbols});
+                    for (int a = std::max(1, alpha - spare); a <= a_top; ++a)
+                        for (int b = std::max(1, beta - spare); b <= b_top;
+                             ++b) {
+                            const int overlap = std::max(0, a + b - symbols);
+                            if (a * b - overlap < q)
+                                continue;
+                            const long long all =
+                                static_cast<long long>(n - 2) * (a + b) - q -
+                                a * b + overlap;
+                            const long long inside = std::min(
+                                spare,
+                                alpha * beta - (alpha - a) * (beta - b) - q);
+                            const long long outside =
+                                std::max(0LL, all - inside);
+                            if (slice.all < 0 || all < slice.all)
+                                slice.all = all;
+                            if (slice.outside < 0 || outside < slice.outside)
+                                slice.outside = outside;
+                        }
+                }
+                // Slices have at most P words, since P counts their union.
+                const auto split = [&](const auto &self, const int left,
+                                       const int cap, const long long all,
+                                       const long long forced) -> void {
+                    if (best >= 0 && std::max(all, forced) >= best)
+                        return;
+                    if (left == 0) {
+                        best = std::max(all, forced);
+                        return;
+                    }
+                    if (parts == n)
+                        return;
+                    for (int q = std::min(left, cap); q >= 1; --q) {
+                        const Slice &slice = table[static_cast<std::size_t>(q)];
+                        if (slice.all < 0)
+                            continue;
+                        ++parts;
+                        self(self, left - q, q, all + slice.all,
+                             forced + slice.outside);
+                        --parts;
+                    }
+                };
+                split(split, R, top, 0, static_cast<long long>(n - 2) * P - R);
+            }
+    }
+    return best;
+}
+
 } // namespace arrangement::finite
 
 #endif
