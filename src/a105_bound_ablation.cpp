@@ -28,6 +28,10 @@ std::uint64_t dpComparisons = 0;
 long long extraDpNanos = 0;
 long long extraClosedNanos = 0;
 bool closedOnly = false;
+// Enable the containing-slice coverage upgrade
+// (`symbol_exclusion_contains_freq` at M - f0 for the secondary slices that
+// carry s0) in `frequencyCoupledBound`.
+bool gCoverage = false;
 
 long long nowNanos() {
     return std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -245,31 +249,93 @@ int coupledBound(const Part &part, int R, int P, const Profile &phi) {
 // K*P - (n-t)*P - f0 (there are n-t unoccupied symbols, each with capacity P).
 // Frequencies up to `free` cost no more than the per-slice floor; any excess
 // raises the sum of slice-boundary lower bounds one-for-one.
+// Containing-slice coverage gain.  Every pool word containing s0 sits in some
+// secondary slice (the s0-slice avoids s0 and projectionPool is the union of
+// the slices), so the slices hitting the containing case carry total size at
+// least f0.  Each such slice may use the sharper
+// `symbol_exclusion_contains_freq` floor (k-1)(n-k-1)+1 - f0 instead of the
+// avoids-case k - f0.  The adversary chooses which slices to charge, so we take
+// the cheapest set of secondary slices whose sizes sum to at least f0.  Both
+// gains are nonnegative, so the min-cost cover is the right relaxation.
+int minCoverGain(const std::vector<int> &xs, int f0,
+                 const std::function<int(int)> &gain) {
+    if (f0 <= 0 || xs.empty())
+        return 0;
+    const int cap = std::accumulate(xs.begin(), xs.end(), 0);
+    if (f0 > cap)
+        return 0; // Infeasible for this f0; the caller already rejected it.
+    constexpr int kInf = 1 << 20;
+    std::vector<int> dp(static_cast<std::size_t>(cap) + 1, kInf);
+    dp[0] = 0;
+    for (const int x : xs)
+        for (int j = cap; j >= x; --j)
+            if (dp[static_cast<std::size_t>(j - x)] != kInf)
+                dp[static_cast<std::size_t>(j)] =
+                    std::min(dp[static_cast<std::size_t>(j)],
+                             dp[static_cast<std::size_t>(j - x)] + gain(x));
+    int best = kInf;
+    for (int j = f0; j <= cap; ++j)
+        best = std::min(best, dp[static_cast<std::size_t>(j)]);
+    return best == kInf ? 0 : best;
+}
+
+// Joint frequency relaxation for the symbol-exclusion bound.  Fix f0, the
+// number of pool prefixes containing the symbol of the largest slice.  The
+// remaining occupied-symbol frequencies have total at least
+// K*P - (n-t)*P - f0 (there are n-t unoccupied symbols, each with capacity P).
+// Frequencies up to `free` cost no more than the per-slice floor; any excess
+// raises the sum of slice-boundary lower bounds one-for-one.
+//
+// With `coverage`, secondary slices that actually contain s0 additionally get
+// the containing-case floor M - f0 (M = (K-1)(N-K)+1) rather than K - f0; see
+// `minCoverGain` for the minimization over which slices those are.
 int frequencyCoupledBound(const Part &part, int R, int P, const Profile &phi,
-                          int N = 9, int K = 4) {
+                          int N = 9, int K = 4, bool coverage = false) {
     const int n = N + 1;
     const int t = static_cast<int>(part.size());
+    const int M = (K - 1) * (N - K) + 1;
+    const int BctShift = M - K; // >= 0 in every configuration we call this with
+    std::vector<int> rest(part.begin() + 1, part.end());
     int best = 1'000'000;
     for (int f0 = 0; f0 <= P - part.front(); ++f0) {
         const int baseA = phi.at(part.front()) + part.front() - P + f0;
-        int candidate = (N + 1 - K) * P - R + std::max(0, baseA);
+        const int B = std::max(0, K - f0);
+        int floorTotal = 0;
         int freeTotal = 0;
         int secondaryCapacity = 0;
-        for (std::size_t i = 1; i < part.size(); ++i) {
-            const int x = part[i];
+        for (const int x : rest) {
             const int A = phi.at(x) + x - P;
-            const int B = std::max(0, K - f0);
-            const int floor = std::max({0, A, B});
-            candidate += floor;
             const int capacity = P - x;
-            secondaryCapacity += capacity;
+            floorTotal += std::max({0, A, B});
             freeTotal += std::min(capacity, std::max(0, B - A));
+            secondaryCapacity += capacity;
         }
         const int requiredSecondaryFrequency =
             std::max(0, K * P - (n - t) * P - f0);
         if (requiredSecondaryFrequency > secondaryCapacity)
             continue; // This (shape, pool, f0) is infeasible.
-        candidate += std::max(0, requiredSecondaryFrequency - freeTotal);
+        int gainFloor = 0;
+        int gainNet = 0;
+        if (coverage && BctShift > 0) {
+            const int Bct = std::max(
+                0, M - f0); // theorem floor; B + (M-K) overstates it for f0 > K
+            gainFloor = minCoverGain(rest, f0, [&](int x) {
+                const int A = phi.at(x) + x - P;
+                return std::max({0, A, Bct}) - std::max({0, A, B});
+            });
+            gainNet = minCoverGain(rest, f0, [&](int x) {
+                const int A = phi.at(x) + x - P;
+                const int capacity = P - x;
+                const int fGain = std::max({0, A, Bct}) - std::max({0, A, B});
+                const int uGain = std::min(capacity, std::max(0, Bct - A)) -
+                                  std::min(capacity, std::max(0, B - A));
+                return fGain - uGain;
+            });
+        }
+        const int candidate = (N + 1 - K) * P - R + std::max(0, baseA) +
+                              std::max(floorTotal + gainFloor,
+                                       floorTotal + requiredSecondaryFrequency -
+                                           freeTotal + gainNet);
         best = std::min(best, candidate);
     }
     return best;
@@ -686,12 +752,59 @@ int liftBaseOnly(const Profile &phi83, int R, bool withFrequency) {
             int base = std::max(plainBound(part, R, P, phi83),
                                 coupledBound83to94(part, R, P, phi83));
             if (withFrequency)
-                base = std::max(base,
-                                frequencyCoupledBound(part, R, P, phi83, 8, 3));
+                base = std::max(base, frequencyCoupledBound(part, R, P, phi83,
+                                                            8, 3, gCoverage));
             best = std::min(best, base);
         }
     });
     return best;
+}
+
+// Best A(9,4) lower bound at volume R reachable from A(8,3) using every
+// stage (plain, symbol-exclusion, joint f0, ordinary, extra, degree_aug).
+int allStagesLift(const Profile &phi83, int R, bool withOrdinary = true,
+                  bool withDegree = true) {
+    int best = 1'000'000;
+    Part cur;
+    enumerateParts(R, R, 9, cur, [&](const Part &part) {
+        int firstP = std::max(part[0], (R + 5) / 6);
+        for (int P = firstP; P <= R; ++P) {
+            int base = std::max(
+                {plainBound(part, R, P, phi83),
+                 coupledBound83to94(part, R, P, phi83),
+                 frequencyCoupledBound(part, R, P, phi83, 8, 3, gCoverage)});
+            int stages = base;
+            if (withOrdinary)
+                stages =
+                    std::max(stages, ordinaryBound83to94(part, R, P, phi83));
+            stages = std::max(stages, extraBound83to94(part, R, P, phi83));
+            if (withDegree)
+                stages =
+                    std::max(stages, degreeAugBound83to94(part, R, P, phi83));
+            best = std::min(best, stages);
+        }
+    });
+    return best;
+}
+
+// Probe: for each volume in [17, 26], report the best A(9,4) lower bound the
+// A(8,3) rung can reach with symbol bounds only and with all four stages,
+// against the profile value Lean actually uses.  Decides whether lifting more
+// Phi_9,4 entries is worth formalizing.
+void probeRungLifts(const Profile &phi83, const Profile &phi) {
+    std::cout << "A(9,4) rung probe (symbol-only / all-stages vs profile):\n";
+    for (int R = 17; R <= 26; ++R) {
+        const int symOnly = liftBaseOnly(phi83, R, true);
+        const int extraOnly = allStagesLift(phi83, R, false, false);
+        const int ordExtra = allStagesLift(phi83, R, true, false);
+        const int allStages = allStagesLift(phi83, R, true, true);
+        const int have = phi.count(R) ? phi.at(R) : 0;
+        std::cout << "  R=" << R << " profile=" << have
+                  << " symbol-only=" << symOnly << " extra-only=" << extraOnly
+                  << " ordinary+extra=" << ordExtra
+                  << " all-stages=" << allStages
+                  << (allStages > have ? "  LIFT" : "") << "\n";
+    }
 }
 
 Profile liftPhi94OneRung(const Profile &phi83) {
@@ -702,10 +815,10 @@ Profile liftPhi94OneRung(const Profile &phi83) {
         enumerateParts(R, R, 9, cur, [&](const Part &part) {
             int firstP = std::max(part[0], (R + 5) / 6);
             for (int P = firstP; P <= R; ++P) {
-                int base =
-                    std::max({plainBound(part, R, P, phi83),
-                              coupledBound83to94(part, R, P, phi83),
-                              frequencyCoupledBound(part, R, P, phi83, 8, 3)});
+                int base = std::max({plainBound(part, R, P, phi83),
+                                     coupledBound83to94(part, R, P, phi83),
+                                     frequencyCoupledBound(part, R, P, phi83, 8,
+                                                           3, gCoverage)});
                 int ob = ordinaryBound83to94(part, R, P, phi83);
                 int eb = extraBound83to94(part, R, P, phi83);
                 int db = degreeAugBound83to94(part, R, P, phi83);
@@ -738,11 +851,12 @@ void runAblation(const Profile &phi, const std::string &label, bool showRows) {
                                     coupledBound(part, R, P, phi));
                 if (base >= 298)
                     continue;
-                open.push_back({R, part, P, base,
-                                frequencyCoupledBound(part, R, P, phi),
-                                ordinaryBound(part, R, P, phi),
-                                extraBound(part, R, P, phi),
-                                degreeAugBound(part, R, P, phi)});
+                open.push_back(
+                    {R, part, P, base,
+                     frequencyCoupledBound(part, R, P, phi, 9, 4, gCoverage),
+                     ordinaryBound(part, R, P, phi),
+                     extraBound(part, R, P, phi),
+                     degreeAugBound(part, R, P, phi)});
             }
         });
     }
@@ -808,6 +922,23 @@ void runAblation(const Profile &phi, const std::string &label, bool showRows) {
         for (int R = 26; R <= 29; ++R)
             std::cout << " R" << R << "=" << byR[R];
         std::cout << " shapes=" << survivorShapes.size() << "\n";
+        // The `extra` row alone decides whether `degree_aug` has to be
+        // formalized at all: print its surviving states so the gap to the
+        // `extra + degree_aug` row is visible.
+        if (showRows && mask == 2 && survivors > 0) {
+            std::cout << "    extra-only survivors:\n";
+            for (const auto &s : open) {
+                if (std::max(s.base, s.extra) >= 298)
+                    continue;
+                std::cout << "      R=" << s.R << " part=(";
+                for (int x : s.part)
+                    std::cout << x << ",";
+                std::cout << ") P=" << s.P << " base=" << s.base
+                          << " freq=" << s.freqCoupled << " extra=" << s.extra
+                          << " degree=" << s.degree
+                          << " ordinary=" << s.ordinary << "\n";
+            }
+        }
     }
     if (showRows) {
         std::cout << "remaining rows with all three stages:\n";
@@ -829,17 +960,21 @@ void runAblation(const Profile &phi, const std::string &label, bool showRows) {
 
 int main(int argc, char **argv) {
     try {
-        if (argc != 2 && argc != 3) {
+        if (argc < 2) {
             std::cerr << "usage: a105_bound_ablation REPO_ROOT "
-                         "[--closed-only]\n";
+                         "[--closed-only] [--coverage]\n";
             return 2;
         }
-        if (argc == 3) {
-            if (std::string(argv[2]) != "--closed-only") {
-                std::cerr << "unknown option: " << argv[2] << "\n";
+        for (int i = 2; i < argc; ++i) {
+            const std::string opt(argv[i]);
+            if (opt == "--closed-only")
+                closedOnly = true;
+            else if (opt == "--coverage")
+                gCoverage = true;
+            else {
+                std::cerr << "unknown option: " << opt << "\n";
                 return 2;
             }
-            closedOnly = true;
         }
         const auto startTime = std::chrono::steady_clock::now();
         Profile phi = readPhi(argv[1]);
@@ -847,7 +982,12 @@ int main(int argc, char **argv) {
                      "A105SymbolExclusion.lean, "
                   << "phi94ext/phi94small fallback, 170 tail from "
                      "A105BootstrapWalk.lean\n";
-        runAblation(phi, "Lean low94'", true);
+        std::cout << "containing-slice coverage: "
+                  << (gCoverage ? "on (M - f0 on charged slices)"
+                                : "off (K - f0 everywhere)")
+                  << "\n";
+        runAblation(phi, gCoverage ? "Lean low94' + coverage" : "Lean low94'",
+                    true);
         if (closedOnly)
             std::cout << "closed-form evaluations: " << closedFormEvals
                       << " (Pareto DP skipped)\n";
@@ -868,12 +1008,28 @@ int main(int argc, char **argv) {
                       << " (existing low94'=" << phi.at(r) << ")\n";
             lifted[r] = std::max(lifted[r], value);
         }
+        probeRungLifts(phi83, phi);
         Profile symbolOnly = phi;
         for (int r : {18, 20, 22})
             symbolOnly[r] =
                 std::max(symbolOnly[r], liftBaseOnly(phi83, r, true));
         runAblation(symbolOnly, "with symbol-only f0 lifts", false);
         runAblation(lifted, "with one-rung profile lifts", true);
+        Profile liftedFull = phi;
+        Profile liftedExtra = phi;
+        for (int R = 17; R <= 26; ++R) {
+            const int have = phi.count(R) ? phi.at(R) : 0;
+            liftedFull[R] =
+                std::max(have, allStagesLift(phi83, R, true, false));
+            liftedExtra[R] =
+                std::max(have, allStagesLift(phi83, R, false, false));
+        }
+        runAblation(liftedFull,
+                    "with full A(9,4) rung lifts 17..26 (ordinary+extra, no "
+                    "degree_aug)",
+                    true);
+        runAblation(liftedExtra, "with A(9,4) extra-stage lifts only 17..26",
+                    true);
         if (closedOnly) {
             std::cout << "closed-form evaluations: " << closedFormEvals
                       << " (Pareto DP skipped)\n";
