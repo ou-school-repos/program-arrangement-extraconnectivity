@@ -10,6 +10,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 
 using arrangement::finite::coset_family;
@@ -61,6 +62,42 @@ VertexSet punctured_star(const Graph &graph) {
 }
 
 VertexSet hamming_ball(const Graph &graph, int volume);
+
+// N[v0] minus one leaf: the connected partial star of volume k*m.
+VertexSet leaf_deleted_star(const Graph &graph) {
+    std::vector<Word> words;
+    Word center(static_cast<std::size_t>(graph.k()));
+    for (int i = 0; i < graph.k(); ++i)
+        center[static_cast<std::size_t>(i)] = i;
+    words.push_back(center);
+    for (int position = 0; position < graph.k(); ++position) {
+        for (int symbol = graph.k(); symbol < graph.n(); ++symbol) {
+            if (position == graph.k() - 1 && symbol == graph.n() - 1)
+                continue; // the deleted leaf
+            Word word = center;
+            word[static_cast<std::size_t>(position)] = symbol;
+            words.push_back(std::move(word));
+        }
+    }
+    return graph.make_set(words);
+}
+
+void test_leaf_deleted_star() {
+    // |N| = C(k,2) m (m+1) + 2 - k at volume R = k m.
+    for (const auto &[n, k, expected] :
+         {std::tuple<int, int, int>{10, 5, 297}, {11, 6, 446}, {12, 6, 626}}) {
+        const Graph graph(n, k);
+        const auto set = leaf_deleted_star(graph);
+        const auto metrics = graph.metrics(set);
+        const int m = n - k;
+        require(metrics.size == static_cast<std::size_t>(k * m) &&
+                    static_cast<int>(metrics.external_boundary) == expected &&
+                    expected == k * (k - 1) / 2 * m * (m + 1) + 2 - k,
+                "leaf-deleted star boundary C(k,2)m(m+1)+2-k at A(" +
+                    std::to_string(n) + "," + std::to_string(k) + ")");
+    }
+}
+
 
 void test_punctured_star_collision_examples() {
     {
@@ -651,6 +688,7 @@ int run_checks() {
     test_even_permutation_set_a43();
     test_single_fiber_collision_formula();
     test_a64_r5_star_slack_tie();
+    test_leaf_deleted_star();
     test_box_downset_open_square_zero();
     test_s12_open_square_refutes_popcount_rule();
 
