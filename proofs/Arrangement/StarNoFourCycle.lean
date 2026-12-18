@@ -37,7 +37,7 @@ theorem graphBoundary_far_subset (G : SimpleGraph V) (T : Finset V) :
     intro hxT
     have hyB : y ∈ graphBoundary G T := by
       simp only [graphBoundary, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨hyT, x, hxT, G.symm hyx⟩
+      exact ⟨hyT, x, hxT, hyx.symm⟩
     exact (Finset.mem_sdiff.mp hy).2 (by simp [hyB])
   refine ⟨hxT, ?_⟩
   have hxB : x ∈ graphBoundary G T := by
@@ -88,7 +88,7 @@ private lemma changed_symbol_not_in_image {n k : ℕ} {u w : ArrVertex n k}
   have hagree := adjacent_agree_away h hp
   by_cases hrp : r = p
   · subst r
-    exact hp hr.symm
+    exact hp hr
   · have hval : u.val r = u.val p := (hagree r hrp).symm.trans hr
     exact hrp (u.property hval)
 
