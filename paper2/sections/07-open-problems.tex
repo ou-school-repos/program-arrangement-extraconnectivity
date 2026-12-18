@@ -76,9 +76,10 @@ but do not yet determine the finite-alphabet profile.
 \paragraph{An empirical candidate envelope.}
 Exact scans of $\Phi_{n,K}(R)$, symmetry-reduced by pinning one vertex
 (\texttt{arr regime} in \texttt{src/arr.cpp}), show no gap against a
-candidate list on $A(4,2)$ through $R=6$, $A(5,2)$ through $6$,
-$A(5,3)$ through $7$, $A(5,4)$ through $5$, $A(6,3)$ through $5$,
-$A(6,4)$ through $4$, $A(7,3)$ through $4$, and $A(4,3)$ through $12$:
+candidate list on $A(4,2)$ through $R=6$, $A(5,2)$ through $10$,
+$A(6,2)$ through $9$, $A(7,2)$ through $7$, $A(4,3)$ through $12$,
+$A(5,3)$ through $7$, $A(6,3)$ through $6$, $A(7,3)$ through $5$,
+$A(8,3)$ through $4$, $A(5,4)$ through $6$, and $A(6,4)$ through $4$:
 in every row the exact minimum is attained by one of five families.
 \emph{(i)} Folded-box prefixes: cube-order initial segments of
 $\bigl(\prod_p P_p\bigr)\cap A(n,K)$ for arbitrary, possibly overlapping
@@ -105,7 +106,8 @@ $T$, the set $S=V\setminus(T\cup N(T))$ has
 $|S|=|V|-|T|-|N(T)|$ and no neighbour in $T$, so
 $N(S)\subseteq N(T)$ and $|N(S)|\le|N(T)|$. Any extremal-family
 conjecture must therefore be closed under this operation, which governs
-the profile above roughly $|V|/3$. Second, folded boxes can beat stars
+the profile above roughly $|V|/3$. Such a closure contributes to $\Phi$ but
+need not give a $g$-extra cut, since the separated side $T$ may have $|T|\le g$. Second, folded boxes can beat stars
 at the star's own full volume: $\Phi_{5,3}(7)=17<18$, the boundary of
 the full radius-one star, confirmed over all $50{,}553{,}266$ rooted
 $7$-subsets. The family list is a search observation, not a
@@ -174,29 +176,6 @@ projections beat every high-collision configuration. In particular, pure
 Hamming optimality remains open for $3\le k\le5$, with the benchmark
 $(n,k,g)=(10,5,25)$, where the Hamming value is $298$ and the full star gives
 $300$, as the sharp boundary case.
-
-\emph{Candidate envelope (computational, not proved complete).}
-Write $\hat\Phi_{n,k}(R)$ for the least boundary over these families:
-initial segments in cube order of folded boxes $(\prod_pP_p)\cap A(n,k)$ with
-possibly overlapping symbol pools; prefixes of cosets of sub-arrangements, where
-fixing $k-r$ coordinates gives $|\partial(\{b\}\times S')|=(k-r)m|S'|+|\partial S'|$
-with $m=n-k$; partial stars; cube--star hybrids; and complement closures.
-For any graph and any $T$, the set $S=V\setminus(T\cup N(T))$ has
-$|S|=|V|-|T|-|\partial T|$, no edge to $T$, and $\partial S\subseteq N(T)$, so
-$|\partial S|\le|\partial T|$; the extremal families must be closed under this
-operation. An exhaustive scan of all vertex-pinned subsets (C++, \texttt{arr
-regime}) gives $\hat\Phi=\Phi$ at every volume on $A(4,2)$ for $R\le6$,
-$A(5,2)$ for $R\le10$, $A(6,2)$ for $R\le9$, $A(7,2)$ for $R\le7$,
-$A(4,3)$ for $R\le12$, $A(5,3)$ for $R\le7$, $A(6,3)$ for $R\le6$,
-$A(7,3)$ for $R\le5$, $A(8,3)$ for $R\le4$, $A(5,4)$ for $R\le6$, and
-$A(6,4)$ for $R\le4$. Two
-features appear: $\Phi_{5,3}(7)=17$ beats the full star ($18$) at the star's own
-volume, and the profile of $A(4,3)$,
-$3,4,5,6,6,6,7,8,8,7,7,6$, is not monotone, its last three entries being
-complement closures of the entries at $R=7,6$. A complement closure
-contributes to $\Phi$ but need not give a $g$-extra cut: the separated side $T$
-may have $|T|\le g$. Whether the envelope is exact for
-all $(n,k,R)$ is open.
 \end{problem}
 
 \begin{problem}[The $A(10,5)$ benchmark]

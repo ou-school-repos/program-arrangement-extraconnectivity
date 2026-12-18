@@ -19,7 +19,7 @@ noncomputable def graphBoundary (G : SimpleGraph V) (T : Finset V) : Finset V :=
   exact Finset.univ.filter fun x => x ∉ T ∧ ∃ y ∈ T, G.Adj y x
 
 /-- Vertices outside a set and its external boundary. -/
-def graphFar (G : SimpleGraph V) (T : Finset V) : Finset V :=
+noncomputable def graphFar (G : SimpleGraph V) (T : Finset V) : Finset V :=
   Finset.univ \ (T ∪ graphBoundary G T)
 
 /-- Complement closure preserves boundary size as an upper bound. -/
