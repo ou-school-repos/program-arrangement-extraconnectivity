@@ -818,9 +818,9 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                 static_cast<long double>(vertices.size() - r + 1) / (r - 1);
         total_subsets += choose;
     }
-    if (total_subsets > 50'000'000)
+    if (total_subsets > 55'000'000)
         throw std::invalid_argument(
-            "vertex-pinned exact regime scan exceeds 50 million subsets; "
+            "vertex-pinned exact regime scan exceeds 55 million subsets; "
             "lower max_r");
 
     // best[f][R]: least boundary over the candidates of family f and size R.
