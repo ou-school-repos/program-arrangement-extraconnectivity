@@ -30,11 +30,7 @@ with `Arrangement.Claims` wrappers and `ProofAudit` checks.
    chain/face/shell facts, and Lemma 2.3 (i)(ii)(iii) for every dimension
    (`LR_all`, `LR3_all`; axioms propext/choice/Quot.sound only). Proof is
    arithmetic via the shell recursion `sigma_shell` (sigma_N(x) = sigma_N(B_t) +
-   sigma*{N-1}(x - B*t) on B_t <= x <= B*{t+1}), no geometry. (original item)
-   define sigma_n without roots (chain sizes (s+1)^i s^(n-i),
-   `Nat.findGreatest`), `#eval` against `Fk`; prove Lemma 2.3'; then Theorem
-   2.4; then `Fk K = cube K`. Work in sigma (no subtraction) until the last
-   step.
+   sigma*{N-1}(x - B*t) on B_t <= x <= B*{t+1}), no geometry.
 4. DONE (Lean, `LevRudnevAttain.lean`, `LevRudnevSlice3.lean`): nested
    alpha-slice family `Fam_all`; all-K attainment `maxRealizedDefect_eq_cube`
    for K, R >= 1. This covers K = 4 and every K > 4.

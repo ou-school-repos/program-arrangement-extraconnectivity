@@ -96,7 +96,7 @@ For `R ≤ 3·2^(K−1)` and `defect S = E(R)`: `3 X(S) ≤ 2R`
 elsewhere in `MaxDefectCollisions` are not in this dependency chain and
 `CollisionBoundClosed.lean` itself has no `native_decide`.
 
-## 2. Semi-cube plateaus: closed for K ≥ 2
+## 2. Semi-cube plateaus: closed for K ≥ 3 (K = 2 for sizes ≤ `G n`)
 
 `M = (s+1)^i s^(K−i)`, `0 ≤ i < K`, `0 ≤ d < s`.
 
@@ -113,7 +113,7 @@ Proved in Lean, with wrappers in `Claims`:
 The list argument needs K ≥ 3: with `d > 0` it is false for K = 2
 (`semicube_rigidity_check 2 400 2`). The K = 2 plateau follows instead from the
 exact formula (`kappa_two_semicube_plateau`, `SemicubeKappaTwo.lean`), for
-`(s+1)^i s^(2−i) ≤ G n`.
+`(s+1)^i s^(2−i) ≤ G n`, where `G n = ⌊n²/4⌋` (`HullK2Arith.lean`).
 
 ## 3. `κ_25(A(10,5)) ≥ 298`
 

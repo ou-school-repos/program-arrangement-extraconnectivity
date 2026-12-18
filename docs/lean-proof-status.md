@@ -64,8 +64,8 @@ hypotheses.
 - The literal finite-alphabet Hamming-ball formula for `κ_g(A(n,k))` is proved
   for `k = 2` and has a proved upper bound for every `k ≥ 3`, but it is false
   for every `k ≥ 6` (`not_generalKappaConjectureAt_two_mul`, already at
-  `(n,g)=(11,6,30)` and `(2k,k²)` generally). Pure Hamming optimality remains
-  open for `3 ≤ k ≤ 5`; `A(10,5)` is the benchmark.
+  `(n,k,g)=(11,6,30)` and `(n,g)=(2k,k²)` generally). Pure Hamming optimality
+  remains open for `3 ≤ k ≤ 5`; `A(10,5)` is the benchmark.
 - The connected-pattern catalogue in `src/arrangement.cpp` is computational, and
   does not certify the unrestricted profile. The small-profile enumerator
   results are also computational certificates, not Lean theorems.

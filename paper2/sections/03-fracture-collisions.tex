@@ -30,6 +30,10 @@ The exact slice recurrence for $X$ supports a two-band upper envelope:
 \end{cases}
 \]
 
+Here $C_{\rm const}(R)=(R-1)+\sum_{x=0}^{R-1}\operatorname{bl}(x)-E(R)$,
+with $\operatorname{bl}(x)$ the binary length of $x$ ($\operatorname{bl}(0)=0$);
+this is the collision constant of the Hamming-ball boundary formula.
+
 \begin{theorem}[Top collision bound]
 If $1\le R\le3\cdot2^{K-1}$ and $D(S)=E(R)$, then
 $X(S)\le\Xi(K,R)$. The binary Hamming construction attains the first

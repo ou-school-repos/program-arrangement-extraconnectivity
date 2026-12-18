@@ -14,11 +14,12 @@ no violation and observed ratios `2X/(R log2(R+1)+Delta^2) <= 0.72` and
 prove it. The remaining uniform-in-`K` gap is still open. A later
 `slice_step_search` probe (see
 `docs/2026-12-16-coordinate-averaged-slice-probe.md`) also refutes the
-coordinate-summed ratio as a bounded-constant route: at single stars `R=K+1`,
-`AVG_CL` rises from `10/7` at `K=16` to `31/19` at `K=32`, and `AVG_E=K-1`.
-Since a single star is coordinate-symmetric, `STEP_* = AVG_*` there; the same
-witnesses refute `STEP_LG <= 2`, `STEP_BL <= 2`, and `STEP_CL <= 4/3`. The
-`C = 2` CL one-slice candidate remains unrefuted but unproved.
+coordinate-summed LG, E, and BL ratios as bounded-constant routes (and CL for
+constants below the observed `31/19`): at single stars `R=K+1`, `AVG_CL` rises
+from `10/7` at `K=16` to `31/19` at `K=32`, and `AVG_E=K-1`. Since a single star
+is coordinate-symmetric, `STEP_* = AVG_*` there; the same witnesses refute
+`STEP_LG <= 2`, `STEP_BL <= 2`, and `STEP_CL <= 4/3`. The `C = 2` CL one-slice
+candidate remains unrefuted but unproved.
 
 ## 2. Arbitrary-width semi-cube plateaus
 

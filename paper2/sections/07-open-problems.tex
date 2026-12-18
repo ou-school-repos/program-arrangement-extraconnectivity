@@ -1,7 +1,7 @@
 \section{Open problems}
 \label{sec:p2-frontiers}
 
-The results above leave two active problems. They are not peripheral
+The results above leave four active problems. They are not peripheral
 directions: each asks for a specific strengthening of the proved theory, and
 each has a concrete formal or computational starting point.
 
@@ -76,7 +76,7 @@ but do not yet determine the finite-alphabet profile.
 Let $H_{n,k}(r)=(rk-E(r))(n-k)-C(r)$ be the Hamming-ball profile, where $E(r)$
 counts the ones in the binary expansions of $0,\dots,r-1$ and $C(r)$ is its
 collision count, and let $d=\min(k,n-k)$. The Hamming-ball upper bound is proved
-for every $3\le k<n$ (\texttt{kappa\_le\_general\_min} in
+for every $3\le k<n$ with $g+1\le2^d$ (\texttt{kappa\_le\_general\_min} in
 \texttt{GeneralKappaUpper.lean}):
 \[
   \kappa_g(A(n,k))\le\min_{g+1\le r\le2^d}H_{n,k}(r).

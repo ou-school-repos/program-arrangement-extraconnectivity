@@ -36,10 +36,11 @@ flowchart TD
     Q3 --> Z
     classDef proved fill:#d8f0d8,stroke:#2a7a2a
     classDef open fill:#f8d8d8,stroke:#a02020,stroke-dasharray:5 5
+    classDef mixed fill:#d8f0d8,stroke:#a02020,stroke-dasharray:5 5
     classDef idea fill:#eeeeee,stroke:#777777,stroke-dasharray:2 4
     class Score,Freeze,Hull,Frozen,K2,K2B,Codim,Rec,PG,Many,Frac,Left,Glue,Q1,Q2,K3,Large,Need proved
     class BR open
-    class Q3 idea
+    class Q3 mixed
     class Slice idea
 ```
 

@@ -14,10 +14,11 @@ and slice deficits. The new ratio-of-sums columns are
     AVG_f = 2 * (sum_p B_p) /
             sum_p ( f(R) - sum_s f(r_{p,s}) + D^2 - sum_s D_{p,s}^2 ),
 
-with `f = R lg R` (`AVG_LG`), `2E(R)` (`AVG_E`), `BL(R)` (`AVG_BL`), and
-`CL(R) = R clog2 R` (`AVG_CL`). Each is the ratio of the sums, not a
-per-coordinate minimum. The implementation compares it with the per-coordinate
-minimum columns `STEP_*` and the global `ALL_* = 2X/(f(R) + D^2)` columns.
+with `f = R lg R` (`AVG_LG`), `2E(R)` (`AVG_E`),
+`BL(R) = sum_{i<R} bit_length(i)` (`AVG_BL`), and `CL(R) = R clog2 R`
+(`AVG_CL`). Each is the ratio of the sums, not a per-coordinate minimum. The
+implementation compares it with the per-coordinate minimum columns `STEP_*` and
+the global `ALL_* = 2X/(f(R) + D^2)` columns.
 
 Build/run:
 

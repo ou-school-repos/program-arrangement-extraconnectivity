@@ -68,9 +68,11 @@ theorem. The weakest plain states using `phi94ext` are:
 Reproduce the enumeration with `make audit/plain-residual` (or
 `./bin/audit_plain_residual_a105 plain-residue`). The C++ auditor reads the
 explicit target list and parses Lean's `phi94small`/`phi94ext` definitions
-directly, so the profile cannot drift from the Lean source. It audits arithmetic
-state coverage, not graph subsets. `make audit/plain-residual` writes a
-transient run log under `.tmp/logs/`; the committed snapshot is maintained by
+directly and rejects any line it cannot parse (or any missing or duplicate
+entry), so a profile edit fails the audit instead of being silently skipped. It
+does not re-prove that the parsed profile is the one Lean verifies. It audits
+arithmetic state coverage, not graph subsets. `make audit/plain-residual` writes
+a transient run log under `.tmp/logs/`; the committed snapshot is maintained by
 `make audit-a105-slices`.
 
 No concrete set below boundary 298 is recorded here. The state enumeration does
