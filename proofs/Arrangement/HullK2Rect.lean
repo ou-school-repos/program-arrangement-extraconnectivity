@@ -17,21 +17,12 @@ variable {n : ℕ}
 
 /-- Vertex of `A(n,2)` with the given two coordinates. -/
 def mkv (x y : Fin n) (hxy : x ≠ y) : ArrVertex n 2 :=
-  ⟨fun r => if r.1 = 0 then x else y, by
-    intro a b hab
-    apply Fin.ext
-    have ha : a.1 < 2 := a.2
-    have hb : b.1 < 2 := b.2
-    by_cases ha0 : a.1 = 0 <;> by_cases hb0 : b.1 = 0
-    · omega
-    · simp [ha0, hb0] at hab
-      exact False.elim (hxy hab)
-    · simp [ha0, hb0] at hab
-      exact False.elim (hxy hab.symm)
-    · omega⟩
+  mk2Vert x y hxy
 
-lemma mkv_0 (x y : Fin n) (h : x ≠ y) : (mkv x y h).1 (0 : Fin 2) = x := by simp [mkv]
-lemma mkv_1 (x y : Fin n) (h : x ≠ y) : (mkv x y h).1 (1 : Fin 2) = y := by simp [mkv]
+lemma mkv_0 (x y : Fin n) (h : x ≠ y) : (mkv x y h).1 (0 : Fin 2) = x := by
+  simpa [mkv] using mk2Vert_0 x y h
+lemma mkv_1 (x y : Fin n) (h : x ≠ y) : (mkv x y h).1 (1 : Fin 2) = y := by
+  simpa [mkv] using mk2Vert_1 x y h
 
 lemma vertex_ext (u v : ArrVertex n 2) (h0 : u.1 (0 : Fin 2) = v.1 (0 : Fin 2))
     (h1 : u.1 (1 : Fin 2) = v.1 (1 : Fin 2)) : u = v := by

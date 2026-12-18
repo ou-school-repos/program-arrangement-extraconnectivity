@@ -92,9 +92,7 @@ private lemma exists_maxDefect_le_two_pow (k R : ℕ) (hk : 1 ≤ k) (hR : 1 ≤
   refine ⟨S, hcard, ?_⟩
   omega
 
-/-! ### Ternary lift construction -/
-
-private lemma embed_vertex_coord_lt {R n k d : ℕ}
+lemma embed_vertex_coord_lt_any {R n k d : ℕ}
     (hk : d ≤ k) (hnk : k + d ≤ n)
     {w : ArrVertex n k} (hw : w ∈ hamming_ball_subset R n k d hk hnk)
     (i : Fin k) : w.1 i < 2 * k := by
@@ -111,35 +109,62 @@ private lemma embed_vertex_coord_lt {R n k d : ℕ}
   · simp only [hp, ↓reduceDIte, Fin.val_mk]
     omega
 
-/-- Ternary-lift construction: ambient dimension `k+1`, volume
-`R = 2^(k+1) + t` with `1 ≤ t ≤ 2^k`. -/
-private lemma exists_maxDefect_ternary (k R : ℕ)
-    (hRlo : 2 ^ (k + 1) < R) (hRhi : R ≤ 3 * 2 ^ k) :
-    ∃ S : Finset (ArrVertex ((k + 1) * R) (k + 1)), S.card = R ∧
-      R * (k + 1) - sum_unique_roots S = E_seq R := by
+/-- Structural data of the layered ternary lift
+`(Q_k × {s0,s1}) ∪ (HB_b × {s2})` in ambient dimension `n`. -/
+structure TernaryLiftData (k b n : ℕ) where
+  hnk : k + k ≤ n
+  Q : Finset (ArrVertex n k)
+  HB : Finset (ArrVertex n k)
+  hQeq : Q = hamming_ball_subset (2 ^ k) n k k le_rfl hnk
+  hHBeq : HB = hamming_ball_subset b n k k le_rfl hnk
+  s0 : Fin n
+  s1 : Fin n
+  s2 : Fin n
+  hs0val : s0.val = 2 * k
+  hs1val : s1.val = 2 * k + 1
+  hs2val : s2.val = 2 * k + 2
+  hs01 : s0 ≠ s1
+  hs02 : s0 ≠ s2
+  hs12 : s1 ≠ s2
+  havoid0 : ∀ {w : ArrVertex n k}, w ∈ Q → Avoids s0 w
+  havoid1 : ∀ {w : ArrVertex n k}, w ∈ Q → Avoids s1 w
+  havoid2 : ∀ {w : ArrVertex n k}, w ∈ HB → Avoids s2 w
+  L0 : Finset (ArrVertex n (k + 1))
+  L1 : Finset (ArrVertex n (k + 1))
+  L2 : Finset (ArrVertex n (k + 1))
+  S : Finset (ArrVertex n (k + 1))
+  hSdef : S = L0 ∪ L1 ∪ L2
+  hQcard : Q.card = 2 ^ k
+  hHBcard : HB.card = b
+  hScard : S.card = 2 ^ (k + 1) + b
+  hprojS : projectionPool S = Q
+  hslice0 : sliceAt S s0 = Q
+  hslice1 : sliceAt S s1 = Q
+  hslice2 : sliceAt S s2 = HB
+  hslice_other : ∀ s : Fin n, s ≠ s0 → s ≠ s1 → s ≠ s2 → sliceAt S s = ∅
+  hL0last : ∀ v ∈ L0, lastSym v = s0
+  hL1last : ∀ v ∈ L1, lastSym v = s1
+  hL2last : ∀ v ∈ L2, lastSym v = s2
+  hmemL0 : ∀ w (hw : w ∈ Q), appendLast w s0 (havoid0 hw) ∈ L0
+  hmemL1 : ∀ w (hw : w ∈ Q), appendLast w s1 (havoid1 hw) ∈ L1
+  hmemL2 : ∀ w (hw : w ∈ HB), appendLast w s2 (havoid2 hw) ∈ L2
+  hexL0 : ∀ {x}, x ∈ L0 → ∃ w, ∃ hw : w ∈ Q, appendLast w s0 (havoid0 hw) = x
+  hexL1 : ∀ {x}, x ∈ L1 → ∃ w, ∃ hw : w ∈ Q, appendLast w s1 (havoid1 hw) = x
+  hexL2 : ∀ {x}, x ∈ L2 → ∃ w, ∃ hw : w ∈ HB, appendLast w s2 (havoid2 hw) = x
+  hHBsubsetQ : HB ⊆ Q
+  hdefect : (2 ^ (k + 1) + b) * (k + 1) - sum_unique_roots S =
+    E_seq (2 ^ (k + 1) + b)
+
+/-- Shared ternary-lift construction: ambient dimension `n`, lower dimension
+`k`, and residual binary-ball size `b` with `1 ≤ b ≤ 2^k`. -/
+def exists_ternary_lift_data (k b n : ℕ)
+    (hb1 : 1 ≤ b) (hb : b ≤ 2 ^ k) (hn : 2 * k + 2 < n) :
+    TernaryLiftData k b n := by
   classical
-  let n := (k + 1) * R
-  let t := R - 2 ^ (k + 1)
+  let t := b
   have hpow2 : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ]; ring
-  have hRge : k + 2 ≤ R := by
-    have := Nat.lt_two_pow_self (n := k + 1)
-    omega
-  have htpos : 1 ≤ t := by dsimp [t]; omega
-  have htle : t ≤ 2 ^ k := by dsimp [t]; omega
-  have hR_eq : R = 2 ^ (k + 1) + t := by dsimp [t]; omega
-  have hnsym : 2 * k + 2 < n := by
-    dsimp [n]
-    rcases Nat.eq_zero_or_pos k with hk0 | hkpos
-    · subst hk0
-      have hR3 : R = 3 := by omega
-      subst hR3
-      norm_num
-    · have hk1 : 2 ≤ k + 1 := by omega
-      have h1 : 2 * (k + 2) ≤ (k + 1) * R := by
-        calc 2 * (k + 2) = 2 * (k + 2) := rfl
-          _ ≤ (k + 1) * (k + 2) := Nat.mul_le_mul_right (k + 2) hk1
-          _ ≤ (k + 1) * R := Nat.mul_le_mul_left (k + 1) hRge
-      omega
+  have htpos : 1 ≤ t := by dsimp [t]; exact hb1
+  have htle : t ≤ 2 ^ k := by dsimp [t]; exact hb
   have hnk : k + k ≤ n := by omega
   let s0 : Fin n := ⟨2 * k, by omega⟩
   let s1 : Fin n := ⟨2 * k + 1, by omega⟩
@@ -158,7 +183,7 @@ private lemma exists_maxDefect_ternary (k R : ℕ)
   have havoid : ∀ (s : Fin n), (∀ i : Fin k, s.val = 2 * k ∨ s.val = 2 * k + 1 ∨ s.val = 2 * k + 2) →
       ∀ {w : ArrVertex n k}, w ∈ Q → Avoids s w := by
     intro s hs w hw i
-    have hlt := embed_vertex_coord_lt (R := 2 ^ k) (d := k) le_rfl hnk hw i
+    have hlt := embed_vertex_coord_lt_any (R := 2 ^ k) (d := k) le_rfl hnk hw i
     dsimp [Avoids]
     rcases hs i with h | h | h <;> omega
   have havoid0 : ∀ {w : ArrVertex n k}, w ∈ Q → Avoids s0 w := fun hw =>
@@ -169,7 +194,7 @@ private lemma exists_maxDefect_ternary (k R : ℕ)
     intro w hw i
     have hlt : w.1 i < 2 * k := by
       dsimp only [HB] at hw
-      exact embed_vertex_coord_lt (R := t) (d := k) le_rfl hnk hw i
+      exact embed_vertex_coord_lt_any (R := t) (d := k) le_rfl hnk hw i
     intro heq
     have hv := congrArg Fin.val heq
     have hs2v : (s2 : Fin n).val = 2 * k + 2 := rfl
@@ -240,7 +265,7 @@ private lemma exists_maxDefect_ternary (k R : ℕ)
     rcases Finset.mem_union.mp hv with h0 | h1
     · exact (Finset.disjoint_left.mp hdisj02) h0 hv2
     · exact (Finset.disjoint_left.mp hdisj12) h1 hv2
-  have hScard : S.card = R := by
+  have hScard : S.card = 2 ^ (k + 1) + b := by
     dsimp [S]
     rw [Finset.card_union_of_disjoint hdisj012,
       Finset.card_union_of_disjoint hdisj01, hL0card, hL1card, hL2card,
@@ -393,23 +418,95 @@ private lemma exists_maxDefect_ternary (k R : ℕ)
   have hrootsHB : sum_unique_roots HB + E_seq t = t * k := by
     dsimp [HB]
     exact hb_sum_unique_roots_fixed_d t htle le_rfl hnk
-  have hE : E_seq R = 2 * E_seq (2 ^ k) + 2 ^ k + E_seq t + t := by
+  have hrootsHBb : sum_unique_roots HB + E_seq b = b * k := by
+    simpa [t] using hrootsHB
+  have hE : E_seq (2 ^ (k + 1) + b) =
+      2 * E_seq (2 ^ k) + 2 ^ k + E_seq b + b := by
     have h1 : E_seq (2 ^ (k + 1)) = 2 * E_seq (2 ^ k) + 2 ^ k := by
       have := E_two_pow_succ k
       simpa using this
-    have h2 : E_seq (2 ^ (k + 1) + t) =
-        E_seq (2 ^ (k + 1)) + E_seq t + t := by
-      apply E_two_pow_add' (k + 1) t
+    have h2 : E_seq (2 ^ (k + 1) + b) =
+        E_seq (2 ^ (k + 1)) + E_seq b + b := by
+      apply E_two_pow_add' (k + 1) b
       omega
-    rw [hR_eq, h2, h1]
-  refine ⟨S, hScard, ?_⟩
-  rw [hE]
-  have hRmul : R * (k + 1) =
-      2 * (2 ^ k * k) + 2 * 2 ^ k + t * k + t := by
-    rw [hR_eq, hpow2]
-    ring
-  rw [hRmul, hrootSlice, hQcard]
-  omega
+    rw [h2, h1]
+  have hdefect : (2 ^ (k + 1) + b) * (k + 1) - sum_unique_roots S =
+      E_seq (2 ^ (k + 1) + b) := by
+    rw [hE]
+    have hRmul : (2 ^ (k + 1) + b) * (k + 1) =
+        2 * (2 ^ k * k) + 2 * 2 ^ k + b * k + b := by
+      rw [hpow2]
+      ring
+    rw [hRmul, hrootSlice, hQcard]
+    omega
+  have hQeq' : Q = hamming_ball_subset (2 ^ k) n k k le_rfl hnk := rfl
+  have hHBeq' : HB = hamming_ball_subset b n k k le_rfl hnk := by
+    dsimp [HB, t]
+  have hHBsubsetQ : HB ⊆ Q := by
+    rw [hHBeq', hQeq']
+    intro x hx
+    unfold hamming_ball_subset at hx ⊢
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
+    exact Finset.mem_image.mpr ⟨j, by
+      rw [Finset.mem_range] at hj ⊢; omega, rfl⟩
+  exact {
+    hnk := hnk
+    Q := Q
+    HB := HB
+    hQeq := hQeq'
+    hHBeq := hHBeq'
+    s0 := s0
+    s1 := s1
+    s2 := s2
+    hs0val := rfl
+    hs1val := rfl
+    hs2val := rfl
+    hs01 := hs01
+    hs02 := hs02
+    hs12 := hs12
+    havoid0 := havoid0
+    havoid1 := havoid1
+    havoid2 := havoid2
+    L0 := L0
+    L1 := L1
+    L2 := L2
+    S := S
+    hSdef := rfl
+    hQcard := hQcard
+    hHBcard := by simpa [t] using hHBcard
+    hScard := hScard
+    hprojS := hprojS
+    hslice0 := hslice0
+    hslice1 := hslice1
+    hslice2 := hslice2
+    hslice_other := hslice_other
+    hL0last := hL0last
+    hL1last := hL1last
+    hL2last := hL2last
+    hmemL0 := fun w hw => Finset.mem_image.mpr
+      ⟨⟨w, hw⟩, Finset.mem_attach _ _, rfl⟩
+    hmemL1 := fun w hw => Finset.mem_image.mpr
+      ⟨⟨w, hw⟩, Finset.mem_attach _ _, rfl⟩
+    hmemL2 := fun w hw => Finset.mem_image.mpr
+      ⟨⟨w, hw⟩, Finset.mem_attach _ _, rfl⟩
+    hexL0 := by
+      intro x hx
+      dsimp [L0] at hx
+      obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hx
+      exact ⟨u.1, u.2, rfl⟩
+    hexL1 := by
+      intro x hx
+      dsimp [L1] at hx
+      obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hx
+      exact ⟨u.1, u.2, rfl⟩
+    hexL2 := by
+      intro x hx
+      dsimp [L2] at hx
+      obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hx
+      exact ⟨u.1, u.2, rfl⟩
+    hHBsubsetQ := hHBsubsetQ
+    hdefect := hdefect
+  }
 
 /-! ## Positive slice-size list -/
 
@@ -883,7 +980,41 @@ theorem exists_maxDefect_of_le_three_two_pow {k R : ℕ} (hk : 1 ≤ k) (hR : 1 
     obtain ⟨k', hk'⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
     subst hk'
     have hbound' : R ≤ 3 * 2 ^ k' := by simpa using hbound
-    exact exists_maxDefect_ternary k' R hRlo hbound'
+    let n := (k' + 1) * R
+    have hb1 : 1 ≤ R - 2 ^ (k' + 1) := by omega
+    have hb : R - 2 ^ (k' + 1) ≤ 2 ^ k' := by omega
+    have hn : 2 * k' + 2 < n := by
+      dsimp [n]
+      rcases Nat.eq_zero_or_pos k' with hk0 | hkpos
+      · subst hk0
+        have hR3 : R = 3 := by omega
+        subst hR3
+        norm_num
+      · have hk1 : 2 ≤ k' + 1 := by omega
+        have hRge : k' + 2 ≤ R := by
+          have := Nat.lt_two_pow_self (n := k' + 1)
+          omega
+        have h1 : 2 * (k' + 2) ≤ (k' + 1) * R := by
+          calc 2 * (k' + 2) = 2 * (k' + 2) := rfl
+            _ ≤ (k' + 1) * (k' + 2) := Nat.mul_le_mul_right (k' + 2) hk1
+            _ ≤ (k' + 1) * R := Nat.mul_le_mul_left (k' + 1) hRge
+        omega
+    let d := exists_ternary_lift_data k' (R - 2 ^ (k' + 1)) n hb1 hb hn
+    refine ⟨d.S, ?_, ?_⟩
+    · rw [d.hScard]
+      omega
+    · have hRsplit : R = 2 ^ (k' + 1) + (R - 2 ^ (k' + 1)) := by omega
+      have hmul : R * (k' + 1) =
+          (2 ^ (k' + 1) + (R - 2 ^ (k' + 1))) * (k' + 1) := by
+        conv_lhs => rw [hRsplit]
+      have hEeq : E_seq R = E_seq (2 ^ (k' + 1) + (R - 2 ^ (k' + 1))) := by
+        conv_lhs => rw [hRsplit]
+      calc
+        R * (k' + 1) - sum_unique_roots d.S =
+            (2 ^ (k' + 1) + (R - 2 ^ (k' + 1))) * (k' + 1) -
+              sum_unique_roots d.S := by rw [hmul]
+        _ = E_seq (2 ^ (k' + 1) + (R - 2 ^ (k' + 1))) := d.hdefect
+        _ = E_seq R := hEeq.symm
 
 /-- **Exact attainment range of `E(R)` in the frozen hull.** For `k ≥ 1` and
 `R ≥ 1`, the maximum defect realized in `A(k·R,k)` equals `E_seq R` exactly up

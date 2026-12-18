@@ -48,27 +48,6 @@ lemma Hn_mono (n : ℕ) (hn : 2 ≤ n) {U U' : ℕ} (h : U ≤ U') (h2 : U' ≤ 
     have : (n - 1) * (U' + 1) = (n - 1) * U' + (n - 1) := by ring
     omega
 
-/-- Rectangle count with overlap: grid cells `(x,y)`, `x∈P₀`, `y∈P₁`, `x≠y`. -/
-private def mk2' {n : ℕ} (x y : Fin n) (hxy : x ≠ y) : ArrVertex n 2 :=
-  ⟨fun r => if r.1 = 0 then x else y, by
-    intro a b hab
-    apply Fin.ext
-    have ha : a.1 < 2 := a.2
-    have hb : b.1 < 2 := b.2
-    by_cases ha0 : a.1 = 0 <;> by_cases hb0 : b.1 = 0
-    · omega
-    · simp [ha0, hb0] at hab
-      exact False.elim (hxy hab)
-    · simp [ha0, hb0] at hab
-      exact False.elim (hxy hab.symm)
-    · omega⟩
-
-private lemma mk2'_0 {n : ℕ} (x y : Fin n) (h : x ≠ y) :
-    (mk2' x y h).1 (0 : Fin 2) = x := by simp [mk2']
-
-private lemma mk2'_1 {n : ℕ} (x y : Fin n) (h : x ≠ y) :
-    (mk2' x y h).1 (1 : Fin 2) = y := by simp [mk2']
-
 /-- Exact grid cardinality in `A(n,2)`. -/
 theorem k2_grid_card {n : ℕ} (P0 P1 : Finset (Fin n)) :
     (Finset.univ.filter (fun w : ArrVertex n 2 =>
@@ -96,9 +75,9 @@ theorem k2_grid_card {n : ℕ} (P0 P1 : Finset (Fin n)) :
       · exact h1
     · intro p hp
       simp only [Finset.mem_filter, Finset.mem_product] at hp
-      refine ⟨mk2' p.1 p.2 hp.2, ?_, ?_⟩
-      · simp [mk2'_0, mk2'_1, hp.1.1, hp.1.2]
-      · simp [mk2'_0, mk2'_1]
+      refine ⟨mk2Vert p.1 p.2 hp.2, ?_, ?_⟩
+      · simp [mk2Vert_0, mk2Vert_1, hp.1.1, hp.1.2]
+      · simp [mk2Vert_0, mk2Vert_1]
   have hdiag : ((P0 ×ˢ P1).filter (fun p => p.1 = p.2)).card = (P0 ∩ P1).card := by
     apply Finset.card_bij (fun p _ => p.1)
     · intro p hp

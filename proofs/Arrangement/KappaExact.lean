@@ -2,12 +2,13 @@ import Arrangement.HammingKappa
 import Arrangement.EventualProfile
 
 /-!
-# Exact `κ_g` at large slack, conditional on collision maximality
+# Exact `κ_g` at large slack
 
 `kappa_sandwich_large_slack` pins `κ_g` between `Φ(g+1)` and the Hamming value `H(g+1)`.
 `Φ = H` is equivalent (`eventual_hamming_exact_iff_collisions`) to the Hamming ball
-maximizing cross-collisions among maximum-defect sets (`hcol`).  Once the collision
-maximality theorem is available, `hcol` is discharged and `κ_g = H(g+1)`.
+maximizing cross-collisions among maximum-defect sets (`hcol`).  The collision
+maximality theorem `Arrangement.hamming_collision_max` (HammingCollisionMax.lean) discharges `hcol`;
+the unconditional result is `kappa_exact_closed` (KappaBinaryClosed.lean).
 -/
 
 namespace Arrangement.ExtraConnectivity

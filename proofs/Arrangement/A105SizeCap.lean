@@ -87,23 +87,6 @@ lemma exists_avoiding_two_not_mem {n k : ℕ} (s t : Fin n) (hst : s ≠ t)
   obtain ⟨w, hwW, hwB⟩ := Finset.not_subset.mp hnotsubset
   exact ⟨w, (Finset.mem_filter.mp hwW).2.1, (Finset.mem_filter.mp hwW).2.2, hwB⟩
 
-/-- Local copy of the slice/projection cardinality identity, kept here because
-this research module does not import the state-uniqueness development. -/
-lemma sliceAt_card_eq_filter_card_local {n k : ℕ}
-    (S : Finset (ArrVertex n (k + 1))) (s : Fin n) :
-    (sliceAt S s).card = (S.filter (fun v => lastSym v = s)).card := by
-  classical
-  unfold sliceAt
-  refine (Finset.card_bij (fun v _ => projLast v) ?_ ?_ ?_).symm
-  · intro v hv
-    exact Finset.mem_image.mpr ⟨v, hv, rfl⟩
-  · intro a ha b hb h
-    exact eq_of_projLast_eq_of_lastSym_eq h
-      ((Finset.mem_filter.mp ha).2.trans (Finset.mem_filter.mp hb).2.symm)
-  · intro q hq
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hq
-    exact ⟨v, hv, rfl⟩
-
 /-! ## Slice boundary of a component is charged to the fault set -/
 
 /-- For a component `C` of `A(n,k)⁻ᴸ`, the boundary of its slice at symbol `s`
@@ -149,7 +132,7 @@ lemma component_slice_boundary_le_faults {m k : ℕ}
       exact ⟨u, huF, by simp [u], by simp [u]⟩
   calc
     (sliceBoundary s (sliceAt C s)).card ≤ (sliceAt F s).card := Finset.card_le_card hsub
-    _ = (F.filter (fun v => lastSym v = s)).card := sliceAt_card_eq_filter_card_local F s
+    _ = (F.filter (fun v => lastSym v = s)).card := sliceAt_card_eq_filter_card F s
 
 /-! ## Slice partition bookkeeping -/
 

@@ -712,8 +712,6 @@ theorem A72_four_set_degree_ge3_boundary_ge_20
     (hdeg : 3 ≤ (Q.filter (fun w => arr_adjacent v w)).card) :
     20 ≤ external_neighbors Q := by
   have hdegEq := erase_union_card_deg Q v hvQ
-  -- note erase_union_card_deg needs hvQ? Actually proof used by assumption; pass hvQ explicit
-  -- fix later if needed
   let L1 := (lineFirst (v.val i0) ∩ Q).card
   let L2 := (lineSecond (v.val i1) ∩ Q).card
   have hL1le : L1 ≤ 4 := by
@@ -751,7 +749,6 @@ theorem A72_four_set_degree_ge3_boundary_ge_20
     refine ⟨v.val i1, ?_⟩
     rw [secondVals, Finset.mem_filter]
     exact ⟨Finset.mem_univ _, v, hvQ, rfl⟩
-  -- need hvQ in erase_union_card_deg; adjust lemma signature? We'll patch by passing hvQ after
   have hcase : ((firstVals Q).card = 1 ∧ (secondVals Q).card = 4) ∨
       ((firstVals Q).card = 4 ∧ (secondVals Q).card = 1) ∨
       (2 ≤ (firstVals Q).card ∧ 2 ≤ (secondVals Q).card ∧

@@ -93,24 +93,6 @@ lemma cross_collisions_restrictFinset {m k : ℕ} (s : Fin (m + 1))
   rw [← hmap]
   exact (cross_collisions_mapVertex hf hkm V hVU).symm
 
-/-- Every symbol used by a binary-cube embedding with dimension `d` is `< 2*k`. -/
-lemma embed_vertex_coord_lt_any {R n k d : ℕ}
-    (hk : d ≤ k) (hnk : k + d ≤ n)
-    {w : ArrVertex n k} (hw : w ∈ hamming_ball_subset R n k d hk hnk)
-    (i : Fin k) : w.1 i < 2 * k := by
-  unfold hamming_ball_subset at hw
-  obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hw
-  unfold embed_vertex embed_cube
-  by_cases hp : i.val < d
-  · simp only [hp, ↓reduceDIte]
-    by_cases hbit : (nat_to_cube d j) ⟨i.val, hp⟩ = true
-    · simp only [hbit, ↓reduceIte, Fin.val_mk]
-      omega
-    · simp only [hbit, Bool.false_eq_true, ↓reduceIte, Fin.val_mk]
-      omega
-  · simp only [hp, ↓reduceDIte, Fin.val_mk]
-    omega
-
 /-- The part of the slice boundary of a Hamming ball inside the full cube that
 lies in the cube is exactly the set of cube vertices of positive ball-degree
 from the initial segment. -/
@@ -214,288 +196,44 @@ theorem exists_ternary_lift_strong (k b n : ℕ)
       (∀ x ∈ S, ∀ y ∈ S, ReachIn S x y) := by
   classical
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  let R := 2 ^ (k + 1) + b
-  let t := b
-  have hpow2 : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ]; ring
-  have htpos : 1 ≤ t := by dsimp [t]; omega
-  have htle : t ≤ 2 ^ k := by dsimp [t]; omega
-  have hR_eq : R = 2 ^ (k + 1) + t := by dsimp [t, R]
-  have hnsym : 2 * k + 2 < m + 1 := by omega
-  have hnk : k + k ≤ m + 1 := by omega
+  let d := exists_ternary_lift_data k b (m + 1) hb1 hb (by omega)
+  let Q := d.Q
+  let HB := d.HB
+  let s0 := d.s0
+  let s1 := d.s1
+  let s2 := d.s2
+  have havoid0 : ∀ {w : ArrVertex (m + 1) k}, w ∈ Q → Avoids s0 w := d.havoid0
+  have havoid1 : ∀ {w : ArrVertex (m + 1) k}, w ∈ Q → Avoids s1 w := d.havoid1
+  have havoid2 : ∀ {w : ArrVertex (m + 1) k}, w ∈ HB → Avoids s2 w := d.havoid2
+  let L0 := d.L0
+  let L1 := d.L1
+  let L2 := d.L2
+  let S := d.S
+  have hs01 : s0 ≠ s1 := d.hs01
+  have hs02 : s0 ≠ s2 := d.hs02
+  have hs12 : s1 ≠ s2 := d.hs12
+  have hs0val : (s0 : Fin (m + 1)).val = 2 * k := d.hs0val
+  have hs1val : (s1 : Fin (m + 1)).val = 2 * k + 1 := d.hs1val
+  have hs2val : (s2 : Fin (m + 1)).val = 2 * k + 2 := d.hs2val
+  have hnk : k + k ≤ m + 1 := d.hnk
   have hkm : k ≤ m := by omega
-  let s0 : Fin (m + 1) := ⟨2 * k, by omega⟩
-  let s1 : Fin (m + 1) := ⟨2 * k + 1, by omega⟩
-  let s2 : Fin (m + 1) := ⟨2 * k + 2, by omega⟩
-  have hs01 : s0 ≠ s1 := by intro h; have := congrArg Fin.val h; simp [s0, s1] at this
-  have hs02 : s0 ≠ s2 := by intro h; have := congrArg Fin.val h; simp [s0, s2] at this
-  have hs12 : s1 ≠ s2 := by intro h; have := congrArg Fin.val h; simp [s1, s2] at this
-  let Q := hamming_ball_subset (2 ^ k) (m + 1) k k le_rfl hnk
-  let HB := hamming_ball_subset t (m + 1) k k le_rfl hnk
-  have hQcard : Q.card = 2 ^ k := by
-    dsimp [Q]
-    exact hamming_ball_card_fixed_d (d := k) le_rfl le_rfl hnk
-  have hHBcard : HB.card = t := by
-    dsimp [HB]
-    exact hamming_ball_card_fixed_d (d := k) htle le_rfl hnk
-  have havoid : ∀ (s : Fin (m + 1)), (∀ i : Fin k, s.val = 2 * k ∨ s.val = 2 * k + 1 ∨ s.val = 2 * k + 2) →
-      ∀ {w : ArrVertex (m + 1) k}, w ∈ Q → Avoids s w := by
-    intro s hs w hw i
-    have hlt := embed_vertex_coord_lt_any (R := 2 ^ k) (d := k) le_rfl hnk hw i
-    dsimp [Avoids]
-    rcases hs i with h | h | h <;> omega
-  have havoid0 : ∀ {w : ArrVertex (m + 1) k}, w ∈ Q → Avoids s0 w := fun hw =>
-    havoid s0 (by intro _; left; rfl) hw
-  have havoid1 : ∀ {w : ArrVertex (m + 1) k}, w ∈ Q → Avoids s1 w := fun hw =>
-    havoid s1 (by intro _; right; left; rfl) hw
-  have havoid2 : ∀ {w : ArrVertex (m + 1) k}, w ∈ HB → Avoids s2 w := by
-    intro w hw i
-    have hlt : w.1 i < 2 * k := by
-      dsimp only [HB] at hw
-      exact embed_vertex_coord_lt_any (R := t) (d := k) le_rfl hnk hw i
-    intro heq
-    have hv := congrArg Fin.val heq
-    have hs2v : (s2 : Fin (m + 1)).val = 2 * k + 2 := rfl
-    omega
-  let L0 : Finset (ArrVertex (m + 1) (k + 1)) :=
-    Q.attach.image (fun w => appendLast w.1 s0 (havoid0 w.2))
-  let L1 : Finset (ArrVertex (m + 1) (k + 1)) :=
-    Q.attach.image (fun w => appendLast w.1 s1 (havoid1 w.2))
-  let L2 : Finset (ArrVertex (m + 1) (k + 1)) :=
-    HB.attach.image (fun w => appendLast w.1 s2 (havoid2 w.2))
-  let S : Finset (ArrVertex (m + 1) (k + 1)) := L0 ∪ L1 ∪ L2
-  have hL0card : L0.card = Q.card := by
-    dsimp [L0]
-    rw [Finset.card_image_of_injective _ (by
-      intro a b hab
-      apply Subtype.ext
-      have := congrArg projLast hab
-      simpa using this)]
-    exact Finset.card_attach
-  have hL1card : L1.card = Q.card := by
-    dsimp [L1]
-    rw [Finset.card_image_of_injective _ (by
-      intro a b hab
-      apply Subtype.ext
-      have := congrArg projLast hab
-      simpa using this)]
-    exact Finset.card_attach
-  have hL2card : L2.card = HB.card := by
-    dsimp [L2]
-    rw [Finset.card_image_of_injective _ (by
-      intro a b hab
-      apply Subtype.ext
-      have := congrArg projLast hab
-      simpa using this)]
-    exact Finset.card_attach
-  have hL0last : ∀ v ∈ L0, lastSym v = s0 := by
-    intro v hv
-    dsimp [L0] at hv
-    obtain ⟨w, -, rfl⟩ := Finset.mem_image.mp hv
-    simp
-  have hL1last : ∀ v ∈ L1, lastSym v = s1 := by
-    intro v hv
-    dsimp [L1] at hv
-    obtain ⟨w, -, rfl⟩ := Finset.mem_image.mp hv
-    simp
-  have hL2last : ∀ v ∈ L2, lastSym v = s2 := by
-    intro v hv
-    dsimp [L2] at hv
-    obtain ⟨w, -, rfl⟩ := Finset.mem_image.mp hv
-    simp
-  have hdisj01 : Disjoint L0 L1 := by
-    rw [Finset.disjoint_left]
-    intro v hv0 hv1
-    have h0 := hL0last v hv0
-    have h1 := hL1last v hv1
-    exact hs01 (h0.symm.trans h1)
-  have hdisj02 : Disjoint L0 L2 := by
-    rw [Finset.disjoint_left]
-    intro v hv0 hv2
-    exact hs02 ((hL0last v hv0).symm.trans (hL2last v hv2))
-  have hdisj12 : Disjoint L1 L2 := by
-    rw [Finset.disjoint_left]
-    intro v hv1 hv2
-    exact hs12 ((hL1last v hv1).symm.trans (hL2last v hv2))
-  have hdisj012 : Disjoint (L0 ∪ L1) L2 := by
-    rw [Finset.disjoint_left]
-    intro v hv hv2
-    rcases Finset.mem_union.mp hv with h0 | h1
-    · exact (Finset.disjoint_left.mp hdisj02) h0 hv2
-    · exact (Finset.disjoint_left.mp hdisj12) h1 hv2
-  have hScard : S.card = R := by
-    dsimp [S]
-    rw [Finset.card_union_of_disjoint hdisj012,
-      Finset.card_union_of_disjoint hdisj01, hL0card, hL1card, hL2card,
-      hQcard, hHBcard]
-    omega
-  -- projection pool of S is Q
-  have hprojS : projectionPool S = Q := by
-    ext w
-    rw [mem_projectionPool]
-    constructor
-    · rintro ⟨v, hvS, rfl⟩
-      dsimp [S] at hvS
-      rcases Finset.mem_union.mp hvS with hv01 | hv2
-      · rcases Finset.mem_union.mp hv01 with hv0 | hv1
-        · dsimp [L0] at hv0
-          obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv0
-          simpa only [projLast_appendLast] using u.2
-        · dsimp [L1] at hv1
-          obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv1
-          simpa only [projLast_appendLast] using u.2
-      · dsimp [L2] at hv2
-        obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv2
-        have hsub : HB ⊆ Q := by
-          dsimp [HB, Q]
-          intro x hx
-          unfold hamming_ball_subset at hx ⊢
-          obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
-          exact Finset.mem_image.mpr ⟨j, by
-            rw [Finset.mem_range] at hj ⊢; omega, rfl⟩
-        simpa using hsub u.2
-    · intro hwQ
-      refine ⟨appendLast w s0 (havoid0 hwQ), ?_, by simp⟩
-      dsimp [S]
-      rw [Finset.mem_union]
-      left
-      rw [Finset.mem_union]
-      left
-      dsimp [L0]
-      exact Finset.mem_image.mpr ⟨⟨w, hwQ⟩, Finset.mem_attach _ _, rfl⟩
-  -- slice characterisations
-  have hslice0 : sliceAt S s0 = Q := by
-    ext w
-    rw [mem_sliceAt]
-    constructor
-    · rintro ⟨v, hvS, hvlast, hvproj⟩
-      dsimp [S] at hvS
-      rcases Finset.mem_union.mp hvS with hv01 | hv2
-      · rcases Finset.mem_union.mp hv01 with hv0 | hv1
-        · dsimp [L0] at hv0
-          obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv0
-          simp at hvproj
-          subst hvproj
-          exact u.2
-        · exfalso; exact hs01 (hvlast.symm.trans (hL1last v hv1))
-      · exfalso; exact hs02 (hvlast.symm.trans (hL2last v hv2))
-    · intro hwQ
-      refine ⟨appendLast w s0 (havoid0 hwQ), ?_, by simp, by simp⟩
-      dsimp [S]
-      rw [Finset.mem_union]
-      left
-      rw [Finset.mem_union]
-      left
-      dsimp [L0]
-      exact Finset.mem_image.mpr ⟨⟨w, hwQ⟩, Finset.mem_attach _ _, rfl⟩
-  have hslice1 : sliceAt S s1 = Q := by
-    ext w
-    rw [mem_sliceAt]
-    constructor
-    · rintro ⟨v, hvS, hvlast, hvproj⟩
-      dsimp [S] at hvS
-      rcases Finset.mem_union.mp hvS with hv01 | hv2
-      · rcases Finset.mem_union.mp hv01 with hv0 | hv1
-        · exfalso; exact hs01 ((hL0last v hv0).symm.trans hvlast)
-        · dsimp [L1] at hv1
-          obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv1
-          simp at hvproj
-          subst hvproj
-          exact u.2
-      · exfalso; exact hs12 (hvlast.symm.trans (hL2last v hv2))
-    · intro hwQ
-      refine ⟨appendLast w s1 (havoid1 hwQ), ?_, by simp, by simp⟩
-      dsimp [S]
-      rw [Finset.mem_union]
-      left
-      rw [Finset.mem_union]
-      right
-      dsimp [L1]
-      exact Finset.mem_image.mpr ⟨⟨w, hwQ⟩, Finset.mem_attach _ _, rfl⟩
-  have hslice2 : sliceAt S s2 = HB := by
-    ext w
-    rw [mem_sliceAt]
-    constructor
-    · rintro ⟨v, hvS, hvlast, hvproj⟩
-      dsimp [S] at hvS
-      rcases Finset.mem_union.mp hvS with hv01 | hv2
-      · rcases Finset.mem_union.mp hv01 with hv0 | hv1
-        · exfalso; exact hs02 ((hL0last v hv0).symm.trans hvlast)
-        · exfalso; exact hs12 ((hL1last v hv1).symm.trans hvlast)
-      · dsimp [L2] at hv2
-        obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv2
-        simp at hvproj
-        subst hvproj
-        exact u.2
-    · intro hwHB
-      refine ⟨appendLast w s2 (havoid2 hwHB), ?_, by simp, by simp⟩
-      dsimp [S]
-      rw [Finset.mem_union]
-      right
-      dsimp [L2]
-      exact Finset.mem_image.mpr ⟨⟨w, hwHB⟩, Finset.mem_attach _ _, rfl⟩
+  have hQcard : Q.card = 2 ^ k := d.hQcard
+  have hHBcard : HB.card = b := d.hHBcard
+  have hQeq : Q = hamming_ball_subset (2 ^ k) (m + 1) k k le_rfl d.hnk := d.hQeq
+  have hHBeq : HB = hamming_ball_subset b (m + 1) k k le_rfl d.hnk := d.hHBeq
+  have hSdef : S = L0 ∪ L1 ∪ L2 := d.hSdef
+  have hScard' : S.card = 2 ^ (k + 1) + b := d.hScard
+  have hprojS : projectionPool S = Q := d.hprojS
+  have hslice0 : sliceAt S s0 = Q := d.hslice0
+  have hslice1 : sliceAt S s1 = Q := d.hslice1
+  have hslice2 : sliceAt S s2 = HB := d.hslice2
   have hslice_other : ∀ s : Fin (m + 1), s ≠ s0 → s ≠ s1 → s ≠ s2 →
-      sliceAt S s = ∅ := by
-    intro s hs0 hs1 hs2
-    ext w
-    simp only [Finset.notMem_empty, iff_false]
-    intro hw
-    rw [mem_sliceAt] at hw
-    obtain ⟨v, hvS, hvlast, -⟩ := hw
-    dsimp [S] at hvS
-    rcases Finset.mem_union.mp hvS with hv01 | hv2
-    · rcases Finset.mem_union.mp hv01 with hv0 | hv1
-      · exact hs0 (hvlast.symm.trans (hL0last v hv0))
-      · exact hs1 (hvlast.symm.trans (hL1last v hv1))
-    · exact hs2 (hvlast.symm.trans (hL2last v hv2))
-  have hsumSlices : ∑ s : Fin (m + 1), sum_unique_roots (sliceAt S s) =
-      sum_unique_roots Q + sum_unique_roots Q + sum_unique_roots HB := by
-    let T : Finset (Fin (m + 1)) := {s0, s1, s2}
-    have hzero : ∀ s ∈ (Finset.univ : Finset (Fin (m + 1))), s ∉ T →
-        sum_unique_roots (sliceAt S s) = 0 := by
-      intro s _ hsnot
-      simp only [T, Finset.mem_insert, Finset.mem_singleton, not_or] at hsnot
-      obtain ⟨hs0, hs1, hs2⟩ := hsnot
-      rw [hslice_other s hs0 hs1 hs2]
-      simp [sum_unique_roots, unique_roots]
-    have hsub := Finset.sum_subset (Finset.subset_univ T) hzero
-    refine hsub.symm.trans ?_
-    have hsumT : ∑ x ∈ T, sum_unique_roots (sliceAt S x) =
-        sum_unique_roots Q + sum_unique_roots Q + sum_unique_roots HB := by
-      dsimp [T]
-      rw [Finset.sum_insert (by simp [hs01, hs02])]
-      rw [Finset.sum_insert (by simp [hs12])]
-      rw [Finset.sum_singleton, hslice0, hslice1, hslice2]
-      omega
-    exact hsumT
-  have hrootSlice := sum_unique_roots_slice S
-  rw [hprojS, hsumSlices] at hrootSlice
-  have hrootsQ : sum_unique_roots Q + E_seq (2 ^ k) = (2 ^ k) * k := by
-    dsimp [Q]
-    exact hb_sum_unique_roots_fixed_d (2 ^ k) le_rfl le_rfl hnk
-  have hrootsHB : sum_unique_roots HB + E_seq t = t * k := by
-    dsimp [HB]
-    exact hb_sum_unique_roots_fixed_d t htle le_rfl hnk
-  have hE : E_seq R = 2 * E_seq (2 ^ k) + 2 ^ k + E_seq t + t := by
-    have h1 : E_seq (2 ^ (k + 1)) = 2 * E_seq (2 ^ k) + 2 ^ k := by
-      have := E_two_pow_succ k
-      simpa using this
-    have h2 : E_seq (2 ^ (k + 1) + t) =
-        E_seq (2 ^ (k + 1)) + E_seq t + t := by
-      apply E_two_pow_add' (k + 1) t
-      omega
-    rw [hR_eq, h2, h1]
-  have hdefS : R * (k + 1) - sum_unique_roots S = E_seq R := by
-    rw [hE]
-    have hRmul : R * (k + 1) =
-        2 * (2 ^ k * k) + 2 * 2 ^ k + t * k + t := by
-      rw [hR_eq, hpow2]
-      ring
-    rw [hRmul, hrootSlice, hQcard]
-    omega
-  have hScard' : S.card = 2 ^ (k + 1) + b := by simpa [R] using hScard
-  have hdefS' : (2 ^ (k + 1) + b) * (k + 1) - sum_unique_roots S =
-      E_seq (2 ^ (k + 1) + b) := by simpa [R] using hdefS
-  refine ⟨S, hScard', hdefS', ?_, ?_, ?_⟩
+      sliceAt S s = ∅ := d.hslice_other
+  have hL0last : ∀ v ∈ L0, lastSym v = s0 := d.hL0last
+  have hL1last : ∀ v ∈ L1, lastSym v = s1 := d.hL1last
+  have hL2last : ∀ v ∈ L2, lastSym v = s2 := d.hL2last
+  have hHBQ : HB ⊆ Q := d.hHBsubsetQ
+  refine ⟨S, hScard', d.hdefect, ?_, ?_, ?_⟩
 
   · -- exact cross-collision count
     have hzero_set : ∀ s : Fin (m + 1), s ∉ ({s0, s1, s2} : Finset (Fin (m + 1))) →
@@ -535,7 +273,7 @@ theorem exists_ternary_lift_strong (k b n : ℕ)
           (fun j => 1 ≤ ball_deg (2 ^ k) k j) = ∅ := by simp
       have hsum0 : (∑ j ∈ Finset.Ico (2 ^ k) (2 ^ k),
           ball_deg (2 ^ k) k j) = 0 := by simp
-      dsimp only [Q]
+      rw [hQeq]
       rw [h0, hsum0] at hbq
       simpa using hbq
     have hD0X : cross_collisions (restrictFinset s0 (sliceAt S s0)
@@ -559,11 +297,17 @@ theorem exists_ternary_lift_strong (k b n : ℕ)
     have hB1 : (sliceBoundary s1 (sliceAt S s1) ∩ projectionPool S).card = 0 := by
       rw [hslice1, hprojS]
       exact mdc_card_sliceBoundary_inter_self_zero s1 Q
-    have havQ2 : ∀ w ∈ Q, Avoids s2 w := fun w hw =>
-      havoid s2 (by intro _; right; right; rfl) hw
+    have havQ2 : ∀ w ∈ Q, Avoids s2 w := by
+      intro w hw i heq
+      have hwQ : w ∈ hamming_ball_subset (2 ^ k) (m + 1) k k le_rfl hnk := by
+        rwa [hQeq] at hw
+      have hlt := embed_vertex_coord_lt_any (R := 2 ^ k) (d := k)
+        le_rfl hnk hwQ i
+      have hv := congrArg Fin.val heq
+      omega
     have hB2 : (sliceBoundary s2 (sliceAt S s2) ∩ projectionPool S).card =
         ((Finset.Ico b (2 ^ k)).filter (fun j => 1 ≤ ball_deg b k j)).card := by
-      rw [hslice2, hprojS]
+      rw [hslice2, hprojS, hHBeq, hQeq]
       exact card_sliceBoundary_hamming_ball_cube (m := m) (k := k) (b := b)
         (s := s2) hnk hb havQ2 (fun q hq => havoid2 hq)
     have hbridge := cross_collisions_eq_cube_sum (n := m + 1) (k := k)
@@ -576,7 +320,8 @@ theorem exists_ternary_lift_strong (k b n : ℕ)
       have html : cross_collisions HB +
           ((Finset.Ico b (2 ^ k)).filter (fun j => 1 ≤ ball_deg b k j)).card =
           ∑ j ∈ Finset.Ico b (2 ^ k), ball_deg b k j := by
-        simpa [HB] using hbridge
+        rw [hHBeq]
+        exact hbridge
       have hsum' : (∑ j ∈ Finset.Ico b (2 ^ k), ball_deg b k j) + 2 * E_seq b =
           k * b := by
         rw [Nat.mul_comm k b]
@@ -594,37 +339,43 @@ theorem exists_ternary_lift_strong (k b n : ℕ)
   · -- symbol support bound
     have hsym_lt : ∀ v ∈ S, ∀ p : Fin (k + 1), (v.1 p).val < 2 * k + 3 := by
       intro v hv p
-      dsimp [S] at hv
+      rw [hSdef] at hv
       rcases Finset.mem_union.mp hv with hv01 | hv2
       · rcases Finset.mem_union.mp hv01 with hv0 | hv1
-        · dsimp [L0] at hv0
-          obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv0
+        · obtain ⟨u, hu, rfl⟩ := d.hexL0 hv0
           induction p using Fin.lastCases with
           | last =>
-              simp [appendLast, s0]
+              simp [appendLast, d.hs0val]
           | cast i =>
+              have huQ : u ∈ hamming_ball_subset (2 ^ k) (m + 1) k k le_rfl hnk := by
+                rw [d.hQeq] at hu
+                exact hu
               have hlt := embed_vertex_coord_lt_any (R := 2 ^ k) (d := k)
-                le_rfl hnk u.2 i
+                le_rfl hnk huQ i
               simp only [appendLast, Fin.lastCases_castSucc]
               omega
-        · dsimp [L1] at hv1
-          obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv1
+        · obtain ⟨u, hu, rfl⟩ := d.hexL1 hv1
           induction p using Fin.lastCases with
           | last =>
-              simp [appendLast, s1]
+              simp [appendLast, d.hs1val]
           | cast i =>
+              have huQ : u ∈ hamming_ball_subset (2 ^ k) (m + 1) k k le_rfl hnk := by
+                rw [d.hQeq] at hu
+                exact hu
               have hlt := embed_vertex_coord_lt_any (R := 2 ^ k) (d := k)
-                le_rfl hnk u.2 i
+                le_rfl hnk huQ i
               simp only [appendLast, Fin.lastCases_castSucc]
               omega
-      · dsimp [L2] at hv2
-        obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hv2
+      · obtain ⟨u, hu, rfl⟩ := d.hexL2 hv2
+        have huQ' : u ∈ Q := hHBQ hu
+        have huQ : u ∈ hamming_ball_subset (2 ^ k) (m + 1) k k le_rfl hnk := by
+          rwa [hQeq] at huQ'
         induction p using Fin.lastCases with
         | last =>
-            simp [appendLast, s2]
+            simp [appendLast, d.hs2val]
         | cast i =>
-            have hlt := embed_vertex_coord_lt_any (R := t) (d := k)
-              le_rfl hnk u.2 i
+            have hlt := embed_vertex_coord_lt_any (R := 2 ^ k) (d := k)
+              le_rfl hnk huQ i
             simp only [appendLast, Fin.lastCases_castSucc]
             omega
     have hsub : ∀ s ∈ ExtraConnectivity.usedSyms S, s.val < 2 * k + 3 := by
@@ -642,64 +393,33 @@ theorem exists_ternary_lift_strong (k b n : ℕ)
       _ = 2 * k + 3 := Finset.card_range _
 
   · -- connectedness of the ternary lift
-    have hHBQ : HB ⊆ Q := by
-      dsimp [HB, Q]
-      intro x hx
-      unfold hamming_ball_subset at hx ⊢
-      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
-      exact Finset.mem_image.mpr ⟨j, by
-        rw [Finset.mem_range] at hj ⊢; omega, rfl⟩
     have memL0 : ∀ w (hw : w ∈ Q),
-        appendLast w s0 (havoid0 hw) ∈ L0 := by
-      intro w hw
-      dsimp [L0]
-      exact Finset.mem_image.mpr
-        ⟨⟨w, hw⟩, Finset.mem_attach _ _, rfl⟩
+        appendLast w s0 (havoid0 hw) ∈ L0 := d.hmemL0
     have memL1 : ∀ w (hw : w ∈ Q),
-        appendLast w s1 (havoid1 hw) ∈ L1 := by
-      intro w hw
-      dsimp [L1]
-      exact Finset.mem_image.mpr
-        ⟨⟨w, hw⟩, Finset.mem_attach _ _, rfl⟩
+        appendLast w s1 (havoid1 hw) ∈ L1 := d.hmemL1
     have memL2 : ∀ w (hw : w ∈ HB),
-        appendLast w s2 (havoid2 hw) ∈ L2 := by
-      intro w hw
-      dsimp [L2]
-      exact Finset.mem_image.mpr
-        ⟨⟨w, hw⟩, Finset.mem_attach _ _, rfl⟩
+        appendLast w s2 (havoid2 hw) ∈ L2 := d.hmemL2
     have memL0_S : ∀ w (hw : w ∈ Q),
         appendLast w s0 (havoid0 hw) ∈ S := by
       intro w hw
-      dsimp [S]
+      rw [hSdef]
       exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr (Or.inl (memL0 w hw))))
     have memL1_S : ∀ w (hw : w ∈ Q),
         appendLast w s1 (havoid1 hw) ∈ S := by
       intro w hw
-      dsimp [S]
+      rw [hSdef]
       exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr (Or.inr (memL1 w hw))))
     have memL2_S : ∀ w (hw : w ∈ HB),
         appendLast w s2 (havoid2 hw) ∈ S := by
       intro w hw
-      dsimp [S]
+      rw [hSdef]
       exact Finset.mem_union.mpr (Or.inr (memL2 w hw))
     have exists_mem_L0 : ∀ {x}, x ∈ L0 →
-        ∃ w, ∃ hw : w ∈ Q, appendLast w s0 (havoid0 hw) = x := by
-      intro x hx
-      dsimp [L0] at hx
-      obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hx
-      exact ⟨u.1, u.2, rfl⟩
+        ∃ w, ∃ hw : w ∈ Q, appendLast w s0 (havoid0 hw) = x := d.hexL0
     have exists_mem_L1 : ∀ {x}, x ∈ L1 →
-        ∃ w, ∃ hw : w ∈ Q, appendLast w s1 (havoid1 hw) = x := by
-      intro x hx
-      dsimp [L1] at hx
-      obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hx
-      exact ⟨u.1, u.2, rfl⟩
+        ∃ w, ∃ hw : w ∈ Q, appendLast w s1 (havoid1 hw) = x := d.hexL1
     have exists_mem_L2 : ∀ {x}, x ∈ L2 →
-        ∃ w, ∃ hw : w ∈ HB, appendLast w s2 (havoid2 hw) = x := by
-      intro x hx
-      dsimp [L2] at hx
-      obtain ⟨u, -, rfl⟩ := Finset.mem_image.mp hx
-      exact ⟨u.1, u.2, rfl⟩
+        ∃ w, ∃ hw : w ∈ HB, appendLast w s2 (havoid2 hw) = x := d.hexL2
     -- lifting a path in `Q` along a fixed avoided symbol
     have lift_reach : ∀ (s : Fin (m + 1)) (hav : ∀ w ∈ Q, Avoids s w)
         (hS : ∀ w (hw : w ∈ Q), appendLast w s (hav w hw) ∈ S),
@@ -735,7 +455,7 @@ theorem exists_ternary_lift_strong (k b n : ℕ)
     have hzS : z ∈ S := memL0_S wbase hwbase
     have to_z : ∀ x ∈ S, ReachIn S x z := by
       intro x hx
-      dsimp [S] at hx
+      rw [hSdef] at hx
       rcases Finset.mem_union.mp hx with hx01 | hx2
       · rcases Finset.mem_union.mp hx01 with hx0 | hx1
         · obtain ⟨a, ha, rfl⟩ := exists_mem_L0 hx0

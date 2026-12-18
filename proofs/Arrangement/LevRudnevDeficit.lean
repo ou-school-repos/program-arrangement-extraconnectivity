@@ -38,7 +38,7 @@ theorem sigma_le_max_add_sum {n k : ℕ} (S : Finset (ArrVertex n (k + 1))) (s0 
     (fun x hx => by
       obtain ⟨s, _, rfl⟩ := List.mem_map.mp hx
       exact hmax s)
-  rw [hsum, Nat.add_sub_cancel, hL, List.map_map, Finset.sum_map_toList] at hT
+  rw [hsum, hL, List.map_map, Finset.sum_map_toList] at hT
   exact hT
 
 /-- **All-volume deficit decomposition.** With `M` the largest slice, `P` the

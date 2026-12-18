@@ -118,11 +118,13 @@ Items 1–4, 6, 7 are **general theory** (Part I); 5 and 8 are finite instances
 8. **Star–slice crossover** at `A(10,5)`: 300 vs 298 (§9), and **failure of
    geometric compression** in `A(4,2)`: 5 → 7 (§10).
 9. **Paper-level claims** (fracture gap, A000788 asymptotics, conjectures)
-   stated as unasserted `Prop`s with a status table (`PaperLevel`).
+   stated as `Prop`s with a status table (`PaperLevel`); the power-of-two
+   fracture gap is proved in Lean and re-exported as
+   `power_of_two_fracture_gap_holds`.
 10. **Conditional theorems** (Part III): `d`-boxes have zero cross-collisions
     (proved), and a power-of-two ladder giving the exact profile at `R = 2^d`
-    once the alphabet slack exceeds `R² − R`, *assuming*
-    `PowerOfTwoFractureGap`.
+    once the alphabet slack exceeds `R² − R`; the gap-free form is
+    `power_of_two_ladder_unconditional`.
 -/
 
 namespace Arrangement.Claims
@@ -1100,11 +1102,11 @@ namespace Conditional
 
 open PaperLevel
 
-/-- **Power-of-two ladder (conditional).** Assume the power-of-two fracture gap
-(`PowerOfTwoFractureGap`, paper-proved, not yet in Lean). If `B` is a `d`-box with
-`2^d` vertices and the alphabet slack satisfies
-`R² − R < max(1, d−1)·(n−k+1)` for `R = 2^d`, then `B` minimizes the boundary over all `2^d`-sets and
-`Φ + (n−k+1)·E(2^d) = R·k·(n−k)`. -/
+/-- **Power-of-two ladder (conditional).** This is the conditional form of the
+ladder: the fracture gap hypothesis `PowerOfTwoFractureGap` is already proved
+in Lean (`Arrangement.power_of_two_fracture_gap`, re-exported as
+`power_of_two_fracture_gap_holds`), and `power_of_two_ladder_unconditional`
+records the hypothesis-free statement. -/
 theorem power_of_two_ladder (hgap : PowerOfTwoFractureGap)
     {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
     (hB : IsBox d B) (hcard : B.card = 2 ^ d)
@@ -1113,60 +1115,8 @@ theorem power_of_two_ladder (hgap : PowerOfTwoFractureGap)
         external_neighbors B ≤ external_neighbors S) ∧
       boundary_profile (2 ^ d) n k = external_neighbors B ∧
       boundary_profile (2 ^ d) n k + (n - k + 1) * E_seq (2 ^ d) =
-        2 ^ d * k * (n - k) := by
-  have hBdef : defect B = E_seq (2 ^ d) := ((hgap n k d B hcard).1).2 hB
-  have hBid := score_identity B hcard hnk
-  have hX0 := IsBox.cross_collisions_eq_zero hB
-  have hBdef' : 2 ^ d * k - sum_unique_roots B = E_seq (2 ^ d) := by
-    unfold defect at hBdef
-    rwa [hcard] at hBdef
-  have hmin : ∀ S : Finset (ArrVertex n k), S.card = 2 ^ d →
-      external_neighbors B ≤ external_neighbors S := by
-    intro S hS
-    have hSid := score_identity S hS hnk
-    have hXS := cross_collision_bound_factor_one S
-    rw [hS] at hXS
-    by_cases hbox : IsBox d S
-    · have hSdef : defect S = E_seq (2 ^ d) := ((hgap n k d S hS).1).2 hbox
-      have hSX0 := IsBox.cross_collisions_eq_zero hbox
-      have hSdef' : 2 ^ d * k - sum_unique_roots S = E_seq (2 ^ d) := by
-        unfold defect at hSdef
-        rwa [hS] at hSdef
-      rw [hSdef', hSX0] at hSid
-      rw [hBdef', hX0] at hBid
-      omega
-    · have hgp := (hgap n k d S hS).2 hbox
-      have hne : 2 ^ d * k - sum_unique_roots S ≠ E_seq (2 ^ d) := by
-        intro h
-        apply hbox
-        refine ((hgap n k d S hS).1).1 ?_
-        unfold defect
-        rwa [hS]
-      have hlow := defect_bound (2 ^ d) S hS
-      have hgp' : (2 ^ d * k - sum_unique_roots S) + max 1 (d - 1) ≤
-          E_seq (2 ^ d) := by
-        unfold defect at hgp
-        rw [hS] at hgp
-        omega
-      rw [hBdef', hX0] at hBid
-      have hmul : (n - k + 1) * ((2 ^ d * k - sum_unique_roots S) + max 1 (d - 1)) ≤
-          (n - k + 1) * E_seq (2 ^ d) := Nat.mul_le_mul_left _ hgp'
-      have hexp : (n - k + 1) * ((2 ^ d * k - sum_unique_roots S) + max 1 (d - 1)) =
-          (n - k + 1) * (2 ^ d * k - sum_unique_roots S) +
-            (n - k + 1) * max 1 (d - 1) := by ring
-      have hcomm : (n - k + 1) * max 1 (d - 1) = max 1 (d - 1) * (n - k + 1) := by
-        ring
-      omega
-  have hex : ∃ V : Finset (ArrVertex n k), V.card = 2 ^ d := ⟨B, hcard⟩
-  have hprof : boundary_profile (2 ^ d) n k = external_neighbors B := by
-    apply le_antisymm (boundary_profile_le B hcard)
-    obtain ⟨S, hS, hSeq⟩ := boundary_profile_attained hex
-    rw [← hSeq]
-    exact hmin S hS
-  refine ⟨hmin, hprof, ?_⟩
-  rw [hprof]
-  rw [hBdef', hX0] at hBid
-  omega
+        2 ^ d * k * (n - k) :=
+  Arrangement.Claims.power_of_two_ladder hgap hnk hB hcard hslack
 
 end Conditional
 
@@ -1327,15 +1277,17 @@ theorem two_mul_collisionMax_top_le {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
   Arrangement.two_mul_collisionMax_top_le hK hR
 
 /-- **Root-pair slope upper bound**, `O(R^(2-2/K))`; see
-`slope_linear_upper_bound` for the linear one. -/
+`slope_linear_upper_bound` for the linear one. This is a compatibility alias of
+`slopeThreshold_fixedK_upper`. -/
 theorem slope_upper_bound {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     slopeThreshold K R ≤ (sigma K R ^ 2 + 2 * sigma K R + cube K R + 1) / 2 :=
-  Arrangement.slope_upper_bound hK hR
+  slopeThreshold_fixedK_upper hK hR
 
-/-- **Universal diagonal slope lower bound** in terms of the cube-order defect. -/
+/-- **Universal diagonal slope lower bound** in terms of the cube-order defect.
+This is a compatibility alias of `slopeThreshold_fixedK_lower`. -/
 theorem slope_lower_bound {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
     2 * (R * R - R) ≤ sigma K R ^ 2 + 2 * (slopeThreshold K R * cube K R) :=
-  Arrangement.slope_lower_bound hK hR
+  slopeThreshold_fixedK_lower hK hR
 
 /-- **Small-deficit overlap bound**: the vertices reached through two given
 coordinates number at most `4|W| + Δ²`, with `Δ = U(W) - σ_K(|W|)`. -/

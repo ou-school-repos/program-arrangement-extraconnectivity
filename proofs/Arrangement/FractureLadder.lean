@@ -14,10 +14,12 @@ namespace Arrangement.Claims
 
 open PaperLevel
 
-/-- **Power-of-two ladder.** For `n − k + 1` large against `R² − R`, a `d`-box of size
-`2^d` minimizes the boundary among all `2^d`-sets, and
-`Φ + (n−k+1)·E(2^d) = R·k·(n−k)`. No hypotheses beyond the slack. -/
-theorem power_of_two_ladder_unconditional
+/-- **Power-of-two ladder (conditional on the fracture gap).** Assuming
+`PowerOfTwoFractureGap`, if `B` is a `d`-box with `2^d` vertices and the
+alphabet slack satisfies `R² − R < max(1, d−1)·(n−k+1)` for `R = 2^d`, then
+`B` minimizes the boundary over all `2^d`-sets and
+`Φ + (n−k+1)·E(2^d) = R·k·(n−k)`. -/
+theorem power_of_two_ladder (hgap : PowerOfTwoFractureGap)
     {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
     (hB : IsBox d B) (hcard : B.card = 2 ^ d)
     (hslack : 2 ^ d * 2 ^ d - 2 ^ d < max 1 (d - 1) * (n - k + 1)) :
@@ -26,7 +28,6 @@ theorem power_of_two_ladder_unconditional
       boundary_profile (2 ^ d) n k = external_neighbors B ∧
       boundary_profile (2 ^ d) n k + (n - k + 1) * E_seq (2 ^ d) =
         2 ^ d * k * (n - k) := by
-  have hgap : PowerOfTwoFractureGap := Arrangement.power_of_two_fracture_gap
   have hBdef : defect B = E_seq (2 ^ d) := ((hgap n k d B hcard).1).2 hB
   have hBid := _root_.Arrangement.score_identity B hcard hnk
   have hX0 := Conditional.IsBox.cross_collisions_eq_zero hB
@@ -80,5 +81,19 @@ theorem power_of_two_ladder_unconditional
   rw [hprof]
   rw [hBdef', hX0] at hBid
   omega
+
+/-- **Power-of-two ladder, unconditionally.** The fracture gap is discharged by
+`Arrangement.power_of_two_fracture_gap`, so the ladder holds with no assumption
+beyond the slack. -/
+theorem power_of_two_ladder_unconditional
+    {n k d : ℕ} (hnk : k ≤ n) {B : Finset (ArrVertex n k)}
+    (hB : IsBox d B) (hcard : B.card = 2 ^ d)
+    (hslack : 2 ^ d * 2 ^ d - 2 ^ d < max 1 (d - 1) * (n - k + 1)) :
+    (∀ S : Finset (ArrVertex n k), S.card = 2 ^ d →
+        external_neighbors B ≤ external_neighbors S) ∧
+      boundary_profile (2 ^ d) n k = external_neighbors B ∧
+      boundary_profile (2 ^ d) n k + (n - k + 1) * E_seq (2 ^ d) =
+        2 ^ d * k * (n - k) :=
+  power_of_two_ladder Arrangement.power_of_two_fracture_gap hnk hB hcard hslack
 
 end Arrangement.Claims

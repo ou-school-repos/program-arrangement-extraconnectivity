@@ -13,7 +13,8 @@ namespace Arrangement
 
 open Finset
 
-private def mk2 {n : ℕ} (x y : Fin n) (hxy : x ≠ y) : ArrVertex n 2 :=
+/-- Vertex of `A(n,2)` with the given two coordinates. -/
+def mk2Vert {n : ℕ} (x y : Fin n) (hxy : x ≠ y) : ArrVertex n 2 :=
   ⟨fun r => if r.1 = 0 then x else y, by
     intro a b hab
     apply Fin.ext
@@ -27,10 +28,16 @@ private def mk2 {n : ℕ} (x y : Fin n) (hxy : x ≠ y) : ArrVertex n 2 :=
       exact False.elim (hxy hab.symm)
     · omega⟩
 
+lemma mk2Vert_0 {n : ℕ} (x y : Fin n) (h : x ≠ y) :
+    (mk2Vert x y h).1 (0 : Fin 2) = x := by simp [mk2Vert]
+
+lemma mk2Vert_1 {n : ℕ} (x y : Fin n) (h : x ≠ y) :
+    (mk2Vert x y h).1 (1 : Fin 2) = y := by simp [mk2Vert]
+
 /-- Vertex of the `a × b` rectangle: first symbol `i < a`, second `a + j`. -/
 private def boxV (R a b : ℕ) (hab : a + b ≤ 2 * R) (q : Fin a × Fin b) :
     ArrVertex (2 * R) 2 :=
-  mk2 ⟨q.1.1, by have := q.1.2; omega⟩ ⟨a + q.2.1, by have := q.2.2; omega⟩
+  mk2Vert ⟨q.1.1, by have := q.1.2; omega⟩ ⟨a + q.2.1, by have := q.2.2; omega⟩
     (by
       intro h
       have := congrArg Fin.val h
@@ -40,11 +47,11 @@ private def boxV (R a b : ℕ) (hab : a + b ≤ 2 * R) (q : Fin a × Fin b) :
 
 private lemma boxV_p0 (R a b : ℕ) (hab : a + b ≤ 2 * R) (q : Fin a × Fin b) :
     (boxV R a b hab q).1 (0 : Fin 2) = ⟨q.1.1, by have := q.1.2; omega⟩ := by
-  simp [boxV, mk2]
+  simp [boxV, mk2Vert]
 
 private lemma boxV_p1 (R a b : ℕ) (hab : a + b ≤ 2 * R) (q : Fin a × Fin b) :
     (boxV R a b hab q).1 (1 : Fin 2) = ⟨a + q.2.1, by have := q.2.2; omega⟩ := by
-  simp [boxV, mk2]
+  simp [boxV, mk2Vert]
 
 private lemma boxV_inj (R a b : ℕ) (hab : a + b ≤ 2 * R) :
     Function.Injective (boxV R a b hab) := by
