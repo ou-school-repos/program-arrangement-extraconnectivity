@@ -45,7 +45,7 @@ static int brute(const vector<Sl> &v, int x, int B, int T) {
 
 static int closed(const vector<Sl> &v, int x, int B, int T) {
     int R0 = 0, Z = 0, U0 = 0;
-    for (auto &s : v) {
+    for (const auto &s : v) {
         int A = min(s.phi, s.qcap + x), M = min(s.phi, s.qcap);
         int z = s.S - min(s.S, A), u = min(s.S, A) - min(s.S, M),
             r = min(s.S, M);
