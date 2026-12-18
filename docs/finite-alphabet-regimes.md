@@ -348,6 +348,9 @@ Its all-`n` threshold is `max(2R+1, 7)`: there `a + b <= 2R <= n-1`, so no
 overlap term or `max(0, ·)` truncation is active, the feasible set is
 independent of `n`, and each branch is affine with coefficient
 `P + Σ(a_s+b_s) >= P + Σ s*(q_s)`.
+The sum without the `P` term never decides the maximum there: each slice has
+`outside_s >= all_s - (P - q_s)`, so the forced sum exceeds it by at least
+`P(n-2-k) >= 0`.
 
 So `Φ_{n,3}(R) = v + (n - n0) U`, for **every `R <= 27`**, with:
 
@@ -367,6 +370,10 @@ These are the bases tested, not proved least thresholds.
 take the slices `8, 8, 4` (the `3×3` square less one corner, twice, then a `2×2`
 square). Its boundary at `n = 10` is 126, while the best generated candidate
 gives 127 (`stacked_twenty`).
+Both have `U = 24 = σ_3(20)`, so the gap of one persists for every `n >= 10`:
+a maximum-defect set that is not a cube-order prefix collects one more
+collision. Only the test supplies this set, so `arr slice3` still shows a gap
+of one at `R = 20`.
 
 ## 7. Provenance rule for C++ experiments
 
