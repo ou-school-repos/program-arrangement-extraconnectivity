@@ -239,6 +239,42 @@ int coupledBound(const Part &part, int R, int P, const Profile &phi) {
     return out;
 }
 
+// Joint frequency relaxation for the symbol-exclusion bound.  Fix f0, the
+// number of pool prefixes containing the symbol of the largest slice.  The
+// remaining occupied-symbol frequencies have total at least
+// K*P - (n-t)*P - f0 (there are n-t unoccupied symbols, each with capacity P).
+// Frequencies up to `free` cost no more than the per-slice floor; any excess
+// raises the sum of slice-boundary lower bounds one-for-one.
+int frequencyCoupledBound(const Part &part, int R, int P, const Profile &phi,
+                          int N = 9, int K = 4) {
+    const int n = N + 1;
+    const int t = static_cast<int>(part.size());
+    int best = 1'000'000;
+    for (int f0 = 0; f0 <= P - part.front(); ++f0) {
+        const int baseA = phi.at(part.front()) + part.front() - P + f0;
+        int candidate = (N + 1 - K) * P - R + std::max(0, baseA);
+        int freeTotal = 0;
+        int secondaryCapacity = 0;
+        for (std::size_t i = 1; i < part.size(); ++i) {
+            const int x = part[i];
+            const int A = phi.at(x) + x - P;
+            const int B = std::max(0, K - f0);
+            const int floor = std::max({0, A, B});
+            candidate += floor;
+            const int capacity = P - x;
+            secondaryCapacity += capacity;
+            freeTotal += std::min(capacity, std::max(0, B - A));
+        }
+        const int requiredSecondaryFrequency =
+            std::max(0, K * P - (n - t) * P - f0);
+        if (requiredSecondaryFrequency > secondaryCapacity)
+            continue; // This (shape, pool, f0) is infeasible.
+        candidate += std::max(0, requiredSecondaryFrequency - freeTotal);
+        best = std::min(best, candidate);
+    }
+    return best;
+}
+
 int rootG(int a, int e, const Profile &phi) {
     int best = 1'000'000;
     if (e <= a - 1) {
@@ -637,6 +673,27 @@ int extraBound83to94(const Part &part, int R, int P, const Profile &phi) {
     return best == 1'000'000 ? -1 : best;
 }
 
+// Lower bound on Phi_{9,4}(R) from the A(8,3) table using only the symbol
+// bounds (plain, coupled, and optionally the joint f0-frequency relaxation),
+// i.e. without the ordinary / extra / degree-augmented stages.  Used to see how
+// much of the one-rung lift the f0 unification alone provides.
+int liftBaseOnly(const Profile &phi83, int R, bool withFrequency) {
+    int best = 1'000'000;
+    Part cur;
+    enumerateParts(R, R, 9, cur, [&](const Part &part) {
+        int firstP = std::max(part[0], (R + 5) / 6);
+        for (int P = firstP; P <= R; ++P) {
+            int base = std::max(plainBound(part, R, P, phi83),
+                                coupledBound83to94(part, R, P, phi83));
+            if (withFrequency)
+                base = std::max(base,
+                                frequencyCoupledBound(part, R, P, phi83, 8, 3));
+            best = std::min(best, base);
+        }
+    });
+    return best;
+}
+
 Profile liftPhi94OneRung(const Profile &phi83) {
     Profile lifted;
     for (int R : {18, 20, 22}) {
@@ -645,8 +702,10 @@ Profile liftPhi94OneRung(const Profile &phi83) {
         enumerateParts(R, R, 9, cur, [&](const Part &part) {
             int firstP = std::max(part[0], (R + 5) / 6);
             for (int P = firstP; P <= R; ++P) {
-                int base = std::max(plainBound(part, R, P, phi83),
-                                    coupledBound83to94(part, R, P, phi83));
+                int base =
+                    std::max({plainBound(part, R, P, phi83),
+                              coupledBound83to94(part, R, P, phi83),
+                              frequencyCoupledBound(part, R, P, phi83, 8, 3)});
                 int ob = ordinaryBound83to94(part, R, P, phi83);
                 int eb = extraBound83to94(part, R, P, phi83);
                 int db = degreeAugBound83to94(part, R, P, phi83);
@@ -665,7 +724,7 @@ struct State {
     int R = 0;
     Part part;
     int P = 0;
-    int base = 0, ordinary = 0, extra = 0, degree = 0;
+    int base = 0, freqCoupled = 0, ordinary = 0, extra = 0, degree = 0;
 };
 
 void runAblation(const Profile &phi, const std::string &label, bool showRows) {
@@ -680,22 +739,38 @@ void runAblation(const Profile &phi, const std::string &label, bool showRows) {
                 if (base >= 298)
                     continue;
                 open.push_back({R, part, P, base,
+                                frequencyCoupledBound(part, R, P, phi),
                                 ordinaryBound(part, R, P, phi),
                                 extraBound(part, R, P, phi),
                                 degreeAugBound(part, R, P, phi)});
             }
         });
     }
-    std::map<int, int> statesByR, shapesByR;
+    std::map<int, int> statesByR, shapesByR, frequencySurvivors;
     std::map<std::pair<int, Part>, bool> seenShape;
     for (const auto &s : open) {
         ++statesByR[s.R];
+        if (s.freqCoupled < 298)
+            ++frequencySurvivors[s.R];
         seenShape[{s.R, s.part}] = true;
     }
     for (auto [key, _] : seenShape)
         ++shapesByR[key.first];
     std::cout << "\n"
               << label << " coupled-base open states: " << open.size() << "\n";
+    std::cout << "joint f0-frequency bound survivors (<298):";
+    for (int R = 26; R <= 29; ++R)
+        std::cout << " R" << R << "=" << frequencySurvivors[R];
+    std::cout << "\n";
+    for (const auto &s : open) {
+        if (s.R < 28 || s.freqCoupled >= 298)
+            continue;
+        std::cout << "  f0 survivor R=" << s.R << " part=(";
+        for (const int a : s.part)
+            std::cout << a << ",";
+        std::cout << ") P=" << s.P << " base=" << s.base
+                  << " freq=" << s.freqCoupled << "\n";
+    }
     for (int R = 26; R <= 29; ++R)
         std::cout << "R=" << R << " states=" << statesByR[R]
                   << " shapes=" << shapesByR[R] << "\n";
@@ -782,6 +857,10 @@ int main(int argc, char **argv) {
         Profile phi83 = readPhi83(argv[1]);
         Profile lifted = phi;
         std::cout << "\none-rung A(8,3)->A(9,4) coupled profile checks:\n";
+        for (int r : {18, 20, 22})
+            std::cout << "  symbol bounds only at R=" << r << ": without f0 "
+                      << liftBaseOnly(phi83, r, false) << ", with f0 "
+                      << liftBaseOnly(phi83, r, true) << "\n";
         Profile rung = liftPhi94OneRung(phi83);
         for (int r : {18, 20, 22}) {
             int value = rung.at(r);
@@ -789,6 +868,11 @@ int main(int argc, char **argv) {
                       << " (existing low94'=" << phi.at(r) << ")\n";
             lifted[r] = std::max(lifted[r], value);
         }
+        Profile symbolOnly = phi;
+        for (int r : {18, 20, 22})
+            symbolOnly[r] =
+                std::max(symbolOnly[r], liftBaseOnly(phi83, r, true));
+        runAblation(symbolOnly, "with symbol-only f0 lifts", false);
         runAblation(lifted, "with one-rung profile lifts", true);
         if (closedOnly) {
             std::cout << "closed-form evaluations: " << closedFormEvals
