@@ -190,8 +190,8 @@ void test_candidate_envelope_a53_r5() {
     const Graph graph(5, 3);
     constexpr int kInf = 1 << 30;
     int best_r4 = kInf;
-    std::array<int, 2> best{kInf, kInf};
-    std::array<const char *, 2> best_family{"?", "?"};
+    std::array<int, 3> best{kInf, kInf, kInf};
+    std::array<const char *, 3> best_family{"?", "?", "?"};
     arrangement::finite::enumerate_candidates(
         graph, 5,
         [&](const arrangement::finite::Family family,
@@ -202,8 +202,11 @@ void test_candidate_envelope_a53_r5() {
                 best_r4 = std::min(best_r4, boundary);
             if (words.size() != 5)
                 return;
+            // 0: disjoint-pool families, 1: Extend, 2: Folded.
             const std::size_t index =
-                family == arrangement::finite::Family::Extend ? 1 : 0;
+                family == arrangement::finite::Family::Extend   ? 1
+                : family == arrangement::finite::Family::Folded ? 2
+                                                                : 0;
             if (boundary < best[index]) {
                 best[index] = boundary;
                 best_family[index] = arrangement::finite::family_name(family);
@@ -212,8 +215,10 @@ void test_candidate_envelope_a53_r5() {
     require(best_r4 == 12, "A(5,3) R=4 candidate minimum is 12");
     require(best[0] == 15, "A(5,3) R=5 non-extension families give 15");
     require(best[1] == 14, "A(5,3) R=5 extension family reaches exact 14");
+    require(best[2] == 14, "A(5,3) R=5 folded 2x2x2 box prefix reaches 14");
     require(std::string(best_family[0]) != "?" &&
-                std::string(best_family[1]) != "?",
+                std::string(best_family[1]) != "?" &&
+                std::string(best_family[2]) != "?",
             "candidate families are named");
 }
 
@@ -224,7 +229,7 @@ void test_candidate_envelope_a53_r5() {
 void test_candidate_envelope_a63_r10_needs_two_extras() {
     const Graph graph(6, 3);
     constexpr int kInf = 1 << 30;
-    std::array<int, 2> best{kInf, kInf};
+    std::array<int, 3> best{kInf, kInf, kInf};
     arrangement::finite::enumerate_candidates(
         graph, 10,
         [&](const arrangement::finite::Family family,
@@ -233,13 +238,17 @@ void test_candidate_envelope_a63_r10_needs_two_extras() {
                 return;
             const int boundary = static_cast<int>(
                 graph.external_neighbors(graph.make_set(words)).size());
+            // 0: one-vertex families, 1: Extend2, 2: Folded.
             const std::size_t index =
-                family == arrangement::finite::Family::Extend2 ? 1 : 0;
+                family == arrangement::finite::Family::Extend2  ? 1
+                : family == arrangement::finite::Family::Folded ? 2
+                                                                : 0;
             best[index] = std::min(best[index], boundary);
         },
         2);
     require(best[0] == 34, "A(6,3) R=10 one-vertex candidates give 34");
     require(best[1] == 30, "A(6,3) R=10 two-vertex extension reaches 30");
+    require(best[2] == 30, "A(6,3) R=10 folded box prefix also reaches 30");
 }
 
 int run_checks() {

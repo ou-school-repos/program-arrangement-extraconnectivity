@@ -31,9 +31,18 @@
 
 namespace arrangement::finite {
 
-enum class Family { Hamming, Box, Star, Hybrid, Coset, Extend, Extend2 };
+enum class Family {
+    Hamming,
+    Box,
+    Star,
+    Hybrid,
+    Coset,
+    Extend,
+    Extend2,
+    Folded
+};
 
-inline constexpr std::size_t kFamilyCount = 7;
+inline constexpr std::size_t kFamilyCount = 8;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -51,6 +60,8 @@ inline constexpr std::size_t kFamilyCount = 7;
         return "extend";
     case Family::Extend2:
         return "extend2";
+    case Family::Folded:
+        return "folded";
     }
     return "?";
 }
@@ -228,6 +239,75 @@ void emit_hybrids(const Graph &graph, const int max_r, Sink &sink) {
     }
 }
 
+// General-k folded boxes: pools P_0..P_{k-1} (arbitrary, possibly overlapping
+// subsets of the symbols), the injective words of P_0 x ... x P_{k-1} ordered
+// by pool-index rank-sum, and every initial segment.  Pools are enumerated up
+// to the order of coordinates only through their bitmasks, so the cost is
+// about (2^n)^k; callers gate on that.
+template <class Sink>
+void emit_folded_boxes(const Graph &graph, const int max_r, Sink &sink) {
+    const int n = graph.n();
+    const int k = graph.k();
+    std::vector<int> masks(static_cast<std::size_t>(k), 1);
+    const int limit = 1 << n;
+    const auto emit = [&]() {
+        std::vector<std::vector<int>> pools(static_cast<std::size_t>(k));
+        for (int p = 0; p < k; ++p)
+            for (int s = 0; s < n; ++s)
+                if ((masks[static_cast<std::size_t>(p)] >> s) & 1)
+                    pools[static_cast<std::size_t>(p)].push_back(s);
+        struct Ranked {
+            int rank = 0;
+            Word word;
+        };
+        std::vector<Ranked> ordered;
+        Word word(static_cast<std::size_t>(k));
+        const auto build = [&](const auto &self, const int q,
+                               const int rank) -> void {
+            if (q == k) {
+                ordered.push_back({rank, word});
+                return;
+            }
+            const auto &pool = pools[static_cast<std::size_t>(q)];
+            for (int j = 0; j < static_cast<int>(pool.size()); ++j) {
+                const int symbol = pool[static_cast<std::size_t>(j)];
+                bool fresh = true;
+                for (int r = 0; r < q; ++r)
+                    if (word[static_cast<std::size_t>(r)] == symbol)
+                        fresh = false;
+                if (!fresh)
+                    continue;
+                word[static_cast<std::size_t>(q)] = symbol;
+                self(self, q + 1, rank + j);
+            }
+        };
+        build(build, 0, 0);
+        std::sort(ordered.begin(), ordered.end(),
+                  [](const Ranked &lhs, const Ranked &rhs) {
+                      return std::tie(lhs.rank, lhs.word) <
+                             std::tie(rhs.rank, rhs.word);
+                  });
+        std::vector<Word> words;
+        for (const auto &entry : ordered) {
+            words.push_back(entry.word);
+            if (static_cast<int>(words.size()) > max_r)
+                break;
+            sink(Family::Folded, words);
+        }
+    };
+    const auto rec = [&](const auto &self, const int p) -> void {
+        if (p == k) {
+            emit();
+            return;
+        }
+        for (int mask = 1; mask < limit; ++mask) {
+            masks[static_cast<std::size_t>(p)] = mask;
+            self(self, p + 1);
+        }
+    };
+    rec(rec, 0);
+}
+
 } // namespace detail
 
 template <class Sink>
@@ -258,6 +338,8 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink,
     if (k == 2 && n <= 8)
         detail::emit_folded_rectangles(graph, max_r, sink);
     detail::emit_hybrids(graph, max_r, sink);
+    if (static_cast<long long>(n) * k <= 18)
+        detail::emit_folded_boxes(graph, max_r, sink);
 
     // Partial stars with every leaf vector, balanced symbol assignment.
     std::vector<int> a(static_cast<std::size_t>(k), 0);

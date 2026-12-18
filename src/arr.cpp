@@ -629,21 +629,27 @@ void run_candidate_upper(const int n, const int k, const int max_r) {
         std::cout << " "
                   << arrangement::finite::family_name(
                          static_cast<arrangement::finite::Family>(f));
-    std::cout << " best extend2_strict\n";
+    std::cout << " best folded_vs_rest\n";
+    using arrangement::finite::Family;
     for (int R = 1; R <= max_r; ++R) {
-        int one_vertex = kInf;
+        int overall = kInf;
+        int rest = kInf;
         std::cout << R;
         for (std::size_t f = 0; f < best.size(); ++f) {
             const int value = best[f][static_cast<std::size_t>(R)];
             std::cout << " " << show(value);
-            if (f + 1 != best.size())
-                one_vertex = std::min(one_vertex, value);
+            overall = std::min(overall, value);
+            if (f != static_cast<std::size_t>(Family::Folded))
+                rest = std::min(rest, value);
         }
-        const int extend2 =
-            best[static_cast<std::size_t>(arrangement::finite::Family::Extend2)]
-                [static_cast<std::size_t>(R)];
-        std::cout << " " << show(std::min(one_vertex, extend2)) << " "
-                  << (extend2 < one_vertex ? "YES" : "no") << "\n";
+        const int folded = best[static_cast<std::size_t>(Family::Folded)]
+                               [static_cast<std::size_t>(R)];
+        std::cout << " " << show(overall) << " "
+                  << (folded == kInf   ? "n/a"
+                      : folded < rest  ? "better"
+                      : folded == rest ? "equal"
+                                       : "worse")
+                  << "\n";
     }
 }
 
