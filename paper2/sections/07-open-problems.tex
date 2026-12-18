@@ -208,10 +208,8 @@ $q$. The data $(z,\{p,q\},v,u)$ determine $w$, since $w_p=v_p$, $w_q=u_q$ and
 $w_r=z_r$ for $r\ne p,q$. So the assignment is injective, and for fixed $z$ and
 $\{p,q\}$ there are at most $d_p(z)\,d_q(z)$ choices of $(v,u)$.
 \end{proof}
-The square-pair-to-wedge injection is machine-checked in Lean
-(\texttt{card\_squarePairs\_le}, same file). The finite graph inequality
-$|D(w)|-c(H_w)\le |E(H_w)|$ used to pass from spanning forests to all square
-pairs is not formalized there.
+Lean checks the whole bound, including the spanning-forest step
+(\texttt{card\_squareConnected\_le}, same file).
 
 \paragraph{Hamming balls are not always optimal.}
 A direct computation (exact boundary of explicit sets, pinned in
