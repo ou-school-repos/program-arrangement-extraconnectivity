@@ -54,6 +54,10 @@ def main():
     U = sum(len({v[:p] + v[p + 1 :] for v in V}) for p in range(k))
     D = R * k - U
     X = sum(m - 1 for m in ext_dirs(V, k, nxt + 1).values())
+    if D <= 0:
+        sys.exit(
+            f"D={D} <= 0 (R={R}); mu_diag undefined; use smaller punct or larger a,t"
+        )
     mu_diag = math.ceil((R * R - R - X) / D)
     print(f"k={k} R={R} D={D} X={X} E(R)={E(R)}  D==E(R): {D == E(R)}")
     print(f"mu_diag(top=({D},{X})) = {mu_diag}")

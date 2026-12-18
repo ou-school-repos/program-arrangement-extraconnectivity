@@ -2,6 +2,7 @@
 X(Q) + |{w in P\\Q : w adjacent to Q}| <= r*b - 2E(b)."""
 
 import itertools
+import sys
 
 
 def E(n):
@@ -38,7 +39,10 @@ def check(N, k, r):
             bad += 1
             print("VIOLATION", r, b, X, bd, Q)
     print(f"N={N} k={k} r={r}: tested {tested}, violations {bad}")
+    return bad
 
 
+total = 0
 for N, k, r in [(7, 3, 2), (7, 3, 3), (8, 4, 2)]:
-    check(N, k, r)
+    total += check(N, k, r)
+sys.exit(1 if total else 0)

@@ -8,6 +8,7 @@ boundary argument, and covered profiles rely on the Lean certificates.
 """
 
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -34,10 +35,14 @@ def main():
     start = text.index("def closedTargetsAll")
     end = text.index("def checkClosedTargetsAll", start)
     block = text[start:end]
-    covered = {
-        tuple(map(int, values.split(", ")))
-        for _, values in re.findall(r"\((\d+), \[([^\]]*)\]\)", block)
-    }
+    entries = re.findall(r"\((\d+), \[([^\]]*)\]\)", block)
+    expected = len(re.findall(r"\(\s*\d+\s*,\s*\[", block))
+    if len(entries) != expected:
+        sys.exit(
+            f"parsed {len(entries)} closedTargetsAll entries but found "
+            f"{expected} '(N, [' entries; format changed"
+        )
+    covered = {tuple(map(int, values.split(", "))) for _, values in entries}
     all_profiles = set(partitions(26, 10))
     missing = sorted(all_profiles - covered, reverse=True)
     print(f"all sorted 10-slice partitions: {len(all_profiles)}")

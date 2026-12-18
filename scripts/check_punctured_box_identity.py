@@ -21,3 +21,4 @@ for k in range(2, 11):
             bad += 1
             print("deficit zero iff u=0 fails", k, u, d)
 print("violations:", bad)
+raise SystemExit(1 if bad else 0)
