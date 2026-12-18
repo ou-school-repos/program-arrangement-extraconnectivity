@@ -2,6 +2,7 @@ import Arrangement.EventualProfile
 import Arrangement.A105FrequencyCoupled
 import Arrangement.RootedLayerGraph
 import Arrangement.RootedLayerShadow3
+import Arrangement.RootedLayerO3
 import Arrangement.SliceIncidenceGraph
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
@@ -353,6 +354,9 @@ assert_no_sorry Arrangement.Claims.exists_ternary_lift_strong
 assert_no_sorry Arrangement.Claims.kappa_ternary_range_closed
 assert_no_sorry Arrangement.Claims.kappa_ternary_plateau
 assert_no_sorry Arrangement.Claims.slopeThreshold_power_two
+assert_no_sorry Arrangement.bonferroni_codegree
+assert_no_sorry Arrangement.layer_external_incidence_bound
+assert_no_sorry Arrangement.extraClosedForm_mono_T
 assert_no_sorry Arrangement.shadow3
 assert_no_sorry Arrangement.bonferroni_pairs
 assert_no_sorry Arrangement.incidence_sum_le_available_minus_one

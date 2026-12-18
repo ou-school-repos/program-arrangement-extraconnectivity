@@ -112,6 +112,7 @@ lean_lib «Proofs» where
     `Arrangement.RootedLayerGraph,
     `Arrangement.SliceIncidenceGraph,
     `Arrangement.RootedLayerShadow3,
+    `Arrangement.RootedLayerO3,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,

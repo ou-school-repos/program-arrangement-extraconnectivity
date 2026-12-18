@@ -11,7 +11,8 @@ audits all 1,761 sorted ten-slice partitions of 26 against the certified
 sizes from 12 through 25. The volume-26 profile lower bound remains open. The
 component-volume range for the `κ25` lower bound has since been reduced
 unconditionally to `26 ≤ r ≤ 60` by `SliceCascade.lean`, and then to
-`26 ≤ r ≤ 32` by the kernel-checked bootstrap in `A105BootstrapWalk.lean`.
+`26 ≤ r ≤ 32` by the kernel-checked bootstrap in `A105BootstrapWalk.lean`, and
+then to `26 ≤ r ≤ 28` by the symbol-exclusion and joint pool-frequency bounds.
 
 ## Exact identities and the unresolved term
 
@@ -102,10 +103,14 @@ slice-shape walk in `A105BootstrapWalk.lean` then certifies in Lean
 $\Phi_{8,3}(r)\ge45$ and $\Phi_{9,4}(r)\ge170$ on $27\le r\le60$, and
 $\Phi_{10,5}(r)\ge298$ on $33\le r\le60$. Hence
 `kappa25_A105_ge_298_of_window_26_32` reduces $\kappa_{25}(A(10,5))\ge298$ to
-the profile window `26 ≤ r ≤ 32`, and the remaining task is only those seven
-volumes. The cascade removes the need for a spectral tail in this reduction:
-components larger than 60 are already excluded when the cut has at most 297
-vertices.
+the profile window `26 ≤ r ≤ 32`. Symbol exclusion closes `r = 30, 31, 32`
+(`..._window_26_29`), and the joint pool-frequency bound in
+`A105FrequencyCoupled.lean` (`profile_94_22_ge_161`, `profile_105_29`) closes
+`r = 29`. The current statement is `kappa25_A105_ge_298_of_window_26_28`: only
+the three volumes `26, 27, 28` remain, and they are treated as an open benchmark
+rather than a goal of the general theory. The cascade removes the need for a
+spectral tail in this reduction: components larger than 60 are already excluded
+when the cut has at most 297 vertices.
 
 The theorem `boundary_profile_A94_ge_107_of_range` proves $\Phi_{9,4}(r)\ge107$
 for every $22\le r\le1512$, directly from the formal cascade. An independent
@@ -158,7 +163,7 @@ they do not discharge the Lean residual.
 2. Derive one occupied-slice overlap inequality from the exact empty/occupied
    partition. Evaluate it first on the 307 low states; keep any additional
    structural hypothesis explicit.
-3. Continue the exact profile proof on the remaining window `26 ≤ r ≤ 32`; for
+3. The remaining window is `26 ≤ r ≤ 28` (paused as an open benchmark); for
    `r=26`, combine the existing plain recursion with the rooted residual
    inequalities. The cascade plus certified walk already handles `r ≥ 33`.
 

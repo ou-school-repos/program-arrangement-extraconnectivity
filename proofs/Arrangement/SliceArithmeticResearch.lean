@@ -253,4 +253,17 @@ lemma extraClosedForm_le_allocation {ι : Type*} [Fintype ι] [DecidableEq ι]
         omega
       omega
 
+/-- The closed form is nondecreasing in the required incidence total `T`.
+
+The graph supplies only `targetFs ≤ ∑ i, f i` (the secondary slices carry at
+least `quota - f₀` incidences, not exactly that many), while
+`extraClosedForm_le_allocation` needs equality.  This monotonicity bridges the
+two: `extraClosedForm … targetFs ≤ extraClosedForm … (∑ i, f i) ≤
+extraAllocationCost … f`. -/
+lemma extraClosedForm_mono_T {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (base z u : ι → ℕ) {T1 T2 budget : ℕ} (h : T1 ≤ T2) :
+    extraClosedForm base z u T1 budget ≤ extraClosedForm base z u T2 budget := by
+  dsimp only [extraClosedForm]
+  omega
+
 end Arrangement
