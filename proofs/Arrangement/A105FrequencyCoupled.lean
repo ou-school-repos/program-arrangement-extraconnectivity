@@ -110,6 +110,53 @@ theorem sum_poolFreq {n k : ℕ} (S : Finset (ArrVertex n (k + 1))) :
   rw [Finset.sum_congr rfl h2]
   simp [mul_comm]
 
+open scoped Classical in
+/-- Pool prefixes containing `s0` are covered by the secondary slices that
+contain such a prefix.  This is the coverage fact needed to use the sharper
+containing-case symbol-exclusion floor on a selected collection of slices. -/
+theorem poolFreq_le_coveringSliceMass {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) (s0 : Fin n) :
+    poolFreq S s0 ≤
+      ∑ s ∈ univ.erase s0,
+        if ∃ q ∈ sliceAt S s, ¬ Avoids s0 q then (sliceAt S s).card else 0 := by
+  let C : Finset (Fin n) :=
+    (univ.erase s0).filter (fun s => ∃ q ∈ sliceAt S s, ¬ Avoids s0 q)
+  have hsub : (projectionPool S).filter (fun w => ¬ Avoids s0 w) ⊆
+      C.biUnion (fun s => sliceAt S s) := by
+    intro w hw
+    obtain ⟨v, hvS, rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hw).1
+    let s := lastSym v
+    have hs0 : s ≠ s0 := by
+      intro heq
+      exact (Finset.mem_filter.mp hw).2 (by
+        simpa [s, heq] using avoids_lastSym_projLast v)
+    have hq : projLast v ∈ sliceAt S s := by
+      exact mem_sliceAt.mpr ⟨v, hvS, rfl, rfl⟩
+    have hmark : ∃ q ∈ sliceAt S s, ¬ Avoids s0 q := ⟨projLast v, hq, (Finset.mem_filter.mp hw).2⟩
+    refine Finset.mem_biUnion.mpr ⟨s, ?_, hq⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hs0, Finset.mem_univ _⟩, hmark⟩
+  have hcard := Finset.card_le_card hsub
+  have hsum : (C.biUnion (fun s => sliceAt S s)).card ≤
+      ∑ s ∈ C, (sliceAt S s).card := Finset.card_biUnion_le
+  have hC : ∑ s ∈ C, (sliceAt S s).card =
+      ∑ s ∈ univ.erase s0,
+        if ∃ q ∈ sliceAt S s, ¬ Avoids s0 q then (sliceAt S s).card else 0 := by
+    rw [Finset.sum_filter]
+  unfold poolFreq
+  exact (hcard.trans hsum).trans_eq hC
+
+open scoped Classical in
+/-- A secondary slice that contains an `s0`-using prefix receives the full
+containing-case exclusion floor, with the pool frequency subtracted. -/
+theorem symbol_exclusion_containing_freq {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) {s s0 : Fin n}
+    (hcontains : ∃ q ∈ sliceAt S s, ¬ Avoids s0 q) :
+    (k - 1) * (n - k - 1) + 1 ≤
+      (sliceBdryOutside S s).card + poolFreq S s0 := by
+  obtain ⟨q, hq, hq0⟩ := hcontains
+  have h := symbol_exclusion_contains_freq S hq hq0
+  simpa [poolFreq] using h
+
 /-! ### Arithmetic of the joint bound -/
 
 /-- Signed slice floor `φ x + x - P`. -/
@@ -117,6 +164,11 @@ def f0A (P : ℕ) (φ : ℕ → ℕ) (x : ℕ) : ℤ := (φ x : ℤ) + x - P
 
 /-- Symbol-exclusion floor `max 0 (K - f0)`. -/
 def f0B (K f0 : ℕ) : ℤ := max 0 ((K : ℤ) - f0)
+
+/-- Sharper exclusion floor for a secondary slice containing an `s0`-using
+prefix.  The clamp is essential when `f0` exceeds the constant `M`. -/
+def f0Bct (N K f0 : ℕ) : ℤ :=
+  max 0 ((((K - 1) * (N - K) + 1 : ℕ) : ℤ) - f0)
 
 /-- Per-slice floor `max 0 (A, B)`. -/
 def f0Floor (P K f0 : ℕ) (φ : ℕ → ℕ) (x : ℕ) : ℕ :=
@@ -149,6 +201,50 @@ lemma f0_slice_lin (A B cap f out : ℤ) (hB : 0 ≤ B) (hf0 : 0 ≤ f) (hfc : f
     (h1 : A + f ≤ out) (h2 : B ≤ out) (h3 : 0 ≤ out) :
     max (max 0 A) B + f - min cap (max 0 (B - A)) ≤ out ∧ max (max 0 A) B ≤ out := by
   constructor <;> omega
+
+open scoped Classical in
+/-- The per-slice arithmetic used on a covered secondary slice. -/
+theorem f0_containing_slice_lin {N K : ℕ} (φ : ℕ → ℕ)
+    (hφ : ∀ a, 0 < a → φ a ≤ boundary_profile a N K)
+    (S : Finset (ArrVertex (N + 1) (K + 1)))(s s0 : Fin (N + 1))
+    (hpos : 0 < (sliceAt S s).card)
+    (hcontains : ∃ q ∈ sliceAt S s, ¬ Avoids s0 q) :
+    let P := (projectionPool S).card
+    let f0 := poolFreq S s0
+    let x := (sliceAt S s).card
+    let f := poolFreq S s
+    let A := f0A P φ x
+    let B := f0Bct N K f0
+    let cap := (P : ℤ) - x
+    let out := (sliceBdryOutside S s).card
+    max (max 0 A) B + f - min cap (max 0 (B - A)) ≤ out ∧
+      max (max 0 A) B ≤ out := by
+  dsimp
+  set P := (projectionPool S).card
+  set x := (sliceAt S s).card
+  set f0 := poolFreq S s0
+  set f := poolFreq S s
+  set A := f0A P φ x
+  set B := f0Bct N K f0
+  set cap := (P : ℤ) - x
+  set out := (sliceBdryOutside S s).card
+  have h1 : φ x + x + f ≤ out + P :=
+    card_sliceBdryOutside_ge_freq φ hφ S s hpos
+  have h2 := symbol_exclusion_containing_freq S hcontains
+  have hn : (N + 1) - K - 1 = N - K := by omega
+  rw [hn] at h2
+  have h3 : f + x ≤ P := poolFreq_add_slice_le S s
+  have hB : 0 ≤ B := by simp [B, f0Bct]
+  have hfloor : B ≤ out := by
+    dsimp [B, f0Bct]
+    omega
+  have hA : A + f ≤ out := by
+    dsimp [A, f0A]
+    omega
+  have hlin := f0_slice_lin A B cap f out hB (by positivity) (by
+    dsimp [cap]
+    omega) hA hfloor (by positivity)
+  exact hlin
 
 open scoped Classical in
 /-- Soundness of the joint bound for the actual pool frequency `f0 = f_{s0}`. -/

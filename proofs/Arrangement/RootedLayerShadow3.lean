@@ -88,7 +88,7 @@ lemma card_N3_ge (v0 y : ArrVertex n k) (hy : dd v0 y = 2) :
   let F : Fin k × Fin n → ArrVertex n k := fun rz =>
     if h : ∀ q, q ≠ rz.1 → y.val q ≠ rz.2 then setCoord y rz.1 rz.2 h else v0
   have hF : ∀ rz : Fin k × Fin n, ∀ h : (∀ q, q ≠ rz.1 → y.val q ≠ rz.2),
-      F rz = setCoord y rz.1 rz.2 h := fun rz h => dif_pos h
+      F rz = setCoord y rz.1 rz.2 h := fun rz h => dite_eq_left h
   apply Finset.card_le_card_of_injOn F
   · intro rz hrz
     simp only [coe_product, Set.mem_prod, coe_filter, mem_univ, true_and,
@@ -173,7 +173,7 @@ lemma N3_inter_formula (v0 y y' : ArrVertex n k) (hy : dd v0 y = 2) (hy' : dd v0
   · subst hq
     have h1 : z.val q = y'.val q := hzag' q hrr'
     have h2 : y.val q ≠ y'.val q := by rw [hyr, ← h1]; exact Ne.symm hzr
-    simp [h2, hyr, h1]
+    simp [hyr, h1]
     exact fun h => h.symm
   · by_cases hq' : q = r'
     · subst hq'

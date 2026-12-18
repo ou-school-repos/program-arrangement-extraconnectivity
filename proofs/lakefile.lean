@@ -110,6 +110,7 @@ lean_lib «Proofs» where
     `Arrangement.A105SymbolExclusion,
     `Arrangement.A105FrequencyCoupled,
     `Arrangement.RootedLayerGraph,
+    `Arrangement.SliceIncidenceGraph,
     `Arrangement.RootedLayerShadow3,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,

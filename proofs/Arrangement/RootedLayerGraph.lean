@@ -189,7 +189,7 @@ lemma card_N2_ge (v0 : ArrVertex n k) (c : Cell v0) :
   let F : Fin k × Fin n → ArrVertex n k := fun qz =>
     if h : ∀ r, r ≠ qz.1 → u.val r ≠ qz.2 then setCoord u qz.1 qz.2 h else v0
   have hF : ∀ qz : Fin k × Fin n, ∀ h : (∀ r, r ≠ qz.1 → u.val r ≠ qz.2),
-      F qz = setCoord u qz.1 qz.2 h := fun qz h => dif_pos h
+      F qz = setCoord u qz.1 qz.2 h := fun qz h => dite_eq_left h
   apply Finset.card_le_card_of_injOn F
   · intro qz hqz
     simp only [coe_product, Set.mem_prod, coe_filter, mem_univ, true_and,
@@ -234,8 +234,8 @@ def gi (v0 : ArrVertex n k) (c c' : Cell v0) : ℕ :=
 lemma gi_comm (v0 : ArrVertex n k) (c c' : Cell v0) : gi v0 c c' = gi v0 c' c := by
   unfold gi
   by_cases h : c.1.1 ≠ c'.1.1 ∧ c.1.2 ≠ c'.1.2
-  · rw [if_pos h, if_pos ⟨Ne.symm h.1, Ne.symm h.2⟩]
-  · rw [if_neg h, if_neg (fun h' => h ⟨Ne.symm h'.1, Ne.symm h'.2⟩)]
+  · rw [ite_eq_left h, ite_eq_left ⟨Ne.symm h.1, Ne.symm h.2⟩]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h ⟨Ne.symm h'.1, Ne.symm h'.2⟩)]
 
 lemma gi_self (v0 : ArrVertex n k) (c : Cell v0) : gi v0 c c = 0 := by
   simp [gi]
@@ -401,7 +401,7 @@ lemma sum_outSyms (v0 : ArrVertex n k) (F : Fin n → ℕ) (hF : ∀ s, s ∉ ou
   exact (Fintype.sum_equiv e (fun j => F (e j).1) (fun s : outSyms v0 => F s.1)
     fun j => rfl).symm
 
-lemma choose_le_cells (d K M : ℕ) (hK : 1 ≤ K) (hM : 1 ≤ M) (hd : d ≤ (K + 1) * M) :
+lemma choose_le_cells (d K M : ℕ) (hK : 1 ≤ K) (_hM : 1 ≤ M) (hd : d ≤ (K + 1) * M) :
     Nat.choose d 2 ≤ d * (K * M) := by
   have h2 := two_choose_add d
   have hdd : d ≤ 2 * (K * M) + 1 := by nlinarith
@@ -438,7 +438,6 @@ theorem BMin_le_shadow (v0 : ArrVertex n k) (hk : 2 ≤ k) (hkn : k < n)
   rw [hcols] at hmain
   have : D.card * (k - 1) * (n - k) = D.card * ((k - 1) * (n - k)) := by ring
   rw [this] at hb
-  beta_reduce at hb hmain
   have hd := card_cells_le v0 D
   have hC := choose_le_cells D.card (k - 1) (n - k) (by omega) hm
     (by have : k = (k - 1) + 1 := by omega
