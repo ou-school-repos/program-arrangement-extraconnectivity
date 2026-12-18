@@ -788,11 +788,10 @@ void run_split_check(const Engine &engine, const int max_r,
         if (!chosen.empty()) {
             std::vector<Word> selected;
             selected.reserve(chosen.size());
-            std::transform(
-                chosen.begin(), chosen.end(),
-                std::back_inserter(selected), [&all](const int id) {
-                    return all[static_cast<std::size_t>(id)];
-                });
+            std::transform(chosen.begin(), chosen.end(),
+                           std::back_inserter(selected), [&all](const int id) {
+                               return all[static_cast<std::size_t>(id)];
+                           });
             const auto split = engine.collision_split(chosen, false);
             const auto report =
                 graph.collision_report(graph.make_set(selected));
@@ -802,9 +801,8 @@ void run_split_check(const Engine &engine, const int max_r,
                     report.open_square_collisions)
                 throw std::logic_error(
                     "split mismatch at R=" + std::to_string(chosen.size()) +
-                    ": engine " + std::to_string(split.square_connected) +
-                    "/" + std::to_string(split.open_square) +
-                    " vs reference " +
+                    ": engine " + std::to_string(split.square_connected) + "/" +
+                    std::to_string(split.open_square) + " vs reference " +
                     std::to_string(report.square_connected_collisions) + "/" +
                     std::to_string(report.open_square_collisions));
             ++compared;

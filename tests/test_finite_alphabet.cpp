@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdint>
 #include <iostream>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -136,9 +137,15 @@ void test_even_permutation_set_a43() {
     std::vector<Word> even_words;
     do {
         int inversions = 0;
-        for (std::size_t i = 0; i < permutation.size(); ++i)
-            for (std::size_t j = i + 1; j < permutation.size(); ++j)
-                inversions += permutation[i] > permutation[j] ? 1 : 0;
+        for (std::size_t i = 0; i < permutation.size(); ++i) {
+            const int lhs = permutation[i];
+            inversions = std::accumulate(permutation.begin() +
+                                             static_cast<std::ptrdiff_t>(i + 1),
+                                         permutation.end(), inversions,
+                                         [lhs](const int sum, const int rhs) {
+                                             return sum + (lhs > rhs ? 1 : 0);
+                                         });
+        }
         if (inversions % 2 == 0)
             even_words.emplace_back(permutation.begin(),
                                     permutation.begin() + 3);
@@ -513,12 +520,11 @@ void test_a64_r5_star_slack_tie() {
             "A(6,4) R=5 star slack X-(m+1)Delta equals 1");
     // All four collisions close their square through the folded-box corner, so
     // the Delta=1 star is entirely square_connected (open_square = 0).
-    const auto report =
-        graph.collision_report(graph.make_set({{0, 1, 2, 3},
-                                               {0, 1, 2, 4},
-                                               {0, 1, 4, 3},
-                                               {0, 5, 2, 3},
-                                               {5, 1, 2, 3}}));
+    const auto report = graph.collision_report(graph.make_set({{0, 1, 2, 3},
+                                                               {0, 1, 2, 4},
+                                                               {0, 1, 4, 3},
+                                                               {0, 5, 2, 3},
+                                                               {5, 1, 2, 3}}));
     require(report.square_connected_collisions == 4 &&
                 report.open_square_collisions == 0,
             "A(6,4) R=5 star: square_connected=4, open_square=0");
@@ -558,9 +564,8 @@ void test_s12_open_square_refutes_popcount_rule() {
                     b[2] == '0' ? 4 : 5, b[3] == '0' ? 6 : 7};
     };
     std::vector<Word> words;
-    for (const char *b :
-         {"0000", "0001", "0100", "0101", "1001", "1100", "1101", "0010",
-          "0011", "0111", "1111", "1110"})
+    for (const char *b : {"0000", "0001", "0100", "0101", "1001", "1100",
+                          "1101", "0010", "0011", "0111", "1111", "1110"})
         words.push_back(bit(b));
     const auto set = graph.make_set(words);
     const auto metrics = graph.metrics(set);
