@@ -182,6 +182,15 @@ class Engine {
         int boundary = 0;
     };
 
+    struct CollisionSplit {
+        int bridged = 0;
+        int unbridged = 0;
+        int max_multiplicity = 0;
+        std::string largest_fiber;
+        int largest_fiber_bridged = 0;
+        int largest_fiber_unbridged = 0;
+    };
+
     Metrics metrics(const std::vector<int> &selected) const {
         std::vector<std::uint64_t> external(static_cast<std::size_t>(bits_), 0);
         int total_directional = 0;
@@ -218,6 +227,122 @@ class Engine {
         result.boundary = static_cast<int>(popcount(external));
         result.collisions = total_directional - result.boundary;
         result.defect = static_cast<int>(selected.size()) * k_ - unique_roots;
+        return result;
+    }
+
+    // Partition X = sum_w (mu(w)-1) by whether the alternate corner of a
+    // distance-2 source pair is also selected. For each external boundary
+    // vertex, choose its least incident coordinate direction as an anchor;
+    // each other incident direction contributes exactly one of the mu-1
+    // units. This deliberately counts X, not the larger pair sum C(mu,2).
+    CollisionSplit collision_split(const std::vector<int> &selected) const {
+        std::vector<char> present(words_.size(), 0);
+        for (const int id : selected)
+            present[static_cast<std::size_t>(id)] = 1;
+        std::vector<char> external(words_.size(), 0);
+        for (const int id : selected)
+            for (int word = 0; word < static_cast<int>(words_.size()); ++word)
+                if (has_bit(all_bits(id), word) &&
+                    !present[static_cast<std::size_t>(word)])
+                    external[static_cast<std::size_t>(word)] = 1;
+
+        CollisionSplit result;
+        std::map<std::string, std::pair<int, int>> fiber_counts;
+        for (int w = 0; w < static_cast<int>(words_.size()); ++w) {
+            if (!external[static_cast<std::size_t>(w)])
+                continue;
+            std::vector<std::vector<int>> sources(static_cast<std::size_t>(k_));
+            for (int p = 0; p < k_; ++p)
+                for (const int id : selected)
+                    if (has_bit(line_bits_const(id, p), w))
+                        sources[static_cast<std::size_t>(p)].push_back(id);
+            std::vector<int> dirs;
+            for (int p = 0; p < k_; ++p)
+                if (!sources[static_cast<std::size_t>(p)].empty())
+                    dirs.push_back(p);
+            const int mu = static_cast<int>(dirs.size());
+            result.max_multiplicity = std::max(result.max_multiplicity, mu);
+            if (mu < 2)
+                continue;
+            const std::size_t direction_count = dirs.size();
+            std::vector<std::vector<char>> bridge(
+                direction_count, std::vector<char>(direction_count, false));
+            for (std::size_t i = 0; i < direction_count; ++i)
+                for (std::size_t j = i + 1; j < direction_count; ++j) {
+                    for (const int u :
+                         sources[static_cast<std::size_t>(dirs[i])]) {
+                        for (const int v :
+                             sources[static_cast<std::size_t>(dirs[j])]) {
+                            Word corner = words_[w];
+                            corner[static_cast<std::size_t>(dirs[i])] =
+                                words_[u][static_cast<std::size_t>(dirs[i])];
+                            corner[static_cast<std::size_t>(dirs[j])] =
+                                words_[v][static_cast<std::size_t>(dirs[j])];
+                            const int z = lookup_[static_cast<std::size_t>(
+                                code_of(corner))];
+                            if (z >= 0 &&
+                                present[static_cast<std::size_t>(z)]) {
+                                bridge[i][j] = true;
+                                bridge[j][i] = true;
+                                break;
+                            }
+                        }
+                        if (bridge[i][j])
+                            break;
+                    }
+                }
+            // Select a spanning forest of the bridge graph first. Its edge
+            // count is the maximum number of independent bridged units;
+            // connect the bridge components with unbridged edges to reach the
+            // required total mu-1 exactly.
+            std::vector<std::size_t> parent(direction_count);
+            std::iota(parent.begin(), parent.end(), std::size_t{0});
+            auto root = [&](std::size_t x) {
+                while (parent[x] != x) {
+                    parent[x] = parent[parent[x]];
+                    x = parent[x];
+                }
+                return x;
+            };
+            auto record_edge = [&](const std::size_t i, const std::size_t j,
+                                   const bool bridged) {
+                std::ostringstream key;
+                key << "omit(" << dirs[i] << ',' << dirs[j] << ")=";
+                for (int p = 0; p < k_; ++p)
+                    if (p != dirs[i] && p != dirs[j])
+                        key << words_[w][static_cast<std::size_t>(p)];
+                auto &counts = fiber_counts[key.str()];
+                if (bridged) {
+                    ++result.bridged;
+                    ++counts.first;
+                } else {
+                    ++result.unbridged;
+                    ++counts.second;
+                }
+            };
+            for (std::size_t i = 0; i < direction_count; ++i)
+                for (std::size_t j = i + 1; j < direction_count; ++j)
+                    if (bridge[i][j] && root(i) != root(j)) {
+                        parent[root(i)] = root(j);
+                        record_edge(i, j, true);
+                    }
+            for (std::size_t i = 0; i < direction_count; ++i)
+                for (std::size_t j = i + 1; j < direction_count; ++j)
+                    if (!bridge[i][j] && root(i) != root(j)) {
+                        parent[root(i)] = root(j);
+                        record_edge(i, j, false);
+                    }
+        }
+        int largest = -1;
+        for (const auto &[fiber, counts] : fiber_counts) {
+            const int total = counts.first + counts.second;
+            if (total > largest) {
+                largest = total;
+                result.largest_fiber = fiber;
+                result.largest_fiber_bridged = counts.first;
+                result.largest_fiber_unbridged = counts.second;
+            }
+        }
         return result;
     }
 
@@ -335,6 +460,10 @@ class Engine {
         return &all_neighbors_[static_cast<std::size_t>(id * bits_)];
     }
 
+    const std::uint64_t *line_bits_const(const int id, const int p) const {
+        return &line_[static_cast<std::size_t>((id * k_ + p) * bits_)];
+    }
+
     static void set_bit(std::uint64_t *bits, const int index) {
         bits[index / 64] |= std::uint64_t{1}
                             << static_cast<unsigned>(index % 64);
@@ -448,6 +577,12 @@ void run_xtable(const Engine &engine, const int max_r) {
     const int vertex_count = static_cast<int>(engine.vertex_count());
     struct Entry {
         int max_x = -1;
+        int bridged_x = 0;
+        int unbridged_x = 0;
+        int max_mu = 0;
+        std::string largest_fiber;
+        int fiber_bridged = 0;
+        int fiber_unbridged = 0;
         std::size_t count = 0;
         bool anchored_star = true;
         bool closed_star = true;
@@ -465,6 +600,16 @@ void run_xtable(const Engine &engine, const int max_r) {
                 Entry &entry = table[{size, delta}];
                 if (metrics.collisions > entry.max_x) {
                     entry.max_x = metrics.collisions;
+                    const auto split = engine.collision_split(chosen);
+                    if (split.bridged + split.unbridged != metrics.collisions)
+                        throw std::logic_error(
+                            "bridged/unbridged split does not sum to X");
+                    entry.bridged_x = split.bridged;
+                    entry.unbridged_x = split.unbridged;
+                    entry.max_mu = split.max_multiplicity;
+                    entry.largest_fiber = split.largest_fiber;
+                    entry.fiber_bridged = split.largest_fiber_bridged;
+                    entry.fiber_unbridged = split.largest_fiber_unbridged;
                     entry.count = 1;
                     entry.anchored_star = engine.star_closed(chosen, true);
                     entry.closed_star = engine.star_closed(chosen, false);
@@ -490,9 +635,14 @@ void run_xtable(const Engine &engine, const int max_r) {
         std::cout << "  enumerated R=" << size << "\n";
     }
     std::cout << "xtable A(" << engine.n() << "," << engine.k() << ")\n";
-    std::cout << "R delta maxX count anchored_star closed_star example\n";
+    std::cout << "R delta maxX bridged unbridged maxMu fiber "
+                 "fiberBridged fiberUnbridged count "
+                 "anchored_star closed_star example\n";
     for (const auto &[key, entry] : table) {
         std::cout << key.first << " " << key.second << " " << entry.max_x << " "
+                  << entry.bridged_x << " " << entry.unbridged_x << " "
+                  << entry.max_mu << " " << entry.largest_fiber << " "
+                  << entry.fiber_bridged << " " << entry.fiber_unbridged << " "
                   << entry.count << " " << (entry.anchored_star ? "yes" : "no")
                   << " " << (entry.closed_star ? "yes" : "no") << " ";
         for (const int id : entry.example)
@@ -663,12 +813,15 @@ void run_regime_scan(const int n, const int k, const int max_r) {
     long double total_subsets = 0;
     long double choose = 1;
     for (int r = 1; r <= max_r && r <= static_cast<int>(vertices.size()); ++r) {
-        choose *= static_cast<long double>(vertices.size() - r + 1) / r;
+        if (r > 1)
+            choose *=
+                static_cast<long double>(vertices.size() - r + 1) / (r - 1);
         total_subsets += choose;
     }
     if (total_subsets > 50'000'000)
         throw std::invalid_argument(
-            "exact regime scan exceeds 50 million subsets; lower max_r");
+            "vertex-pinned exact regime scan exceeds 50 million subsets; "
+            "lower max_r");
 
     // best[f][R]: least boundary over the candidates of family f and size R.
     constexpr int kInf = std::numeric_limits<int>::max();
@@ -693,14 +846,17 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                    [static_cast<std::size_t>(R)];
     };
 
-    std::cout
-        << "exact candidate-envelope scan A(" << n << "," << k
-        << "), subsets=" << static_cast<std::uint64_t>(total_subsets)
-        << "\nR exact Hamming box star hybrid coset extend envelope gap\n";
+    std::cout << "exact candidate-envelope scan A(" << n << "," << k
+              << "), vertex-pinned subsets="
+              << static_cast<std::uint64_t>(total_subsets)
+              << "\nR exact Hamming box folded star hybrid coset extend "
+                 "envelope gap\n";
     for (int R = 1; R <= max_r && R <= static_cast<int>(vertices.size()); ++R) {
         int exact = std::numeric_limits<int>::max();
-        std::vector<int> witness;
-        std::vector<int> chosen;
+        // Symbol relabelling acts transitively on vertices, so every nonempty
+        // R-set has an isomorphic representative containing vertex id 0.
+        std::vector<int> witness{0};
+        std::vector<int> chosen{0};
         auto rec = [&](auto &&self, const int begin) -> void {
             if (static_cast<int>(chosen.size()) == R) {
                 const int value = static_cast<int>(engine.boundary(chosen));
@@ -718,24 +874,25 @@ void run_regime_scan(const int n, const int k, const int max_r) {
                 chosen.pop_back();
             }
         };
-        rec(rec, 0);
+        rec(rec, 1);
 
         const int hamming = family_best(Family::Hamming, R);
         const int box = family_best(Family::Box, R);
+        const int folded = family_best(Family::Folded, R);
         const int star = family_best(Family::Star, R);
         const int hybrid = family_best(Family::Hybrid, R);
         const int coset = family_best(Family::Coset, R);
         const int extend = family_best(Family::Extend, R);
         const int envelope =
-            std::min({hamming, box, star, hybrid, coset, extend});
+            std::min({hamming, box, folded, star, hybrid, coset, extend});
         auto show = [](const int x) {
             return x == std::numeric_limits<int>::max() ? std::string("-")
                                                         : std::to_string(x);
         };
         std::cout << R << " " << exact << " " << show(hamming) << " "
-                  << show(box) << " " << show(star) << " " << show(hybrid)
-                  << " " << show(coset) << " " << show(extend) << " "
-                  << show(envelope) << " ";
+                  << show(box) << " " << show(folded) << " " << show(star)
+                  << " " << show(hybrid) << " " << show(coset) << " "
+                  << show(extend) << " " << show(envelope) << " ";
         if (envelope == std::numeric_limits<int>::max())
             std::cout << "-\n";
         else {
