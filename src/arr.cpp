@@ -1066,7 +1066,8 @@ void run_slice_three(const int n, const int max_r) {
         });
     std::cout << "A(" << n << ",3)\nR lower upper gap\n";
     for (int R = 1; R <= max_r; ++R) {
-        const long long lower = arrangement::finite::slice_bound_three(n, R);
+        const long long lower =
+            arrangement::finite::slice_bound_three_projected(n, R);
         const auto best =
             static_cast<long long>(upper[static_cast<std::size_t>(R)]);
         std::cout << R << " " << lower << " " << best << " " << best - lower

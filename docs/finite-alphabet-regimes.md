@@ -344,15 +344,23 @@ the coordinate projections of `Q_s`, of sizes `a, b`. In `A(n-1,2)` the set
 projections of sizes `α, β`, then `c_s <= min(P-q, αβ - (α-a)(β-b) - q)` and
 `α-a, β-b <= P-q`.
 
+The pool dimensions use the full `n`-symbol alphabet: `α, β <= min(P,n)` and
+`P <= αβ - max(0, α+β-n)`. Slice dimensions instead use the `n-1` symbols
+remaining after fixing `s`: `a,b <= min(q, α or β, n-1)` and
+`q <= ab - max(0, a+b-(n-1))`. We impose `α <= β` by coordinate symmetry, but
+retain both orientations of `(a,b)` in each slice.
+
 Its all-`n` threshold is `max(2R+1, 7)`: there `a + b <= 2R <= n-1`, so no
 overlap term or `max(0, ·)` truncation is active, the feasible set is
 independent of `n`, and each branch is affine with coefficient
-`P + Σ(a_s+b_s) >= P + Σ s*(q_s)`.
-The sum without the `P` term never decides the maximum there: each slice has
-`outside_s >= all_s - (P - q_s)`, so the forced sum exceeds it by at least
-`P(n-2-k) >= 0`.
+`P + Σ(a_s+b_s) >= P + Σ s*(q_s)`. The sum without the `P` term never decides
+the maximum there: each slice has `outside_s >= all_s - (P - q_s)`, so the
+forced sum exceeds it by at least `P(n-2-k) >= 0`.
 
-So `Φ_{n,3}(R) = v + (n - n0) U`, for **every `R <= 27`**, with:
+The test now runs only the projected certificate, through `max(2R+1,7)`, for
+every `R <= 27`; the column below records where the plain bound also suffices.
+It is the statement of the paper's Theorem `thm:three`:
+`Φ_{n,3}(R) = (n-2) σ_3(R) - c_R`, with `c_R` pinned in `kCorrection`.
 
 | `R`          | all `n >=` | lower bound |
 | ------------ | ---------: | ----------- |
@@ -369,11 +377,10 @@ These are the bases tested, not proved least thresholds.
 **`R = 20` is not a cube-order prefix.** On a `3×3×3` box with disjoint pools,
 take the slices `8, 8, 4` (the `3×3` square less one corner, twice, then a `2×2`
 square). Its boundary at `n = 10` is 126, while the best generated candidate
-gives 127 (`stacked_twenty`).
-Both have `U = 24 = σ_3(20)`, so the gap of one persists for every `n >= 10`:
-a maximum-defect set that is not a cube-order prefix collects one more
-collision. Only the test supplies this set, so `arr slice3` still shows a gap
-of one at `R = 20`.
+gives 127 (`stacked_twenty`). Both have `U = 24 = σ_3(20)`, so the gap of one
+persists for every `n >= 10`: a maximum-defect set that is not a cube-order
+prefix collects one more collision. Only the test supplies this set, so
+`arr slice3` still shows a gap of one at `R = 20`.
 
 ## 7. Provenance rule for C++ experiments
 
