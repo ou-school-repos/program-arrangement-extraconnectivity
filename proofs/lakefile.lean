@@ -109,6 +109,7 @@ lean_lib «Proofs» where
     `Arrangement.A105BootstrapWalk,
     `Arrangement.A105SymbolExclusion,
     `Arrangement.A105FrequencyCoupled,
+    `Arrangement.RootedLayerGraph,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,

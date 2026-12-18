@@ -1,5 +1,6 @@
 import Arrangement.EventualProfile
 import Arrangement.A105FrequencyCoupled
+import Arrangement.RootedLayerGraph
 import Arrangement.StarCut
 import Arrangement.ExtraConnectivity
 import Arrangement.FullStarBasic
@@ -302,6 +303,9 @@ assert_no_sorry Arrangement.Bootstrap.coupledRungF0_sound
 assert_no_sorry Arrangement.Bootstrap.profile_94_22_ge_161
 assert_no_sorry Arrangement.Bootstrap.profile_105_29
 assert_no_sorry Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_28
+assert_no_sorry Arrangement.shadow_ineq
+assert_no_sorry Arrangement.shadow_rowcol
+assert_no_sorry Arrangement.BMin_le_shadow
 assert_no_sorry Arrangement.Claims.boundary_profile_A94_ge_107_of_range
 assert_no_sorry Arrangement.Diagnosability.not_tDiagnosable_kappa_add_g_succ
 assert_no_sorry Arrangement.Diagnosability.exact_diagnosability_eq_kappa_add_g
