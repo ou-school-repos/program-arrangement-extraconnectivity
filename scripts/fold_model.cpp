@@ -41,7 +41,8 @@ static vector<int> mu, lineCnt;
 static int nb = 0, sz = 0;
 static vector<int> cells; // cells of T in insertion order
 static vector<int> addable;
-static vector<int> curArm, armHistory; // per-coordinate max digit+1, with undo stack
+static vector<int> curArm,
+    armHistory; // per-coordinate max digit+1, with undo stack
 static long long nodes = 0, leavesEval = 0;
 static vector<int> best, bestNK, bestKappa;
 static vector<vector<int>> bestSet;
@@ -144,7 +145,7 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
         long long r = t;
         int w = 0;
         for (int p = 0; p < k_; p++) {
-            x[p] = r % side[p];
+            x[p] = static_cast<int>(r % side[p]);
             r /= side[p];
             w += x[p] * pw[p];
         }
@@ -192,8 +193,7 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
                        vector<vector<int>> &adjRef,
                        vector<vector<int>> &byLastRef,
                        vector<pair<vector<int>, int>> &cornersRef,
-                       vector<int> &cntRef,
-                       int &bestKRef, bool &foundRef) {
+                       vector<int> &cntRef, int &bestKRef, bool &foundRef) {
             if (cost >= bestKRef)
                 return;
             if (i == Nn) {
@@ -254,16 +254,10 @@ static int kappaMin(int cutoff) { // min kappa strictly < cutoff, or -1 if none
             for (int c = 0; c < cmax; c++) {
                 if (m <= 64 && ((forbidden >> c) & 1ULL))
                     continue;
-                if (m > 64) {
-                    bool ok = true;
-                    for (int u : adjRef[v])
-                        if (colRef[u] == c) {
-                            ok = false;
-                            break;
-                        }
-                    if (!ok)
-                        continue;
-                }
+                if (m > 64 &&
+                    std::any_of(adjRef[v].begin(), adjRef[v].end(),
+                                [&](int u) { return colRef[u] == c; }))
+                    continue;
                 colRef[v] = c;
                 int add = 0;
                 for (int ci : byLastRef[v]) {
@@ -302,9 +296,7 @@ static int kappaLB(int e) {
     return ss * ((qq + 1) * qq / 2) + (m_ - ss) * (qq * (qq - 1) / 2);
 }
 static int sideExcess() {
-    int total = 0;
-    for (int p = 0; p < k_; p++)
-        total += curArm[p];
+    const int total = std::accumulate(curArm.begin(), curArm.begin() + k_, 0);
     return total - k_;
 }
 static int paretoCap = -1;
