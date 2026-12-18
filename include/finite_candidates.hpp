@@ -1,0 +1,271 @@
+#ifndef FINITE_CANDIDATES_HPP
+#define FINITE_CANDIDATES_HPP
+
+// Typed candidate-extremizer families for small arrangement graphs A(n,k).
+//
+// `enumerate_candidates` streams every candidate vertex set of size <= max_r,
+// tagged by family.  It only constructs sets; the caller evaluates boundaries
+// (the packed engine in bin/arr, or Graph::external_neighbors in the tests),
+// so the generators stay independent of how a boundary is computed.
+//
+// Families:
+//   Hamming : binary cube prefix on d = min(k, n-k) flip coordinates.
+//   Box     : rank-sum initial segments of boxes on pairwise-disjoint symbol
+//             pools (cube, ternary, semi-cube, ...), plus, for k=2, every
+//             folded rectangle with the injectivity diagonal removed.
+//   Star    : partial stars (all leaf vectors), balanced symbol assignment.
+//   Hybrid  : Q_d x partial-star_{k-d} on disjoint symbol pools.
+//   Coset   : freeze k-r coordinates, free r (finite_families.hpp).
+//   Extend  : a disjoint-box prefix of size R-1 plus any single vertex; the
+//             only family that reuses symbols across pools.
+
+#include "finite_alphabet.hpp"
+#include "finite_families.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+namespace arrangement::finite {
+
+enum class Family { Hamming, Box, Star, Hybrid, Coset, Extend };
+
+[[nodiscard]] inline const char *family_name(const Family family) {
+    switch (family) {
+    case Family::Hamming:
+        return "hamming";
+    case Family::Box:
+        return "box";
+    case Family::Star:
+        return "star";
+    case Family::Hybrid:
+        return "hybrid";
+    case Family::Coset:
+        return "coset";
+    case Family::Extend:
+        return "extend";
+    }
+    return "?";
+}
+
+namespace detail {
+
+template <class Sink>
+void emit_boxes(const Graph &graph, const std::vector<Word> &vertices,
+                const int max_r, Sink &sink) {
+    const int n = graph.n();
+    const int k = graph.k();
+    std::vector<int> capacities(static_cast<std::size_t>(k), 1);
+    const auto visit = [&]() {
+        struct Ranked {
+            int rank = 0;
+            Word word;
+        };
+        std::vector<Ranked> ordered;
+        Word word(static_cast<std::size_t>(k));
+        const auto build = [&](const auto &self, const int q, const int rank,
+                               const int start) -> void {
+            if (q == k) {
+                ordered.push_back({rank, word});
+                return;
+            }
+            for (int j = 0; j < capacities[static_cast<std::size_t>(q)]; ++j) {
+                word[static_cast<std::size_t>(q)] = start + j;
+                self(self, q + 1, rank + j,
+                     start + capacities[static_cast<std::size_t>(q)]);
+            }
+        };
+        build(build, 0, 0, 0);
+        std::sort(ordered.begin(), ordered.end(),
+                  [](const Ranked &lhs, const Ranked &rhs) {
+                      return std::tie(lhs.rank, lhs.word) <
+                             std::tie(rhs.rank, rhs.word);
+                  });
+        std::vector<Word> words;
+        for (const auto &entry : ordered) {
+            words.push_back(entry.word);
+            const int R = static_cast<int>(words.size());
+            if (R > max_r)
+                break;
+            sink(Family::Box, words);
+            if (R + 1 > max_r)
+                continue;
+            for (const Word &extra : vertices) {
+                if (std::find(words.begin(), words.end(), extra) != words.end())
+                    continue;
+                std::vector<Word> grown = words;
+                grown.push_back(extra);
+                sink(Family::Extend, grown);
+            }
+        }
+    };
+    const auto rec = [&](const auto &self, const int p,
+                         const int used) -> void {
+        if (p == k) {
+            visit();
+            return;
+        }
+        for (int c = 1; used + c + (k - p - 1) <= n; ++c) {
+            capacities[static_cast<std::size_t>(p)] = c;
+            self(self, p + 1, used + c);
+        }
+    };
+    rec(rec, 0, 0);
+}
+
+// k = 2: every folded rectangle A x B (A, B subsets of the n symbols), with
+// the diagonal cells forced out by injectivity omitted.
+template <class Sink>
+void emit_folded_rectangles(const Graph &graph, const int max_r, Sink &sink) {
+    const int n = graph.n();
+    const int mask_limit = 1 << n;
+    for (int row_mask = 1; row_mask < mask_limit; ++row_mask) {
+        for (int col_mask = 1; col_mask < mask_limit; ++col_mask) {
+            std::vector<int> rows;
+            std::vector<int> cols;
+            for (int s = 0; s < n; ++s) {
+                if ((row_mask >> s) & 1)
+                    rows.push_back(s);
+                if ((col_mask >> s) & 1)
+                    cols.push_back(s);
+            }
+            std::vector<std::tuple<int, int, int, Word>> ordered;
+            for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+                for (int j = 0; j < static_cast<int>(cols.size()); ++j)
+                    if (rows[static_cast<std::size_t>(i)] !=
+                        cols[static_cast<std::size_t>(j)])
+                        ordered.emplace_back(
+                            i + j, i, j,
+                            Word{rows[static_cast<std::size_t>(i)],
+                                 cols[static_cast<std::size_t>(j)]});
+            std::sort(ordered.begin(), ordered.end(),
+                      [](const auto &lhs, const auto &rhs) {
+                          return std::tie(std::get<0>(lhs), std::get<1>(lhs),
+                                          std::get<2>(lhs)) <
+                                 std::tie(std::get<0>(rhs), std::get<1>(rhs),
+                                          std::get<2>(rhs));
+                      });
+            std::vector<Word> words;
+            for (const auto &entry : ordered) {
+                words.push_back(std::get<3>(entry));
+                if (static_cast<int>(words.size()) > max_r)
+                    break;
+                sink(Family::Box, words);
+            }
+        }
+    }
+}
+
+template <class Sink>
+void emit_hybrids(const Graph &graph, const int max_r, Sink &sink) {
+    const int k = graph.k();
+    const int m = graph.n() - k;
+    for (int d = 1; d <= std::min(k - 2, m - 1); ++d) {
+        const int residual_k = k - d;
+        const int residual_m = m - d;
+        std::vector<int> leaves(static_cast<std::size_t>(residual_k), 0);
+        const auto rec = [&](const auto &self, const int p,
+                             const int leaf_total) -> void {
+            if (p < residual_k) {
+                for (int count = 0; count <= residual_m &&
+                                    1 + leaf_total + count <= max_r / (1 << d);
+                     ++count) {
+                    leaves[static_cast<std::size_t>(p)] = count;
+                    self(self, p + 1, leaf_total + count);
+                }
+                return;
+            }
+            std::vector<Word> residual{
+                Word(static_cast<std::size_t>(residual_k))};
+            for (int q = 0; q < residual_k; ++q)
+                residual.front()[static_cast<std::size_t>(q)] = 2 * d + q;
+            int next_symbol = 0;
+            for (int q = 0; q < residual_k; ++q)
+                for (int j = 0; j < leaves[static_cast<std::size_t>(q)]; ++j) {
+                    Word leaf = residual.front();
+                    leaf[static_cast<std::size_t>(q)] =
+                        2 * d + residual_k + next_symbol++ % residual_m;
+                    residual.push_back(std::move(leaf));
+                }
+            std::vector<Word> words;
+            for (int mask = 0; mask < (1 << d); ++mask)
+                for (const Word &tail : residual) {
+                    Word word(static_cast<std::size_t>(k));
+                    for (int q = 0; q < d; ++q)
+                        word[static_cast<std::size_t>(q)] =
+                            2 * q + ((mask >> q) & 1);
+                    for (int q = 0; q < residual_k; ++q)
+                        word[static_cast<std::size_t>(d + q)] =
+                            tail[static_cast<std::size_t>(q)];
+                    words.push_back(std::move(word));
+                }
+            sink(Family::Hybrid, words);
+        };
+        rec(rec, 0, 0);
+    }
+}
+
+} // namespace detail
+
+template <class Sink>
+void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink) {
+    const int n = graph.n();
+    const int k = graph.k();
+    const auto vertex_set = graph.vertices();
+    const std::vector<Word> vertices(vertex_set.begin(), vertex_set.end());
+
+    // Hamming prefixes of the d-cube.
+    const int d = std::min(k, n - k);
+    if (d < 30) {
+        for (int R = 1; R <= max_r && R <= (1 << d); ++R) {
+            std::vector<Word> words;
+            for (int mask = 0; mask < R; ++mask) {
+                Word word(static_cast<std::size_t>(k));
+                for (int p = 0; p < k; ++p)
+                    word[static_cast<std::size_t>(p)] =
+                        p < d ? k - d + 2 * p + ((mask >> p) & 1) : p - d;
+                words.push_back(std::move(word));
+            }
+            sink(Family::Hamming, words);
+        }
+    }
+
+    detail::emit_boxes(graph, vertices, max_r, sink);
+    if (k == 2 && n <= 8)
+        detail::emit_folded_rectangles(graph, max_r, sink);
+    detail::emit_hybrids(graph, max_r, sink);
+
+    // Partial stars with every leaf vector, balanced symbol assignment.
+    std::vector<int> a(static_cast<std::size_t>(k), 0);
+    const int m = n - k;
+    const auto stars = [&](const auto &self, const int p,
+                           const int total) -> void {
+        if (p == k) {
+            const WordSet star_words = partial_star(graph, a).set.words();
+            sink(Family::Star,
+                 std::vector<Word>(star_words.begin(), star_words.end()));
+            return;
+        }
+        for (int leaves = 0; leaves <= m && 1 + total + leaves <= max_r;
+             ++leaves) {
+            a[static_cast<std::size_t>(p)] = leaves;
+            self(self, p + 1, total + leaves);
+        }
+    };
+    stars(stars, 0, 0);
+
+    for (int r = 0; r <= k; ++r) {
+        const VertexSet family = coset_family(graph, r);
+        if (static_cast<int>(family.size()) <= max_r) {
+            const WordSet coset_words = family.words();
+            sink(Family::Coset,
+                 std::vector<Word>(coset_words.begin(), coset_words.end()));
+        }
+    }
+}
+
+} // namespace arrangement::finite
+
+#endif

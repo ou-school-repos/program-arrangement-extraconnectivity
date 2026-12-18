@@ -1,4 +1,5 @@
 #include "finite_alphabet.hpp"
+#include "finite_candidates.hpp"
 #include "finite_families.hpp"
 #include "finite_provenance.hpp"
 
@@ -179,6 +180,36 @@ void test_coset_formula() {
 }
 } // namespace
 
+// Candidate envelope on A(5,3), R = 5.  The exact minimum boundary is 14 (an
+// exhaustive scan over all 5-subsets, `arr regime 5 3 5`); the witness is a Q2
+// plus one pendant vertex that reuses a symbol across pools, so only the Extend
+// family reaches it.  Every other family stops at 15.
+void test_candidate_envelope_a53_r5() {
+    const Graph graph(5, 3);
+    constexpr int kInf = 1 << 30;
+    int best_other = kInf;
+    int best_extend = kInf;
+    int best_r4 = kInf;
+    arrangement::finite::enumerate_candidates(
+        graph, 5,
+        [&](const arrangement::finite::Family family,
+            const std::vector<Word> &words) {
+            const int boundary = static_cast<int>(
+                graph.external_neighbors(graph.make_set(words)).size());
+            if (words.size() == 4)
+                best_r4 = std::min(best_r4, boundary);
+            if (words.size() != 5)
+                return;
+            int &slot = family == arrangement::finite::Family::Extend
+                            ? best_extend
+                            : best_other;
+            slot = std::min(slot, boundary);
+        });
+    require(best_r4 == 12, "A(5,3) R=4 candidate minimum is 12");
+    require(best_other == 15, "A(5,3) R=5 non-extension families give 15");
+    require(best_extend == 14, "A(5,3) R=5 extension family reaches exact 14");
+}
+
 int run_checks() {
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model
     // against the Lean-named identities listed by core_checks/slice_checks.
@@ -243,6 +274,7 @@ int run_checks() {
     test_partial_star_formula();
     test_hamming_embedding_when_n_lt_2k();
     test_coset_formula();
+    test_candidate_envelope_a53_r5();
 
     // The experiment intentionally does not assert shift monotonicity. Its
     // counterexample count is evidence about the conjecture, not a theorem.
