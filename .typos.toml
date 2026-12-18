@@ -8,6 +8,7 @@ thm = "thm"
 ba = "ba"
 thr = "thr"
 nd = "nd"
+Trickey = "Trickey"
 
 -Iinclude = "-Iinclude"
 
