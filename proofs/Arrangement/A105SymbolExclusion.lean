@@ -25,14 +25,13 @@ open scoped Classical in
 /-- **Symbol exclusion, avoiding case.** If a vertex `q` of a nonempty
 secondary slice `s ≠ s0` avoids `s0`, its `k` single-coordinate replacements
 by `s0` force `k - (|P| - |Q_{s0}|)` boundary words outside the pool. -/
-lemma symbol_exclusion_avoids {n k : ℕ}
+lemma symbol_exclusion_avoids_freq {n k : ℕ}
     (S : Finset (ArrVertex n (k + 1))) {s s0 : Fin n} (hs : s ≠ s0)
     {q : ArrVertex n k} (hq : q ∈ sliceAt S s) (hq0 : Avoids s0 q) :
-    k + (sliceAt S s0).card ≤
-      (sliceBdryOutside S s).card + (projectionPool S).card := by
+    k ≤ (sliceBdryOutside S s).card +
+      ((projectionPool S).filter (fun w => ¬ Avoids s0 w)).card := by
   have hqs : Avoids s q := sliceAt_avoids S s hq
   have hqP : q ∈ projectionPool S := sliceAt_subset_pool S s hq
-  have hsub0 := sliceAt_subset_pool S s0
   have hq0f : ∀ p, q.1 p ≠ s0 := fun p => hq0 p
   let w : Fin k → ArrVertex n k := fun p => StarCut.setPos q p s0 hq0f
   have hwinj : Function.Injective w := by
@@ -47,9 +46,10 @@ lemma symbol_exclusion_avoids {n k : ℕ}
     dsimp only [W]
     rw [Finset.card_image_of_injective _ hwinj]
     simp
-  have hWsub : W ⊆ sliceBdryOutside S s ∪ (projectionPool S \ sliceAt S s0) := by
+  have hWsub : W ⊆ sliceBdryOutside S s ∪
+      (projectionPool S).filter (fun w => ¬ Avoids s0 w) := by
     intro x hx
-    rw [mem_union, mem_sdiff]
+    rw [mem_union, mem_filter]
     rw [Finset.mem_image] at hx
     obtain ⟨p, -, rfl⟩ := hx
     have hw_s : Avoids s (w p) := by
@@ -66,29 +66,25 @@ lemma symbol_exclusion_avoids {n k : ℕ}
       intro ha
       exact ha p (by dsimp only [w]; rw [StarCut.setPos_same])
     by_cases hP : w p ∈ projectionPool S
-    · exact Or.inr ⟨hP, fun hmem => hw_not0 (sliceAt_avoids S s0 hmem)⟩
+    · exact Or.inr ⟨hP, hw_not0⟩
     · refine Or.inl (mem_sliceBdryOutside.mpr ⟨hw_s, ?_, ⟨q, hq, ?_⟩, hP⟩)
       · intro hmem
         exact hP (sliceAt_subset_pool S s hmem)
       · exact StarCut.adj_setPos q p s0 hq0f
-  have hcard := (hWcard ▸ card_le_card hWsub).trans (card_union_le _ _)
-  rw [card_sdiff_of_subset hsub0] at hcard
-  have hPcard := card_le_card hsub0
-  omega
+  exact (hWcard ▸ card_le_card hWsub).trans (card_union_le _ _)
 
 open scoped Classical in
 /-- **Symbol exclusion, containing case.** If a vertex `q` of a nonempty
 secondary slice `s ≠ s0` already contains `s0`, then `q` together with the
 `(k-1)(n-k-1)` single-coordinate replacements by unused symbols other than `s`
 still contain `s0`, giving the sharper `(k-1)(n-k-1) + 1` bound. -/
-lemma symbol_exclusion_contains {n k : ℕ}
+lemma symbol_exclusion_contains_freq {n k : ℕ}
     (S : Finset (ArrVertex n (k + 1))) {s s0 : Fin n}
     {q : ArrVertex n k} (hq : q ∈ sliceAt S s) (hq0 : ¬ Avoids s0 q) :
-    (k - 1) * (n - k - 1) + 1 + (sliceAt S s0).card ≤
-      (sliceBdryOutside S s).card + (projectionPool S).card := by
+    (k - 1) * (n - k - 1) + 1 ≤ (sliceBdryOutside S s).card +
+      ((projectionPool S).filter (fun w => ¬ Avoids s0 w)).card := by
   have hqs : Avoids s q := sliceAt_avoids S s hq
   have hqP : q ∈ projectionPool S := sliceAt_subset_pool S s hq
-  have hsub0 := sliceAt_subset_pool S s0
   obtain ⟨p0, hp0⟩ : ∃ p0, q.1 p0 = s0 := by
     by_contra h
     apply hq0
@@ -221,28 +217,63 @@ lemma symbol_exclusion_contains {n k : ℕ}
   have hqnotW : q ∉ W := by
     intro hqW
     exact (hW_props q hqW).2.2.2 rfl
-  have hWsub : W ∪ {q} ⊆ sliceBdryOutside S s ∪ (projectionPool S \ sliceAt S s0) := by
+  have hWsub : W ∪ {q} ⊆ sliceBdryOutside S s ∪
+      (projectionPool S).filter (fun w => ¬ Avoids s0 w) := by
     intro x hx
-    rw [mem_union, mem_sdiff]
+    rw [mem_union, mem_filter]
     rw [Finset.mem_union] at hx
     rcases hx with hxW | hxq
     · have hxprop := hW_props x hxW
       by_cases hP : x ∈ projectionPool S
-      · exact Or.inr ⟨hP, fun hmem => hxprop.2.1 (sliceAt_avoids S s0 hmem)⟩
+      · exact Or.inr ⟨hP, hxprop.2.1⟩
       · refine Or.inl (mem_sliceBdryOutside.mpr ⟨hxprop.1, ?_, ⟨q, hq, hxprop.2.2.1⟩, hP⟩)
         intro hmem
         exact hP (sliceAt_subset_pool S s hmem)
     · rw [Finset.mem_singleton] at hxq
       subst hxq
-      exact Or.inr ⟨hqP, fun hmem => hq0 (sliceAt_avoids S s0 hmem)⟩
+      exact Or.inr ⟨hqP, hq0⟩
   have hcardunion : (W ∪ {q}).card = W.card + 1 := by
     rw [Finset.card_union_of_disjoint]
     · simp
     · rw [Finset.disjoint_singleton_right]
       exact hqnotW
   have hcard := (hcardunion.symm ▸ card_le_card hWsub).trans (card_union_le _ _)
-  rw [hWcard, card_sdiff_of_subset hsub0] at hcard
-  have hPcard := card_le_card hsub0
+  rw [hWcard] at hcard
+  omega
+
+open scoped Classical in
+/-- Pool words containing `s0` are not in the `s0` slice. -/
+lemma poolFreq_add_card_le {n k : ℕ} (S : Finset (ArrVertex n (k + 1))) (s0 : Fin n) :
+    ((projectionPool S).filter (fun w => ¬ Avoids s0 w)).card + (sliceAt S s0).card ≤
+      (projectionPool S).card := by
+  have hdisj : Disjoint ((projectionPool S).filter (fun w => ¬ Avoids s0 w)) (sliceAt S s0) := by
+    rw [Finset.disjoint_left]
+    intro w hw hw'
+    exact (mem_filter.mp hw).2 (sliceAt_avoids S s0 hw')
+  rw [← card_union_of_disjoint hdisj]
+  refine card_le_card fun w hw => ?_
+  rcases mem_union.mp hw with h | h
+  · exact (mem_filter.mp h).1
+  · exact sliceAt_subset_pool S s0 h
+
+open scoped Classical in
+lemma symbol_exclusion_avoids {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) {s s0 : Fin n} (hs : s ≠ s0)
+    {q : ArrVertex n k} (hq : q ∈ sliceAt S s) (hq0 : Avoids s0 q) :
+    k + (sliceAt S s0).card ≤
+      (sliceBdryOutside S s).card + (projectionPool S).card := by
+  have := symbol_exclusion_avoids_freq S hs hq hq0
+  have := poolFreq_add_card_le S s0
+  omega
+
+open scoped Classical in
+lemma symbol_exclusion_contains {n k : ℕ}
+    (S : Finset (ArrVertex n (k + 1))) {s s0 : Fin n}
+    {q : ArrVertex n k} (hq : q ∈ sliceAt S s) (hq0 : ¬ Avoids s0 q) :
+    (k - 1) * (n - k - 1) + 1 + (sliceAt S s0).card ≤
+      (sliceBdryOutside S s).card + (projectionPool S).card := by
+  have := symbol_exclusion_contains_freq S hq hq0
+  have := poolFreq_add_card_le S s0
   omega
 
 /-- **Symbol exclusion.** A nonempty slice `s ≠ s0` keeps at least
