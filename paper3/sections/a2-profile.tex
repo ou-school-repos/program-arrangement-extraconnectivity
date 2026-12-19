@@ -6,7 +6,9 @@ ones with zero diagonal. Let $r_i$ and $c_j$ be its row and column sums,
 $R=\lvert S\rvert$ and $W(S)=\sum_ir_i^2+\sum_jc_j^2$. Then
 $\lvert\bdE S\rvert=2(n-1)R-W(S)$. Let $g_n(R)$ be the value of $W$ when
 $q=\lfloor R/(n-1)\rfloor$ rows are full and the remaining $t=R-q(n-1)$ ones
-are placed at the right end of the next row. For $q<n$,
+are placed at the right end of the next row. For $q<n$, a direct count of the
+column sums, in which the term $2\min\{t,n-1-q\}$ comes from the ones of the
+partial row that fall to the right of the diagonal block of full rows, gives
 \[
  g_n(R)=q\bigl((n-1)^2+1\bigr)+(n-2)q^2+t^2+(2q-1)t+2\min\{t,n-1-q\},
 \]
@@ -16,6 +18,11 @@ while $g_n(n(n-1))=2n(n-1)^2$. Hence, for $R<n(n-1)$,
  g_n(R+1)-g_n(R)=2\sigma_n(R),\qquad
  \sigma_n(R)=q+t+[q+t<n-1].
 \end{equation}
+
+The complement $\overline S$ of $S$ among the off-diagonal cells satisfies
+$W(\overline S)=W(S)+2n(n-1)^2-4(n-1)R$. The complement of a row-filled set
+becomes row filled when the order of the indices is reversed. So the bound
+$W\le g_n$ at sizes $R\le n(n-1)/2$ implies it at all sizes.
 
 \subsection{Reduction to partitions}
 Permuting rows and columns together, assume $r_1\ge\cdots\ge r_n$. Let $A^*(r)$
@@ -36,7 +43,8 @@ $J$ hold at most
  C_k=\sum_i\min\{r_i,k\}-\max\{0,k+p_k-n\}
 \]
 ones. The same count shows that $T$ holds exactly $C_k$ ones of $A^*(r)$. Thus
-the column sums of $A^*(r)$ majorize those of $S$, and the row sums agree.
+the column sums of $A^*(r)$ majorize those of $S$, and the row sums agree. A
+sum of squares does not decrease under majorization.
 \end{proof}
 
 \begin{lemma}
@@ -63,7 +71,11 @@ By induction on $n$, it therefore suffices that
 \label{eq:a2-step}
  g_{n-1}(R-a-f)+D\le g_n(R)
 \end{equation}
-for every $R$, $a$ and $p$ realized by some $r$.
+for every $R$, $a$ and $p$ realized by some $r$, because then
+\[
+ W(S)\le W(A^*(r))=W(A^*(r'))+D\le g_{n-1}(R-a-f)+D\le g_n(R).
+\]
+By the complement symmetry, sizes $R\le n(n-1)/2$ suffice.
 
 \begin{theorem}[computer-assisted]
 \label{thm:a2-small}
@@ -74,7 +86,8 @@ sets of $R$ vertices of $A(n,2)$ is $2(n-1)R-g_n(R)$.
 \begin{proof}
 The case $n=3$ is checked directly. For larger $n$, the program
 \path{tests/test_edge_a_n2_reduction.cpp} checks~\eqref{eq:a2-step} at every
-admissible triple $(R,a,p)$. Lemmas~\ref{lem:a2-majorize}
+admissible triple $(R,a,p)$, for $n\le120$ by default and for $n\le250$ when
+given the argument \texttt{250}. Lemmas~\ref{lem:a2-majorize}
 and~\ref{lem:a2-delete} then give $W(S)\le g_n(R)$, and row filling attains it.
 \end{proof}
 
@@ -87,7 +100,8 @@ Let $n\ge6$ and $R\le n(n-1)/2$. Then~\eqref{eq:a2-step} holds when $a=n-1$.
 
 \begin{proof}
 Here $f=p-1\le q-1$ and $q\le n/2$. If $f=q-1$, deletion takes row filling on
-$n$ indices to row filling on $n-1$, so~\eqref{eq:a2-step} is an equality.
+$n$ indices to row filling on $n-1$. Since $D$ depends only on $(n,R,a,p)$,
+\eqref{eq:a2-step} is then an equality.
 Otherwise put $m=q-1-f$ and $y=R-n-q+2=(q-1)(n-2)+t$. Comparing with the
 case of equality and using~\eqref{eq:a2-marginal}, what remains is
 \[
@@ -97,12 +111,12 @@ Note that $m\le q-1\le n-4$ and $0\le t\le n-2$. Put $L=n-2-t$, the number of
 positions left in row $q-1$ of the smaller matrix, and compare the $i$-th term
 on the left with $b_i=n+q-3-m+i$, which has the same total as the right side.
 If $m\le L$, then $\sigma_{n-1}(y+i)$ is $q-1+t+i\le b_i$, or it is
-$q+t+i\le n-2\le b_i$. If $m>L$, then the first $L$ terms exceed $b_i$ by
-$t+m-n+2=m-L$ each, while each of the remaining $m-L$ terms, which lie in row
+$q+t+i\le n-2\le b_i$. If $m>L$, then the first $L$ terms exceed $b_i$ by at
+most $t+m-n+2=m-L$ each, while each of the remaining $m-L$ terms, which lie in row
 $q$, is at most $q+t+i-n+3$ and so falls short of $b_i$ by at least
 $n-4-m+L$. The total shortfall minus the total excess is at least
 $(m-L)(n-4-m)\ge0$.
 \end{proof}
 
-Inequality~\eqref{eq:a2-step} for $a\le n-2$ and all $n$ is open. It is the only
-missing step for the profile of $A(n,2)$.
+Inequality~\eqref{eq:a2-step} for $a\le n-2$, $R\le n(n-1)/2$ and all $n$ is
+open. It is the only missing step for the profile of $A(n,2)$.
