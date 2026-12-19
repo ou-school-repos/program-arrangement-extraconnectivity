@@ -125,6 +125,7 @@ lean_lib «Proofs» where
     `Arrangement.EdgeFiberMoments,
     `Arrangement.EdgeZeroSlackBasic,
     `Arrangement.EdgeZeroSlackBase,
+    `Arrangement.EdgeZeroSlackCross,
     `Arrangement.EdgeZeroSlack,
     `Arrangement.EdgeZeroSlackCuts,
     `Arrangement.RestrictedConnectivity,
