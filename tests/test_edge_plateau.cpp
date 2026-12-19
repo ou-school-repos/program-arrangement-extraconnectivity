@@ -201,10 +201,26 @@ bool rises_into_plateau(const int m, const long long plateau) {
            static_cast<long long>(metrics.edge_boundary) < plateau;
 }
 
+// The two eigenvalue bounds that clear every size from n(n+3) to half the graph:
+// gap m in A(n,3), and |d_A S| = |d_H S| - 6R with gap n in the Hamming graph.
+bool large_sets_clear(const int m) {
+    const long long n = m + 3;
+    const long long total = n * (n - 1) * (n - 2);
+    const long long plateau = (n - 3) * (n - 2) * (n - 1);
+    for (long long R = n * (n + 3); R <= total / 2; ++R)
+        if (m * R * (total - R) < plateau * total &&
+            R * (n * n * (n - 6) - R) < plateau * n * n)
+            return false;
+    return true;
+}
+
 int main(int argc, char **argv) {
     using arrangement::finite::coset_row_edge_formula;
     const int max_m = argc > 1 ? std::atoi(argv[1]) : 2;
     bool ok = true;
+    for (int m = 1; m < 15; ++m) // m >= 15 is proved by concavity
+        ok = ok && large_sets_clear(m);
+    std::cout << (ok ? "large sets clear" : "large sets NOT clear") << std::endl;
     for (int m = 1; m <= max_m; ++m) {
         const long long plateau = static_cast<long long>(m) * (m + 1) * (m + 2);
         const int total = (m + 3) * (m + 2) * (m + 1);

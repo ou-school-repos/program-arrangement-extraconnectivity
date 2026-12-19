@@ -33,6 +33,34 @@ that no set has boundary at most $m(m+1)(m+2)$.
 \end{proof}
 
 The programme \texttt{tests/test\_edge\_plateau.cpp} carries out both steps,
-for $m\le2$ by default and for $m=3$ when given the argument \texttt{3}. The
-statement for every $m$ is open: the eigenvalue bound covers $R$ of order $m^2$
-only from a constant multiple of $m^2$ upward, and the enumeration grows quickly.
+for $m\le2$ by default and for $m=3$ when given the argument \texttt{3}. It also
+makes the evaluation used in the next proof.
+
+For general $m$, large sets cannot go below the plateau value.
+
+\begin{proposition}
+\label{prop:plateau-large}
+Let $n=m+3$ and $N=n(n-1)(n-2)$. Every set $S$ of vertices of $A(n,3)$ with
+$n(n+3)\le\lvert S\rvert\le N/2$ satisfies
+$\lvert\bdE S\rvert\ge m(m+1)(m+2)$.
+\end{proposition}
+
+\begin{proof}
+Write $R=\lvert S\rvert$ and $P=m(m+1)(m+2)$. Two bounds apply. First, the
+second largest adjacency eigenvalue of $A(n,3)$ is $2m$
+\cite[Theorem~10]{chen2013cyclic}, so the Laplacian gap is $m$ and
+$\lvert\bdE S\rvert\ge mR(N-R)/N$. Second, $A(n,3)$ is induced in the Hamming
+graph $H(3,n)$, where every word with distinct symbols has exactly six neighbours
+with a repeated symbol. The Laplacian gap of $H(3,n)$ is $n$, so
+$\lvert\bdE S\rvert\ge nR(n^3-R)/n^3-6R=R(n-6-R/n^2)$.
+
+For $m\le14$ one of the two bounds is at least $P$ at every $R$ in the range, by
+direct evaluation. Let $m\ge15$. Both bounds are concave in $R$, so it suffices
+to check the ends of intervals. The second bound at $R=n(n+3)$ equals
+$(n+3)(n^2-7n-3)$, which exceeds $P$ by $2n^2-35n-3\ge0$; at $R=2n^2$ it equals
+$2n^2(n-8)\ge P$. The first bound is at least $P$ at $R=2n^2$ and at $R=N/2$.
+\end{proof}
+
+So for every $m$ the only sizes above $m(m+1)+1$ and at most $N/2$ that could go
+below the plateau value lie below $(m+3)(m+6)$, a window of length linear in $m$.
+Closing that window is open.
