@@ -22,14 +22,15 @@ namespace {
 
 using Int = long long;
 
-Int ceil_div(const Int a, const Int b) { return (a + b - 1) / b; }
-
 // Lower bounds L(t) for the boundary of t words of A(m+2,2).
-std::vector<Int> slice_bounds(const Int m) {
+std::vector<Int> slice_bounds(const Int m, const bool strict_poincare = false) {
     const Int V = (m + 2) * (m + 1);
     std::vector<Int> low(static_cast<std::size_t>(V) + 1, 0);
     for (Int t = 1; t <= V / 2; ++t) {
-        Int bound = std::max({ceil_div(m * t * (V - t), V), t * (2 * m - t + 1),
+        const Int numerator = m * t * (V - t);
+        const Int poincare =
+            strict_poincare ? numerator / V + 1 : (numerator + V - 1) / V;
+        Int bound = std::max({poincare, t * (2 * m - t + 1),
                               t >= m + 1 ? m * (m + 1) : Int{0},
                               t <= 2 * m ? m * t : Int{0}});
         // Removing a minimum degree word (degree at most floor(2e/t)) leaves
@@ -49,6 +50,10 @@ std::vector<Int> slice_bounds(const Int m) {
                 t == V ? 0
                        : scan.min_edge_boundary[static_cast<std::size_t>(
                              std::min(t, V - t))];
+        if (strict_poincare)
+            for (Int t = 1; t < V; ++t)
+                low[static_cast<std::size_t>(t)] = std::max(
+                    low[static_cast<std::size_t>(t)], m * t * (V - t) / V + 1);
     }
     return low;
 }
@@ -111,7 +116,7 @@ std::vector<Int> split_bounds(const std::vector<Int> &low, const Int m,
 // Number of window sizes with some largest slice size q left open, taking q
 // as the largest over all three directions and slicing along that one.
 Int open_sizes(const Int m, const std::vector<Int> &low, const Int first,
-               const Int last) {
+               const Int last, const bool require_strict = false) {
     const Int V = (m + 2) * (m + 1);
     const std::vector<Int> sorted = least_boundary(low, m, last);
     const Int width = std::min(V, last) + 1;
@@ -124,7 +129,7 @@ Int open_sizes(const Int m, const std::vector<Int> &low, const Int first,
             const Int bound =
                 std::max(sorted[static_cast<std::size_t>(R * width + q)],
                          (3 * split[static_cast<std::size_t>(R)] + 1) / 2);
-            if (bound < m * V)
+            if (require_strict ? bound <= m * V : bound < m * V)
                 open[static_cast<std::size_t>(R)] = true;
         }
     }
@@ -188,6 +193,15 @@ int main(int argc, char **argv) {
         }
         std::cout << "m=" << m << " open sizes: " << bad << std::endl;
         ok = ok && bad == 0;
+        if (m <= 19) {
+            const std::vector<Int> strict_low = slice_bounds(m, true);
+            const Int strict_bad = open_sizes(
+                m, strict_low, (m + 2) * (m + 1) + 1, (m + 2) * (m + 2), true);
+            std::cout << "m=" << m
+                      << " unresolved strict-right sizes: " << strict_bad
+                      << std::endl;
+            ok = ok && strict_bad == 0;
+        }
     }
     return ok ? 0 : 1;
 }
