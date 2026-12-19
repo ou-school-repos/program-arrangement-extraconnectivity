@@ -106,7 +106,8 @@ $\lvert\bdE S\rvert\ge mV$.
 
 \emph{Even spread: $q\le V(1-2V/(3R))$.} Each edge leaving $S$ lies in a slice
 for each of the two coordinates it does not change. A slice with $x$ vertices of
-$S$ has internal boundary at least $mx(1-x/V)$, and the slice sizes add to
+$S$ has internal boundary at least $mx(1-x/V)$, the Poincar\'e bound for
+$A(m+2,2)$ used for $k=2$ in Proposition~\ref{prop:half-volume}, and the slice sizes add to
 $3R$. Hence $2\lvert\bdE S\rvert\ge 3mR(1-q/V)\ge 2mV$.
 
 \emph{Middle: $V(1-2V/(3R))<q<V-2m$.} Now $2m<t<2V^2/(3R)$, and $R=V+s$ with
@@ -116,9 +117,11 @@ that
  \lvert\bdE U\rvert-2d\ge mt-L,
 \]
 where $L\ge mt(V-t)/V$, so that $mt-L\le mt^2/V$. For $17\le m\le19$, a
-program checks every pair $(R,q)$ in integers, using in addition the bound $L\ge m(m+1)$ of
-Proposition~\ref{prop:half-volume}, the degree bound, deletion of a vertex of minimum
-degree, and the sum over the slices of each coordinate (the file is
+program checks every pair $(R,q)$ in integers. It uses the Poincar\'e bound and the degree bound for the slice,
+Lemma~\ref{lem:plateau-small}, the bound $L\ge m(m+1)$ of
+Proposition~\ref{prop:half-volume} with $k=2$, deletion of a vertex of minimum
+degree, the gap and degree bounds for $U$, and the sum over the slices of each
+coordinate (the file is
 \path{tests/test_edge_window_cases.cpp}). Let $m\ge20$.
 
 Suppose first that $t\le 4m$, and write $t=2m+j$ with $1\le j\le 2m$. Then
@@ -134,8 +137,10 @@ $E(c)\le mc(c-1)/(2(2m-1))$ for $c\ge 2m$, so $mt-L\le mtj/(2m-1)$. Finally
 $(3m-j-1)(2m-1)\ge m(2m+j)$ for $1\le j\le m$, since it is linear in $j$ and
 holds at both ends.
 
-Suppose now that $t>4m$. Then $t/V<2V/(3(V-2m))<0.73$. Since $d<N/2$, the
-expression $md(1-d/N)-2d$ increases with $d$, and $d_0=t-2m\le d$ satisfies
+Suppose now that $t>4m$. Then $t/V<2V/(3(V-2m))<0.73$, since the middle term
+decreases with $m$. The expression $md(1-d/N)-2d$ increases with $d$ while
+$2d/N<1-2/m$, which holds here because $d\le(m+2)^2$. Also $d_0=t-2m\le d$
+satisfies
 $md_0/N<0.73$. Hence $\lvert\bdE U\rvert-2d\ge(t-2m)(m-2.73)$. The difference
 $(t-2m)(m-2.73)-mt^2/V$ is concave in $t$. It is positive at $t=4m$. At
 $t=0.73V$, after division by $mV$, it equals
