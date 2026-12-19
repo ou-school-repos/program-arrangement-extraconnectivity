@@ -1,0 +1,38 @@
+\section{A plateau in the extra edge connectivity of \texorpdfstring{$A(n,3)$}{A(n,3)}}
+\label{sec:plateau}
+
+Let $m=n-3$. In a copy of $A(m+2,2)$ inside $A(m+3,3)$, the union of $m+1$
+full rows and the whole copy both have edge boundary $m(m+1)(m+2)$.
+
+\begin{proposition}[computer-assisted]
+\label{prop:plateau}
+For $m\le3$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
+\[
+ \lambda_g(A(m+3,3))=m(m+1)(m+2),
+\]
+and $\lambda_g$ is smaller just below this range and larger just above it, so
+the plateau has length exactly $2m+1$.
+\end{proposition}
+
+\begin{proof}
+The copy of $A(m+2,2)$ and its complement are connected, which gives the upper
+bound. For the lower bound let $S$ have $R$ words, $m(m+1)+2\le R\le N/2$, where
+$N=(m+3)(m+2)(m+1)$. The Laplacian gap of $A(m+3,3)$ is at least $m$, so
+$\lvert\bdE S\rvert\ge mR(N-R)/N$; this settles all but small $R$. The gap is
+certified by a Cholesky factorisation of $L-(m-\tfrac12)I$ on non-constant
+vectors; the eigenvalues of $A(n,k)$ are
+integers~\cite{chen2014eigenvalues}, and the margin of $\tfrac12$ makes floating
+point sufficient. For the remaining $R$, note that a set with $e$ internal edges keeps
+at least $e-\lfloor 2e/R\rfloor$ of them after losing a vertex of minimum
+degree. So a counterexample arises from a chain of dense sets, and these can be
+enumerated one size at a time, keeping one representative for each orbit under
+permutations of symbols and positions. None exists. Just below the range, $m$
+full rows and one further word give a set of $m(m+1)+1$ words with connected
+sides and boundary below $m(m+1)(m+2)$. Just above it, the same two steps show
+that no set has boundary at most $m(m+1)(m+2)$.
+\end{proof}
+
+The programme \texttt{tests/test\_edge\_plateau.cpp} carries out both steps,
+for $m\le2$ by default and for $m=3$ when given the argument \texttt{3}. The
+statement for every $m$ is open: the eigenvalue bound covers $R$ of order $m^2$
+only from a constant multiple of $m^2$ upward, and the enumeration grows quickly.

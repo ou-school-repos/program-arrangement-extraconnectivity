@@ -1,0 +1,51 @@
+\section{The size of \texorpdfstring{$\Psi$}{Psi}, and stability}
+\label{sec:stability}
+
+Write $N=n-k+1$ for the number of words on a line and $d_S(z)$ for the degree
+of $z$ in the subgraph induced by $S$.
+
+\begin{theorem}
+\label{thm:psi-size}
+$\displaystyle \Psi(S)+\sum_{z\in S}d_S(z)=N\bigl(k\lvert S\rvert-U(S)\bigr)$.
+\end{theorem}
+
+\begin{proof}
+An occupied line with $f$ members of $S$ contributes $(f-1)(N-f)$ to $\Psi$,
+and $(f-1)(N-f)+f^2+N=(N+1)f$. Sum over the occupied lines, using
+$\sum f=k\lvert S\rvert$ and the second-moment identity
+$\sum f^2=k\lvert S\rvert+\sum_{z\in S}d_S(z)$.
+\end{proof}
+
+Consequently $\Psi$ is negligible relative to $N|S|$ exactly when the repeated
+deleted-word count $k|S|-U(S)$ is $o(|S|)$ (for fixed $k$ and growing $n$).
+For fixed $R=|S|$ and $k$, as $n\to\infty$,
+$|\bdE S|\sim NkR$ and $\Psi(S)\sim N(kR-U(S))$, so
+\[
+ \frac{\Psi(S)}{|\bdE S|}\longrightarrow 1-\frac{U(S)}{kR}.
+\]
+Because $X(S)\le R(R-1)$, any fixed-volume sequence of vertex-boundary
+minimizers must eventually minimize $U(S):$ a one-unit increase in $U$ costs
+$N+O_R(1)$, while the collision term stays bounded independently of $n$. Their
+limit is therefore $1-\sigma_k(R)/(kR)$. For $h+1$ words of one line this is
+$h/(k(h+1))$, and it tends to $1$ for families with $U(S)=o(R)$. Thus $\Psi$
+is not generally negligible on vertex-boundary minimizers.
+
+\begin{theorem}
+\label{thm:stability}
+Call an occupied line \emph{partial} if $2\le f\le N-1$, let $P$ be the number
+of partial lines, and let $E_2$ be the number of exterior words adjacent to $S$
+along at least two coordinates. Then
+\[
+ (N-2)P+E_2\le\lvert\bdE S\rvert-\lvert\bdV S\rvert.
+\]
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:bridge} the right side is $X(S)+\Psi(S)$. A partial line has
+$(f-1)(N-f)\ge N-2$, and each word counted by $E_2$ contributes at least one to
+$X$.
+\end{proof}
+
+So if the two boundaries differ by $\Delta$, at most $\Delta/(N-2)$ occupied
+lines are neither singletons nor full, and at most $\Delta$ exterior words have
+multiplicity above one. Both inequalities are formalized and audited in Lean.

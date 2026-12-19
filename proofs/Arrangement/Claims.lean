@@ -16,6 +16,9 @@ import Arrangement.CollisionVolume
 import Arrangement.IncidenceFactorization
 import Arrangement.EdgeVertexBridge
 import Arrangement.EdgeFiberMoments
+import Arrangement.EdgeVertexStability
+import Arrangement.RestrictedSharpGap
+import Arrangement.RestrictedKappa
 import Arrangement.RestrictedRootGap
 import Arrangement.SliceProjectionThree
 import Arrangement.LinearSlackArith
@@ -281,6 +284,75 @@ theorem fiber_cauchy_by_coordinate {n k : ℕ} (V : Finset (ArrVertex n k))
     (p : Fin k) :
     V.card ^ 2 ≤ unique_roots p V * Arrangement.Incidence.fiberSquareSum V p :=
   Arrangement.Incidence.card_sq_le_roots_mul_fiberSquareSum V p
+
+/-- **Third fiber moment.** The squared induced degree splits into ordered
+cross-coordinate wedges plus the linewise third moment. -/
+theorem fiber_third_moment {n k : ℕ} (V : Finset (ArrVertex n k)) :
+    Arrangement.Incidence.orderedWedgeSum V +
+        Arrangement.Incidence.lineThirdMoment V =
+      Arrangement.Incidence.inducedDegreeSquareSum V :=
+  Arrangement.Incidence.fiber_third_moment_identity V
+
+/-- **Fiber dispersion identity.** The fiber penalty is the line-capacity
+times the repeated-root incidence count, minus the induced-degree sum. -/
+theorem psi_degree_root_identity {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n) :
+    Arrangement.Incidence.psi V +
+        (∑ z ∈ V, Arrangement.Incidence.inducedDegree V z) +
+        (n - k + 1) * sum_unique_roots V =
+      (n - k + 1) * (k * V.card) :=
+  Arrangement.Incidence.psi_add_degree_sum V hnk
+
+/-- **Quantitative edge--vertex stability.** The edge--vertex gap pays for
+partial occupied lines and exterior vertices reached in multiple directions. -/
+theorem edge_vertex_stability {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n) :
+    external_neighbors V + (n - k - 1) *
+        (∑ p : Fin k, (Arrangement.Incidence.partialLines V p).card) +
+        (Finset.univ.filter (fun w => 2 ≤ mult V w)).card ≤
+      (Arrangement.Incidence.edgeBoundary V).card :=
+  Arrangement.Incidence.stability V hnk
+
+/-- **Sharp root gap for restricted connectivity.** A non-clique set of
+minimum degree at least `h ≥ 2` has the stated projection excess. -/
+theorem restricted_min_degree_sharp_root_gap {n k : ℕ}
+    (S : Finset (ArrVertex n k)) (x y : ArrVertex n k) (h : ℕ)
+    (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y) (hna : ¬ arr_adjacent x y)
+    (hk : 3 ≤ k) (h2 : 2 ≤ h)
+    (hdx : h ≤ (S.filter (fun z => arr_adjacent x z)).card)
+    (hdy : h ≤ (S.filter (fun z => arr_adjacent y z)).card) :
+    2 * (k + h * (k - 1)) ≤ sum_unique_roots S + (h + 2 * k - 2) :=
+  Arrangement.LinearSlack.sharp_root_gap S x y h hx hy hxy hna hk h2 hdx hdy
+
+/-- **Sharper restricted-boundary lower bound.** This is the non-clique branch
+using the sharp root gap and the reduced size-cap slack condition. -/
+theorem restricted_neighborhood_sharp_lower {m j h Q : ℕ} (h2 : 2 ≤ h)
+    (hm : 10 * ((j + 3) + (j + 2) * h) ≤ m)
+    (hQ : ∀ q : ℕ, 3 * q ^ (j + 2) ≤
+      2 ^ (j + 1) * ((j + 3) + (j + 2) * h) ^ (j + 3) → q ≤ Q)
+    (hQm : Q * (4 * j + 9) ≤ m * (j + 1))
+    (A : Finset (ArrVertex (m + j + 3) (j + 3)))
+    (hne : A.Nonempty)
+    (hhalf : 2 * A.card ≤ Fintype.card (ArrVertex (m + j + 3) (j + 3)))
+    (hdeg : ∀ x ∈ A, h ≤ (A.filter (fun z => arr_adjacent x z)).card)
+    (hnc : ∃ x ∈ A, ∃ y ∈ A, x ≠ y ∧ ¬ arr_adjacent x y) :
+    (m + 1) * ((j + 3) + (j + 2) * h) ≤
+    (Arrangement.LinearSlack.nbr A).card :=
+  Arrangement.LinearSlack.restricted_nbr_card_ge_sharp
+    (j := j) (h := h) (Q := Q) h2 hm hQ hQm A hne hhalf hdeg hnc
+
+/-- **Sharp-threshold restricted vertex connectivity.** The exact cut value
+holds under the reduced size-cap slack from the non-clique root gap. -/
+theorem restricted_vertex_connectivity_exact {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h)
+    (hm : 10 * ((j + 3) + (j + 2) * h) ≤ m)
+    (hQ : ∀ q : ℕ, 3 * q ^ (j + 2) ≤
+      2 ^ (j + 1) * ((j + 3) + (j + 2) * h) ^ (j + 3) → q ≤ Q)
+    (hQm : Q * (4 * j + 9) ≤ m * (j + 1)) :
+    IsLeast {c : ℕ | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
+      Arrangement.LinearSlack.IsRestrictedVertexCut h F ∧ F.card = c}
+      ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) :=
+  Arrangement.LinearSlack.restricted_vertex_connectivity
+    (m := m) j h Q h2 hm hQ hQm
 
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies

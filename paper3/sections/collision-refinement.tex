@@ -1,0 +1,42 @@
+\section{What the collision bound controls}
+\label{sec:collision-refinement}
+
+The collision-volume bound controls all repeated exterior incidences. The
+square-connected/open-square split gives a more geometric refinement. For an
+exterior word $w$, let $D_S(w)$ be the set of coordinates in which $w$ has a
+neighbour in $S$. Join $p,q\in D_S(w)$ when the fourth corner of the resulting
+two-coordinate square belongs to $S$. Write $c_S(w)$ for the number of
+components of this bridge graph. Then
+\[
+ X_{\mathrm{conn}}(S)=\sum_{w\in\bdV S}(|D_S(w)|-c_S(w)),\qquad
+ X_{\mathrm{open}}(S)=\sum_{w\in\bdV S}(c_S(w)-1),
+ \qquad X=X_{\mathrm{conn}}+X_{\mathrm{open}}.
+\]
+The first term counts collisions joined by filled squares; the second counts
+the remaining open-square collisions.
+
+For $z\in S$, let $d_p(z)$ be the number of other members of $S$ on the
+coordinate-$p$ line through $z$. The wedge lemma gives
+\[
+ X_{\mathrm{conn}}(S)\le
+ W(S):=\sum_{z\in S}\sum_{p<q}d_p(z)d_q(z).
+\]
+Moreover, the machine-checked fiber-moment identity rewrites the ordered
+wedge sum as
+\[
+ 2W(S)=\sum_{z\in S}d_S(z)^2-
+       \sum_{p,r} f_p(r)(f_p(r)-1)^2.
+\]
+Thus the connected part is controlled by induced degrees after subtracting an
+exact linewise third moment. Both the wedge bound and this identity are
+machine-checked and included in the proof audit.
+
+For non-top-disjoint box downsets, every pair of
+active directions is bridged, so $X_{\mathrm{open}}=0$; this is the theorem
+formalized in \texttt{Arrangement.SquareCollisions}. Finite scans also find
+$X_{\mathrm{open}}=0$ on every tested maximum-defect row. Neither result
+controls open squares for arbitrary $S$. In particular, a bound for
+$X_{\mathrm{open}}$ in terms of the root excess
+$\Delta(S)=U(S)-\sigma_k(|S|)$ remains the missing finite-alphabet step; the
+punctured-star examples show that it must allow open-square collisions of
+linear size in the volume.

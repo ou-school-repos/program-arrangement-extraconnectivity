@@ -11,7 +11,8 @@ to $C$, its boundary and the rest.) The number $Q_B$ does not depend on $m$.
 
 \begin{theorem}
 \label{thm:restricted}
-Let $k\ge3$, $h\ge0$ and $B=k+(k-1)h$. If $m\ge\max\{10B,\,Q_B(B+k-1)\}$, then
+Let $k\ge3$, $h\ge2$ and $B=k+(k-1)h$. If
+$m\ge\max\{10B,\,\lceil Q_B(4k-3)/(k-2)\rceil\}$, then
 \[
  \kappa^{(h)}(A(n,k))=(m+1)B-k(h+1)=(h+1)(k-1)m+m-h.
 \]
@@ -49,23 +50,16 @@ differ in the same coordinate. Then $R\le m+1$ and
 $\lvert\bdV C\rvert=(m+1-R)+R(k-1)m$, which increases with $R$ and at $R=h+1$
 is the claimed value.
 
-Otherwise take non-adjacent distinct $x,y\in C$, differing in a set $D$ of at
-least two coordinates. If $y$ and some $z\in\{x\}\cup N$ with $z_p=x_p$ have the
-same deleted word at $p$, then $\lvert D\rvert=2$ and $p\in D$. So $y$ adds a
-new deleted word in at least $k-2$ coordinates and $U\ge B+k-2$. By
-Theorem~\ref{thm:bridge}'s incidence count, $\lvert\bdV C\rvert=(m+1)U-kR-X$,
-and Proposition~\ref{prop:collision-volume} gives
+Otherwise the sharp root-gap theorem gives
+$U\ge B+(k-2)(h-1)$. By Theorem~\ref{thm:bridge}'s incidence count,
+$\lvert\bdV C\rvert=(m+1)U-kR-X$, and Proposition~\ref{prop:collision-volume} gives
 \[
- \lvert\bdV C\rvert\ge U\Bigl(m+1-\tfrac{(k-1)R}{k}\Bigr)-R
- \ge (m+1-Q_B)(B+k-2)-Q_B.
+ \lvert\bdV C\rvert\ge U\Bigl(m+1-\tfrac{(k-1)R}{k}\Bigr)-R.
 \]
-Here $R\le Q_B$, $m\ge Q_B(B+k-1)$, and $B\ge k\ge3$ make the
-coefficient $m+1-Q_B$ positive. The last expression exceeds the target by
-\[
- (m+1)(k-2)-Q_B(B+k-1)+k(h+1)
- \ge Q_B(B+k-1)(k-3)+(k-2)+k(h+1)>0,
-\]
-again a contradiction.
+Since $R\le Q_B\le m$, this is at least
+$(m+1)(B+g)-Q_B(B+g+1)$, where $g=(k-2)(h-1)$. The threshold implies
+$mg\ge Q_B(B+g+1)$, so this is at least $(m+1)B$ and hence exceeds the
+target. Here $B+g+1=(2k-3)h+3\le(4k-3)(h-1)$, which explains the threshold.
 
 \emph{Edge lower bound.} Let $F$ be an $h$-restricted edge cut with
 $\lvert F\rvert\le(h+1)(km-h)$ and $C$ a component with at most half the
@@ -83,10 +77,22 @@ $\lambda^{(h)}$ with Zhu, Zeng, Li and Ma~\cite{zhu2022restrictededge}; both wor
 treat them without a large-slack hypothesis. Some such hypothesis is needed for
 general $h$: Zhu et al.\ quote $\lambda^{(h)}=(h+1)!\,(n-h-1)$ for the star graph
 $A(n,n-1)$. We have not established priority for general
-$h$. The thresholds are not claimed sharp. The case $k=2$, not covered here, is
-treated by Li, Zeng and Xu~\cite{li2022notereliability}. The
-theorem is not formalized in Lean; its upper-bound witnesses are checked in
-C++ on small graphs.
+$h$. The thresholds are not claimed sharp. The case $k=2$ is already
+determined by Li, Zeng, and Xu~\cite{li2022notereliability}: for
+$0\le h\le n-2$,
+\[
+ \kappa^{(h)}(A(n,2))=
+ \begin{cases}
+   n(n-2)/2,&h=n-3\text{ and }h\text{ is odd},\\
+   (h+2)(n-2)-\lfloor h^2/2+h\rfloor,&\text{otherwise}.
+ \end{cases}
+\]
+The remaining problem is lowering the sufficient slack for the $k\ge3$
+formula, not extending it to $k=2$. The stated large-slack results are
+formalized in \texttt{Arrangement.RestrictedKappa} and
+\texttt{Arrangement.RestrictedLambda}; the parameter $Q$ is any valid integer
+upper bound supplied by the linear-slack size-cap inequality. Their main
+theorems are included in the Lean proof audit.
 
 \subsection{A sharper threshold for extra connectivity}
 

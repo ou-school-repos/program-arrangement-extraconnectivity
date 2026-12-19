@@ -3,7 +3,33 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{xcolor}
+\usepackage{accsupp}
 \usepackage[colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% -- Preprint watermark ---------------------------------------------------
+\usepackage{eso-pic}
+\newcommand{\nocopytext}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
+\AddToShipoutPictureBG{%
+  \put(\LenToUnit{0.5\paperwidth},\LenToUnit{0.955\paperheight}){%
+\makebox(0,0){\nocopytext{\textcolor{gray!25}{\large\textit{Preprint --- not
+peer reviewed}}}}%
+  }%
+  \put(\LenToUnit{0.5\paperwidth},\LenToUnit{0.04\paperheight}){%
+\makebox(0,0){\nocopytext{\textcolor{gray!25}{\large\textit{Preprint --- not
+peer reviewed}}}}%
+  }%
+}
+
+% -- Non-copyable page numbers ---------------------------------------------
+\usepackage{fancyhdr}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\nocopytext{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\pagestyle{plain}
+
+% -- Theorems --------------------------------------------------------------
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -13,11 +39,32 @@
 \newcommand{\bdV}{\partial_V}
 \newcommand{\bdE}{\partial_E}
 \newcommand{\qend}[1]{#1''}
-\title{A bridge between edge and vertex extra-connectivity in $A(n,k)$}
-\author{Shane Jaroch}
-\date{Working draft --- \today}
+
+% -- Title -----------------------------------------------------------------
+\title{Closing the gap: from edge to vertex extra-connectivity in $A(n,k)$}
+\author{%
+  Shane Jaroch \\
+  % \small Independent Researcher \\
+  \small \href{mailto:sjjaroch@oakland.edu}{\texttt{sjjaroch@oakland.edu}}
+}
+\date{\today}
+
+% -- PDF metadata / provenance ---------------------------------------------
+\providecommand{\PaperCommit}{unknown}
+\InputIfFileExists{buildinfo.tex}{}{}
+\hypersetup{
+  pdftitle={Closing the gap: from edge to vertex extra-connectivity in A(n,k)},
+  pdfauthor={Shane Jaroch},
+  pdfsubject={Preprint built from commit \PaperCommit},
+  pdfkeywords={arrangement graphs, extra-connectivity, edge, vertex, fiber collisions}
+}
+\pdfinfo{/SourceCommit (\PaperCommit)}
+
+% -- Begin document --------------------------------------------------------
 \begin{document}
 \maketitle
+
+% -- Abstract --------------------------------------------------------------
 \begin{abstract}
 We develop a common framework for edge and vertex boundary problems in the
 arrangement graph $A(n,k)$. A fiber-count identity separates the difference
@@ -213,21 +260,26 @@ Lean theorem \texttt{Arrangement.LinearSlack.size\_cap} in the module
 current proof audit.
 
 \input{sections/restricted}
+\input{sections/sharp-gap}
+\input{sections/collision-refinement}
+\input{sections/stability}
+\input{sections/plateau}
 
 \section{Questions for the edge--vertex program}
 \label{sec:open}
 
-The bridge suggests several concrete directions.
+The preceding results settle the fiber-dispersion question and give a
+quantitative edge--vertex stability bound. The remaining questions are more
+specific.
 \begin{enumerate}
-\item Determine when the fiber term $\Psi(S)$ is negligible compared with
-      $|\bdE S|$ for near-minimizers of vertex boundary.
-\item Improve the collision estimate using the square-connected/open-square
-      decomposition, particularly in the finite-alphabet range.
-\item Lower the thresholds of Theorem~\ref{thm:restricted} to linear slack,
-      and treat $k=2$.
-\item Identify stability statements: if $|\bdE S|-|\bdV S|$ is small, must
-      most occupied fibers be nearly singleton or nearly full, and must
-      exterior multiplicities be mostly one?
+\item Bound $X_{\mathrm{open}}(S)$ in terms of the root excess
+      $\Delta(S)$, especially in the finite-alphabet range.
+\item Lower the slack threshold of Theorem~\ref{thm:restricted} for $k\ge3$.
+      The case $k=2$ is already determined by Li, Zeng, and Xu
+      \cite{li2022notereliability}.
+\item Theorem~\ref{thm:stability} controls the occupied lines and exterior
+      words of $S$. Deduce from it that $S$ is close to a union of full lines
+      and a set with no two words on a line, or find a counterexample.
 \end{enumerate}
 
 \bibliographystyle{../paper/plain-quoted}

@@ -1,0 +1,126 @@
+import Arrangement.EdgeFiberMoments
+
+/-!
+# The size of `Ψ`, and stability of the edge–vertex bridge
+
+`Ψ(V) + Σ_{z ∈ V} deg_V z = (n-k+1)(k|V| - U(V))`, so `Ψ` is small only when
+`U` is close to `k|V|`.  If `|∂_E V|` is close to `|∂_V V|`, then few occupied
+lines are neither singletons nor full, and few exterior vertices are reached
+along two coordinates.
+-/
+
+set_option autoImplicit false
+
+namespace Arrangement.Incidence
+
+open Arrangement Arrangement.ExtraConnectivity Finset
+
+variable {n k : ℕ}
+
+/-- An occupied line has between `1` and `n - k + 1` members of `V`. -/
+lemma lineSize_bounds (V : Finset (ArrVertex n k)) (p : Fin k) (hnk : k ≤ n)
+    (r : {x : Fin k // x ≠ p} → Fin n) (hr : r ∈ rootsAt V p) :
+    1 ≤ lineSize V p r ∧ lineSize V p r ≤ n - k + 1 := by
+  classical
+  obtain ⟨v, hv, hvr⟩ := Finset.mem_image.mp hr
+  refine ⟨Finset.card_pos.mpr ⟨v, Finset.mem_filter.mpr ⟨hv, hvr⟩⟩, ?_⟩
+  have hinj : Function.Injective r := by
+    subst hvr
+    intro x y hxy
+    exact Subtype.ext (v.property hxy)
+  have hsub : V.filter (fun v => drop_pos v p = r) ⊆ root_fiber p r := by
+    intro u hu
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hu).2⟩
+  exact (Finset.card_le_card hsub).trans_eq (root_fiber_card_eq' p r hinj hnk)
+
+/-- The exact size of `Ψ`. -/
+theorem psi_add_degree_sum (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    psi V + ∑ z ∈ V, inducedDegree V z + (n - k + 1) * sum_unique_roots V =
+      (n - k + 1) * (k * V.card) := by
+  classical
+  set N := n - k + 1 with hN
+  have hcoord : ∀ p : Fin k,
+      (∑ r ∈ rootsAt V p, (lineSize V p r - 1) * (N - lineSize V p r)) +
+        (∑ z ∈ V, internalFiberDegree V p z) + V.card + N * unique_roots p V =
+      (N + 1) * V.card := by
+    intro p
+    have hpoint : ∀ r ∈ rootsAt V p,
+        (lineSize V p r - 1) * (N - lineSize V p r) + lineSize V p r ^ 2 + N =
+          (N + 1) * lineSize V p r := by
+      intro r hr
+      obtain ⟨h1, h2⟩ := lineSize_bounds V p hnk r hr
+      rw [← hN] at h2
+      zify [h1, h2]
+      ring
+    have hsum := Finset.sum_congr rfl hpoint
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, ← Finset.mul_sum,
+      sum_lineSize_eq_card, smul_eq_mul] at hsum
+    have hsq : ∑ r ∈ rootsAt V p, lineSize V p r ^ 2 =
+        (∑ z ∈ V, internalFiberDegree V p z) + V.card := by
+      change lineSquareSum V p = _
+      rw [lineSquareSum_eq_fiberSquareSum]
+      unfold fiberSquareSum internalFiberDegree
+      rw [Finset.card_eq_sum_ones V, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl (fun z hz => ?_)
+      have : 1 ≤ (fiber V p z).card :=
+        Finset.card_pos.mpr ⟨z, mem_fiber.mpr ⟨hz, fun _ _ => rfl⟩⟩
+      omega
+    have hU : (rootsAt V p).card = unique_roots p V := rfl
+    rw [hsq, hU, Nat.mul_comm (unique_roots p V)] at hsum
+    omega
+  have hpsi : psi V =
+      ∑ p : Fin k, ∑ r ∈ rootsAt V p, (lineSize V p r - 1) * (N - lineSize V p r) :=
+    psi_eq_sum_lines V hnk
+  have hdeg : ∑ z ∈ V, inducedDegree V z =
+      ∑ p : Fin k, ∑ z ∈ V, internalFiberDegree V p z := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl
+      (fun z hz => (sum_internalFiberDegree_eq_inducedDegree V z hz).symm)
+  have htot := Finset.sum_congr rfl (fun p (_ : p ∈ (Finset.univ : Finset (Fin k))) => hcoord p)
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib, ← hpsi, ← hdeg,
+    ← Finset.mul_sum, ← sum_unique_roots_eq_sum, Finset.sum_const, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, smul_eq_mul, smul_eq_mul] at htot
+  have hsplit : k * ((N + 1) * V.card) = N * (k * V.card) + k * V.card := by ring
+  omega
+
+/-- Occupied lines that are neither singletons nor full. -/
+def partialLines (V : Finset (ArrVertex n k)) (p : Fin k) :
+    Finset ({x : Fin k // x ≠ p} → Fin n) :=
+  (rootsAt V p).filter (fun r => 2 ≤ lineSize V p r ∧ lineSize V p r ≤ n - k)
+
+/-- Each partial line costs at least `n - k - 1` in `Ψ`. -/
+theorem mul_card_partialLines_le_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    (n - k - 1) * ∑ p : Fin k, (partialLines V p).card ≤ psi V := by
+  classical
+  have hpsi : psi V = ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+      (lineSize V p r - 1) * (n - k + 1 - lineSize V p r) := psi_eq_sum_lines V hnk
+  rw [hpsi, Finset.mul_sum]
+  refine Finset.sum_le_sum (fun p _ => ?_)
+  rw [Nat.mul_comm, ← smul_eq_mul, ← Finset.sum_const]
+  refine le_trans (Finset.sum_le_sum (fun r hr => ?_))
+    (Finset.sum_le_sum_of_subset (Finset.filter_subset _ _))
+  obtain ⟨h2, hm⟩ := (Finset.mem_filter.mp hr).2
+  obtain ⟨a, ha⟩ : ∃ a, lineSize V p r = a + 2 := ⟨lineSize V p r - 2, by omega⟩
+  obtain ⟨b, hb⟩ : ∃ b, n - k = a + 2 + b := ⟨n - k - (a + 2), by omega⟩
+  rw [ha, hb, show a + 2 - 1 = a + 1 by omega, show a + 2 + b - 1 = a + b + 1 by omega,
+    show a + 2 + b + 1 - (a + 2) = b + 1 by omega]
+  nlinarith [Nat.zero_le (a * b)]
+
+/-- Exterior vertices reached along at least two coordinates are at most `X`. -/
+theorem card_collided_le_cross_collisions (V : Finset (ArrVertex n k)) :
+    (Finset.univ.filter (fun w => 2 ≤ mult V w)).card ≤ cross_collisions V := by
+  classical
+  rw [cross_collisions_eq_sum, Finset.card_filter]
+  refine Finset.sum_le_sum (fun w _ => ?_)
+  split_ifs <;> omega
+
+/-- **Stability.** Both defects are controlled by `|∂_E V| - |∂_V V|`. -/
+theorem stability (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    external_neighbors V + (n - k - 1) * (∑ p : Fin k, (partialLines V p).card) +
+        (Finset.univ.filter (fun w => 2 ≤ mult V w)).card ≤ (edgeBoundary V).card := by
+  rw [card_edgeBoundary_eq]
+  have h1 := mul_card_partialLines_le_psi V hnk
+  have h2 := card_collided_le_cross_collisions V
+  omega
+
+end Arrangement.Incidence
