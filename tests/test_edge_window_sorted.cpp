@@ -7,9 +7,8 @@
 // with L(t) a lower bound for the boundary of t words of A(m+2,2).
 // With q the largest slice over all three directions, the three-direction sum
 // 2|dS| >= 3 F_q(R) is used as well, and q <= V(1 - 2V/(3R)) is proved in
-// general. Every window size closes for m >= 5 with these bounds, and for m = 4
-// with the exact A(6,2) profile (row filling; exhaustive in
-// scripts/check_edge_a_n2.py).
+// general. For m = 4..30 every window size closes, using at m = 4 the exact
+// A(6,2) profile computed here; the default run covers m = 4..20.
 #include "finite_edge.hpp"
 
 #include <algorithm>
@@ -42,9 +41,15 @@ std::vector<Int> slice_bounds(const Int m) {
     }
     for (Int t = V / 2 + 1; t <= V; ++t)
         low[static_cast<std::size_t>(t)] = low[static_cast<std::size_t>(V - t)];
-    if (m == 4) // exact minimum boundary in A(6,2)
-        low = {0,  8,  14, 18, 20, 20, 26, 30, 32, 32, 32, 36, 38, 38, 38, 36,
-               38, 38, 38, 36, 32, 32, 32, 30, 26, 20, 20, 18, 14, 8,  0};
+    if (m == 4) { // exact minimum boundary in A(6,2), by exhaustive scan
+        const auto scan = arrangement::finite::scan_edge_connectivity(
+            6, 2, static_cast<int>(V / 2));
+        for (Int t = 1; t <= V; ++t)
+            low[static_cast<std::size_t>(t)] =
+                t == V ? 0
+                       : scan.min_edge_boundary[static_cast<std::size_t>(
+                             std::min(t, V - t))];
+    }
     return low;
 }
 

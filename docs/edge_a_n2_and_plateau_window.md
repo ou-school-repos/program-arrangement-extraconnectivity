@@ -123,7 +123,7 @@ at R = m(m+1)+1, where a smaller boundary exists.
 Together with cases A and B this gives |dS| >= mV on the whole window for every
 m >= 11. These are hand and integer-program proofs, not Lean.
 
-## Sorted-slice bound: the whole window (pending review)
+## Sorted-slice bound: the whole window
 
 Slice by one coordinate with sizes q_1 >= ... >= q_{m+3}. Lines in that
 direction hold at most m+1 words, so they give mR - 2P boundary edges, where P

@@ -52,7 +52,7 @@ which is positive for $n\ge5$.
 
 So for $m\ge2$ the only sizes above $m(m+1)+1$ and at most $N/2$ that could go
 below the plateau value are the $3m+3$ sizes from $m(m+1)+2$ to $(m+2)^2$.
-We close this window for $m\ge11$. Write $V=(m+2)(m+1)$. A \emph{slice} of
+We close this window. Write $V=(m+2)(m+1)$. A \emph{slice} of
 $A(m+3,3)$ fixes one coordinate to one symbol. It is a copy of $A(m+2,2)$, and
 each of its vertices has exactly $m$ neighbors outside it.
 
@@ -79,9 +79,29 @@ $c=a+b+e$, so $e\le m-2-t$, and $T\le a^2+b^2+a+b+5e+e^2$. Hence
 $(m+2)c-T\ge m+t(m-1-t)+e(m-3-e)\ge0$.
 \end{proof}
 
-\begin{proposition}[computer-assisted for $11\le m\le19$]
+\begin{lemma}
+\label{lem:sorted-slices}
+Slice $A(m+3,3)$ by one coordinate, let $S_1,\ldots,S_{m+3}$ be the parts of
+$S$ in the slices, ordered so that $q_j=\lvert S_j\rvert$ does not increase, and
+let $L_j$ be the boundary of $S_j$ inside its slice. Then
+\[
+ \lvert\bdE S\rvert\ge\sum_{j=1}^{m+3}\bigl(L_j+q_j(m-2(j-1))\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+A line in the direction of the sliced coordinate has $m+1$ vertices. If it has
+$f$ vertices of $S$, it contributes $f(m+1-f)=mf-f(f-1)$ boundary edges. So
+these lines contribute $m\lvert S\rvert-2P$, where $P$ counts unordered pairs of
+vertices of $S$ on a common such line. The two vertices of a pair lie in
+different slices and agree in the other two coordinates. Hence $S_i$ and $S_j$
+with $i<j$ form at most $q_j$ pairs, and $P\le\sum_j(j-1)q_j$. The remaining
+boundary edges are those inside slices.
+\end{proof}
+
+\begin{proposition}[computer-assisted for $4\le m\le19$]
 \label{prop:plateau-window}
-Let $m\ge11$. Every set $S$ of vertices of $A(m+3,3)$ with
+Let $m\ge4$. Every set $S$ of vertices of $A(m+3,3)$ with
 $m(m+1)+2\le\lvert S\rvert\le(m+2)^2$ satisfies $\lvert\bdE S\rvert\ge mV$.
 \end{proposition}
 
@@ -116,15 +136,7 @@ that
 \[
  \lvert\bdE U\rvert-2d\ge mt-L,
 \]
-where $L\ge mt(V-t)/V$, so that $mt-L\le mt^2/V$. For $11\le m\le19$, a
-program checks every pair $(R,q)$ in integers. It uses the Poincar\'e bound and the degree bound for the slice,
-Lemma~\ref{lem:plateau-small}, the bound $L\ge m(m+1)$ of
-Proposition~\ref{prop:half-volume} with $k=2$, deletion of a vertex of minimum
-degree, and the sum over the slices of each coordinate. For $U$, whose slices
-also hold at most $q$ vertices, it uses the gap and degree bounds, the same slice
-sum, and the bound $2m(m+1)$ of Proposition~\ref{prop:half-volume} when
-$m+1\le d\le N/2$ (the file is
-\path{tests/test_edge_window_cases.cpp}). Let $m\ge20$.
+where $L\ge mt(V-t)/V$, so that $mt-L\le mt^2/V$. Let $m\ge20$; the remaining $m$ are checked by computer at the end.
 
 Suppose first that $t\le 4m$, and write $t=2m+j$ with $1\le j\le 2m$. Then
 $d\ge j$ and $mt^2/V<16m$. If $d>2m$, then $d\le 5m+2$ and $md/N\le1$, so
@@ -148,11 +160,24 @@ $(t-2m)(m-2.73)-mt^2/V$ is concave in $t$. It is positive at $t=4m$. At
 $t=0.73V$, after division by $mV$, it equals
 $0.73(1-2.73/m)-2(m-2.73)/V-0.5329$, which is positive at $m=20$ and increases
 with $m$.
+
+Finally let $4\le m\le19$. A program checks every size in the window and every
+largest slice size $q$ outside the even-spread range, where $q$ is taken over
+the slices of all three coordinates. It bounds $\lvert\bdE S\rvert$ below by the
+larger of two quantities: the minimum of the bound of
+Lemma~\ref{lem:sorted-slices} over all $q=q_1\ge\cdots\ge q_{m+3}$ with
+$\sum q_j=\lvert S\rvert$, and three halves of the least total slice boundary
+over one coordinate. For the boundary inside a slice it uses the Poincar\'e and
+degree bounds, Lemma~\ref{lem:plateau-small},
+Proposition~\ref{prop:half-volume} with $k=2$, and deletion of a vertex of
+minimum degree. At $m=4$ it uses instead the minimum boundary in $A(6,2)$ at
+each size, which it computes by exhaustive search. The file is
+\path{tests/test_edge_window_sorted.cpp}.
 \end{proof}
 
 \begin{corollary}
 \label{cor:plateau-general}
-For $m\ge11$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
+For $m\ge1$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
 \[
  \lambda_g(A(m+3,3))=m(m+1)(m+2).
 \]
@@ -160,8 +185,7 @@ For $m\ge11$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
 
 \begin{proof}
 The copy of $A(m+2,2)$ gives the upper bound, as in
-Proposition~\ref{prop:plateau}. The lower bound follows from
+Proposition~\ref{prop:plateau}, which also gives the lower bound for $m\le3$.
+For $m\ge4$ the lower bound follows from
 Propositions~\ref{prop:plateau-window} and~\ref{prop:plateau-large}.
 \end{proof}
-
-Whether the window can be closed for $4\le m\le10$ is open.
