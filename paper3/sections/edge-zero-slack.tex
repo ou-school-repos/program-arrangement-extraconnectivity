@@ -26,7 +26,10 @@ $\bdE C$ is an $h$-restricted, hence $h$-extra, edge cut.
 
 For the lower bound, a smallest component $S$ left by an $h$-extra edge cut
 $F$ has $h+1\le\lvert S\rvert\le\lvert V(G)\rvert/2$ and $\bdE S\subseteq F$.
-It therefore suffices to bound $\lvert\bdE S\rvert$ for such sets. Put
+Every $h$-restricted cut is $h$-extra, since each component has a vertex of
+degree at least $h$ together with its neighbors, so
+$\lambda^{(h)}\ge\lambda_h$. It therefore suffices to bound
+$\lvert\bdE S\rvert$ for such sets. Put
 $R=\lvert S\rvert$. Every vertex of $S$ has at most $R-1$ neighbors in $S$, so
 \begin{equation}
 \label{eq:degree-bound}
@@ -122,10 +125,10 @@ $s$, one light slice $t$ and~\eqref{eq:matching}: the total is at least
 $(m+1)(k-2)m+(n'-1)_{k-1}$, and $(n'-1)_{k-1}\ge(m+1)m$.
 \item $b=0$, $a=1$. Let $t$ be the heavy slice. By~\eqref{eq:one-slice} and
 the light slices the total is at least $mq_t$, and
-$q_t\ge N'-m\ge(m+1)(k-1)$.
+$q_t\ge N'-m\ge(m+1)(k-1)$, because $N'\ge(m+k-1)(m+1)$.
 \item $b=0$, $a\ge2$. Then $d\ge2$. Take two heavy and two light slices and
 apply~\eqref{eq:matching} to two disjoint pairs. The total is at least
-$2(n'-1)_{k-1}\ge Z$.
+$2(n'-1)_{k-1}\ge Z$, an equality at $k=3$.
 \item $b=0$, $a=0$. All slices are light, so the total is at least
 $R((k-2)m+1)\ge(2m+1)((k-2)m+1)\ge Z$.\qedhere
 \end{enumerate}

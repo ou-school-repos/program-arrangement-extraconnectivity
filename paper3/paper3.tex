@@ -166,7 +166,8 @@ the vertex analogue is $\kappa_h(G)$. We reserve $\lambda^{(h)}(G)$ for
 $h$-restricted edge connectivity, where every surviving vertex must retain
 degree at least $h$. This distinction matters: Zhu, Zeng, Li, and Ma determine
 $\lambda^{(1)}$ and $\lambda^{(2)}$ for arrangement graphs, not the full
-extra-edge profile \cite{zhu2022restrictededge}.
+extra-edge profile \cite{zhu2022restrictededge}. Theorem~\ref{thm:edge-zero}
+gives both edge connectivities for all $h\le n-k$.
 
 \section{Collision control from projections}
 \label{sec:collisions}
@@ -240,7 +241,7 @@ stability beyond the small-gap range.
 \begin{enumerate}
 \item Bound $X_{\mathrm{open}}(S)$ in terms of the root excess
       $\Delta(S)$, especially in the finite-alphabet range.
-\item Lower the slack threshold of Theorem~\ref{thm:restricted} for $k\ge3$.
+\item Lower the vertex slack threshold of Theorem~\ref{thm:restricted} for $k\ge3$.
       The case $k=2$ is already determined by Li, Zeng, and Xu
       \cite{li2022notereliability}.
 \item Theorem~\ref{thm:stability} gives an exact line decomposition when the
@@ -262,7 +263,7 @@ Collision-volume inequality & \texttt{CollisionVolume} \\
 Linear-slack size cap & \texttt{LinearSlackCap} \\
 Sharp root-gap theorem & \texttt{RestrictedSharpGap} \\
 Zero-slack edge connectivity & \texttt{EdgeZeroSlackCuts} \\
-Restricted vertex and edge connectivity & \texttt{RestrictedKappa}, \texttt{RestrictedLambda} \\
+Restricted vertex connectivity & \texttt{RestrictedKappa} \\
 Extra-connectivity sandwich & \texttt{ExtraThreshold} \\
 Edge--vertex stability and line decomposition & \texttt{EdgeVertexStability} \\
 Square-collision and wedge bounds & \texttt{SquareCollisions} \\
