@@ -125,7 +125,7 @@ m >= 11. These are hand and integer-program proofs, not Lean.
 
 ## Sorted-slice bound: the whole window
 
-Slice by one coordinate with sizes q_1 >= ... >= q_{m+3}. Lines in that
+Slice by one coordinate with sizes q*1 >= ... >= q*{m+3}. Lines in that
 direction hold at most m+1 words, so they give mR - 2P boundary edges, where P
 counts pairs of S differing only there. Slices i < j share at most q_j tails, so
 P <= sum (j-1) q_j and
