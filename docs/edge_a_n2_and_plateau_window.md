@@ -123,8 +123,17 @@ at R = m(m+1)+1, where a smaller boundary exists.
 Together with cases A and B this gives |dS| >= mV on the whole window for every
 m >= 11. These are hand and integer-program proofs, not Lean.
 
-### What remains
+## Sorted-slice bound: the whole window (pending review)
 
-The middle case for 4 <= m <= 10, where these bounds leave some (R, q) open
-(`bin/test_edge_window_cases 10 4` lists them). Putting the exact A(n,2) profile
-in place of the slice bounds leaves 6 pairs open at m = 4 and 5 at m = 5.
+Slice by one coordinate with sizes q_1 >= ... >= q_{m+3}. Lines in that
+direction hold at most m+1 words, so they give mR - 2P boundary edges, where P
+counts pairs of S differing only there. Slices i < j share at most q_j tails, so
+P <= sum (j-1) q_j and
+
+    |dS| >= sum_j ( L(q_j) + q_j (m - 2(j-1)) ),
+
+with L(t) a lower bound for the boundary of t words of A(m+2,2). Slice along the
+direction of the largest slice q, and also use 2|dS| >= 3 F_q(R). Together with
+case B, `tests/test_edge_window_sorted.cpp` finds no window size open for m from
+5 to 20 with proved L, and none at m = 4 with the exact A(6,2) profile. With
+m >= 11 from above and m <= 3 from the paper, this covers every m.
