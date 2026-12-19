@@ -91,7 +91,8 @@ def main():
                     hits[size] = (value - target[size], cells)
                     break
         print(
-            f"n={n}: sizes beating row filling: {[(s, g) for s, (g, _) in hits.items()]}",
+            f"n={n}: sizes beating row filling: "
+            f"{[(s, g) for s, (g, _) in hits.items()]}",
             flush=True,
         )
         if hits:
