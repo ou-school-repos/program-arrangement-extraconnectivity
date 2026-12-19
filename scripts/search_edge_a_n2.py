@@ -34,15 +34,15 @@ def climb(n, size, rng):
         r[i] -= 1
         c[j] -= 1
         free = [p for p in cells if p not in chosen]
-        k, l = max(free, key=lambda p: (r[p[0]] + c[p[1]], rng.random()))
-        if r[k] + c[l] <= lost:
+        row, col = max(free, key=lambda p: (r[p[0]] + c[p[1]], rng.random()))
+        if r[row] + c[col] <= lost:
             r[i] += 1
             c[j] += 1
             return sum(comb(x, 2) for x in r + c), sorted(chosen)
         chosen.remove((i, j))
-        chosen.add((k, l))
-        r[k] += 1
-        c[l] += 1
+        chosen.add((row, col))
+        r[row] += 1
+        c[col] += 1
 
 
 def blocks(n):
@@ -67,7 +67,11 @@ def sum_pairs(rows, cols):
 def check_blocks(limit):
     for n in range(6, limit + 1):
         target = row_fill(n)
-        hits = [(s, v - target[s]) for s, v in blocks(n) if s <= n * (n - 1) // 2 and v > target[s]]
+        hits = [
+            (s, v - target[s])
+            for s, v in blocks(n)
+            if s <= n * (n - 1) // 2 and v > target[s]
+        ]
         if hits:
             print(f"blocks beat row filling first at n={n}: {hits[:4]}", flush=True)
             return
@@ -86,7 +90,10 @@ def main():
                 if value > target[size]:
                     hits[size] = (value - target[size], cells)
                     break
-        print(f"n={n}: sizes beating row filling: {[(s, g) for s, (g, _) in hits.items()]}", flush=True)
+        print(
+            f"n={n}: sizes beating row filling: {[(s, g) for s, (g, _) in hits.items()]}",
+            flush=True,
+        )
         if hits:
             size = min(hits)
             print(f"  smallest witness R={size}: {hits[size][1]}", flush=True)
