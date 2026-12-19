@@ -7,8 +7,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <iterator>
 #include <numeric>
@@ -1033,7 +1033,7 @@ void visit_stacked_young_downsets(Visitor &&visit) {
             for (int s = 0; s < Side; ++s)
                 for (int i = 0; i < Side; ++i)
                     for (int j = 0; j < stack[static_cast<std::size_t>(s)]
-                                                [static_cast<std::size_t>(i)];
+                                             [static_cast<std::size_t>(i)];
                          ++j)
                         words.push_back({Side * i, Side * j + 1, Side * s + 2});
             visit(words);
@@ -1042,9 +1042,8 @@ void visit_stacked_young_downsets(Visitor &&visit) {
         for (const Shape &shape : shapes) {
             bool contained = true;
             for (int i = 0; i < 4; ++i)
-                contained = contained &&
-                    shape[static_cast<std::size_t>(i)] <=
-                        upper[static_cast<std::size_t>(i)];
+                contained = contained && shape[static_cast<std::size_t>(i)] <=
+                                             upper[static_cast<std::size_t>(i)];
             if (!contained)
                 continue;
             stack[static_cast<std::size_t>(layer)] = shape;
@@ -1079,7 +1078,8 @@ void check_stacked_young_certificates() {
         const auto slope = arrangement::finite::slice_min_slope_three(R);
         require(roots[at] == static_cast<std::size_t>(slope),
                 "a stacked Young downset attains the minimum root slope");
-        const long long base = arrangement::finite::slice_bound_three_projected(n0, R);
+        const long long base =
+            arrangement::finite::slice_bound_three_projected(n0, R);
         require(best[at] == static_cast<std::size_t>(base),
                 "stacked Young downsets meet the projected slice bound");
         const int cutoff = std::max(2 * R + 1, 7);
