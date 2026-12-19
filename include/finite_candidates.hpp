@@ -26,6 +26,7 @@
 #include "finite_families.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -46,10 +47,11 @@ enum class Family {
     FoldedCube,
     CosetPrefix,
     Complement,
-    HarperBall
+    HarperBall,
+    Stacked
 };
 
-inline constexpr std::size_t kFamilyCount = 10;
+inline constexpr std::size_t kFamilyCount = 11;
 
 [[nodiscard]] inline const char *family_name(const Family family) {
     switch (family) {
@@ -73,6 +75,8 @@ inline constexpr std::size_t kFamilyCount = 10;
         return "complement";
     case Family::HarperBall:
         return "harperball";
+    case Family::Stacked:
+        return "stacked";
     }
     return "?";
 }
@@ -593,6 +597,57 @@ void emit_folded_cube_boxes(const Graph &graph, const int max_r, Sink &sink) {
 
 } // namespace detail
 
+// Three-coordinate stacked Young downsets: words (i, j, s) over three disjoint
+// symbol pools whose index set is a downset of [side]^3, side <= 4, visited
+// once for each such set of at most max_r words.  Needs n >= 3 * side.
+template <class Visitor>
+void visit_stacked_young_downsets(const int requested_side, const int max_r,
+                                  Visitor &&visit) {
+    const int side = std::clamp(requested_side, 0, 4);
+    using Shape = std::array<int, 4>;
+    std::vector<Shape> shapes;
+    const auto rows = [&](const auto &self, const int i, const int cap,
+                          Shape shape) -> void {
+        if (i >= side || i >= 4) {
+            shapes.push_back(shape);
+            return;
+        }
+        for (int x = 0; x <= cap; ++x) {
+            shape[static_cast<std::size_t>(i)] = x;
+            self(self, i + 1, x, shape);
+        }
+    };
+    rows(rows, 0, side, {});
+    std::vector<Word> words;
+    const auto extend = [&](const auto &self, const int layer,
+                            const Shape &upper) -> void {
+        if (layer == side)
+            return;
+        for (const Shape &shape : shapes) {
+            int added = 0;
+            bool contained = true;
+            for (std::size_t i = 0; i < 4; ++i) {
+                contained = contained && shape[i] <= upper[i];
+                added += shape[i];
+            }
+            const auto before = words.size();
+            if (!contained || added == 0 ||
+                static_cast<int>(before) + added > max_r)
+                continue;
+            for (int i = 0; i < side; ++i)
+                for (int j = 0; j < shape[static_cast<std::size_t>(i)]; ++j)
+                    words.push_back({3 * i, 3 * j + 1, 3 * layer + 2});
+            visit(std::as_const(words));
+            self(self, layer + 1, shape);
+            words.resize(before);
+        }
+    };
+    Shape full{};
+    for (std::size_t i = 0; i < full.size(); ++i)
+        full[i] = static_cast<int>(i) < side ? side : 0;
+    extend(extend, 0, full);
+}
+
 // V minus (T and its external neighbourhood).  Every neighbour of the result
 // lies in N(T), so |N(closure)| <= |N(T)|: a candidate T of size R and boundary
 // b yields a candidate of size |V| - R - b with boundary at most b.
@@ -655,6 +710,11 @@ void enumerate_candidates(const Graph &graph, const int max_r, Sink &&sink) {
     if (static_cast<long long>(n) * k <= 32)
         detail::emit_folded_cube_boxes(graph, max_r, sink);
     detail::emit_coset_prefixes(graph, max_r, sink);
+    if (k == 3 && n >= 6)
+        visit_stacked_young_downsets(std::min(4, n / 3), max_r,
+                                     [&](const std::vector<Word> &words) {
+                                         sink(Family::Stacked, words);
+                                     });
     if (static_cast<long long>(n) * k <= 18)
         detail::emit_folded_boxes(graph, max_r, sink);
 

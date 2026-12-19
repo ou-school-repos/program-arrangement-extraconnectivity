@@ -12,6 +12,7 @@ import Arrangement.LinearSlackArith
 import Arrangement.ShiftCompression
 import Arrangement.IncidenceFactorization
 import Arrangement.EdgeVertexBridge
+import Arrangement.EdgeFiberMoments
 import Arrangement.LinearSlackBase
 import Arrangement.LinearSlackCap
 import Arrangement.SliceIncidenceGraph
@@ -386,6 +387,7 @@ assert_no_sorry Arrangement.external_neighbors_embed_add_sym
 assert_no_sorry Arrangement.LinearSlack.sum_pow_le_of_slicewise
 assert_no_sorry Arrangement.LinearSlack.close_all_light
 assert_no_sorry Arrangement.Incidence.sum_sum_card_fiber
+assert_no_sorry Arrangement.Claims.fiber_square_moment
 assert_no_sorry Arrangement.LinearSlack.size_cap_two
 assert_no_sorry Arrangement.LinearSlack.size_cap
 assert_no_sorry Arrangement.Incidence.card_edgeBoundary_eq
@@ -394,6 +396,11 @@ assert_no_sorry Arrangement.Incidence.card_edgeBoundary_add_of_one_spare
 assert_no_sorry Arrangement.Incidence.mul_card_edgeBoundary_le
 assert_no_sorry Arrangement.Claims.edge_vertex_fiber_bridge
 assert_no_sorry Arrangement.Claims.edge_boundary_collision_bound
+assert_no_sorry Arrangement.Claims.edge_boundary_one_spare
+assert_no_sorry Arrangement.Incidence.sum_lineSize_eq_card
+assert_no_sorry Arrangement.Incidence.lineSquareSum_eq_fiberSquareSum
+assert_no_sorry Arrangement.Incidence.card_sq_le_roots_mul_fiberSquareSum
+assert_no_sorry Arrangement.Claims.fiber_cauchy_by_coordinate
 assert_no_sorry Arrangement.ShiftCompression.card_shift
 assert_no_sorry Arrangement.ShiftCompression.card_image_drop_shift_le
 assert_no_sorry Arrangement.ShiftCompression.sum_unique_roots_shift_le

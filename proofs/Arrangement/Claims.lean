@@ -13,7 +13,9 @@ import Arrangement.FractureLadder
 import Arrangement.EseqAttainmentResearch
 import Arrangement.MaxDefectCollisions
 import Arrangement.CollisionVolume
+import Arrangement.IncidenceFactorization
 import Arrangement.EdgeVertexBridge
+import Arrangement.EdgeFiberMoments
 import Arrangement.RestrictedRootGap
 import Arrangement.SliceProjectionThree
 import Arrangement.LinearSlackArith
@@ -226,6 +228,14 @@ theorem coordinate_fiber_identity {n k : ℕ} (V : Finset (ArrVertex n k))
       sum_unique_roots V * (n - k) + sum_unique_roots V :=
   total_coord_edges_eq V hnk
 
+/-- **Squared fiber-moment identity.** Summing the fiber size through each
+member of `V` counts each occupied coordinate fiber of size `f` exactly `f`
+times, hence the left side is the sum of the squared fiber sizes. -/
+theorem fiber_square_moment {n k : ℕ} (V : Finset (ArrVertex n k)) :
+    (∑ u ∈ V, ∑ p : Fin k, (Arrangement.Incidence.fiber V p u).card) =
+      (∑ u ∈ V, (V.filter (fun v => arr_adjacent u v)).card) + k * V.card :=
+  Arrangement.Incidence.sum_sum_card_fiber V
+
 /-- **Collision charging.** Cross-collisions never exceed `R² − R`. -/
 theorem collision_charging {n k : ℕ} (V : Finset (ArrVertex n k)) :
     cross_collisions V ≤ V.card * V.card - V.card :=
@@ -254,6 +264,23 @@ theorem edge_boundary_collision_bound {n k : ℕ}
       k * (external_neighbors V + Arrangement.Incidence.psi V) +
         (k - 1) * V.card * (sum_unique_roots V - k) :=
   Arrangement.Incidence.mul_card_edgeBoundary_le V hne
+
+/-- **One-spare-symbol edge identity.** When `n-k=1`, each occupied
+coordinate fiber has exactly one exterior point per internal point, and the
+edge boundary is `2U-kR`. -/
+theorem edge_boundary_one_spare {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hn : n = k + 1) :
+    (Arrangement.Incidence.edgeBoundary V).card + V.card * k =
+      2 * sum_unique_roots V :=
+  Arrangement.Incidence.card_edgeBoundary_add_of_one_spare V hn
+
+/-- **Per-coordinate fiber Cauchy bound.** The square sum of line occupancies
+in coordinate `p` is at least `|V|²` divided by the number of roots, stated
+without division over `ℕ`. -/
+theorem fiber_cauchy_by_coordinate {n k : ℕ} (V : Finset (ArrVertex n k))
+    (p : Fin k) :
+    V.card ^ 2 ≤ unique_roots p V * Arrangement.Incidence.fiberSquareSum V p :=
+  Arrangement.Incidence.card_sq_le_roots_mul_fiberSquareSum V p
 
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies

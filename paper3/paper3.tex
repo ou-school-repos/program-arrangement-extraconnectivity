@@ -102,6 +102,26 @@ equivalent exterior-end fiber count
 \]
 where an empty fiber contributes zero. Grouping these terms by coordinate
 line gives the displayed occupied-line formula.
+The same module verifies the one-spare-symbol case $m=1$:
+$|\bdE S|+k|S|=2U(S)$, since every occupied line then has two possible
+vertices.
+
+There is a companion second-moment identity. If $f_p(r)$ is the occupancy of
+the line $(p,r)$, then
+\[
+ \sum_{p,r} f_p(r)^2
+   = k|S|+\sum_{z\in S}\deg_{A(n,k)[S]}(z)
+   = k|S|+2e(S).
+\]
+The first equality is the machine-checked theorem
+\texttt{Arrangement.Claims.fiber\_square\_moment}; the second is the usual
+double count of induced edge endpoints.
+For each coordinate $p$, Cauchy--Schwarz also gives the machine-checked
+integer inequality
+\[
+ |S|^2\le |\pi_p(S)|\sum_r f_p(r)^2,
+\]
+formalized as \texttt{Arrangement.Claims.fiber\_cauchy\_by\_coordinate}.
 
 The identity has a useful consequence: any lower bound for edge boundary
 immediately gives a vertex-boundary lower bound after subtracting valid upper
@@ -210,6 +230,6 @@ The bridge suggests several concrete directions.
       exterior multiplicities be mostly one?
 \end{enumerate}
 
-\bibliographystyle{plain}
+\bibliographystyle{../paper/plain-quoted}
 \bibliography{../paper/references}
 \end{document}
