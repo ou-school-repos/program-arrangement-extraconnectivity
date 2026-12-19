@@ -117,7 +117,7 @@ TEST_BINS := bin/test_star_sweep_checkpoint \
 	bin/test_arrangement_core bin/test_envelope_sweep bin/test_restricted_root_gap bin/test_edge_plateau \
 	bin/test_shadow_hull bin/test_edge_slice_window \
 	bin/test_edge_window_cases bin/test_edge_window_sorted \
-	bin/test_edge_a_n2_reduction
+	bin/test_edge_a_n2_reduction bin/test_edge_stability_sharp
 bin/test_star_sweep_checkpoint: CXXFLAGS += -fopenmp
 bin/test_validate_extra_cut_checkpoint: CXXFLAGS += -fopenmp
 $(TEST_BINS): bin/test_%: tests/test_%.cpp
@@ -207,6 +207,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	./bin/test_edge_window_cases
 	./bin/test_edge_window_sorted
 	./bin/test_edge_a_n2_reduction
+	./bin/test_edge_stability_sharp
 	./bin/test_shadow_hull
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test

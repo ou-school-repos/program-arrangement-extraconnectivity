@@ -50,18 +50,44 @@ So if the two boundaries differ by $\Delta$, at most $\Delta/(N-2)$ occupied
 lines are neither singletons nor full, and at most $\Delta$ exterior words have
 multiplicity above one. Both inequalities are included in the Lean proof audit.
 
-There is also a direct edit bound at every gap size. Let $T$ be the union of
-the full coordinate lines contained in $S$, and delete every point of $S\setminus
-T$ lying on a partial line of $S$. The remaining set is $T\cup I$, where $I$
-contains no two words on a coordinate line. Since each partial line contains
-at most $N-1$ points, the number deleted is at most $(N-1)P$. Thus, for $N\ge3$,
+There is also a sharp edit bound at every gap size.
+
+\begin{theorem}
+\label{thm:edit-sharp}
+Let $N\ge2$. For every $S$ there are a union $T$ of full coordinate lines and a
+set $I$ containing no two words on a coordinate line with
 \[
- |S\mathbin{\triangle}(T\cup I)|\le
- \frac{N-1}{N-2}\bigl(|\bdE S|-|\bdV S|\bigr)
- \le 2\bigl(|\bdE S|-|\bdV S|\bigr).
+ \lvert S\mathbin{\triangle}(T\cup I)\rvert\le
+ \frac{\lvert\bdE S\rvert-\lvert\bdV S\rvert}{\lfloor N/2\rfloor},
 \]
-The bound is not machine-checked. A remaining stability problem is to improve
-the constant and describe the near-equality configurations.
+and the constant $1/\lfloor N/2\rfloor$ cannot be improved for $N\ge3$.
+\end{theorem}
+
+\begin{proof}
+Let $f_L$ be the number of words of $S$ on the line $L$. Call $L$ heavy if
+$(N+1)/2<f_L<N$ and light if $2\le f_L\le(N+1)/2$. Let $T$ be the union of the
+full and heavy lines. Starting from $S\setminus T$, delete all but one of the
+remaining words on each light line, and call the result $I$. No line then holds
+two words of $I$, since the words on full and heavy lines lie in $T$. A heavy
+line adds $N-f_L$ words and a light line removes at most $f_L-1$. In the first
+case $f_L-1\ge\lfloor N/2\rfloor$ and in the second
+$N-f_L\ge\lfloor N/2\rfloor$, so either number is at most
+$(f_L-1)(N-f_L)/\lfloor N/2\rfloor$. Summing over lines gives at most
+$\Psi(S)/\lfloor N/2\rfloor$ edits, and $\Psi(S)$ is at most the gap by
+Theorem~\ref{thm:bridge}.
+
+For sharpness let $S$ be $f=\lfloor(N+1)/2\rfloor$ words of one line. No
+exterior word off that line is adjacent to two of them, so the gap is
+$(f-1)(N-f)$. If $T$ is empty, $I$ keeps at most one word of $S$, which costs at
+least $f-1$ edits. If $T$ contains the line of $S$, completing it costs at least
+$N-f$. Any other full line has at least $N-1\ge f-1$ words outside $S$. Since
+$\min\{f-1,N-f\}=(f-1)(N-f)/\lfloor N/2\rfloor$, no choice does better.
+\end{proof}
+
+The bound is not formalized in Lean. The program
+\path{tests/test_edge_stability_sharp.cpp} compares it with the true nearest
+such set for every $S$ in $A(3,2)$, $A(4,2)$ and $A(5,2)$. Describing the
+near-equality configurations remains open.
 
 There is also an exact small-gap consequence. If $N\ge3$ and
 $|\bdE S|<|\bdV S|+N-2$, then no occupied line is partial: every occupied
