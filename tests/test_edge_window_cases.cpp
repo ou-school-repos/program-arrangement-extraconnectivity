@@ -8,7 +8,8 @@
 // Slice boundary (A(m+2,2), t = V - q remaining words): Poincare, degree bound,
 // the small-set lemma (t <= 2m gives m t), and removal of a minimum degree word
 // from a set of size t - 1. |dU|: degree bound d(3m - d + 1), Laplacian gap m
-// of A(m+3,3).
+// of A(m+3,3), and for U also the half-volume bound and its own three-direction
+// slice sum.
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
@@ -71,15 +72,23 @@ Int uncovered(const Int m, const std::vector<Int> &low, const Int first,
             if (3 * R * q <= V * (3 * R - 2 * V))
                 continue; // evenly spread case
             const Int d = R - q;
-            const Int rest = std::max(
-                {Int{0}, d * (3 * m - d + 1), ceil_div(m * d * (N - d), N)});
+            // U lies in S, so its slices also hold at most q words, and the
+            // half-volume bound of A(m+3,3) applies from d = m + 1 to N / 2.
+            Int rest = std::max(
+                {Int{0}, d * (3 * m - d + 1), ceil_div(m * d * (N - d), N),
+                 d >= m + 1 && 2 * d <= N ? 2 * m * (m + 1) : Int{0}});
+            auto &table = split[static_cast<std::size_t>(q)];
+            if (low[static_cast<std::size_t>(V - q)] + m * q + rest - 2 * d <
+                m * V) {
+                if (table.empty())
+                    table = split_bounds(low, m, q, (m + 2) * (m + 2));
+                rest = std::max(
+                    rest, ceil_div(3 * table[static_cast<std::size_t>(d)], 2));
+            }
             const Int bound =
                 low[static_cast<std::size_t>(V - q)] + m * q + rest - 2 * d;
             if (bound >= m * V)
                 continue;
-            auto &table = split[static_cast<std::size_t>(q)];
-            if (table.empty())
-                table = split_bounds(low, m, q, (m + 2) * (m + 2));
             const Int all = table[static_cast<std::size_t>(R)];
             if (3 * all > 2 * (m * V - 1))
                 continue;
@@ -94,9 +103,9 @@ Int uncovered(const Int m, const std::vector<Int> &low, const Int first,
 } // namespace
 
 int main(int argc, char **argv) {
-    // m = 17..60 pass; m = 4..16 keep uncovered pairs.
+    // m = 11..60 pass; m = 4..10 keep uncovered pairs.
     const Int max_m = argc > 1 ? std::atoll(argv[1]) : 40;
-    const Int min_m = argc > 2 ? std::atoll(argv[2]) : 17;
+    const Int min_m = argc > 2 ? std::atoll(argv[2]) : 11;
     Int last_bad = 0;
     for (Int m = min_m; m <= max_m; ++m) {
         const Int V = (m + 2) * (m + 1);

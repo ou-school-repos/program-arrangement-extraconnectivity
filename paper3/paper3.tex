@@ -73,9 +73,9 @@ collisions through the projection sum. These results yield a linear-slack
 component-size cap, restricted-connectivity formulas, and a sharper threshold
 for $g$-extra connectivity. For edge cuts we determine the $h$-extra and
 $h$-restricted connectivities for all $h\le n-k$, with no large-slack
-hypothesis. We also give computer-assisted edge-connectivity
-plateaus for $A(n,3)$ at small slack; computational results are identified
-separately from general theorems.
+hypothesis. We also show that $\lambda_g(A(n,3))$ is constant on a range of
+$2n-5$ consecutive values of $g$ for $4\le n\le6$ and for all $n\ge14$,
+using computer assistance for $n\le6$ and $14\le n\le22$.
 \end{abstract}
 
 \section{Introduction}
@@ -273,7 +273,7 @@ small-gap range.
       linear dependence on $B$ for $k\ge3$. The case $k=2$ is already determined
       by Li, Zeng, and Xu~\cite{li2022notereliability}.
 \item Close the $3m+3$ remaining component-size window of
-      Section~\ref{sec:plateau} for $4\le m\le16$.
+      Section~\ref{sec:plateau} for $4\le m\le10$.
 \item Improve the all-gap edit bound following Theorem~\ref{thm:stability}:
       determine the sharp constant and characterize near-equality sets.
 \end{enumerate}
@@ -295,6 +295,7 @@ Restricted vertex connectivity & \texttt{RestrictedKappa} \\
 Extra-connectivity sandwich & \texttt{ExtraThreshold} \\
 Edge--vertex stability and line decomposition & \texttt{EdgeVertexStability} \\
 Square-collision and wedge bounds & \texttt{SquareCollisions} \\
+Collision--defect bound & \texttt{SliceCodim2}, \texttt{LevRudnevSlopeLinear} \\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -60,7 +60,7 @@ volume.
 
 Down-sets in three coordinates give a model in which the number of repeated
 exterior incidences can be computed from planar data alone.
-Let $S\subseteq\mathbb N^3$ be a finite down-set with $R$ points, let
+Let $S\subseteq\mathbb N_0^3$ be a finite down-set with $R$ points, let
 $\pi_p w$ be $w$ with coordinate $p$ reset to $0$, let $\mu(w)$ count the
 $p$ with $\pi_pw\in S$, and put $X=\sum_{w\notin S}(\mu(w)-1)_+$. Let
 $N_{pq}$ count the $w$ with $\pi_pw,\pi_qw\in S$, and let $H$ be the set of
@@ -68,6 +68,11 @@ $w$ with $\mu(w)=3$. Then
 \[
  X=N_{12}+N_{13}+N_{23}-\lvert H\rvert-2R.
 \]
+This is the collision count of Section~\ref{sec:bridge} for a copy of $S$ in
+$A(n,3)$, with $n$ large, that takes the symbols of the three coordinates from
+disjoint pools: an exterior word with neighbors in the copy in two coordinates
+then takes every symbol from the pool of its coordinate.
+
 Indeed $(\mu-1)_+=\binom\mu2-[\mu=3]$, and a point of $S$ has $\mu=3$ because
 $S$ is a down-set. Summing over $w\notin S$ gives
 $X=(N_{12}+N_{13}+N_{23}-3R)-(\lvert H\rvert-R)$. Each $N_{pq}$ is a sum, over

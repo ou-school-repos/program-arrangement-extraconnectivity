@@ -52,7 +52,7 @@ which is positive for $n\ge5$.
 
 So for $m\ge2$ the only sizes above $m(m+1)+1$ and at most $N/2$ that could go
 below the plateau value are the $3m+3$ sizes from $m(m+1)+2$ to $(m+2)^2$.
-We close this window for $m\ge17$. Write $V=(m+2)(m+1)$. A \emph{slice} of
+We close this window for $m\ge11$. Write $V=(m+2)(m+1)$. A \emph{slice} of
 $A(m+3,3)$ fixes one coordinate to one symbol. It is a copy of $A(m+2,2)$, and
 each of its vertices has exactly $m$ neighbors outside it.
 
@@ -79,9 +79,9 @@ $c=a+b+e$, so $e\le m-2-t$, and $T\le a^2+b^2+a+b+5e+e^2$. Hence
 $(m+2)c-T\ge m+t(m-1-t)+e(m-3-e)\ge0$.
 \end{proof}
 
-\begin{proposition}[computer-assisted for $17\le m\le19$]
+\begin{proposition}[computer-assisted for $11\le m\le19$]
 \label{prop:plateau-window}
-Let $m\ge17$. Every set $S$ of vertices of $A(m+3,3)$ with
+Let $m\ge11$. Every set $S$ of vertices of $A(m+3,3)$ with
 $m(m+1)+2\le\lvert S\rvert\le(m+2)^2$ satisfies $\lvert\bdE S\rvert\ge mV$.
 \end{proposition}
 
@@ -116,12 +116,14 @@ that
 \[
  \lvert\bdE U\rvert-2d\ge mt-L,
 \]
-where $L\ge mt(V-t)/V$, so that $mt-L\le mt^2/V$. For $17\le m\le19$, a
+where $L\ge mt(V-t)/V$, so that $mt-L\le mt^2/V$. For $11\le m\le19$, a
 program checks every pair $(R,q)$ in integers. It uses the Poincar\'e bound and the degree bound for the slice,
 Lemma~\ref{lem:plateau-small}, the bound $L\ge m(m+1)$ of
 Proposition~\ref{prop:half-volume} with $k=2$, deletion of a vertex of minimum
-degree, the gap and degree bounds for $U$, and the sum over the slices of each
-coordinate (the file is
+degree, and the sum over the slices of each coordinate. For $U$, whose slices
+also hold at most $q$ vertices, it uses the gap and degree bounds, the same slice
+sum, and the bound $2m(m+1)$ of Proposition~\ref{prop:half-volume} when
+$m+1\le d\le N/2$ (the file is
 \path{tests/test_edge_window_cases.cpp}). Let $m\ge20$.
 
 Suppose first that $t\le 4m$, and write $t=2m+j$ with $1\le j\le 2m$. Then
@@ -150,7 +152,7 @@ with $m$.
 
 \begin{corollary}
 \label{cor:plateau-general}
-For $m\ge17$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
+For $m\ge11$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
 \[
  \lambda_g(A(m+3,3))=m(m+1)(m+2).
 \]
@@ -162,4 +164,4 @@ Proposition~\ref{prop:plateau}. The lower bound follows from
 Propositions~\ref{prop:plateau-window} and~\ref{prop:plateau-large}.
 \end{proof}
 
-Whether the window can be closed for $4\le m\le16$ is open.
+Whether the window can be closed for $4\le m\le10$ is open.

@@ -4,7 +4,8 @@
 // Spec-pinned edge-isoperimetry, h-extra edge connectivity (lambda_h), and
 // h-restricted edge connectivity (lambda^(h)) for arrangement graphs A(n,k).
 //
-// Lean bindings (docs/archive/EdgeExtraConnectivity.failed.lean):
+// Lean bindings (proofs/Arrangement/EdgeZeroSlackBasic.lean and
+// EdgeZeroSlackCuts.lean):
 //   edge_metrics                  -> Arrangement.EdgeConnectivity.edgeBdry
 //   edge_checks (simple bound)    -> edgeBdry_ge_simple
 //   edge_checks (profile floor)   -> edge_profile_lower_bound
@@ -91,7 +92,7 @@ struct EdgeMetrics {
     return out;
 }
 
-// Named identity and inequality checks pinned to EdgeExtraConnectivity.lean.
+// Named identity and inequality checks pinned to the EdgeZeroSlack*.lean files.
 [[nodiscard]] inline std::vector<SpecCheck> edge_checks(const Graph &graph,
                                                         const VertexSet &set) {
     std::vector<SpecCheck> checks;

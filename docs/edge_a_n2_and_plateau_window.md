@@ -113,15 +113,18 @@ t - 2m <= d. Since d < N/2, d(1 - d/N) m - 2d increases with d, and md0/N <
 mt^2/V is concave in t. At t = 4m it is positive, and at t = 0.73 V it is
 positive at m = 20 and, divided by mV, increasing in m.
 
-**17 <= m <= 19.** `tests/test_edge_window_cases.cpp` checks every (R, q) of the
-middle range in integers, adding the degree bound for slices, the bound m(m+1)
-and the three-direction slice sum. It passes for every m from 17 to 60, and
-finds a pair open at R = m(m+1)+1, where a smaller boundary exists.
+**11 <= m <= 19.** `tests/test_edge_window_cases.cpp` checks every (R, q) of the
+middle range in integers. It adds the degree bound for slices, the bound m(m+1),
+and for U two more bounds: every slice of U also has at most q words, so 2|dU|
+is at least three times the least slice sum over m+3 slices; and |dU| >= 2m(m+1)
+when m+1 <= d <= N/2. It passes for every m from 11 to 60, and finds a pair open
+at R = m(m+1)+1, where a smaller boundary exists.
 
 Together with cases A and B this gives |dS| >= mV on the whole window for every
-m >= 17. These are hand and integer-program proofs, not Lean.
+m >= 11. These are hand and integer-program proofs, not Lean.
 
 ### What remains
 
-The middle case for 4 <= m <= 16, where these bounds leave some (R, q) open
-(`bin/test_edge_window_cases 16 4` lists them).
+The middle case for 4 <= m <= 10, where these bounds leave some (R, q) open
+(`bin/test_edge_window_cases 10 4` lists them). Putting the exact A(n,2) profile
+in place of the slice bounds leaves 6 pairs open at m = 4 and 5 at m = 5.

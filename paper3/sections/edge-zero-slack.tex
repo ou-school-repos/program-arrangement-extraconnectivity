@@ -34,7 +34,7 @@ This extends beyond our theorem's range $h\le n-k=1$ in this subfamily; it
 does not give the general $A(n,k)$ profile for $h>n-k$.
 
 \begin{proof}[Proof of the upper bound]
-Let $C$ be $h+1$ words of a line. Then $\lvert\bdE C\rvert=(h+1)(km-h)$. In
+Let $C$ be $h+1$ words of a line, so that $1\le\lvert C\rvert<\lvert V(G)\rvert$. Then $\lvert\bdE C\rvert=(h+1)(km-h)$. In
 $G-\bdE C$ a word of $C$ has degree $h$. A word of the same line outside $C$
 exists only if $h<m$, and it keeps degree $km-(h+1)\ge h$. Every other word
 has at most one neighbor in $C$ and keeps degree at least $km-1\ge h$. So
@@ -54,8 +54,8 @@ $R=\lvert S\rvert$. Every vertex of $S$ has at most $R-1$ neighbors in $S$, so
 \end{equation}
 The right side is concave in $R$. If $R\le m+1$, its minimum over
 $h+1\le R\le m+1$ is at an end point, and
-$(m+1)(k-1)m-(h+1)(km-h)=(m-h)\bigl((k-1)m-h-1\bigr)\ge0$, the case $h=m$
-being an equality. So the theorem follows from the next proposition.
+$(m+1)(k-1)m-(h+1)(km-h)=(m-h)\bigl((k-1)m-h-1\bigr)\ge0$, with equality
+when $h=m$, and also when $k=2$ and $h=m-1$. So the theorem follows from the next proposition.
 
 \begin{proposition}
 \label{prop:half-volume}
@@ -63,7 +63,7 @@ If $m+1\le\lvert S\rvert\le\lvert V(G)\rvert/2$, then
 $\lvert\bdE S\rvert\ge(m+1)(k-1)m$.
 \end{proposition}
 
-\subsection{Two symbols per word}
+\subsection{Two coordinates}
 
 \begin{proof}[Proof of Proposition~\ref{prop:half-volume} for $k=2$]
 If $R=m+1$, use~\eqref{eq:degree-bound}. Let $R\ge m+2$, and regard the words
