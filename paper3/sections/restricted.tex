@@ -125,3 +125,10 @@ The companion bound has error $\lfloor B^2/4\rfloor B$ and needs $m\ge B^2$.
 The threshold here grows like $B^{k/(k-1)}$, which is smaller for large $B$;
 when both apply, the smaller error term should be taken. This corollary is not
 formalized in Lean.
+
+For small $g$ exact values are known without a large-slack hypothesis. Xu, Lin,
+Zhou and Hsieh~\cite{xu2016arrangement} give $(2k-1)m-1$, $(3k-2)m-3$ and
+$(4k-4)m-4$ for $g=1,2,3$, under their respective ranges of $k$ and $m$. The
+corresponding $B$ are $2k-1$, $3k-2$ and $4k-4$, so the first and third values
+equal the upper bound $(m+1)B-(g+1)k$. The second is one below it: three words
+forming a path in two directions have one collision.
