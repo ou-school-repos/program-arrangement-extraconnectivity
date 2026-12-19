@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <iostream>
+#include <numeric>
 #include <vector>
 
 namespace {
@@ -38,15 +39,15 @@ long long direct(const Heights &h, const int side) {
 }
 
 long long roots(const Heights &h) {
-    long long xy = 0;
-    for (const auto &row : h)
-        xy += static_cast<long long>(row.size());
-    long long xz = 0;
-    for (std::size_t x = 0; x < h.size(); ++x)
-        xz += h[x].front();
-    long long yz = 0;
-    for (const int z : h.front())
-        yz += z;
+    const long long xy = std::accumulate(
+        h.begin(), h.end(), 0LL, [](const long long acc, const auto &row) {
+            return acc + static_cast<long long>(row.size());
+        });
+    const long long xz = std::accumulate(
+        h.begin(), h.end(), 0LL,
+        [](const long long acc, const auto &row) { return acc + row.front(); });
+    const long long yz =
+        std::accumulate(h.front().begin(), h.front().end(), 0LL);
     return xy + xz + yz;
 }
 
