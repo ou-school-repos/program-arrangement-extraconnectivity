@@ -236,14 +236,19 @@ used repeatedly in the restricted-connectivity arguments below.
 \section{Questions for the edge--vertex program}
 \label{sec:open}
 
-The remaining questions concern open-square collisions, smaller slack, and
-stability beyond the small-gap range.
+The remaining questions concern open-square collisions, the edge-extra range
+beyond the zero-slack theorem, smaller vertex slack, and stability beyond the
+small-gap range.
 \begin{enumerate}
 \item Bound $X_{\mathrm{open}}(S)$ in terms of the root excess
       $\Delta(S)$, especially in the finite-alphabet range.
-\item Lower the vertex slack threshold of Theorem~\ref{thm:restricted} for $k\ge3$.
-      The case $k=2$ is already determined by Li, Zeng, and Xu
-      \cite{li2022notereliability}.
+\item Determine $\lambda_h(A(n,k))$ for $m<h<|V(A(n,k))|/2$, beyond the
+      fiber-clique range of Theorem~\ref{thm:edge-zero}.
+\item Lower the vertex slack threshold of Theorem~\ref{thm:restricted} toward
+      linear dependence on $B$ for $k\ge3$. The case $k=2$ is already determined
+      by Li, Zeng, and Xu~\cite{li2022notereliability}.
+\item Close the $3m+3$ remaining component-size window in
+      Proposition~\ref{prop:plateau} for arbitrary $m$.
 \item Theorem~\ref{thm:stability} gives an exact line decomposition when the
       edge--vertex gap is below one partial-line cost. For larger gaps, find a
       quantitative edit-distance bound to a union of full lines and a set with
