@@ -1090,6 +1090,41 @@ void check_stacked_young_certificates() {
     }
 }
 
+void check_stacked_twenty_beats_candidates() {
+    const Graph graph(10, 3);
+    std::size_t candidate_best = std::size_t{1} << 30;
+    std::size_t candidate_roots = std::size_t{1} << 30;
+    arrangement::finite::enumerate_candidates(
+        graph, 20,
+        [&](const arrangement::finite::Family, const std::vector<Word> &words) {
+            if (words.size() != 20)
+                return;
+            const auto metrics = graph.metrics(graph.make_set(words));
+            if (std::tie(metrics.external_boundary, metrics.unique_root_sum) <
+                std::tie(candidate_best, candidate_roots)) {
+                candidate_best = metrics.external_boundary;
+                candidate_roots = metrics.unique_root_sum;
+            }
+        });
+
+    std::size_t stacked_best = std::size_t{1} << 30;
+    std::size_t stacked_roots = std::size_t{1} << 30;
+    visit_stacked_young_downsets<3>([&](const std::vector<Word> &words) {
+        if (words.size() != 20)
+            return;
+        const auto metrics = graph.metrics(graph.make_set(words));
+        if (std::tie(metrics.external_boundary, metrics.unique_root_sum) <
+            std::tie(stacked_best, stacked_roots)) {
+            stacked_best = metrics.external_boundary;
+            stacked_roots = metrics.unique_root_sum;
+        }
+    });
+    require(candidate_best == 127 && candidate_roots == 24,
+            "ordinary candidates have boundary 127 at A(10,3), R=20");
+    require(stacked_best == 126 && stacked_roots == 24,
+            "stacked Young downset improves the A(10,3), R=20 boundary to 126");
+}
+
 // The table of the paper's K = 3 theorem:
 //   Phi_{n,3}(R) = (n-2) sigma_3(R) - kCorrection[R-1] for n >= n0(R).
 constexpr std::array<int, 27> kCorrection{3,  6,  10, 12, 17, 20, 23, 24, 29,
@@ -1188,6 +1223,7 @@ void test_slice_bound_three() {
     check_slice_certificate(6, 5, 8);
     check_slice_certificate(7, 9, 12);
     check_slice_certificate(10, 13, 27);
+    check_stacked_twenty_beats_candidates();
     if (std::getenv("ARR_RUN_SLOW_K3_CERT") != nullptr)
         check_stacked_young_certificates();
 }
