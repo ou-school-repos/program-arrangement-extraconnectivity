@@ -84,10 +84,45 @@ boundary inside the slice. That is at least mq(1 - q/V) for a slice with q words
 (the Poincare bound for A(m+2,2)). The slice sizes add to 3R, so
 2|dS| >= 3mR(1 - q*/V) >= 2mV.
 
+### Case C: the middle, V (1 - 2V/(3R)) < q < V - 2m
+
+Take the largest slice and keep T, U, d = R - q as in case A. Put t = V - q, so
+2m < t <= 2V^2/(3R) (first inequality strict), and R = V + s with
+-2m <= s <= m + 2, d = t + s >= t - 2m.
+Let L(t) be any lower bound for the boundary of t words inside the slice. As in
+case A, using e(T,U) <= d,
+
+    |dS| - mV >= (L(t) - mt) + |dU| - 2d.
+
+Bounds used: L(t) >= mt(V-t)/V; |dU| >= md(1 - d/N); and |dU| >= d(3m - d + 1).
+
+**C1: t <= 4m, m >= 20.** The deficit mt - L(t) is at most mt^2/V < 16m.
+Write t = 2m + j with 1 <= j <= 2m, so d >= j.
+
+* d > 2m. Here d <= 5m + 2 and md/N <= 1, so |dU| - 2d >= d(m - 3) > 16m.
+* d <= 2m. |dU| - 2d >= d(3m - d - 1), concave in d, so it is at least
+  min(j(3m - j - 1), 2m(m - 1)). The second is at least 16m. For j >= m the
+  first is concave in j and beats mt^2/V at both j = m and j = 2m.
+* d <= 2m and j <= m. Let E(c) be the most induced edges on c words of the
+  slice. The lemma gives E(2m) <= m^2, and deleting a vertex of minimum degree
+  gives E(c)(1 - 2/c) <= E(c-1). Hence E(c) <= m c(c-1)/(2(2m-1)), so
+  mt - L(t) <= mtj/(2m-1). And (3m - j - 1)(2m - 1) >= m(2m + j) for
+  1 <= j <= m (linear in j, true at both ends), so j(3m - j - 1) covers it.
+
+**C2: t > 4m, m >= 20.** Here t/V <= 2V/(3R) <= 2V/(3(V - 2m)) < 0.73. Put
+d0 = t - 2m <= d. Since d < N/2, d(1 - d/N) m - 2d increases with d, and
+md0/N < 0.73, so |dU| - 2d >= (t - 2m)(m - 2.73). The difference
+(t - 2m)(m - 2.73) - mt^2/V is concave in t. At t = 4m it is positive, and at
+t = 0.73 V it is positive at m = 20 and, divided by mV, increasing in m.
+
+**13 <= m <= 19.** `tests/test_edge_window_cases.cpp` checks every (R, q) of
+the middle range in integers, adding the degree bound for slices, the bound
+m(m+1) and the three-direction slice sum. It passes for every m from 13 to 200.
+
+Together with cases A and B this gives |dS| >= mV on the whole window for every
+m >= 13. These are hand and integer-program proofs, not Lean.
+
 ### What remains
 
-For m >= 4: sets whose largest slice q satisfies
-V (1 - 2V/(3R)) < q < V - 2m. At R near V this is V/3 < q < V - 2m.
-
-The set of m full rows of a copy plus one word, of size m(m+1)+1, has boundary
-below mV. It falls in neither case, since its largest slice is V - 2m - 1.
+The middle case for 4 <= m <= 12, where these bounds leave some (R, q) open
+(`bin/test_edge_window_cases 12 4` lists them).
