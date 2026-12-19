@@ -115,14 +115,15 @@ md0/N < 0.73, so |dU| - 2d >= (t - 2m)(m - 2.73). The difference
 (t - 2m)(m - 2.73) - mt^2/V is concave in t. At t = 4m it is positive, and at
 t = 0.73 V it is positive at m = 20 and, divided by mV, increasing in m.
 
-**13 <= m <= 19.** `tests/test_edge_window_cases.cpp` checks every (R, q) of
+**17 <= m <= 19.** `tests/test_edge_window_cases.cpp` checks every (R, q) of
 the middle range in integers, adding the degree bound for slices, the bound
-m(m+1) and the three-direction slice sum. It passes for every m from 13 to 200.
+m(m+1) and the three-direction slice sum. It passes for every m from 17 to 60,
+and finds a pair open at R = m(m+1)+1, where a smaller boundary exists.
 
 Together with cases A and B this gives |dS| >= mV on the whole window for every
-m >= 13. These are hand and integer-program proofs, not Lean.
+m >= 17. These are hand and integer-program proofs, not Lean.
 
 ### What remains
 
-The middle case for 4 <= m <= 12, where these bounds leave some (R, q) open
-(`bin/test_edge_window_cases 12 4` lists them).
+The middle case for 4 <= m <= 16, where these bounds leave some (R, q) open
+(`bin/test_edge_window_cases 16 4` lists them).
