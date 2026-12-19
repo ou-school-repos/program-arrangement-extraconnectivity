@@ -173,3 +173,24 @@ Proposition~\ref{prop:a2-full-row} for $n\ge5$, with the direct $n=4$ check
 above. The base case $n=3$ is direct. Induction gives $W(S)\le g_n(R)$;
 row filling attains equality, and the boundary formula gives the result.
 \end{proof}
+
+\begin{corollary}
+\label{cor:a2-extra}
+For $n\ge3$ and $0\le h<n(n-1)/2$,
+\[
+ \lambda_h(A(n,2))=\min_{h+1\le R\le n(n-1)/2}\bigl(2(n-1)R-g_n(R)\bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+If a cut leaves every component with at least $h+1$ vertices, then a smallest
+component has $R$ vertices with $h+1\le R\le n(n-1)/2$, and its edge boundary
+lies in the cut. Theorem~\ref{thm:a2-profile} gives the lower bound.
+
+For the upper bound it is enough that every row-filled set of size
+$0<R<n(n-1)$ is connected, because its complement is row filled after the
+order of the indices is reversed. Each row is a clique, and two full rows share
+a column. A partial row below $q\ge1$ full rows has a one in its last column
+$j$ off the diagonal, where $j\ge n-2$. Some full row $i\ne j$ exists, since
+row $1$ is not column $j$.
+\end{proof}
