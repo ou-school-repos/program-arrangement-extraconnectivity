@@ -36,9 +36,9 @@ bool check(const int n, const int k) {
             by_line[{static_cast<int>(p), rest}] |= Mask{1} << v;
         }
     }
-    std::vector<Mask> lines;
-    for (const auto &entry : by_line)
-        lines.push_back(entry.second);
+    std::vector<Mask> lines(by_line.size());
+    std::transform(by_line.begin(), by_line.end(), lines.begin(),
+                   [](const auto &entry) { return entry.second; });
 
     const Mask count = Mask{1} << V;
     // Unions of full lines, and sets with at most one word per line.

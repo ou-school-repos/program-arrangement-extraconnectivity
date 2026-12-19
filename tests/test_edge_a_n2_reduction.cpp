@@ -1,7 +1,6 @@
-// Independent check of the A(n,2) edge profile proof in Paper 3. A is an n x n 0-1 matrix with zero
-// diagonal, R ones, row sums r, column sums c and
-// W = sum r^2 + sum c^2. Filling row after row maximizes W; call that value
-// g_n(R).
+// Independent check of the A(n,2) edge profile proof in Paper 3. A is an n x n
+// 0-1 matrix with zero diagonal, R ones, row sums r, column sums c and W = sum
+// r^2 + sum c^2. Filling row after row maximizes W; call that value g_n(R).
 //
 // 1. For sorted r, pushing every row's ones into the rightmost off-diagonal
 //    columns maximizes W, so only partitions r matter.
@@ -42,11 +41,11 @@ Rows rightmost(const Parts &r) {
 Int weight(const Rows &rows) {
     Int total = 0;
     for (std::size_t j = 0; j < rows.size(); ++j) {
-        const Int column = std::accumulate(
-            rows.begin(), rows.end(), Int{0},
-            [j](const Int sum, const unsigned row) {
-                return sum + ((row >> j) & 1U);
-            });
+        const Int column =
+            std::accumulate(rows.begin(), rows.end(), Int{0},
+                            [j](const Int sum, const unsigned row) {
+                                return sum + ((row >> j) & 1U);
+                            });
         const Int size = __builtin_popcount(rows[j]);
         total += column * column + size * size;
     }
@@ -69,10 +68,9 @@ std::vector<Int> row_filled(const int n) {
                 ++column[static_cast<std::size_t>(j)];
                 --left;
             }
-        total += std::accumulate(column.begin(), column.end(), Int{0},
-                                 [](const Int sum, const Int c) {
-                                     return sum + c * c;
-                                 });
+        total += std::accumulate(
+            column.begin(), column.end(), Int{0},
+            [](const Int sum, const Int c) { return sum + c * c; });
         out.push_back(total);
     }
     return out;
@@ -104,10 +102,9 @@ bool majorization_holds(const int n) {
                 rows[static_cast<std::size_t>(cells[k].first)] |=
                     1U << cells[k].second;
         Parts key(rows.size());
-        std::transform(rows.begin(), rows.end(), key.begin(),
-                       [](const unsigned row) {
-                           return __builtin_popcount(row);
-                       });
+        std::transform(
+            rows.begin(), rows.end(), key.begin(),
+            [](const unsigned row) { return __builtin_popcount(row); });
         Int &value = best[key];
         value = std::max(value, weight(rows));
     }
