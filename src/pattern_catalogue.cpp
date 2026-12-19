@@ -12,7 +12,7 @@
 // Prediction for any A(n,k):  Phi_conn(R) = min over signatures with p<=k,
 // s_a-p<=n-k of
 //   (Rk - D)(n-k) - D - X.
-// Usage: ./pattern_catalog R [n k]...   (prints signatures, then predictions)
+// Usage: ./pattern_catalogue R [n k]...   (prints signatures, then predictions)
 #include <bits/stdc++.h>
 using namespace std;
 int R, K, N, NV;

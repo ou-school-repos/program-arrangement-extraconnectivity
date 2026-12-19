@@ -86,4 +86,46 @@ theorem nbr_card_ge_sigma {m : ℕ} (j g Q : ℕ)
     nlinarith
   exact le_of_mul_le_mul_left hfinal (by omega)
 
+/-- The large-component boundary estimate gives the lower half of the
+extra-connectivity sandwich.  Here `Q` is any valid size-cap bound. -/
+theorem kappa_ge_sigma {m : ℕ} (j g Q : ℕ)
+    (hm : 10 * sigma (j + 2) (g + 1) ≤ m)
+    (hQ : ∀ q : ℕ, 3 * q ^ (j + 1) ≤ 2 ^ j * sigma (j + 2) (g + 1) ^ (j + 2) → q ≤ Q)
+    (hQm : Q ≤ m) :
+    (((m + 1) * sigma (j + 2) (g + 1) - Q * sigma (j + 2) (g + 1) : ℕ) : ℕ∞) ≤
+      ExtraConnectivity.kappa g (m + j + 2) (j + 2) := by
+  classical
+  unfold ExtraConnectivity.kappa
+  apply le_iInf
+  intro F
+  apply le_iInf
+  intro hF
+  obtain ⟨C, hsize, hhalf, hboundary⟩ :=
+    ExtraConnectivity.gExtraCut_has_small_component hF
+  have hN := nbr_card_ge_sigma j g Q hm hQ hQm C hsize hhalf
+  have hNF :
+      (m + 1) * sigma (j + 2) (g + 1) - Q * sigma (j + 2) (g + 1) ≤ F.card := by
+    have hcards := Finset.card_le_card hboundary
+    rw [StarCut.card_boundary] at hcards
+    rw [card_nbr] at hN
+    omega
+  exact_mod_cast hNF
+
+/-- Two-sided large-slack bound on `g`-extra connectivity. -/
+theorem kappa_sigma_sandwich {m : ℕ} (j g Q : ℕ)
+    (hm : 10 * sigma (j + 2) (g + 1) ≤ m)
+    (hQ : ∀ q : ℕ, 3 * q ^ (j + 1) ≤ 2 ^ j * sigma (j + 2) (g + 1) ^ (j + 2) → q ≤ Q)
+    (hQm : Q ≤ m)
+    (hupper : (g + 1) * (j + 3) ≤ m) :
+    (((m + 1) * sigma (j + 2) (g + 1) - Q * sigma (j + 2) (g + 1) : ℕ) : ℕ∞) ≤
+        ExtraConnectivity.kappa g (m + j + 2) (j + 2) ∧
+      ExtraConnectivity.kappa g (m + j + 2) (j + 2) ≤
+        (((m + 1) * sigma (j + 2) (g + 1) - (g + 1) * (j + 2) : ℕ) : ℕ∞) := by
+  have hK : 2 ≤ j + 2 := by omega
+  have hupper' : (g + 1) * ((j + 2) + 1) ≤ m := by
+    simpa [show j + 3 = (j + 2) + 1 by omega] using hupper
+  refine ⟨kappa_ge_sigma j g Q hm hQ hQm, ?_⟩
+  simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+    Arrangement.kappa_le_sigma (K := j + 2) (m := m) (g := g) hK hupper'
+
 end Arrangement.LinearSlack

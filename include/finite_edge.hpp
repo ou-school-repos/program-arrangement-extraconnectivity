@@ -4,7 +4,7 @@
 // Spec-pinned edge-isoperimetry, h-extra edge connectivity (lambda_h), and
 // h-restricted edge connectivity (lambda^(h)) for arrangement graphs A(n,k).
 //
-// Lean bindings (proofs/Arrangement/EdgeExtraConnectivity.lean):
+// Lean bindings (docs/archive/EdgeExtraConnectivity.failed.lean):
 //   edge_metrics                  -> Arrangement.EdgeConnectivity.edgeBdry
 //   edge_checks (simple bound)    -> edgeBdry_ge_simple
 //   edge_checks (profile floor)   -> edge_profile_lower_bound

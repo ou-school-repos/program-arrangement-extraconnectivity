@@ -182,8 +182,8 @@ For every nonempty $S\subseteq A(n,k)$, with $R=|S|$ and $k\ge2$,
 \end{proposition}
 
 \begin{proof}
-For each occupied coordinate line $L$, write $a_L=|L\cap S|$. A boundary
-each shared boundary vertex $w$ on $L$ has a neighbor $v\in S\setminus L$.
+For each occupied coordinate line $L$, write $a_L=|L\cap S|$. Each shared
+boundary vertex $w$ on $L$ has a neighbor $v\in S\setminus L$.
 For fixed $L$, the pair $(v,L)$ determines $w$: outside the varying
 coordinate, $w$ agrees with $L$, and in that coordinate it agrees with $v$.
 Thus at most $R-a_L$ boundary vertices on $L$ are shared. Summing over the
@@ -219,11 +219,9 @@ $|\bdV A|<(m+1)B_0$ and $m\ge10B_0$, then
 \[
  |A|\le\left(\frac{2^{k-2}}3\right)^{1/(k-1)}B_0^{k/(k-1)}.
 \]
-The proof is by induction on $k$. Slicing on one symbol gives copies of
-$A(m+k-1,k-1)$. The induction hypothesis separates slices into light and
-heavy types. A matching between two distinct slices rules out coexistence of
-the two types; the light case closes by summing the slice inequalities and
-using the projection-count identity.
+This is the linear-slack size-cap theorem proved in the companion manuscript
+\cite{jaroch2026generaltheory}. We recall the statement here because it is
+used repeatedly in the restricted-connectivity arguments below.
 
 \input{sections/sharp-gap}
 \input{sections/restricted}

@@ -23,6 +23,9 @@ If $m\ge\max\{10k(h+1),\,2Q_{k(h+1)}\}$, then
 Under both hypotheses, $\lambda^{(h)}-\kappa^{(h)}=h(m-h)$.
 \end{theorem}
 
+The edge statement includes $h=0,1$ as well as $h\ge2$; the vertex statement
+in the theorem is stated for $h\ge2$.
+
 \begin{proof}
 \emph{Upper bounds.} Let $C$ be $h+1$ words of a line in coordinate $p$, a
 clique. A word off that line is adjacent to at most one member of $C$, so
@@ -71,13 +74,17 @@ $R\le km/2$, and $R\ge h+1$ gives $\lvert\bdE C\rvert\ge(h+1)(km-h)$.
 \end{proof}
 
 The edge lower bound uses only $\lvert C\rvert\ge h+1$, so under the same slack
-the $g$-extra edge connectivity is $\lambda_g=(g+1)(km-g)$. The cases $h=1,2$
-of $\kappa^{(h)}$ agree with Zhou and Xu~\cite{zhou2011conditional}, and those of
-$\lambda^{(h)}$ with Zhu, Zeng, Li and Ma~\cite{zhu2022restrictededge}; both works
-treat them without a large-slack hypothesis. Some such hypothesis is needed for
-general $h$: Zhu et al.\ quote $\lambda^{(h)}=(h+1)!\,(n-h-1)$ for the star graph
-$A(n,n-1)$. We have not established priority for general
-$h$. The thresholds are not claimed sharp. The case $k=2$ is already
+the $g$-extra edge connectivity is $\lambda_g=(g+1)(km-g)$. For vertex
+restricted connectivity, Cheng, Qiu, and Shen give a general-$h$ clique upper
+bound and an asymptotic lower bound, with exactness for $h\le2$
+\cite{cheng2017restrictedconnectivity}; exact small-$h$ formulas are also
+recorded by Zhou and Xu~\cite{zhou2011conditional}. Zhu, Zeng, Li, and Ma treat
+$\lambda^{(1)}$ and $\lambda^{(2)}$ without a large-slack hypothesis
+\cite{zhu2022restrictededge}. Their quoted star-graph formula
+$\lambda^{(h)}=(h+1)!\,(n-h-1)$ concerns $A(n,n-1)$, where $m=n-k=1$; in the
+range $0\le h\le m$ considered by the theorem, this gives only $h=0,1$ and
+does not establish whether large slack is needed for $h\ge2$. The thresholds
+are not claimed sharp. The case $k=2$ is already
 determined by Li, Zeng, and Xu~\cite{li2022notereliability}: for
 $0\le h\le n-2$,
 \[

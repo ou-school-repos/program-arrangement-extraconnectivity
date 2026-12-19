@@ -200,7 +200,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	./bin/test_star_sweep_checkpoint
 	./bin/test_arrangement_core
 	./bin/test_restricted_root_gap
-	./bin/test_edge_plateau
+	./bin/test_edge_plateau 3
 	./bin/test_shadow_hull
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test
@@ -221,7 +221,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	./bin/test_pattern_catalogue
 	./bin/test_envelope_sweep ./bin/envelope_sweep
-	./bin/test_finite_alphabet
+	ARR_RUN_SLOW_K3_CERT=1 ./bin/test_finite_alphabet
 	./bin/test_rooted_shadow
 	./bin/test_model_agreement
 	./bin/test_closed_forms
