@@ -231,6 +231,7 @@ used repeatedly in the restricted-connectivity arguments below.
 \input{sections/collision-refinement}
 \input{sections/stability}
 \input{sections/plateau}
+\input{sections/a2-profile}
 
 \section{Questions for the edge--vertex program}
 \label{sec:open}
@@ -243,31 +244,10 @@ small-gap range.
       $\Delta(S)$, especially in the finite-alphabet range.
 \item Determine $\lambda_h(A(n,k))$ for $m<h<|V(A(n,k))|/2$, beyond the
       fiber-clique range of Theorem~\ref{thm:edge-zero}.
-\item Prove or refute the following candidate for the edge-isoperimetric
-      profile of $A(n,2)$. For $1\le R\le n(n-1)/2$, put
-      $q=\lfloor R/(n-1)\rfloor$ and $t=R-q(n-1)$. Define
-      \[
-      E_n(R)=
-      \begin{cases}
-      \binom{t}{2},&q=0,\\
-      \!\begin{aligned}[t]
-      &q\binom{n-1}{2}+(n-q)\binom q2+q\binom{q-1}{2}+\binom t2\\
-      &{}+q\min\{t,n-q-1\}+(q-1)\max\{0,t-(n-q-1)\},
-      \end{aligned}&q\ge1.
-      \end{cases}
-      \]
-      The conjectured value is $\Theta_{n,2}(R)=2(n-2)R-2E_n(R)$, extended
-      by $\Theta_{n,2}(R)=\Theta_{n,2}(n(n-1)-R)$. It is attained by filling
-      $q$ rows of the zero-diagonal matrix completely, then adding $t$ entries
-      to the next row in columns of largest current degree. Exhaustive scans
-      verify the formula for $n\le7$. For any such matrix with row and column
-      sums $r_i,c_j$, the exact objective is
-      $|\bdE S|=2(n-2)|S|-2\sum_i\binom{r_i}{2}-2\sum_j\binom{c_j}{2}$.
-      This objective counts pairs of edges with a common endpoint in the
-      bipartite graph represented by the matrix. Ahlswede and Katona determine
-      the unconstrained extremum for fixed part sizes and edge count
-      \cite{ahlswede1978adjacentpairs}; the zero-diagonal constraint here is
-      the additional obstruction.
+\item Prove inequality~\eqref{eq:a2-step} for $a\le n-2$ and all $n$, which
+      would extend Theorem~\ref{thm:a2-small} to every $n$. Ahlswede and Katona
+      determine the corresponding extremum without the zero-diagonal
+      constraint \cite{ahlswede1978adjacentpairs}.
 \item Lower the vertex slack threshold of Theorem~\ref{thm:restricted} toward
       linear dependence on $B$ for $k\ge3$. The case $k=2$ is already determined
       by Li, Zeng, and Xu~\cite{li2022notereliability}.

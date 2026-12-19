@@ -1,0 +1,108 @@
+\section{The edge-isoperimetric profile of \texorpdfstring{$A(n,2)$}{A(n,2)}}
+\label{sec:a2-profile}
+
+View a set $S$ of vertices of $A(n,2)$ as an $n\times n$ matrix of zeros and
+ones with zero diagonal. Let $r_i$ and $c_j$ be its row and column sums,
+$R=\lvert S\rvert$ and $W(S)=\sum_ir_i^2+\sum_jc_j^2$. Then
+$\lvert\bdE S\rvert=2(n-1)R-W(S)$. Let $g_n(R)$ be the value of $W$ when
+$q=\lfloor R/(n-1)\rfloor$ rows are full and the remaining $t=R-q(n-1)$ ones
+are placed at the right end of the next row. For $q<n$,
+\[
+ g_n(R)=q\bigl((n-1)^2+1\bigr)+(n-2)q^2+t^2+(2q-1)t+2\min\{t,n-1-q\},
+\]
+and hence
+\begin{equation}
+\label{eq:a2-marginal}
+ g_n(R+1)-g_n(R)=2\sigma_n(R),\qquad
+ \sigma_n(R)=q+t+[q+t<n-1].
+\end{equation}
+
+\subsection{Reduction to partitions}
+Permuting rows and columns together, assume $r_1\ge\cdots\ge r_n$. Let $A^*(r)$
+put the $r_i$ ones of row $i$ in the rightmost columns other than $i$.
+
+\begin{lemma}
+\label{lem:a2-majorize}
+$W(S)\le W(A^*(r))$.
+\end{lemma}
+
+\begin{proof}
+Let $p_k=\#\{i:r_i\ge k\}$, let $J$ be a set of $k$ columns and let $T$ be the
+last $k$ columns. Row $i$ has at most $\min\{r_i,k\}$ ones in $J$, and at most
+$\min\{r_i,k\}-[r_i\ge k]$ if $i\in J$. The rows with $r_i\ge k$ are the first
+$p_k$, and at least $\max\{0,k+p_k-n\}$ of them lie in $J$. So the columns in
+$J$ hold at most
+\[
+ C_k=\sum_i\min\{r_i,k\}-\max\{0,k+p_k-n\}
+\]
+ones. The same count shows that $T$ holds exactly $C_k$ ones of $A^*(r)$. Thus
+the column sums of $A^*(r)$ majorize those of $S$, and the row sums agree.
+\end{proof}
+
+\begin{lemma}
+\label{lem:a2-delete}
+Let $a=r_1$, let $p$ be the number of rows with $a$ ones, and let $f=p-1$ if
+$a=n-1$ and $f=0$ otherwise. Deleting index $1$ from $A^*(r)$ leaves
+$A^*(r')$ on $n-1$ indices, where $r'_i=\min\{r_i,n-2\}$ for $i\ge2$. It
+removes $a+f$ ones and lowers $W$ by
+\[
+ D=a^2-a+f^2+(2n-3)f+2R-2\max\{0,a+p-n\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Only a full row has a one in column $1$, which gives the first claim and shows
+that column $1$ holds $f$ ones. Row $1$ occupies the last $a$ columns, which
+hold $C_a=R-\max\{0,a+p-n\}$ ones because every $r_i\le a$. Removing row and
+column $1$ lowers $W$ by $a^2+f^2$, by $2(n-1)-1$ for each of the $f$ other
+rows that lose a one, and by $2C_a-a$ for the columns that lose one.
+\end{proof}
+
+By induction on $n$, it therefore suffices that
+\begin{equation}
+\label{eq:a2-step}
+ g_{n-1}(R-a-f)+D\le g_n(R)
+\end{equation}
+for every $R$, $a$ and $p$ realized by some $r$.
+
+\begin{theorem}[computer-assisted]
+\label{thm:a2-small}
+For $3\le n\le250$ and every $R$, the minimum of $\lvert\bdE S\rvert$ over
+sets of $R$ vertices of $A(n,2)$ is $2(n-1)R-g_n(R)$.
+\end{theorem}
+
+\begin{proof}
+The case $n=3$ is checked directly. For larger $n$, the program
+\path{tests/test_edge_a_n2_reduction.cpp} checks~\eqref{eq:a2-step} at every
+admissible triple $(R,a,p)$. Lemmas~\ref{lem:a2-majorize}
+and~\ref{lem:a2-delete} then give $W(S)\le g_n(R)$, and row filling attains it.
+\end{proof}
+
+\subsection{The full-row case for all \texorpdfstring{$n$}{n}}
+
+\begin{proposition}
+\label{prop:a2-full-row}
+Let $n\ge6$ and $R\le n(n-1)/2$. Then~\eqref{eq:a2-step} holds when $a=n-1$.
+\end{proposition}
+
+\begin{proof}
+Here $f=p-1\le q-1$ and $q\le n/2$. If $f=q-1$, deletion takes row filling on
+$n$ indices to row filling on $n-1$, so~\eqref{eq:a2-step} is an equality.
+Otherwise put $m=q-1-f$ and $y=R-n-q+2=(q-1)(n-2)+t$. Comparing with the
+case of equality and using~\eqref{eq:a2-marginal}, what remains is
+\[
+ \sum_{i=0}^{m-1}\sigma_{n-1}(y+i)\le\sum_{i=0}^{m-1}(n+q-4-i).
+\]
+Note that $m\le q-1\le n-4$ and $0\le t\le n-2$. Put $L=n-2-t$, the number of
+positions left in row $q-1$ of the smaller matrix, and compare the $i$-th term
+on the left with $b_i=n+q-3-m+i$, which has the same total as the right side.
+If $m\le L$, then $\sigma_{n-1}(y+i)$ is $q-1+t+i\le b_i$, or it is
+$q+t+i\le n-2\le b_i$. If $m>L$, then the first $L$ terms exceed $b_i$ by
+$t+m-n+2=m-L$ each, while each of the remaining $m-L$ terms, which lie in row
+$q$, is at most $q+t+i-n+3$ and so falls short of $b_i$ by at least
+$n-4-m+L$. The total shortfall minus the total excess is at least
+$(m-L)(n-4-m)\ge0$.
+\end{proof}
+
+Inequality~\eqref{eq:a2-step} for $a\le n-2$ and all $n$ is open. It is the only
+missing step for the profile of $A(n,2)$.
