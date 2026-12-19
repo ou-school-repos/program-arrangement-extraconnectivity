@@ -74,6 +74,8 @@ import Arrangement.HullK2General
 import Arrangement.HullK2All
 import Arrangement.HullK2Rect
 import Arrangement.HullThreshold
+import Arrangement.EdgeZeroSlackCuts
+import Arrangement.ExtraThreshold
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -267,6 +269,31 @@ theorem edge_boundary_collision_bound {n k : ℕ}
       k * (external_neighbors V + Arrangement.Incidence.psi V) +
         (k - 1) * V.card * (sum_unique_roots V - k) :=
   Arrangement.Incidence.mul_card_edgeBoundary_le V hne
+
+/-- **Zero-slack edge connectivity.** For `k ≥ 2` and `h ≤ n - k`, the least
+`h`-extra and `h`-restricted edge cuts both have `(h + 1) * (k * (n - k) - h)`
+edges. -/
+theorem zero_slack_edge_connectivity (n k h : ℕ) (hk : 2 ≤ k) (hm : 1 ≤ n - k)
+    (hh : h ≤ n - k) :
+    IsLeast {c | ∃ F : Finset (Sym2 (ArrVertex n k)),
+          Arrangement.EdgeConnectivity.IsExtraEdgeCut h F ∧ F.card = c}
+        ((h + 1) * (k * (n - k) - h)) ∧
+    IsLeast {c | ∃ F : Finset (Sym2 (ArrVertex n k)),
+          Arrangement.EdgeConnectivity.IsRestrictedEdgeCut h F ∧ F.card = c}
+        ((h + 1) * (k * (n - k) - h)) :=
+  Arrangement.EdgeConnectivity.zero_slack_edge_connectivity n k h hk hm hh
+
+/-- **Large-slack sandwich for `g`-extra vertex connectivity.** -/
+theorem extra_connectivity_sandwich {m : ℕ} (j g Q : ℕ)
+    (hm : 10 * sigma (j + 2) (g + 1) ≤ m)
+    (hQ : ∀ q : ℕ, 3 * q ^ (j + 1) ≤ 2 ^ j * sigma (j + 2) (g + 1) ^ (j + 2) → q ≤ Q)
+    (hQm : Q ≤ m)
+    (hupper : (g + 1) * (j + 3) ≤ m) :
+    (((m + 1) * sigma (j + 2) (g + 1) - Q * sigma (j + 2) (g + 1) : ℕ) : ℕ∞) ≤
+        Arrangement.ExtraConnectivity.kappa g (m + j + 2) (j + 2) ∧
+      Arrangement.ExtraConnectivity.kappa g (m + j + 2) (j + 2) ≤
+        (((m + 1) * sigma (j + 2) (g + 1) - (g + 1) * (j + 2) : ℕ) : ℕ∞) :=
+  Arrangement.LinearSlack.kappa_sigma_sandwich j g Q hm hQ hQm hupper
 
 /-- **One-spare-symbol edge identity.** When `n-k=1`, each occupied
 coordinate fiber has exactly one exterior point per internal point, and the
