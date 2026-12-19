@@ -1,10 +1,10 @@
 // Collisions X(S) = sum_{w not in S} (mu(w) - 1)_+ of a plane partition S,
-// where mu counts the coordinates p with w reset to 0 at p lying in S.  Checks
-// the shadow-hull identity
+// where mu counts the coordinates p with w reset to 0 at p lying in S. Checks
+// the identity against a direct count for every partition of volume <= 16.
+// The hull formula is scanned through the requested maximum. The program
+// prints the fewest roots U and C_max(3,R), the largest X among shapes
+// attaining that root count.
 //   X = sum_x a_y a_z + sum_y b_x b_z + sum_z c_x c_y - |Hull_3| - 2R
-// on every plane partition of volume R <= max, and prints for each R the fewest
-// roots U (the sizes of the three shadows) and C_max(3,R), the largest X among
-// the shapes attaining it.
 #include <algorithm>
 #include <cstddef>
 #include <cstdlib>

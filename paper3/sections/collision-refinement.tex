@@ -64,4 +64,7 @@ $C_{\max}(3,R)$ to be the largest $X(S)$ among down-sets attaining this
 minimum. For a fixed triple of planar shadows, the three $N_{pq}$ terms and
 $R$ are fixed, so maximizing $X$ is exactly minimizing $|H|$. Thus computing
 $C_{\max}(3,R)$ reduces to minimizing the pair-shadow hull volume over the
-minimum-root shadow triples of volume $R$.
+minimum-root shadow triples of volume $R$. The checker compares the formula
+with a direct count for every plane partition of volume at most $16$, scans
+the hull formula through volume $20$, and separately checks a volume-$20$
+example against the direct count.
