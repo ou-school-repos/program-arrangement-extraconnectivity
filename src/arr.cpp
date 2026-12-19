@@ -37,6 +37,7 @@
 
 #include "finite_alphabet.hpp"
 #include "finite_candidates.hpp"
+#include "finite_edge.hpp"
 #include "finite_families.hpp"
 #include "finite_slice_bound.hpp"
 
@@ -1109,8 +1110,8 @@ void run_lines(const int n, const int k, const int max_r) {
             const auto ids = ids_of(engine, graph.make_set(words));
             const auto metrics = engine.metrics(ids);
             const int U = k * R - metrics.defect;
-            Shape &shape = shapes[static_cast<std::size_t>(
-                R)][{std::max(1, symbols - k), U}];
+            Shape &shape = shapes[static_cast<std::size_t>(R)]
+                                 [{std::max(1, symbols - k), U}];
             if (metrics.collisions <= shape.X)
                 return;
             const auto boundary = static_cast<long long>(engine.boundary(ids));
@@ -1120,7 +1121,8 @@ void run_lines(const int n, const int k, const int max_r) {
                 throw std::logic_error("lines: score identity failed");
             const auto split = engine.collision_split(ids);
             shape = {metrics.collisions, split.square_connected,
-                     split.open_square, arrangement::finite::family_name(family)};
+                     split.open_square,
+                     arrangement::finite::family_name(family)};
         });
 
     std::cout << "candidate lines from A(" << n << "," << k
@@ -1133,8 +1135,8 @@ void run_lines(const int n, const int k, const int max_r) {
         // Past every crossing and every activation the winner has least U.
         int last = 1;
         for (const auto &[key, shape] : row)
-            last = std::max({last, key.first,
-                             static_cast<int>(k * R) + shape.X + 1});
+            last = std::max(
+                {last, key.first, static_cast<int>(k * R) + shape.X + 1});
         int from = 0;
         std::pair<int, int> held{0, 0};
         const Shape *winner = nullptr;
@@ -1419,12 +1421,111 @@ int run_s11_projection(const int n, const int k, const int max_r) {
 }
 } // namespace
 
+// Exact edge profile Theta, lambda_h and lambda^(h) on a small A(n,k).
+void run_edge_regime(const int n, const int k, const int max_r) {
+    const auto res = arrangement::finite::scan_edge_connectivity(n, k, max_r);
+    std::cout << "A(" << n << ',' << k << ")\nR Theta\n";
+    for (int R = 1; R <= res.max_r; ++R)
+        std::cout << R << ' '
+                  << res.min_edge_boundary[static_cast<std::size_t>(R)] << '\n';
+    const auto show = [](const int value) {
+        return value == arrangement::finite::EdgeScanResult::kInf
+                   ? std::string("-")
+                   : std::to_string(value);
+    };
+    // Values are global only when max_r reaches half the vertex count.
+    std::cout << (2 * res.max_r >= res.vertex_count ? "exact" : "upper")
+              << "\nh lambda_h lambda^(h) (h+1)(km-h)\n";
+    for (std::size_t h = 0; h < res.lambda_extra.size(); ++h)
+        std::cout << h << ' ' << show(res.lambda_extra[h]) << ' '
+                  << show(res.lambda_restricted[h]) << ' '
+                  << (static_cast<int>(h) <= n - k
+                          ? std::to_string((static_cast<int>(h) + 1) *
+                                           (k * (n - k) - static_cast<int>(h)))
+                          : std::string("-"))
+                  << '\n';
+}
+
+// Smallest h-restricted vertex cut N(S) over the candidate families, against
+// the h + 1 clique value (h+1)(k-1)m + m - h. Upper bounds only: it can
+// refute the clique value, never prove it.
+void run_restricted(const int n, const int k, const int max_r) {
+    const Graph graph(n, k);
+    const auto all = graph.vertices();
+    const int m = n - k;
+    const int degree = k * m;
+    constexpr int kNone = std::numeric_limits<int>::max();
+    std::vector<int> best(static_cast<std::size_t>(m) + 1, kNone);
+    std::vector<int> best_r(static_cast<std::size_t>(m) + 1, 0);
+
+    const auto examine = [&](const std::vector<Word> &words) {
+        const int size = static_cast<int>(words.size());
+        if (size < 1 || size > max_r)
+            return;
+        const auto set = graph.make_set(words);
+        const auto cut = graph.external_neighbors(set);
+        if (set.size() + cut.size() >= all.size())
+            return;
+        int surviving = degree;
+        for (const Word &u : set) {
+            const auto nbrs = graph.neighbors(u);
+            const int inside = static_cast<int>(
+                std::count_if(nbrs.begin(), nbrs.end(), [&set](const Word &v) {
+                    return set.contains(v);
+                }));
+            surviving = std::min(surviving, inside);
+        }
+        // Only words next to the cut lose degree on the far side.
+        std::map<Word, int> lost;
+        for (const Word &u : cut)
+            for (const Word &v : graph.neighbors(u))
+                if (!set.contains(v) && cut.count(v) == 0)
+                    ++lost[v];
+        surviving =
+            std::accumulate(lost.begin(), lost.end(), surviving,
+                            [degree](const int current, const auto &entry) {
+                                return std::min(current, degree - entry.second);
+                            });
+        const int boundary = static_cast<int>(cut.size());
+        for (int h = 0; h <= std::min(m, surviving); ++h) {
+            const auto at = static_cast<std::size_t>(h);
+            if (size >= h + 1 && boundary < best[at]) {
+                best[at] = boundary;
+                best_r[at] = size;
+            }
+        }
+    };
+
+    arrangement::finite::enumerate_candidates(
+        graph, max_r,
+        [&](const arrangement::finite::Family, const std::vector<Word> &words) {
+            examine(words);
+        });
+    for (int h = 0; h <= std::min(m, max_r - 1); ++h) {
+        const auto clique = arrangement::finite::fiber_clique(graph, h).words();
+        examine(std::vector<Word>(clique.begin(), clique.end()));
+    }
+
+    std::cout << "A(" << n << ',' << k << ") candidate restricted vertex cuts, "
+              << "|S| <= " << max_r << "\nh best |S| clique\n";
+    for (int h = 0; h <= m; ++h) {
+        const auto at = static_cast<std::size_t>(h);
+        std::cout << h << ' '
+                  << (best[at] == kNone ? std::string("-")
+                                        : std::to_string(best[at]))
+                  << ' ' << best_r[at] << ' ' << (h + 1) * (k - 1) * m + m - h
+                  << '\n';
+    }
+}
+
 int main(int argc, char **argv) {
     try {
         if (argc < 2) {
             std::cerr << "usage: arr shift n k ex_r random "
                          "random_max_r | xtable n k max_r | regime n k max_r | "
-                         "upper n k max_r | lines n k max_r | slice3 n max_r | split-check n k "
+                         "upper n k max_r | lines n k max_r | slice3 n max_r | "
+                         "restricted n k max_r | "
+                         "split-check n k "
                          "max_r [budget]\n";
             return 2;
         }
@@ -1457,6 +1558,22 @@ int main(int argc, char **argv) {
             if (argc != 4)
                 throw std::invalid_argument("slice3 expects n max_r");
             run_slice_three(std::atoi(argv[2]), std::atoi(argv[3]));
+            return 0;
+        }
+        if (command == "edge-regime") {
+            if (argc != 5) {
+                std::cerr << "usage: arr edge-regime n k max_r\n";
+                return 1;
+            }
+            run_edge_regime(std::atoi(argv[2]), std::atoi(argv[3]),
+                            std::atoi(argv[4]));
+            return 0;
+        }
+        if (command == "restricted") {
+            if (argc != 5)
+                throw std::invalid_argument("restricted expects n k max_r");
+            run_restricted(std::atoi(argv[2]), std::atoi(argv[3]),
+                           std::atoi(argv[4]));
             return 0;
         }
         if (command == "lines") {

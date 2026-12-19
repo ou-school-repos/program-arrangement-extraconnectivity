@@ -80,26 +80,29 @@ theorem kappa_le_sigma {K m g : ℕ} (hK : 2 ≤ K) (hm : (g + 1) * (K + 1) ≤ 
 
 /-- The `g`-dependent additive error in the lower bound. -/
 def kappaError (K g : ℕ) : ℕ :=
-  (((g + 1) * K) ^ 2 / 4) * (sigma K (g + 1) + 1)
+  (sigma K (g + 1) ^ 2 / 4) * sigma K (g + 1)
 
 /-- **All-`g` lower bound** at large slack. -/
-theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^ 2 ≤ n' - k) :
+theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k)
+    (hm : sigma (k + 1) (g + 1) ^ 2 ≤ n' - k) :
     (((n' - k + 1) * sigma (k + 1) (g + 1) - kappaError (k + 1) g : ℕ) : ℕ∞) ≤
       kappa g (n' + 1) (k + 1) := by
-  set B0 := (g + 1) * (k + 1) with hB0
+  set B0 := sigma (k + 1) (g + 1) with hB0
   set m := n' - k with hmdef
   set Rm := B0 ^ 2 / 4 with hRm
-  have hB3 : 3 ≤ B0 := by rw [hB0]; nlinarith
+  have hB3 : 3 ≤ B0 := by
+    rw [hB0]
+    have hone : sigma (k + 1) 1 = k + 1 := sigma_one (by omega)
+    have hmono := sigma_mono (k + 1) (by omega : 1 ≤ g + 1)
+    omega
   have hB2 : B0 ^ 2 ≤ m := by simpa [hmdef] using hm
   have hBB : B0 ≤ B0 ^ 2 := by rw [sq]; exact Nat.le_mul_self _
   have h9 : 3 * B0 ≤ B0 ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right _ hB3
-  have hE : kappaError (k + 1) g = Rm * (sigma (k + 1) (g + 1) + 1) := by
+  have hE : kappaError (k + 1) g = Rm * sigma (k + 1) (g + 1) := by
     change B0 ^ 2 / 4 * _ = _
     rw [hRm]
-  have hsig : sigma (k + 1) (g + 1) ≤ B0 := by
-    have := sigma_le_mul (k + 1) (g + 1)
-    rw [hB0, Nat.mul_comm]; exact this
-  have hsigpos : 1 ≤ sigma (k + 1) (g + 1) := by
+  have hsig : sigma (k + 1) (g + 1) ≤ B0 := by rw [hB0]
+  have hsigK : k + 1 ≤ sigma (k + 1) (g + 1) := by
     have h1 : sigma (k + 1) 1 = k + 1 := sigma_one (by omega)
     have := sigma_mono (k + 1) (by omega : 1 ≤ g + 1)
     omega
@@ -112,9 +115,9 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
   have hRmB0 : B0 ≤ 2 * Rm := by nlinarith [h9, hRmlo, hRmhi]
   have hErrorB0 : B0 ≤ kappaError (k + 1) g := by
     rw [hE]
-    have hfactor : 2 ≤ sigma (k + 1) (g + 1) + 1 := by omega
+    have hfactor : 2 ≤ sigma (k + 1) (g + 1) := by omega
     calc B0 ≤ 2 * Rm := hRmB0
-      _ ≤ Rm * (sigma (k + 1) (g + 1) + 1) := by
+      _ ≤ Rm * sigma (k + 1) (g + 1) := by
         nlinarith [Nat.mul_le_mul_left Rm hfactor]
   have hLB : (m + 1) * sigma (k + 1) (g + 1) - kappaError (k + 1) g ≤
       B0 * m + 1 := by
@@ -255,7 +258,7 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
         ((k + 1) * (m + 1) - k * r) * sigma (k + 1) (g + 1) := by
       apply le_trans _ hN
       exact Nat.mul_le_mul_left _ (le_trans hmono hroot)
-    have hError : r * (sigma (k + 1) (g + 1) + 1) ≤ kappaError (k + 1) g := by
+    have hError : r * sigma (k + 1) (g + 1) ≤ kappaError (k + 1) g := by
       rw [hE]
       exact Nat.mul_le_mul_right _ hrRm
     have hDesired : (k + 1) * ((m + 1) * sigma (k + 1) (g + 1)) ≤
@@ -264,18 +267,18 @@ theorem sigma_le_kappa {n' k g : ℕ} (hk : 2 ≤ k) (hm : ((g + 1) * (k + 1)) ^
           (k + 1) * (m + 1) := Nat.sub_add_cancel hcoef
       have hlargeEq : ((k + 1) * (m + 1) - k * r) *
           sigma (k + 1) (g + 1) +
-            (k + 1) * r * (sigma (k + 1) (g + 1) + 1) =
+            (k + 1) * (r * sigma (k + 1) (g + 1)) =
           (k + 1) * (m + 1) * sigma (k + 1) (g + 1) +
-            r * sigma (k + 1) (g + 1) + (k + 1) * r := by
-        have hkr : (k + 1) * r = k * r + r := by ring
+            r * sigma (k + 1) (g + 1) := by
         calc
           _ = (((k + 1) * (m + 1) - k * r) + k * r) *
-              sigma (k + 1) (g + 1) + r * sigma (k + 1) (g + 1) +
-                k * r + r := by rw [hkr]; ring
-          _ = _ := by rw [hcoefEq]; ring
+              sigma (k + 1) (g + 1) + r * sigma (k + 1) (g + 1) := by ring
+          _ = _ := by rw [hcoefEq]
       have hsum := Nat.add_le_add hNsig (Nat.mul_le_mul_left (k + 1) hError)
-      rw [← Nat.mul_assoc] at hsum
       rw [hlargeEq] at hsum
+      have hrs : (k + 1) * r ≤ r * sigma (k + 1) (g + 1) := by
+        rw [Nat.mul_comm]
+        exact Nat.mul_le_mul_left _ hsigK
       have htargetAssoc : (k + 1) * ((m + 1) * sigma (k + 1) (g + 1)) =
           (k + 1) * (m + 1) * sigma (k + 1) (g + 1) := by ring
       have hfinal : (k + 1) * ((m + 1) * sigma (k + 1) (g + 1)) ≤
@@ -303,7 +306,13 @@ theorem kappa_all_g_sandwich {K m g : ℕ} (hK : 3 ≤ K) (hm : ((g + 1) * K) ^ 
       rw [sq]; exact Nat.mul_le_mul_right _ (by omega)
     omega
   have hlow := sigma_le_kappa (n' := k + m) (k := k) (g := g) (by omega)
-    (by rw [show k + m - k = m by omega]; exact hm)
+    (by
+      have hsigma : sigma (k + 1) (g + 1) ≤ (g + 1) * (k + 1) := by
+        have := sigma_le_mul (k + 1) (g + 1)
+        simpa [Nat.mul_comm] using this
+      have hsq := (Nat.pow_le_pow_left hsigma) 2
+      rw [show k + m - k = m by omega]
+      exact hsq.trans hm)
   rw [show k + m - k = m by omega, show k + m + 1 = k + 1 + m by omega] at hlow
   exact ⟨hlow, kappa_le_sigma (by omega) hbig⟩
 

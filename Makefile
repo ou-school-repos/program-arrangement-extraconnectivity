@@ -326,6 +326,15 @@ paper2:	##H @General Build the Paper 2 LaTeX draft (paper2/paper2.tex)
 	touch -r paper2/paper2.tex paper2/paper2.pdf
 	@$(call print_success,Paper 2 built: paper2/paper2.pdf)
 
+.PHONY: paper3
+paper3:	##H @General Build the edge--vertex bridge draft (paper3/paper3.tex)
+	@$(call print_info,Building Paper 3)
+	cd paper3 && latexmk -pdf -interaction=nonstopmode -halt-on-error paper3.tex
+	qpdf --linearize paper3/paper3.pdf paper3/paper3.pdf.tmp
+	mv paper3/paper3.pdf.tmp paper3/paper3.pdf
+	touch -r paper3/paper3.tex paper3/paper3.pdf
+	@$(call print_success,Paper 3 built: paper3/paper3.pdf)
+
 .PHONY: _paper/docs
 _paper/docs: $(DOCS_PDF)	##H @General Generate PDF docs from .md files
 

@@ -6,7 +6,10 @@ for small volumes, far below the slack required by the large-slack results of
 Section~\ref{sec:p2-slope}. The argument slices along one
 coordinate. It is computer-assisted: the reduction is proved here, and the
 finitely many remaining evaluations are performed by the C++ test
-\texttt{tests/test\_finite\_alphabet.cpp}. It is not formalized in Lean.
+\texttt{tests/test\_finite\_alphabet.cpp}. The basic two-coordinate
+membership identity and the alphabet-extension slope are machine-checked in
+\texttt{SliceProjectionThree.lean}; the projected cardinal estimates and the
+finite minimization are not formalized in Lean.
 
 \paragraph{Slices.}
 Let $S$ be a set of $R$ vertices of $A(n,3)$. For each symbol $s$ let $Q_s$ be
@@ -78,12 +81,13 @@ unused symbols are added to the alphabet. So one set in one alphabet gives an
 upper bound of the form $(n-2)\sig_3(R)-c$ in all larger ones.
 
 \begin{theorem}[computer-assisted]\label{thm:three}
-For every $1\le R\le27$ and every $n\ge n_0(R)$,
+For every $1\le R\le64$ and every $n\ge n_0(R)$,
 \[
   \Phi_{n,3}(R)=(n-2)\,\sig_3(R)-c_R,
 \]
 where $n_0(R)=5$ for $R\le4$, $6$ for $5\le R\le8$, $7$ for $9\le R\le12$,
-$10$ for $13\le R\le27$, and $c_R$ is as follows.
+$10$ for $13\le R\le27$, $16$ for $28\le R\le64$, and $c_R$ is given by the two
+tables below.
 \begin{center}\small
 \begin{tabular}{r|rrrrrrrrr}
 $R$ & 1&2&3&4&5&6&7&8&9\\
@@ -97,20 +101,49 @@ $\sig_3(R)$ & 23&24&25&25&26&26&27&27&27\\
 $c_R$ & 61&66&69&70&74&75&79&80&81
 \end{tabular}
 \end{center}
+\begin{center}\small
+\begin{tabular}{r|rrrrrrrrr}
+$R$ & 28&29&30&31&32&33&34&35&36 \\
+$\sig_3(R)$ & 29&30&31&31&32&32&33&33&33 \\
+$c_R$ & 88&92&96&97&101&102&106&107&108 \\
+\hline
+$R$ & 37&38&39&40&41&42&43&44&45 \\
+$\sig_3(R)$ & 35&36&37&37&38&38&39&39&39 \\
+$c_R$ & 116&121&126&126&131&132&136&137&138 \\
+\hline
+$R$ & 46&47&48&49&50&51&52&53&54 \\
+$\sig_3(R)$ & 40&40&40&42&43&44&44&45&45 \\
+$c_R$ & 142&143&144&153&158&164&164&170&171 \\
+\hline
+$R$ & 55&56&57&58&59&60&61&62&63 \\
+$\sig_3(R)$ & 46&46&46&47&47&47&48&48&48 \\
+$c_R$ & 175&176&177&182&183&184&189&190&191 \\
+\hline
+$R$ & 64&&&&&&&& \\
+$\sig_3(R)$ & 48&&&&&&&& \\
+$c_R$ & 192&&&&&&&& \\
+\end{tabular}
+\end{center}
 \end{theorem}
 \begin{proof}
 The test evaluates $\Lambda_n(R)$ for $n_0(R)\le n\le\max(2R+1,7)$ and finds
 it equal to $(n-2)\sig_3(R)-c_R$; the argument above covers all larger $n$. It
 also exhibits, in $A(n_0(R),3)$, a set with $\sig_3(R)$ projections whose
-boundary attains this value.
+boundary attains this value. For $28\le R\le64$ the witnesses are stacked
+Young downsets in a $4\times4\times4$ box, and this part of the test runs only
+when \texttt{ARR\_RUN\_SLOW\_K3\_CERT} is set.
 \end{proof}
 
-The thresholds $n_0(R)$ are those tested and are not claimed to be least. The
-witnesses come from the explicit families generated in
-\texttt{include/finite\_candidates.hpp}, except at $R=20$. There, on a $3\times3\times3$ box with disjoint pools, take in the last
-coordinate two copies of the $3\times3$ square with one corner removed and one
-$2\times2$ square. This set has boundary $24(n-2)-66$, one less than every
-set of those families, among which the best also has maximum defect. It is a
-concrete
-instance of the failure of cube order to maximize collisions
-(Section~\ref{sec:p2-mixed}).
+The thresholds $n_0(R)$ are those tested and are not claimed to be least. The witnesses come from the explicit families generated in
+\texttt{include/finite\_candidates.hpp}. At $R=20$ the witness is not a cube-order
+prefix: on a $3\times3\times3$ box with disjoint pools, take the words with at
+most one coordinate at the top symbol of its pool. In the last coordinate this is
+two copies of the $3\times3$ square with one corner removed and one $2\times2$
+square. It has boundary $24(n-2)-66$, one less than the best cube-order prefix,
+which also has maximum defect. It is a concrete instance of the failure of cube
+order to maximize collisions (Section~\ref{sec:p2-mixed}).
+
+For $R\le7$ the profile is known for every $n\ge4$: exhaustive scans of $A(4,3)$
+and $A(5,3)$ give the values below $n_0(R)$. These values need not follow the
+formula above; for instance $\Phi_{5,3}(7)=17$, while the formula would give
+$13$.

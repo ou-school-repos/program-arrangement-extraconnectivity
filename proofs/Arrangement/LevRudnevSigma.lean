@@ -33,9 +33,6 @@ def sigma : ℕ → ℕ → ℕ
 /-- The cube-order defect `K R - σ_K(R)`. -/
 def cube (K R : ℕ) : ℕ := K * R - sigma K R
 
-#eval (List.range 17).map (fun R => cube 3 (R + 1))
-#eval (List.range 30).all (fun R => cube 2 (R + 1) == Fk 2 (R + 1))
-#eval (List.range 20).all (fun R => cube 3 (R + 1) == Fk 3 (R + 1))
 -- verified once offline (3 min): `cube 4 R = Fk 4 R` for R ≤ 22; C++ tools cover K ≤ 5, R ≤ 120
 
 end Arrangement

@@ -21,6 +21,12 @@ This additive-error sandwich is proved in Lean. It does **not** assert Hamming
 optimality: in $A(11,6)$ at $R=31$, a full Star has boundary $450<476=H$. See
 the [proof status](docs/lean-proof-status.md) and [paper](paper/paper.pdf).
 
+## Paper 2
+
+`paper2/` develops the exact boundary profiles: projection minimization, large
+slack extra-connectivity, large-alphabet asymptotics and the computer-assisted
+three-coordinate profile. Build it with `make paper2`.
+
 ## Recent findings
 
 - In $A(10,5)$ at $R=26$, a binary slice beats the full Star, $298$ to $300$. A

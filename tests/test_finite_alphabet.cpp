@@ -1,5 +1,6 @@
 #include "finite_alphabet.hpp"
 #include "finite_candidates.hpp"
+#include "finite_edge.hpp"
 #include "finite_families.hpp"
 #include "finite_provenance.hpp"
 #include "finite_slice_bound.hpp"
@@ -12,6 +13,7 @@
 #include <iostream>
 #include <iterator>
 #include <numeric>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -1082,6 +1084,9 @@ void check_stacked_young_certificates() {
             arrangement::finite::slice_bound_three_projected(n0, R);
         require(best[at] == static_cast<std::size_t>(base),
                 "stacked Young downsets meet the projected slice bound");
+        // Phi_{n,3}(R) = (n-2) sigma_3(R) - c_R; printed for the paper table.
+        std::cout << "K3 R=" << R << " sigma=" << slope
+                  << " c=" << (n0 - 2) * slope - base << std::endl;
         const int cutoff = std::max(2 * R + 1, 7);
         for (int n = n0; n <= cutoff; ++n)
             require(arrangement::finite::slice_bound_three_projected(n, R) ==
@@ -1090,10 +1095,12 @@ void check_stacked_young_certificates() {
     }
 }
 
-void check_stacked_twenty_beats_candidates() {
+// The thickened ball in a 3x3x3 box (at most one coordinate at its top symbol)
+// beats every cube-order prefix at R = 20.
+void check_thickened_box_ball_at_twenty() {
     const Graph graph(10, 3);
-    std::size_t candidate_best = std::size_t{1} << 30;
-    std::size_t candidate_roots = std::size_t{1} << 30;
+    std::size_t best = std::size_t{1} << 30;
+    std::size_t roots = std::size_t{1} << 30;
     arrangement::finite::enumerate_candidates(
         graph, 20,
         [&](const arrangement::finite::Family, const std::vector<Word> &words) {
@@ -1101,28 +1108,13 @@ void check_stacked_twenty_beats_candidates() {
                 return;
             const auto metrics = graph.metrics(graph.make_set(words));
             if (std::tie(metrics.external_boundary, metrics.unique_root_sum) <
-                std::tie(candidate_best, candidate_roots)) {
-                candidate_best = metrics.external_boundary;
-                candidate_roots = metrics.unique_root_sum;
+                std::tie(best, roots)) {
+                best = metrics.external_boundary;
+                roots = metrics.unique_root_sum;
             }
         });
-
-    std::size_t stacked_best = std::size_t{1} << 30;
-    std::size_t stacked_roots = std::size_t{1} << 30;
-    visit_stacked_young_downsets<3>([&](const std::vector<Word> &words) {
-        if (words.size() != 20)
-            return;
-        const auto metrics = graph.metrics(graph.make_set(words));
-        if (std::tie(metrics.external_boundary, metrics.unique_root_sum) <
-            std::tie(stacked_best, stacked_roots)) {
-            stacked_best = metrics.external_boundary;
-            stacked_roots = metrics.unique_root_sum;
-        }
-    });
-    require(candidate_best == 127 && candidate_roots == 24,
-            "ordinary candidates have boundary 127 at A(10,3), R=20");
-    require(stacked_best == 126 && stacked_roots == 24,
-            "stacked Young downset improves the A(10,3), R=20 boundary to 126");
+    require(best == 126 && roots == 24,
+            "candidates reach boundary 126 at A(10,3), R=20");
 }
 
 // The table of the paper's K = 3 theorem:
@@ -1157,8 +1149,6 @@ void check_slice_certificate(const int n0, const int first, const int last) {
         [&](const arrangement::finite::Family, const std::vector<Word> &words) {
             offer(words);
         });
-    if (last >= 20 && n0 >= 9)
-        visit_stacked_young_downsets<3>(offer);
     for (int R = first; R <= last; ++R) {
         const auto at = static_cast<std::size_t>(R);
         const auto slope = arrangement::finite::slice_min_slope_three(R);
@@ -1223,14 +1213,227 @@ void test_slice_bound_three() {
     check_slice_certificate(6, 5, 8);
     check_slice_certificate(7, 9, 12);
     check_slice_certificate(10, 13, 27);
-    check_stacked_twenty_beats_candidates();
+    check_thickened_box_ball_at_twenty();
     if (std::getenv("ARR_RUN_SLOW_K3_CERT") != nullptr)
         check_stacked_young_certificates();
+}
+
+// Edge side: lambda_h = lambda^(h) = (h+1)(km-h) for h <= m = n-k, and the
+// two separate at h = m+1 where cliques no longer fit in one fiber.
+void test_edge_connectivity() {
+    for (const auto &[n, k] : {std::pair{4, 2}, {5, 2}, {4, 3}, {5, 3}}) {
+        const Graph graph(n, k);
+        const int half = static_cast<int>(graph.vertex_count() / 2);
+        // A(5,3) has 60 vertices; only small volumes are scanned there.
+        const int max_r = n == 5 && k == 3 ? 7 : half;
+        const auto res =
+            arrangement::finite::scan_edge_connectivity(n, k, max_r);
+        const int m = n - k;
+        for (int h = 0; h <= m; ++h) {
+            const auto at = static_cast<std::size_t>(h);
+            const int formula = (h + 1) * (k * m - h);
+            require(res.lambda_extra[at] == formula &&
+                        res.lambda_restricted[at] == formula,
+                    "lambda_h = lambda^(h) = (h+1)(km-h) for h <= n-k");
+        }
+        const auto next = static_cast<std::size_t>(m) + 1;
+        if (max_r == half && next < res.lambda_extra.size())
+            require(res.lambda_extra[next] < res.lambda_restricted[next],
+                    "extra and restricted connectivity separate at h=n-k+1");
+        for (int R = 1; R <= max_r; ++R) {
+            const auto &words =
+                res.min_edge_witness[static_cast<std::size_t>(R)];
+            for (const auto &check :
+                 arrangement::finite::edge_checks(graph, graph.make_set(words)))
+                require(check.holds, check.identity);
+        }
+    }
+}
+
+// One-way shifting C_{b->a} never grows any coordinate projection when no word
+// of the set uses both a and b.  Checked on every such subset of A(3,2),
+// A(4,2).
+void test_shift_projection_compression() {
+    for (const int n : {3, 4}) {
+        const Graph graph(n, 2);
+        const auto all = graph.vertices();
+        const std::vector<Word> vertices(all.begin(), all.end());
+        for (std::uint64_t mask = 1; mask < (1ULL << vertices.size()); ++mask) {
+            std::vector<Word> words;
+            for (std::size_t i = 0; i < vertices.size(); ++i)
+                if ((mask >> i) & 1ULL)
+                    words.push_back(vertices[i]);
+            const VertexSet set = graph.make_set(words);
+            for (int a = 0; a < n; ++a) {
+                for (int b = 0; b < n; ++b) {
+                    const bool both = std::any_of(
+                        words.begin(), words.end(), [a, b](const Word &w) {
+                            return (w[0] == a && w[1] == b) ||
+                                   (w[0] == b && w[1] == a);
+                        });
+                    if (a == b || both)
+                        continue;
+                    const auto shifted = graph.symbol_shift(set, a, b);
+                    for (int p = 0; p < 2; ++p) {
+                        std::set<Word> before;
+                        std::set<Word> after;
+                        std::transform(set.begin(), set.end(),
+                                       std::inserter(before, before.begin()),
+                                       [&graph, p](const Word &w) {
+                                           return graph.project(w, p);
+                                       });
+                        std::transform(shifted.begin(), shifted.end(),
+                                       std::inserter(after, after.begin()),
+                                       [&graph, p](const Word &w) {
+                                           return graph.project(w, p);
+                                       });
+                        require(after.size() <= before.size(),
+                                "shift grew a projection");
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Closed forms for the edge witnesses, compared with direct graph counts.
+void test_edge_witnesses() {
+    namespace af = arrangement::finite;
+    const Graph graph(10, 5);
+    for (int h = 0; h <= 5; ++h) {
+        const auto em = af::edge_metrics(graph, af::fiber_clique(graph, h));
+        require(static_cast<long long>(em.edge_boundary) ==
+                    af::fiber_clique_edge_formula(10, 5, h),
+                "fiber clique edge boundary");
+        require(em.min_surviving_degree == static_cast<std::size_t>(h),
+                "fiber clique is h-restricted");
+    }
+    const auto pendant =
+        af::edge_metrics(graph, af::pendant_fiber_clique(graph));
+    require(pendant.size == 7 &&
+                static_cast<long long>(pendant.edge_boundary) ==
+                    af::pendant_fiber_clique_edge_formula(10, 5) &&
+                pendant.min_internal_degree == 1,
+            "pendant fiber clique");
+    for (const auto &[n, k] : {std::pair{5, 3}, {6, 3}, {7, 4}}) {
+        const Graph coset(n, k);
+        for (int rows = 1; rows <= n - k + 2; ++rows) {
+            const auto em =
+                af::edge_metrics(coset, af::coset_row_prefix(coset, rows));
+            require(static_cast<long long>(em.edge_boundary) ==
+                        af::coset_row_edge_formula(n, k, rows),
+                    "coset row edge boundary");
+        }
+    }
+    // Two-row plateau of A(5,3): 24 at R = 8, 9, 12, and 26 in between.
+    const Graph plateau(5, 3);
+    for (const auto &[rows, partial, size, boundary] : {std::tuple{2, 2, 8, 24},
+                                                        {3, 0, 9, 24},
+                                                        {4, 0, 12, 24},
+                                                        {3, 1, 10, 26},
+                                                        {3, 2, 11, 26}}) {
+        const auto em = af::edge_metrics(
+            plateau, af::coset_row_prefix(plateau, rows, partial));
+        require(em.size == static_cast<std::size_t>(size) &&
+                    em.edge_boundary == static_cast<std::size_t>(boundary),
+                "coset plateau");
+    }
+}
+
+// Root gap (RestrictedRootGap.lean): a vertex x with h neighbours in S plus a
+// non-neighbour forces k+(k-1)h+(k-2) roots.  Exhaustive on A(4,3) sizes <= 5.
+void test_root_gap() {
+    const Graph graph(4, 3);
+    const auto all = graph.vertices();
+    const std::vector<Word> vertices(all.begin(), all.end());
+    const auto adjacent = [](const Word &u, const Word &v) {
+        int differing = 0;
+        for (std::size_t p = 0; p < u.size(); ++p)
+            differing += u[p] != v[p] ? 1 : 0;
+        return differing == 1;
+    };
+    std::vector<Word> chosen;
+    const auto visit = [&](const auto &self, const std::size_t begin) -> void {
+        if (chosen.size() >= 2) {
+            const std::size_t roots =
+                graph.sum_unique_roots(graph.make_set(chosen));
+            for (const Word &x : chosen) {
+                const auto degree = static_cast<std::size_t>(std::count_if(
+                    chosen.begin(), chosen.end(),
+                    [&](const Word &y) { return adjacent(x, y); }));
+                if (degree + 1 < chosen.size())
+                    require(3 + 2 * degree + 1 <= roots, "root gap");
+            }
+        }
+        if (chosen.size() == 5)
+            return;
+        for (std::size_t i = begin; i < vertices.size(); ++i) {
+            chosen.push_back(vertices[i]);
+            self(self, i + 1);
+            chosen.pop_back();
+        }
+    };
+    visit(visit, 0);
+}
+
+// The h + 1 collinear words behind the restricted-connectivity upper bounds
+// of Paper 3: boundary sizes, and surviving degree after each cut.
+void test_restricted_witnesses() {
+    for (const auto &[n, k] : {std::pair{7, 3}, {8, 3}, {8, 4}}) {
+        const Graph graph(n, k);
+        const auto all = graph.vertices();
+        const auto m = static_cast<std::size_t>(n - k);
+        const auto dim = static_cast<std::size_t>(k);
+        for (std::size_t h = 0; h <= 3; ++h) {
+            const Word first = *all.begin();
+            std::vector<Word> line;
+            std::copy_if(all.begin(), all.end(), std::back_inserter(line),
+                         [&first](const Word &v) {
+                             return std::equal(v.begin(), v.end() - 1,
+                                               first.begin());
+                         });
+            if (line.size() > h + 1)
+                line.resize(h + 1);
+            require(line.size() == h + 1, "collinear witness");
+            const auto set = graph.make_set(line);
+            arrangement::finite::WordSet cut;
+            for (const Word &u : set) {
+                for (const Word &v : graph.neighbors(u)) {
+                    if (!set.contains(v))
+                        cut.insert(v);
+                }
+            }
+            require(cut.size() == m * (dim + (dim - 1) * h) - h,
+                    "restricted vertex witness size");
+            std::size_t far = 0;
+            for (const Word &v : all) {
+                if (cut.count(v) != 0)
+                    continue;
+                const auto adj = graph.neighbors(v);
+                const auto lost = static_cast<std::size_t>(
+                    std::count_if(adj.begin(), adj.end(), [&](const Word &u) {
+                        return cut.count(u) != 0;
+                    }));
+                require(adj.size() - lost >= h, "restricted vertex degree");
+                far += set.contains(v) ? 0 : 1;
+            }
+            require(far > 0, "restricted vertex cut separates");
+            const auto edge = edge_metrics(graph, set);
+            require(edge.edge_boundary == (h + 1) * (dim * m - h),
+                    "restricted edge witness size");
+            require(edge.min_surviving_degree >= h, "restricted edge degree");
+        }
+    }
 }
 
 int run_checks() {
     test_large_alphabet_results();
     test_slice_bound_three();
+    test_edge_connectivity();
+    test_edge_witnesses();
+    test_root_gap();
+    test_restricted_witnesses();
+    test_shift_projection_compression();
     test_wedge_bound();
     test_box_downsets_have_no_open_squares();
     // Exhaust all 2^6 subsets of A(3,2), checking the C++ reference model

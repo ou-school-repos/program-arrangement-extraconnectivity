@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,citecolor=blue!60!black,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\bdV}{\partial_V}
+\newcommand{\bdE}{\partial_E}
+\newcommand{\qend}[1]{#1''}
+\title{A bridge between edge and vertex extra-connectivity in $A(n,k)$}
+\author{Shane Jaroch}
+\date{Working draft --- \today}
+\begin{document}
+\maketitle
+\begin{abstract}
+We develop a common framework for edge and vertex boundary problems in the
+arrangement graph $A(n,k)$. A fiber-count identity separates the difference
+between the two boundaries into a collision term and a nonnegative fiber
+dispersion term. A second incidence count bounds collisions in terms of the
+projection sum. These formulas explain why edge-cut arguments can transfer to
+vertex cuts only after controlling collisions, and lead to a linear-slack
+component-size cap, to restricted connectivity at large slack, and to a
+sharper threshold for $g$-extra connectivity. The paper is a working manuscript: each result is labelled
+by its proof status, and computational observations are kept separate from
+general theorems.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The arrangement graph $A(n,k)$ has as vertices the injective words
+$x=(x_1,\ldots,x_k)\in[n]^k$; two vertices are adjacent when they differ in
+one coordinate. Write $m=n-k$. Every vertex has degree $km$. The edge boundary
+$\bdE S$ counts edges with exactly one endpoint in $S$, while the external
+vertex boundary $\bdV S$ is the set of vertices outside $S$ adjacent to at
+least one vertex of $S$.
+
+These boundaries encode different information. An exterior vertex may be
+incident to several edges from $S$, and fibers of $S$ may themselves be
+partially occupied. We isolate these two effects exactly. The resulting
+identities connect projection minimization, collision estimates, edge
+isoperimetry, and extra-connectivity. This viewpoint is complementary to the
+edge-surface-area program for arrangement graphs; see, for example,
+\cite{cheng2014edgesurface}. Harper's isoperimetric theorem for Hamming
+graphs gives a separate vertex-boundary comparison and transfers to the
+large-alphabet regime of arrangement graphs \cite{harper1999hamming}; it does
+not account for the finite-alphabet collision terms studied here.
+
+\section{The edge--vertex boundary bridge}
+\label{sec:bridge}
+
+For coordinate $p$ and a $(k-1)$-word $r$ obtained by deleting coordinate
+$p$, let $f_p(r)$ be the number of words of $S$ on that coordinate line. An
+occupied line has $1\le f_p(r)\le m+1$. For an exterior vertex $w$, let
+$\mu_S(w)$ be the number of coordinates in which $w$ has a neighbor in $S$.
+Set
+\[
+ X(S)=\sum_{w\in\bdV S}(\mu_S(w)-1),\qquad
+ \Psi(S)=\sum_{p,r:f_p(r)>0}(f_p(r)-1)(m+1-f_p(r)).
+\]
+Thus $X$ measures repeated incidences at exterior vertices, whereas $\Psi$
+measures partial occupancy inside coordinate lines.
+
+\begin{theorem}[Fiber identity]
+\label{thm:bridge}
+For every $S\subseteq V(A(n,k))$,
+\[
+ |\bdE S|=|\bdV S|+X(S)+\Psi(S),\qquad \Psi(S)\ge0.
+\]
+In particular, $|\bdV S|\le|\bdE S|$, and equality holds exactly when
+$X(S)=0$ and every occupied coordinate line has size $1$ or $m+1$.
+\end{theorem}
+
+\begin{proof}
+On the line indexed by $(p,r)$, the induced graph is a clique on its $m+1$
+possible completions. If the line contains $f=f_p(r)$ points of $S$, it
+contributes $f(m+1-f)$ crossing edges. Summing over occupied lines gives
+\[
+ |\bdE S|=\sum_{p,r:f_p(r)>0} f_p(r)(m+1-f_p(r)).
+\]
+Rewrite each summand as
+$(m+1-f)+(f-1)(m+1-f)$. The first terms count incidences between an
+exterior boundary vertex and a coordinate direction. Their sum is
+$\sum_{w\in\bdV S}\mu_S(w)=|\bdV S|+X(S)$. The remaining terms sum to
+$\Psi(S)$ and are nonnegative. Counting the first terms over lines also
+gives $|\bdV S|+X(S)=(m+1)U(S)-kR$, where $R=|S|$ and $U(S)$ is the number
+of occupied lines. Each vanishes precisely when $f=1$ or
+$f=m+1$.
+\end{proof}
+
+The Lean formalization in \texttt{Arrangement.EdgeVertexBridge} uses the
+equivalent exterior-end fiber count
+\[
+ \Psi(S)=\sum_{w\in\bdV S}\sum_{p=1}^k
+       \bigl(|\{u\in S:u_{-p}=w_{-p}\}|-1\bigr),
+\]
+where an empty fiber contributes zero. Grouping these terms by coordinate
+line gives the displayed occupied-line formula.
+
+The identity has a useful consequence: any lower bound for edge boundary
+immediately gives a vertex-boundary lower bound after subtracting valid upper
+bounds for $X$ and $\Psi$. Conversely, exact vertex profiles identify the
+incidence surplus that an edge argument must accommodate.
+
+For $h\ge0$, write $\lambda_h(G)$ for the minimum size of an
+edge cut whose deletion leaves every component with more than $h$ vertices;
+the vertex analogue is $\kappa_h(G)$. We reserve $\lambda^{(h)}(G)$ for
+$h$-restricted edge connectivity, where every surviving vertex must retain
+degree at least $h$. This distinction matters: Zhu, Zeng, Li, and Ma determine
+$\lambda^{(1)}$ and $\lambda^{(2)}$ for arrangement graphs, not the full
+extra-edge profile \cite{zhu2022restrictededge}.
+
+A standard candidate for restricted edge cuts in $A(n,k)$ is a clique of
+order $h+1$ lying in one coordinate fiber. Its internal edge count is
+$\binom{h+1}{2}$ and each vertex has degree $km$, so its edge boundary is
+exactly
+\[
+ (h+1)km-2\binom{h+1}{2}=(h+1)(km-h).
+\]
+This gives the fiber-clique upper-bound value for $\lambda^{(h)}$ when the
+complement satisfies the required minimum-degree condition; for $h=1,2$ the
+matching exact values are the cited results. For extra edge connectivity the
+admissibility condition is instead that both sides have more than $h$
+vertices. The corresponding vertex neighborhood is the familiar fiber-clique
+construction for $\kappa_h$; the bridge theorem explains the extra terms
+that must be controlled when seeking matching lower bounds.
+
+\section{Collision control from projections}
+\label{sec:collisions}
+
+Let $\pi_p(S)$ denote the set of words obtained by deleting coordinate $p$,
+and put $U(S)=\sum_{p=1}^k|\pi_p(S)|$. The next inequality is an incidence
+bound; it is independent of the ambient alphabet size beyond $n\ge k$.
+
+\begin{proposition}[Collision-volume inequality]
+\label{prop:collision-volume}
+For every nonempty $S\subseteq A(n,k)$, with $R=|S|$ and $k\ge2$,
+\[
+ kX(S)\le (k-1)R\bigl(U(S)-k\bigr).
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For each occupied coordinate line $L$, write $a_L=|L\cap S|$. A boundary
+vertex on $L$ with multiplicity at least two has another neighbor in
+$S\setminus L$. That outside neighbor determines the boundary vertex
+uniquely on $L$. Hence the number of shared boundary vertices on $L$ is at
+most $R-a_L$. Summing over occupied lines bounds the total multiplicity of
+shared boundary vertices by $R(U(S)-k)$, since $\sum_L a_L=kR$ and there are
+$U(S)$ occupied lines. Finally $\mu-1\le ((k-1)/k)\mu$ for
+$1\le\mu\le k$, giving the claim.
+\end{proof}
+
+The proof is an injection from line--boundary incidences to pairs consisting
+of a point of $S$ and an occupied line not containing it. The inequality is
+formalized in \texttt{Arrangement.CollisionVolume} and included in the current
+Lean proof audit.
+
+\section{A linear-slack size cap}
+\label{sec:size-cap}
+
+The collision estimate is useful in component arguments because it controls
+how many edge incidences can be concentrated at one exterior vertex. A
+complementary slicing argument gives a dimension-uniform size cap.
+
+\begin{theorem}[Linear-slack vertex size cap]
+\label{thm:linear-cap}
+Let $k\ge2$, $m\ge1$, and let $A\subseteq V=V(A(m+k,k))$ with $2|A|\le|V|$.
+Suppose $|\bdV A|\le F$ and $10F<(m+1)m$. Then
+\[
+ 3(m+1)^k|A|^{k-1}\le 2^{k-2}F^k.
+\]
+\end{theorem}
+
+The cap does not depend on $m$ at a fixed fault-set scale: if
+$|\bdV A|<(m+1)B_0$ and $m\ge10B_0$, then
+\[
+ |A|\le\left(\frac{2^{k-2}}3\right)^{1/(k-1)}B_0^{k/(k-1)}.
+\]
+The proof proceeds by induction on $k$. Slicing on one symbol gives copies of
+$A(m+k-1,k-1)$. The induction hypothesis separates slices into light and
+heavy types. A matching between two distinct slices rules out coexistence of
+the two types; the light case closes by summing the slice inequalities and
+using the projection-count identity. This induction is formalized as the
+Lean theorem \texttt{Arrangement.LinearSlack.size\_cap} in the module
+\texttt{LinearSlackCap.lean}. The base case and general theorem pass the
+current proof audit.
+
+\input{sections/restricted}
+
+\section{Questions for the edge--vertex program}
+\label{sec:open}
+
+The bridge suggests several concrete directions.
+\begin{enumerate}
+\item Determine when the fiber term $\Psi(S)$ is negligible compared with
+      $|\bdE S|$ for near-minimizers of vertex boundary.
+\item Improve the collision estimate using the square-connected/open-square
+      decomposition, particularly in the finite-alphabet range.
+\item Lower the thresholds of Theorem~\ref{thm:restricted} to linear slack,
+      and treat $k=2$.
+\item Identify stability statements: if $|\bdE S|-|\bdV S|$ is small, must
+      most occupied fibers be nearly singleton or nearly full, and must
+      exterior multiplicities be mostly one?
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{../paper/references}
+\end{document}

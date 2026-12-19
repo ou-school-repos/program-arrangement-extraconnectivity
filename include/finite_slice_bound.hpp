@@ -182,9 +182,18 @@ namespace arrangement::finite {
                 std::vector<long long> dp_forced(
                     static_cast<std::size_t>(R) + 1, kInf);
                 dp_forced[0] = 0;
+                std::vector<long long> dp_all(static_cast<std::size_t>(R) + 1,
+                                              kInf);
+                dp_all[0] = 0;
                 for (int x = 1; x <= R; ++x)
                     for (int q = 1; q <= std::min(x, top); ++q) {
                         const Slice &slice = table[static_cast<std::size_t>(q)];
+                        if (slice.all >= 0 &&
+                            dp_all[static_cast<std::size_t>(x - q)] < kInf)
+                            dp_all[static_cast<std::size_t>(x)] = std::min(
+                                dp_all[static_cast<std::size_t>(x)],
+                                slice.all +
+                                    dp_all[static_cast<std::size_t>(x - q)]);
                         if (slice.outside >= 0 &&
                             dp_forced[static_cast<std::size_t>(x - q)] < kInf)
                             dp_forced[static_cast<std::size_t>(x)] = std::min(
@@ -199,7 +208,10 @@ namespace arrangement::finite {
                     if (best >= 0 && std::max(all, forced) >= best)
                         return;
                     if (best >= 0 &&
-                        forced + dp_forced[static_cast<std::size_t>(left)] >=
+                        std::max(
+                            all + dp_all[static_cast<std::size_t>(left)],
+                            forced +
+                                dp_forced[static_cast<std::size_t>(left)]) >=
                             best)
                         return;
                     if (left == 0) {

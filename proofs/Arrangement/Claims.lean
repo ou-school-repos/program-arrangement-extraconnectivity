@@ -13,6 +13,13 @@ import Arrangement.FractureLadder
 import Arrangement.EseqAttainmentResearch
 import Arrangement.MaxDefectCollisions
 import Arrangement.CollisionVolume
+import Arrangement.EdgeVertexBridge
+import Arrangement.RestrictedRootGap
+import Arrangement.SliceProjectionThree
+import Arrangement.LinearSlackArith
+import Arrangement.LinearSlackBase
+import Arrangement.LinearSlackCap
+import Arrangement.ShiftCompression
 import Arrangement.SliceBoxFiber
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -231,6 +238,22 @@ theorem collision_volume {n k : ℕ} (V : Finset (ArrVertex n k))
     k * cross_collisions V ≤
       (k - 1) * V.card * (sum_unique_roots V - k) :=
   collision_volume_bound V hne
+
+/-- **Edge--vertex fiber bridge.** Counting crossing edges from exterior
+vertices splits them into distinct exterior vertices, collision excess, and
+the surplus from partially occupied coordinate fibers. -/
+theorem edge_vertex_fiber_bridge {n k : ℕ} (V : Finset (ArrVertex n k)) :
+    (Arrangement.Incidence.edgeBoundary V).card =
+      external_neighbors V + cross_collisions V + Arrangement.Incidence.psi V :=
+  Arrangement.Incidence.card_edgeBoundary_eq V
+
+/-- **Edge-boundary consequence of collision volume.** -/
+theorem edge_boundary_collision_bound {n k : ℕ}
+    (V : Finset (ArrVertex n k)) (hne : V.Nonempty) :
+    k * (Arrangement.Incidence.edgeBoundary V).card ≤
+      k * (external_neighbors V + Arrangement.Incidence.psi V) +
+        (k - 1) * V.card * (sum_unique_roots V - k) :=
+  Arrangement.Incidence.mul_card_edgeBoundary_le V hne
 
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies

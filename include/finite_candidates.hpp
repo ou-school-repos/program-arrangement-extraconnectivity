@@ -250,6 +250,25 @@ void emit_boxes(const Graph &graph, const int max_r, Sink &sink) {
                       return cube_prec(lhs.index, rhs.index);
                   });
         emit();
+        // Thickened balls inside the box: at most `radius` coordinates sit at
+        // the top symbol of their pool.  These are downsets, not prefixes.
+        for (int radius = 1; radius < k; ++radius) {
+            std::vector<Word> words;
+            for (const auto &entry : ordered) {
+                int tops = 0;
+                for (int q = 0; q < k; ++q) {
+                    const auto at = static_cast<std::size_t>(q);
+                    tops += entry.index[at] + 1 == capacities[at] ? 1 : 0;
+                }
+                if (tops > radius)
+                    continue;
+                words.push_back(entry.word);
+                if (static_cast<int>(words.size()) > max_r)
+                    break;
+            }
+            if (!words.empty() && static_cast<int>(words.size()) <= max_r)
+                sink(Family::Box, words);
+        }
     };
     const auto rec = [&](const auto &self, const int p,
                          const int used) -> void {
