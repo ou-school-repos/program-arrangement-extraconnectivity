@@ -127,7 +127,100 @@ def step_closes(rows: Matrix, smaller: list[int], value: int) -> tuple[bool, boo
     return some, top
 
 
+def slack(rows: Matrix, i: int, smaller: list[int], value: int) -> int:
+    """g_n(R) minus the step bound for deleting index i; negative means stuck."""
+    keep = ~(1 << i)
+    rest = [m & keep for j, m in enumerate(rows) if j != i]
+    left = sum(m.bit_count() for m in rest)
+    cols = [sum(m >> j & 1 for m in rest) for j in range(len(rows))]
+    inner = sum(m.bit_count() ** 2 for m in rest) + sum(x * x for x in cols)
+    return value - smaller[left] - (weight(rows) - inner)
+
+
+def tight_cases(n: int) -> None:
+    """Which index closes the step, and where it closes with nothing to spare."""
+    target, smaller = row_filled(n), row_filled(n - 1)
+    choices = ("first", "last", "first or last", "max r+c")
+    stuck = dict.fromkeys(choices, 0)
+    tight = []
+    cases = 0
+    for r in combinations_with_replacement(range(n - 1, -1, -1), n):
+        size = sum(r)
+        if 2 * size > n * (n - 1):
+            continue
+        cases += 1
+        rows = rightmost(r)
+        # Deleting index 0 keeps the rightmost form: only full rows use column 0.
+        rest = tuple(min(x, n - 2) for x in r[1:])
+        assert [m >> 1 for m in rows[1:]] == rightmost(rest), r
+        gap = [slack(rows, i, smaller, target[size]) for i in range(n)]
+        degree = [a + b for a, b in zip(*sums(rows))]
+        top = max(gap[i] for i in range(n) if degree[i] == max(degree))
+        stuck["first"] += gap[0] < 0
+        stuck["last"] += gap[-1] < 0
+        stuck["first or last"] += max(gap[0], gap[-1]) < 0
+        stuck["max r+c"] += top < 0
+        if max(gap) == 0 and size:
+            tight.append((r, weight(rows) == target[size]))
+    short = [r for r, optimal in tight if not optimal]
+    print(f"n={n}: {cases} partitions, stuck by index choice {stuck}")
+    print(
+        f"  best index has zero slack: {len(tight)}, of which not optimal: "
+        f"{len(short)} {short[:6]}"
+    )
+    print(f"  with a full first row: {sum(r[0] == n - 1 for r, _ in tight)}")
+    if n <= 6:
+        print(f"  {[r for r, _ in tight]}")
+
+
+def deleted(n: int, size: int, a: int, p: int) -> tuple[int, int]:
+    """Cells and W removed with index 0: largest row count a, on p rows."""
+    full = p - 1 if a == n - 1 else 0
+    loss = a * a - a + full * full + (2 * n - 3) * full
+    return a + full, loss + 2 * size - 2 * max(0, a + p - n)
+
+
+def check_formula(n: int) -> int:
+    """Partitions whose removed part differs from deleted()."""
+    bad = 0
+    for r in combinations_with_replacement(range(n - 1, -1, -1), n):
+        rows = rightmost(r)
+        cells, loss = deleted(n, sum(r), r[0], r.count(r[0]))
+        rest = rightmost(tuple(min(x, n - 2) for x in r[1:]))
+        bad += sum(r) - cells != sum(m.bit_count() for m in rest)
+        bad += weight(rows) - weight(rest) != loss
+    return bad
+
+
+def check_arithmetic(top_n: int) -> None:
+    """The step as an inequality in (n, size, a, p), over every feasible tuple."""
+    smaller = row_filled(3)
+    for n in range(4, top_n + 1):
+        target = row_filled(n)
+        tuples = bad = 0
+        for a in range(1, n):
+            for p in range(1, n + 1):
+                low, high = p * a, p * a + (n - p) * (a - 1)
+                for size in range(low, high + 1):
+                    cells, loss = deleted(n, size, a, p)
+                    tuples += 1
+                    bad += smaller[size - cells] + loss > target[size]
+        if bad or n % 20 == 0:
+            print(f"arithmetic n={n}: {tuples} tuples, {bad} failures", flush=True)
+        smaller = target
+    print(f"arithmetic step checked for 4 <= n <= {top_n}")
+
+
 def main() -> int:
+    if sys.argv[1:2] == ["arithmetic"]:
+        for n in range(3, 9):
+            print(f"removed-part formula n={n}: {check_formula(n)} mismatches")
+        check_arithmetic(int(sys.argv[2]))
+        return 0
+    if sys.argv[1:2] == ["tight"]:
+        for n in range(4, int(sys.argv[2]) + 1):
+            tight_cases(n)
+        return 0
     top_n = int(sys.argv[1]) if len(sys.argv) > 1 else 11
     for n in (3, 4, 5):
         print(f"majorization n={n}: {check_majorization(n)} failures", flush=True)
