@@ -31,14 +31,30 @@ Thus the connected part is controlled by induced degrees after subtracting an
 exact linewise third moment. The wedge bound and this identity are included in
 the proof audit.
 
+There is also a uniform bound on all collision types in terms of volume and
+root excess. Put $R=|S|$, $\Delta=U(S)-\sigma_k(R)$, and let
+$B_p(S)$ be the exterior vertices reached by changing coordinate $p$. A
+codimension-two slice estimate gives
+\[
+ |B_p(S)\cap B_q(S)|\le 4R+\Delta^2\qquad(p\ne q).
+\]
+Since $X(S)\le\sum_{p<q}|B_p(S)\cap B_q(S)|$, it follows that
+\[
+ 2X(S)\le k(k-1)(4R+\Delta^2).
+\]
+This bound, including the codimension-two overlap estimate, is
+machine-checked. It covers open-square collisions as well as square-connected
+ones; the unresolved issue is to sharpen its $O_k(R+\Delta^2)$ scale in the
+finite-alphabet regime, where examples can have $X_{\mathrm{open}}=\Theta(R)$.
+
 For non-top-disjoint box downsets, every pair of
 active directions is bridged, so $X_{\mathrm{open}}=0$. Finite scans also find
 $X_{\mathrm{open}}=0$ on every tested maximum-defect row. Neither result
-controls open squares for arbitrary $S$. In particular, a bound for
-$X_{\mathrm{open}}$ in terms of the root excess
-$\Delta(S)=U(S)-\sigma_k(|S|)$ remains the missing finite-alphabet step; the
-punctured-star examples show that it must allow open-square collisions of
-linear size in the volume.
+classifies open-square collisions for arbitrary $S$. The machine-checked
+$O_k(R+\Delta^2)$ bound above is not known to be sharp. Determine the correct
+scale and extremizers for $X_{\mathrm{open}}$ when $\Delta$ is small;
+punctured-star examples require allowing open-square collisions linear in the
+volume.
 
 \subsection{Shadows of a three-dimensional down-set}
 

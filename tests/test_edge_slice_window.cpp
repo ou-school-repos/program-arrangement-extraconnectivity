@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdlib>
+#include <functional>
 #include <iostream>
 #include <iterator>
 #include <map>
@@ -32,9 +33,13 @@ Ambient build(const int m) {
     const auto all = graph.vertices();
     const std::vector<arrangement::finite::Word> words(all.begin(), all.end());
     std::map<arrangement::finite::Word, int> id;
-    int next_id = 0;
-    for (const auto &word : words)
-        id.emplace(word, next_id++);
+    std::vector<int> ids(words.size());
+    std::iota(ids.begin(), ids.end(), 0);
+    std::transform(words.begin(), words.end(), ids.begin(),
+                   std::inserter(id, id.end()),
+                   [](const auto &word, const int index) {
+                       return std::make_pair(word, index);
+                   });
     Ambient out;
     for (const auto &word : words) {
         out.adjacent.emplace_back();
@@ -86,10 +91,17 @@ std::vector<int> row_fill(const int n) {
                              return columns[static_cast<std::size_t>(a)] >
                                     columns[static_cast<std::size_t>(b)];
                          });
-        int filled = 0;
-        for (const int col : order)
-            out.push_back(out.back() + filled++ +
-                          columns[static_cast<std::size_t>(col)]++);
+        std::vector<int> position(order.size());
+        std::iota(position.begin(), position.end(), 0);
+        std::vector<int> increments(order.size());
+        std::transform(
+            order.begin(), order.end(), position.begin(), increments.begin(),
+            [&columns](const int col, const int filled) {
+                return filled + columns[static_cast<std::size_t>(col)]++;
+            });
+        std::inclusive_scan(increments.begin(), increments.end(),
+                            std::back_inserter(out), std::plus<int>{},
+                            out.back());
     }
     return out;
 }

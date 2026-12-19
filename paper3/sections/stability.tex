@@ -50,6 +50,19 @@ So if the two boundaries differ by $\Delta$, at most $\Delta/(N-2)$ occupied
 lines are neither singletons nor full, and at most $\Delta$ exterior words have
 multiplicity above one. Both inequalities are included in the Lean proof audit.
 
+There is also a direct edit bound at every gap size. Let $T$ be the union of
+the full coordinate lines contained in $S$, and delete every point of $S\setminus
+T$ lying on a partial line of $S$. The remaining set is $T\cup I$, where $I$
+contains no two words on a coordinate line. Since each partial line contains
+at most $N-1$ points, the number deleted is at most $(N-1)P$. Thus, for $N\ge3$,
+\[
+ |S\mathbin{\triangle}(T\cup I)|\le
+ \frac{N-1}{N-2}\bigl(|\bdE S|-|\bdV S|\bigr)
+ \le 2\bigl(|\bdE S|-|\bdV S|\bigr).
+\]
+The bound is not machine-checked. A remaining stability problem is to improve
+the constant and describe the near-equality configurations.
+
 There is also an exact small-gap consequence. If $N\ge3$ and
 $|\bdE S|<|\bdV S|+N-2$, then no occupied line is partial: every occupied
 line is either a singleton or full. Therefore $S$ is the union of its full

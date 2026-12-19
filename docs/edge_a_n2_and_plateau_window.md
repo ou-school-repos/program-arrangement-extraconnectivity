@@ -57,68 +57,66 @@ sizes (m+2)(m+1) < R <= (m+2)^2, which do not fit in one copy.
 
 Let S be a set of R words of A(m+3,3), m >= 4, with m(m+1)+2 <= R <= (m+2)^2.
 The paper settles m <= 3 by computer and all larger R <= N/2 by the spectrum.
-Put V = (m+2)(m+1) and N = (m+3)V. The claim is |dS| >= mV. A *slice* fixes one
+Put V = (m+2)(m+1) and N = (m+3)V. The claim is |dS| >= mV. A _slice_ fixes one
 coordinate to one symbol; it is a copy of A(m+2,2), and each of its words has
 exactly m neighbors outside it.
 
 ### Case A: some slice holds q >= V - 2m words of S
 
-Let T be that part, U = S \ T and d = |U|. Then
-|dS| = |dT| + |dU| - 2e(T,U).
+Let T be that part, U = S \ T and d = |U|. Then |dS| = |dT| + |dU| - 2e(T,U).
 
-* |dT| = (boundary of T inside the slice) + mq. The first term equals the
+- |dT| = (boundary of T inside the slice) + mq. The first term equals the
   boundary of the V-q <= 2m remaining words of the slice, so by the lemma it is
   at least m(V-q).
-* A word outside the slice has at most one neighbor in it, so e(T,U) <= d.
-* d <= N/2 and the Laplacian gap of A(m+3,3) is m, so
-  |dU| >= md(1 - d/N) >= md/2 >= 2d.
+- A word outside the slice has at most one neighbor in it, so e(T,U) <= d.
+- d <= N/2 and the Laplacian gap of A(m+3,3) is m, so |dU| >= md(1 - d/N) >=
+  md/2 >= 2d.
 
 Adding up, |dS| >= mV. Equality holds for the whole copy, for m+1 full rows, and
 for the complement in a copy of a set attaining the lemma with 2m words.
 
-### Case B: every slice holds at most q* <= V (1 - 2V/(3R)) words of S
+### Case B: every slice holds at most q\* <= V (1 - 2V/(3R)) words of S
 
 An edge leaving S changes one coordinate, so it lies inside a slice for each of
 the other two. Hence 2|dS| is at least the sum, over all 3(m+3) slices, of the
 boundary inside the slice. That is at least mq(1 - q/V) for a slice with q words
-(the Poincare bound for A(m+2,2)). The slice sizes add to 3R, so
-2|dS| >= 3mR(1 - q*/V) >= 2mV.
+(the Poincare bound for A(m+2,2)). The slice sizes add to 3R, so 2|dS| >=
+3mR(1 - q\*/V) >= 2mV.
 
 ### Case C: the middle, V (1 - 2V/(3R)) < q < V - 2m
 
 Take the largest slice and keep T, U, d = R - q as in case A. Put t = V - q, so
-2m < t <= 2V^2/(3R) (first inequality strict), and R = V + s with
--2m <= s <= m + 2, d = t + s >= t - 2m.
-Let L(t) be any lower bound for the boundary of t words inside the slice. As in
-case A, using e(T,U) <= d,
+2m < t <= 2V^2/(3R) (first inequality strict), and R = V + s with -2m <= s <=
+m + 2, d = t + s >= t - 2m. Let L(t) be any lower bound for the boundary of t
+words inside the slice. As in case A, using e(T,U) <= d,
 
     |dS| - mV >= (L(t) - mt) + |dU| - 2d.
 
 Bounds used: L(t) >= mt(V-t)/V; |dU| >= md(1 - d/N); and |dU| >= d(3m - d + 1).
 
-**C1: t <= 4m, m >= 20.** The deficit mt - L(t) is at most mt^2/V < 16m.
-Write t = 2m + j with 1 <= j <= 2m, so d >= j.
+**C1: t <= 4m, m >= 20.** The deficit mt - L(t) is at most mt^2/V < 16m. Write t
+= 2m + j with 1 <= j <= 2m, so d >= j.
 
-* d > 2m. Here d <= 5m + 2 and md/N <= 1, so |dU| - 2d >= d(m - 3) > 16m.
-* d <= 2m. |dU| - 2d >= d(3m - d - 1), concave in d, so it is at least
+- d > 2m. Here d <= 5m + 2 and md/N <= 1, so |dU| - 2d >= d(m - 3) > 16m.
+- d <= 2m. |dU| - 2d >= d(3m - d - 1), concave in d, so it is at least
   min(j(3m - j - 1), 2m(m - 1)). The second is at least 16m. For j >= m the
   first is concave in j and beats mt^2/V at both j = m and j = 2m.
-* d <= 2m and j <= m. Let E(c) be the most induced edges on c words of the
+- d <= 2m and j <= m. Let E(c) be the most induced edges on c words of the
   slice. The lemma gives E(2m) <= m^2, and deleting a vertex of minimum degree
-  gives E(c)(1 - 2/c) <= E(c-1). Hence E(c) <= m c(c-1)/(2(2m-1)), so
-  mt - L(t) <= mtj/(2m-1). And (3m - j - 1)(2m - 1) >= m(2m + j) for
-  1 <= j <= m (linear in j, true at both ends), so j(3m - j - 1) covers it.
+  gives E(c)(1 - 2/c) <= E(c-1). Hence E(c) <= m c(c-1)/(2(2m-1)), so mt - L(t)
+  <= mtj/(2m-1). And (3m - j - 1)(2m - 1) >= m(2m + j) for 1 <= j <= m (linear
+  in j, true at both ends), so j(3m - j - 1) covers it.
 
-**C2: t > 4m, m >= 20.** Here t/V <= 2V/(3R) <= 2V/(3(V - 2m)) < 0.73. Put
-d0 = t - 2m <= d. Since d < N/2, d(1 - d/N) m - 2d increases with d, and
-md0/N < 0.73, so |dU| - 2d >= (t - 2m)(m - 2.73). The difference
-(t - 2m)(m - 2.73) - mt^2/V is concave in t. At t = 4m it is positive, and at
-t = 0.73 V it is positive at m = 20 and, divided by mV, increasing in m.
+**C2: t > 4m, m >= 20.** Here t/V <= 2V/(3R) <= 2V/(3(V - 2m)) < 0.73. Put d0 =
+t - 2m <= d. Since d < N/2, d(1 - d/N) m - 2d increases with d, and md0/N <
+0.73, so |dU| - 2d >= (t - 2m)(m - 2.73). The difference (t - 2m)(m - 2.73) -
+mt^2/V is concave in t. At t = 4m it is positive, and at t = 0.73 V it is
+positive at m = 20 and, divided by mV, increasing in m.
 
-**17 <= m <= 19.** `tests/test_edge_window_cases.cpp` checks every (R, q) of
-the middle range in integers, adding the degree bound for slices, the bound
-m(m+1) and the three-direction slice sum. It passes for every m from 17 to 60,
-and finds a pair open at R = m(m+1)+1, where a smaller boundary exists.
+**17 <= m <= 19.** `tests/test_edge_window_cases.cpp` checks every (R, q) of the
+middle range in integers, adding the degree bound for slices, the bound m(m+1)
+and the three-direction slice sum. It passes for every m from 17 to 60, and
+finds a pair open at R = m(m+1)+1, where a smaller boundary exists.
 
 Together with cases A and B this gives |dS| >= mV on the whole window for every
 m >= 17. These are hand and integer-program proofs, not Lean.
