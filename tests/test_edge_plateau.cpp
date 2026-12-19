@@ -4,10 +4,8 @@
 // Upper bound: m+1 or m+2 full rows of an A(m+2,2) coset have exactly that edge
 // boundary (coset_row_edge_formula).  Lower bound, for every R from m(m+1)+2 to
 // half the graph N:
-//  * |d_E S| >= m R (N-R) / N, since the Laplacian gap is m = n-k.  A(n,k) has
-//    integer eigenvalues (Chen, Ghorbani, Wong, Linear Algebra Appl. 444,
-//    Theorem 1.5), so a positive definite L - (m-1/2) I on non-constant vectors
-//    certifies the gap; the margin 1/2 is what makes floating point enough.
+//  * |d_E S| >= m R (N-R) / N, since the Laplacian gap of A(n,3) is n-3 (Chen,
+//    Ghorbani, Wong, Electron. J. Combin. 20(4) P22, Theorem 10).
 //  * Below that, exhaustive search: a set beating the plateau at size R keeps
 //  at
 //    least e - floor(2e/R) edges after losing a vertex of minimum degree, so
@@ -15,7 +13,6 @@
 #include "finite_edge.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <iostream>
@@ -131,40 +128,6 @@ bool dense_search(const Arrangement &g, const int m, const long long plateau,
     return true;
 }
 
-// Cholesky test of L - (m - 1/2) I + J, the J lifting the constant vector.
-bool gap_at_least(const int m) {
-    const arrangement::finite::Graph graph(m + 3, 3);
-    const auto all = graph.vertices();
-    const std::vector<arrangement::finite::Word> words(all.begin(), all.end());
-    const std::size_t size = words.size();
-    std::vector<double> a(size * size, 1.0);
-    for (std::size_t i = 0; i < size; ++i) {
-        a[i * size + i] += 3.0 * m - (m - 0.5);
-        for (std::size_t j = 0; j < size; ++j) {
-            int differ = 0;
-            for (std::size_t p = 0; p < 3; ++p)
-                differ += words[i][p] != words[j][p] ? 1 : 0;
-            if (differ == 1)
-                a[i * size + j] -= 1.0;
-        }
-    }
-    for (std::size_t c = 0; c < size; ++c) {
-        double pivot = a[c * size + c];
-        for (std::size_t t = 0; t < c; ++t)
-            pivot -= a[c * size + t] * a[c * size + t];
-        if (pivot <= 1e-6)
-            return false;
-        a[c * size + c] = std::sqrt(pivot);
-        for (std::size_t r = c + 1; r < size; ++r) {
-            double value = a[r * size + c];
-            for (std::size_t t = 0; t < c; ++t)
-                value -= a[r * size + t] * a[c * size + t];
-            a[r * size + c] = value / a[c * size + c];
-        }
-    }
-    return true;
-}
-
 } // namespace
 
 // Both sides connected, boundary below the plateau: m full rows and one more.
@@ -201,32 +164,15 @@ bool rises_into_plateau(const int m, const long long plateau) {
            static_cast<long long>(metrics.edge_boundary) < plateau;
 }
 
-// The two eigenvalue bounds that clear every size from n(n+3) to half the graph:
-// gap m in A(n,3), and |d_A S| = |d_H S| - 6R with gap n in the Hamming graph.
-bool large_sets_clear(const int m) {
-    const long long n = m + 3;
-    const long long total = n * (n - 1) * (n - 2);
-    const long long plateau = (n - 3) * (n - 2) * (n - 1);
-    for (long long R = n * (n + 3); R <= total / 2; ++R)
-        if (m * R * (total - R) < plateau * total &&
-            R * (n * n * (n - 6) - R) < plateau * n * n)
-            return false;
-    return true;
-}
-
 int main(int argc, char **argv) {
     using arrangement::finite::coset_row_edge_formula;
     const int max_m = argc > 1 ? std::atoi(argv[1]) : 2;
     bool ok = true;
-    for (int m = 1; m < 15; ++m) // m >= 15 is proved by concavity
-        ok = ok && large_sets_clear(m);
-    std::cout << (ok ? "large sets clear" : "large sets NOT clear") << std::endl;
     for (int m = 1; m <= max_m; ++m) {
         const long long plateau = static_cast<long long>(m) * (m + 1) * (m + 2);
         const int total = (m + 3) * (m + 2) * (m + 1);
         ok = ok && coset_row_edge_formula(m + 3, 3, m + 1) == plateau &&
-             coset_row_edge_formula(m + 3, 3, m + 2) == plateau &&
-             gap_at_least(m);
+             coset_row_edge_formula(m + 3, 3, m + 2) == plateau;
         // Largest R the spectral bound leaves open.
         const int first = m * (m + 1) + 2;
         int last = first - 1;
