@@ -52,3 +52,42 @@ Let m(m+1)+2 <= R <= (m+2)(m+1) and c = (m+2)(m+1) - R <= 2m. Complements have
 equal boundary, so the lemma gives Theta\_{m+3,3}(R) >= m c + m R = m(m+1)(m+2),
 the plateau value. That would settle the open window of the paper except the
 sizes (m+2)(m+1) < R <= (m+2)^2, which do not fit in one copy.
+
+## Window bound, two proved cases (draft, not machine-checked)
+
+Let S be a set of R words of A(m+3,3), m >= 4, with m(m+1)+2 <= R <= (m+2)^2.
+The paper settles m <= 3 by computer and all larger R <= N/2 by the spectrum.
+Put V = (m+2)(m+1) and N = (m+3)V. The claim is |dS| >= mV. A *slice* fixes one
+coordinate to one symbol; it is a copy of A(m+2,2), and each of its words has
+exactly m neighbors outside it.
+
+### Case A: some slice holds q >= V - 2m words of S
+
+Let T be that part, U = S \ T and d = |U|. Then
+|dS| = |dT| + |dU| - 2e(T,U).
+
+* |dT| = (boundary of T inside the slice) + mq. The first term equals the
+  boundary of the V-q <= 2m remaining words of the slice, so by the lemma it is
+  at least m(V-q).
+* A word outside the slice has at most one neighbor in it, so e(T,U) <= d.
+* d <= N/2 and the Laplacian gap of A(m+3,3) is m, so
+  |dU| >= md(1 - d/N) >= md/2 >= 2d.
+
+Adding up, |dS| >= mV. Equality holds for the whole copy, for m+1 full rows, and
+for the complement in a copy of a set attaining the lemma with 2m words.
+
+### Case B: every slice holds at most q* <= V (1 - 2V/(3R)) words of S
+
+An edge leaving S changes one coordinate, so it lies inside a slice for each of
+the other two. Hence 2|dS| is at least the sum, over all 3(m+3) slices, of the
+boundary inside the slice. That is at least mq(1 - q/V) for a slice with q words
+(the Poincare bound for A(m+2,2)). The slice sizes add to 3R, so
+2|dS| >= 3mR(1 - q*/V) >= 2mV.
+
+### What remains
+
+For m >= 4: sets whose largest slice q satisfies
+V (1 - 2V/(3R)) < q < V - 2m. At R near V this is V/3 < q < V - 2m.
+
+The set of m full rows of a copy plus one word, of size m(m+1)+1, has boundary
+below mV. It falls in neither case, since its largest slice is V - 2m - 1.
