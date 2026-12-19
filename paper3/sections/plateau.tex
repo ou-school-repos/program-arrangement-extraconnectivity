@@ -52,4 +52,109 @@ which is positive for $n\ge5$.
 
 So for $m\ge2$ the only sizes above $m(m+1)+1$ and at most $N/2$ that could go
 below the plateau value are the $3m+3$ sizes from $m(m+1)+2$ to $(m+2)^2$.
-Closing this window for every $m$ is open.
+We close this window for $m\ge17$. Write $V=(m+2)(m+1)$. A \emph{slice} of
+$A(m+3,3)$ fixes one coordinate to one symbol. It is a copy of $A(m+2,2)$, and
+each of its vertices has exactly $m$ neighbors outside it.
+
+\begin{lemma}
+\label{lem:plateau-small}
+A set of $c\le 2m$ vertices of $A(m+2,2)$ has edge boundary at least $mc$.
+\end{lemma}
+
+\begin{proof}
+View the vertices as cells of an $(m+2)\times(m+2)$ grid without its diagonal,
+with row counts $r_i$ and column counts $s_j$. The boundary is $2(m+1)c-T$,
+where $T=\sum r_i^2+\sum s_j^2$, so we show $T\le(m+2)c$. Let $a$ and $b$ be
+the largest row and column counts. If $a+b\le m+2$, then $T\le(a+b)c$. Otherwise
+$a+b=m+2+t$ with $t\ge1$, and $a^2+b^2\le(m+1)^2+(t+1)^2$. Fix a row and a
+column attaining $a$ and $b$, and let $e$ cells lie outside both. If $x_i,y_j$
+count only these $e$ cells, then each of them has $x_i+y_j\le e+1$, so
+$\sum x_i^2+\sum y_j^2\le e(e+1)$.
+
+If the chosen row and column meet in a cell of the set, then $c=a+b-1+e$, so
+$e\le m-1-t$, and $T\le a^2+b^2+(a-1)+(b-1)+5e+e^2$. Hence
+$(m+2)c-T\ge t(m-1-t)+e(m-3-e)$. This is nonnegative for $e\le m-3$, and it is
+zero in the remaining case $t=1$, $e=m-2$. If they do not meet in the set, then
+$c=a+b+e$, so $e\le m-2-t$, and $T\le a^2+b^2+a+b+5e+e^2$. Hence
+$(m+2)c-T\ge m+t(m-1-t)+e(m-3-e)\ge0$.
+\end{proof}
+
+\begin{proposition}[computer-assisted for $17\le m\le19$]
+\label{prop:plateau-window}
+Let $m\ge17$. Every set $S$ of vertices of $A(m+3,3)$ with
+$m(m+1)+2\le\lvert S\rvert\le(m+2)^2$ satisfies $\lvert\bdE S\rvert\ge mV$.
+\end{proposition}
+
+\begin{proof}
+Put $R=\lvert S\rvert$, $N=(m+3)V$, and let $q$ be the largest number of
+vertices of $S$ in a slice. Let $T$ be the part of $S$ in such a slice,
+$U=S\setminus T$ and $d=R-q$. A vertex outside the slice has at most one
+neighbor in it, so
+\begin{equation}
+\label{eq:plateau-split}
+ \lvert\bdE S\rvert\ge\lvert\bdE T\rvert+\lvert\bdE U\rvert-2d .
+\end{equation}
+Here $\lvert\bdE T\rvert=mq+L$, where $L$ is the boundary of $T$ inside the
+slice; it equals the boundary inside the slice of the $t=V-q$ other vertices.
+The Laplacian gap of $A(m+3,3)$ gives $\lvert\bdE U\rvert\ge md(1-d/N)$, and
+the maximum degree within $U$ gives $\lvert\bdE U\rvert\ge d(3m-d+1)$.
+
+\emph{Full slice: $q\ge V-2m$.} Here $L\ge mt$ by
+Lemma~\ref{lem:plateau-small}, and $d\le N/2$ gives
+$\lvert\bdE U\rvert\ge md/2\ge 2d$. So \eqref{eq:plateau-split} gives
+$\lvert\bdE S\rvert\ge mV$.
+
+\emph{Even spread: $q\le V(1-2V/(3R))$.} Each edge leaving $S$ lies in a slice
+for each of the two coordinates it does not change. A slice with $x$ vertices of
+$S$ has internal boundary at least $mx(1-x/V)$, and the slice sizes add to
+$3R$. Hence $2\lvert\bdE S\rvert\ge 3mR(1-q/V)\ge 2mV$.
+
+\emph{Middle: $V(1-2V/(3R))<q<V-2m$.} Now $2m<t<2V^2/(3R)$, and $R=V+s$ with
+$-2m\le s\le m+2$, so $d=t+s\ge t-2m$. By \eqref{eq:plateau-split} it suffices
+that
+\[
+ \lvert\bdE U\rvert-2d\ge mt-L,
+\]
+where $L\ge mt(V-t)/V$, so that $mt-L\le mt^2/V$. For $17\le m\le19$, a
+program checks every pair $(R,q)$ in integers, using in addition the bound $L\ge m(m+1)$ of
+Proposition~\ref{prop:half-volume}, the degree bound, deletion of a vertex of minimum
+degree, and the sum over the slices of each coordinate (the file is
+\path{tests/test_edge_window_cases.cpp}). Let $m\ge20$.
+
+Suppose first that $t\le 4m$, and write $t=2m+j$ with $1\le j\le 2m$. Then
+$d\ge j$ and $mt^2/V<16m$. If $d>2m$, then $d\le 5m+2$ and $md/N\le1$, so
+$\lvert\bdE U\rvert-2d\ge d(m-3)>16m$. If $d\le 2m$, then
+$\lvert\bdE U\rvert-2d\ge d(3m-d-1)$, which by concavity is at least the
+smaller of $j(3m-j-1)$ and $2m(m-1)\ge16m$. For $j\ge m$, the difference
+$j(3m-j-1)-mt^2/V$ is concave in $j$ and nonnegative at $j=m$ and $j=2m$. For
+$j\le m$, let $E(c)$ be the most edges induced by $c$ vertices of $A(m+2,2)$.
+Lemma~\ref{lem:plateau-small} gives $E(2m)\le m^2$, and deleting a vertex of
+minimum degree gives $E(c)(1-2/c)\le E(c-1)$. By induction
+$E(c)\le mc(c-1)/(2(2m-1))$ for $c\ge 2m$, so $mt-L\le mtj/(2m-1)$. Finally
+$(3m-j-1)(2m-1)\ge m(2m+j)$ for $1\le j\le m$, since it is linear in $j$ and
+holds at both ends.
+
+Suppose now that $t>4m$. Then $t/V<2V/(3(V-2m))<0.73$. Since $d<N/2$, the
+expression $md(1-d/N)-2d$ increases with $d$, and $d_0=t-2m\le d$ satisfies
+$md_0/N<0.73$. Hence $\lvert\bdE U\rvert-2d\ge(t-2m)(m-2.73)$. The difference
+$(t-2m)(m-2.73)-mt^2/V$ is concave in $t$. It is positive at $t=4m$. At
+$t=0.73V$, after division by $mV$, it equals
+$0.73(1-2.73/m)-2(m-2.73)/V-0.5329$, which is positive at $m=20$ and increases
+with $m$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:plateau-general}
+For $m\ge17$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
+\[
+ \lambda_g(A(m+3,3))=m(m+1)(m+2).
+\]
+\end{corollary}
+
+\begin{proof}
+The copy of $A(m+2,2)$ gives the upper bound, as in
+Proposition~\ref{prop:plateau}. The lower bound follows from
+Propositions~\ref{prop:plateau-window} and~\ref{prop:plateau-large}.
+\end{proof}
+
+Whether the window can be closed for $4\le m\le16$ is open.
