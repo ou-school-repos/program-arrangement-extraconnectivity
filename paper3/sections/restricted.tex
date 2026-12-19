@@ -50,7 +50,7 @@ differ in the same coordinate. Then $R\le m+1$ and
 $\lvert\bdV C\rvert=(m+1-R)+R(k-1)m$, which increases with $R$ and at $R=h+1$
 is the claimed value.
 
-Otherwise the sharp root-gap theorem gives
+Otherwise Theorem~\ref{thm:sharp-gap} gives
 $U\ge B+(k-2)(h-1)$. By Theorem~\ref{thm:bridge}'s incidence count,
 $\lvert\bdV C\rvert=(m+1)U-kR-X$, and Proposition~\ref{prop:collision-volume} gives
 \[
@@ -88,11 +88,8 @@ $0\le h\le n-2$,
  \end{cases}
 \]
 The remaining problem is lowering the sufficient slack for the $k\ge3$
-formula, not extending it to $k=2$. The stated large-slack results are
-formalized in \texttt{Arrangement.RestrictedKappa} and
-\texttt{Arrangement.RestrictedLambda}; the parameter $Q$ is any valid integer
-upper bound supplied by the linear-slack size-cap inequality. Their main
-theorems are included in the Lean proof audit.
+formula, not extending it to $k=2$. In these bounds, $Q_B$ may be replaced by
+any valid integer upper bound from the linear-slack size-cap inequality.
 
 \subsection{A sharper threshold for extra connectivity}
 
@@ -108,8 +105,8 @@ $U(S)$ over $R$-sets $S$. If $m\ge\max\{10B,\,Q_B,\,(g+1)(k+1)\}$, then
 \end{corollary}
 
 \begin{proof}
-The upper bound holds for $m\ge(g+1)(k+1)$ (companion manuscript; Lean theorem
-\texttt{Arrangement.kappa\_le\_sigma}). For the lower bound, let $F$ be a
+The upper bound holds for $m\ge(g+1)(k+1)$ by the companion manuscript. For
+the lower bound, let $F$ be a
 $g$-extra vertex cut with $\lvert F\rvert<(m+1)B-Q_BB$ and $C$ a component with
 at most half the vertices. Then $g+1\le R=\lvert C\rvert\le Q_B$ by
 Theorem~\ref{thm:linear-cap}, and $U=U(C)\ge\sigma_k(R)\ge B\ge k$. Since
@@ -124,7 +121,7 @@ contradicting $\bdV C\subseteq F$.
 The companion bound has error $\lfloor B^2/4\rfloor B$ and needs $m\ge B^2$.
 The threshold here grows like $B^{k/(k-1)}$, which is smaller for large $B$;
 when both apply, the smaller error term should be taken. This corollary is not
-formalized in Lean.
+machine-checked.
 
 For small $g$ exact values are known without a large-slack hypothesis. Xu, Lin,
 Zhou and Hsieh~\cite{xu2016arrangement} give $(2k-1)m-1$, $(3k-2)m-3$ and

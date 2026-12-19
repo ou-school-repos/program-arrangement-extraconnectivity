@@ -21,19 +21,18 @@ coordinate-$p$ line through $z$. The wedge lemma gives
  X_{\mathrm{conn}}(S)\le
  W(S):=\sum_{z\in S}\sum_{p<q}d_p(z)d_q(z).
 \]
-Moreover, the machine-checked fiber-moment identity rewrites the ordered
+The fiber-moment identity rewrites the ordered
 wedge sum as
 \[
  2W(S)=\sum_{z\in S}d_S(z)^2-
        \sum_{p,r} f_p(r)(f_p(r)-1)^2.
 \]
 Thus the connected part is controlled by induced degrees after subtracting an
-exact linewise third moment. Both the wedge bound and this identity are
-machine-checked and included in the proof audit.
+exact linewise third moment. The wedge bound and this identity are included in
+the proof audit.
 
 For non-top-disjoint box downsets, every pair of
-active directions is bridged, so $X_{\mathrm{open}}=0$; this is the theorem
-formalized in \texttt{Arrangement.SquareCollisions}. Finite scans also find
+active directions is bridged, so $X_{\mathrm{open}}=0$. Finite scans also find
 $X_{\mathrm{open}}=0$ on every tested maximum-defect row. Neither result
 controls open squares for arbitrary $S$. In particular, a bound for
 $X_{\mathrm{open}}$ in terms of the root excess

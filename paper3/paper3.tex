@@ -66,16 +66,14 @@ peer reviewed}}}}%
 
 % -- Abstract --------------------------------------------------------------
 \begin{abstract}
-We develop a common framework for edge and vertex boundary problems in the
-arrangement graph $A(n,k)$. A fiber-count identity separates the difference
-between the two boundaries into a collision term and a nonnegative fiber
-dispersion term. A second incidence count bounds collisions in terms of the
-projection sum. These formulas explain why edge-cut arguments can transfer to
-vertex cuts only after controlling collisions, and lead to a linear-slack
-component-size cap, to restricted connectivity at large slack, and to a
-sharper threshold for $g$-extra connectivity. The paper is a working manuscript: each result is labeled
-by its proof status, and computational observations are kept separate from
-general theorems.
+We develop a common framework for edge and vertex boundaries in the
+arrangement graph $A(n,k)$. A fiber-count identity separates their difference
+into collision and line-dispersion terms, and an incidence bound controls
+collisions through the projection sum. These results yield a linear-slack
+component-size cap, restricted-connectivity formulas, and a sharper threshold
+for $g$-extra connectivity. We also give computer-assisted edge-connectivity
+plateaus for $A(n,3)$ at small slack; computational results are identified
+separately from general theorems.
 \end{abstract}
 
 \section{Introduction}
@@ -88,12 +86,11 @@ $\bdE S$ counts edges with exactly one endpoint in $S$, while the external
 vertex boundary $\bdV S$ is the set of vertices outside $S$ adjacent to at
 least one vertex of $S$.
 
-These boundaries encode different information. An exterior vertex may be
-incident to several edges from $S$, and fibers of $S$ may themselves be
-partially occupied. We isolate these two effects exactly. The resulting
-identities connect projection minimization, collision estimates, edge
-isoperimetry, and extra-connectivity. This viewpoint is complementary to the
-edge-surface-area program for arrangement graphs; see, for example,
+An exterior vertex may be incident to several edges from $S$, and coordinate
+lines may be partially occupied. We separate these effects and use the
+resulting identities to connect edge and vertex isoperimetry with
+extra-connectivity. This complements the edge-surface-area program for
+arrangement graphs; see, for example,
 \cite{cheng2014edgesurface}. Harper's isoperimetric theorem for Hamming
 graphs gives a separate vertex-boundary comparison and transfers to the
 large-alphabet regime of arrangement graphs \cite{harper1999hamming}; it does
@@ -141,15 +138,13 @@ of occupied lines. Each vanishes precisely when $f=1$ or
 $f=m+1$.
 \end{proof}
 
-The Lean formalization in \texttt{Arrangement.EdgeVertexBridge} uses the
-equivalent exterior-end fiber count
+An equivalent exterior-end fiber count is
 \[
  \Psi(S)=\sum_{w\in\bdV S}\sum_{p=1}^k
        \bigl(|\{u\in S:u_{-p}=w_{-p}\}|-1\bigr),
 \]
-where an empty fiber contributes zero. Grouping these terms by coordinate
-line gives the displayed occupied-line formula.
-The same module verifies the one-spare-symbol case $m=1$:
+where an empty fiber contributes zero. Grouping by coordinate line gives the
+occupied-line formula. The one-spare-symbol case $m=1$ is
 $|\bdE S|+k|S|=2U(S)$, since every occupied line then has two possible
 vertices.
 
@@ -160,20 +155,8 @@ the line $(p,r)$, then
    = k|S|+\sum_{z\in S}\deg_{A(n,k)[S]}(z)
    = k|S|+2e(S).
 \]
-The first equality is the machine-checked theorem
-\texttt{Arrangement.Claims.fiber\_square\_moment}; the second is the usual
-double count of induced edge endpoints.
-For each coordinate $p$, Cauchy--Schwarz also gives the machine-checked
-integer inequality
-\[
- |S|^2\le |\pi_p(S)|\sum_r f_p(r)^2,
-\]
-formalized as \texttt{Arrangement.Claims.fiber\_cauchy\_by\_coordinate}.
-
-The identity has a useful consequence: any lower bound for edge boundary
-immediately gives a vertex-boundary lower bound after subtracting valid upper
-bounds for $X$ and $\Psi$. Conversely, exact vertex profiles identify the
-incidence surplus that an edge argument must accommodate.
+The first equality is the fiber-square moment identity; the second counts
+induced edge endpoints.
 
 For $h\ge0$, write $\lambda_h(G)$ for the minimum size of an
 edge cut whose deletion leaves every component with more than $h$ vertices;
@@ -182,21 +165,6 @@ $h$-restricted edge connectivity, where every surviving vertex must retain
 degree at least $h$. This distinction matters: Zhu, Zeng, Li, and Ma determine
 $\lambda^{(1)}$ and $\lambda^{(2)}$ for arrangement graphs, not the full
 extra-edge profile \cite{zhu2022restrictededge}.
-
-A standard candidate for restricted edge cuts in $A(n,k)$ is a clique of
-order $h+1$ lying in one coordinate fiber. Its internal edge count is
-$\binom{h+1}{2}$ and each vertex has degree $km$, so its edge boundary is
-exactly
-\[
- (h+1)km-2\binom{h+1}{2}=(h+1)(km-h).
-\]
-This gives the fiber-clique upper-bound value for $\lambda^{(h)}$ when the
-complement satisfies the required minimum-degree condition; for $h=1,2$ the
-matching exact values are the cited results. For extra edge connectivity the
-admissibility condition is instead that both sides have more than $h$
-vertices. The corresponding vertex neighborhood is the familiar fiber-clique
-construction for $\kappa_h$; the bridge theorem explains the extra terms
-that must be controlled when seeking matching lower bounds.
 
 \section{Collision control from projections}
 \label{sec:collisions}
@@ -213,21 +181,22 @@ For every nonempty $S\subseteq A(n,k)$, with $R=|S|$ and $k\ge2$,
 \]
 \end{proposition}
 
-\begin{proof}[Proof sketch]
+\begin{proof}
 For each occupied coordinate line $L$, write $a_L=|L\cap S|$. A boundary
-vertex on $L$ with multiplicity at least two has another neighbor in
-$S\setminus L$. That outside neighbor determines the boundary vertex
-uniquely on $L$. Hence the number of shared boundary vertices on $L$ is at
-most $R-a_L$. Summing over occupied lines bounds the total multiplicity of
-shared boundary vertices by $R(U(S)-k)$, since $\sum_L a_L=kR$ and there are
-$U(S)$ occupied lines. Finally $\mu-1\le ((k-1)/k)\mu$ for
-$1\le\mu\le k$, giving the claim.
+each shared boundary vertex $w$ on $L$ has a neighbor $v\in S\setminus L$.
+For fixed $L$, the pair $(v,L)$ determines $w$: outside the varying
+coordinate, $w$ agrees with $L$, and in that coordinate it agrees with $v$.
+Thus at most $R-a_L$ boundary vertices on $L$ are shared. Summing over the
+$U(S)$ occupied lines gives
+\[
+ \sum_{w\in\bdV S,\,\mu_S(w)\ge2}\mu_S(w)
+ \le \sum_L(R-a_L)=R(U(S)-k),
+\]
+since $\sum_La_L=kR$. Finally,
+$k(\mu-1)\le(k-1)\mu$ for $2\le\mu\le k$. Summing proves the claim.
 \end{proof}
 
-The proof is an injection from line--boundary incidences to pairs consisting
-of a point of $S$ and an occupied line not containing it. The inequality is
-formalized in \texttt{Arrangement.CollisionVolume} and included in the current
-Lean proof audit.
+This inequality is machine-checked.
 
 \section{A linear-slack size cap}
 \label{sec:size-cap}
@@ -250,17 +219,14 @@ $|\bdV A|<(m+1)B_0$ and $m\ge10B_0$, then
 \[
  |A|\le\left(\frac{2^{k-2}}3\right)^{1/(k-1)}B_0^{k/(k-1)}.
 \]
-The proof proceeds by induction on $k$. Slicing on one symbol gives copies of
+The proof is by induction on $k$. Slicing on one symbol gives copies of
 $A(m+k-1,k-1)$. The induction hypothesis separates slices into light and
 heavy types. A matching between two distinct slices rules out coexistence of
 the two types; the light case closes by summing the slice inequalities and
-using the projection-count identity. This induction is formalized as the
-Lean theorem \texttt{Arrangement.LinearSlack.size\_cap} in the module
-\texttt{LinearSlackCap.lean}. The base case and general theorem pass the
-current proof audit.
+using the projection-count identity.
 
-\input{sections/restricted}
 \input{sections/sharp-gap}
+\input{sections/restricted}
 \input{sections/collision-refinement}
 \input{sections/stability}
 \input{sections/plateau}
@@ -268,9 +234,8 @@ current proof audit.
 \section{Questions for the edge--vertex program}
 \label{sec:open}
 
-The preceding results settle the fiber-dispersion question and give a
-quantitative edge--vertex stability bound. The remaining questions are more
-specific.
+The remaining questions concern open-square collisions, smaller slack, and
+stability beyond the small-gap range.
 \begin{enumerate}
 \item Bound $X_{\mathrm{open}}(S)$ in terms of the root excess
       $\Delta(S)$, especially in the finite-alphabet range.
@@ -282,6 +247,25 @@ specific.
       quantitative edit-distance bound to a union of full lines and a set with
       no two words on a line, or construct counterexamples.
 \end{enumerate}
+
+\section*{Machine-checked results}
+The results below are checked in Lean and included in the proof audit.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Result & Lean module \\
+\midrule
+Edge--vertex boundary identity and $m=1$ case & \texttt{EdgeVertexBridge} \\
+Fiber-square moment identity & \texttt{Claims} \\
+Collision-volume inequality & \texttt{CollisionVolume} \\
+Linear-slack size cap & \texttt{LinearSlackCap} \\
+Sharp root-gap theorem & \texttt{RestrictedSharpGap} \\
+Restricted vertex and edge connectivity & \texttt{RestrictedKappa}, \texttt{RestrictedLambda} \\
+Edge--vertex stability and line decomposition & \texttt{EdgeVertexStability} \\
+Square-collision and wedge bounds & \texttt{SquareCollisions} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \bibliographystyle{../paper/plain-quoted}
 \bibliography{../paper/references}
