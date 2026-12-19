@@ -1,6 +1,7 @@
-// A route to the A(n,2) edge profile. A is an n x n 0-1 matrix with zero
-// diagonal, R ones, row sums r, column sums c and W = sum r^2 + sum c^2. The
-// conjecture is that filling row after row maximizes W; call that value g_n(R).
+// Independent check of the A(n,2) edge profile proof in Paper 3. A is an n x n 0-1 matrix with zero
+// diagonal, R ones, row sums r, column sums c and
+// W = sum r^2 + sum c^2. Filling row after row maximizes W; call that value
+// g_n(R).
 //
 // 1. For sorted r, pushing every row's ones into the rightmost off-diagonal
 //    columns maximizes W, so only partitions r matter.
@@ -10,12 +11,13 @@
 //    the number p of rows attaining it.
 //
 // So induction on n needs only g_{n-1}(R - cells) + loss <= g_n(R), an
-// inequality in (n, R, a, p). Steps 1 and 3 and the inequality are checked
-// here, not proved.
+// inequality in (n, R, a, p). The paper proves all of this; this program
+// checks steps 1 to 3 and the inequality over finite ranges.
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <numeric>
 #include <vector>
 
 namespace {
@@ -40,9 +42,11 @@ Rows rightmost(const Parts &r) {
 Int weight(const Rows &rows) {
     Int total = 0;
     for (std::size_t j = 0; j < rows.size(); ++j) {
-        Int column = 0;
-        for (const unsigned row : rows)
-            column += (row >> j) & 1U;
+        const Int column = std::accumulate(
+            rows.begin(), rows.end(), Int{0},
+            [j](const Int sum, const unsigned row) {
+                return sum + ((row >> j) & 1U);
+            });
         const Int size = __builtin_popcount(rows[j]);
         total += column * column + size * size;
     }
@@ -65,8 +69,10 @@ std::vector<Int> row_filled(const int n) {
                 ++column[static_cast<std::size_t>(j)];
                 --left;
             }
-        for (const Int c : column)
-            total += c * c;
+        total += std::accumulate(column.begin(), column.end(), Int{0},
+                                 [](const Int sum, const Int c) {
+                                     return sum + c * c;
+                                 });
         out.push_back(total);
     }
     return out;
@@ -97,9 +103,11 @@ bool majorization_holds(const int n) {
             if ((bits >> k) & 1UL)
                 rows[static_cast<std::size_t>(cells[k].first)] |=
                     1U << cells[k].second;
-        Parts key;
-        for (const unsigned row : rows)
-            key.push_back(__builtin_popcount(row));
+        Parts key(rows.size());
+        std::transform(rows.begin(), rows.end(), key.begin(),
+                       [](const unsigned row) {
+                           return __builtin_popcount(row);
+                       });
         Int &value = best[key];
         value = std::max(value, weight(rows));
     }
@@ -117,20 +125,16 @@ bool partitions_hold(const int n) {
     for (;;) {
         const Rows rows = rightmost(r);
         Parts rest(r.begin() + 1, r.end());
-        for (int &x : rest)
-            x = std::min(x, n - 2);
+        std::transform(rest.begin(), rest.end(), rest.begin(),
+                       [n](const int x) { return std::min(x, n - 2); });
         const Rows smaller = rightmost(rest);
-        Int R = 0;
-        for (const int x : r)
-            R += x;
+        const Int R = std::accumulate(r.begin(), r.end(), Int{0});
         for (std::size_t i = 1; i < rows.size(); ++i)
             if ((rows[i] >> 1) != smaller[i - 1])
                 return false;
         const Removed gone =
             deleted(n, R, r[0], std::count(r.begin(), r.end(), r[0]));
-        Int left = 0;
-        for (const int x : rest)
-            left += x;
+        const Int left = std::accumulate(rest.begin(), rest.end(), Int{0});
         if (weight(rows) > target[static_cast<std::size_t>(R)] ||
             R - left != gone.cells ||
             weight(rows) - weight(smaller) != gone.loss)

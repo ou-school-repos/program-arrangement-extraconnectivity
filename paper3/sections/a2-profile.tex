@@ -77,25 +77,60 @@ for every $R$, $a$ and $p$ realized by some $r$, because then
 \]
 By the complement symmetry, sizes $R\le n(n-1)/2$ suffice.
 
-\begin{theorem}[computer-assisted]
-\label{thm:a2-small}
-For $3\le n\le250$ and every $R$, the minimum of $\lvert\bdE S\rvert$ over
-sets of $R$ vertices of $A(n,2)$ is $2(n-1)R-g_n(R)$.
-\end{theorem}
+\begin{lemma}
+\label{lem:a2-step-short}
+If $n\ge4$, $R\le n(n-1)/2$, and the largest row sum satisfies $a\le n-2$,
+then~\eqref{eq:a2-step} holds.
+\end{lemma}
 
 \begin{proof}
-The case $n=3$ is checked directly. For larger $n$, the program
-\path{tests/test_edge_a_n2_reduction.cpp} checks~\eqref{eq:a2-step} at every
-admissible triple $(R,a,p)$, for $n\le120$ by default and for $n\le250$ when
-given the argument \texttt{250}. Lemmas~\ref{lem:a2-majorize}
-and~\ref{lem:a2-delete} then give $W(S)\le g_n(R)$, and row filling attains it.
+Put $R=q(n-1)+t$, where $0\le t\le n-2$, and write
+\[
+ \phi_n(u,v)=\max\{0,u+v-n+1\},\qquad
+ B_n(u,v)=u(n-2)(n+u-2)+2u(n-1+v)+v(v+1).
+\]
+The formula for $g_n$ above is equivalently
+$g_n(R)=B_n(q,t)-2\phi_n(q,t)$. Since
+$R\le n(a-1)+p$, we have
+$\max\{0,a+p-n\}\ge\max\{0,R-(n-1)a\}$. Thus the loss $D$ is at most
+\[
+ L=a(a-1)+2R-2\max\{0,R-(n-1)a\}.
+\]
+It is enough to prove $g_n(R)-g_{n-1}(R-a)-L\ge0$. Set $e=a-q$.
+
+If $q<a$ and $t<e$, then $q\ge1$, the smaller profile has parameters
+$(q-1,n-2-e+t)$, and $L=a(a-1)+2R$. Direct expansion gives the difference
+as $2(\phi_{n-1}(q-1,n-2-e+t)-S)$, where
+\[
+ S=e^2-en-et+2e+nt+q-2t-1.
+\]
+Here $e\le n-2-q$. If the displayed $\phi$ is zero, $S$ is increasing in
+$t$ and $S\le S(e-1)=e-n+q+1\le0$. If it is positive, subtracting it
+from $S$ gives $e^2-en+3e+t(n-e-3)$, which is increasing in $t$ and at
+$t=e-1$ equals $e-n+3\le1-q\le0$.
+
+If $q<a$ and $t\ge e$, the smaller parameters are $(q,t-e)$. With
+$x=q+t-n+1$, expansion gives the difference as
+\[
+ 2\bigl((t-e)(e-1)-[\max(0,x)-\max(0,x-e+1)]\bigr).
+\]
+For $t=e$, $x=a-n+1\le-1$, so the bracket is zero. For $t>e$, the bracket
+is at most $e-1$, while $(t-e)(e-1)\ge e-1$.
+
+Finally, if $q=a$, then $t\le n-3$: otherwise $R\le na$ forces
+$a=n-2$, contradicting $R\le n(n-1)/2$. The smaller parameters are
+$(a,t)$, and the difference is
+\[
+ 2\bigl(\phi_{n-1}(a,t)-\phi_n(a,t)\bigr)\ge0.
+\]
+This proves the claim in all cases.
 \end{proof}
 
 \subsection{The full-row case for all \texorpdfstring{$n$}{n}}
 
 \begin{proposition}
 \label{prop:a2-full-row}
-Let $n\ge6$ and $R\le n(n-1)/2$. Then~\eqref{eq:a2-step} holds when $a=n-1$.
+Let $n\ge5$ and $R\le n(n-1)/2$. Then~\eqref{eq:a2-step} holds when $a=n-1$.
 \end{proposition}
 
 \begin{proof}
@@ -118,5 +153,23 @@ $n-4-m+L$. The total shortfall minus the total excess is at least
 $(m-L)(n-4-m)\ge0$.
 \end{proof}
 
-Inequality~\eqref{eq:a2-step} for $a\le n-2$, $R\le n(n-1)/2$ and all $n$ is
-open. It is the only missing step for the profile of $A(n,2)$.
+For $n=4$, the remaining full-row instances of~\eqref{eq:a2-step} follow by
+substitution (the possible $(R,p)$ are $(3,1),(4,1),(5,1),(6,1),(6,2)$).
+The case $n=3$ is direct. The preceding results and induction on $n$ now prove
+the profile for every order.
+
+\begin{theorem}
+\label{thm:a2-profile}
+For every $n\ge3$ and every $R$, the minimum of $\lvert\bdE S\rvert$ over
+sets of $R$ vertices of $A(n,2)$ is $2(n-1)R-g_n(R)$.
+\end{theorem}
+
+\begin{proof}
+By complement symmetry it is enough to consider $R\le n(n-1)/2$. For any
+such set, Lemma~\ref{lem:a2-majorize} reduces to $A^*(r)$, and
+Lemma~\ref{lem:a2-delete} reduces the desired bound to~\eqref{eq:a2-step}.
+If $a\le n-2$, apply Lemma~\ref{lem:a2-step-short}; if $a=n-1$, apply
+Proposition~\ref{prop:a2-full-row} for $n\ge5$, with the direct $n=4$ check
+above. The base case $n=3$ is direct. Induction gives $W(S)\le g_n(R)$;
+row filling attains equality, and the boundary formula gives the result.
+\end{proof}
