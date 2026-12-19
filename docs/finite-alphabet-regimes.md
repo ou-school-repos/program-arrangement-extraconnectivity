@@ -397,3 +397,22 @@ with sufficient slope.
 statement is proved in Lean. The C++ reference layer in
 `include/finite_alphabet.hpp` names the Lean declaration next to each identity
 and is checked by `tests/test_finite_alphabet.cpp`.
+
+## Candidate lines in m (`arr lines n k max_r`)
+
+For a fixed set, `|N(S)| = (m+1)U - KR - X` is a line in `m = n - k`, usable
+once the alphabet holds the symbols `S` uses. `arr lines` prints, for each `R`,
+which generated shape is least on each range of `m`, with `X` split into
+square-connected and open-square parts. These are candidate envelopes (upper
+bounds), not proved profiles.
+
+`arr lines 9 3 20` (under a second):
+
+- for large `m` every winner has `U = σ_3(R)`;
+- winners with `m >= 3` have no open-square collisions;
+- open squares appear only at `m <= 2`, in folded-cube shapes (`R = 5, 9, 10`);
+- the last change of winner is at `m <= 6`, and moves later as `R` grows.
+
+At `R = 20` the envelope has `X = 5`; the stacked set with `X = 6` is not in the
+generated families. On `A(6,3)`, `R = 3..6`, the `m = 3` values agree with the
+exact scan `arr regime 6 3 6`.

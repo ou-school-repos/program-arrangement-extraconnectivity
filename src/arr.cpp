@@ -1075,6 +1075,109 @@ void run_slice_three(const int n, const int max_r) {
     }
 }
 
+// lines: every set S is a line (m+1)U - KR - X in m = n - k, usable once the
+// alphabet holds the symbols S uses (X does not change when unused symbols are
+// added).  For each volume, print which candidate shape is least on each range
+// of m.  This is a candidate envelope, an upper bound on the true profile.
+void run_lines(const int n, const int k, const int max_r) {
+    if (max_r < 1)
+        throw std::invalid_argument("lines max_r must be positive");
+    const Graph graph(n, k);
+    const Engine engine(n, k);
+    struct Shape {
+        int X = -1;
+        int square_connected = 0;
+        int open_square = 0;
+        std::string family;
+    };
+    // Keyed by (m from which the shape exists, U): keep the largest X.
+    std::vector<std::map<std::pair<int, int>, Shape>> shapes(
+        static_cast<std::size_t>(max_r) + 1);
+    arrangement::finite::enumerate_candidates(
+        graph, max_r,
+        [&](const arrangement::finite::Family family,
+            const std::vector<Word> &words) {
+            const int R = static_cast<int>(words.size());
+            if (R < 1 || R > max_r)
+                return;
+            std::vector<char> used(static_cast<std::size_t>(n), 0);
+            for (const Word &word : words)
+                for (const auto symbol : word)
+                    used[static_cast<std::size_t>(symbol)] = 1;
+            const int symbols =
+                static_cast<int>(std::count(used.begin(), used.end(), 1));
+            const auto ids = ids_of(engine, graph.make_set(words));
+            const auto metrics = engine.metrics(ids);
+            const int U = k * R - metrics.defect;
+            Shape &shape = shapes[static_cast<std::size_t>(
+                R)][{std::max(1, symbols - k), U}];
+            if (metrics.collisions <= shape.X)
+                return;
+            const auto boundary = static_cast<long long>(engine.boundary(ids));
+            if (boundary != static_cast<long long>(n - k + 1) * U -
+                                static_cast<long long>(k) * R -
+                                metrics.collisions)
+                throw std::logic_error("lines: score identity failed");
+            const auto split = engine.collision_split(ids);
+            shape = {metrics.collisions, split.square_connected,
+                     split.open_square, arrangement::finite::family_name(family)};
+        });
+
+    std::cout << "candidate lines from A(" << n << "," << k
+              << "): boundary = (m+1)U - " << k
+              << "R - X\nR m_from m_to U X square open family\n";
+    for (int R = 1; R <= max_r; ++R) {
+        const auto &row = shapes[static_cast<std::size_t>(R)];
+        if (row.empty())
+            continue;
+        // Past every crossing and every activation the winner has least U.
+        int last = 1;
+        for (const auto &[key, shape] : row)
+            last = std::max({last, key.first,
+                             static_cast<int>(k * R) + shape.X + 1});
+        int from = 0;
+        std::pair<int, int> held{0, 0};
+        const Shape *winner = nullptr;
+        const auto flush = [&](const int to) {
+            if (winner == nullptr)
+                return;
+            std::cout << R << " " << from << " "
+                      << (to < 0 ? std::string("inf") : std::to_string(to))
+                      << " " << held.second << " " << winner->X << " "
+                      << winner->square_connected << " " << winner->open_square
+                      << " " << winner->family << "\n";
+        };
+        for (int m = 1; m <= last; ++m) {
+            const Shape *best = nullptr;
+            std::pair<int, int> at{0, 0};
+            long long value = 0;
+            for (const auto &[key, shape] : row) {
+                if (key.first > m)
+                    continue;
+                const long long line =
+                    static_cast<long long>(m + 1) * key.second - shape.X;
+                // Ties go to the smaller slope, which wins later.
+                if (best == nullptr || line < value ||
+                    (line == value && key.second < at.second)) {
+                    best = &shape;
+                    at = key;
+                    value = line;
+                }
+            }
+            if (best == nullptr)
+                continue;
+            if (winner != nullptr && at.second == held.second &&
+                best->X == winner->X)
+                continue;
+            flush(m - 1);
+            winner = best;
+            held = at;
+            from = m;
+        }
+        flush(-1);
+    }
+}
+
 void run_regime_scan(const int n, const int k, const int max_r) {
     if (max_r < 1)
         throw std::invalid_argument("regime max_r must be positive");
@@ -1321,7 +1424,7 @@ int main(int argc, char **argv) {
         if (argc < 2) {
             std::cerr << "usage: arr shift n k ex_r random "
                          "random_max_r | xtable n k max_r | regime n k max_r | "
-                         "upper n k max_r | slice3 n max_r | split-check n k "
+                         "upper n k max_r | lines n k max_r | slice3 n max_r | split-check n k "
                          "max_r [budget]\n";
             return 2;
         }
@@ -1354,6 +1457,13 @@ int main(int argc, char **argv) {
             if (argc != 4)
                 throw std::invalid_argument("slice3 expects n max_r");
             run_slice_three(std::atoi(argv[2]), std::atoi(argv[3]));
+            return 0;
+        }
+        if (command == "lines") {
+            if (argc != 5)
+                throw std::invalid_argument("lines expects n k max_r");
+            run_lines(std::atoi(argv[2]), std::atoi(argv[3]),
+                      std::atoi(argv[4]));
             return 0;
         }
         if (command == "regime") {
