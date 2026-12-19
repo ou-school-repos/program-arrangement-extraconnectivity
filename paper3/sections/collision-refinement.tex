@@ -39,3 +39,29 @@ $X_{\mathrm{open}}$ in terms of the root excess
 $\Delta(S)=U(S)-\sigma_k(|S|)$ remains the missing finite-alphabet step; the
 punctured-star examples show that it must allow open-square collisions of
 linear size in the volume.
+
+\subsection{Shadows of a three-dimensional down-set}
+
+Let $S\subseteq\mathbb N^3$ be a finite down-set with $R$ points, let
+$\pi_p w$ be $w$ with coordinate $p$ reset to $0$, let $\mu(w)$ count the
+$p$ with $\pi_pw\in S$, and put $X=\sum_{w\notin S}(\mu(w)-1)_+$. Let
+$N_{pq}$ count the $w$ with $\pi_pw,\pi_qw\in S$, and let $H$ be the set of
+$w$ with $\mu(w)=3$. Then
+\[
+ X=N_{12}+N_{13}+N_{23}-\lvert H\rvert-2R.
+\]
+Indeed $(\mu-1)_+=\binom\mu2-[\mu=3]$, and a point of $S$ has $\mu=3$ because
+$S$ is a down-set. Summing over $w\notin S$ gives
+$X=(N_{12}+N_{13}+N_{23}-3R)-(\lvert H\rvert-R)$. Each $N_{pq}$ is a sum, over
+the third coordinate, of products of the corresponding line lengths in two of
+the planar shadows of $S$.
+
+The set $H$ is the pair-shadow hull: it consists of points whose three
+coordinate-reset projections all lie in $S$. Put
+$U(S)=|\pi_{12}(S)|+|\pi_{13}(S)|+|\pi_{23}(S)|$, and let
+$U_{\min}(3,R)$ be its minimum over volume-$R$ down-sets. Define
+$C_{\max}(3,R)$ to be the largest $X(S)$ among down-sets attaining this
+minimum. For a fixed triple of planar shadows, the three $N_{pq}$ terms and
+$R$ are fixed, so maximizing $X$ is exactly minimizing $|H|$. Thus computing
+$C_{\max}(3,R)$ reduces to minimizing the pair-shadow hull volume over the
+minimum-root shadow triples of volume $R$.

@@ -1,0 +1,135 @@
+\section{Edge connectivity at zero slack}
+\label{sec:edge-zero}
+
+Throughout this section $G=A(n,k)$ with $k\ge2$ and $m=n-k\ge1$, and
+$\lambda_h$, $\lambda^{(h)}$ are the $h$-extra and $h$-restricted edge
+connectivities.
+
+\begin{theorem}
+\label{thm:edge-zero}
+For $0\le h\le m$,
+\[
+ \lambda_h(A(n,k))=\lambda^{(h)}(A(n,k))=(h+1)(km-h).
+\]
+\end{theorem}
+
+The cases $h=1,2$ of $\lambda^{(h)}$ are treated by Zhu, Zeng, Li, and
+Ma~\cite{zhu2022restrictededge}.
+
+\begin{proof}[Proof of the upper bound]
+Let $C$ be $h+1$ words of a line. Then $\lvert\bdE C\rvert=(h+1)(km-h)$. In
+$G-\bdE C$ a word of $C$ has degree $h$. A word of the same line outside $C$
+exists only if $h<m$, and it keeps degree $km-(h+1)\ge h$. Every other word
+has at most one neighbor in $C$ and keeps degree at least $km-1\ge h$. So
+$\bdE C$ is an $h$-restricted, hence $h$-extra, edge cut.
+\end{proof}
+
+For the lower bound, a smallest component $S$ left by an $h$-extra edge cut
+$F$ has $h+1\le\lvert S\rvert\le\lvert V(G)\rvert/2$ and $\bdE S\subseteq F$.
+It therefore suffices to bound $\lvert\bdE S\rvert$ for such sets. Put
+$R=\lvert S\rvert$. Every vertex of $S$ has at most $R-1$ neighbors in $S$, so
+\begin{equation}
+\label{eq:degree-bound}
+ \lvert\bdE S\rvert\ge R(km-R+1).
+\end{equation}
+The right side is concave in $R$. If $R\le m+1$, its minimum over
+$h+1\le R\le m+1$ is at an end point, and
+$(m+1)(k-1)m-(h+1)(km-h)=(m-h)\bigl((k-1)m-h-1\bigr)\ge0$, the case $h=m$
+being an equality. So the theorem follows from the next proposition.
+
+\begin{proposition}
+\label{prop:half-volume}
+If $m+1\le\lvert S\rvert\le\lvert V(G)\rvert/2$, then
+$\lvert\bdE S\rvert\ge(m+1)(k-1)m$.
+\end{proposition}
+
+\subsection{Two symbols per word}
+
+\begin{proof}[Proof of Proposition~\ref{prop:half-volume} for $k=2$]
+If $R=m+1$, use~\eqref{eq:degree-bound}. Let $R\ge m+2$, and regard the words
+as the off-diagonal cells of an $n\times n$ array, $n=m+2$, with
+$V=n(n-1)$ cells. If $r_i$ and $c_j$ are the row and column counts of $S$,
+then
+\[
+ \lvert\bdE S\rvert=2(m+1)R-\sum_ir_i^2-\sum_jc_j^2 .
+\]
+Let $g$ be any array with zero diagonal and total sum zero, with row sums
+$x_i$ and column sums $y_j$, and put $T=\sum_ix_i^2+\sum_jy_j^2$. Then
+$T=\sum_{i\ne j}g_{ij}(x_i+y_j)$ and
+$\sum_{i\ne j}(x_i+y_j)^2\le\sum_{i,j}(x_i+y_j)^2=nT$, so Cauchy--Schwarz
+gives $T\le n\sum_{i,j}g_{ij}^2$. Apply this to $g_{ij}=1_S(i,j)-R/V$ for
+$i\ne j$. Here $x_i=r_i-R/n$, $y_j=c_j-R/n$ and $\sum g_{ij}^2=R-R^2/V$, and
+rearranging gives
+\[
+ \lvert\bdE S\rvert\ge\frac{mR(V-R)}{V}.
+\]
+For $m+2\le R\le V/2$ this is smallest at $R=m+2$, where it equals
+$m^2(m+2)/(m+1)=m(m+1)-m/(m+1)$. The boundary is an integer, so it is at
+least $m(m+1)$.
+\end{proof}
+
+\subsection{Induction on the word length}
+
+\begin{proof}[Proof of Proposition~\ref{prop:half-volume} for $k\ge3$]
+Induct on $k$. If $R\le(k-1)m$, then~\eqref{eq:degree-bound} is at least
+$(m+1)(k-1)m$ on the whole interval $m+1\le R\le(k-1)m$. So let
+$R>(k-1)m$, whence $R\ge 2m+1$.
+
+Put $n'=n-1$ and $N'=(n')_{k-1}$. Slice $S$ by the first symbol $s$ and delete
+it, obtaining sets $Q_s$ of size $q_s$ in copies of $A(n',k-1)$, each with
+$N'$ vertices and slack $m$. Call a slice \emph{heavy} if $N'-q_s\le m$,
+\emph{light} if $q_s\le m$, and \emph{middle} otherwise; these classes are
+disjoint. Let $a,b,d$ be the numbers of heavy, middle and light slices, so
+$a+b+d=n$. Then
+\begin{itemize}
+\item a middle slice has $\lvert\bdE Q_s\rvert\ge(m+1)(k-2)m$, by induction
+applied to $Q_s$ or to its complement;
+\item a light slice has $\lvert\bdE Q_s\rvert\ge q_s((k-2)m+1)\ge q_s$,
+by~\eqref{eq:degree-bound};
+\item a heavy slice has $\lvert\bdE Q_s\rvert\ge N'-q_s$,
+by~\eqref{eq:degree-bound} applied to its complement.
+\end{itemize}
+The boundary of $S$ consists of these boundaries and of the cross edges,
+which change the first symbol. We need two bounds for the cross edges. First,
+fix a slice $t$. A line in the first coordinate that meets $S$ in $c\ge1$
+words, one of them in slice $t$, has $c(m+1-c)$ cross boundary edges and
+$c-1$ words of $S$ outside slice $t$. Since $c(m+1-c)+(c-1)\ge m$, summing
+over these lines gives
+\begin{equation}
+\label{eq:one-slice}
+ m\,q_t\le(\text{cross boundary edges})+\sum_{s\ne t}q_s .
+\end{equation}
+Second, let $s\ne t$. There are $(n'-1)_{k-1}$ tails that avoid both symbols,
+and each gives an edge between slice $s$ and slice $t$. Hence the number of
+boundary edges from $S$ in slice $s$ to the complement in slice $t$ is at
+least
+\begin{equation}
+\label{eq:matching}
+ (n'-1)_{k-1}-(N'-q_s)-q_t .
+\end{equation}
+
+Note that $a\le n'-1$: if $a\ge n'$, then $n'(N'-m)\le R\le nN'/2$, which is
+false because $N'\ge n'(n'-1)$. Six cases remain. Write
+$Z=(m+1)(k-1)m=(m+1)(k-2)m+(m+1)m$.
+\begin{enumerate}
+\item $b\ge2$. Two middle slices give $2(m+1)(k-2)m\ge Z$.
+\item $b=1$, $a=0$. Let $t$ be the middle slice. The light slices
+contribute at least $\sum_{s\ne t}q_s$ and, by~\eqref{eq:one-slice}, the cross
+edges at least $mq_t-\sum_{s\ne t}q_s$, so the total is at least
+$(m+1)(k-2)m+mq_t\ge Z$.
+\item $b=1$, $a\ge1$. Then $d\ge1$. Add the middle slice, one heavy slice
+$s$, one light slice $t$ and~\eqref{eq:matching}: the total is at least
+$(m+1)(k-2)m+(n'-1)_{k-1}$, and $(n'-1)_{k-1}\ge(m+1)m$.
+\item $b=0$, $a=1$. Let $t$ be the heavy slice. By~\eqref{eq:one-slice} and
+the light slices the total is at least $mq_t$, and
+$q_t\ge N'-m\ge(m+1)(k-1)$.
+\item $b=0$, $a\ge2$. Then $d\ge2$. Take two heavy and two light slices and
+apply~\eqref{eq:matching} to two disjoint pairs. The total is at least
+$2(n'-1)_{k-1}\ge Z$.
+\item $b=0$, $a=0$. All slices are light, so the total is at least
+$R((k-2)m+1)\ge(2m+1)((k-2)m+1)\ge Z$.\qedhere
+\end{enumerate}
+\end{proof}
+
+Theorem~\ref{thm:edge-zero} is machine-checked, as
+\texttt{zero\_slack\_edge\_connectivity}.

@@ -71,7 +71,9 @@ arrangement graph $A(n,k)$. A fiber-count identity separates their difference
 into collision and line-dispersion terms, and an incidence bound controls
 collisions through the projection sum. These results yield a linear-slack
 component-size cap, restricted-connectivity formulas, and a sharper threshold
-for $g$-extra connectivity. We also give computer-assisted edge-connectivity
+for $g$-extra connectivity. For edge cuts we determine the $h$-extra and
+$h$-restricted connectivities for all $h\le n-k$, with no large-slack
+hypothesis. We also give computer-assisted edge-connectivity
 plateaus for $A(n,3)$ at small slack; computational results are identified
 separately from general theorems.
 \end{abstract}
@@ -224,6 +226,7 @@ This is the linear-slack size-cap theorem proved in the companion manuscript
 used repeatedly in the restricted-connectivity arguments below.
 
 \input{sections/sharp-gap}
+\input{sections/edge-zero-slack}
 \input{sections/restricted}
 \input{sections/collision-refinement}
 \input{sections/stability}
@@ -258,7 +261,9 @@ Fiber-square moment identity & \texttt{Claims} \\
 Collision-volume inequality & \texttt{CollisionVolume} \\
 Linear-slack size cap & \texttt{LinearSlackCap} \\
 Sharp root-gap theorem & \texttt{RestrictedSharpGap} \\
+Zero-slack edge connectivity & \texttt{EdgeZeroSlackCuts} \\
 Restricted vertex and edge connectivity & \texttt{RestrictedKappa}, \texttt{RestrictedLambda} \\
+Extra-connectivity sandwich & \texttt{ExtraThreshold} \\
 Edge--vertex stability and line decomposition & \texttt{EdgeVertexStability} \\
 Square-collision and wedge bounds & \texttt{SquareCollisions} \\
 \bottomrule

@@ -16,22 +16,15 @@ $m\ge\max\{10B,\,\lceil Q_B(4k-3)/(k-2)\rceil\}$, then
 \[
  \kappa^{(h)}(A(n,k))=(m+1)B-k(h+1)=(h+1)(k-1)m+m-h.
 \]
-If $m\ge\max\{10k(h+1),\,2Q_{k(h+1)}\}$, then
-\[
- \lambda^{(h)}(A(n,k))=(h+1)(km-h).
-\]
-Under both hypotheses, $\lambda^{(h)}-\kappa^{(h)}=h(m-h)$.
+Since
+$h\le m$ here, Theorem~\ref{thm:edge-zero} gives
+$\lambda^{(h)}-\kappa^{(h)}=h(m-h)$.
 \end{theorem}
 
-The edge statement includes $h=0,1$ as well as $h\ge2$; the vertex statement
-in the theorem is stated for $h\ge2$.
-
 \begin{proof}
-\emph{Upper bounds.} Let $C$ be $h+1$ words of a line in coordinate $p$, a
+\emph{Upper bound.} Let $C$ be $h+1$ words of a line in coordinate $p$, a
 clique. A word off that line is adjacent to at most one member of $C$, so
-$\lvert\bdV C\rvert=(m-h)+(h+1)(k-1)m$ and
-$\lvert\bdE C\rvert=(h+1)(km-h)$. Removing $\bdE C$ leaves every word outside
-$C$ with degree at least $km-(h+1)\ge h$. For the vertex cut, take
+$\lvert\bdV C\rvert=(m-h)+(h+1)(k-1)m$. Take
 $v\notin C\cup\bdV C$, let $w$ be the common word of $C$ off $p$, and let $d$
 count the coordinates $q\ne p$ with $v_q\ne w_q$. A neighbor of $v$ in $\bdV C$
 differs from $w$ in at most one coordinate off $p$. So there is none if
@@ -64,26 +57,17 @@ $(m+1)(B+g)-Q_B(B+g+1)$, where $g=(k-2)(h-1)$. The threshold implies
 $mg\ge Q_B(B+g+1)$, so this is at least $(m+1)B$ and hence exceeds the
 target. Here $B+g+1=(2k-3)h+3\le(4k-3)(h-1)$, which explains the threshold.
 
-\emph{Edge lower bound.} Let $F$ be an $h$-restricted edge cut with
-$\lvert F\rvert\le(h+1)(km-h)$ and $C$ a component with at most half the
-vertices. Each vertex of $\bdV C$ receives an edge of $\bdE C\subseteq F$, so
-$\lvert\bdV C\rvert\le\lvert F\rvert<(m+1)k(h+1)$ and
-$R=\lvert C\rvert\le Q_{k(h+1)}\le m/2$. A vertex of $C$ has at most $R-1$
-neighbors in $C$, so $\lvert\bdE C\rvert\ge R(km-R+1)$. This increases for
-$R\le km/2$, and $R\ge h+1$ gives $\lvert\bdE C\rvert\ge(h+1)(km-h)$.
 \end{proof}
 
-The edge lower bound uses only $\lvert C\rvert\ge h+1$, so under the same slack
-the $g$-extra edge connectivity is $\lambda_g=(g+1)(km-g)$. For vertex
+For vertex
 restricted connectivity, Cheng, Qiu, and Shen give a general-$h$ clique upper
 bound and an asymptotic lower bound, with exactness for $h\le2$
 \cite{cheng2017restrictedconnectivity}; exact small-$h$ formulas are also
 recorded by Zhou and Xu~\cite{zhou2011conditional}. Zhu, Zeng, Li, and Ma treat
 $\lambda^{(1)}$ and $\lambda^{(2)}$ without a large-slack hypothesis
 \cite{zhu2022restrictededge}. Their quoted star-graph formula
-$\lambda^{(h)}=(h+1)!\,(n-h-1)$ concerns $A(n,n-1)$, where $m=n-k=1$; in the
-range $0\le h\le m$ considered by the theorem, this gives only $h=0,1$ and
-does not establish whether large slack is needed for $h\ge2$. The thresholds
+$\lambda^{(h)}=(h+1)!\,(n-h-1)$ concerns $A(n,n-1)$, where $m=n-k=1$; this
+agrees with Theorem~\ref{thm:edge-zero} for $h=0,1$. The vertex thresholds
 are not claimed sharp. The case $k=2$ is already
 determined by Li, Zeng, and Xu~\cite{li2022notereliability}: for
 $0\le h\le n-2$,
@@ -95,7 +79,7 @@ $0\le h\le n-2$,
  \end{cases}
 \]
 The remaining problem is lowering the sufficient slack for the $k\ge3$
-formula, not extending it to $k=2$. In these bounds, $Q_B$ may be replaced by
+vertex formula, not extending it to $k=2$. In these bounds, $Q_B$ may be replaced by
 any valid integer upper bound from the linear-slack size-cap inequality.
 
 \subsection{A sharper threshold for extra connectivity}
@@ -112,7 +96,7 @@ $U(S)$ over $R$-sets $S$. If $m\ge\max\{10B,\,Q_B,\,(g+1)(k+1)\}$, then
 \end{corollary}
 
 \begin{proof}
-The upper bound holds for $m\ge(g+1)(k+1)$ by the companion manuscript. For
+The upper bound holds for $m\ge(g+1)(k+1)$ by~\cite{jaroch2026generaltheory}. For
 the lower bound, let $F$ be a
 $g$-extra vertex cut with $\lvert F\rvert<(m+1)B-Q_BB$ and $C$ a component with
 at most half the vertices. Then $g+1\le R=\lvert C\rvert\le Q_B$ by
@@ -125,9 +109,9 @@ $R\le m$, Proposition~\ref{prop:collision-volume} gives
 contradicting $\bdV C\subseteq F$.
 \end{proof}
 
-The companion bound has error $\lfloor B^2/4\rfloor B$ and needs $m\ge B^2$.
+The bound of~\cite{jaroch2026generaltheory} has error $\lfloor B^2/4\rfloor B$ and needs $m\ge B^2$.
 The threshold here grows like $B^{k/(k-1)}$, which is smaller for large $B$;
-when both apply, the smaller error term should be taken. This corollary is not
+when both apply, the smaller error term should be taken. This corollary is
 machine-checked.
 
 For small $g$ exact values are known without a large-slack hypothesis. Xu, Lin,

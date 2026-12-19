@@ -13,6 +13,7 @@ import Arrangement.ShiftCompression
 import Arrangement.IncidenceFactorization
 import Arrangement.EdgeVertexBridge
 import Arrangement.EdgeZeroSlackCuts
+import Arrangement.ExtraThreshold
 import Arrangement.EdgeFiberMoments
 import Arrangement.EdgeVertexStability
 import Arrangement.RestrictedKappa
@@ -408,6 +409,7 @@ assert_no_sorry Arrangement.LinearSlack.sharp_root_gap
 assert_no_sorry Arrangement.LinearSlack.restricted_nbr_card_ge_sharp
 assert_no_sorry Arrangement.LinearSlack.restricted_vertex_connectivity
 assert_no_sorry Arrangement.LinearSlack.restricted_edge_connectivity
+assert_no_sorry Arrangement.LinearSlack.kappa_sigma_sandwich
 assert_no_sorry Arrangement.EdgeConnectivity.zero_slack_edge_connectivity
 assert_no_sorry Arrangement.LinearSlack.size_cap_two
 assert_no_sorry Arrangement.LinearSlack.size_cap
