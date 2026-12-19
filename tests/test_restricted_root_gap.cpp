@@ -1,5 +1,5 @@
 // Exact minimum of U over two non-adjacent words of A(n,k), each given h
-// neighbours.  U is monotone, so this is the least U of a set of minimum degree
+// neighbors.  U is monotone, so this is the least U of a set of minimum degree
 // at least h that is not a clique.
 #include <algorithm>
 #include <cstdint>
@@ -74,7 +74,7 @@ class Roots {
     std::map<std::vector<int>, int> ids_;
 };
 
-// The distinct root sets of {centre} plus h of its neighbours, avoiding
+// The distinct root sets of {center} plus h of its neighbors, avoiding
 // `other`.
 std::vector<Bits> stars(Roots &roots, const Word &centre, const Word &other,
                         const int n, const int h, const std::size_t words) {

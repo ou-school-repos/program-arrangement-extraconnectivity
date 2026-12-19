@@ -49,3 +49,13 @@ $X$.
 So if the two boundaries differ by $\Delta$, at most $\Delta/(N-2)$ occupied
 lines are neither singletons nor full, and at most $\Delta$ exterior words have
 multiplicity above one. Both inequalities are formalized and audited in Lean.
+
+There is also an exact small-gap consequence. If $N\ge3$ and
+$|\bdE S|<|\bdV S|+N-2$, then no occupied line is partial: every occupied
+line is either a singleton or full. Therefore $S$ is the union of its full
+coordinate lines and a remainder containing no two words on a coordinate
+line. Indeed, any two remainder words on one line would make that line either
+full, putting them in the first part, or partial, which the gap inequality
+forbids. The no-partial-lines criterion, line-size dichotomy, and resulting
+full-lines-plus-independent-set decomposition are machine-checked in
+\texttt{Arrangement.EdgeVertexStability}.

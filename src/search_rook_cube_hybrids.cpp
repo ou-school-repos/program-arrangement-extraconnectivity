@@ -1,6 +1,6 @@
 // greedy.cpp — structured witness search: seed with a partial rook-star (a
 // arms) and/or a binary cube core (dimension c), then grow greedily to R
-// vertices, each step adding the set-neighbour that minimises the directly
+// vertices, each step adding the set-neighbor that minimizes the directly
 // counted external boundary. Reports any set beating the embedded Hamming ball.
 // Usage: ./greedy R k m
 #include <bits/stdc++.h>

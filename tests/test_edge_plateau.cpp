@@ -16,9 +16,11 @@
 #include <cstddef>
 #include <cstdlib>
 #include <iostream>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <set>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -35,8 +37,12 @@ Arrangement build(const int m) {
     const auto all = graph.vertices();
     const std::vector<arrangement::finite::Word> words(all.begin(), all.end());
     std::map<arrangement::finite::Word, int> id;
-    for (const auto &word : words)
-        id.emplace(word, static_cast<int>(id.size()));
+    int next_id = 0;
+    std::transform(words.begin(), words.end(), std::inserter(id, id.end()),
+                   [&next_id](const arrangement::finite::Word &word) {
+                       return std::pair<const arrangement::finite::Word, int>{
+                           word, next_id++};
+                   });
     Arrangement out;
     out.size = words.size();
     for (const auto &word : words) {
@@ -137,8 +143,14 @@ bool rises_into_plateau(const int m, const long long plateau) {
     const auto metrics = arrangement::finite::edge_metrics(graph, set);
     const Arrangement g = build(m);
     std::map<arrangement::finite::Word, int> id;
-    for (const auto &word : graph.vertices())
-        id.emplace(word, static_cast<int>(id.size()));
+    const auto vertices = graph.vertices();
+    int next_id = 0;
+    std::transform(vertices.begin(), vertices.end(),
+                   std::inserter(id, id.end()),
+                   [&next_id](const arrangement::finite::Word &word) {
+                       return std::pair<const arrangement::finite::Word, int>{
+                           word, next_id++};
+                   });
     std::vector<char> inside(g.size, 0);
     for (const auto &word : set.words())
         inside[static_cast<std::size_t>(id.at(word))] = 1;

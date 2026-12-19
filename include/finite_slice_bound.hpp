@@ -8,7 +8,7 @@
 //   |N(S)| = (n-2)P - R + sum_s |B_s(Q_s) \ P|.           Lean: slice_identity
 // Each |B_s(Q_s)| >= Phi_{n-1,2}(q_s), a word of P \ Q_s lies in at most
 // c_s <= P - q_s of these boundaries, and sum_s c_s <= (n-2)P - R.
-// Minimising over P and the slice sizes gives a bound that needs no scan of
+// Minimizing over P and the slice sizes gives a bound that needs no scan of
 // A(n,3).
 
 #include <algorithm>
@@ -120,7 +120,7 @@ namespace arrangement::finite {
 
 // Sharper form of slice_bound_three. Write A_s, B_s for the two coordinate
 // projections of Q_s (sizes a, b). In A(n-1,2) the set Q_s together with its
-// neighbourhood is exactly the words with first symbol in A_s or second in
+// neighborhood is exactly the words with first symbol in A_s or second in
 // B_s. Hence
 //   |B_s(Q_s)| >= (n-2)(a+b) - q - ab + max(0, a+b-(n-1)),
 // and, if the union of all slices has projections of sizes alpha and beta,

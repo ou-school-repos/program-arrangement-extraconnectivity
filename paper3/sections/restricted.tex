@@ -30,10 +30,10 @@ $\lvert\bdV C\rvert=(m-h)+(h+1)(k-1)m$ and
 $\lvert\bdE C\rvert=(h+1)(km-h)$. Removing $\bdE C$ leaves every word outside
 $C$ with degree at least $km-(h+1)\ge h$. For the vertex cut, take
 $v\notin C\cup\bdV C$, let $w$ be the common word of $C$ off $p$, and let $d$
-count the coordinates $q\ne p$ with $v_q\ne w_q$. A neighbour of $v$ in $\bdV C$
+count the coordinates $q\ne p$ with $v_q\ne w_q$. A neighbor of $v$ in $\bdV C$
 differs from $w$ in at most one coordinate off $p$. So there is none if
 $d\ge3$, and at most two if $d=2$. If $d=1$, then $v_p$ is not a $p$-th symbol of
-$C$, and such neighbours arise by moving coordinate $p$ to one of those $h+1$
+$C$, and such neighbors arise by moving coordinate $p$ to one of those $h+1$
 symbols, or by moving to the line itself: at most $h+2$. The case $d=0$ puts
 $v$ in $C\cup\bdV C$. So $v$ keeps degree at least $km-(h+2)\ge h$, words of $C$
 keep degree $h$, and words outside $C\cup\bdV C$ exist.
@@ -41,7 +41,7 @@ keep degree $h$, and words outside $C\cup\bdV C$ exist.
 \emph{Vertex lower bound.} Let $F$ be an $h$-restricted vertex cut with
 $\lvert F\rvert\le(m+1)B-k(h+1)$ and $C$ a component of $G-F$ with at most half
 the vertices. Then $\bdV C\subseteq F$, so $h+1\le R=\lvert C\rvert\le Q_B$. Fix
-$x\in C$ and its neighbours $N$ in $C$. In coordinate $p$, $x$ and the members
+$x\in C$ and its neighbors $N$ in $C$. In coordinate $p$, $x$ and the members
 of $N$ agreeing with $x$ at $p$ have distinct deleted words, so
 $U(C)\ge k+(k-1)\lvert N\rvert\ge B$.
 
@@ -66,7 +66,7 @@ $\lvert F\rvert\le(h+1)(km-h)$ and $C$ a component with at most half the
 vertices. Each vertex of $\bdV C$ receives an edge of $\bdE C\subseteq F$, so
 $\lvert\bdV C\rvert\le\lvert F\rvert<(m+1)k(h+1)$ and
 $R=\lvert C\rvert\le Q_{k(h+1)}\le m/2$. A vertex of $C$ has at most $R-1$
-neighbours in $C$, so $\lvert\bdE C\rvert\ge R(km-R+1)$. This increases for
+neighbors in $C$, so $\lvert\bdE C\rvert\ge R(km-R+1)$. This increases for
 $R\le km/2$, and $R\ge h+1$ gives $\lvert\bdE C\rvert\ge(h+1)(km-h)$.
 \end{proof}
 

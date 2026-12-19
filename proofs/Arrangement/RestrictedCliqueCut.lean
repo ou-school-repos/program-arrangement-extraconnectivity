@@ -3,7 +3,7 @@ import Arrangement.RestrictedConnectivity
 /-!
 # The clique cut attaining the restricted vertex bound
 
-`h + 1` words on one coordinate line form a clique whose neighbourhood is an
+`h + 1` words on one coordinate line form a clique whose neighborhood is an
 `h`-restricted vertex cut of size `(m+1)B - k(h+1)`, where `B = k + (k-1)h`.
 -/
 
@@ -20,7 +20,7 @@ private lemma unique_roots_singleton (v : ArrVertex n k) (p : Fin k) :
   unfold unique_roots
   rw [Finset.image_singleton, Finset.card_singleton]
 
-/-- Every vertex of `A(n,k)` has `k(n-k)` neighbours. -/
+/-- Every vertex of `A(n,k)` has `k(n-k)` neighbors. -/
 lemma card_nbr_singleton (v : ArrVertex n k) (hnk : k ≤ n) :
     (nbr {v}).card = k * (n - k) := by
   classical
@@ -35,7 +35,7 @@ lemma card_nbr_singleton (v : ArrVertex n k) (hnk : k ≤ n) :
   exact hid
 
 /-- Two vertices that are neither equal nor adjacent have at most `2` common
-neighbours. -/
+neighbors. -/
 lemma card_common_nbrs_le (v c : ArrVertex n k) (hne : v ≠ c) (hna : ¬ arr_adjacent v c) :
     (Finset.univ.filter (fun z => arr_adjacent v z ∧ arr_adjacent c z)).card ≤ 2 := by
   classical
@@ -50,7 +50,7 @@ lemma card_common_nbrs_le (v c : ArrVertex n k) (hne : v ≠ c) (hna : ¬ arr_ad
     rw [Finset.card_eq_zero.mp h0] at this
     simp at this
   have hD1 : D.card ≠ 1 := fun h1 => hna h1
-  -- Each common neighbour changes exactly the coordinates `p`, `q` of `D`.
+  -- Each common neighbor changes exactly the coordinates `p`, `q` of `D`.
   have key : ∀ z, arr_adjacent v z → arr_adjacent c z → D.card = 2 ∧
       ∃ p ∈ D, (∀ r, r ≠ p → z.val r = v.val r) ∧ z.val p = c.val p := by
     intro z hvz hcz

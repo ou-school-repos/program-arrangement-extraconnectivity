@@ -17,9 +17,9 @@
 //   Hybrid  : Q_d x partial-star_{k-d} on disjoint symbol pools.
 //   Coset   : freeze k-r coordinates, free r (finite_families.hpp).
 //   HarperBall : thickened Hamming balls with a common low-symbol pool.
-//   Complement : V minus (T and its neighbourhood) for any candidate T; since
+//   Complement : V minus (T and its neighborhood) for any candidate T; since
 //             N(V - T - N(T)) is contained in N(T), it is at least as good as
-//             T. Added by the consumer (needs the neighbourhood), not
+//             T. Added by the consumer (needs the neighborhood), not
 //             enumerated here.
 
 #include "finite_alphabet.hpp"
@@ -238,7 +238,7 @@ void emit_boxes(const Graph &graph, const int max_r, Sink &sink) {
                              std::tie(rhs.rank, rhs.word);
                   });
         // Prefixes in rank-sum order, then in cube order: neither family of
-        // prefixes contains the other's minimisers.
+        // prefixes contains the other's minimizers.
         const auto emit = [&]() {
             std::vector<Word> words;
             for (const auto &entry : ordered) {
@@ -451,7 +451,7 @@ void emit_folded_boxes(const Graph &graph, const int max_r, Sink &sink) {
 
 // Breadth-first prefixes of each coset family (the sub-arrangement A(m+r, r)
 // with k-r coordinates frozen).  Adjacency is "differ in one coordinate"; the
-// BFS from the first word visits neighbours in lexicographic order, so in a
+// BFS from the first word visits neighbors in lexicographic order, so in a
 // 6-cycle it yields the 5-path that attains A(5,4)'s exact R=5 profile.
 template <class Sink>
 void emit_coset_prefixes(const Graph &graph, const int max_r, Sink &sink) {
@@ -648,7 +648,7 @@ void visit_stacked_young_downsets(const int requested_side, const int max_r,
     extend(extend, 0, full);
 }
 
-// V minus (T and its external neighbourhood).  Every neighbour of the result
+// V minus (T and its external neighborhood).  Every neighbor of the result
 // lies in N(T), so |N(closure)| <= |N(T)|: a candidate T of size R and boundary
 // b yields a candidate of size |V| - R - b with boundary at most b.
 [[nodiscard]] inline std::vector<Word>

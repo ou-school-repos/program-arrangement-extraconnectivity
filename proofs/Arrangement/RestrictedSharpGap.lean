@@ -43,7 +43,7 @@ private lemma star_near {x : ArrVertex n k} {N : Finset (ArrVertex n k)}
   · simp [diff]
   · exact le_of_eq (hN z hz)
 
-/-- The closed star of `x` with neighbours `N` has `k + (k-1)|N|` roots. -/
+/-- The closed star of `x` with neighbors `N` has `k + (k-1)|N|` roots. -/
 private lemma sum_card_starRoots (x : ArrVertex n k) (N : Finset (ArrVertex n k))
     (hN : ∀ z ∈ N, arr_adjacent x z) :
     ∑ p : Fin k, (starRoots x N p).card = k + N.card * (k - 1) := by

@@ -313,6 +313,39 @@ theorem edge_vertex_stability {n k : ℕ} (V : Finset (ArrVertex n k))
       (Arrangement.Incidence.edgeBoundary V).card :=
   Arrangement.Incidence.stability V hnk
 
+/-- Small edge--vertex gap rules out partial coordinate lines entirely. -/
+theorem no_partial_lines_of_small_gap {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n)
+    (hgap : (Arrangement.Incidence.edgeBoundary V).card <
+      external_neighbors V + (n - k - 1)) :
+    ∀ p : Fin k, Arrangement.Incidence.partialLines V p = ∅ :=
+  Arrangement.Incidence.no_partial_lines_of_small_gap V hnk hgap
+
+/-- If partial lines are absent, each occupied line is a singleton or full. -/
+theorem occupied_line_singleton_or_full {n k : ℕ}
+    (V : Finset (ArrVertex n k)) (hnk : k ≤ n)
+    (hno : ∀ p : Fin k, Arrangement.Incidence.partialLines V p = ∅)
+    {p : Fin k} {r : {x : Fin k // x ≠ p} → Fin n}
+    (hr : r ∈ Arrangement.rootsAt V p) :
+    Arrangement.Incidence.lineSize V p r = 1 ∨
+      Arrangement.Incidence.lineSize V p r = n - k + 1 :=
+  Arrangement.Incidence.occupied_line_singleton_or_full V hnk
+    hno hr
+
+/-- Exact full-line plus independent-set decomposition when there are no
+partial occupied lines. -/
+theorem full_lines_independent_remainder {n k : ℕ}
+    (V : Finset (ArrVertex n k)) (hnk : k ≤ n)
+    (hno : ∀ p : Fin k, Arrangement.Incidence.partialLines V p = ∅) :
+    Disjoint (Arrangement.Incidence.fullLineVertices V)
+        (Arrangement.Incidence.lineRemainder V) ∧
+      V = Arrangement.Incidence.fullLineVertices V ∪
+        Arrangement.Incidence.lineRemainder V ∧
+      ∀ x ∈ Arrangement.Incidence.lineRemainder V,
+        ∀ y ∈ Arrangement.Incidence.lineRemainder V,
+          x ≠ y → ¬ arr_adjacent x y :=
+  Arrangement.Incidence.full_lines_independent_remainder V hnk hno
+
 /-- **Sharp root gap for restricted connectivity.** A non-clique set of
 minimum degree at least `h ≥ 2` has the stated projection excess. -/
 theorem restricted_min_degree_sharp_root_gap {n k : ℕ}

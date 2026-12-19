@@ -51,7 +51,7 @@ private lemma card_edgeBoundary_compl (C : Finset (ArrVertex n k)) :
     exact ⟨e.swap, Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨h2, h1⟩, adj_symm hadj⟩,
       Prod.swap_swap e⟩
 
-/-- The inner and outer neighbours of `x` with respect to `C` number `k(n-k)`. -/
+/-- The inner and outer neighbors of `x` with respect to `C` number `k(n-k)`. -/
 private lemma card_inner_add_outer (C : Finset (ArrVertex n k)) (x : ArrVertex n k)
     (hnk : k ≤ n) :
     (C.filter (fun z => arr_adjacent x z)).card +

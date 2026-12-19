@@ -4,7 +4,7 @@
 // big-slice slack x.  Allocating f_i in [0,S] incidences gives
 //   res_i(f)  = max(0, phi - min(S-f, qcap))
 //   use_i(f)  = min(x, max(0, min(phi, S-f) - qcap))
-// The DP in a105_stage_ablation.cpp minimises  sum res_i - min(B, sum use_i)
+// The DP in a105_stage_ablation.cpp minimizes  sum res_i - min(B, sum use_i)
 // over allocations with sum f_i = T.  The claimed closed form is
 //   R0 + max(0, T-Z-U0) - min(B, max(0, U0 - max(0, T-Z)))
 // with A=min(phi,qcap+x), M=min(phi,qcap), z=S-min(S,A), u=min(S,A)-min(S,M),

@@ -114,7 +114,8 @@ $(SCRIPT_BINS): bin/%: scripts/%.cpp
 TEST_BINS := bin/test_star_sweep_checkpoint \
 	bin/test_validate_extra_cut_checkpoint bin/test_pattern_catalogue \
 	bin/test_finite_alphabet bin/test_rooted_shadow bin/test_model_agreement bin/test_closed_forms \
-	bin/test_arrangement_core bin/test_envelope_sweep bin/test_restricted_root_gap bin/test_edge_plateau
+	bin/test_arrangement_core bin/test_envelope_sweep bin/test_restricted_root_gap bin/test_edge_plateau \
+	bin/test_shadow_hull
 bin/test_star_sweep_checkpoint: CXXFLAGS += -fopenmp
 bin/test_validate_extra_cut_checkpoint: CXXFLAGS += -fopenmp
 $(TEST_BINS): bin/test_%: tests/test_%.cpp
@@ -200,6 +201,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	./bin/test_arrangement_core
 	./bin/test_restricted_root_gap
 	./bin/test_edge_plateau
+	./bin/test_shadow_hull
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -20,9 +20,9 @@
 // `star` / `coset` build the closed-form candidate families, compare the brute
 // force boundary with the closed form, and exit nonzero on a mismatch.
 //
-// `common-neighbors` reports the maximum number of common neighbours of two
+// `common-neighbors` reports the maximum number of common neighbors of two
 // distinct vertices (any roots, both roots avoiding symbol 0, and counting
-// only common neighbours that avoid symbol 0).
+// only common neighbors that avoid symbol 0).
 //
 // `s11-projection` checks, over all subsets up to max_r, that whenever no word
 // contains both a and b, the one-way shift never increases the root count U(S).
@@ -1422,6 +1422,36 @@ int run_s11_projection(const int n, const int k, const int max_r) {
 } // namespace
 
 // Exact edge profile Theta, lambda_h and lambda^(h) on a small A(n,k).
+// Fibers of the Young-subgroup quotient A(n,k) -> {0,1}^k, x_p = 1 iff the
+// symbol in position p is at least j.  Each fiber is A(j,k-i) x A(n-j,i).
+void run_quotient(const int n, const int k, const int j) {
+    if (k < 1 || k > 20 || n <= k || j < 0 || j > n)
+        throw std::invalid_argument("quotient expects 1 <= k < n, 0 <= j <= n");
+    const arrangement::finite::Graph graph(n, k);
+    std::vector<long long> size(std::size_t{1} << k, 0);
+    for (const auto &word : graph.vertices()) {
+        std::size_t x = 0;
+        for (std::size_t p = 0; p < static_cast<std::size_t>(k); ++p)
+            x |= static_cast<std::size_t>(word[p] >= j) << p;
+        ++size[x];
+    }
+    const auto falling = [](const int a, const int b) {
+        long long value = 1;
+        for (int t = 0; t < b; ++t)
+            value *= std::max(a - t, 0);
+        return value;
+    };
+    std::cout << "x weight fiber\n";
+    for (std::size_t x = 0; x < size.size(); ++x) {
+        int weight = 0;
+        for (std::size_t p = 0; p < static_cast<std::size_t>(k); ++p)
+            weight += static_cast<int>((x >> p) & 1U);
+        if (size[x] != falling(j, k - weight) * falling(n - j, weight))
+            throw std::logic_error("quotient fiber size mismatch");
+        std::cout << x << ' ' << weight << ' ' << size[x] << '\n';
+    }
+}
+
 void run_edge_regime(const int n, const int k, const int max_r) {
     const auto res = arrangement::finite::scan_edge_connectivity(n, k, max_r);
     std::cout << "A(" << n << ',' << k << ")\nR Theta\n";
@@ -1567,6 +1597,13 @@ int main(int argc, char **argv) {
             }
             run_edge_regime(std::atoi(argv[2]), std::atoi(argv[3]),
                             std::atoi(argv[4]));
+            return 0;
+        }
+        if (command == "quotient") {
+            if (argc != 5)
+                throw std::invalid_argument("quotient expects n k j");
+            run_quotient(std::atoi(argv[2]), std::atoi(argv[3]),
+                         std::atoi(argv[4]));
             return 0;
         }
         if (command == "restricted") {

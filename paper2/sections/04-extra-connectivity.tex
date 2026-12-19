@@ -53,16 +53,16 @@ in \texttt{KappaRange\allowbreak Closed.lean},
 
 \paragraph{A root gap for minimum-degree constraints.}
 Restricted connectivity asks every surviving vertex to keep at least $h$
-neighbours. For $S\subseteq A(n,k)$ let $U(S)$ be the number of distinct
+neighbors. For $S\subseteq A(n,k)$ let $U(S)$ be the number of distinct
 one-coordinate-deleted words, summed over the coordinates. A clique of order
 $h+1$ has $U=k+(k-1)h$.
 
 \begin{lemma}
 Let $x,y\in S$ be distinct and non-adjacent, and suppose that $x$ has at least
-$h$ neighbours in $S$. Then $U(S)\ge k+(k-1)h+(k-2)$.
+$h$ neighbors in $S$. Then $U(S)\ge k+(k-1)h+(k-2)$.
 \end{lemma}
 \begin{proof}
-Let $N$ be the set of neighbours of $x$ in $S$. In coordinate $p$, the word
+Let $N$ be the set of neighbors of $x$ in $S$. In coordinate $p$, the word
 $x$ and the members of $N$ that agree with $x$ at $p$ have distinct deleted
 words. Each member of $N$ agrees with $x$ in $k-1$ coordinates, so these
 words already contribute $k+(k-1)\lvert N\rvert$. Let $D$ be the set of
@@ -78,7 +78,7 @@ connectivity.
 
 \paragraph{A size cap at linear slack.}
 Here the slack needed does not depend on $k$ or on a component size. Write
-$\partial A$ for the external neighbourhood of a vertex set $A$.
+$\partial A$ for the external neighborhood of a vertex set $A$.
 
 \begin{theorem}[linear-slack size cap]
 Let $k\ge2$ and $A\subseteq V=V(A(m+k,k))$ with $2\lvert A\rvert\le\lvert V\rvert$.
@@ -99,10 +99,10 @@ $m+1\le s\le\tfrac32(m+1)$, so $2F\ge s(2m+2-s)\ge\tfrac34(m+1)^2$, which
 contradicts $10F<(m+1)m$.
 
 Let $k\ge3$, $n=m+k$, and slice $V$ by the last symbol into copies $V_t$ of
-$A(n-1,k-1)$. Put $A_t=A\cap V_t$, let $N_t$ be the neighbourhood of $A_t$
+$A(n-1,k-1)$. Put $A_t=A\cap V_t$, let $N_t$ be the neighborhood of $A_t$
 inside $V_t$, let $B_t=V_t\setminus(A_t\cup N_t)$, and write
 $a_t,f_t,b_t$ for their sizes. Then $\sum_tf_t\le F$. The smaller of $A_t$ and
-$B_t$ has size at most $\lvert V_t\rvert/2$ and neighbourhood inside $N_t$, so
+$B_t$ has size at most $\lvert V_t\rvert/2$ and neighborhood inside $N_t$, so
 by induction its size $x$ satisfies
 $3(m+1)^{k-1}x^{k-2}\le2^{k-3}f_t^{k-1}$. Consequently $x\le F$, and $x<F$ if
 $F>0$: otherwise $3(m+1)^{k-1}\le 2^{k-3}F\le(m+1)^{k-1}$. Call $t$ heavy if

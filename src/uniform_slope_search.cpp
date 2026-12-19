@@ -1,6 +1,6 @@
 // Local search for counterexamples to a K-uniform slope inequality
 //   2X <= C (R log2(R+1) + D^2),  D = U(W) - sigma_K(R),
-// and for the diagonal ratio X / (R D), maximising both over R-sets of A(n,K).
+// and for the diagonal ratio X / (R D), maximizing both over R-sets of A(n,K).
 // Build: g++ -O2 -std=c++17 -o uniform_slope_search
 // src/uniform_slope_search.cpp Usage: uniform_slope_search ITERS [SEED]
 #include <algorithm>
@@ -140,7 +140,7 @@ int main(int argc, char **argv) {
                                 j = static_cast<int>(rng() % R),
                                 p = static_cast<int>(rng() % K);
                             W v = T[j];
-                            // a neighbour of another point; symbols may be
+                            // a neighbor of another point; symbols may be
                             // shared between coordinates
                             v[p] = rng() % 4 ? sym(p) : T[rng() % R][rng() % K];
                             if (rng() % 2) {

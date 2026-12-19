@@ -1,8 +1,8 @@
-// Exhaustive distance-two-connected pattern catalogue up to row, coordinate,
+// Exhaustive distance-two-connected pattern catalog up to row, coordinate,
 // and global-symbol relabelling.  Patterns are stored as small injective word
 // matrices; nauty canonicalizes their four-partite incidence graphs.
 //
-// Usage: ./d2_pattern_catalogue R [--max-states N] [--all-patterns PATH]
+// Usage: ./d2_pattern_catalog R [--max-states N] [--all-patterns PATH]
 //
 // The output signatures use active-coordinate defect
 //   D_a = R*p - sum_i |projection_i(S)|,

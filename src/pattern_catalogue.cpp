@@ -1,4 +1,4 @@
-// pattern_catalogue.cpp — catalogue of connected R-vertex patterns in
+// pattern_catalog.cpp — catalog of connected R-vertex patterns in
 // arrangement graphs.
 //
 // Host graph A(N,K) with K = R-1, N = 2R-2 contains every connected R-vertex
@@ -12,7 +12,7 @@
 // Prediction for any A(n,k):  Phi_conn(R) = min over signatures with p<=k,
 // s_a-p<=n-k of
 //   (Rk - D)(n-k) - D - X.
-// Usage: ./pattern_catalogue R [n k]...   (prints signatures, then predictions)
+// Usage: ./pattern_catalog R [n k]...   (prints signatures, then predictions)
 #include <bits/stdc++.h>
 using namespace std;
 int R, K, N, NV;

@@ -1,5 +1,5 @@
 // Do partial stars beat the binary Hamming ball in A(n,k)?  S = the vertex
-// v0 = (0..k-1) plus j of its k(n-k) neighbours.  N(S) is a g-extra cut for
+// v0 = (0..k-1) plus j of its k(n-k) neighbors.  N(S) is a g-extra cut for
 // g <= j when every component of A(n,k) - N[S] has > g points (S itself has
 // j+1).  The conjectured value is kappa_g = min_{g+1<=r<=2^d} H(r),
 // d = min(k,n-k), so a cut below that minimum refutes it.

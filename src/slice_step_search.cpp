@@ -399,7 +399,7 @@ static void stars(int K, int R, Best &best) {
     best.add(S, score(S));
 }
 // Lopsided sets: R-1 points of a box plus one point with a new symbol in
-// coordinate 0, the rest of its word chosen greedily to maximise the score.
+// coordinate 0, the rest of its word chosen greedily to maximize the score.
 static void lopsided(int K, int R, std::mt19937 &rng, Best &best) {
     auto draw = [&rng]() { return rng(); };
     for (int b = 2; b <= 3; b++) {

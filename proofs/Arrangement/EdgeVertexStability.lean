@@ -123,4 +123,112 @@ theorem stability (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
   have h2 := card_collided_le_cross_collisions V
   omega
 
+/-- If the edge--vertex gap is smaller than the cost of one partial line,
+then every occupied line is either a singleton or full. -/
+theorem no_partial_lines_of_small_gap (V : Finset (ArrVertex n k)) (hnk : k ≤ n)
+    (hgap : (edgeBoundary V).card < external_neighbors V + (n - k - 1)) :
+    ∀ p : Fin k, partialLines V p = ∅ := by
+  classical
+  have hcount : (∑ p : Fin k, (partialLines V p).card) = 0 := by
+    by_contra hne
+    have hpos : 1 ≤ ∑ p : Fin k, (partialLines V p).card := by omega
+    have hprod : n - k - 1 ≤ (n - k - 1) *
+        (∑ p : Fin k, (partialLines V p).card) :=
+      by simpa using Nat.mul_le_mul_left (n - k - 1) hpos
+    have hstable := stability V hnk
+    omega
+  intro p
+  apply Finset.card_eq_zero.mp
+  have hone := Finset.single_le_sum (s := Finset.univ)
+    (f := fun q : Fin k => (partialLines V q).card)
+    (fun q _ => Nat.zero_le _) (Finset.mem_univ p)
+  rw [hcount] at hone
+  omega
+
+/-- With no partial occupied lines, every occupied line has size one or the
+full line size `n-k+1`. -/
+theorem occupied_line_singleton_or_full (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n)
+    (hno : ∀ p : Fin k, partialLines V p = ∅)
+    {p : Fin k} {r : {x : Fin k // x ≠ p} → Fin n} (hr : r ∈ rootsAt V p) :
+    lineSize V p r = 1 ∨ lineSize V p r = n - k + 1 := by
+  have ⟨hlo, hhi⟩ := lineSize_bounds V p hnk r hr
+  by_cases hone : lineSize V p r = 1
+  · exact Or.inl hone
+  · right
+    by_contra hfull
+    have hmem : r ∈ partialLines V p := by
+      simp only [partialLines, Finset.mem_filter]
+      exact ⟨hr, by omega⟩
+    rw [hno p] at hmem
+    simp at hmem
+
+/-- Vertices lying on at least one coordinate line that is full in `V`. -/
+def fullLineVertices (V : Finset (ArrVertex n k)) : Finset (ArrVertex n k) :=
+  Finset.univ.filter (fun x => x ∈ V ∧
+    ∃ p : Fin k, lineSize V p (drop_pos x p) = n - k + 1)
+
+/-- The vertices of `V` not lying on a full coordinate line. -/
+def lineRemainder (V : Finset (ArrVertex n k)) : Finset (ArrVertex n k) :=
+  V \ fullLineVertices V
+
+/-- If no occupied line is partial, the remainder after removing all full
+lines is line-independent. Thus `V` is a union of full lines and an independent
+set. -/
+theorem full_lines_independent_remainder (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n) (hno : ∀ p : Fin k, partialLines V p = ∅) :
+    Disjoint (fullLineVertices V) (lineRemainder V) ∧
+      V = fullLineVertices V ∪ lineRemainder V ∧
+      ∀ x ∈ lineRemainder V, ∀ y ∈ lineRemainder V,
+        x ≠ y → ¬ arr_adjacent x y := by
+  classical
+  refine ⟨?_, ?_, ?_⟩
+  · apply Finset.disjoint_left.mpr
+    intro z hz hzR
+    exact (Finset.mem_sdiff.mp hzR).2 hz
+  · have hT : fullLineVertices V ⊆ V := by
+      intro z hz
+      exact (Finset.mem_filter.mp hz).2.1
+    ext z
+    constructor
+    · intro hzV
+      by_cases hzT : z ∈ fullLineVertices V
+      · exact Finset.mem_union.mpr (Or.inl hzT)
+      · exact Finset.mem_union.mpr (Or.inr (Finset.mem_sdiff.mpr ⟨hzV, hzT⟩))
+    · intro hz
+      rcases Finset.mem_union.mp hz with hzT | hzR
+      · exact hT hzT
+      · exact (Finset.mem_sdiff.mp hzR).1
+  · intro x hx y hy hxy hadj
+    have hx' := (Finset.mem_sdiff.mp hx).1
+    have hy' := (Finset.mem_sdiff.mp hy).1
+    have hdiff : (Finset.univ.filter (fun p : Fin k => x.val p ≠ y.val p)).card = 1 := hadj
+    obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hdiff
+    have hoff : ∀ q : Fin k, q ≠ p → x.val q = y.val q := by
+      intro q hqp
+      by_contra hneq
+      have hmem : q ∈ Finset.univ.filter (fun r : Fin k => x.val r ≠ y.val r) :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hneq⟩
+      rw [hp, Finset.mem_singleton] at hmem
+      exact hqp hmem
+    have hroot : drop_pos x p = drop_pos y p := by
+      funext q
+      exact hoff q.1 q.2
+    have hxV : x ∈ V := hx'
+    have hyV : y ∈ V := hy'
+    have hrootmem : drop_pos x p ∈ rootsAt V p :=
+      Finset.mem_image.mpr ⟨x, hxV, rfl⟩
+    have hline : 1 < lineSize V p (drop_pos x p) := by
+      unfold lineSize
+      apply Finset.one_lt_card.mpr
+      refine ⟨x, Finset.mem_filter.mpr ⟨hxV, rfl⟩,
+        y, Finset.mem_filter.mpr ⟨hyV, hroot.symm⟩, hxy⟩
+    have hsize := occupied_line_singleton_or_full V hnk hno hrootmem
+    rcases hsize with hone | hfull
+    · omega
+    · have hxin : x ∈ fullLineVertices V := by
+        apply Finset.mem_filter.mpr
+        exact ⟨Finset.mem_univ _, hxV, p, hfull⟩
+      exact (Finset.mem_sdiff.mp hx).2 hxin
+
 end Arrangement.Incidence

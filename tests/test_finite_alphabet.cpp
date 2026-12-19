@@ -1295,8 +1295,8 @@ void test_edge_witnesses() {
     }
 }
 
-// Root gap (RestrictedRootGap.lean): a vertex x with h neighbours in S plus a
-// non-neighbour forces k+(k-1)h+(k-2) roots.  Exhaustive on A(4,3) sizes <= 5.
+// Root gap (RestrictedRootGap.lean): a vertex x with h neighbors in S plus a
+// non-neighbor forces k+(k-1)h+(k-2) roots.  Exhaustive on A(4,3) sizes <= 5.
 void test_root_gap() {
     const Graph graph(4, 3);
     const auto all = graph.vertices();

@@ -3,7 +3,7 @@ import Arrangement.KappaSizeCap
 /-!
 # Root gap for non-clique sets
 
-`U(K_{h+1}) = k + (k−1)h`.  If `S` has a vertex `x` with at least `h` neighbours
+`U(K_{h+1}) = k + (k−1)h`.  If `S` has a vertex `x` with at least `h` neighbors
 in `S` and also a vertex `y` not adjacent to `x`, then `S` has at least `k − 2`
 more roots than that.
 -/
@@ -41,7 +41,7 @@ theorem root_gap_of_nonadjacent (S : Finset (ArrVertex n k)) (x y : ArrVertex n 
         rw [hC, Finset.filter_eq_empty_iff]
         exact fun p _ hp => h2 hp.2
       simp [this]
-  -- The differing set of a neighbour of `x` is a singleton.
+  -- The differing set of a neighbor of `x` is a singleton.
   have hnb : ∀ z ∈ N, (Finset.univ.filter (fun q : Fin k => x.val q ≠ z.val q)).card = 1 :=
     fun z hz => (Finset.mem_filter.mp hz).2
   have hcoord : ∀ p : Fin k,

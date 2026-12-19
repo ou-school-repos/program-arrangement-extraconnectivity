@@ -1,4 +1,4 @@
-// Evaluate the affine lower envelope of a d2_pattern_catalogue file.
+// Evaluate the affine lower envelope of a d2_pattern_catalog file.
 // Usage: envelope_sweep CATALOGUE R k max_m
 
 #include <algorithm>

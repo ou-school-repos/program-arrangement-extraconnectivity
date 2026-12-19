@@ -18,7 +18,7 @@ open Arrangement Finset
 variable {n k : ℕ}
 
 /-- `F` separates the nonempty set `A` from some other vertex, and every vertex
-outside `F` keeps at least `h` neighbours outside `F`. -/
+outside `F` keeps at least `h` neighbors outside `F`. -/
 def IsRestrictedVertexCut (h : ℕ) (F : Finset (ArrVertex n k)) : Prop :=
   (∃ A : Finset (ArrVertex n k), A.Nonempty ∧ Disjoint A F ∧ nbr A ⊆ F ∧
     (Finset.univ \ (A ∪ F)).Nonempty) ∧

@@ -5,7 +5,7 @@
 // finite_alphabet.hpp.  Each builder returns an actual vertex set, so the
 // closed forms below can be checked against brute-force boundary counts.
 //
-//   partial star : centre (0..K-1) plus a[p] leaves along coordinate p, using
+//   partial star : center (0..K-1) plus a[p] leaves along coordinate p, using
 //                  the free symbols K..n-1 assigned cyclically.
 //                    X(S)   = sum_{p<q} a_p a_q - sum_s C(c_s, 2)
 //                    |dS|   = (m+1)((K-1)R + 1) - K R - X(S),  R = 1 + sum a_p

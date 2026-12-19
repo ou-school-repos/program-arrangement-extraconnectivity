@@ -1,5 +1,5 @@
 // Differential regression test for the optimized and exhaustive pattern
-// catalogues. R=5..6 require PROJ_ANK_ENABLE_VERBOSE_TESTS=1.
+// catalogs. R=5..6 require PROJ_ANK_ENABLE_VERBOSE_TESTS=1.
 
 #include <algorithm>
 #include <cstdint>

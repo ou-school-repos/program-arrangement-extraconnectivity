@@ -18,7 +18,7 @@ open Arrangement Arrangement.ExtraConnectivity Finset
 
 variable {n k : ℕ}
 
-/-- A member of `A` with `d` neighbours in `A` forces `k + (k-1)d` roots. -/
+/-- A member of `A` with `d` neighbors in `A` forces `k + (k-1)d` roots. -/
 lemma degree_root_bound (A : Finset (ArrVertex n k)) (x : ArrVertex n k) (hx : x ∈ A) :
     k + (k - 1) * (A.filter (fun z => arr_adjacent x z)).card ≤ sum_unique_roots A := by
   classical
