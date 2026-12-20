@@ -512,9 +512,10 @@ lemma two_mul_collisions_add_lt {m k B : ℕ} (hk : 2 ≤ k)
 
 set_option maxHeartbeats 800000 in
 theorem restricted_nbr_card_ge_split {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
-    (hm1 : (3 * (j + 3) - 2) * ((j + 3) * (8 * j + 18)) * ((j + 3) + (j + 2) * h) ≤
-      2 * (j + 1) * m)
-    (hm2 : (j + 3) * (j * j + 8 * j + 13) * ((j + 3) + (j + 2) * h) ≤ m)
+    (hm1 : (3 * (j + 3) - 2) * ((j + 3) * (89 * j + 210)) *
+        ((j + 3) + (j + 2) * h) ≤ 32 * (j + 1) * m)
+    (hm2 : (j + 3) * (5 * j * j + 46 * j + 80) *
+        ((j + 3) + (j + 2) * h) ≤ 2 * m)
     (A : Finset (ArrVertex (m + j + 3) (j + 3)))
     (hne : A.Nonempty)
     (hhalf : 2 * A.card ≤ Fintype.card (ArrVertex (m + j + 3) (j + 3)))
@@ -525,11 +526,13 @@ theorem restricted_nbr_card_ge_split {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
   set B := (j + 3) + (j + 2) * h with hBdef
   by_contra hcon
   have hlt : (nbr A).card < (m + 1) * B := by omega
-  have hcoef : 39 ≤ (j + 3) * (j * j + 8 * j + 13) :=
-    Nat.mul_le_mul (show 3 ≤ j + 3 by omega) (show 13 ≤ j * j + 8 * j + 13 by omega)
-  have hm2' : (j + 3) * (j * j + 8 * j + 13) * B ≤ m := hm2
-  have hm10 : 10 * B ≤ m :=
-    le_trans (Nat.mul_le_mul_right B (le_trans (by omega) hcoef)) hm2'
+  have hcoef : 20 ≤ (j + 3) * (5 * j * j + 46 * j + 80) := by
+    nlinarith [sq_nonneg (j : ℤ)]
+  have hm2' : (j + 3) * (5 * j * j + 46 * j + 80) * B ≤ 2 * m := hm2
+  have hm10 : 10 * B ≤ m := by
+    have h20 : 20 * B ≤ 2 * m :=
+      le_trans (Nat.mul_le_mul_right B hcoef) hm2'
+    omega
   have hk : 3 * (j + 3) - 2 = 3 * j + 7 := by omega
   rw [hk] at hm1
   have hF : 10 * (nbr A).card < (m + 1) * m := by
@@ -587,9 +590,13 @@ theorem restricted_nbr_card_ge_split {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
       rw [hBdef, ht, show t + 2 + 2 * (j + 3) - 2 = t + 2 * j + 6 by omega]
       ring
     omega
-  have hkB : (j + 3) * B ≤ m :=
-    le_trans (Nat.mul_le_mul_right B
-      (Nat.le_mul_of_pos_right _ (by omega : 0 < j * j + 8 * j + 13))) hm2'
+  have hkB : (j + 3) * B ≤ m := by
+    have hcoef' : 2 * (j + 3) ≤ (j + 3) * (5 * j * j + 46 * j + 80) := by
+      nlinarith [sq_nonneg (j : ℤ)]
+    have h2k : 2 * (j + 3) * B ≤ 2 * m :=
+      le_trans (Nat.mul_le_mul_right B hcoef') hm2'
+    have h2k' : 2 * ((j + 3) * B) ≤ 2 * m := by nlinarith [h2k]
+    exact Nat.le_of_mul_le_mul_left h2k' (by omega)
   have hUle := sum_unique_roots_lt_of_small (by omega) A hlt hR2 hkB
   have h2X : 2 * cross_collisions A ≤
       (j + 3) * (j + 2) *
@@ -611,90 +618,200 @@ theorem restricted_nbr_card_ge_split {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
       have e : (m + 1) * U = (m + 1) * B + (m + 1) * V := by rw [hV]; ring
       have e2 : 2 * (j + 3) * A.card = 2 * ((j + 3) * A.card) := by ring
       omega
-    rcases le_or_gt U (2 * B) with hsmall | hbig
+    by_cases hsmall : 4 * U ≤ 5 * B
     · have hBle : B ≤ (3 * j + 7) * (t + 1) := by
         have hBval : B = (j + 2) * t + (3 * j + 7) := by rw [hBdef, ht]; ring
         have hRval : (3 * j + 7) * (t + 1) = (3 * j + 7) * t + (3 * j + 7) := by ring
         rw [hBval, hRval]
         exact Nat.add_le_add_right (Nat.mul_le_mul_right t (by omega)) _
-      have hD2 : D ^ 2 ≤ (2 * B) ^ 2 := Nat.pow_le_pow_left (le_trans hD hsmall) 2
-      have h4 : 4 * A.card + D ^ 2 ≤ 8 * B ^ 2 := by
-        have e : (2 * B) ^ 2 = 4 * B ^ 2 := by ring
-        omega
-      have hR : 2 * (j + 3) * A.card ≤ 2 * (j + 3) * B ^ 2 :=
-        Nat.mul_le_mul_left _ hR2.le
+      have hD2 : 16 * D ^ 2 ≤ 25 * B ^ 2 := by
+        have hD' : 4 * D ≤ 5 * B := le_trans (Nat.mul_le_mul_left 4 hD) hsmall
+        have hsq := Nat.mul_le_mul hD' hD'
+        nlinarith
+      have h4 : 16 * (4 * A.card + D ^ 2) < 89 * B ^ 2 := by
+        have hR' : 64 * A.card < 64 * B ^ 2 := Nat.mul_lt_mul_of_pos_left hR2 (by omega)
+        nlinarith
+      have hR : 32 * (j + 3) * A.card < 32 * (j + 3) * B ^ 2 :=
+        Nat.mul_lt_mul_of_pos_left hR2 (by omega)
+      have hcoll : 16 * (2 * cross_collisions A + 2 * (j + 3) * A.card) <
+          (j + 3) * (89 * j + 210) * B ^ 2 := by
+        have hx := Nat.mul_le_mul_left 16 h2X
+        have hx' : 16 * (2 * cross_collisions A) ≤
+            (j + 3) * (j + 2) * (16 * (4 * A.card + D ^ 2)) := by
+          calc 16 * (2 * cross_collisions A)
+              ≤ 16 * ((j + 3) * (j + 2) * (4 * A.card + D ^ 2)) := hx
+            _ = (j + 3) * (j + 2) * (16 * (4 * A.card + D ^ 2)) := by ring
+        have e : (j + 3) * (j + 2) * (89 * B ^ 2) + 32 * (j + 3) * B ^ 2 =
+            (j + 3) * (89 * j + 210) * B ^ 2 := by ring
+        calc 16 * (2 * cross_collisions A + 2 * (j + 3) * A.card)
+            = 16 * (2 * cross_collisions A) + 32 * (j + 3) * A.card := by ring
+          _ ≤ (j + 3) * (j + 2) * (16 * (4 * A.card + D ^ 2)) +
+                32 * (j + 3) * A.card := Nat.add_le_add hx' (le_refl _)
+          _ < (j + 3) * (j + 2) * (89 * B ^ 2) +
+                32 * (j + 3) * B ^ 2 := by
+                  have hkpos : 0 < (j + 3) * (j + 2) := by positivity
+                  have hfirst := Nat.mul_lt_mul_of_pos_left h4 hkpos
+                  have hsecond := Nat.mul_lt_mul_of_pos_left hR (by omega)
+                  omega
+          _ = (j + 3) * (89 * j + 210) * B ^ 2 := e
+      have hB2 : (j + 3) * (89 * j + 210) * B ^ 2 ≤
+          (3 * j + 7) * ((j + 3) * (89 * j + 210) * B) * (t + 1) := by
+        have e : 3 * j + 7 = 3 * (j + 3) - 2 := by omega
+        rw [e]
+        calc (j + 3) * (89 * j + 210) * B ^ 2
+            = ((j + 3) * (89 * j + 210) * B) * B := by ring
+          _ ≤ ((j + 3) * (89 * j + 210) * B) * ((3 * j + 7) * (t + 1)) :=
+              Nat.mul_le_mul_left _ hBle
+          _ = (3 * j + 7) * ((j + 3) * (89 * j + 210) * B) * (t + 1) := by ring
+      have hscale := Nat.mul_le_mul_right (t + 1) hm1
+      have hbound : 16 * (2 * cross_collisions A + 2 * (j + 3) * A.card) ≤
+          32 * (m * g) := by
+        rw [hg]
+        apply le_of_lt
+        calc 16 * (2 * cross_collisions A + 2 * (j + 3) * A.card)
+            < (j + 3) * (89 * j + 210) * B ^ 2 := hcoll
+          _ ≤ (3 * j + 7) * ((j + 3) * (89 * j + 210) * B) * (t + 1) := hB2
+          _ ≤ 32 * (j + 1) * m * (t + 1) := by
+                simpa [mul_assoc, mul_left_comm, mul_comm] using hscale
+          _ = 32 * (m * ((j + 1) * (t + 1))) := by ring
+      have hV2 : 2 * m * g ≤ 2 * (m + 1) * V := by
+        have hmg : m * g ≤ (m + 1) * V := Nat.mul_le_mul (by omega) hgV
+        calc 2 * m * g = 2 * (m * g) := by ring
+          _ ≤ 2 * ((m + 1) * V) := Nat.mul_le_mul_left 2 hmg
+          _ = 2 * (m + 1) * V := by ring
+      have hbound' : 16 * (2 * cross_collisions A + 2 * (j + 3) * A.card) ≤
+          16 * (2 * (m * g)) := by
+        calc 16 * (2 * cross_collisions A + 2 * (j + 3) * A.card)
+            ≤ 32 * (m * g) := hbound
+          _ = 16 * (2 * (m * g)) := by ring
+      have hhalf := Nat.le_of_mul_le_mul_left hbound' (by norm_num : 0 < 16)
       calc 2 * cross_collisions A + 2 * (j + 3) * A.card
-          ≤ (j + 3) * (j + 2) * (8 * B ^ 2) + 2 * (j + 3) * B ^ 2 :=
-            Nat.add_le_add (le_trans h2X (Nat.mul_le_mul_left _ h4)) hR
-        _ = ((j + 3) * (8 * j + 18) * B) * B := by ring
-        _ ≤ ((j + 3) * (8 * j + 18) * B) * ((3 * j + 7) * (t + 1)) :=
-            Nat.mul_le_mul_left _ hBle
-        _ = ((3 * j + 7) * ((j + 3) * (8 * j + 18)) * B) * (t + 1) := by ring
-        _ ≤ (2 * (j + 1) * m) * (t + 1) := Nat.mul_le_mul_right _ hm1
-        _ = 2 * (m * g) := by rw [hg]; ring
-        _ ≤ 2 * ((m + 1) * V) :=
-            Nat.mul_le_mul_left _ (Nat.mul_le_mul (by omega) hgV)
-    · have hR : 2 * A.card ≤ B * U :=
-        calc 2 * A.card ≤ 2 * B ^ 2 := Nat.mul_le_mul_left _ hR2.le
-          _ = B * (2 * B) := by ring
-          _ ≤ B * U := Nat.mul_le_mul_left _ hbig.le
+          ≤ 2 * (m * g) := hhalf
+        _ ≤ 2 * ((m + 1) * V) := by simpa [mul_assoc] using hV2
+    · have hbig : 5 * B < 4 * U := by omega
       have hD2 : D ^ 2 ≤ (j + 4) * B * U := by
         calc D ^ 2 = D * D := sq D
           _ ≤ ((j + 4) * B) * U :=
             Nat.mul_le_mul (le_trans hD hUle.le) hD
-      have h4 : 4 * A.card + D ^ 2 ≤ (j + 6) * (B * U) := by
-        have e : (j + 6) * (B * U) = 2 * (B * U) + (j + 4) * B * U := by ring
+      have hR' : 5 * A.card < 4 * B * U := by
+        have hBpos : 0 < B := by omega
+        have h := Nat.mul_lt_mul_of_pos_left hbig hBpos
+        have hscale : 5 * B ^ 2 < 4 * B * U := by nlinarith [h]
+        have hstrict : 5 * A.card < 5 * B ^ 2 :=
+          Nat.mul_lt_mul_of_pos_left hR2 (by norm_num : 0 < 5)
         omega
-      have hR' : 2 * (j + 3) * A.card ≤ (j + 3) * (B * U) := by
-        calc 2 * (j + 3) * A.card = (j + 3) * (2 * A.card) := by ring
-          _ ≤ (j + 3) * (B * U) := Nat.mul_le_mul_left _ hR
-      have hUV : U ≤ 2 * V := by omega
-      calc 2 * cross_collisions A + 2 * (j + 3) * A.card
-          ≤ (j + 3) * (j + 2) * ((j + 6) * (B * U)) + (j + 3) * (B * U) :=
-            Nat.add_le_add (le_trans h2X (Nat.mul_le_mul_left _ h4)) hR'
-        _ = ((j + 3) * (j * j + 8 * j + 13) * B) * U := by ring
-        _ ≤ m * U := Nat.mul_le_mul_right _ hm2'
-        _ ≤ (m + 1) * (2 * V) := Nat.mul_le_mul (by omega) hUV
-        _ = 2 * ((m + 1) * V) := by ring
+      have h4 : 5 * (4 * A.card + D ^ 2) ≤ (5 * (j + 3) + 21) * (B * U) := by
+        have hRU : 20 * A.card < 16 * (B * U) := by
+          nlinarith [hR']
+        have hD' : 5 * D ^ 2 ≤ 5 * (j + 4) * (B * U) := by
+          calc 5 * D ^ 2 ≤ 5 * ((j + 4) * B * U) := Nat.mul_le_mul_left 5 hD2
+            _ = 5 * (j + 4) * (B * U) := by ring
+        calc 5 * (4 * A.card + D ^ 2)
+            = 20 * A.card + 5 * D ^ 2 := by ring
+          _ ≤ 16 * (B * U) + 5 * (j + 4) * (B * U) :=
+                Nat.add_le_add (le_of_lt hRU) hD'
+          _ = (5 * (j + 3) + 21) * (B * U) := by ring
+      have hR'' : 10 * (j + 3) * A.card ≤ 8 * (j + 3) * (B * U) := by
+        have hx := Nat.mul_le_mul_left (2 * (j + 3)) hR'
+        nlinarith
+      have hUV : U ≤ 5 * V := by omega
+      have h5 : 5 * (2 * cross_collisions A + 2 * (j + 3) * A.card) ≤
+          10 * ((m + 1) * V) := by
+        calc 5 * (2 * cross_collisions A + 2 * (j + 3) * A.card)
+            = 5 * (2 * cross_collisions A) + 10 * (j + 3) * A.card := by ring
+          _ ≤ (j + 3) * (j + 2) * ((5 * (j + 3) + 21) * (B * U)) +
+                8 * (j + 3) * (B * U) := by
+              have hx := Nat.mul_le_mul_left 5 h2X
+              have hx' : 5 * (2 * cross_collisions A) ≤
+                  (j + 3) * (j + 2) * (5 * (4 * A.card + D ^ 2)) := by
+                calc 5 * (2 * cross_collisions A)
+                    ≤ 5 * ((j + 3) * (j + 2) * (4 * A.card + D ^ 2)) := hx
+                  _ = (j + 3) * (j + 2) * (5 * (4 * A.card + D ^ 2)) := by ring
+              have hx'' := Nat.mul_le_mul_left ((j + 3) * (j + 2)) h4
+              exact Nat.add_le_add (le_trans hx' hx'') hR''
+          _ = ((j + 3) * (j + 2) * (5 * (j + 3) + 21) +
+                8 * (j + 3)) * (B * U) := by ring_nf
+          _ = ((j + 3) * (5 * j * j + 46 * j + 80) * B) * U := by ring
+          _ ≤ (2 * m) * U := Nat.mul_le_mul_right _ hm2'
+          _ ≤ 10 * ((m + 1) * V) := by
+                calc (2 * m) * U ≤ (2 * (m + 1)) * (5 * V) := Nat.mul_le_mul (by omega) hUV
+                  _ = 10 * ((m + 1) * V) := by ring
+      have h : 2 * cross_collisions A + 2 * (j + 3) * A.card ≤
+          2 * ((m + 1) * V) := by omega
+      exact h
   omega
 
 /-- The single-case linear threshold implies both conditions of the split one. -/
 lemma split_of_linear {m j h : ℕ}
     (hm : (3 * (j + 3) - 2) * Ak (j + 3) * ((j + 3) + (j + 2) * h) ≤
       2 * (j + 1) * m) :
-    (3 * (j + 3) - 2) * ((j + 3) * (8 * j + 18)) * ((j + 3) + (j + 2) * h) ≤
-        2 * (j + 1) * m ∧
-      (j + 3) * (j * j + 8 * j + 13) * ((j + 3) + (j + 2) * h) ≤ m := by
-  set B := (j + 3) + (j + 2) * h
-  have hA : (j + 3) * (j + 2) * ((j + 4) ^ 2 + 4) ≤ Ak (j + 3) := by
+    (3 * (j + 3) - 2) * ((j + 3) * (89 * j + 210)) *
+        ((j + 3) + (j + 2) * h) ≤ 32 * (j + 1) * m ∧
+      (j + 3) * (5 * j * j + 46 * j + 80) *
+        ((j + 3) + (j + 2) * h) ≤ 2 * m := by
+  have h1 : (j + 3) * (89 * j + 210) ≤ 16 * Ak (j + 3) := by
     unfold Ak
-    rw [show j + 3 - 1 = j + 2 by omega, show j + 3 + 1 = j + 4 by omega]
-    exact Nat.le_add_left _ _
-  have h1 : (j + 3) * (8 * j + 18) ≤ Ak (j + 3) := by
-    refine le_trans (Nat.mul_le_mul_left _ ?_) (le_trans (le_of_eq (mul_assoc _ _ _).symm) hA)
-    calc 8 * j + 18 ≤ 2 * ((j + 4) ^ 2 + 4) := by
-          have e : (j + 4) ^ 2 = j * j + 8 * j + 16 := by ring
-          omega
-      _ ≤ (j + 2) * ((j + 4) ^ 2 + 4) := Nat.mul_le_mul_right _ (by omega)
-  refine ⟨le_trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)) hm, ?_⟩
-  have h2 : 2 * (j + 1) * ((j + 3) * (j * j + 8 * j + 13)) ≤
+    rw [show j + 3 - 1 = j + 2 by omega]
+    have hInt : ((j : ℤ) + 3) * (89 * (j : ℤ) + 210) ≤
+        16 * (2 * ((j : ℤ) + 3) + ((j : ℤ) + 3) * ((j : ℤ) + 2) *
+          (((j : ℤ) + 4) ^ 2 + 4)) := by
+      have hdiff : 16 * (2 * ((j : ℤ) + 3) + ((j : ℤ) + 3) * ((j : ℤ) + 2) *
+          (((j : ℤ) + 4) ^ 2 + 4)) - ((j : ℤ) + 3) * (89 * (j : ℤ) + 210) =
+          ((j : ℤ) + 2) * ((j : ℤ) + 3) * (4 * (j : ℤ) + 11) *
+            (4 * (j : ℤ) + 21) := by ring
+      have hfactor : 0 ≤ ((j : ℤ) + 2) * ((j : ℤ) + 3) *
+          (4 * (j : ℤ) + 11) * (4 * (j : ℤ) + 21) := by positivity
+      nlinarith [hdiff, hfactor]
+    exact_mod_cast hInt
+  have h2 : 2 * (j + 1) * ((j + 3) * (5 * j * j + 46 * j + 80)) ≤
       (3 * (j + 3) - 2) * Ak (j + 3) := by
-    have h3 : (j + 3) * (j + 2) * (j * j + 8 * j + 13) ≤ Ak (j + 3) := by
-      refine le_trans (Nat.mul_le_mul_left _ ?_) hA
-      have e : (j + 4) ^ 2 = j * j + 8 * j + 16 := by ring
-      omega
-    calc 2 * (j + 1) * ((j + 3) * (j * j + 8 * j + 13))
-        ≤ (3 * (j + 3) - 2) * (j + 2) * ((j + 3) * (j * j + 8 * j + 13)) :=
-          Nat.mul_le_mul_right _ (le_trans
-            (show 2 * (j + 1) ≤ (3 * (j + 3) - 2) * 1 by omega)
-            (Nat.mul_le_mul_left _ (by omega)))
-      _ = (3 * (j + 3) - 2) * ((j + 3) * (j + 2) * (j * j + 8 * j + 13)) := by ring
-      _ ≤ (3 * (j + 3) - 2) * Ak (j + 3) := Nat.mul_le_mul_left _ h3
-  refine Nat.le_of_mul_le_mul_left ?_ (show 0 < 2 * (j + 1) by omega)
-  calc 2 * (j + 1) * ((j + 3) * (j * j + 8 * j + 13) * B)
-      = (2 * (j + 1) * ((j + 3) * (j * j + 8 * j + 13))) * B := by ring
-    _ ≤ ((3 * (j + 3) - 2) * Ak (j + 3)) * B := Nat.mul_le_mul_right _ h2
-    _ ≤ 2 * (j + 1) * m := hm
+    unfold Ak
+    rw [show j + 3 - 1 = j + 2 by omega]
+    rw [show 3 * (j + 3) - 2 = 3 * j + 7 by omega]
+    have hInt : 2 * ((j : ℤ) + 1) * (((j : ℤ) + 3) *
+        (5 * (j : ℤ) * (j : ℤ) + 46 * (j : ℤ) + 80)) ≤
+        (3 * (j : ℤ) + 7) * (2 * ((j : ℤ) + 3) +
+          ((j : ℤ) + 3) * ((j : ℤ) + 2) * (((j : ℤ) + 4) ^ 2 + 4)) := by
+      have hdiff : (3 * (j : ℤ) + 7) * (2 * ((j : ℤ) + 3) +
+          ((j : ℤ) + 3) * ((j : ℤ) + 2) * (((j : ℤ) + 4) ^ 2 + 4)) -
+          2 * ((j : ℤ) + 1) * (((j : ℤ) + 3) *
+            (5 * (j : ℤ) * (j : ℤ) + 46 * (j : ℤ) + 80)) =
+          ((j : ℤ) + 3) * (3 * (j : ℤ) ^ 4 + 27 * (j : ℤ) ^ 3 +
+            76 * (j : ℤ) ^ 2 + 126 * (j : ℤ) + 134) := by ring
+      have hfactor : 0 ≤ (j : ℤ) + 3 := by omega
+      have hpoly : 0 ≤ 3 * (j : ℤ) * (j : ℤ) * (j : ℤ) * (j : ℤ) +
+          27 * (j : ℤ) * (j : ℤ) * (j : ℤ) + 76 * (j : ℤ) * (j : ℤ) +
+          126 * (j : ℤ) + 134 := by positivity
+      nlinarith [hdiff, mul_nonneg hfactor hpoly]
+    exact_mod_cast hInt
+  refine ⟨?_, ?_⟩
+  · calc (3 * (j + 3) - 2) * ((j + 3) * (89 * j + 210)) *
+          ((j + 3) + (j + 2) * h)
+        ≤ (3 * (j + 3) - 2) * (16 * Ak (j + 3)) *
+            ((j + 3) + (j + 2) * h) := by
+              exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)
+      _ = 16 * ((3 * (j + 3) - 2) * Ak (j + 3) *
+            ((j + 3) + (j + 2) * h)) := by ring
+      _ ≤ 32 * (j + 1) * m := by
+            calc 16 * ((3 * (j + 3) - 2) * Ak (j + 3) *
+                  ((j + 3) + (j + 2) * h))
+                ≤ 16 * (2 * (j + 1) * m) := Nat.mul_le_mul_left 16 hm
+              _ = 32 * (j + 1) * m := by ring
+  · have hm' : 2 * (j + 1) *
+        ((j + 3) * (5 * j * j + 46 * j + 80) *
+          ((j + 3) + (j + 2) * h)) ≤ 2 * (j + 1) * m := by
+      calc 2 * (j + 1) *
+            ((j + 3) * (5 * j * j + 46 * j + 80) *
+              ((j + 3) + (j + 2) * h))
+          = (2 * (j + 1) * ((j + 3) * (5 * j * j + 46 * j + 80))) *
+              ((j + 3) + (j + 2) * h) := by ring
+        _ ≤ ((3 * (j + 3) - 2) * Ak (j + 3)) *
+              ((j + 3) + (j + 2) * h) := Nat.mul_le_mul_right _ h2
+        _ ≤ 2 * (j + 1) * m := hm
+    have hj : 0 < 2 * (j + 1) := by omega
+    have hc : (j + 3) * (5 * j * j + 46 * j + 80) *
+        ((j + 3) + (j + 2) * h) ≤ m := Nat.le_of_mul_le_mul_left hm' hj
+    omega
 
 theorem restricted_nbr_card_ge_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
     (hm : (3 * (j + 3) - 2) * Ak (j + 3) * ((j + 3) + (j + 2) * h) ≤

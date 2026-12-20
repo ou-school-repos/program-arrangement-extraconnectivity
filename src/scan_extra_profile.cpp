@@ -6,7 +6,8 @@
 // minimum of the right side over R >= h+1, not a shift of lambda_h(A(m+2,2)).
 // Build: make bin/scan_extra_profile
 // Usage: bin/scan_extra_profile n k limit
-//        bin/scan_extra_profile --minima maxm  (where min over R>=h+1 is not at h+1)
+//        bin/scan_extra_profile --minima maxm  (where min over R>=h+1 is not at
+//        h+1)
 #include <algorithm>
 #include <cstddef>
 #include <cstdio>
@@ -43,7 +44,7 @@ static Graph arrangement(int n, int k) {
     return g;
 }
 
-struct Search {
+struct ProfileSearch {
     const Graph &g;
     std::size_t limit;
     std::vector<long> best;
@@ -51,8 +52,8 @@ struct Search {
     std::vector<char> seen;
     long deg;
 
-    Search(const Graph &graph, std::size_t lim, std::vector<long> b,
-           std::vector<int> in, std::vector<char> s, long d)
+    ProfileSearch(const Graph &graph, std::size_t lim, std::vector<long> b,
+                  std::vector<int> in, std::vector<char> s, long d)
         : g(graph), limit(lim), best(std::move(b)), inner(std::move(in)),
           seen(std::move(s)), deg(d) {}
 
@@ -85,12 +86,12 @@ struct Search {
 
 // Minimum boundary over connected sets of each size <= limit.
 static std::vector<long> connected_minima(const Graph &g, std::size_t limit) {
-    Search s{g,
-             limit,
-             std::vector<long>(limit + 1, INF),
-             std::vector<int>(g.size(), 0),
-             std::vector<char>(g.size(), 0),
-             static_cast<long>(g[0].size())};
+    ProfileSearch s{g,
+                    limit,
+                    std::vector<long>(limit + 1, INF),
+                    std::vector<int>(g.size(), 0),
+                    std::vector<char>(g.size(), 0),
+                    static_cast<long>(g[0].size())};
     s.seen[0] = 1;
     std::vector<std::size_t> ext;
     for (std::size_t u : g[0])

@@ -62,13 +62,68 @@ move the two directions to the first two coordinates and slice on the last one.
 The slice through $w$ is still not bridged, and the excesses of the slices add
 up to at most $\Delta$. This is machine-checked in \texttt{SquareDeficit}.
 
-For non-top-disjoint box downsets, every pair of
-active directions is also bridged, so $X_{\mathrm{open}}=0$. Neither result
-classifies open-square collisions when $\Delta>0$. The machine-checked
-$O_k(R+\Delta^2)$ bound above is not known to be sharp. Determine the correct
-scale and extremizers for $X_{\mathrm{open}}$ when $\Delta$ is small and positive;
-punctured-star examples require allowing open-square collisions linear in the
-volume.
+For non-top-disjoint box downsets, every pair of active directions is also
+bridged, so $X_{\mathrm{open}}=0$. The machine-checked $O_k(R+\Delta^2)$ bound
+above applies to all collision types; the theorem below gives a homogeneous
+bound for open-square collisions that vanishes at $\Delta=0$. The sharp
+finite-alphabet scale and extremizers remain open; punctured-star examples
+require allowing open-square collisions linear in the volume when the root
+excess is large.
+
+There is a sharper bound for the open-square part alone.
+
+\begin{theorem}[Deficit-sensitive open-square bound]
+\label{thm:open-square-deficit}
+For $k\ge2$ and $S\subseteq A(n,k)$, put $R=|S|$ and
+$\Delta=U(S)-\sigma_k(R)$. Then
+\[
+ X_{\mathrm{open}}(S)\le {k\choose2}\left(2\sqrt R\,\Delta+
+       \frac{\Delta^2+2\Delta}{4}\right).
+\]
+Equivalently, with $C={k\choose2}$,
+\[
+ \bigl(4X_{\mathrm{open}}(S)-C(\Delta^2+2\Delta)\bigr)_+^2
+       \le 64C^2R\Delta^2.
+\]
+In particular, $X_{\mathrm{open}}(S)=0$ when $\Delta=0$.
+\end{theorem}
+
+\begin{proof}
+Fix two coordinates. In a two-dimensional fiber $T$ of size $r$, let $a,b$
+be its two projection sizes, let $s=\sigma_2(r)$, and let
+$\delta=a+b-s$. Every unbridged exterior square is a missing cell of the
+projection rectangle, so its count $Y$ is at most $ab-r$. If $\delta=0$,
+the zero-excess result above gives $Y=0$. Otherwise $\delta\ge1$ and
+$4r\ge(s-1)^2+3$: indeed $r>\lfloor(s-1)^2/4\rfloor$. Hence
+\[
+ 4Y\le (s+\delta)^2-4r
+ \le 2(s-1)(\delta+1)+\delta^2+2\delta-2
+ \le 4(s-1)\delta+\delta^2+2\delta.
+\]
+For the fixed coordinate pair, decompose $S$ into two-dimensional fibers
+$T_\alpha$ of sizes $r_\alpha$ and excesses $\delta_\alpha$. Iterating the
+slice-deficit inequality gives $\sum_\alpha\delta_\alpha\le\Delta$, while
+$\sum_\alpha r_\alpha=R$. Also $(\sigma_2(r_\alpha)-1)^2<4r_\alpha$ for
+positive fibers. Summing the preceding inequality and applying
+Cauchy--Schwarz therefore gives
+\[
+ 4Y_{pq}(S)-(\Delta^2+2\Delta)
+ \le4\sum_\alpha(\sigma_2(r_\alpha)-1)\delta_\alpha
+ \le8\sqrt R\,\Delta,
+\]
+where $Y_{pq}$ counts unbridged exterior squares in directions $p,q$.
+At an exterior word whose bridge graph has $c$ components, at least
+$\binom c2\ge c-1$ direction pairs are unbridged. Thus
+$X_{\mathrm{open}}\le\sum_{p<q}Y_{pq}$. Summing over the $\binom k2$
+coordinate pairs proves the real bound. Squaring its positive part gives
+the integer form.
+\end{proof}
+
+This bound is proved here by counting; it has not yet been added to the Lean
+proof audit. Its leading $2\sqrt R\,\Delta$ term is sharp in two dimensions:
+the disjoint-pool set
+$\{0,\ldots,t-2\}^2\cup\{(t-1,t-1)\}$ has
+$R=(t-1)^2+1$, $\Delta=1$, and $X_{\mathrm{open}}=2(t-1)$.
 
 \subsection{Shadows of a three-dimensional down-set}
 

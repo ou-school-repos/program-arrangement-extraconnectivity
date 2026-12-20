@@ -15,8 +15,8 @@ Let $k\ge3$, $h\ge2$ and $B=k+(k-1)h$. Put
 \[
  M_Q=\max\Bigl\{10B,\Bigl\lceil\frac{Q_B(4k-3)}{k-2}\Bigr\rceil\Bigr\},
  \qquad
- M_{\mathrm{lin}}=\max\Bigl\{\Bigl\lceil\frac{(3k-2)k(4k-3)}{k-2}B\Bigr\rceil,
-   k(k^2+2k-2)B\Bigr\}.
+ M_{\mathrm{lin}}=\max\Bigl\{\Bigl\lceil\frac{(3k-2)k(89k-57)}{32(k-2)}B\Bigr\rceil,
+   \Bigl\lceil\frac{k(5k^2+16k-13)}2B\Bigr\rceil\Bigr\}.
 \]
 If $m\ge\min\{M_Q,M_{\mathrm{lin}}\}$, then
 \[
@@ -84,15 +84,15 @@ Section~\ref{sec:collision-refinement} gives
 It suffices to show $X+kR\le(m+1)(U-B)$, since then
 $E=(m+1)U-kR-X\ge(m+1)B$.
 
-If $U\le2B$, then $2X+2kR<(8k^2-6k)B^2$. Here
+If $U\le\frac54B$, then $16(2X+2kR)<k(89k-57)B^2$. Here
 $(3k-2)(h-1)-B=(2k-1)(h-2)\ge0$, so the first part of $M_{\mathrm{lin}}$
-gives $2mg\ge(8k^2-6k)B^2$, and $U-B\ge g$.
+gives $32mg\ge k(89k-57)B^2$, and $U-B\ge g$.
 
-If $U>2B$, then $2R<2B^2<BU$ and $\Delta^2\le U^2<(k+1)BU$, so
+If $U>\frac54B$, then $5R<4BU$ and $\Delta^2\le U^2<(k+1)BU$, so
 \[
- 2X+2kR\le\bigl(k(k-1)(k+3)+k\bigr)BU=k(k^2+2k-2)BU\le mU
+ 5(2X+2kR)<k(5k^2+16k-13)BU\le2mU
 \]
-by the second part of $M_{\mathrm{lin}}$. Finally $mU\le2(m+1)(U-B)$.
+by the second part of $M_{\mathrm{lin}}$. Finally $mU\le5(m+1)(U-B)$.
 
 \end{proof}
 

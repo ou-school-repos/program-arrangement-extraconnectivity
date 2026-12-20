@@ -165,18 +165,21 @@ theorem restricted_vertex_connectivity {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h)
 
 set_option maxHeartbeats 800000 in
 theorem restricted_vertex_connectivity_split {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
-    (hm1' : (3 * (j + 3) - 2) * ((j + 3) * (8 * j + 18)) * ((j + 3) + (j + 2) * h) ≤
-      2 * (j + 1) * m)
-    (hm2 : (j + 3) * (j * j + 8 * j + 13) * ((j + 3) + (j + 2) * h) ≤ m) :
+    (hm1' : (3 * (j + 3) - 2) * ((j + 3) * (89 * j + 210)) *
+      ((j + 3) + (j + 2) * h) ≤ 32 * (j + 1) * m)
+    (hm2 : (j + 3) * (5 * j * j + 46 * j + 80) *
+      ((j + 3) + (j + 2) * h) ≤ 2 * m) :
     IsLeast {c | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
         IsRestrictedVertexCut h F ∧ F.card = c}
       ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) := by
   classical
   have hhB : 2 * h ≤ (j + 2) * h := Nat.mul_le_mul_right _ (by omega)
   have hm10 : 10 * ((j + 3) + (j + 2) * h) ≤ m := by
-    refine le_trans (Nat.mul_le_mul_right _ ?_) hm2
-    exact le_trans (by omega : 10 ≤ 3 * 13)
-      (Nat.mul_le_mul (by omega : 3 ≤ j + 3) (by omega : 13 ≤ j * j + 8 * j + 13))
+    have hcoef : 20 ≤ (j + 3) * (5 * j * j + 46 * j + 80) := by
+      nlinarith [sq_nonneg (j : ℤ)]
+    have h20 : 20 * ((j + 3) + (j + 2) * h) ≤ 2 * m :=
+      le_trans (Nat.mul_le_mul_right _ hcoef) hm2
+    omega
   have hm1 : 1 ≤ m := by omega
   constructor
   · obtain ⟨A, hcard, hindeg, hsize, ⟨w, hwA, hwN⟩, hfar⟩ :=
@@ -311,9 +314,10 @@ theorem restricted_vertex_connectivity_min {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h
       2 ^ (j + 1) * ((j + 3) + (j + 2) * h) ^ (j + 3) → q ≤ Q)
     (hm : (10 * ((j + 3) + (j + 2) * h) ≤ m ∧
         Q * (4 * j + 9) ≤ m * (j + 1)) ∨
-      ((3 * (j + 3) - 2) * ((j + 3) * (8 * j + 18)) * ((j + 3) + (j + 2) * h) ≤
-          2 * (j + 1) * m ∧
-        (j + 3) * (j * j + 8 * j + 13) * ((j + 3) + (j + 2) * h) ≤ m)) :
+      ((3 * (j + 3) - 2) * ((j + 3) * (89 * j + 210)) *
+          ((j + 3) + (j + 2) * h) ≤ 32 * (j + 1) * m ∧
+        (j + 3) * (5 * j * j + 46 * j + 80) *
+          ((j + 3) + (j + 2) * h) ≤ 2 * m)) :
     IsLeast {c | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
         IsRestrictedVertexCut h F ∧ F.card = c}
       ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) := by

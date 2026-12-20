@@ -17,17 +17,18 @@ every non-clique `C` of minimum degree `≥ h`,
 
 ## Scan
 
-`src/scan_restricted_threshold.cpp`, e.g. `bin/scan_restricted_threshold 6 3 3 8`.
+`src/scan_restricted_threshold.cpp`, e.g.
+`bin/scan_restricted_threshold 6 3 3 8`.
 
 | `n k h` | sizes | smallest non-clique boundary | formula |
-|---|---|---:|---:|
-| 5 3 2 | ≤ 8 | 12 (tie) | 12 |
-| 6 3 2 | ≤ 7 | 20 | 19 |
-| 6 3 3 | ≤ 8 | 24 (tie) | 24 |
-| 6 4 2 | ≤ 7 | 20 | 18 |
-| 7 4 2 | ≤ 6 | 32 | 28 |
-| 7 4 3 | ≤ 8 | 44 | 36 |
-| 7 3 4 | ≤ 8 | 46 | 40 |
+| ------- | ----- | ---------------------------: | ------: |
+| 5 3 2   | ≤ 8   |                     12 (tie) |      12 |
+| 6 3 2   | ≤ 7   |                           20 |      19 |
+| 6 3 3   | ≤ 8   |                     24 (tie) |      24 |
+| 6 4 2   | ≤ 7   |                           20 |      18 |
+| 7 4 2   | ≤ 6   |                           32 |      28 |
+| 7 4 3   | ≤ 8   |                           44 |      36 |
+| 7 3 4   | ≤ 8   |                           46 |      40 |
 
 No set went below the formula. Only small connected sets are covered, and the
 other side of the cut is not checked.

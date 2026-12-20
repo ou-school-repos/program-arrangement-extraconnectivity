@@ -43,7 +43,7 @@ static Graph arrangement(int n, int k, Words &words) {
     return g;
 }
 
-struct Search {
+struct ThresholdSearch {
     const Graph &g;
     std::size_t h, limit;
     std::vector<long> best;
@@ -53,13 +53,22 @@ struct Search {
     std::vector<std::vector<std::size_t>> witness; // a minimizer per size
     long boundary = 0; // vertices outside the set with inner > 0
 
+    ThresholdSearch(const Graph &graph, std::size_t min_deg, std::size_t lim,
+                    std::vector<long> b, std::vector<int> nb,
+                    std::vector<char> inside, std::vector<char> vis,
+                    std::vector<std::vector<std::size_t>> w)
+        : g(graph), h(min_deg), limit(lim), best(std::move(b)),
+          inner(std::move(nb)), in(std::move(inside)), seen(std::move(vis)),
+          witness(std::move(w)) {}
+
     void add(std::size_t v) {
         boundary -= inner[v] > 0;
         in[v] = 1;
         set.push_back(v);
-        for (std::size_t u : g[v])
+        std::for_each(g[v].begin(), g[v].end(), [this](std::size_t u) {
             if (inner[u]++ == 0 && !in[u])
                 ++boundary;
+        });
     }
     void drop(std::size_t v) {
         for (std::size_t u : g[v])
@@ -87,9 +96,11 @@ struct Search {
         if (set.size() == limit)
             return;
         // Each further vertex raises an internal degree by at most one.
-        for (std::size_t v : set)
-            if (static_cast<std::size_t>(inner[v]) + (limit - set.size()) < h)
-                return;
+        const std::size_t room = limit - set.size();
+        if (std::any_of(set.begin(), set.end(), [this, room](std::size_t v) {
+                return static_cast<std::size_t>(inner[v]) + room < h;
+            }))
+            return;
         while (!ext.empty()) {
             const std::size_t v = ext.back();
             ext.pop_back();
@@ -144,15 +155,14 @@ int main(int argc, char **argv) {
     Words words;
     const Graph g = arrangement(n, k, words);
     const auto limit = static_cast<std::size_t>(std::atoi(argv[4]));
-    Search s{g,
-             static_cast<std::size_t>(h),
-             limit,
-             std::vector<long>(limit + 1, -1),
-             std::vector<int>(g.size(), 0),
-             std::vector<char>(g.size(), 0),
-             std::vector<char>(g.size(), 0),
-             {},
-             std::vector<std::vector<std::size_t>>(limit + 1)};
+    ThresholdSearch s{g,
+                      static_cast<std::size_t>(h),
+                      limit,
+                      std::vector<long>(limit + 1, -1),
+                      std::vector<int>(g.size(), 0),
+                      std::vector<char>(g.size(), 0),
+                      std::vector<char>(g.size(), 0),
+                      std::vector<std::vector<std::size_t>>(limit + 1)};
     std::fill(s.best.begin(), s.best.end(), static_cast<long>(g.size()) + 1);
     s.seen[0] = 1;
     s.add(0);
