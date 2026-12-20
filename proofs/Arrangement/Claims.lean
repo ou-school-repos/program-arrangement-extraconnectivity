@@ -476,6 +476,21 @@ theorem edge_vertex_edit_bound_midline {n k : ℕ} (V : Finset (ArrVertex n k))
         (Arrangement.Incidence.edgeBoundary V).card :=
   Arrangement.Incidence.edit_bound_midline V hnk
 
+/-- Near equality in the edit bound controls both the midpoint penalty and
+the unused sum of linewise edit charges. -/
+theorem edge_vertex_edit_bound_near_equality {n k : ℕ}
+    (V : Finset (ArrVertex n k)) (hnk : k ≤ n) (d ε : ℕ)
+    (hdL : d ≤ ∑ p : Fin k, ∑ r ∈ Arrangement.rootsAt V p,
+      min (Arrangement.Incidence.lineSize V p r - 1)
+        (n - k + 1 - Arrangement.Incidence.lineSize V p r))
+    (hnear : (Arrangement.Incidence.edgeBoundary V).card ≤
+      external_neighbors V + (n - k + 1) / 2 * d + ε) :
+    Arrangement.Incidence.midlineDeficit V + (n - k + 1) / 2 *
+        ((∑ p : Fin k, ∑ r ∈ Arrangement.rootsAt V p,
+          min (Arrangement.Incidence.lineSize V p r - 1)
+            (n - k + 1 - Arrangement.Incidence.lineSize V p r)) - d) ≤ ε :=
+  Arrangement.Incidence.edit_bound_near_equality V hnk d ε hdL hnear
+
 /-- **Linear-slack lower bound on `g`-extra connectivity.** -/
 theorem extra_connectivity_linear_lower {m : ℕ} (j g : ℕ)
     (hm : 10 * sigma (j + 2) (g + 1) ≤ m)

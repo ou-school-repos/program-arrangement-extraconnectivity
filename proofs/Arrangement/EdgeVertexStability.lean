@@ -504,6 +504,30 @@ theorem edit_bound_midline (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
   rw [card_edgeBoundary_eq]
   omega
 
+/-- Quantitative near-equality for the sharp edit bound.  If an admissible
+approximation uses `d` edits, with `d` no larger than the sum `L` of the
+linewise minimum charges, then an excess of at most `ε` above the sharp bound
+forces both the midpoint penalty and the unused charge `L-d` to be small. -/
+theorem edit_bound_near_equality (V : Finset (ArrVertex n k)) (hnk : k ≤ n)
+    (d ε : ℕ)
+    (hdL : d ≤ ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+      min (lineSize V p r - 1) (n - k + 1 - lineSize V p r))
+    (hnear : (edgeBoundary V).card ≤ external_neighbors V +
+      (n - k + 1) / 2 * d + ε) :
+    midlineDeficit V + (n - k + 1) / 2 *
+        ((∑ p : Fin k, ∑ r ∈ rootsAt V p,
+          min (lineSize V p r - 1) (n - k + 1 - lineSize V p r)) - d) ≤ ε := by
+  have hid := psi_eq_midlineDeficit_add V hnk
+  rw [card_edgeBoundary_eq, hid] at hnear
+  set L := ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+      min (lineSize V p r - 1) (n - k + 1 - lineSize V p r)
+  have hsplit : (n - k + 1) / 2 * L =
+      (n - k + 1) / 2 * d + (n - k + 1) / 2 * (L - d) := by
+    rw [← Nat.mul_add]
+    congr 1
+    omega
+  omega
+
 /-- **Sharpness of the edit bound.** For `N = n - k + 1 ≥ 3` there is a set
 with a positive edge--vertex gap which no union `T` of full lines plus
 line-independent set `I` approximates better than `gap / ⌊N/2⌋` edits. -/
