@@ -1,5 +1,6 @@
 import Arrangement.SquareCollisions
 import Arrangement.LevRudnevSlopeLinear
+import Arrangement.KappaAllG
 
 /-!
 # Minimum root excess forces every square to be bridged
@@ -96,6 +97,62 @@ private lemma openTwoSquares_bound (W : Finset (ArrVertex n 2))
         (Nat.add_le_add_right hopen _) hsub
       omega
     simpa [s, δ] using le_trans hbound hmiss
+
+/-- Summing the two-dimensional estimate over fibers costs only the total
+volume and total root excess. -/
+private lemma sum_twoD_fiber_bounds {ι : Type*} [DecidableEq ι]
+    (F : Finset ι) (R D : ℕ) (r d y : ι → ℕ)
+    (hr : ∑ i ∈ F, r i ≤ R) (hd : ∑ i ∈ F, d i ≤ D)
+    (hbound : ∀ i ∈ F,
+      4 * y i ≤ 4 * (sigma 2 (r i) - 1) * d i + d i ^ 2 + 2 * d i) :
+    4 * (∑ i ∈ F, y i) ≤
+      4 * (sigma 2 R - 1) * D + D ^ 2 + 2 * D := by
+  have hcoef : ∀ i ∈ F, sigma 2 (r i) - 1 ≤ sigma 2 R - 1 := by
+    intro i hi
+    have hriSum : r i ≤ ∑ j ∈ F, r j :=
+      Finset.single_le_sum (fun j _ => Nat.zero_le (r j)) hi
+    have hriR : r i ≤ R := hriSum.trans hr
+    have hm := Arrangement.sigma_mono 2 hriR
+    by_cases hz : sigma 2 (r i) = 0
+    · simp [hz]
+    · omega
+  have hlinear :
+      (∑ i ∈ F, 4 * (sigma 2 (r i) - 1) * d i) ≤
+        4 * (sigma 2 R - 1) * (∑ i ∈ F, d i) := by
+    calc
+      (∑ i ∈ F, 4 * (sigma 2 (r i) - 1) * d i) ≤
+          ∑ i ∈ F, 4 * (sigma 2 R - 1) * d i := by
+            apply Finset.sum_le_sum
+            intro i hi
+            calc
+              4 * (sigma 2 (r i) - 1) * d i =
+                  4 * ((sigma 2 (r i) - 1) * d i) := by ring
+              _ ≤ 4 * ((sigma 2 R - 1) * d i) :=
+                Nat.mul_le_mul_left 4 (Nat.mul_le_mul_right (d i) (hcoef i hi))
+              _ = 4 * (sigma 2 R - 1) * d i := by ring
+      _ = 4 * (sigma 2 R - 1) * (∑ i ∈ F, d i) := by
+        rw [← Finset.mul_sum]
+  have hsq : (∑ i ∈ F, d i ^ 2) ≤ (∑ i ∈ F, d i) ^ 2 :=
+    sum_sq_le_sq_sum F d
+  calc
+    4 * (∑ i ∈ F, y i) = ∑ i ∈ F, 4 * y i := by rw [Finset.mul_sum]
+    _ ≤ ∑ i ∈ F, (4 * (sigma 2 (r i) - 1) * d i + d i ^ 2 + 2 * d i) := by
+      apply Finset.sum_le_sum
+      intro i hi
+      exact hbound i hi
+    _ ≤ 4 * (sigma 2 R - 1) * D + D ^ 2 + 2 * D := by
+      have hd' : ∑ i ∈ F, d i ≤ D := hd
+      have hparts :
+          (∑ i ∈ F, (4 * (sigma 2 (r i) - 1) * d i + d i ^ 2 + 2 * d i)) =
+            (∑ i ∈ F, 4 * (sigma 2 (r i) - 1) * d i) +
+              (∑ i ∈ F, d i ^ 2) + 2 * (∑ i ∈ F, d i) := by
+        simp only [Finset.sum_add_distrib]
+        rw [← Finset.mul_sum]
+      rw [hparts]
+      have hlinD : 4 * (sigma 2 R - 1) * (∑ i ∈ F, d i) ≤
+          4 * (sigma 2 R - 1) * D := Nat.mul_le_mul_left _ hd'
+      have hsqD : (∑ i ∈ F, d i) ^ 2 ≤ D ^ 2 := Nat.pow_le_pow_left hd' 2
+      nlinarith [hlinear, hsqD, hlinD, hd']
 
 /-- The two-coordinate case: an unbridged square costs at least one root. -/
 private lemma unbridged_two (W : Finset (ArrVertex n 2)) (w u v : ArrVertex n 2)
