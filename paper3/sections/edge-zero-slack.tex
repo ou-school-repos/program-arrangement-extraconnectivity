@@ -669,3 +669,149 @@ $4(m+1)m\ge Z_3$, since $4(m+1)m-Z_3=2m^2-10m+20>0$.
 Theorem~\ref{thm:fourth-post-clique} and Lemma~\ref{lem:2m3} are
 machine-checked, as \texttt{fourth\_extra\_edge\_connectivity} and
 \texttt{inner2\_2m3}.
+
+\subsection{Every value through $2m$}
+\label{subsec:unified-post-clique}
+
+The four theorems above are the cases $r\le4$ of one statement. For
+$1\le r\le m$ put
+\[
+ Z_r(k)=(m+1)(k-1)m+rkm-r(r+1),
+ \qquad Z_r(k)-Z_r(k-1)=m(m+1+r).
+\]
+
+\begin{theorem}
+\label{thm:unified-post-clique}
+For all $k\ge2$, $m\ge4$ and $1\le r\le m$,
+\[
+ \lambda_{m+r}\bigl(A(k+m,k)\bigr)=Z_r(k).
+\]
+\end{theorem}
+
+For $m\le3$ the values $r\le m$ are Theorems~\ref{thm:first-post-clique},
+\ref{thm:second-post-clique} and~\ref{thm:third-post-clique}. The proof needs one more
+edge bound, which is far from sharp but has the slope $3m$ at which deleting a vertex
+is free.
+
+\begin{lemma}
+\label{lem:slope}
+Let $m\ge4$ and let $S$ be a set of $R$ words of $A(k+m,k)$ with
+$2m+2\le R\le 3m-1$. Then
+\[
+ 2e(S)\le F(R):=2m^2+4m+3m(R-2m-2).
+\]
+For $R\le2m+1$ the exact bound $P(R)=(m+1)m+(R-m)(R-m-1)$ holds
+(Lemma~\ref{lem:small-set}), and we put $F(R)=P(R)$ there.
+\end{lemma}
+
+\begin{proof}
+Induct on $R$. For $R=2m+2$ this is Lemma~\ref{lem:two-lines}. Let
+$R\ge2m+3$. If some word has at most $3m/2$ neighbors in $S$, delete it: $F$ rises by
+$3m$ from $R-1$ to $R$, so $2e(S)\le F(R-1)+3m=F(R)$. Otherwise every word has more than
+$3m/2$ neighbors. Let $A$ be a largest proper slice (all words with one coordinate
+fixed), $a=|A|$, $b=R-a\ge1$. A word has at most $2a-2$ neighbors in $S$
+(it lies in one slice in each of two coordinates where it has a neighbor), so
+$4a\ge3m+5$. A word outside $A$ has at most one neighbor in $A$, hence
+\[
+ 2e(S)\le 2e(A)+2e(S\setminus A)+2b\le F(a)+F(b)+2b
+\]
+by induction. It remains to show $F(a)+F(b)+2b\le F(R)$ when
+$(3m+5)/4\le a<R\le 3m-1$. There are five regimes, according to whether
+$a\le m+1$, $m+2\le a\le 2m+1$ or $a\ge2m+2$ and likewise for $b$. In each,
+$F(a)+F(b)+2b$ is a quadratic in $a$ with $R$ fixed, so it suffices to check
+the endpoints. For example, if $a\ge2m+2$ then $b\le m-2$, $F(b)=b(b-1)$ and
+\[
+ F(R)-F(a)-F(b)-2b=3mb-b(b-1)-2b=b(3m-b-1)>0.
+\]
+The other regimes are the same kind of polynomial inequality in $m$ and $R$ and
+are verified in the Lean module \texttt{EdgeLinearSlope} (lemma
+\texttt{slope\_split\_arith}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unified-post-clique}]
+\emph{Upper bound.} For $k\ge3$ take a full coordinate line through a word $u$
+together with $r$ further words of a perpendicular line through $u$. This set has
+$m+1+r$ words and $2e=m(m+1)+r(r+1)$, so its edge boundary is
+$(m+1+r)km-m(m+1)-r(r+1)=Z_r(k)$. Both sides are connected, and the outside has at least
+$km-1\ge m+r+1$ words. For $k=2$ fill a row to $m+1+r$ words.
+
+\emph{Lower bound.} Let $S$ be a smallest component of an $(m+r)$-extra cut,
+$m+r+1\le R=|S|\le|V|/2$. We show $|\bdE S|\ge Z_r(k)$ by induction on $k$.
+
+\emph{$k=2$.} By the profile of $A(m+2,2)$ (Theorem~\ref{thm:a2-profile}) write
+$R=q(m+1)+t$. For $q=1$, $R=m+1+e$ with $r\le e\le m$, and the excess is
+$(e-r)(2m-1-e-r)\ge0$ (the factor $e-r$ vanishes when $e=r=m$). For $q\ge2$ the
+profile is at least $2m^2$ and $2m^2-Z_r(2)=(m-r)(m-r-1)\ge0$.
+
+\emph{$k\ge3$, $R\le 2m+r-1$.} Here $|\bdE S|=Rkm-2e(S)$ and $R\le3m-1$, so
+Lemma~\ref{lem:slope} applies. If $R=m+1+e\le2m+1$ with $r\le e\le m$, the excess over
+$Z_r(k)$ is $(e-r)(km-e-r-1)\ge0$. If $R=2m+2+t$ with $t\ge0$ and $k=3+d$, the excess is
+\[
+ (2m-r)(m-r)+r+d\,m(m+1-r+t)\ge r>0.
+\]
+
+\emph{$k\ge3$, $R\ge2m+r$, all slices small.} Suppose every slice, in every coordinate,
+has at most $m+r$ words. A slice of $x$ words in $A(k-1+m,k-1)$ has at least $(k-2)mx$
+outside edges, because $2e\le xm$ there:
+$(m+j)m-\bigl(m(m+1)+j(j-1)\bigr)=(j-1)(m-j)\ge0$ for $1\le j\le r\le m$. Summing over
+the $k$ coordinates gives $(k-1)|\bdE S|\ge k(k-2)mR$. With $K=k-1$ and $R\ge2m+r$,
+\[
+ k(k-2)mR-(k-1)Z_r(k)\ge E_K(r):=(K^2-2)m^2-K^2m-(K+1)rm+Kr(r+1).
+\]
+Now $E_{K+1}-E_K=(2K+1)m(m-1)+r(r+1-m)>0$, and
+$E_2(r)=2r^2-(3m-2)r+2m^2-4m$ has discriminant $-7m^2+20m+4<0$ for $m\ge4$. So
+$E_K(r)>0$.
+
+\emph{$k\ge3$, some slice of size at least $m+r+1$.} Slice by that coordinate. Put
+$k'=k-1=j+2$, $n'=m+k'$, $N'=(n')_{k'}$ for the slice volume, and let $q_s$ be the
+slice sizes. Call a slice \emph{light} if $q_s\le m+r$, \emph{heavy} if
+$N'-q_s\le m+r$, and \emph{middle} otherwise; light and heavy are disjoint because
+$N'\ge(m+1)(m+2)>2(m+r)$. The four facts of the proof of
+Theorem~\ref{thm:fourth-post-clique} hold with $m+4$ replaced by $m+r$:
+light slices have boundary at least $q_s(k'-1)m$, heavy ones at least
+$(N'-q_s)(k'-1)m$, middle ones at least $Z_r(k')$ by induction (applied to the slice or
+its complement), the first cross estimate at a slice $t$ gives
+$mq_t\le|\text{cross}|+\sum_{s\ne t}q_s$, and each heavy--light pair adds $(n'-1)_{k'}$.
+There are at most $n'-1$ heavy slices: otherwise $n'(N'-m-r)\le|S|\le(n'+1)N'/2$, so
+$(n'-1)N'\le 2n'(m+r)$, against $(n'-1)N'\ge(n'-1)^2n'>2(m+r)n'$ as $(m+1)^2>4m$.
+We need $Z_r(k)-Z_r(k-1)=m(m+1+r)$ in addition to the inductive bound. Let $b$ be the number
+of middle slices.
+
+\emph{Case $b\ge2$.} Two middle slices give $2Z_r(k')$, and
+$Z_r(j+2)-m(m+1+r)=(m+1)jm+r\bigl((j+1)m-r-1\bigr)$, which is at least $r(2m-r-1)\ge0$ for
+$j\ge1$ and equals $r(m-r-1)\ge0$ for $j=0$, $r\le m-1$. This closes everything except
+$j=0$, $r=m$ (that is $k=3$, $r=m$), where $2Z_m(2)=4m^2$ is short of $Z_m(3)=4m^2+m$ by
+$m$; here $N'=(m+2)(m+1)$ and $n'=m+2$. Three middle slices give $6m^2\ge4m^2+m$. With
+exactly two, and no heavy slice, take the larger one $a$, so $q_a\ge2m+1$: the cross
+estimate at $a$ and the light bound add $(m-1)q_a\ge(m-1)(2m+1)>m$. If there is a heavy
+slice, there are at most $m$ of them, since $m+1$ heavy slices would give
+$2(m+1)(N'-2m)+4(2m+1)\le(m+3)N'$, i.e.\ $(m-1)N'\le4m^2-4m-4$, whereas
+$(m-1)N'\ge(m-1)(m^2+3m+2)=m^3+2m^2-m-2$. So some slice is light, and one heavy--light
+pair adds $(m+1)m\ge m$.
+
+\emph{Case $b=1$, no heavy slice.} The cross estimate at the middle slice cancels the
+light terms and adds $mq_t\ge m(m+r+1)$ to $Z_r(k')$.
+\emph{Case $b=1$, some heavy slice.} Then also some light slice. For $j=0$ one of the
+two classes has at least two slices, and two pairs sharing a slice ($c=2\le m$) add
+$2(m+1)m\ge m(m+1+r)$. For $j\ge1$ one pair adds $(m+j+1)_{j+2}\ge(m+2)(m+1)m\ge
+m(m+1+r)$.
+
+\emph{Case $b=0$.} If there is one heavy slice $s_0$, its own boundary at least
+$(N'-q_{s_0})m$ and the cross estimate give $|\bdE S|\ge mN'$, and
+$mN'\ge Z_r(k)$ because, using $r\le m$ and $N'\ge(m+j+2)(m+j+1)$,
+\[
+ N'-(m+1)(j+2)-r(j+3)\ge m^2-2m+j^2+2j>0.
+\]
+If there are at least two heavy slices there are also at least two light ones. For
+$j=0$ the four pairs $\{x,y\}\times\{z,w\}$ ($c=2$) add $4(m+1)m$, and
+$4(m+1)m-Z_r(3)=(m-r)(2m-r)+2m+r>0$. For $j\ge1$ two disjoint pairs add
+$2(m+j+1)(m+1)m$, and
+\[
+ 2(m+j+1)(m+1)-(m+1)(j+2)-r(j+3)\ge2m^2-m+j>0.
+\]
+\end{proof}
+
+\noindent
+Lemma~\ref{lem:slope} is machine-checked as \texttt{inner2\_slope}. The Lean
+files check Theorem~\ref{thm:unified-post-clique} for $r\le4$ only; the proof
+above for general $r$ is a hand proof.
