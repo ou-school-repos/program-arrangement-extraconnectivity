@@ -312,4 +312,28 @@ lemma two_lines_value_small {m k : ℕ} (hm : 4 ≤ m) (hk : 3 ≤ k)
         (by linarith : (0 : ℤ) ≤ (S.card : ℤ) - 2 * m - 2)]
   exact_mod_cast hmain
 
+/-- The `k = 2` case at `h = 2m+1`: in `A(m+2,2)` the value `twoLinesValue 2 m = 2m²`
+is reached.  This is the `r = m` instance of `window_two_param`, since
+`targetZ m 2 m = 2m²`. -/
+lemma two_lines_value_two {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (2 + m) 2))
+    (hR : 2 * m + 2 ≤ S.card) (hhalf : 2 * S.card ≤ (2 + m) * (m + 1)) :
+    twoLinesValue 2 m ≤ (edgeBdry S).card := by
+  have h := window_two_param m m hm (by omega) le_rfl S (by omega) hhalf
+  have e2 : twoLinesValue 2 m = m * 2 * m := by
+    unfold twoLinesValue
+    norm_num
+    ring
+  have e3 : targetZ m 2 m = m * 2 * m := by
+    unfold targetZ
+    rw [show (m + 1) * (2 - 1) * m = m * (m + 1) by
+      norm_num
+      ring]
+    exact Nat.add_sub_cancel_left _ _
+  simpa only [e2, e3] using h
+
+/-- At `k = 2` the two-lines value is `2m²`. -/
+lemma twoLinesValue_two (m : ℕ) : twoLinesValue 2 m = 2 * m ^ 2 := by
+  unfold twoLinesValue
+  norm_num
+
 end Arrangement.EdgeConnectivity
