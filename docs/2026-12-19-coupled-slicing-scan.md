@@ -146,10 +146,12 @@ over every slice-size tuple that one direction of a real set could produce:
 `P <= R <= mP` (no full line gives `c <= m` on every line), `R <= |V|/2`, and
 `R >= 2h`. The last one holds for a non-clique set of minimum degree `>= h`: for
 non-adjacent `x, y` in `S`, two words of `A(n,k)` have at most two common
-neighbors, so `|S| >= 2 + (h-2) + (h-2) + 2 = 2h`. A clique with minimum degree
-`>= h` and `h >= 2` contains a full line, so this is valid in the no-full-line
-case. The relaxation ignores how the slice images overlap inside the projection,
-so a failing `(P,R)` is a candidate shape, not a set.
+neighbors, so `|S| >= 2 + (h-2) + (h-2) + 2 = 2h`. Cliques are handled
+separately: a clique of size `r` lies in a line, `r >= h+1`, and its vertex
+boundary is at least `(m+1-r) + 2mr >= (m-h) + 2m(h+1) = (2h+3)m - h = T`. A
+fiber clique with `r <= m` has no full line, so that case is real (the scans
+skip cliques). The relaxation ignores how the slice images overlap inside the
+projection, so a failing `(P,R)` is a candidate shape, not a set.
 
 At `h = m` (`h = m` is the main case; the `R >= 2h` constraint depends on `h`,
 so rows need not be monotone in `h`), `M = 12`:

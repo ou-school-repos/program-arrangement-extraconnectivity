@@ -21,8 +21,11 @@
 // non-adjacent words of A(n,k) have at most 2 common neighbors (Hamming
 // distance 2 gives the two mixed words, more gives none), so
 //   |S| >= 2 + (h - 2) + (h - 2) + 2 = 2h.
-// A clique with minimum degree >= h and h >= 2 has a full line, so this is
-// valid for the no-full-line case.  (The scans skip cliques as well.)
+// Cliques are handled separately: a clique of size r lies in a line, r >= h+1,
+// and its vertex boundary is at least
+//   (m+1-r) + 2 m r >= (m+1-(h+1)) + 2 m (h+1) = (2h+3)m - h = T.
+// (A fiber clique with r <= m has no full line, so this case is real; the
+// scans skip cliques.)  Hence only non-cliques matter for R >= 2h.
 //
 // and reports, for every m <= M and 2 <= h <= m, the smallest phi and the
 // (P,R) window where phi < T = (2h+3)m - h.  It is a relaxation: it ignores
