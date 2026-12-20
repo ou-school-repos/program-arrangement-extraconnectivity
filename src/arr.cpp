@@ -1,7 +1,7 @@
 // arr: one rerunnable tool for the finite-alphabet program.
 //
 //   arr shift <n> <k> <exhaustive_max_r> <random_trials> <random_max_r>
-//   arr xtable <n> <k> <max_r>
+//   arr xtable <n> <k> <max_r> [--swap-stable]
 //   arr star <n> <k> <a_0> ... <a_{k-1}>
 //   arr coset <n> <k> <r>
 //   arr common-neighbors [n k]
@@ -15,7 +15,9 @@
 //
 // `xtable` exhaustively tabulates max X(S) for each (R, Delta(S)), where
 // Delta(S) = E(R) - D(S), and records whether extremal representatives are
-// contained in a closed radius-one star.
+// contained in a closed radius-one star. With --swap-stable, two extra
+// columns report the largest X and open-square count over sets that are
+// 1-swap local minima of |bdV S| (no single exchange S - {v} + {w} lowers it).
 //
 // `star` / `coset` build the closed-form candidate families, compare the brute
 // force boundary with the closed form, and exit nonzero on a mismatch.
@@ -201,6 +203,86 @@ class Engine {
         std::vector<std::uint64_t> external = mask;
         clear_selected(external, selected);
         return popcount(external);
+    }
+
+    // True iff no single exchange S - {v} + {w} has a strictly smaller
+    // boundary: S is a 1-swap local minimum of |bdV S|.  The boundary is
+    // maintained incrementally while each swap is tried and rolled back.
+    bool swap_stable(const std::vector<int> &selected) const {
+        const int vertices = static_cast<int>(words_.size());
+        std::vector<int> counts(static_cast<std::size_t>(vertices), 0);
+        std::vector<char> member(static_cast<std::size_t>(vertices), 0);
+        for (const int id : selected)
+            member[static_cast<std::size_t>(id)] = 1;
+        auto each_neighbor = [&](const int id, auto &&visit) {
+            for (int w = 0; w < bits_; ++w) {
+                std::uint64_t word = all_bits(id)[w];
+                while (word != 0) {
+                    const int u = w * 64 + __builtin_ctzll(word);
+                    if (u < vertices)
+                        visit(u);
+                    word &= word - 1;
+                }
+            }
+        };
+        for (const int id : selected)
+            each_neighbor(id, [&](const int u) { ++counts[u]; });
+        int current = 0;
+        for (int u = 0; u < vertices; ++u)
+            if (!member[static_cast<std::size_t>(u)] && counts[u] > 0)
+                ++current;
+        const int original = current;
+        for (const int outgoing : selected) {
+            each_neighbor(outgoing, [&](const int u) {
+                if (--counts[u] == 0 && !member[static_cast<std::size_t>(u)])
+                    --current;
+            });
+            member[static_cast<std::size_t>(outgoing)] = 0;
+            if (counts[outgoing] > 0)
+                ++current;
+            auto attempt = [&](const int incoming) -> bool {
+                if (counts[incoming] > 0)
+                    --current;
+                member[static_cast<std::size_t>(incoming)] = 1;
+                each_neighbor(incoming, [&](const int u) {
+                    if (counts[u]++ == 0 &&
+                        !member[static_cast<std::size_t>(u)])
+                        ++current;
+                });
+                const bool improves = current < original;
+                each_neighbor(incoming, [&](const int u) {
+                    if (--counts[u] == 0 &&
+                        !member[static_cast<std::size_t>(u)])
+                        --current;
+                });
+                member[static_cast<std::size_t>(incoming)] = 0;
+                if (counts[incoming] > 0)
+                    ++current;
+                return !improves;
+            };
+            // Fast-fail on filling a hole: boundary vertices first, then the
+            // distance-two and farther exchanges.
+            for (int incoming = 0; incoming < vertices; ++incoming) {
+                if (!member[static_cast<std::size_t>(incoming)] &&
+                    incoming != outgoing && counts[incoming] > 0 &&
+                    !attempt(incoming))
+                    return false;
+            }
+            for (int incoming = 0; incoming < vertices; ++incoming) {
+                if (!member[static_cast<std::size_t>(incoming)] &&
+                    incoming != outgoing && counts[incoming] == 0 &&
+                    !attempt(incoming))
+                    return false;
+            }
+            member[static_cast<std::size_t>(outgoing)] = 1;
+            if (counts[outgoing] > 0)
+                --current;
+            each_neighbor(outgoing, [&](const int u) {
+                if (counts[u]++ == 0 && !member[static_cast<std::size_t>(u)])
+                    ++current;
+            });
+        }
+        return true;
     }
 
     struct Metrics {
@@ -608,7 +690,8 @@ void run_shift(const Engine &engine, const int exhaustive_max_r,
               << " equal=" << equal << "\n";
 }
 
-void run_xtable(const Engine &engine, const int max_r) {
+void run_xtable(const Engine &engine, const int max_r,
+                const bool swap_stable_only) {
     const int vertex_count = static_cast<int>(engine.vertex_count());
     struct Entry {
         int max_x = -1;
@@ -623,9 +706,13 @@ void run_xtable(const Engine &engine, const int max_r) {
         std::size_t count = 0;
         bool anchored_star = true;
         bool closed_star = true;
+        int stable_max_x = -1;
+        int stable_max_open = -1;
         std::vector<int> example;
     };
     std::map<std::pair<int, int>, Entry> table;
+    std::size_t swap_checked = 0;
+    std::size_t swap_rejected = 0;
     std::vector<int> chosen{0};
     std::vector<int> disagreement(static_cast<std::size_t>(engine.k()), 0);
     std::vector<int> outside_frequency(
@@ -659,31 +746,51 @@ void run_xtable(const Engine &engine, const int max_r) {
                     metrics.collisions > entry.max_square_connected ||
                     metrics.collisions > entry.max_open_square ||
                     std::min(engine.k(), metrics.collisions + 1) > entry.max_mu;
-                if (inspect_split) {
+                if (inspect_split || swap_stable_only) {
                     const auto split =
                         engine.collision_split(chosen, new_max_x);
-                    if (split.square_connected + split.open_square !=
-                        metrics.collisions)
-                        throw std::logic_error("square_connected/open_square "
-                                               "split does not sum to X");
-                    entry.max_square_connected = std::max(
-                        entry.max_square_connected, split.square_connected);
-                    entry.max_open_square =
-                        std::max(entry.max_open_square, split.open_square);
-                    entry.max_mu =
-                        std::max(entry.max_mu, split.max_multiplicity);
-                    if (new_max_x) {
-                        entry.square_connected_x = split.square_connected;
-                        entry.open_square_x = split.open_square;
-                        entry.largest_fiber = split.largest_fiber;
-                        entry.fiber_square_connected =
-                            split.largest_fiber_square_connected;
-                        entry.fiber_open_square =
-                            split.largest_fiber_open_square;
-                        entry.count = 1;
-                        entry.anchored_star = engine.star_closed(chosen, true);
-                        entry.closed_star = engine.star_closed(chosen, false);
-                        entry.example = chosen;
+                    // Lazy filter: the 1-swap neighbourhood is only searched
+                    // when a set could improve the stable columns.
+                    if (swap_stable_only &&
+                        (split.open_square > entry.stable_max_open ||
+                         metrics.collisions > entry.stable_max_x)) {
+                        ++swap_checked;
+                        if (engine.swap_stable(chosen)) {
+                            entry.stable_max_x = std::max(entry.stable_max_x,
+                                                          metrics.collisions);
+                            entry.stable_max_open = std::max(
+                                entry.stable_max_open, split.open_square);
+                        } else {
+                            ++swap_rejected;
+                        }
+                    }
+                    if (inspect_split) {
+                        if (split.square_connected + split.open_square !=
+                            metrics.collisions)
+                            throw std::logic_error(
+                                "square_connected/open_square "
+                                "split does not sum to X");
+                        entry.max_square_connected = std::max(
+                            entry.max_square_connected, split.square_connected);
+                        entry.max_open_square =
+                            std::max(entry.max_open_square, split.open_square);
+                        entry.max_mu =
+                            std::max(entry.max_mu, split.max_multiplicity);
+                        if (new_max_x) {
+                            entry.square_connected_x = split.square_connected;
+                            entry.open_square_x = split.open_square;
+                            entry.largest_fiber = split.largest_fiber;
+                            entry.fiber_square_connected =
+                                split.largest_fiber_square_connected;
+                            entry.fiber_open_square =
+                                split.largest_fiber_open_square;
+                            entry.count = 1;
+                            entry.anchored_star =
+                                engine.star_closed(chosen, true);
+                            entry.closed_star =
+                                engine.star_closed(chosen, false);
+                            entry.example = chosen;
+                        }
                     }
                 }
                 if (new_max_x) {
@@ -737,6 +844,8 @@ void run_xtable(const Engine &engine, const int max_r) {
             entry.anchored_star = true;
             entry.closed_star = true;
             entry.max_mu = split.max_multiplicity;
+            entry.stable_max_x = metrics.collisions;
+            entry.stable_max_open = split.open_square;
         } else {
             rec(rec, 1);
         }
@@ -746,7 +855,10 @@ void run_xtable(const Engine &engine, const int max_r) {
     std::cout << "R delta maxX square_connected_at_maxX open_square_at_maxX "
                  "maxSquareConnected maxOpenSquare maxMu fiber "
                  "fiberSquareConnected fiberOpenSquare canonicalCount "
-                 "anchored_star closed_star example\n";
+                 "anchored_star closed_star ";
+    if (swap_stable_only)
+        std::cout << "stableMaxX stableMaxOpen ";
+    std::cout << "example\n";
     for (const auto &[key, entry] : table) {
         std::cout << key.first << " " << key.second << " " << entry.max_x << " "
                   << entry.square_connected_x << " " << entry.open_square_x
@@ -756,12 +868,18 @@ void run_xtable(const Engine &engine, const int max_r) {
                   << " " << entry.fiber_open_square << " " << entry.count << " "
                   << (entry.anchored_star ? "yes" : "no") << " "
                   << (entry.closed_star ? "yes" : "no") << " ";
+        if (swap_stable_only)
+            std::cout << entry.stable_max_x << " " << entry.stable_max_open
+                      << " ";
         for (const int id : entry.example)
             std::cout << word_string(
                              engine.words()[static_cast<std::size_t>(id)])
                       << ",";
         std::cout << "\n";
     }
+    if (swap_stable_only)
+        std::cout << "swap-stable filter: checked=" << swap_checked
+                  << " rejected=" << swap_rejected << "\n";
     // Collision-defect slack: for each R, max over Delta of X - slope*Delta.
     // slope = m+1 is the boundary-lower-bound slope (|N| = base + (m+1)D - X);
     // slope = m is shown for comparison.
@@ -1552,7 +1670,8 @@ int main(int argc, char **argv) {
     try {
         if (argc < 2) {
             std::cerr << "usage: arr shift n k ex_r random "
-                         "random_max_r | xtable n k max_r | regime n k max_r | "
+                         "random_max_r | xtable n k max_r [--swap-stable] | "
+                         "regime n k max_r | "
                          "upper n k max_r | lines n k max_r | slice3 n max_r | "
                          "restricted n k max_r | "
                          "split-check n k "
@@ -1571,10 +1690,14 @@ int main(int argc, char **argv) {
             return 0;
         }
         if (command == "xtable") {
-            if (argc != 5)
-                throw std::invalid_argument("xtable expects n k max_r");
+            bool swap_stable = false;
+            if (argc == 6 && std::string(argv[5]) == "--swap-stable")
+                swap_stable = true;
+            else if (argc != 5)
+                throw std::invalid_argument(
+                    "xtable expects n k max_r [--swap-stable]");
             const Engine engine(std::atoi(argv[2]), std::atoi(argv[3]));
-            run_xtable(engine, std::atoi(argv[4]));
+            run_xtable(engine, std::atoi(argv[4]), swap_stable);
             return 0;
         }
         if (command == "upper") {
