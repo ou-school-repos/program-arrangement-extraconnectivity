@@ -132,3 +132,43 @@ Together with `Claims.full_line_boundary` (`k=3`, full line, which gives
 `|dS| >= 2m(m+1) >= T` for every `h <= m`) this would prove the `m = h` case for
 `k = 3`. The scans above say the direction must be chosen; `c_max = 2` is where
 an arbitrary direction can fall short.
+
+## Partition relaxation of the remaining lemma (2026-12-20)
+
+`src/scan_partition_dp.cpp` (`bin/scan_partition_dp M [-v]`) minimizes
+
+```text
+phi = (m+1)P - R + sum_s max(0, Phi(q_s) + q_s - P)
+```
+
+over every slice-size tuple that one direction of a real set could produce:
+`1 <= q_s <= min(P, (m+2)(m+1))`, at most `m+3` slices, `R = sum q_s` with
+`P <= R <= mP` (no full line gives `c <= m` on every line) and `R <= |V|/2`. It
+also uses `R >= h+1`: a set with minimum degree `>= h` has at least `h+1` words.
+It ignores how the slice images overlap inside the projection, so it is a
+relaxation: a failing `(P,R)` is a candidate shape, not a set.
+
+At `h = m` (the worst case, since `T` grows with `h`), `M = 12`:
+
+| `m` | `T` | min `phi` | failing `P` | failing `R` |
+| --: | --: | --------: | ----------: | ----------: |
+|   2 |  12 |         8 |       2--11 |       3--22 |
+|   3 |  24 |        16 |       2--20 |       4--60 |
+|   4 |  40 |        29 |       2--28 |      5--105 |
+|   5 |  60 |        46 |       2--36 |      6--168 |
+|   6 |  84 |        60 |        2--9 |       7--13 |
+|   7 | 112 |        72 |       2--11 |       8--16 |
+|   8 | 144 |        96 |       2--12 |       9--19 |
+|   9 | 180 |       118 |       2--14 |      10--22 |
+|  10 | 220 |       140 |       2--16 |      11--27 |
+|  11 | 264 |       156 |       2--17 |      12--28 |
+|  12 | 312 |       190 |       2--19 |      13--31 |
+
+For `m >= 6` the window is bounded (`P <= m+7`, `R <= 2m+7` at the largest `m`);
+for `m <= 5` it reaches `|V|/2` because `T` is then small compared with `|V|/2`.
+Above the window the size-only bound holds in every direction. This does not
+prove the lemma: the window is nonempty, and the relaxation's extreme shapes
+need not be realizable. What it says is that a proof only has to rule out the
+small-`P`, small-`R` corner (or find the invariant that forces one direction out
+of it); the prism `K_5 box K_2` at `(5,5)` is one such corner shape
+(`P=5, R=10`).
