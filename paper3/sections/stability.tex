@@ -57,10 +57,15 @@ There is also a sharp edit bound at every gap size.
 Let $N\ge2$. For every $S$ there are a union $T$ of full coordinate lines and a
 set $I$ containing no two words on a coordinate line with
 \[
- \lvert S\mathbin{\triangle}(T\cup I)\rvert\le
- \frac{\lvert\bdE S\rvert-\lvert\bdV S\rvert}{\lfloor N/2\rfloor},
+ \lfloor N/2\rfloor\,\lvert S\mathbin{\triangle}(T\cup I)\rvert
+ +D_{\rm mid}(S)\le \lvert\bdE S\rvert-\lvert\bdV S\rvert,
 \]
 and the constant $1/\lfloor N/2\rfloor$ cannot be improved for $N\ge3$.
+Here, writing $f_L=|S\cap L|$, the nonnegative midpoint penalty is
+\[
+ D_{\rm mid}(S)=\sum_{L:f_L>0}\left((f_L-1)(N-f_L)
+ -\lfloor N/2\rfloor\min\{f_L-1,N-f_L\}\right).
+\]
 \end{theorem}
 
 \begin{proof}
@@ -72,9 +77,10 @@ two words of $I$, since the words on full and heavy lines lie in $T$. A heavy
 line adds $N-f_L$ words and a light line removes at most $f_L-1$. In the first
 case $f_L-1\ge\lfloor N/2\rfloor$ and in the second
 $N-f_L\ge\lfloor N/2\rfloor$, so either number is at most
-$(f_L-1)(N-f_L)/\lfloor N/2\rfloor$. Summing over lines gives at most
-$\Psi(S)/\lfloor N/2\rfloor$ edits, and $\Psi(S)$ is at most the gap by
-Theorem~\ref{thm:bridge}.
+$\min\{f_L-1,N-f_L\}$. The product line cost pays for this edit charge at
+coefficient $\lfloor N/2\rfloor$ and leaves exactly the corresponding
+summand of $D_{\rm mid}(S)$. Summing over lines gives the displayed bound,
+since $\Psi(S)$ is at most the gap by Theorem~\ref{thm:bridge}.
 
 For sharpness let $S$ be $f=\lfloor(N+1)/2\rfloor$ words of one line. No
 exterior word off that line is adjacent to two of them, so the gap is

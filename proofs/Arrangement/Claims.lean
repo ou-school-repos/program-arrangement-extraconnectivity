@@ -455,6 +455,17 @@ theorem edge_vertex_edit_bound {n k : ℕ} (V : Finset (ArrVertex n k)) (hnk : k
         (Arrangement.Incidence.edgeBoundary V).card :=
   Arrangement.Incidence.edit_bound V hnk
 
+/-- The sharp edit bound with its additional non-midpoint line penalty. -/
+theorem edge_vertex_edit_bound_midline {n k : ℕ} (V : Finset (ArrVertex n k))
+    (hnk : k ≤ n) :
+    ∃ T I : Finset (ArrVertex n k),
+      (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) ∧
+      (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) ∧
+      external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card +
+          Arrangement.Incidence.midlineDeficit V ≤
+        (Arrangement.Incidence.edgeBoundary V).card :=
+  Arrangement.Incidence.edit_bound_midline V hnk
+
 /-- **Linear-slack lower bound on `g`-extra connectivity.** -/
 theorem extra_connectivity_linear_lower {m : ℕ} (j g : ℕ)
     (hm : 10 * sigma (j + 2) (g + 1) ≤ m)

@@ -264,7 +264,7 @@ theorem edit_bound_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
     ∃ T I : Finset (ArrVertex n k),
       (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) ∧
       (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) ∧
-      (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card ≤ psi V := by
+      (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card + midlineDeficit V ≤ psi V := by
   classical
   set N := n - k + 1 with hN
   -- `T` is the union of the lines holding more than `(N+1)/2` words of `V`.
@@ -356,7 +356,9 @@ theorem edit_bound_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
         simp only [added, ite_eq_left hp]
         exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, hxV⟩
     have hline : ∀ p : Fin k, ∀ r ∈ rootsAt V p,
-        N / 2 * (added p r ∪ removed p r).card ≤
+        N / 2 * (added p r ∪ removed p r).card +
+            ((lineSize V p r - 1) * (N - lineSize V p r) -
+              N / 2 * min (lineSize V p r - 1) (N - lineSize V p r)) ≤
           (lineSize V p r - 1) * (N - lineSize V p r) := by
       intro p r hr
       obtain ⟨h1, h2⟩ := lineSize_bounds V p hnk r hr
@@ -380,8 +382,12 @@ theorem edit_bound_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
           simp only [added, ite_eq_left hheavy]
           rw [Finset.card_sdiff, hinter, root_fiber_card_eq' p r hinj hnk]
           rfl
-        rw [hrem, Finset.union_empty, hadd]
-        exact Nat.mul_le_mul_right _ (by omega)
+        have hmin : min (lineSize V p r - 1) (N - lineSize V p r) =
+            N - lineSize V p r := min_eq_right (by omega)
+        rw [hrem, Finset.union_empty, hadd, hmin]
+        have hcost := midline_cost_lower N (lineSize V p r) h1 h2
+        rw [hmin] at hcost
+        exact le_of_eq (Nat.add_sub_of_le hcost)
       · have hadd : added p r = ∅ := by
           simp only [added]
           exact ite_eq_right hheavy
@@ -402,24 +408,39 @@ theorem edit_bound_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
           rcases Nat.eq_or_lt_of_le h1 with hone | htwo
           · have : (removed p r).card = 0 := by omega
             simp [this]
-          · calc N / 2 * (removed p r).card
-                ≤ (N - lineSize V p r) * (lineSize V p r - 1) :=
-                  Nat.mul_le_mul (by omega) hrem
-              _ = _ := Nat.mul_comm _ _
+          · have hmin : min (lineSize V p r - 1) (N - lineSize V p r) =
+                lineSize V p r - 1 := min_eq_left (by omega)
+            rw [hmin]
+            have hcost := midline_cost_lower N (lineSize V p r) h1 h2
+            have hmul := Nat.mul_le_mul_left (N / 2) hrem
+            rw [hmin] at hcost
+            calc
+              N / 2 * (removed p r).card +
+                  ((lineSize V p r - 1) * (N - lineSize V p r) -
+                    N / 2 * (lineSize V p r - 1))
+                  ≤ N / 2 * (lineSize V p r - 1) +
+                      ((lineSize V p r - 1) * (N - lineSize V p r) -
+                        N / 2 * (lineSize V p r - 1)) := Nat.add_le_add_right hmul _
+              _ = _ := Nat.add_sub_of_le hcost
         · have : removed p r = ∅ := by
             simp only [removed]
             exact ite_eq_right hcond
           simp [this]
     have hpsi : psi V = ∑ p : Fin k, ∑ r ∈ rootsAt V p,
         (lineSize V p r - 1) * (N - lineSize V p r) := psi_eq_sum_lines V hnk
-    calc N / 2 * (symmDiff V (T ∪ I)).card
-        ≤ N / 2 * ∑ p : Fin k, ∑ r ∈ rootsAt V p, (added p r ∪ removed p r).card :=
-          Nat.mul_le_mul_left _ ((Finset.card_le_card hcover).trans
-            (Finset.card_biUnion_le.trans
-              (Finset.sum_le_sum (fun _ _ => Finset.card_biUnion_le))))
-      _ = ∑ p : Fin k, ∑ r ∈ rootsAt V p, N / 2 * (added p r ∪ removed p r).card := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl (fun _ _ => Finset.mul_sum _ _ _)
+    calc N / 2 * (symmDiff V (T ∪ I)).card + midlineDeficit V
+        ≤ N / 2 * ∑ p : Fin k, ∑ r ∈ rootsAt V p, (added p r ∪ removed p r).card +
+            midlineDeficit V :=
+          by
+            have hcard := (Finset.card_le_card hcover).trans
+              (Finset.card_biUnion_le.trans
+                (Finset.sum_le_sum (fun _ _ => Finset.card_biUnion_le)))
+            exact Nat.add_le_add_right (Nat.mul_le_mul_left _ hcard) _
+      _ = ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+          (N / 2 * (added p r ∪ removed p r).card +
+            ((lineSize V p r - 1) * (N - lineSize V p r) -
+              N / 2 * min (lineSize V p r - 1) (N - lineSize V p r))) := by
+          simp only [midlineDeficit, hN, Finset.mul_sum, Finset.sum_add_distrib]
       _ ≤ psi V := by
           rw [hpsi]
           exact Finset.sum_le_sum (fun p _ => Finset.sum_le_sum (hline p))
@@ -431,6 +452,21 @@ theorem edit_bound (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
       (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) ∧
       external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card ≤
         (edgeBoundary V).card := by
+  obtain ⟨T, I, hT, hI, h⟩ := edit_bound_psi V hnk
+  refine ⟨T, I, hT, hI, ?_⟩
+  rw [card_edgeBoundary_eq]
+  have hD := midlineDeficit_nonneg V hnk
+  omega
+
+/-- The edit bound also pays for collisions and non-midpoint partial lines.
+`midlineDeficit` is the sum of the linewise cost left after the sharp
+`floor((n-k+1)/2)` edit charge. -/
+theorem edit_bound_midline (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    ∃ T I : Finset (ArrVertex n k),
+      (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) ∧
+      (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) ∧
+      external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card +
+          midlineDeficit V ≤ (edgeBoundary V).card := by
   obtain ⟨T, I, hT, hI, h⟩ := edit_bound_psi V hnk
   refine ⟨T, I, hT, hI, ?_⟩
   rw [card_edgeBoundary_eq]
