@@ -4,6 +4,7 @@ Cells of a grid with rows/columns of size at most m; two cells are adjacent iff
 they share a row or a column.  The claim: c = m+2 cells have at most C(m,2)+3
 adjacent pairs, and c = m+1 cells at most C(m,2)+1 (m >= 3).
 """
+
 import itertools
 import sys
 from math import comb
