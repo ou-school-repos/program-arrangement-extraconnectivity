@@ -268,8 +268,45 @@ int main(int argc, char **argv) {
                 }
             }
         const Mask inside = full - 1;
+        // Proposed exact-equality classification for A(n,2), N >= 3:
+        // empty, everything, singletons, opposite pairs {(i,j),(j,i)}, one
+        // full line, and one-line midpoint cliques of size floor/ceil((N+1)/2).
+        const bool classify = k == 2 && N >= 3;
+        const auto inClassified = [&](Mask S) {
+            if (S == Mask{0} || S == inside)
+                return true;
+            if (popcount(S) == 1)
+                return true;
+            for (Mask L : arr.lines)
+                if (S == L)
+                    return true;
+            for (Mask L : arr.lines) {
+                if (S & ~L)
+                    continue;
+                const int c = popcount(S);
+                if (c == (N + 1) / 2 || c == (N + 2) / 2)
+                    return true;
+            }
+            if (popcount(S) == 2) {
+                int v = -1, w = -1;
+                for (int i = 0; i < Vn; ++i)
+                    if (S >> i & 1) {
+                        if (v < 0)
+                            v = i;
+                        else
+                            w = i;
+                    }
+                if (v >= 0 && w >= 0 &&
+                    arr.words[static_cast<std::size_t>(v)][0] ==
+                        arr.words[static_cast<std::size_t>(w)][1] &&
+                    arr.words[static_cast<std::size_t>(v)][1] ==
+                        arr.words[static_cast<std::size_t>(w)][0])
+                    return true;
+            }
+            return false;
+        };
         long long exact = 0, eq_not_exact = 0, x_only = 0, dmid_only = 0,
-                  both = 0;
+                  both = 0, exactOutside = 0;
         std::vector<Mask> exact_examples;
         for (Mask S = 0; S < full; ++S) {
             int per_line = 0;
@@ -299,6 +336,8 @@ int main(int argc, char **argv) {
                 continue;
             if (X == 0 && dmid == 0) {
                 ++exact;
+                if (classify && !inClassified(S))
+                    ++exactOutside;
                 if (exact_examples.size() < 12)
                     exact_examples.push_back(S);
             } else {
@@ -315,6 +354,14 @@ int main(int argc, char **argv) {
         std::printf("  d=L but not exact: %lld (X>0 only %lld, D_mid>0 only "
                     "%lld, both %lld)\n",
                     eq_not_exact, x_only, dmid_only, both);
+        if (classify) {
+            long long family = 0;
+            for (Mask S = 0; S < full; ++S)
+                family += inClassified(S) ? 1 : 0;
+            std::printf("  classification: family %lld, exact %lld, exact "
+                        "outside family %lld\n",
+                        family, exact, exactOutside);
+        }
         std::printf("  exact examples:");
         for (Mask S : exact_examples) {
             std::printf("\n   ");

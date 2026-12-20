@@ -97,6 +97,23 @@ positive only from `N = 5` (`f = 2` gives `3 - 2 = 1`), and no graph with
 For example the double star `S = {(0,1),(0,2),(0,3),(2,1),(3,1)}` in `A(5,2)`
 has `L(S) = d(S) = 2` but `X(S) > 0`.
 
+## Exact locus on `A(n,2)`
+
+For `k = 2` and `N >= 3` the following classification is proposed (not proved
+here):
+
+```text
+empty, all of V, singletons, opposite pairs {(i,j),(j,i)},
+one full line, one-line midpoint cliques of size floor((N+1)/2) or ceil((N+1)/2).
+```
+
+`bin/scan_edit_equality n 2 --exact-gap` checks it exhaustively: on `A(4,2)` the
+family has `52` sets, the exact locus is the same `52`, and `0` exact sets are
+outside it; on `A(5,2)` both are `142` with `0` outside. The counts also match
+the direct count: `A(4,2)` gives `1+1+12+6+8+24`, `A(5,2)` gives
+`1+1+20+10+10+60+40`. For `N <= 4` (`n <= 5`) `D_mid = 0` identically, so there
+the exact locus is just `X = 0` and `d = L`.
+
 ## What the data rules out
 
 Throughout this section "equality" means `d(S) = L(S)`.

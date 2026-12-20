@@ -14,7 +14,15 @@
 // in one direction:
 //
 //   1 <= q_s <= min(P, (m+2)(m+1)),   at most m+3 slices,
-//   R = sum q_s,   P <= R <= m P,   R <= |V|/2,
+//   R = sum q_s,   P <= R <= m P,   R <= |V|/2,   R >= 2h.
+//
+// R >= 2h holds for every non-clique S of minimum degree >= h: take
+// non-adjacent x, y in S.  Each has at least h neighbors in S, and two
+// non-adjacent words of A(n,k) have at most 2 common neighbors (Hamming
+// distance 2 gives the two mixed words, more gives none), so
+//   |S| >= 2 + (h - 2) + (h - 2) + 2 = 2h.
+// A clique with minimum degree >= h and h >= 2 has a full line, so this is
+// valid for the no-full-line case.  (The scans skip cliques as well.)
 //
 // and reports, for every m <= M and 2 <= h <= m, the smallest phi and the
 // (P,R) window where phi < T = (2h+3)m - h.  It is a relaxation: it ignores
@@ -119,7 +127,7 @@ int main(int argc, char **argv) {
             for (int P = 1; P <= lineMax; ++P) {
                 long long minAtP = LLONG_MAX;
                 int minRAtP = -1;
-                for (int R = std::max(P, h + 1); R <= half; ++R) {
+                for (int R = std::max(P, 2 * h); R <= half; ++R) {
                     const int cost = best[static_cast<std::size_t>(P)]
                                          [static_cast<std::size_t>(R)];
                     if (cost >= INF)

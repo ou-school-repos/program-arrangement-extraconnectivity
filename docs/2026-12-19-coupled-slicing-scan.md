@@ -143,32 +143,36 @@ phi = (m+1)P - R + sum_s max(0, Phi(q_s) + q_s - P)
 
 over every slice-size tuple that one direction of a real set could produce:
 `1 <= q_s <= min(P, (m+2)(m+1))`, at most `m+3` slices, `R = sum q_s` with
-`P <= R <= mP` (no full line gives `c <= m` on every line) and `R <= |V|/2`. It
-also uses `R >= h+1`: a set with minimum degree `>= h` has at least `h+1` words.
-It ignores how the slice images overlap inside the projection, so it is a
-relaxation: a failing `(P,R)` is a candidate shape, not a set.
+`P <= R <= mP` (no full line gives `c <= m` on every line), `R <= |V|/2`, and
+`R >= 2h`. The last one holds for a non-clique set of minimum degree `>= h`: for
+non-adjacent `x, y` in `S`, two words of `A(n,k)` have at most two common
+neighbors, so `|S| >= 2 + (h-2) + (h-2) + 2 = 2h`. A clique with minimum degree
+`>= h` and `h >= 2` contains a full line, so this is valid in the no-full-line
+case. The relaxation ignores how the slice images overlap inside the projection,
+so a failing `(P,R)` is a candidate shape, not a set.
 
-At `h = m` (the worst case, since `T` grows with `h`), `M = 12`:
+At `h = m` (`h = m` is the main case; the `R >= 2h` constraint depends on `h`,
+so rows need not be monotone in `h`), `M = 12`:
 
 | `m` | `T` | min `phi` | failing `P` | failing `R` |
 | --: | --: | --------: | ----------: | ----------: |
-|   2 |  12 |         8 |       2--11 |       3--22 |
-|   3 |  24 |        16 |       2--20 |       4--60 |
-|   4 |  40 |        29 |       2--28 |      5--105 |
-|   5 |  60 |        46 |       2--36 |      6--168 |
-|   6 |  84 |        60 |        2--9 |       7--13 |
-|   7 | 112 |        72 |       2--11 |       8--16 |
-|   8 | 144 |        96 |       2--12 |       9--19 |
-|   9 | 180 |       118 |       2--14 |      10--22 |
-|  10 | 220 |       140 |       2--16 |      11--27 |
-|  11 | 264 |       156 |       2--17 |      12--28 |
-|  12 | 312 |       190 |       2--19 |      13--31 |
+|   2 |  12 |         8 |       5--11 |       5--22 |
+|   3 |  24 |        16 |      12--20 |      32--60 |
+|   4 |  40 |        29 |       4--28 |      8--105 |
+|   5 |  60 |        57 |       4--36 |     10--168 |
+|   6 |  84 |        76 |        4--7 |      12--13 |
+|   7 | 112 |       106 |        4--8 |      14--16 |
+|   8 | 144 |       130 |       4--10 |      16--19 |
+|   9 | 180 |       156 |       4--11 |      18--22 |
+|  10 | 220 |       197 |       4--13 |      20--27 |
+|  11 | 264 |       229 |       4--14 |      22--28 |
+|  12 | 312 |       263 |       4--16 |      24--31 |
 
-For `m >= 6` the window is bounded (`P <= m+7`, `R <= 2m+7` at the largest `m`);
-for `m <= 5` it reaches `|V|/2` because `T` is then small compared with `|V|/2`.
-Above the window the size-only bound holds in every direction. This does not
-prove the lemma: the window is nonempty, and the relaxation's extreme shapes
-need not be realizable. What it says is that a proof only has to rule out the
-small-`P`, small-`R` corner (or find the invariant that forces one direction out
-of it); the prism `K_5 box K_2` at `(5,5)` is one such corner shape
-(`P=5, R=10`).
+For `m >= 6` the window is now tight around the degree bound: `2m <= R <= 2m+7`
+and `P <= m+4`. Many rows have no failure at all with `R >= 2h` (for `m = 12`:
+every `h` except `h = 6, 8, 9, 10, 11, 12`). For `m <= 5` the window still
+reaches `|V|/2` because `T` is small compared with `|V|/2`. This does not prove
+the lemma: the window is nonempty, and the relaxation's extreme shapes need not
+be realizable. What it says is that a proof only has to rule out the corner
+`R = 2h + O(1)`, `P = O(m)`; the prism `K_5 box K_2` at `(5,5)` is one such
+corner shape (`P=5, R=10`).
