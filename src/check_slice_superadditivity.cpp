@@ -6,9 +6,9 @@
 // slice (columns filled greedily by the largest remaining slices).
 // The second count uses min(X, sum e(q_i) / 2) in place of X.
 // Caution: X ignores that a word's symbols are distinct (two full lines in
-// different slices share at most m projections, not m+1), so a violation here is
-// a slack model, not a counterexample. The first ones are two parts of size m+1.
-// Usage: bin/check_slice_superadditivity mmax [list]
+// different slices share at most m projections, not m+1), so a violation here
+// is a slack model, not a counterexample. The first ones are two parts of size
+// m+1. Usage: bin/check_slice_superadditivity mmax [list]
 #include <algorithm>
 #include <cstddef>
 #include <cstdio>

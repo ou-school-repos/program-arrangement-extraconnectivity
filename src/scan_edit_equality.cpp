@@ -30,6 +30,7 @@
 #include <functional>
 #include <iterator>
 #include <map>
+#include <numeric>
 #include <string>
 #include <vector>
 
@@ -326,10 +327,9 @@ int main(int argc, char **argv) {
         // line-independent.
         long long seeds = 0, matches = 0;
         for (Mask F = 0; F < full; ++F) {
-            Mask tmax = 0;
-            for (Mask L : arr.lines)
-                if ((F & L) == L)
-                    tmax |= L;
+            const Mask tmax = std::accumulate(
+                arr.lines.begin(), arr.lines.end(), Mask{0},
+                [F](Mask acc, Mask L) { return (F & L) == L ? acc | L : acc; });
             const Mask rem = F & ~tmax;
             bool indep = true;
             for (Mask L : arr.lines)
