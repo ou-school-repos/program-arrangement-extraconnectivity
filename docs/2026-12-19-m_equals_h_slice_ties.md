@@ -50,6 +50,47 @@ For both examples, a direct slice application of the reduced inequality has
 recovers the exact target through the projection cross term and the external
 slice boundaries.
 
+## Exact residual split
+
+Slice `S` in `A(m+k,k)` along coordinate 0, and write
+
+```text
+Res   = (m+1)(U - B) - X - k(R - h - 1)
+res_s = (m+1)(U'_s - B'_s) - X'_s - (k-1)(q_s - h'_s - 1)
+```
+
+for the global and per-slice reduced inequalities, where `h'_s` is the minimum
+degree of `Q_s` inside its slice and `B'_s = (k-1) + (k-2)h'_s`. Besides
+`U = P + sum_s U'_s` and `R = sum_s q_s`, the collisions split as
+
+```text
+X = sum_s X'_s + sum_s |B_s ∩ Pi|,
+```
+
+because `X'_s = (m+1)U'_s - (k-1)q_s - |B_s|`. Subtracting the summed slice
+inequality from the global one leaves exactly
+
+```text
+Res = sum_s res_s + G,
+G = (m+1)(P - B + sum_s B'_s) - sum_s |B_s ∩ Pi|
+    - R + kh + k - (k-1) sum_s h'_s - (k-1) r,
+```
+
+with `r` the number of nonempty slices. Exact enumeration on the tight families:
+
+| Set                        | `sum_s res_s` | `G` |
+| -------------------------- | ------------: | --: |
+| 4-cycle in `A(5,3)`        |            -2 |   2 |
+| 3-cube in `A(6,3)`         |            -4 |   4 |
+| fiber clique, `h=2`, `A(6,3)` |          0 |   0 |
+| fiber clique, `h=3`, `A(7,3)` |          0 |   0 |
+
+So `G` is the only term that can pay for a negative slice residual, and on both
+`m = h` ties it pays exactly. A proof cannot bound the slices independently; it
+needs the joint statement `Res >= 0` with the slice terms kept together, or
+equivalently a lower bound on `G` in terms of `P`, `r`, `c_max` and the slice
+sizes that dominates the slice deficits.
+
 ## Proof requirement
 
 The next useful lemma should retain `P`, the slice sizes `q_s`, and the
