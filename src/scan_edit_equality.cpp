@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <string>
 #include <vector>
@@ -66,8 +67,9 @@ struct Arrangement {
                                            [static_cast<std::size_t>(q)]);
                 groups[key] |= Mask{1} << v;
             }
-            for (auto &g : groups)
-                lines.push_back(g.second);
+            std::transform(groups.begin(), groups.end(),
+                           std::back_inserter(lines),
+                           [](const auto &group) { return group.second; });
         }
     }
 
@@ -140,12 +142,9 @@ int main(int argc, char **argv) {
     // Line-independent sets: at most one vertex per line.
     std::vector<Mask> sparse;
     for (Mask S = 0; S < full; ++S) {
-        bool ok = true;
-        for (Mask L : arr.lines)
-            if (popcount(S & L) > 1) {
-                ok = false;
-                break;
-            }
+        const bool ok =
+            std::none_of(arr.lines.begin(), arr.lines.end(),
+                         [S](Mask L) { return popcount(S & L) > 1; });
         if (ok)
             sparse.push_back(S);
     }
@@ -215,7 +214,7 @@ int main(int argc, char **argv) {
     std::printf("  equality %lld, d<L %lld, d>L %lld (d>L must be 0)\n",
                 equality, below, above);
     std::printf("  slack (d-L):");
-    for (auto &e : slack)
+    for (const auto &e : slack)
         std::printf(" %d:%lld", e.first, e.second);
     std::printf("\n  profiles (occupied line sizes -> sets/equality):\n");
     for (auto &e : profiles)
