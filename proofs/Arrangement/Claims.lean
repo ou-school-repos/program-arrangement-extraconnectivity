@@ -78,6 +78,7 @@ import Arrangement.EdgeZeroSlackCuts
 import Arrangement.ExtraThreshold
 import Arrangement.ExtraThresholdLinear
 import Arrangement.A2ExtraCuts
+import Arrangement.SquareDeficit
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -489,6 +490,16 @@ theorem a2_extra_edge_connectivity {n : ℕ} (hn : 3 ≤ n) (h : ℕ)
         fun R : ℕ => 2 * ((n : ℤ) - 1) * R - Arrangement.A2Profile.profile n R).min'
           ((Finset.nonempty_Icc.mpr (by omega)).image _)) :=
   Arrangement.A2Profile.extra_edge_connectivity hn h hh
+
+/-- **No open-square collisions at minimum root excess**: if `U(S) = σ_k(|S|)`,
+then `c_S(w) ≤ 1` at every exterior word. -/
+theorem open_square_eq_zero_of_deficit_zero {n k : ℕ} (S : Finset (ArrVertex n k))
+    (hS : sum_unique_roots S = Arrangement.sigma k S.card) :
+    (∑ w ∈ Finset.univ \ S, ((Arrangement.compMinima (Arrangement.lineDirs S w)
+      (by classical exact
+        Finset.univ.filter fun pq => Arrangement.IsSquarePair S (w, pq))).card - 1)) = 0 := by
+  classical
+  convert Arrangement.openSquare_eq_zero_of_deficit_zero S hS
 
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies

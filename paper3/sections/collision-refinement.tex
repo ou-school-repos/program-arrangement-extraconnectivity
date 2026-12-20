@@ -47,6 +47,21 @@ machine-checked. It covers open-square collisions as well as square-connected
 ones; the unresolved issue is to sharpen its $O_k(R+\Delta^2)$ scale in the
 finite-alphabet regime, where examples can have $X_{\mathrm{open}}=\Theta(R)$.
 
+At zero root excess there are none. If $\Delta=0$, then every two directions
+of $D_S(w)$ are joined, at every exterior word $w$, and so $X_{\mathrm{open}}(S)=0$.
+Suppose first that $k=2$ and that $w=(i,j)$ is not bridged. View $S$ as a set
+of cells, let $a$ and $b$ be the numbers of occupied rows and columns, and let
+$p$ and $q$ be the numbers of cells of $S$ in column $j$ and in row $i$. No
+cell of $S$ lies in the product of those two sets of indices. Together with
+the other empty cells of column $j$ and row $i$, this gives
+\[
+ |S|\le ab-a-b+2-(p-1)(q-1)\le ab-a-b+2.
+\]
+Hence $4|S|\le(a+b-1)^2$, so $\sigma_2(|S|)\le a+b-1=U(S)-1$. For larger $k$,
+move the two directions to the first two coordinates and slice on the last one.
+The slice through $w$ is still not bridged, and the excesses of the slices add
+up to at most $\Delta$. This is machine-checked in \texttt{SquareDeficit}.
+
 For non-top-disjoint box downsets, every pair of
 active directions is bridged, so $X_{\mathrm{open}}=0$. Finite scans also find
 $X_{\mathrm{open}}=0$ on every tested maximum-defect row. Neither result

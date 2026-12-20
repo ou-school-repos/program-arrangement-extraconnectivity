@@ -404,6 +404,7 @@ assert_no_sorry Arrangement.Claims.edge_vertex_stability
 assert_no_sorry Arrangement.Claims.edge_vertex_edit_bound
 assert_no_sorry Arrangement.Claims.edge_vertex_edit_bound_sharp
 assert_no_sorry Arrangement.Claims.a2_edge_profile
+assert_no_sorry Arrangement.Claims.open_square_eq_zero_of_deficit_zero
 assert_no_sorry Arrangement.Claims.a2_extra_edge_connectivity
 assert_no_sorry Arrangement.Incidence.edit_bound_psi
 assert_no_sorry Arrangement.Claims.no_partial_lines_of_small_gap

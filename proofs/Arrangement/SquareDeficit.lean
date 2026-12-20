@@ -1,0 +1,360 @@
+import Arrangement.SquareCollisions
+import Arrangement.LevRudnevSlopeLinear
+
+/-!
+# Minimum root excess forces every square to be bridged
+
+If `U(S) = σ_k(|S|)` then, at every exterior word, any two active directions
+are joined by a filled square. Hence there are no open-square collisions.
+-/
+
+set_option autoImplicit false
+
+namespace Arrangement
+
+open Finset Classical
+
+variable {n : ℕ}
+
+/-- The two-coordinate case: an unbridged square costs at least one root. -/
+private lemma unbridged_two (W : Finset (ArrVertex n 2)) (w u v : ArrVertex n 2)
+    (hw : w ∉ W) (hu : u ∈ W) (hv : v ∈ W)
+    (hu1 : u.val 1 = w.val 1) (hv0 : v.val 0 = w.val 0)
+    (hz : ∀ a ∈ W, ∀ b ∈ W, ∀ z ∈ W, a.val 1 = w.val 1 → b.val 0 = w.val 0 →
+      z.val 0 = a.val 0 → z.val 1 = b.val 1 → False) :
+    sigma 2 W.card < sum_unique_roots W := by
+  set cell : ArrVertex n 2 → Fin n × Fin n := fun x => (x.val 0, x.val 1) with hcell
+  have hinj : Function.Injective cell := by
+    intro x y h
+    apply Subtype.ext
+    funext i
+    fin_cases i
+    · exact congrArg Prod.fst h
+    · exact congrArg Prod.snd h
+  set M := W.image cell with hM
+  set A := W.image (fun x => x.val 0) with hA
+  set B := W.image (fun x => x.val 1) with hB
+  set i := w.val 0 with hi
+  set j := w.val 1 with hj
+  set Aj := A.filter (fun x => (x, j) ∈ M) with hAj
+  set Bi := B.filter (fun y => (i, y) ∈ M) with hBi
+  have hij : (i, j) ∉ M := by
+    intro h
+    obtain ⟨x, hx, he⟩ := mem_image.mp h
+    exact hw (hinj he ▸ hx)
+  have hmemM : ∀ x ∈ W, (x.val 0, x.val 1) ∈ M := fun x hx => mem_image_of_mem cell hx
+  have huAj : u.val 0 ∈ Aj := by
+    refine mem_filter.mpr ⟨mem_image_of_mem _ hu, ?_⟩
+    rw [← hu1]; exact hmemM u hu
+  have hvBi : v.val 1 ∈ Bi := by
+    refine mem_filter.mpr ⟨mem_image_of_mem _ hv, ?_⟩
+    rw [← hv0]; exact hmemM v hv
+  have hiA : i ∈ A := by rw [← hv0]; exact mem_image_of_mem _ hv
+  have hjB : j ∈ B := by rw [← hu1]; exact mem_image_of_mem _ hu
+  have hiAj : i ∉ Aj := fun h => hij (mem_filter.mp h).2
+  have hjBi : j ∉ Bi := fun h => hij (mem_filter.mp h).2
+  have hmiss : ∀ c ∈ Aj ×ˢ Bi, c ∉ M := by
+    rintro ⟨x, y⟩ hc hcM
+    obtain ⟨hx, hy⟩ := mem_product.mp hc
+    obtain ⟨z, hzW, he⟩ := mem_image.mp hcM
+    obtain ⟨a, ha, hae⟩ := mem_image.mp (mem_filter.mp hx).2
+    obtain ⟨b, hb, hbe⟩ := mem_image.mp (mem_filter.mp hy).2
+    exact hz a ha b hb z hzW (congrArg Prod.snd hae) (congrArg Prod.fst hbe)
+      ((congrArg Prod.fst he).trans (congrArg Prod.fst hae).symm)
+      ((congrArg Prod.snd he).trans (congrArg Prod.snd hbe).symm)
+  set P1 := (A \ Aj).image (fun x => (x, j)) with hP1
+  set P2 := (B \ insert j Bi).image (fun y => (i, y)) with hP2
+  set P3 := Aj ×ˢ Bi with hP3
+  have hsub : ((P1 ∪ P2) ∪ P3) ∪ M ⊆ A ×ˢ B := by
+    intro c hc
+    simp only [mem_union] at hc
+    rcases hc with ((h | h) | h) | h
+    · obtain ⟨x, hx, rfl⟩ := mem_image.mp h
+      exact mem_product.mpr ⟨(mem_sdiff.mp hx).1, hjB⟩
+    · obtain ⟨y, hy, rfl⟩ := mem_image.mp h
+      exact mem_product.mpr ⟨hiA, (mem_sdiff.mp hy).1⟩
+    · obtain ⟨h1, h2⟩ := mem_product.mp h
+      exact mem_product.mpr ⟨(mem_filter.mp h1).1, (mem_filter.mp h2).1⟩
+    · obtain ⟨x, hx, rfl⟩ := mem_image.mp h
+      exact mem_product.mpr ⟨mem_image_of_mem _ hx, mem_image_of_mem _ hx⟩
+  have h12 : Disjoint P1 P2 := by
+    refine disjoint_left.mpr (fun c h1 h2 => ?_)
+    obtain ⟨x, _, rfl⟩ := mem_image.mp h1
+    obtain ⟨y, hy, he⟩ := mem_image.mp h2
+    exact (mem_sdiff.mp hy).2 (mem_insert.mpr (Or.inl (congrArg Prod.snd he)))
+  have h123 : Disjoint (P1 ∪ P2) P3 := by
+    refine disjoint_left.mpr (fun c h h3 => ?_)
+    obtain ⟨h31, h32⟩ := mem_product.mp h3
+    rcases mem_union.mp h with h | h
+    · obtain ⟨x, hx, rfl⟩ := mem_image.mp h
+      exact (mem_sdiff.mp hx).2 h31
+    · obtain ⟨y, _, rfl⟩ := mem_image.mp h
+      exact hiAj h31
+  have hdisjM : Disjoint ((P1 ∪ P2) ∪ P3) M := by
+    refine disjoint_left.mpr (fun c h hcM => ?_)
+    rcases mem_union.mp h with h | h
+    · rcases mem_union.mp h with h | h
+      · obtain ⟨x, hx, rfl⟩ := mem_image.mp h
+        exact (mem_sdiff.mp hx).2 (mem_filter.mpr ⟨(mem_sdiff.mp hx).1, hcM⟩)
+      · obtain ⟨y, hy, rfl⟩ := mem_image.mp h
+        exact (mem_sdiff.mp hy).2 (mem_insert_of_mem
+          (mem_filter.mpr ⟨(mem_sdiff.mp hy).1, hcM⟩))
+    · exact hmiss c h hcM
+  have hcount := card_le_card hsub
+  rw [card_union_of_disjoint hdisjM, card_union_of_disjoint h123,
+    card_union_of_disjoint h12, card_product] at hcount
+  have cAB := card_product A B
+  have c1 : P1.card + Aj.card = A.card := by
+    rw [hP1, card_image_of_injective _ (Prod.mk_left_injective j)]
+    exact card_sdiff_add_card_eq_card (filter_subset _ _)
+  have c2 : P2.card + (Bi.card + 1) = B.card := by
+    rw [hP2, card_image_of_injective _ (Prod.mk_right_injective i),
+      ← card_insert_of_notMem hjBi]
+    exact card_sdiff_add_card_eq_card (insert_subset hjB (filter_subset _ _))
+  have c3 : P3.card = Aj.card * Bi.card := card_product _ _
+  have cM : M.card = W.card := card_image_of_injective _ hinj
+  have hp : 1 ≤ Aj.card := card_pos.mpr ⟨_, huAj⟩
+  have hq : 1 ≤ Bi.card := card_pos.mpr ⟨_, hvBi⟩
+  have hkey : W.card + A.card + B.card ≤ A.card * B.card + 2 := by
+    have : Aj.card + Bi.card ≤ Aj.card * Bi.card + 1 := by
+      obtain ⟨x, hx⟩ := Nat.exists_eq_add_of_le hp
+      obtain ⟨y, hy⟩ := Nat.exists_eq_add_of_le hq
+      rw [hx, hy]
+      nlinarith
+    omega
+  have ha1 : 1 ≤ A.card := card_pos.mpr ⟨_, hiA⟩
+  have hb1 : 1 ≤ B.card := card_pos.mpr ⟨_, hjB⟩
+  have ha2 : Aj.card < A.card :=
+    card_lt_card ⟨filter_subset _ _, fun h => hiAj (h hiA)⟩
+  have hb2 : Bi.card < B.card :=
+    card_lt_card ⟨filter_subset _ _, fun h => hjBi (h hjB)⟩
+  have hsig : sigma 2 W.card ≤ A.card + B.card - 1 := by
+    refine sigma2_le _ _ ?_
+    obtain ⟨t, ht⟩ : ∃ t, A.card + B.card = t + 1 := ⟨A.card + B.card - 1, by omega⟩
+    rw [show A.card + B.card - 1 = t by omega]
+    have h4 : 4 * (A.card * B.card) ≤ (t + 1) * (t + 1) := by
+      rw [← ht]
+      have h := four_mul_le_sq_add (A.card : ℤ) B.card
+      have : (4 : ℤ) * (A.card * B.card) ≤ (A.card + B.card) * (A.card + B.card) := by
+        nlinarith
+      exact_mod_cast this
+    have hW : W.card + t ≤ A.card * B.card + 1 := by omega
+    have ht3 : 3 ≤ t := by omega
+    nlinarith
+  have hU : sum_unique_roots W = B.card + A.card := by
+    have h0 : unique_roots 0 W = B.card := by
+      have h : B = (W.image (fun x => drop_pos x 0)).image
+          (fun f => f ⟨1, by decide⟩) := by
+        rw [image_image]; rfl
+      unfold unique_roots
+      rw [h]
+      refine (card_image_of_injective _ (fun f g hfg => ?_)).symm
+      refine funext (fun x => ?_)
+      have : x = ⟨1, by decide⟩ := Subtype.ext
+        ((by decide : ∀ y : Fin 2, y ≠ 0 → y = 1) x.1 x.2)
+      rw [this]
+      exact hfg
+    have h1 : unique_roots 1 W = A.card := by
+      have h : A = (W.image (fun x => drop_pos x 1)).image
+          (fun f => f ⟨0, by decide⟩) := by
+        rw [image_image]; rfl
+      unfold unique_roots
+      rw [h]
+      refine (card_image_of_injective _ (fun f g hfg => ?_)).symm
+      refine funext (fun x => ?_)
+      have : x = ⟨0, by decide⟩ := Subtype.ext
+        ((by decide : ∀ y : Fin 2, y ≠ 1 → y = 0) x.1 x.2)
+      rw [this]
+      exact hfg
+    show (∑ p : Fin 2, unique_roots p W) = _
+    rw [Fin.sum_univ_two, h0, h1]
+  omega
+
+/-- The first two coordinates, in every dimension. -/
+private lemma unbridged_first_two : ∀ (k : ℕ) (W : Finset (ArrVertex n (k + 2)))
+    (w u v : ArrVertex n (k + 2)), w ∉ W → u ∈ W → v ∈ W →
+    (∀ r, r ≠ 0 → u.val r = w.val r) → (∀ r, r ≠ 1 → v.val r = w.val r) →
+    (∀ a ∈ W, ∀ b ∈ W, ∀ z ∈ W, (∀ r, r ≠ 0 → a.val r = w.val r) →
+      (∀ r, r ≠ 1 → b.val r = w.val r) → z.val 0 = a.val 0 → z.val 1 = b.val 1 →
+      (∀ r, r ≠ 0 → r ≠ 1 → z.val r = w.val r) → False) →
+    sigma (k + 2) W.card < sum_unique_roots W := by
+  intro k
+  induction k with
+  | zero =>
+    intro W w u v hw hu hv hur hvr hz
+    have h2 : ∀ r : Fin 2, r ≠ 0 ↔ r = 1 := by decide
+    have h2' : ∀ r : Fin 2, r ≠ 1 ↔ r = 0 := by decide
+    refine unbridged_two W w u v hw hu hv (hur 1 (by decide)) (hvr 0 (by decide))
+      (fun a ha b hb z hzW h1 h0 e0 e1 => ?_)
+    exact hz a ha b hb z hzW (fun r hr => (h2 r).mp hr ▸ h1)
+      (fun r hr => (h2' r).mp hr ▸ h0) e0 e1
+      (fun r h h' => absurd ((h2 r).mp h) h')
+  | succ k ih =>
+    intro W w u v hw hu hv hur hvr hz
+    have hne : (univ : Finset (Fin n)).Nonempty := ⟨lastSym w, mem_univ _⟩
+    obtain ⟨s0, _, hs0⟩ := exists_max_image univ (fun s => (sliceAt W s).card) hne
+    have hdec := sigma_deficit_decomposition W s0 (fun s => hs0 s (mem_univ _))
+    set s := lastSym w with hs
+    have h0l : Fin.last (k + 2) ≠ 0 := fun h => by
+      simpa using congrArg Fin.val h
+    have h1l : Fin.last (k + 2) ≠ 1 := fun h => by
+      simpa using congrArg Fin.val h
+    have hslice : sigma (k + 2) (sliceAt W s).card < sum_unique_roots (sliceAt W s) := by
+      have mem : ∀ x ∈ W, x.val (Fin.last (k + 2)) = w.val (Fin.last (k + 2)) →
+          projLast x ∈ sliceAt W s := fun x hx h => mem_sliceAt.mpr ⟨x, hx, h, rfl⟩
+      -- Lift a slice word back to `W`.
+      have lift : ∀ a ∈ sliceAt W s, ∃ a' ∈ W,
+          a'.val (Fin.last (k + 2)) = w.val (Fin.last (k + 2)) ∧
+          ∀ r : Fin (k + 2), a'.val r.castSucc = a.val r := by
+        intro a ha
+        obtain ⟨a', ha', hl, hpa⟩ := mem_sliceAt.mp ha
+        exact ⟨a', ha', hl, fun r => congrFun (congrArg Subtype.val hpa) r⟩
+      have off : ∀ (c : Fin (k + 2)) (a a' : ArrVertex n (k + 3)) ,
+          a'.val (Fin.last (k + 2)) = w.val (Fin.last (k + 2)) →
+          (∀ r : Fin (k + 2), r ≠ c → a'.val r.castSucc = w.val r.castSucc) →
+          ∀ r, r ≠ c.castSucc → a'.val r = w.val r := by
+        intro c _ a' hl h r hr
+        induction r using Fin.lastCases with
+        | last => exact hl
+        | cast r => exact h r (fun e => hr (congrArg _ e))
+      refine ih (sliceAt W s) (projLast w) (projLast u) (projLast v) ?_
+        (mem u hu (hur _ h0l)) (mem v hv (hvr _ h1l))
+        (fun r hr => hur r.castSucc (fun e => hr (Fin.castSucc_injective _ e)))
+        (fun r hr => hvr r.castSucc (fun e => hr (Fin.castSucc_injective _ e)))
+        (fun a ha b hb z hzs har hbr e0 e1 hzr => ?_)
+      · intro h
+        obtain ⟨x, hx, hl, hpx⟩ := lift _ h
+        have : x = w := by
+          apply Subtype.ext
+          funext r
+          induction r using Fin.lastCases with
+          | last => exact hl
+          | cast r => exact hpx r
+        exact hw (this ▸ hx)
+      obtain ⟨a', ha', hal, hap⟩ := lift a ha
+      obtain ⟨b', hb', hbl, hbp⟩ := lift b hb
+      obtain ⟨z', hz', hzl, hzp⟩ := lift z hzs
+      have c0 : (0 : Fin (k + 2)).castSucc = (0 : Fin (k + 3)) := rfl
+      have c1 : (1 : Fin (k + 2)).castSucc = (1 : Fin (k + 3)) := rfl
+      refine hz a' ha' b' hb' z' hz'
+        (fun r hr => off 0 a' a' hal (fun x hx => (hap x).trans (har x hx)) r (c0 ▸ hr))
+        (fun r hr => off 1 b' b' hbl (fun x hx => (hbp x).trans (hbr x hx)) r (c1 ▸ hr))
+        ?_ ?_ (fun r h0 h1 => ?_)
+      · rw [← c0, hzp, hap]; exact e0
+      · rw [← c1, hzp, hbp]; exact e1
+      · induction r using Fin.lastCases with
+        | last => exact hzl
+        | cast r =>
+          exact (hzp r).trans (hzr r (fun e => h0 (e ▸ c0)) (fun e => h1 (e ▸ c1)))
+    have hsum : sum_unique_roots (sliceAt W s) - sigma (k + 2) (sliceAt W s).card ≤
+        ∑ s : Fin n, (sum_unique_roots (sliceAt W s) - sigma (k + 2) (sliceAt W s).card) :=
+      single_le_sum (f := fun s => sum_unique_roots (sliceAt W s) -
+        sigma (k + 2) (sliceAt W s).card) (fun _ _ => Nat.zero_le _) (mem_univ s)
+    change sigma (k + 3) W.card < sum_unique_roots W
+    have hdec' : sum_unique_roots W - sigma (k + 3) W.card =
+        ((projectionPool W).card - (sliceAt W s0).card) +
+        ((sliceAt W s0).card + ∑ s : Fin n, sigma (k + 2) (sliceAt W s).card -
+          sigma (k + 3) W.card) +
+        ∑ s : Fin n, (sum_unique_roots (sliceAt W s) - sigma (k + 2) (sliceAt W s).card) :=
+      hdec
+    omega
+
+/-- **Minimum root excess bridges every square.** If `U(S) = σ_k(|S|)`, any two
+active directions at an exterior word are joined by a filled square. -/
+theorem isSquarePair_of_deficit_zero {n k : ℕ} (S : Finset (ArrVertex n k))
+    (hS : sum_unique_roots S = sigma k S.card) (w : ArrVertex n k) (hw : w ∉ S)
+    (p q : Fin k) (hpq : p ≠ q) (hp : p ∈ lineDirs S w) (hq : q ∈ lineDirs S w) :
+    IsSquarePair S (w, p, q) ∨ IsSquarePair S (w, q, p) := by
+  by_contra hnone
+  rw [not_or] at hnone
+  obtain ⟨u, hu⟩ := (mem_filter.mp hp).2
+  obtain ⟨v, hv⟩ := (mem_filter.mp hq).2
+  obtain ⟨huS, hup, huo⟩ := mem_filter.mp hu
+  obtain ⟨hvS, hvq, hvo⟩ := mem_filter.mp hv
+  -- No corner closes any pair of arms.
+  have hopen : ∀ a ∈ S, ∀ b ∈ S, ∀ z ∈ S, (∀ r, r ≠ p → a.val r = w.val r) →
+      (∀ r, r ≠ q → b.val r = w.val r) → z.val p = a.val p → z.val q = b.val q →
+      (∀ r, r ≠ p → r ≠ q → z.val r = w.val r) → False := by
+    intro a ha b hb z hz har hbr ep eq' hzr
+    have hap : a.val p ≠ w.val p := fun h => hw (by
+      have : a = w := Subtype.ext (funext fun r => by
+        by_cases hr : r = p
+        · rw [hr]; exact h
+        · exact har r hr)
+      exact this ▸ ha)
+    have hbq : b.val q ≠ w.val q := fun h => hw (by
+      have : b = w := Subtype.ext (funext fun r => by
+        by_cases hr : r = q
+        · rw [hr]; exact h
+        · exact hbr r hr)
+      exact this ▸ hb)
+    rcases lt_or_gt_of_ne hpq with h | h
+    · exact hnone.1 ⟨h, hw, a, ha, b, hb, z, hz, hap, har, hbq, hbr, ep, eq', hzr⟩
+    · exact hnone.2 ⟨h, hw, b, hb, a, ha, z, hz, hbq, hbr, hap, har, eq', ep,
+        fun r h1 h2 => hzr r h2 h1⟩
+  -- Move `p, q` to the first two coordinates.
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 2 := by
+    refine ⟨k - 2, ?_⟩
+    have h1 := p.isLt
+    have h2 := q.isLt
+    have h3 : p.val ≠ q.val := fun h => hpq (Fin.ext h)
+    omega
+  have h01 : (0 : Fin (j + 2)) ≠ 1 := by
+    intro h; exact absurd (congrArg Fin.val h) (by simp)
+  set f : Fin (j + 2) ≃ Fin (j + 2) := Equiv.swap 0 p with hf
+  set e : Fin (j + 2) ≃ Fin (j + 2) := f.trans (Equiv.swap (f 1) q) with he
+  have hf0 : f 0 = p := Equiv.swap_apply_left _ _
+  have he1 : e 1 = q := by simp [he]
+  have he0 : e 0 = p := by
+    have : p ≠ f 1 := by
+      rw [← hf0]; exact fun h => h01 (f.injective h)
+    simp only [he, Equiv.trans_apply, hf0]
+    exact Equiv.swap_apply_of_ne_of_ne this hpq
+  have val : ∀ (x : ArrVertex n (j + 2)) i, (permEmb e x).val i = x.val (e i) :=
+    fun _ _ => rfl
+  have back : ∀ (x y : ArrVertex n (j + 2)) (c : Fin (j + 2)),
+      (∀ r, r ≠ c → (permEmb e x).val r = (permEmb e y).val r) →
+      ∀ r, r ≠ e c → x.val r = y.val r := by
+    intro x y c h r hr
+    have := h (e.symm r) (fun h' => hr (by rw [← h', e.apply_symm_apply]))
+    rwa [val, val, e.apply_symm_apply] at this
+  have fwd : ∀ (x y : ArrVertex n (j + 2)) (c : Fin (j + 2)),
+      (∀ r, r ≠ e c → x.val r = y.val r) →
+      ∀ r, r ≠ c → (permEmb e x).val r = (permEmb e y).val r :=
+    fun x y c h r hr => h (e r) (fun h' => hr (e.injective h'))
+  have h := unbridged_first_two j (S.map (permEmb e)) (permEmb e w) (permEmb e u)
+    (permEmb e v) (fun h => hw ((mem_map' _).mp h)) (mem_map_of_mem _ huS)
+    (mem_map_of_mem _ hvS) (fwd u w 0 (he0 ▸ huo)) (fwd v w 1 (he1 ▸ hvo))
+    (fun a ha b hb z hz har hbr e0 e1 hzr => by
+      obtain ⟨a', ha', rfl⟩ := mem_map.mp ha
+      obtain ⟨b', hb', rfl⟩ := mem_map.mp hb
+      obtain ⟨z', hz', rfl⟩ := mem_map.mp hz
+      refine hopen a' ha' b' hb' z' hz' (he0 ▸ back a' w 0 har)
+        (he1 ▸ back b' w 1 hbr) (by rwa [val, val, he0] at e0)
+        (by rwa [val, val, he1] at e1) (fun r h0 h1 => ?_)
+      have := hzr (e.symm r) (fun h' => h0 (by rw [← he0, ← h', e.apply_symm_apply]))
+        (fun h' => h1 (by rw [← he1, ← h', e.apply_symm_apply]))
+      rwa [val, val, e.apply_symm_apply] at this)
+  rw [card_map, sum_unique_roots_perm, hS] at h
+  exact lt_irrefl _ h
+
+/-- **No open-square collisions at minimum root excess.** -/
+theorem openSquare_eq_zero_of_deficit_zero {n k : ℕ} (S : Finset (ArrVertex n k))
+    (hS : sum_unique_roots S = sigma k S.card) :
+    (∑ w ∈ univ \ S, ((compMinima (lineDirs S w)
+      (univ.filter fun pq => IsSquarePair S (w, pq))).card - 1)) = 0 := by
+  refine sum_eq_zero (fun w hw => ?_)
+  have hwS := (mem_sdiff.mp hw).2
+  refine Nat.sub_eq_zero_of_le (card_le_one.mpr (fun p hp q hq => ?_))
+  obtain ⟨hpD, hpmin⟩ := mem_filter.mp hp
+  obtain ⟨hqD, hqmin⟩ := mem_filter.mp hq
+  by_contra hpq
+  have hb := isSquarePair_of_deficit_zero S hS w hwS p q hpq hpD hqD
+  have adj : bridgeAdj (univ.filter fun pq => IsSquarePair S (w, pq)) p q := by
+    rcases hb with h | h
+    · exact Or.inl (mem_filter.mpr ⟨mem_univ _, h⟩)
+    · exact Or.inr (mem_filter.mpr ⟨mem_univ _, h⟩)
+  exact hpq (le_antisymm (hpmin q hqD (.single adj))
+    (hqmin p hpD (.single (Or.symm adj))))
+
+end Arrangement

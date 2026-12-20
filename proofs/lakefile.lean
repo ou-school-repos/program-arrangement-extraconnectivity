@@ -141,6 +141,7 @@ lean_lib «Proofs» where
     `Arrangement.A2ProfileArith,
     `Arrangement.A2EdgeProfile,
     `Arrangement.A2ExtraCuts,
+    `Arrangement.SquareDeficit,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,
