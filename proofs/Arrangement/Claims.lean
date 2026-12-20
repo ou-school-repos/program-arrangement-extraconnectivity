@@ -79,6 +79,7 @@ import Arrangement.ExtraThreshold
 import Arrangement.ExtraThresholdLinear
 import Arrangement.A2ExtraCuts
 import Arrangement.SquareDeficit
+import Arrangement.EdgeNextWindowCuts
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -490,6 +491,14 @@ theorem a2_extra_edge_connectivity {n : ℕ} (hn : 3 ≤ n) (h : ℕ)
         fun R : ℕ => 2 * ((n : ℤ) - 1) * R - Arrangement.A2Profile.profile n R).min'
           ((Finset.nonempty_Icc.mpr (by omega)).image _)) :=
   Arrangement.A2Profile.extra_edge_connectivity hn h hh
+
+/-- **The next extra edge connectivity**:
+`λ^(m+1)(A(k+m,k)) = (m+1)(k-1)m + km - 2` for all `k ≥ 2`, `m ≥ 1`. -/
+theorem next_extra_edge_connectivity (m k : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + 1) F ∧ F.card = c}
+      ((m + 1) * ((k - 1) * m) + k * m - 2) :=
+  Arrangement.EdgeConnectivity.next_extra_edge_connectivity m k hm hk
 
 /-- **No open-square collisions at minimum root excess**: if `U(S) = σ_k(|S|)`,
 then `c_S(w) ≤ 1` at every exterior word. -/

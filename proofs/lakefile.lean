@@ -143,6 +143,8 @@ lean_lib «Proofs» where
     `Arrangement.A2ExtraCuts,
     `Arrangement.SquareDeficit,
     `Arrangement.EdgeNextWindow,
+    `Arrangement.EdgeNextWindowMain,
+    `Arrangement.EdgeNextWindowCuts,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,

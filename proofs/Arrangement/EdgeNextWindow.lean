@@ -315,7 +315,7 @@ private lemma desc_three (a k : ℕ) (hk : 3 ≤ k) :
     rw [show a + (k + 1) - 1 = (a + k - 1) + 1 by omega, Nat.succ_descFactorial_succ]
     exact Nat.le_mul_of_pos_left _ (by omega)
 
-private lemma desc_two (a j : ℕ) (hj : 1 ≤ j) :
+lemma desc_two (a j : ℕ) (hj : 1 ≤ j) :
     (a + 1) * a ≤ (a + j).descFactorial (j + 1) := by
   induction j, hj using Nat.le_induction with
   | base =>
