@@ -103,7 +103,7 @@ int boundary(const std::vector<std::vector<int>> &nbrs,
 }
 
 void report(int m, int k, const std::vector<int> &bestAt, int nv) {
-    for (int j = 1; j <= 4; ++j) {
+    for (int j = 1; j <= std::min(m, 8); ++j) {
         int h = m + j;
         int best = 1 << 30;
         if (h + 1 <= nv / 2)
