@@ -130,9 +130,9 @@ This contradicts `|dS| < T` in every case. QED
 - The corner tables in `2026-12-19-coupled-slicing-scan.md` are not used beyond
   `m <= 15`. Its windows grow with `m`, so the corner is not `R = 2h + O(1)`.
 
-## Lowering the hand range to `m >= 7`
+## Lowering the hand range to `m >= 5`
 
-Notation as above. Only the cases `7 <= m <= 12` are new. Recall
+Notation as above. Only the cases `5 <= m <= 12` are new. Recall
 `|dS| >= (m+1)P - sum_s b_s` with `b_s = min(q_s, P - Phi(q_s))`, `t <= m+3`,
 and `P <= floor((T - 1 + |V|/2)/(m+1))`.
 
@@ -182,10 +182,39 @@ This is automatic when `q_s <= 2 alpha`; otherwise it follows from
 For `m = 7` the value `40` occurs only for `q <= 20`, which lies above `2 alpha`
 only when `alpha < 10`, where `P - alpha < 39.2`.
 
-### `m <= 6`
+### `m = 5, 6`: use the smaller side
 
-At `m = 6` the two bounds above leave a gap near `P = 40`, where the linear
-bound on `b_s` is short by a fraction. A finer case split on slice sizes may
-close it; this has not been done. `2 <= m <= 6` still rests on the scan.
+`S` is the smaller side after deleting `dS`, so `R <= (|V| - |dS|)/2`. Hence
+`P <= floor((T - 1 + |V|)/(2(m+1)))`, and if `b_s <= alpha + beta q_s` for all
+slices then
 
-**Status of this section:** hand arithmetic, not reviewed, not in Paper 3.
+```text
+(1 - beta/2) |dS| >= (m+1)P - (m+3) alpha - beta |V|/2.
+```
+
+The common case above applies unchanged (`P <= 3m+3` corners and the two-vertex
+slices included).
+
+| `m` | `T` | `\|V\|` | cap on `P` | `f` on `[3, P]` | common case covers |
+| --: | --: | ------: | ---------: | --------------: | ------------------ |
+|   5 |  60 |     336 |         32 |              14 | `P <= 26`          |
+|   6 |  84 |     504 |         41 |              20 | `P <= 34`          |
+
+- **`m = 6`, `P = 35..41`:** `beta = 1/2`, `alpha = (7P - 189)/9`. For
+  `q > 2 alpha` one needs `Phi(q) + q/2 >= (2P + 189)/9 <= 30.2`; on `[13, 41]`
+  the minimum is `32`, at `q = 16`.
+- **`m = 5`, `P = 28..32`:** `beta = 1/2`, `alpha = (6P - 129)/8`. For
+  `q > 2 alpha` one needs `Phi(q) + q/2 >= (2P + 129)/8`, which is at most
+  `24.2`; the minimum there is at least `24`, with `24` only at `q = 12`, where
+  `P = 28, 29` need `23.2, 23.4` and `P >= 30` has `2 alpha > 12`.
+- **`m = 5`, `P = 27`:** `beta = 1/4`, `alpha = 27/4`. For `q <= 9` use
+  `b_s <= q_s`; for `10 <= q <= 24`, `Phi(q) >= 81/4 - q/4`; for `q >= 25`,
+  `Phi(q) >= 14`. Then `(7/8)|dS| >= 162 - 54 - 42 = 66`, so `|dS| > 60`.
+
+### `m <= 4`
+
+At `m = 4`, `P = 20`, the same line method is short by a little. `2 <= m <= 4`
+still rests on the scan.
+
+**Status of this section:** hand arithmetic for `5 <= m <= 12`. The `m >= 7`
+arithmetic had a second check; `m = 5, 6` has not. Not in Paper 3.
