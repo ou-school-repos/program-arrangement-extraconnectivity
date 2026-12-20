@@ -77,3 +77,17 @@ stronger than a size-only `Φ(|Q_s|)`, which is all a proof may be able to use.
   `m h = 2 2` and 130 for `3 3`, all on large sets.
 
 The run output lists the full table (`directions with cmax=…`).
+
+## Size-only profile on large sets
+
+`phi` now uses the closed form of the `A(n,2)` profile (`Claims.boundary_profile_two_small`
+and `_large`), so it runs on large families too. The scanner compares it with its
+enumeration up to the enumeration limit. Rerun with `limit = 0` for
+`(m,h)` = (2,2), (3,2), (3,3), (4,2), (4,3), (4,4):
+
+- `max(phi, level)` misses no set. This uses slice sizes only, no true slice boundaries.
+- `phi` alone misses 4 sets, all at (2,2) (worst `R=26`, `|dS|=26`, `T-2` bound).
+- Per direction, not maximized over directions, neither closes 107 directions at
+  (4,4) with `c_max = 2`; another direction closes each of those sets.
+
+This is evidence on the tested families, not a proof.

@@ -5,12 +5,13 @@
 // R = |S|, c(y) = number of slices containing y. Lower bounds on |dS|, each
 // maximized over p (d = vertex boundary, B_s = dQ_s):
 //   exact: (m+1)P - R + sum_s max(0, |B_s| - P + |Q_s|)
-//   phi:   the same with |B_s| replaced by the minimum over |Q_s|-sets
-//          (enumeration mode only)
+//   phi:   the same with |B_s| replaced by the minimum over |Q_s|-sets, the
+//          closed form of the A(n,2) profile (checked against enumeration)
 //   level: sum_{t=2}^{m+1} |dL_t| + sum_{y in Pi} (m+1 - max_{N[y]} c),
 //          L_t = {y : c(y) >= t}
 // A set counts as "missed" by a bound when the bound is below T. The counts by
-// cmax are per slicing direction (three per set), without maximizing over p.
+// cmax are per slicing direction (three per set), without maximizing over p;
+// its last three columns repeat the count with phi in place of exact.
 // Build: make bin/scan_level_sets
 // Usage: bin/scan_level_sets m h limit
 //   limit > 0: every connected set of at most `limit` words containing vertex 0
@@ -31,6 +32,18 @@ using Mask = std::uint64_t;
 
 static Mask bit(int i) { return Mask{1} << i; }
 static int popcount(Mask x) { return __builtin_popcountll(x); }
+
+// Minimum vertex boundary of an R-set in A(n,2), 1 <= R <= n(n-1) (Claims.lean,
+// boundary_profile_two_small and _large). G(s) = s^2/4, s*(r) the least s with
+// r <= G(s).
+static int profile_two(int n, int R) {
+    const bool large = R > n * n / 4;
+    const int r = large ? R + 1 - n : R;
+    int s = 0;
+    while (s * s / 4 < r)
+        ++s;
+    return (n - 1) * (s + large) - R - s * s / 4;
+}
 
 // Index of the ordered pair (a,b), a != b, in A(n,2).
 static int pair_index(int n, int a, int b) { return a * (n - 1) + b - (b > a); }
@@ -93,18 +106,24 @@ struct LevelScan {
     std::vector<char> seen;
     std::vector<std::size_t> set;
     long sets = 0, unsound = 0;
-    std::array<long, 4> missed{}; // exact, level, max of those, phi
-    std::array<LevelMiss, 4> worst{};
+    // exact, level, max of those, phi, max(phi, level)
+    std::array<long, 5> missed{};
+    std::array<LevelMiss, 5> worst{};
     long tight = 0;                   // max(exact, level) equals T
     std::array<long, 2> ruleMissed{}; // exact at largest P / smallest cmax
     std::vector<LevelMiss> tightShapes;
     // per slicing direction, by cmax: exact closes, level only, neither
-    std::array<std::array<long, 3>, 16> byCmax{};
+    std::array<std::array<long, 6>, 16> byCmax{};
+    long phiMismatch = 0; // closed form against enumeration
 
     LevelScan(int m_, int h_, int limit_, bool usePhi_)
         : m(m_), n(m_ + 3), h(h_), limit(limit_),
           target((2 * h_ + 3) * m_ - h_), usePhi(usePhi_),
           slicePlane(m_ + 2, limit_), projPlane(m_ + 3, 1) {
+        const int full = (m + 2) * (m + 1);
+        for (int q = 1; q <= std::min(usePhi ? limit : 0, full); ++q)
+            phiMismatch += slicePlane.phi[static_cast<std::size_t>(q)] !=
+                           profile_two(m + 2, q);
         for (int a = 0; a < n; ++a)
             for (int b = 0; b < n; ++b)
                 for (int c = 0; c < n; ++c)
@@ -154,7 +173,7 @@ struct LevelScan {
                         out.push_back(u);
             boundary = static_cast<long>(out.size());
         }
-        std::array<long, 4> bound{0, 0, 0, 0};
+        std::array<long, 5> bound{};
         std::array<long, 2> rule{};
         int bestP = -1, leastC = 1 << 30;
         LevelMiss shape;
@@ -180,10 +199,7 @@ struct LevelScan {
                 const int size = popcount(Q);
                 exact +=
                     std::max(0, popcount(boundaryOf(slicePlane, Q)) - P + size);
-                if (usePhi)
-                    phi += std::max(
-                        0, slicePlane.phi[static_cast<std::size_t>(size)] - P +
-                               size);
+                phi += std::max(0, profile_two(m + 2, size) - P + size);
             }
             const int cmax =
                 std::accumulate(c.begin(), c.end(), 0, [](int acc, int x) {
@@ -209,6 +225,8 @@ struct LevelScan {
             unsound += exact > boundary || level > boundary;
             ++byCmax[static_cast<std::size_t>(cmax)]
                     [exact >= target ? 0U : (level >= target ? 1U : 2U)];
+            ++byCmax[static_cast<std::size_t>(cmax)]
+                    [phi >= target ? 3U : (level >= target ? 4U : 5U)];
             if (p == 0 || std::max(exact, level) > bound[2])
                 shape = LevelMiss{0, boundary, R, P, r, cmax, set};
             // ties between directions: keep the worse value
@@ -220,6 +238,7 @@ struct LevelScan {
             bound[1] = std::max(bound[1], level);
             bound[2] = std::max({bound[2], exact, level});
             bound[3] = std::max(bound[3], phi);
+            bound[4] = std::max({bound[4], phi, level});
         }
         for (std::size_t i = 0; i < 2; ++i)
             ruleMissed[i] += rule[i] < target;
@@ -229,7 +248,7 @@ struct LevelScan {
                 (tightShapes.empty() || tightShapes.back().R != R))
                 tightShapes.push_back(shape);
         }
-        for (std::size_t i = 0; i < (usePhi ? 4 : 3); ++i) {
+        for (std::size_t i = 0; i < bound.size(); ++i) {
             const long gap = bound[i] - target;
             if (gap >= 0)
                 continue;
@@ -399,8 +418,9 @@ void LevelScan::report() const {
     std::printf("A(%d,3) h=%d limit %d (0 = large families) T=%ld: %ld sets, "
                 "%ld unsound\n",
                 n, h, asked, target, sets, unsound);
-    const std::array<const char *, 4> names{"exact", "level", "either", "phi"};
-    for (std::size_t i = 0; i < (usePhi ? 4 : 3); ++i) {
+    const std::array<const char *, 5> names{"exact", "level", "either", "phi",
+                                            "phi|lv"};
+    for (std::size_t i = 0; i < names.size(); ++i) {
         const LevelMiss &w = worst[i];
         std::printf("  %-7s missed %ld", names[i], missed[i]);
         if (missed[i]) {
@@ -413,10 +433,12 @@ void LevelScan::report() const {
     }
     for (std::size_t c = 0; c < byCmax.size(); ++c) {
         const auto &row = byCmax[c];
-        if (row[0] + row[1] + row[2])
+        if (row[0] + row[1] + row[2]) {
             std::printf("  directions with cmax=%zu: exact %ld, level only %ld,"
+                        " neither %ld | phi %ld, level only %ld,"
                         " neither %ld\n",
-                        c, row[0], row[1], row[2]);
+                        c, row[0], row[1], row[2], row[3], row[4], row[5]);
+        }
     }
     std::printf("  exact bound missed at: largest P %ld, smallest cmax %ld\n",
                 ruleMissed[0], ruleMissed[1]);
@@ -444,5 +466,8 @@ int main(int argc, char **argv) {
         s.run();
     s.asked = limit;
     s.report();
-    return s.unsound != 0;
+    if (s.phiMismatch)
+        std::fprintf(stderr, "closed-form phi differs at %ld sizes\n",
+                     s.phiMismatch);
+    return s.unsound != 0 || s.phiMismatch != 0;
 }
