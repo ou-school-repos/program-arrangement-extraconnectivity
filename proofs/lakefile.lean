@@ -63,6 +63,7 @@ lean_lib «Proofs» where
     `Arrangement.EdgeSecondWindow,
     `Arrangement.EdgeSecondWindowCuts,
     `Arrangement.EdgeThirdWindow,
+    `Arrangement.EdgeProfile2m3,
     `Arrangement.SliceBasic,
     `Arrangement.FractureArith,
     `Arrangement.HullSliceRecurrence,
