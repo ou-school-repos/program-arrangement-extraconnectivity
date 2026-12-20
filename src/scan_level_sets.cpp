@@ -73,13 +73,13 @@ struct Where {
     std::array<int, 3> slice, local, global;
 };
 
-struct Miss {
+struct LevelMiss {
     long gap = 0, boundary = 0;
     int R = 0, P = 0, r = 0, cmax = 0;
     std::vector<std::size_t> set;
 };
 
-struct Scan {
+struct LevelScan {
     int m, n, h, limit;
     long target;
     bool usePhi;
@@ -93,12 +93,12 @@ struct Scan {
     std::vector<std::size_t> set;
     long sets = 0, unsound = 0;
     std::array<long, 4> missed{}; // exact, level, max of those, phi
-    std::array<Miss, 4> worst{};
+    std::array<LevelMiss, 4> worst{};
     long tight = 0;                   // max(exact, level) equals T
     std::array<long, 2> ruleMissed{}; // exact at largest P / smallest cmax
-    std::vector<Miss> tightShapes;
+    std::vector<LevelMiss> tightShapes;
 
-    Scan(int m_, int h_, int limit_, bool usePhi_)
+    LevelScan(int m_, int h_, int limit_, bool usePhi_)
         : m(m_), n(m_ + 3), h(h_), limit(limit_),
           target((2 * h_ + 3) * m_ - h_), usePhi(usePhi_),
           slicePlane(m_ + 2, limit_), projPlane(m_ + 3, 1) {
@@ -154,7 +154,7 @@ struct Scan {
         std::array<long, 4> bound{0, 0, 0, 0};
         std::array<long, 2> rule{};
         int bestP = -1, leastC = 1 << 30;
-        Miss shape;
+        LevelMiss shape;
         for (std::size_t p = 0; p < 3; ++p) {
             std::array<Mask, 16> q{};
             std::array<int, 64> c{};
@@ -182,9 +182,10 @@ struct Scan {
                         0, slicePlane.phi[static_cast<std::size_t>(size)] - P +
                                size);
             }
-            const int cmax = std::accumulate(
-                c.begin(), c.end(), 0,
-                [](int acc, int x) { return std::max(acc, x); });
+            const int cmax =
+                std::accumulate(c.begin(), c.end(), 0, [](int acc, int x) {
+                    return std::max(acc, x);
+                });
             long level = 0;
             for (int t = 2; t <= cmax; ++t) {
                 Mask L = 0;
@@ -204,7 +205,7 @@ struct Scan {
             }
             unsound += exact > boundary || level > boundary;
             if (p == 0 || std::max(exact, level) > bound[2])
-                shape = Miss{0, boundary, R, P, r, cmax, set};
+                shape = LevelMiss{0, boundary, R, P, r, cmax, set};
             // ties between directions: keep the worse value
             if (P > bestP || (P == bestP && exact < rule[0]))
                 bestP = P, rule[0] = exact;
@@ -389,13 +390,13 @@ struct Scan {
     }
 };
 
-void Scan::report() const {
+void LevelScan::report() const {
     std::printf("A(%d,3) h=%d limit %d (0 = large families) T=%ld: %ld sets, "
                 "%ld unsound\n",
                 n, h, asked, target, sets, unsound);
     const std::array<const char *, 4> names{"exact", "level", "either", "phi"};
     for (std::size_t i = 0; i < (usePhi ? 4 : 3); ++i) {
-        const Miss &w = worst[i];
+        const LevelMiss &w = worst[i];
         std::printf("  %-7s missed %ld", names[i], missed[i]);
         if (missed[i]) {
             std::printf("  worst %ld: R=%d P=%d r=%d cmax=%d |dS|=%ld:", w.gap,
@@ -408,7 +409,7 @@ void Scan::report() const {
     std::printf("  exact bound missed at: largest P %ld, smallest cmax %ld\n",
                 ruleMissed[0], ruleMissed[1]);
     std::printf("  either = T on %ld sets:", tight);
-    for (const Miss &w : tightShapes)
+    for (const LevelMiss &w : tightShapes)
         std::printf(" [R=%d P=%d r=%d cmax=%d |dS|=%ld]", w.R, w.P, w.r, w.cmax,
                     w.boundary);
     std::printf("\n");
@@ -424,7 +425,7 @@ int main(int argc, char **argv) {
                      argv[0]);
         return 2;
     }
-    Scan s(m, h, large ? 1 : limit, !large);
+    LevelScan s(m, h, large ? 1 : limit, !large);
     if (large)
         s.families(20000);
     else

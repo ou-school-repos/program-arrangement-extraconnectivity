@@ -67,13 +67,13 @@ struct Where {
     std::array<int, 3> slice, local, global;
 };
 
-struct Miss {
+struct CoupledMiss {
     long gap = 0, boundary = 0;
     int R = 0, P = 0, r = 0, cmax = 0, core = 0;
     std::vector<std::size_t> set;
 };
 
-struct Scan {
+struct CoupledScan {
     int m, n, h, limit;
     long target;
     Plane slicePlane, projPlane;
@@ -85,11 +85,11 @@ struct Scan {
     std::vector<std::size_t> set;
     long sets = 0, unsound = 0;
     std::array<long, 3> missed{}; // exact, phi, max(phi, core)
-    std::array<Miss, 3> worst{};
+    std::array<CoupledMiss, 3> worst{};
     std::array<long, 3> closest_gap{};
-    std::array<Miss, 3> closest{};
+    std::array<CoupledMiss, 3> closest{};
 
-    Scan(int m_, int h_, int limit_)
+    CoupledScan(int m_, int h_, int limit_)
         : m(m_), n(m_ + 3), h(h_), limit(limit_),
           target((2 * h_ + 3) * m_ - h_), slicePlane(m_ + 2, limit_),
           projPlane(m_ + 3, limit_) {
@@ -143,7 +143,7 @@ struct Scan {
             boundary = static_cast<long>(out.size());
         }
         std::array<long, 3> bound{-1, -1, -1};
-        std::array<Miss, 3> shape;
+        std::array<CoupledMiss, 3> shape;
         for (std::size_t p = 0; p < 3; ++p) {
             std::array<Mask, 16> q{};
             std::array<int, 64> c{};
@@ -187,7 +187,8 @@ struct Scan {
             for (std::size_t i = 0; i < values.size(); ++i)
                 if (values[i] > bound[i]) {
                     bound[i] = values[i];
-                    shape[i] = Miss{0, boundary, R, P, r, cmax, core, set};
+                    shape[i] =
+                        CoupledMiss{0, boundary, R, P, r, cmax, core, set};
                 }
         }
         for (std::size_t i = 0; i < 3; ++i) {
@@ -211,9 +212,10 @@ struct Scan {
         examine();
         if (static_cast<int>(set.size()) == limit)
             return;
-        for (std::size_t v : set)
-            if (inner[v] + (limit - static_cast<int>(set.size())) < h)
-                return;
+        const int room = limit - static_cast<int>(set.size());
+        if (std::any_of(set.begin(), set.end(),
+                        [&](std::size_t v) { return inner[v] + room < h; }))
+            return;
         while (!ext.empty()) {
             const std::size_t v = ext.back();
             ext.pop_back();
@@ -252,13 +254,13 @@ int main(int argc, char **argv) {
                      argv[0]);
         return 2;
     }
-    Scan s(m, h, limit);
+    CoupledScan s(m, h, limit);
     s.run();
     std::printf("A(%d,3) h=%d R<=%d T=%ld: %ld sets, %ld unsound\n", s.n, h,
                 limit, s.target, s.sets, s.unsound);
     const std::array<const char *, 3> names{"exact", "phi", "phi+core"};
     for (std::size_t i = 0; i < 3; ++i) {
-        const Miss &w = s.worst[i];
+        const CoupledMiss &w = s.worst[i];
         std::printf("  %-8s missed %ld", names[i], s.missed[i]);
         if (s.missed[i]) {
             std::printf("  worst %ld: R=%d P=%d r=%d cmax=%d core=%d |dS|=%ld:",
@@ -268,7 +270,7 @@ int main(int argc, char **argv) {
                             s.words[v][2]);
         }
         std::printf("\n");
-        const Miss &near = s.closest[i];
+        const CoupledMiss &near = s.closest[i];
         std::printf("           closest gap %+ld: R=%d P=%d r=%d cmax=%d "
                     "core=%d |dS|=%ld\n",
                     s.closest_gap[i], near.R, near.P, near.r, near.cmax,
