@@ -1,5 +1,6 @@
 import Arrangement.EventualProfile
 import Arrangement.FullLineBoundary
+import Arrangement.EdgeSecondWindowCuts
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
 import Arrangement.RootedLayerGraph
@@ -537,6 +538,23 @@ theorem next_extra_edge_connectivity (m k : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
         Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + 1) F ∧ F.card = c}
       ((m + 1) * ((k - 1) * m) + k * m - 2) :=
   Arrangement.EdgeConnectivity.next_extra_edge_connectivity m k hm hk
+
+/-- **Exact edge bound for small sets**: at most `2m+1` words of `A(m+k,k)` lose
+no more edge boundary than a full line plus a second partial line. -/
+theorem small_set_edge_bound {k m : ℕ} (S : Finset (ArrVertex (m + k) k))
+    (hS : S.card ≤ 2 * m + 1) :
+    S.card * (k * m) ≤
+      (Arrangement.EdgeConnectivity.edgeBdry S).card +
+        Arrangement.EdgeSmall.profile m S.card :=
+  Arrangement.EdgeSmall.card_edgeBdry_add_profile S hS
+
+/-- **The second extra edge connectivity beyond the line**:
+`λ_(m+2)(A(k+m,k)) = (m+1)(k-1)m + 2km - 6` for all `k ≥ 2`, `m ≥ 2`. -/
+theorem second_extra_edge_connectivity (m k : ℕ) (hm : 2 ≤ m) (hk : 2 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + 2) F ∧ F.card = c}
+      ((m + 1) * ((k - 1) * m) + 2 * (k * m) - 6) :=
+  Arrangement.EdgeConnectivity.second_extra_edge_connectivity m k hm hk
 
 /-- **No open-square collisions at minimum root excess**: if `U(S) = σ_k(|S|)`,
 then `c_S(w) ≤ 1` at every exterior word. -/
