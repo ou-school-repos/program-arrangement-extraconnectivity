@@ -9,6 +9,7 @@ ba = "ba"
 thr = "thr"
 nd = "nd"
 Trickey = "Trickey"
+multline = "multline"
 
 -Iinclude = "-Iinclude"
 
