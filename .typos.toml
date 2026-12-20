@@ -10,6 +10,7 @@ thr = "thr"
 nd = "nd"
 Trickey = "Trickey"
 multline = "multline"
+countr = "countr"
 
 -Iinclude = "-Iinclude"
 
