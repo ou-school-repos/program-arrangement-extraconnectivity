@@ -47,7 +47,7 @@ ll amin_of(ll x, ll r) {
 }
 
 struct Capped {
-    ll m;
+    ll m = 0;
     std::map<std::pair<ll, ll>, ll> memo;
     ll v(ll r, ll s) {
         const ll top = std::min(g(m, r), r * (r - 1));
@@ -79,7 +79,8 @@ struct Capped {
 int run_split(int mmax, bool capped) {
     int total = 0;
     for (int m = 4; m <= mmax; ++m) {
-        Capped cap{m, {}};
+        Capped cap;
+        cap.m = m;
         const int ta = tau(m);
         std::vector<std::pair<int, ll>> bad;
         for (int t = 1; t <= ta; ++t) {
@@ -105,8 +106,8 @@ int run_split(int mmax, bool capped) {
 
 // Exhaustive choose of b cells; track row and column counts incrementally.
 struct Rook {
-    int m;
-    int b;
+    int m = 0;
+    int b = 0;
     std::vector<std::pair<int, int>> cells;
     std::vector<int> rows, cols;
     ll best = 0;
