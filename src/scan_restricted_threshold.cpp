@@ -10,12 +10,17 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
+#include <set>
+#include <utility>
 #include <vector>
 
 using Graph = std::vector<std::vector<std::size_t>>;
 
-static Graph arrangement(int n, int k) {
-    std::vector<std::vector<int>> words{{}};
+using Words = std::vector<std::vector<int>>;
+
+static Graph arrangement(int n, int k, Words &words) {
+    words = {{}};
     for (int p = 0; p < k; ++p) {
         std::vector<std::vector<int>> next;
         for (const auto &w : words)
@@ -45,6 +50,7 @@ struct Search {
     std::vector<int> inner; // neighbors inside the current set
     std::vector<char> in, seen;
     std::vector<std::size_t> set;
+    std::vector<std::vector<std::size_t>> witness; // a minimizer per size
     long boundary = 0; // vertices outside the set with inner > 0
 
     void add(std::size_t v) {
@@ -71,8 +77,10 @@ struct Search {
                 return;
             clique = clique && d + 1 == set.size();
         }
-        if (!clique)
-            best[set.size()] = std::min(best[set.size()], boundary);
+        if (!clique && boundary < best[set.size()]) {
+            best[set.size()] = boundary;
+            witness[set.size()] = set;
+        }
     }
     void rec(std::vector<std::size_t> ext) {
         record();
@@ -98,6 +106,34 @@ struct Search {
     }
 };
 
+// The words of a set, its number U of occupied lines (summed over directions)
+// and its cross collisions X, so that boundary = (m+1)U - kR - X.
+static void describe(const Graph &g, const Words &words,
+                     const std::vector<std::size_t> &set) {
+    const std::size_t k = words[0].size();
+    std::set<std::pair<std::size_t, std::vector<int>>> lines;
+    std::map<std::size_t, std::set<std::size_t>> mult; // outside word -> dirs
+    for (std::size_t v : set) {
+        std::printf(" ");
+        for (int a : words[v])
+            std::printf("%d", a);
+        for (std::size_t p = 0; p < k; ++p) {
+            std::vector<int> root = words[v];
+            root[p] = -1;
+            lines.emplace(p, root);
+        }
+        for (std::size_t u : g[v])
+            if (std::find(set.begin(), set.end(), u) == set.end())
+                for (std::size_t p = 0; p < k; ++p)
+                    if (words[u][p] != words[v][p])
+                        mult[u].insert(p);
+    }
+    std::size_t x = 0;
+    for (const auto &[u, dirs] : mult)
+        x += dirs.size() - 1;
+    std::printf("  U=%zu X=%zu\n", lines.size(), x);
+}
+
 int main(int argc, char **argv) {
     if (argc != 5) {
         std::fprintf(stderr, "usage: %s n k h limit\n", argv[0]);
@@ -105,7 +141,8 @@ int main(int argc, char **argv) {
     }
     const int n = std::atoi(argv[1]), k = std::atoi(argv[2]);
     const int h = std::atoi(argv[3]), m = n - k;
-    const Graph g = arrangement(n, k);
+    Words words;
+    const Graph g = arrangement(n, k, words);
     const auto limit = static_cast<std::size_t>(std::atoi(argv[4]));
     Search s{g,
              static_cast<std::size_t>(h),
@@ -114,7 +151,8 @@ int main(int argc, char **argv) {
              std::vector<int>(g.size(), 0),
              std::vector<char>(g.size(), 0),
              std::vector<char>(g.size(), 0),
-             {}};
+             {},
+             std::vector<std::vector<std::size_t>>(limit + 1)};
     std::fill(s.best.begin(), s.best.end(), static_cast<long>(g.size()) + 1);
     s.seen[0] = 1;
     s.add(0);
@@ -133,6 +171,8 @@ int main(int argc, char **argv) {
                     s.best[r] < formula    ? "  BELOW"
                     : s.best[r] == formula ? "  tie"
                                            : "");
+        if (s.best[r] <= formula)
+            describe(g, words, s.witness[r]);
     }
     std::printf("A(%d,%d) h=%d R<=%zu: %d sizes below the formula\n", n, k, h,
                 limit, below);

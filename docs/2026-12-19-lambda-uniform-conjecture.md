@@ -3,7 +3,7 @@
 **Status (2026-12-19): conjecture, supported by finite scans.** Not proved.
 
 Write `Θ_{n,k}(R)` for the minimum edge boundary over `R` vertices of `A(n,k)`.
-For `k ≥ 3`, `m ≥ 1` and `R ≤ (m+1)(m+2)/2`,
+For `k ≥ 3`, `m ≥ 1` and `R < (m+1)(m+2)`,
 
     Θ_{k+m,k}(R) = Θ_{m+2,2}(R) + (k−2)·m·R,
 
