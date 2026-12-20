@@ -8,7 +8,7 @@ $D=\lfloor 3(k-1)/2\rfloor$ and $\beta=3k-5$, let $q^*$ be the largest $q$ with
 $3q^{k-2}\le2^{k-3}\beta^{k-1}$, set
 \begin{multline*}
  N_k=\max\Bigl\{10\beta,\ \Bigl\lceil\tfrac{q^*(4(k-2)^2+k-1)}{(k-1)(k-3)}\Bigr\rceil,\
- 6D(k-2),\\
+ 6D(k-2),
  \Bigl\lceil\tfrac{4D(k-1)\beta+3}{2k-4}\Bigr\rceil\Bigr\},
 \end{multline*}
 For $k=4$ put $N_4=50$, and let $M_k=\max_{4\le j\le k}N_j$. Then
@@ -131,12 +131,17 @@ respectively, $2m^2-3m+4$ or $2m^2-8m+8$; both are at least $7m-3$ for
 $m\ge8$.
 
 Now take arbitrary $Q$ with $3\le q\le3\nu/4$. If $Q$ has no full line, the
-claim just proved applies. If $q\le\nu/2$ and $Q$ has a full line,
-Lemma~\ref{lem:all-h-line} gives $\phi\ge3m(m+1)>7m-3$. If $q>\nu/2$ and
-$Q$ has a full line, its complement has size in $[\nu/4,\nu/2)$. If that
-complement contains a full line, apply Lemma~\ref{lem:all-h-line} to it;
-otherwise apply the no-full-line claim just proved. In either case its
-boundary, which equals $\phi$, is at least $7m-3$. This proves the required
+claim just proved applies. If $q\le\nu/2$ and $Q$ has a full line, then
+Lemma~\ref{lem:full-line}, applied in $W=A(m+3,3)$, gives
+$\phi\ge2m(m+1)>7m-3$. If $q>\nu/2$ and $Q$ has a full line, suppose
+$\phi<7m-3$. Vertex boundary is not symmetric under complement, so let
+$Z=V(W)\setminus(Q\cup\bdV Q)$ be the exterior of $Q$. A word of $Z$ has no
+neighbor in $Q$, so every neighbor of $Z$ outside $Z$ lies in $\bdV Q$, and
+$\lvert\bdV Z\rvert\le\phi$. Also $\lvert Z\rvert=\nu-q-\phi$ lies in
+$(\nu/4-7m,\nu/2)$, so $3\le\lvert Z\rvert<\nu/2$ for $m\ge8$. If $Z$ has no
+full line, the claim just proved gives $\lvert\bdV Z\rvert\ge7m-3$; otherwise
+Lemma~\ref{lem:full-line} gives $\lvert\bdV Z\rvert\ge2m(m+1)>7m-3$. In both
+cases $\phi\ge\lvert\bdV Z\rvert\ge7m-3$, a contradiction. This proves the required
 $k=4$ profile bound.
 
 For $k\ge5$, let $q_0=4D\beta m$, so $q_0\le\nu/2$. If $q\ge q_0$,
