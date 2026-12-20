@@ -304,4 +304,107 @@ lemma twoLines_all_slices_small {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
   have hfinal := hmul.trans htotal
   exact Nat.le_of_mul_le_mul_left hfinal (by omega)
 
+/-- The slice sum with the `m`-loss at slices of size `2m+1`. -/
+lemma twoLines_slice_sum_2m1 {m k' : ℕ} (_hm : 4 ≤ m) (hk' : 2 ≤ k')
+    (S : Finset (ArrVertex (m + k' + 1) (k' + 1)))
+    (hsmall : ∀ p : Fin (k' + 1), ∀ s : Fin (m + k' + 1),
+      (sliceAt0 (front p S) s).card ≤ 2 * m + 1) :
+    (k' + 1) * (S.card * ((k' - 1) * m)) ≤
+      k' * (edgeBdry S).card +
+        m * ∑ p : Fin (k' + 1), ∑ s : Fin (m + k' + 1),
+          (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0) := by
+  classical
+  have hsum := Arrangement.EdgeConnectivity.sum_inSlice_front
+    (n := m + k') (k := k') S
+  have hby : ∀ p : Fin (k' + 1), S.card * ((k' - 1) * m) ≤
+      (∑ s : Fin (m + k' + 1), (edgeBdry (sliceAt0 (front p S) s)).card) +
+        m * ∑ s : Fin (m + k' + 1),
+          (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0) := by
+    intro p
+    have hstep : ∀ s : Fin (m + k' + 1),
+        (sliceAt0 (front p S) s).card * ((k' - 1) * m) ≤
+          (edgeBdry (sliceAt0 (front p S) s)).card +
+            m * (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0) := by
+      intro s
+      have hq := hsmall p s
+      by_cases hs : (sliceAt0 (front p S) s).card = 2 * m + 1
+      · rw [hs, ite_eq_left rfl, Nat.mul_one]
+        have h := slice_two_m_add_one (m := m) (k := k') (n := m + k') rfl (by omega)
+          (sliceAt0 (front p S) s) (by omega)
+        rwa [hs] at h
+      · rw [ite_eq_right hs, Nat.mul_zero]
+        simpa using light_of_le le_rfl (by omega) (by omega)
+          (sliceAt0 (front p S) s) (by omega)
+    calc S.card * ((k' - 1) * m)
+        = (∑ s : Fin (m + k' + 1), (sliceAt0 (front p S) s).card) * ((k' - 1) * m) := by
+          rw [card_sliceAt0_sum, card_front]
+      _ = ∑ s : Fin (m + k' + 1),
+            (sliceAt0 (front p S) s).card * ((k' - 1) * m) := by rw [sum_mul]
+      _ ≤ ∑ s : Fin (m + k' + 1),
+            ((edgeBdry (sliceAt0 (front p S) s)).card +
+              m * (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0)) :=
+          sum_le_sum fun s _ => hstep s
+      _ = (∑ s : Fin (m + k' + 1), (edgeBdry (sliceAt0 (front p S) s)).card) +
+            m * ∑ s : Fin (m + k' + 1),
+              (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0) := by
+          rw [sum_add_distrib, Finset.mul_sum]
+  calc (k' + 1) * (S.card * ((k' - 1) * m))
+      = ∑ p : Fin (k' + 1), S.card * ((k' - 1) * m) := by simp
+    _ ≤ ∑ p : Fin (k' + 1),
+          ((∑ s : Fin (m + k' + 1), (edgeBdry (sliceAt0 (front p S) s)).card) +
+            m * ∑ s : Fin (m + k' + 1),
+              (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0)) :=
+        sum_le_sum fun p _ => hby p
+    _ = (∑ p : Fin (k' + 1), ∑ s : Fin (m + k' + 1),
+          (edgeBdry (sliceAt0 (front p S) s)).card) +
+          m * ∑ p : Fin (k' + 1), ∑ s : Fin (m + k' + 1),
+            (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0) := by
+        rw [sum_add_distrib, Finset.mul_sum]
+    _ = k' * (edgeBdry S).card +
+          m * ∑ p : Fin (k' + 1), ∑ s : Fin (m + k' + 1),
+            (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0) := by
+        rw [hsum]
+
+/-- At most `R / (2m+1)` slices of size `2m+1` per coordinate. -/
+lemma twoLines_slice_count {m k' : ℕ} (_hk' : 2 ≤ k')
+    (S : Finset (ArrVertex (m + k' + 1) (k' + 1))) :
+    (∑ p : Fin (k' + 1), ∑ s : Fin (m + k' + 1),
+      (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0)) ≤
+      (k' + 1) * (S.card / (2 * m + 1)) := by
+  classical
+  have hp : ∀ p : Fin (k' + 1),
+      (∑ s : Fin (m + k' + 1),
+        (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0)) ≤
+        S.card / (2 * m + 1) := by
+    intro p
+    rw [Nat.le_div_iff_mul_le (by omega)]
+    calc (∑ s : Fin (m + k' + 1),
+          (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0)) * (2 * m + 1)
+        = ∑ s : Fin (m + k' + 1),
+            (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0) * (2 * m + 1) := by
+          rw [Finset.sum_mul]
+      _ ≤ ∑ s : Fin (m + k' + 1), (sliceAt0 (front p S) s).card := by
+          apply sum_le_sum
+          intro s _
+          by_cases h : (sliceAt0 (front p S) s).card = 2 * m + 1
+          · rw [ite_eq_left h, h, Nat.one_mul]
+          · rw [ite_eq_right h, Nat.zero_mul]
+            exact Nat.zero_le _
+      _ = S.card := by rw [card_sliceAt0_sum, card_front]
+  calc (∑ p : Fin (k' + 1), ∑ s : Fin (m + k' + 1),
+        (if (sliceAt0 (front p S) s).card = 2 * m + 1 then 1 else 0))
+      ≤ ∑ p : Fin (k' + 1), S.card / (2 * m + 1) := sum_le_sum fun p _ => hp p
+    _ = (k' + 1) * (S.card / (2 * m + 1)) := by simp
+
+/-- The summed slice bound with the loss, in the form fed to the arithmetic. -/
+lemma twoLines_slice_bound_2m1 {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
+    (S : Finset (ArrVertex (m + k' + 1) (k' + 1)))
+    (hsmall : ∀ p : Fin (k' + 1), ∀ s : Fin (m + k' + 1),
+      (sliceAt0 (front p S) s).card ≤ 2 * m + 1) :
+    (k' + 1) * (S.card * ((k' - 1) * m)) ≤
+      k' * (edgeBdry S).card + m * ((k' + 1) * (S.card / (2 * m + 1))) := by
+  have h1 := twoLines_slice_sum_2m1 hm hk' S hsmall
+  have h2 := twoLines_slice_count (m := m) hk' S
+  exact h1.trans (Nat.add_le_add_left (Nat.mul_le_mul_left m h2) _)
+
 end Arrangement.EdgeConnectivity

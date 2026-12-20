@@ -49,6 +49,33 @@ lemma light_of_le {m k n r : ℕ} (hr : r ≤ m) (hn : n = m + k)
     ring
   omega
 
+/-- A slice of at most `2m+1` words keeps `(k-1)m` outside edges per word, up to a
+loss of `m` at size exactly `2m+1`: `q * ((k-1)m) ≤ |∂E U| + m`. -/
+lemma slice_two_m_add_one {m k n : ℕ} (hn : n = m + k) (hk : 1 ≤ k)
+    (U : Finset (ArrVertex n k)) (hU : U.card ≤ 2 * m + 1) :
+    U.card * ((k - 1) * m) ≤ (edgeBdry U).card + m := by
+  subst hn
+  have h := Arrangement.EdgeSmall.card_edgeBdry_add_profile (m := m) U hU
+  have hp : Arrangement.EdgeSmall.profile m U.card ≤ U.card * m + m := by
+    unfold Arrangement.EdgeSmall.profile
+    split_ifs with h1
+    · have hx : U.card - 1 ≤ m := by omega
+      have := Nat.mul_le_mul_left U.card hx
+      omega
+    · have hx : m + 1 ≤ U.card := by omega
+      obtain ⟨e, he⟩ : ∃ e, U.card = m + 1 + e := ⟨U.card - m - 1, by omega⟩
+      have hem : e ≤ m := by omega
+      rw [he, show m + 1 + e - m = e + 1 by omega, show e + 1 - 1 = e by omega]
+      have hsq : e * e ≤ e * m := Nat.mul_le_mul_left e hem
+      nlinarith
+  have e : U.card * (k * m) = U.card * ((k - 1) * m) + U.card * m := by
+    have hk' : k * m = (k - 1) * m + m := by
+      conv_lhs => rw [show k = (k - 1) + 1 from (Nat.sub_add_cancel hk).symm]
+      rw [Nat.add_mul, Nat.one_mul]
+    rw [hk', Nat.mul_add]
+  rw [e] at h
+  omega
+
 /-- The `k = 2` base of the unified theorem. -/
 lemma window_two_param (m r : ℕ) (hm : 4 ≤ m) (hr1 : 1 ≤ r) (hr : r ≤ m)
     (S : Finset (ArrVertex (2 + m) 2)) (hlo : m + 1 + r ≤ S.card)
