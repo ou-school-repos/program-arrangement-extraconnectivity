@@ -9,25 +9,55 @@ coordinate: `Q_s ⊆ A(m+2,2)`, `Π` their union, `P = |Π|`, `R = |S|`. From
     |∂S| ≥ (m+1)P − R + Σ_s max(0, Φ(|Q_s|) − P + |Q_s|),
 
 with `Φ(q)` the minimum vertex boundary of `q` words in `A(m+2,2)`. The bound
-may be taken in the best of the three coordinates. It uses only `R`, `P` and
-the slice sizes.
+may be taken in the best of the three coordinates. It uses only `R`, `P` and the
+slice sizes.
 
-`src/scan_coupled_slicing.cpp` (`bin/scan_coupled_slicing m h limit`) checks
-it on every connected non-clique set of minimum degree `≥ h` with at most
-`limit` words.
+`src/scan_coupled_slicing.cpp` (`bin/scan_coupled_slicing m h limit`) checks it
+on every connected non-clique set of minimum degree `≥ h` with at most `limit`
+words.
 
-| `m h limit` | sets | sets with bound `< T` |
-|---|---:|---:|
-| 2 2 8 | 6310 | 0 |
-| 3 2 7 | 20193 | 0 |
-| 3 3 8 | 291 | 0 |
-| 4 2 6 | 10956 | 0 |
-| 4 3 7 | 744 | 0 |
-| 4 4 8 | 24 | 0 |
+| `m h limit` |  sets | sets with bound `< T` |
+| ----------- | ----: | --------------------: |
+| 2 2 8       |  6310 |                     0 |
+| 3 2 7       | 20193 |                     0 |
+| 3 3 8       |   291 |                     0 |
+| 4 2 6       | 10956 |                     0 |
+| 4 3 7       |   744 |                     0 |
+| 4 4 8       |    24 |                     0 |
 
-So on these sets the high-multiplicity core bound is never needed. The script
-also prints it, and the version with the true `|B_s|`.
+On these small sets the core bound is never needed.
 
-**Not covered:** sets larger than `limit`, `m ≥ 5`, and `k ≥ 4`. The open step
-is to prove the displayed bound is `≥ T` for all such `S` with `2|S| ≤ |V|`;
-cliques are handled separately.
+## Larger sets: the slice bound alone fails
+
+`src/scan_level_sets.cpp` (`bin/scan_level_sets m h limit`) also evaluates the
+level-set bound
+
+    |∂S| ≥ Σ_{t=2}^{m+1} |∂L_t| + Σ_{y∈Π} (m+1 − max_{N[y]} c),
+
+with `c(y)` the number of slices containing `y` and `L_t = {c ≥ t}`. Each bound
+is taken in its best coordinate. With `limit 0` it tests unions of lines,
+initial segments, boxes, and the `h`-cores of 20000 random connected sets (seed
+1), all with `2|S| ≤ |V|`.
+
+| `m h`, large sets | slice bound `< T` | level bound `< T` | both `< T` |
+| ----------------- | ----------------: | ----------------: | ---------: |
+| 2 2               |                 4 |               150 |          0 |
+| 3 2               |                 0 |                43 |          0 |
+| 3 3               |                 0 |                 3 |          0 |
+| 4 2               |                 0 |                13 |          0 |
+| 4 3               |                 0 |                44 |          0 |
+| 4 4               |                 0 |                 0 |          0 |
+
+- The slice bound (with the true `|∂Q_s|`) misses on `A(5,3)`, `h=2`, with a set
+  of `R=26`, `P=12`, five slices and `c_max=3` (bound 10, `T=12`, true boundary
+  26). So the bound with `Φ` is not `≥ T` for all `S`.
+- The level-set bound alone misses the ties (4-cycle, 3-cube).
+- The larger of the two never missed, and neither ever exceeded the true
+  boundary. A proof along these lines needs both, or something stronger.
+- Choosing the coordinate with the largest `P`, or the smallest `c_max`, is not
+  enough for the slice bound: both rules miss on some sets.
+
+Small-set runs of the new script (`3 3 10`, `4 4 10`) also miss nothing with the
+larger bound.
+
+**Not covered:** `m ≥ 5`, `k ≥ 4`, and every set outside these families.
