@@ -100,3 +100,20 @@ The scanner also counts sets where `phi < T` and no direction has a full line
 Lean theorem states only the last coordinate). The weak spot of `phi` below
 `c_max = m+1` is per direction at `c_max = 2`, so a proof cannot take an
 arbitrary direction. The closed form also matches enumeration at `3 3 10`.
+
+## Extended runs at `m = 5` (2026-12-20)
+
+`bin/scan_level_sets m h 0` for `(m,h) = (5,2), (5,3), (5,4), (5,5)`
+(`T = 33, 42, 51, 60`, 14140--19862 sets each, 0 unsound):
+
+- `max(phi, level)` misses no set, and neither bound alone exceeds the true
+  boundary.
+- `phi` alone misses no set in any of the four runs.
+- `level` alone misses sets at `(5,2)` (11) and `(5,3)` (32), for example
+  `R=8, P=4, r=2, c_max=2` with `|dS| = 48` at `(5,3)`.
+- `phi missed with no full line: 0` in every run.
+- Per direction at `(5,5)`, `phi` is short in 89 directions with `c_max = 2`;
+  another direction closes each of those sets.
+
+The four runs are additional evidence for the same missing lemma, not a proof.
+
