@@ -3,7 +3,7 @@
 
 At $k=3$ no slack beyond $m\ge h$ is needed at the endpoint $h=m$.
 
-\begin{theorem}[computer-assisted for $2\le m\le12$]
+\begin{theorem}[computer-assisted for $2\le m\le4$]
 \label{thm:zero-slack-vertex}
 For $m\ge2$, $\kappa^{(m)}(A(m+3,3))=2m(m+1)$.
 \end{theorem}
@@ -12,7 +12,8 @@ The upper bound is the one in the proof of Theorem~\ref{thm:restricted}, which
 uses only $h\le m$: $m+1$ words of one line form an $m$-restricted cut of this
 size. For the lower bound it suffices to show $\lvert\bdV S\rvert\ge T=2m(m+1)$
 whenever $S$ has minimum degree at least $m$ and
-$\lvert S\rvert\le\lvert V(A(m+3,3))\rvert/2$. Put $R=\lvert S\rvert$.
+$2\lvert S\rvert\le\lvert V\rvert-\lvert\bdV S\rvert$, where $V=V(A(m+3,3))$:
+take $S$ a smallest component after deleting a cut. Put $R=\lvert S\rvert$.
 
 Slice along one coordinate. The nonempty slices $Q_s\subseteq A(m+2,2)$ have
 sizes $q_s$; let $t$ be their number, $\Pi\subseteq\Omega=A(m+3,2)$ the union of
@@ -81,7 +82,7 @@ has minimum degree at least $h'=m+1-\min\{t,m\}\ge1$, and $q_s\ge h'+1\ge2$.
 
 \subsection*{Small \texorpdfstring{$m$}{m}}
 
-For $2\le m\le12$ we check every admissible $(P,R)$ by computer. Here
+For $2\le m\le4$ we check every admissible $(P,R)$ by computer. Here
 $2m\le R\le\lvert V\rvert/2$, $P\le R\le mP$, $t\le m+3$ and
 $q_s\le\min\{P,(m+2)(m+1)\}$. The program minimizes the right side of
 \eqref{eq:slice-max} over all such slice sizes. Where that minimum is below $T$,
@@ -94,7 +95,78 @@ the minimum over $0\le l_r\le P$ with sum $R-P$. Second, a slice has minimum
 degree at least $d=\max\{0,m-\min\{t-1,m+1\}\}$, so it is a line clique or has
 at least $2d$ words; a slice with $q_s<2d$ therefore has $d+1\le q_s\le m+1$ and
 boundary $q_s(m-1)+m+1$. No pair $(P,R)$ survives both conditions. The program
-is \path{src/scan_partition_dp.cpp}, run as \texttt{bin/scan\_partition\_dp 12}.
+is \path{src/scan_partition_dp.cpp}, run as \texttt{bin/scan\_partition\_dp 4}.
+
+\subsection*{The case \texorpdfstring{$5\le m\le12$}{m from 5 to 12}}
+
+Suppose $\lvert\bdV S\rvert<T$. Then $(m+1)P-R<T$ and
+$2R\le\lvert V\rvert-\lvert\bdV S\rvert$, so
+\[
+ P\le K=\Bigl\lfloor\frac{\lvert V\rvert+T-1}{2(m+1)}\Bigr\rfloor.
+\]
+We use the exact profile of $A(m+2,2)$. Writing $s=\lceil2\sqrt q\,\rceil$ if
+$q\le\lfloor(m+2)^2/4\rfloor$ and $s=\lceil2\sqrt{q-m-1}\,\rceil$ otherwise,
+\[
+ \Phi(q)=(m+1)s-2\lfloor s^2/4\rfloor+(\text{distance from $q$ to the end of
+ its block of constant $s$}),
+\]
+where a full block ends at $\lfloor s^2/4\rfloor$, respectively
+$\lfloor s^2/4\rfloor+m+1$. Reading off the block ends gives $\Phi\ge f$ on
+$[3,C]$ for the following values.
+\begin{center}
+\begin{tabular}{r|rrrrrrrr}
+ $m$ & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\ \hline
+ $T$ & 60 & 84 & 112 & 144 & 180 & 220 & 264 & 312\\
+ $K$ & 32 & 41 & 51 & 62 & 74 & 87 & 101 & 116\\
+ $C$ & 26 & 34 & 44 & 62 & 74 & 87 & 101 & 116\\
+ $f$ & 14 & 20 & 24 & 26 & 29 & 32 & 40 & 44
+\end{tabular}
+\end{center}
+
+\emph{The range $P\le C$.} If $t=1$ then, as in the proof for $m\ge13$ below,
+$q_1=P=R\ge2m$, and \eqref{eq:slice-sum} gives
+$\lvert\bdV S\rvert\ge mP+f\ge T$. If $2\le t\le m-1$ and every slice is a
+clique, the bound in the proof below applies; it uses only $m\ge3$. If some
+slice is not a clique, \eqref{eq:slice-sum} gives
+\[
+ \lvert\bdV S\rvert\ge2(m+1-t)^2+tf\ge T.
+\]
+Let $t\ge m$. Here $f\ge3m-1=\Phi(2)$. If $P\le3m+3$, then
+$\lvert\bdV S\rvert\ge(m+1-t)P+t(3m-1)$, which is linear in $P$ and in $t$
+and at least $T$ at the extreme values. If $P\ge3m+4$, then in
+\eqref{eq:slice-max}, written as $\lvert\bdV S\rvert\ge(m+1)P-\sum_sb_s$ with
+$b_s=\min\{q_s,P-\Phi(q_s)\}$, we have $b_s\le\max\{2,P-f\}$. When $P\ge f+2$
+this gives $\lvert\bdV S\rvert\ge(m+3)f-2P\ge(m+3)f-2C\ge T$, and otherwise
+$\lvert\bdV S\rvert\ge(m+1)P-2(m+3)\ge3m^2+5m-2\ge T$.
+
+\emph{The range $C<P\le K$}, which occurs only for $m=5,6,7$. Suppose
+$\alpha,\beta\ge0$ and $b_s\le\alpha+\beta q_s$ for every slice. Since
+$t\le m+3$, $\sum_sq_s=R$ and $2R\le\lvert V\rvert-\lvert\bdV S\rvert$,
+\begin{equation}\label{eq:slice-line}
+ \Bigl(1-\frac\beta2\Bigr)\lvert\bdV S\rvert
+   \ge(m+1)P-(m+3)\alpha-\frac\beta2\lvert V\rvert.
+\end{equation}
+It is enough that the right side exceed $(1-\beta/2)(T-1)$. With $\beta=1/2$
+the inequality $b_s\le\alpha+q_s/2$ is automatic if $q_s\le2\alpha$, and
+otherwise follows from $\Phi(q_s)+q_s/2\ge P-\alpha$.
+\begin{itemize}
+\item $m=7$, $45\le P\le51$: take $\alpha=(8P-292)/10$. The right side of
+  \eqref{eq:slice-line} is $112$. Here $q_s>2\alpha$ forces $q_s\ge14$, and
+  $\Phi(q)+q/2\ge40>P-\alpha$ on $[14,51]$.
+\item $m=6$, $35\le P\le41$: take $\beta=1/2$ and $\alpha=(7P-189)/9$. The
+  right side is $63=\tfrac34T$. Here $q_s>2\alpha$ forces $q_s\ge13$, and
+  $\Phi(q)+q/2\ge32>P-\alpha$ on $[13,41]$.
+\item $m=5$, $28\le P\le32$: take $\beta=1/2$ and $\alpha=(6P-129)/8$. The
+  right side is $45=\tfrac34T$. Here $q_s>2\alpha$ forces $q_s\ge10$, and
+  $\Phi(q)+q/2\ge24\ge P-\alpha$ for $q\ge10$ and $P\le31$; for $P=32$ one has
+  $q_s\ge16$ and $\Phi(q)+q/2\ge25>P-\alpha$ on $[16,32]$.
+\item $m=5$, $P=27$: take $\beta=1/4$ and $\alpha=27/4$. The right side of
+  \eqref{eq:slice-line} is $66>\tfrac78T$. The bound $b_s\le\alpha+q_s/4$
+  holds because $b_s\le q_s$ when $q_s\le9$, because
+  $\Phi(q)\ge(81-q)/4$ for $10\le q\le24$, and because $\Phi(q)\ge14$ for
+  $25\le q\le27$.
+\end{itemize}
+So $\lvert\bdV S\rvert\ge T$ in every case, a contradiction.
 
 \subsection*{The case \texorpdfstring{$m\ge13$}{m at least 13}}
 
