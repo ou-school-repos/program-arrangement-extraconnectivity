@@ -21,6 +21,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
+#include <numeric>
 #include <random>
 #include <vector>
 
@@ -180,9 +182,9 @@ struct Scan {
                         0, slicePlane.phi[static_cast<std::size_t>(size)] - P +
                                size);
             }
-            int cmax = 0;
-            for (int x : c)
-                cmax = std::max(cmax, x);
+            const int cmax = std::accumulate(
+                c.begin(), c.end(), 0,
+                [](int acc, int x) { return std::max(acc, x); });
             long level = 0;
             for (int t = 2; t <= cmax; ++t) {
                 Mask L = 0;
@@ -282,14 +284,18 @@ struct Scan {
         for (int a = 0; a < n; ++a)
             for (int step = 1; step < n; ++step)
                 roots.push_back({a, (a + step) % n});
+        std::vector<std::size_t> index(words.size());
+        std::iota(index.begin(), index.end(), std::size_t{0});
         for (int order = 0; order < 2; ++order) {
             if (order == 1)
                 std::sort(roots.begin(), roots.end());
             std::vector<std::size_t> lines;
             for (const auto &root : roots) {
-                for (std::size_t v = 0; v < words.size(); ++v)
-                    if (words[v][1] == root[0] && words[v][2] == root[1])
-                        lines.push_back(v);
+                std::copy_if(index.begin(), index.end(),
+                             std::back_inserter(lines), [&](std::size_t v) {
+                                 return words[v][1] == root[0] &&
+                                        words[v][2] == root[1];
+                             });
                 check(lines);
             }
         }
@@ -321,9 +327,10 @@ struct Scan {
             std::vector<std::size_t> front;
             auto take = [&](std::size_t v) {
                 in[v] = 1;
-                for (std::size_t u : g[v])
+                std::for_each(g[v].begin(), g[v].end(), [&](std::size_t u) {
                     if (deg[u]++ == 0)
                         front.push_back(u);
+                });
             };
             take(s[0]);
             while (s.size() < want) {
@@ -347,9 +354,10 @@ struct Scan {
         examine();
         if (static_cast<int>(set.size()) == limit)
             return;
-        for (std::size_t v : set)
-            if (inner[v] + (limit - static_cast<int>(set.size())) < h)
-                return;
+        const int room = limit - static_cast<int>(set.size());
+        if (std::any_of(set.begin(), set.end(),
+                        [&](std::size_t v) { return inner[v] + room < h; }))
+            return;
         while (!ext.empty()) {
             const std::size_t v = ext.back();
             ext.pop_back();

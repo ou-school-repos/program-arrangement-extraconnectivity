@@ -26,9 +26,7 @@ static Mask bit(int i) { return Mask{1} << i; }
 static int popcount(Mask x) { return __builtin_popcountll(x); }
 
 // Index of the ordered pair (a,b), a != b, in A(n,2).
-static int pair_index(int n, int a, int b) {
-    return a * (n - 1) + b - (b > a);
-}
+static int pair_index(int n, int a, int b) { return a * (n - 1) + b - (b > a); }
 
 struct Plane {
     std::vector<Mask> nbr;
@@ -170,11 +168,10 @@ struct Scan {
                     reach |= slicePlane.nbr[static_cast<std::size_t>(
                         __builtin_ctzll(rest))];
                 const int size = popcount(Q);
-                exact +=
-                    std::max(0, popcount(reach & ~Q) - P + size);
-                phi += std::max(
-                    0, slicePlane.phi[static_cast<std::size_t>(size)] - P +
-                           size);
+                exact += std::max(0, popcount(reach & ~Q) - P + size);
+                phi +=
+                    std::max(0, slicePlane.phi[static_cast<std::size_t>(size)] -
+                                    P + size);
             }
             const int heavy = (m + 4) / 2; // ceil((m+3)/2)
             int core = 0, cmax = 0;
@@ -182,9 +179,8 @@ struct Scan {
                 core += x >= heavy;
                 cmax = std::max(cmax, x);
             }
-            const long cap =
-                static_cast<long>((m + 1) / 2) *
-                projPlane.phi[static_cast<std::size_t>(core)];
+            const long cap = static_cast<long>((m + 1) / 2) *
+                             projPlane.phi[static_cast<std::size_t>(core)];
             unsound += exact > boundary || cap > boundary;
             const long both = std::max(phi, cap);
             const std::array<long, 3> values{exact, phi, both};
@@ -273,7 +269,8 @@ int main(int argc, char **argv) {
         }
         std::printf("\n");
         const Miss &near = s.closest[i];
-        std::printf("           closest gap %+ld: R=%d P=%d r=%d cmax=%d core=%d |dS|=%ld\n",
+        std::printf("           closest gap %+ld: R=%d P=%d r=%d cmax=%d "
+                    "core=%d |dS|=%ld\n",
                     s.closest_gap[i], near.R, near.P, near.r, near.cmax,
                     near.core, near.boundary);
     }
