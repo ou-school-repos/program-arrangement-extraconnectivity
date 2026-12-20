@@ -473,6 +473,204 @@ private lemma openFirstTwo_pos_deficit {d : ℕ}
     hno
   omega
 
+/- The slice projection below is the key geometric step: an open pair remains
+open in the slice through the missing corner. -/
+private lemma openFirstTwo_le_sum_sliceAt {d : ℕ}
+    (W : Finset (ArrVertex n (d + 3))) :
+    (openFirstTwo W).card ≤ ∑ s : Fin n, (openFirstTwo (sliceAt W s)).card := by
+  classical
+  have hfiber : ∀ s : Fin n,
+      ((openFirstTwo W).filter (fun w => lastSym w = s)).card ≤
+        (openFirstTwo (sliceAt W s)).card := by
+    intro s
+    apply Finset.card_le_card_of_injOn projLast
+    · intro w hw
+      rcases Finset.mem_filter.mp hw with ⟨hwopen, hws⟩
+      simp only [openFirstTwo, Finset.mem_filter] at hwopen
+      rcases hwopen with ⟨hinter, hnot⟩
+      rcases Finset.mem_inter.mp hinter with ⟨h0, h1⟩
+      simp [coord_boundary] at h0 h1
+      obtain ⟨hwW, u, hu, huw⟩ := h0
+      obtain ⟨_, v, hv, hvw⟩ := h1
+      have hsuW : lastSym u = lastSym w := by
+        have hl := congrFun huw ⟨Fin.last (d + 2), by
+          intro h; have := congrArg Fin.val h; simp at this⟩
+        exact hl.symm
+      have hsvW : lastSym v = lastSym w := by
+        have hl := congrFun hvw ⟨Fin.last (d + 2), by
+          intro h; have := congrArg Fin.val h; simp at this⟩
+        exact hl.symm
+      have hsu : lastSym u = s := hsuW.trans hws
+      have hsv : lastSym v = s := hsvW.trans hws
+      have hu' : projLast u ∈ sliceAt W s := mem_sliceAt.mpr ⟨u, hu, hsu, rfl⟩
+      have hv' : projLast v ∈ sliceAt W s := mem_sliceAt.mpr ⟨v, hv, hsv, rfl⟩
+      have hproj0 : drop_pos (projLast w) 0 = drop_pos (projLast u) 0 := by
+        funext r
+        have hr : (r.1.castSucc : Fin (d + 3)) ≠ 0 := by
+          intro he
+          apply r.2
+          apply Fin.ext
+          have := congrArg Fin.val he
+          simpa using this
+        have hh := congrFun huw ⟨r.1.castSucc, hr⟩
+        simpa [drop_pos, projLast] using hh
+      have hproj1 : drop_pos (projLast w) 1 = drop_pos (projLast v) 1 := by
+        funext r
+        have hr : (r.1.castSucc : Fin (d + 3)) ≠ 1 := by
+          intro he
+          apply r.2
+          apply Fin.ext
+          have := congrArg Fin.val he
+          simpa using this
+        have hh := congrFun hvw ⟨r.1.castSucc, hr⟩
+        simpa [drop_pos, projLast] using hh
+      have hnot' : projLast w ∉ sliceAt W s := by
+        intro hmem
+        obtain ⟨x, hx, hxs, hxp⟩ := mem_sliceAt.mp hmem
+        have : x = w := by
+          apply eq_of_projLast_eq_of_lastSym_eq hxp
+          simpa [lastSym] using hxs.trans hws.symm
+        exact hwW (this ▸ hx)
+      have h0' : projLast w ∈ coord_boundary (sliceAt W s) 0 := by
+        unfold coord_boundary
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        exact ⟨hnot', projLast u, hu', hproj0⟩
+      have h1' : projLast w ∈ coord_boundary (sliceAt W s) 1 := by
+        unfold coord_boundary
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        exact ⟨hnot', projLast v, hv', hproj1⟩
+      have hopen' : ¬ IsSquarePair (sliceAt W s) (projLast w, (0 : Fin (d + 2)), 1) := by
+        intro hsquare
+        obtain ⟨_, _, a, ha, b, hb, z, hz, ha0, haoff, hb1, hboff,
+          hz0, hz1, hzoff⟩ := hsquare
+        obtain ⟨a', ha', has, hap⟩ := mem_sliceAt.mp ha
+        obtain ⟨b', hb', hbs, hbp⟩ := mem_sliceAt.mp hb
+        obtain ⟨z', hz', hzs, hzp⟩ := mem_sliceAt.mp hz
+        have hparent : IsSquarePair W (w, (0 : Fin (d + 3)), 1) := by
+          change (0 : Fin (d + 3)) < 1 ∧ w ∉ W ∧ ∃ aa ∈ W, ∃ bb ∈ W, ∃ zz ∈ W,
+            aa.val 0 ≠ w.val 0 ∧ (∀ r, r ≠ 0 → aa.val r = w.val r) ∧
+            bb.val 1 ≠ w.val 1 ∧ (∀ r, r ≠ 1 → bb.val r = w.val r) ∧
+            zz.val 0 = aa.val 0 ∧ zz.val 1 = bb.val 1 ∧
+            (∀ r, r ≠ 0 → r ≠ 1 → zz.val r = w.val r)
+          refine ⟨Fin.zero_lt_one, hwW, a', ha', b', hb', z', hz', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          · have hh := ha0
+            rw [← hap] at hh
+            simpa [projLast] using hh
+          · intro r hr
+            induction r using Fin.lastCases with
+            | last => simpa [lastSym] using has.trans hws.symm
+            | cast r =>
+              have hr' : r ≠ 0 := by
+                intro he
+                apply hr
+                apply Fin.ext
+                simpa using congrArg Fin.val he
+              have hp := congrFun (congrArg Subtype.val hap) r
+              change a'.val r.castSucc = w.val r.castSucc
+              rw [show a'.val r.castSucc = a.val r from hp]
+              exact haoff r hr'
+          · have hh := hb1
+            rw [← hbp] at hh
+            simpa [projLast] using hh
+          · intro r hr
+            induction r using Fin.lastCases with
+            | last => simpa [lastSym] using hbs.trans hws.symm
+            | cast r =>
+              have hr' : r ≠ 1 := by
+                intro he
+                apply hr
+                apply Fin.ext
+                simpa using congrArg Fin.val he
+              have hp := congrFun (congrArg Subtype.val hbp) r
+              change b'.val r.castSucc = w.val r.castSucc
+              rw [show b'.val r.castSucc = b.val r from hp]
+              exact hboff r hr'
+          · have hh := hz0
+            rw [← hzp, ← hap] at hh
+            simpa [projLast] using hh
+          · have hh := hz1
+            rw [← hzp, ← hbp] at hh
+            simpa [projLast] using hh
+          · intro r hr0 hr1
+            induction r using Fin.lastCases with
+            | last => simpa [lastSym] using hzs.trans hws.symm
+            | cast r =>
+              have hr0' : r ≠ 0 := by
+                intro he; apply hr0; apply Fin.ext; simpa using congrArg Fin.val he
+              have hr1' : r ≠ 1 := by
+                intro he; apply hr1; apply Fin.ext; simpa using congrArg Fin.val he
+              have hh := hzoff r hr0' hr1'
+              rw [← hzp] at hh
+              simpa [projLast] using hh
+        exact hnot hparent
+      change projLast w ∈ (coord_boundary (sliceAt W s) 0 ∩
+        coord_boundary (sliceAt W s) 1).filter _
+      exact Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr ⟨h0', h1'⟩, hopen'⟩
+    · intro w hw v hv heq
+      rcases Finset.mem_filter.mp hw with ⟨_, hws⟩
+      rcases Finset.mem_filter.mp hv with ⟨_, hvs⟩
+      exact eq_of_projLast_eq_of_lastSym_eq heq (hws.trans hvs.symm)
+  rw [Finset.card_eq_sum_card_fiberwise (f := lastSym) (s := openFirstTwo W)
+    (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
+  exact Finset.sum_le_sum fun s _ => hfiber s
+
+/-- The 2D open-square estimate lifts through every coordinate slice. -/
+private lemma openFirstTwo_bound {d : ℕ} (W : Finset (ArrVertex n (d + 2))) :
+    4 * (openFirstTwo W).card ≤
+      4 * (sigma 2 W.card - 1) * (sum_unique_roots W - sigma (d + 2) W.card) +
+        (sum_unique_roots W - sigma (d + 2) W.card) ^ 2 +
+          2 * (sum_unique_roots W - sigma (d + 2) W.card) := by
+  induction d with
+  | zero =>
+      by_cases hδ : 0 < sum_unique_roots W - sigma 2 W.card
+      · exact openTwoSquares_bound W (by omega)
+      · have hδ0 : sum_unique_roots W - sigma 2 W.card = 0 := Nat.eq_zero_of_not_pos hδ
+        have hempty : openFirstTwo W = ∅ := by
+          apply Finset.card_eq_zero.mp
+          by_contra hpos
+          obtain ⟨w, hw⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hpos)
+          have hposδ : 1 ≤ sum_unique_roots W - sigma 2 W.card := by
+            simpa using openFirstTwo_pos_deficit W w hw
+          omega
+        simp [hempty, hδ0]
+  | succ d ih =>
+      by_cases hW : W.Nonempty
+      · let δ : Fin n → ℕ := fun s =>
+          sum_unique_roots (sliceAt W s) - sigma (d + 2) (sliceAt W s).card
+        obtain ⟨x, hx⟩ := hW
+        have hne : (Finset.univ : Finset (Fin n)).Nonempty := ⟨lastSym x, Finset.mem_univ _⟩
+        obtain ⟨s0, _, hs0⟩ := Finset.exists_max_image Finset.univ
+          (fun s => (sliceAt W s).card) hne
+        have hmax : ∀ s, (sliceAt W s).card ≤ (sliceAt W s0).card :=
+          fun s => hs0 s (Finset.mem_univ _)
+        have hdec := sigma_deficit_decomposition W s0 hmax
+        have hsumδ : ∑ s : Fin n, δ s ≤ sum_unique_roots W - sigma (d + 3) W.card := by
+          rw [hdec]
+          exact Nat.le_add_left _ _
+        have hsumR : ∑ s : Fin n, (sliceAt W s).card = W.card := by
+          simpa using sum_card_sliceAt W
+        have hlocal : ∀ s ∈ (Finset.univ : Finset (Fin n)),
+            4 * (openFirstTwo (sliceAt W s)).card ≤
+              4 * (sigma 2 ((sliceAt W s).card) - 1) * δ s + δ s ^ 2 + 2 * δ s := by
+          intro s hs
+          simpa [δ] using ih (sliceAt W s)
+        have hsum := sum_twoD_fiber_bounds (Finset.univ : Finset (Fin n)) W.card
+          (sum_unique_roots W - sigma (d + 3) W.card)
+          (fun s => (sliceAt W s).card) δ
+          (fun s => (openFirstTwo (sliceAt W s)).card)
+          (by rw [hsumR]) hsumδ hlocal
+        have hproj := openFirstTwo_le_sum_sliceAt W
+        change 4 * (openFirstTwo W).card ≤ _
+        calc
+          4 * (openFirstTwo W).card ≤
+              4 * (∑ s : Fin n, (openFirstTwo (sliceAt W s)).card) := Nat.mul_le_mul_left 4 hproj
+          _ ≤ 4 * (sigma 2 W.card - 1) * (sum_unique_roots W - sigma (d + 3) W.card) +
+                (sum_unique_roots W - sigma (d + 3) W.card) ^ 2 +
+                  2 * (sum_unique_roots W - sigma (d + 3) W.card) := by
+              simpa using hsum
+      · have hE : W = ∅ := Finset.not_nonempty_iff_eq_empty.mp hW
+        simp [hE, openFirstTwo, coord_boundary, sum_unique_roots, unique_roots, sigma]
+
 /-- **Minimum root excess bridges every square.** If `U(S) = σ_k(|S|)`, any two
 active directions at an exterior word are joined by a filled square. -/
 theorem isSquarePair_of_deficit_zero {n k : ℕ} (S : Finset (ArrVertex n k))
