@@ -76,7 +76,8 @@ remaining words on each light line, and call the result $I$. No line then holds
 two words of $I$, since the words on full and heavy lines lie in $T$. A heavy
 line adds $N-f_L$ words and a light line removes at most $f_L-1$. In the first
 case $f_L-1\ge\lfloor N/2\rfloor$ and in the second
-$N-f_L\ge\lfloor N/2\rfloor$, so either number is at most
+$N-f_L\ge\lfloor N/2\rfloor$, so the larger factor is at least
+$\lfloor N/2\rfloor$ and the edits on the line number
 $\min\{f_L-1,N-f_L\}$. The product line cost pays for this edit charge at
 coefficient $\lfloor N/2\rfloor$ and leaves exactly the corresponding
 summand of $D_{\rm mid}(S)$. Summing over lines gives the displayed bound,
