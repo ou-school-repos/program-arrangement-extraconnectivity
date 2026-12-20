@@ -2,8 +2,8 @@
 
 **Status (2026-12-20): proved** for all `k >= 2`, `m >= 2`
 (`Claims.second_extra_edge_connectivity`, Paper 3). The notes below are the
-record from before the proof. For `m = 1` (the star graph) Li et al. (2025)
-give `lambda_3(A(k+1,k)) = 4k-6` for `k >= 3`; that case is not in Lean.
+record from before the proof. For `m = 1` (the star graph) Li et al. (2025) give
+`lambda_3(A(k+1,k)) = 4k-6` for `k >= 3`; that case is not in Lean.
 
 The next open case after the proved value \[
 \lambda\_{m+1}(A(k+m,k))=T(k,m),\qquad T(k,m)=(m+1)(k-1)m+km-2, \] is \(h=m+2\).
