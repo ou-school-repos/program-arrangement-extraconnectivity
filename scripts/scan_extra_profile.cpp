@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 
 using Graph = std::vector<std::vector<std::size_t>>;
@@ -47,6 +48,11 @@ struct Search {
     std::vector<int> inner;
     std::vector<char> seen;
     long deg;
+
+    Search(const Graph &graph, std::size_t lim, std::vector<long> b,
+           std::vector<int> in, std::vector<char> s, long d)
+        : g(graph), limit(lim), best(std::move(b)), inner(std::move(in)),
+          seen(std::move(s)), deg(d) {}
 
     void rec(std::vector<std::size_t> ext, std::size_t size, long bdry) {
         best[size] = std::min(best[size], bdry);
@@ -101,9 +107,9 @@ static std::vector<long> plane(int n) {
     std::vector<char> in(g.size(), 0);
     for (std::size_t r = 1; r <= half; ++r) {
         const std::size_t first = (r - 1) / row * row;
-        std::size_t pick = g.size();
+        std::size_t pick = first;
         for (std::size_t v = first; v < first + row; ++v)
-            if (!in[v] && (pick == g.size() || inner[v] > inner[pick]))
+            if (!in[v] && (in[pick] || inner[v] > inner[pick]))
                 pick = v;
         in[pick] = 1;
         bdry[r] =

@@ -20,21 +20,21 @@ value `4k−6` at `h = 3` lies outside the range above.
 least `h+1` vertices, up to a total size limit. It does not check that the
 complement is a valid side, and says nothing about larger sets.
 
-| Graph | size limit | `h` checked | mismatches |
-|---|---:|---|---:|
-| A(4,3), A(5,4), A(6,5) | 12, 12, 11 | 2 | 0 |
-| A(5,3) | 12 | 3–5 | 0 |
-| A(6,4) | 9 | 3–5 | 0 |
-| A(6,3) | 10 | 4–9 | 0 |
-| A(7,4) | 8 | 4–7 | 0 |
-| A(7,3) | 9 | 5–8 | 0 |
+| Graph                  | size limit | `h` checked | mismatches |
+| ---------------------- | ---------: | ----------- | ---------: |
+| A(4,3), A(5,4), A(6,5) | 12, 12, 11 | 2           |          0 |
+| A(5,3)                 |         12 | 3–5         |          0 |
+| A(6,4)                 |          9 | 3–5         |          0 |
+| A(6,3)                 |         10 | 4–9         |          0 |
+| A(7,4)                 |          8 | 4–7         |          0 |
+| A(7,3)                 |          9 | 5–8         |          0 |
 
 ## Proof route
 
-* Upper bound: the `A(m+2,2)` optimal set has `m` outside neighbors per vertex
+- Upper bound: the `A(m+2,2)` optimal set has `m` outside neighbors per vertex
   for each of the `k−2` fixed positions. Complement validity is still to check.
-* Lower bound, large sets: the Laplacian gap `m`.
-* Lower bound, the rest: the heavy/middle/light slice induction of the
-  `h = m+1` proof with target `λ_h(A(m+2,2)) + (k−2)m(h+1)`; middle slices
-  close exactly, since the target grows by `m(h+1)` per step. The heavy/light
-  inequalities have not been rechecked for this target.
+- Lower bound, large sets: the Laplacian gap `m`.
+- Lower bound, the rest: the heavy/middle/light slice induction of the `h = m+1`
+  proof with target `λ_h(A(m+2,2)) + (k−2)m(h+1)`; middle slices close exactly,
+  since the target grows by `m(h+1)` per step. The heavy/light inequalities have
+  not been rechecked for this target.
