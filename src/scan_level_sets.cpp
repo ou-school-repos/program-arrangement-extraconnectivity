@@ -422,7 +422,6 @@ int main(int argc, char **argv) {
     else
         s.run();
     s.asked = limit;
-    s.asked = limit;
     s.report();
     return s.unsound != 0;
 }
