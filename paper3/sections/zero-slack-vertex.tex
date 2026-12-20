@@ -97,7 +97,7 @@ at least $2d$ words; a slice with $q_s<2d$ therefore has $d+1\le q_s\le m+1$ and
 boundary $q_s(m-1)+m+1$. No pair $(P,R)$ survives both conditions. The program
 is \path{src/scan_partition_dp.cpp}, run as \texttt{bin/scan\_partition\_dp 4}.
 
-\subsection*{The case \texorpdfstring{$5\le m\le12$}{m from 5 to 12}}
+\subsection*{The case \texorpdfstring{$5\le m\le9$}{m from 5 to 9}}
 
 Suppose $\lvert\bdV S\rvert<T$. By \eqref{eq:slice-max},
 $(m+1)P-R\le\lvert\bdV S\rvert$, and $2R\le\lvert V\rvert-\lvert\bdV S\rvert$.
@@ -116,16 +116,16 @@ $\lfloor s^2/4\rfloor+m+1$. Since $\Phi$ decreases inside a block, it is enough 
 ends and at $C$, which gives $\Phi\ge f$ on
 $[3,C]$ for the following values.
 \begin{center}
-\begin{tabular}{r|rrrrrrrr}
- $m$ & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\ \hline
- $T$ & 60 & 84 & 112 & 144 & 180 & 220 & 264 & 312\\
- $K$ & 32 & 41 & 51 & 62 & 74 & 87 & 101 & 116\\
- $C$ & 26 & 34 & 44 & 62 & 74 & 87 & 101 & 116\\
- $f$ & 14 & 20 & 24 & 26 & 29 & 32 & 40 & 44
+\begin{tabular}{r|rrrrr}
+ $m$ & 5 & 6 & 7 & 8 & 9\\ \hline
+ $T$ & 60 & 84 & 112 & 144 & 180\\
+ $K$ & 32 & 41 & 51 & 62 & 74\\
+ $C$ & 26 & 34 & 44 & 62 & 74\\
+ $f$ & 14 & 20 & 24 & 26 & 29
 \end{tabular}
 \end{center}
 
-\emph{The range $P\le C$.} If $t=1$ then, as in the proof for $m\ge13$ below,
+\emph{The range $P\le C$.} If $t=1$ then, as in the proof for $m\ge10$ below,
 $q_1=P=R\ge2m$, and \eqref{eq:slice-sum} gives
 $\lvert\bdV S\rvert\ge mP+f\ge T$. If $2\le t\le m-1$ and every slice is a
 clique, the bound in the proof below applies; it uses only $m\ge3$. If some
@@ -170,17 +170,18 @@ otherwise follows from $\Phi(q_s)+q_s/2\ge P-\alpha$.
 \end{itemize}
 So $\lvert\bdV S\rvert\ge T$ in every case, a contradiction.
 
-\subsection*{The case \texorpdfstring{$m\ge13$}{m at least 13}}
+\subsection*{The case \texorpdfstring{$m\ge10$}{m at least 10}}
 
-Suppose $\lvert\bdV S\rvert<T$. By \eqref{eq:slice-max}, $(m+1)P-R<T$. Since
-$R\le(m+1)(m+2)(m+3)/2$ and $T/(m+1)=2m$,
+Suppose $\lvert\bdV S\rvert<T$. As above,
+$2(m+1)P\le\lvert V\rvert+\lvert\bdV S\rvert$. Since
+$\lvert V\rvert=(m+1)(m+2)(m+3)$ and $T=2m(m+1)$,
 \[
- P\le Q=\tfrac12(m+3)(m+2)+2m.
+ P\le Q=\tfrac12\bigl((m+3)(m+2)+2m-1\bigr).
 \]
 
 \begin{lemma}
 \label{lem:slice-profile}
-For $m\ge13$ we have $\Phi(2)=3m-1$, and $\Phi(q)\ge4m-4$ for
+For $m\ge10$ we have $\Phi(2)=3m-1$, and $\Phi(q)\ge4m-4$ for
 $3\le q\le\min\{Q,(m+2)(m+1)\}$.
 \end{lemma}
 
@@ -200,10 +201,10 @@ $s=s^*(r)$. Then
  \Phi(q)=(m+1)(s+1)-q-\lfloor s^2/4\rfloor\ge a(s),
 \]
 since $r\le\lfloor s^2/4\rfloor$. Here $r\ge\lfloor m^2/4\rfloor+1$, so
-$s\ge m+1$, and $4r\le2m^2+14m+8\le(2m-3)^2$, so $s\le2m-2$.
+$s\ge m+1$, and $4r\le2m^2+10m+6\le(2m-2)^2$, so $s\le2m-2$.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:zero-slack-vertex} for $m\ge13$]
+\begin{proof}[Proof of Theorem~\ref{thm:zero-slack-vertex} for $m\ge10$]
 First let $t\le m-1$, so $h'=m+1-t\ge2$ and $q_s\ge m+2-t\ge3$. If $t=1$, the
 slice is not a clique, since a clique of minimum degree $m$ is a full line. So
 $P=R\ge2m$, and \eqref{eq:slice-sum} gives
@@ -237,12 +238,11 @@ $P\ge\Phi(q)+b$, $t\le m+3$ and $b\le q$, so
  \lvert\bdV S\rvert\ge(m+1)P-(m+3)b\ge(m+1)\Phi(q)-2b\ge(m+1)\Phi(q)-2q.
 \]
 For $q=2$ this is $3m^2+2m-5\ge T$. For $q\ge3$, where $q\le P\le Q$, it is at
-least $4m^2-4-2Q=3m^2-9m-10\ge T$. In every case $\lvert\bdV S\rvert\ge T$, a
+least $4m^2-4-2Q=3m^2-7m-9\ge T$. In every case $\lvert\bdV S\rvert\ge T$, a
 contradiction.
 \end{proof}
 
-For $m\ge12$ the theorem is machine-checked
-(\texttt{restricted\_vertex\_connectivity\_three}), by the argument of the last
-proof, whose estimates already hold at $m=12$. For $5\le m\le11$ it is not;
+For $m\ge10$ the theorem is machine-checked
+(\texttt{restricted\_vertex\_connectivity\_three}). For $5\le m\le9$ it is not;
 Lemma~\ref{lem:full-line} and the profile formulas are. The argument uses $h=m$ to force $q_s\ge2$ when $t\ge m$, so it
 does not treat $2\le h<m$.

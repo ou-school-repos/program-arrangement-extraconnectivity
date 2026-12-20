@@ -7,7 +7,7 @@ import Arrangement.RestrictedKappa
 /-!
 # Zero slack for restricted connectivity at `k = 3`, `h = m`
 
-For `m ≥ 12`, a set of `A(m+3,3)` with at most half of the vertices and minimum
+For `m ≥ 10`, a set `S` of `A(m+3,3)` with `2|S| + |∂S| ≤ |V|` and minimum
 degree at least `m` has at least `2m(m+1)` outside neighbors. The set is sliced
 along the last coordinate and compared with the exact profile of `A(m+2,2)`.
 The neighbors of a full line attain the bound, so `κ^(m)(A(m+3,3)) = 2m(m+1)`.
@@ -25,7 +25,7 @@ noncomputable section
 
 /-! ## The slice profile -/
 
-lemma profile_two_three {m : ℕ} (hm : 12 ≤ m) :
+lemma profile_two_three {m : ℕ} (hm : 10 ≤ m) :
     3 * m - 1 ≤ boundary_profile 2 (m + 2) 2 := by
   have hs : sStar 2 = 3 := by
     refine le_antisymm (sStar_min (by norm_num)) ?_
@@ -35,15 +35,15 @@ lemma profile_two_three {m : ℕ} (hm : 12 ≤ m) :
     have := Nat.mul_le_mul h2 h2
     omega
   have hG : 2 ≤ G (m + 2) := by
-    have : 14 * 14 ≤ (m + 2) * (m + 2) := Nat.mul_le_mul (by omega) (by omega)
+    have : 12 * 12 ≤ (m + 2) * (m + 2) := Nat.mul_le_mul (by omega) (by omega)
     unfold G; omega
   have h := boundary_profile_two_small (n := m + 2) (R := 2) (by omega) hG
   rw [hs, show m + 2 - 1 = m + 1 by omega] at h
   have : G 3 = 2 := by decide
   omega
 
-lemma profile_two_large_volume {m q : ℕ} (hm : 12 ≤ m) (h3 : 3 ≤ q)
-    (hn : q ≤ (m + 2) * (m + 1)) (hQ : 2 * q ≤ (m + 3) * (m + 2) + 4 * m) :
+lemma profile_two_large_volume {m q : ℕ} (hm : 10 ≤ m) (h3 : 3 ≤ q)
+    (hn : q ≤ (m + 2) * (m + 1)) (hQ : 2 * q + 1 ≤ (m + 3) * (m + 2) + 2 * m) :
     4 * m - 4 ≤ boundary_profile q (m + 2) 2 := by
   -- the concave comparison function
   have key : ∀ s r G' Φ : ℕ, 4 ≤ s → s ≤ 2 * m - 2 → 4 * G' ≤ s * s → r ≤ G' →
@@ -76,16 +76,15 @@ lemma profile_two_large_volume {m q : ℕ} (hm : 12 ≤ m) (h3 : 3 ≤ q)
     rw [show m + 2 - 1 = m + 1 by omega, show q + 1 - (m + 2) = q - (m + 1) by omega] at h
     set r := q - (m + 1) with hr
     have hGq : (m + 2) * (m + 2) < 4 * q + 4 := by unfold G at hlg; omega
-    have hsq : 4 * m + 8 ≤ (m + 2) * (m + 2) := by nlinarith
+    have hsq : 4 * m + 20 ≤ (m + 2) * (m + 2) := by nlinarith
     have hrq : r + (m + 1) = q := by omega
     have hsle : sStar r ≤ 2 * m - 2 := by
       apply sStar_min
-      obtain ⟨d, rfl⟩ : ∃ d, m = d + 12 := ⟨m - 12, by omega⟩
-      rw [show 2 * (d + 12) - 2 = 2 * d + 22 by omega]
+      obtain ⟨d, rfl⟩ : ∃ d, m = d + 10 := ⟨m - 10, by omega⟩
+      rw [show 2 * (d + 10) - 2 = 2 * d + 18 by omega]
       nlinarith
     have hsge : 4 ≤ sStar r := by
       apply hfour
-      have : 14 * (m + 2) ≤ (m + 2) * (m + 2) := Nat.mul_le_mul_right _ (by omega)
       omega
     refine key (sStar r) r (G (sStar r)) _ hsge hsle (hGs _) (R_le_G_sStar r) ?_
     rw [Nat.mul_add, Nat.mul_one] at h
@@ -291,23 +290,23 @@ lemma two_mul_le_of_nonadjacent {n d : ℕ} (Q : Finset (ArrVertex n 2))
 
 /-- The arithmetic of the slice bound. `q s` is the size and `Φ s` the outside
 boundary of the `s`-th slice, `T'` the set of nonempty slices. -/
-lemma arith {ι : Type*} {m P R B : ℕ} (hm : 12 ≤ m) (T' : Finset ι) (q Φ : ι → ℕ)
+lemma arith {ι : Type*} {m P R B : ℕ} (hm : 10 ≤ m) (T' : Finset ι) (q Φ : ι → ℕ)
     (hR : ∑ s ∈ T', q s = R) (hne : T'.Nonempty) (ht : T'.card ≤ m + 3)
     (hqP : ∀ s ∈ T', q s ≤ P)
     (hq : ∀ s ∈ T', m + 2 ≤ q s + min T'.card m)
     (hq2 : ∀ s ∈ T', 2 ≤ q s)
     (h2 : ∀ s ∈ T', q s = 2 → 3 * m - 1 ≤ Φ s)
-    (h3 : ∀ s ∈ T', 3 ≤ q s → 2 * q s ≤ (m + 3) * (m + 2) + 4 * m → 4 * m - 4 ≤ Φ s)
+    (h3 : ∀ s ∈ T', 3 ≤ q s → 2 * q s + 1 ≤ (m + 3) * (m + 2) + 2 * m → 4 * m - 4 ≤ Φ s)
     (hclass : ∀ s ∈ T', q s * m + (m + 1) ≤ Φ s + q s ∨
       2 * (m + 1) ≤ q s + 2 * min T'.card m)
     (hone : T'.card = 1 → 2 * (m + 1) ≤ R + 2)
-    (hP : 2 * (m + 1) * P ≤ 2 * B + (m + 3) * (m + 2) * (m + 1))
+    (hP : 2 * (m + 1) * P ≤ B + (m + 3) * (m + 2) * (m + 1))
     (hmain : (m + 1) * P + ∑ s ∈ T', (Φ s + q s - P) ≤ B + R) :
     2 * m * (m + 1) ≤ B := by
   by_contra hB
   push Not at hB
-  have hPQ : 2 * P ≤ (m + 3) * (m + 2) + 4 * m := by
-    have h : (m + 1) * (2 * P) < (m + 1) * ((m + 3) * (m + 2) + 4 * m + 1) := by nlinarith
+  have hPQ : 2 * P + 1 ≤ (m + 3) * (m + 2) + 2 * m := by
+    have h : (m + 1) * (2 * P) < (m + 1) * ((m + 3) * (m + 2) + 2 * m) := by nlinarith
     have := Nat.lt_of_mul_lt_mul_left h
     omega
   have hΦlo : ∀ s ∈ T', 3 * m - 1 ≤ Φ s := by
@@ -341,7 +340,7 @@ lemma arith {ι : Type*} {m P R B : ℕ} (hm : 12 ≤ m) (T' : Finset ι) (q Φ 
       (fun s hs => by exact_mod_cast hc s hs)
     rwa [sum_const, nsmul_eq_mul, ← htdef] at this
   have hBZ : (B : ℤ) < 2 * m * (m + 1) := by exact_mod_cast hB
-  have hmZ : (12 : ℤ) ≤ m := by exact_mod_cast hm
+  have hmZ : (10 : ℤ) ≤ m := by exact_mod_cast hm
   rcases Nat.lt_or_ge t m with htm | htm
   · have hmin : min t m = t := by omega
     have hqt : ∀ s ∈ T', 3 ≤ q s := by
@@ -441,9 +440,9 @@ lemma arith {ι : Type*} {m P R B : ℕ} (hm : 12 ≤ m) (T' : Finset ι) (q Φ 
           have := hΦhi s₀ hs₀ h
           have : 4 * m ≤ Φ s₀ + 4 := by omega
           exact_mod_cast this
-        have hqQ : 2 * (q s₀ : ℤ) ≤ (m + 3) * (m + 2) + 4 * m := by
+        have hqQ : 2 * (q s₀ : ℤ) + 1 ≤ (m + 3) * (m + 2) + 2 * m := by
           have := hqP s₀ hs₀
-          have : 2 * q s₀ ≤ (m + 3) * (m + 2) + 4 * m := by omega
+          have : 2 * q s₀ + 1 ≤ (m + 3) * (m + 2) + 2 * m := by omega
           exact_mod_cast this
         have h5 := mul_le_mul_of_nonneg_left hΦ (show (0 : ℤ) ≤ m + 1 by linarith)
         have hsq := mul_le_mul_of_nonneg_right hmZ (Int.natCast_nonneg m)
@@ -451,11 +450,13 @@ lemma arith {ι : Type*} {m P R B : ℕ} (hm : 12 ≤ m) (T' : Finset ι) (q Φ 
 
 /-! ## Slicing -/
 
-/-- **Zero slack at `k = 3`, `h = m`** for `m ≥ 12`, as a set statement. -/
-theorem zero_slack_boundary {m : ℕ} (hm : 12 ≤ m) (S : Finset (ArrVertex (m + 3) 3))
-    (hne : S.Nonempty) (hhalf : 2 * S.card ≤ Fintype.card (ArrVertex (m + 3) 3))
+/-- **Zero slack at `k = 3`, `h = m`** for `m ≥ 10`, as a set statement. -/
+theorem zero_slack_boundary {m : ℕ} (hm : 10 ≤ m) (S : Finset (ArrVertex (m + 3) 3))
+    (hne : S.Nonempty)
+    (hsmall : 2 * S.card + (boundary S).card ≤ Fintype.card (ArrVertex (m + 3) 3))
     (hdeg : ∀ x ∈ S, m ≤ (S.filter (arr_adjacent x)).card) :
     2 * m * (m + 1) ≤ (boundary S).card := by
+  have hhalf : 2 * S.card ≤ Fintype.card (ArrVertex (m + 3) 3) := by omega
   by_cases hfull : ∃ (p : Fin 3) (w : ArrVertex (m + 3) 3),
       ∀ v : ArrVertex (m + 3) 3, (∀ r, r ≠ p → v.1 r = w.1 r) → v ∈ S
   · obtain ⟨p, w, hw⟩ := hfull
@@ -693,13 +694,13 @@ theorem zero_slack_boundary {m : ℕ} (hm : 12 ≤ m) (S : Finset (ArrVertex (m 
         (sum_le_sum_of_subset (subset_univ T'))
     omega
   have hP : 2 * (m + 1) * Pi.card ≤
-      2 * (boundary S).card + (m + 3) * (m + 2) * (m + 1) := by
+      (boundary S).card + (m + 3) * (m + 2) * (m + 1) := by
     have hV : Fintype.card (ArrVertex (m + 3) 3) = (m + 3) * (m + 2) * (m + 1) := by
       rw [card_arrVertex_eq]
       simp [Nat.descFactorial_succ]
       ring
     have h0 : (m + 1) * Pi.card ≤ (boundary S).card + S.card := by omega
-    rw [hV] at hhalf
+    rw [hV] at hsmall
     nlinarith
   refine arith hm T' q Φ hR hT'ne hTcard (fun s _ => hqP s) hqlo
     (fun s hs => by have := hqlo s hs; omega) (fun s _ h => ?_) (fun s _ h h' => ?_)
@@ -906,8 +907,8 @@ lemma line_cut {m : ℕ} (hm : 2 ≤ m) (y : ArrVertex (m + 3) 2) :
     intro h
     exact hjl (a.2 ((hyv a ha j).trans h.symm))
 
-/-- **`κ^(m)(A(m+3,3)) = 2m(m+1)` for `m ≥ 12`.** -/
-theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 12 ≤ m) :
+/-- **`κ^(m)(A(m+3,3)) = 2m(m+1)` for `m ≥ 10`.** -/
+theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 10 ≤ m) :
     IsLeast {c | ∃ F : Finset (ArrVertex (m + 3) 3), IsRestrictedVertexCut m F ∧ F.card = c}
       (2 * m * (m + 1)) := by
   have lower : ∀ F : Finset (ArrVertex (m + 3) 3), IsRestrictedVertexCut m F →
@@ -915,9 +916,11 @@ theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 12 ≤ m) :
     rintro F ⟨⟨A, hne, hdisj, hnbr, hfar⟩, hdeg⟩
     set B := univ \ (A ∪ F) with hB
     have side : ∀ X : Finset (ArrVertex (m + 3) 3), X.Nonempty →
-        2 * X.card ≤ Fintype.card (ArrVertex (m + 3) 3) → boundary X ⊆ F →
+        2 * X.card + F.card ≤ Fintype.card (ArrVertex (m + 3) 3) → boundary X ⊆ F →
         (∀ x ∈ X, m ≤ (X.filter (arr_adjacent x)).card) → 2 * m * (m + 1) ≤ F.card :=
-      fun X h1 h2 h3 h4 => (zero_slack_boundary hm X h1 h2 h4).trans (card_le_card h3)
+      fun X h1 h2 h3 h4 =>
+        (zero_slack_boundary hm X h1 (by have := card_le_card h3; omega) h4).trans
+          (card_le_card h3)
     have hdegA : ∀ x ∈ A, m ≤ (A.filter (arr_adjacent x)).card := by
       intro x hx
       refine (hdeg x (disjoint_left.mp hdisj hx)).trans (card_le_card fun z hz => ?_)
@@ -946,12 +949,16 @@ theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 12 ≤ m) :
       refine mem_filter.mpr ⟨?_, hadj⟩
       by_contra hzB
       exact hzF (hBbd (mem_filter.mpr ⟨mem_univ _, hzB, x, hx, hadj⟩))
-    have hsum : A.card + B.card ≤ Fintype.card (ArrVertex (m + 3) 3) := by
+    have hsum : A.card + B.card + F.card ≤ Fintype.card (ArrVertex (m + 3) 3) := by
       have hAB : Disjoint A B := by
         rw [disjoint_left]
         intro a ha h
         exact (mem_sdiff.mp h).2 (mem_union_left _ ha)
-      rw [← card_union_of_disjoint hAB]
+      have hF : Disjoint (A ∪ B) F := by
+        rw [disjoint_union_left]
+        refine ⟨hdisj, disjoint_left.mpr fun b hb h => ?_⟩
+        exact (mem_sdiff.mp hb).2 (mem_union_right _ h)
+      rw [← card_union_of_disjoint hAB, ← card_union_of_disjoint hF]
       exact card_le_univ _
     rcases le_total A.card B.card with h | h
     · exact side A hne (by omega) hnbr hdegA
