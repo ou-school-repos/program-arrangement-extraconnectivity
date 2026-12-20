@@ -169,10 +169,12 @@ For $k\ge2$ and $m=n-k\ge1$,
 \end{theorem}
 
 \begin{proof}
-Write $Z_k=(m+1)(k-1)m+km-2$. For the upper bound, take the coordinate
-fiber clique $K=\{(*,1,2,\ldots,k-1)\}$ and add
-$v=(0,k,2,\ldots,k-1)$. The new vertex has exactly one neighbor in $K$,
-so the boundary of $S=K\cup\{v\}$ is
+Write $Z_k=(m+1)(k-1)m+km-2$. For $k\ge3$, take the coordinate-fiber
+clique $K=\{(*,1,2,\ldots,k-1)\}$ and add $v=(0,k,2,\ldots,k-1)$. The
+new vertex has exactly one neighbor in $K$. For $k=2$, take the row-filled
+set of size $n=m+2$: one full row and one cell in the next row, which also
+has exactly one edge to the full row. Call the chosen set $S$. In either
+case its boundary is
 \[
  |\bdE S|=(m+1)(k-1)m+km-2=Z_k.
 \]
@@ -180,9 +182,10 @@ The set is connected. If $k\ge3$, $S$ lies in one coordinate slice. Every
 other slice is an intact copy of $A(n-1,k-1)$, and every pair of such slices
 has $(n-2)_{k-1}\ge1$ edges between them. Each vertex left in the punctured
 slice has $m$ neighbors outside it. Thus the complement is connected. For
-$k=2$, after transposing the array, $S$ is row-filled; the row-filled
-connectivity argument used in Corollary~\ref{cor:a2-extra} gives a connected
-complement. In both cases the complement has at least $m+2$ vertices, so
+$k=2$, $S$ is row-filled, so the connectivity argument in
+Corollary~\ref{cor:a2-extra} gives a connected complement. In both cases
+$|V(A(n,k))|\ge2(m+2)$, so the complement has at
+least $m+2$ vertices and
 $\bdE S$ is an $(m+1)$-extra cut.
 
 It remains to prove $|\bdE S|\ge Z_k$ whenever
@@ -230,7 +233,8 @@ $d=m+1$ its excess is $m((k-1)m-3)\ge0$.
 Now suppose $q\ge m+2$, and slice in a coordinate attaining $q$. Write
 $N'=(n-1)_{k-1}$ and $q_s=|S\cap V_{p,s}|$. Call a slice light if
 $q_s\le m+1$, middle if $m+2\le q_s\le N'-m-2$, and heavy if
-$N'-q_s\le m+1$. These classes partition the $n$ slices. Let their counts
+$N'-q_s\le m+1$. Since $N'\ge(m+2)(m+1)>2m+2$, these classes partition
+the $n$ slices. Let their counts
 be $d,b,a$, respectively. The chosen coordinate has a slice of size at
 least $m+2$, so $a+b\ge1$. A light slice has internal boundary at least
 $(k-2)m q_s$; a heavy slice has internal boundary at least
@@ -255,13 +259,15 @@ where $c_{s,t}$ counts boundary edges from $S$ in slice $s$ to the
 complement in slice $t$.
 The within-slice boundaries and cross-boundary edges are disjoint.
 
-If $b\ge2$, two middle slices give $2Z_{k-1}\ge Z_k$. If $b=1,a=0$,
+If $b\ge2$, two middle slices give $2Z_{k-1}\ge Z_k$, since
+$2Z_{k-1}-Z_k=(k-3)m^2+(2k-5)m-2\ge0$ in the induction ranges.
+If $b=1,a=0$,
 apply the first cross estimate to the middle slice and use the light-slice
 bounds; this gives $Z_{k-1}+m q_t\ge Z_k$. If $b=1,a\ge1$, then $d\ge1$.
 For one heavy-light pair $(s,t)$, the matching estimate and the two
 within-slice bounds contribute at least
 $c_{s,t}+(k-2)m(r_s+q_t)\ge(n-2)_{k-1}$. This is at least $m(m+2)$
-when $k\ge4$.
+when $k\ge4$, since $(n-2)_{k-1}\ge m(m+1)(m+2)$.
 When $k=3$, $m\ge2$ and $a+d=m+2\ge4$, so one of the two classes has at
 least two slices. Two pairs sharing such a slice give at least
 $Z_2+2m(m+1)>Z_3$; the shared slice's boundary pays both copies of its
@@ -276,7 +282,8 @@ For $k\ge4$, two disjoint heavy-light pairs give at least
 $2(n-2)_{k-1}\ge Z_k$. At $k=4$ the left side is
 $2m(m+1)(m+2)>Z_4$. As $k$ increases, the falling factorial is multiplied
 by $m+k-1$ at each step, while $Z_k$ increases by $m(m+2)$; hence this
-inequality persists. For $k=3,m\ge2$, $a+d=m+3\ge5$, so one class has
+inequality persists: the increase in the left side is
+$2(n-2)_{k-1}(m+k-2)>m(m+2)$. For $k=3,m\ge2$, $a+d=m+3\ge5$, so one class has
 at least three slices. Three pairs with maximum slice multiplicity two give
 at least $Z_2+3m(m+1)>Z_3$. This exhausts the cases, proving the lower
 bound and the theorem.
