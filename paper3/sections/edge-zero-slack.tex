@@ -822,6 +822,13 @@ For all $k\ge2$ and $m\ge4$,
 Here the extremizer is two parallel full lines joined by $m$ edges ($2e=2m(m+2)$ on
 $2m+2$ words), and $Y(k)=Z_{m+1}(k)+2$. The proof follows that of
 Theorem~\ref{thm:unified-post-clique} with the light threshold $m+r$ replaced by $2m+1$.
+The witness is an admissible $(2m+1)$-extra cut: its two-line side is connected, and
+its complement is connected. For $k\ge3$, the arrangement graph is arc-transitive
+and $km$-regular, so its vertex-connectivity is $km$ by Watkins~\cite{watkins1970connectivity};
+since $2m+2<km$, deleting the witness leaves a connected graph. For $k=2$, the
+complement consists of the $m$ remaining full rows, which are joined pairwise by
+edges, so it is connected as well. In both cases the complement has at least
+$2m+2$ vertices.
 
 \begin{proof}
 The witness has boundary $Y(k)$, and for $k=2$ two rows do the same. Let $S$ be a
