@@ -11,14 +11,20 @@ to $C$, its boundary and the rest.) The number $Q_B$ does not depend on $m$.
 
 \begin{theorem}
 \label{thm:restricted}
-Let $k\ge3$, $h\ge2$ and $B=k+(k-1)h$. If
-$m\ge\max\{10B,\,\lceil Q_B(4k-3)/(k-2)\rceil\}$, then
+Let $k\ge3$, $h\ge2$, $B=k+(k-1)h$, and
+\[
+ A_k=2k+k(k-1)\bigl((k+1)^2+4\bigr).
+\]
+If
+$m\ge\left\lceil\dfrac{(3k-2)A_k}{2(k-2)}B\right\rceil$, then
 \[
  \kappa^{(h)}(A(n,k))=(m+1)B-k(h+1)=(h+1)(k-1)m+m-h.
 \]
 Since
 $h\le m$ here, Theorem~\ref{thm:edge-zero} gives
 $\lambda^{(h)}-\kappa^{(h)}=h(m-h)$.
+The coefficient of $B$ in the hypothesis exceeds both $10$ and $k$ for
+$k\ge3$, so $m\ge10B$ and $m\ge kB$.
 \end{theorem}
 
 \begin{proof}
@@ -34,30 +40,44 @@ symbols, or by moving to the line itself: at most $h+2$. The case $d=0$ puts
 $v$ in $C\cup\bdV C$. So $v$ keeps degree at least $km-(h+2)\ge h$, words of $C$
 keep degree $h$, and words outside $C\cup\bdV C$ exist.
 
-\emph{Vertex lower bound.} Let $F$ be an $h$-restricted vertex cut with
-$\lvert F\rvert\le(m+1)B-k(h+1)$ and $C$ a component of $G-F$ with at most half
-the vertices. Then $\bdV C\subseteq F$, so $h+1\le R=\lvert C\rvert\le Q_B$. Fix
-$x\in C$ and its neighbors $N$ in $C$. In coordinate $p$, $x$ and the members
-of $N$ agreeing with $x$ at $p$ have distinct deleted words, so
-$U(C)\ge k+(k-1)\lvert N\rvert\ge B$.
-
-If $C$ is a clique, it lies in one line, because three pairwise adjacent words
-differ in the same coordinate. Then $R\le m+1$ and
-$\lvert\bdV C\rvert=(m+1-R)+R(k-1)m$, which increases with $R$ and at $R=h+1$
-is the claimed value.
-
-Otherwise Theorem~\ref{thm:sharp-gap} gives
-$U\ge B+(k-2)(h-1)$. By Theorem~\ref{thm:bridge}'s incidence count,
-$\lvert\bdV C\rvert=(m+1)U-kR-X$, and Proposition~\ref{prop:collision-volume} gives
+\emph{Vertex lower bound.} Suppose there were an $h$-restricted vertex cut
+$F$ with $|F|<(m+1)B-k(h+1)$, and let $C$ be a component of $G-F$ with at
+most half the vertices. Every surviving vertex has degree at least $h$ inside
+its component, so $h+1\le R=|C|$; also $2R\le|V(G)|$. Put $E=|\bdV C|$ and
+$U=U(C)$. Then $\bdV C\subseteq F$, so $E<(m+1)B$. The size-cap theorem,
+using $m\ge10B$, gives
 \[
- \lvert\bdV C\rvert\ge U\Bigl(m+1-\tfrac{(k-1)R}{k}\Bigr)-R.
+ 3R^{k-1}<2^{k-2}B^k<B^{2k-2},
 \]
-Since $R\le Q_B\le m$, this is at least
-$(m+1)(B+g)-Q_B(B+g+1)$, where $g=(k-2)(h-1)$. The threshold implies
-$mg\ge Q_B(B+g+1)$, so this is at least $(m+1)B$ and hence exceeds the
-target. Here $B+g+1=(2k-3)h+3\le(4k-3)(h-1)$, which explains the threshold.
+where $B\ge7$; hence $R<B^2$. Let $X=X(C)$ and
+$\Delta=U-\sigma_k(R)$. The incidence identity is
+$E+X+kR=(m+1)U$. Since every exterior word has multiplicity at most $k$,
+$X\le(k-1)E$, and therefore
+\[
+ (m+1)U\le kE+kR<k(m+1)B+kB^2\le(k+1)(m+1)B.
+\]
+Here $m\ge kB$, so $U<(k+1)B$ and $0\le\Delta<(k+1)B$. The collision bound
+of Section~\ref{sec:collision-refinement} now yields
+\[
+ 2kR+2X<\bigl(2k+k(k-1)((k+1)^2+4)\bigr)B^2=A_kB^2.
+\]
+If $C$ is a clique, it lies in one coordinate line, so $R\le m+1$ and
+$E=(m+1-R)+R(k-1)m$. This increases with $R$ and at $R=h+1$ equals the
+claimed cut size.
+
+Otherwise put $g=(k-2)(h-1)$. Theorem~\ref{thm:sharp-gap} gives
+$U\ge B+g$. Also
+$(3k-2)(h-1)-B=(2k-1)(h-2)\ge0$. The assumed bound on $m$ implies
+$2mg\ge A_kB^2$, so $2(m+1)g>A_kB^2>2kR+2X$. Consequently
+\[
+ E=(m+1)U-kR-X>(m+1)B,
+\]
+contradicting $E<(m+1)B$.
 
 \end{proof}
+
+This fixed-$k$ linear-threshold argument is not yet formalized in Lean;
+\texttt{RestrictedKappa} audits the earlier $Q_B$-threshold version.
 
 For vertex
 restricted connectivity, Cheng, Qiu, and Shen give a general-$h$ clique upper
@@ -78,9 +98,10 @@ $0\le h\le n-2$,
    (h+2)(n-2)-\lfloor h^2/2+h\rfloor,&\text{otherwise}.
  \end{cases}
 \]
-The remaining problem is lowering the sufficient slack for the $k\ge3$
-vertex formula, not extending it to $k=2$. In these bounds, $Q_B$ may be replaced by
-any valid integer upper bound from the linear-slack size-cap inequality.
+The theorem gives linear-in-$B$ sufficient slack for each fixed $k$. The
+bounded-slack range between $h$ and this $O(k^4B)$ threshold remains open. In
+the separate $g$-extra bounds below, $Q_B$ may be replaced by any valid integer
+upper bound from the linear-slack size-cap inequality.
 
 \subsection{A sharper threshold for extra connectivity}
 
