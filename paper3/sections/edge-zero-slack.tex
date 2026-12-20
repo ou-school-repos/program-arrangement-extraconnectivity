@@ -596,16 +596,69 @@ words of $S$. A slice part of size $x$ has internal boundary at least $(k-2)mx$ 
 Lemma~\ref{lem:small-set}; summing over all slices and coordinates,
 $(k-1)|\bdE S|\ge k(k-2)m(2m+4)\ge(k-1)Z_k$.
 
-Otherwise some slice holds at least $m+5$ words. Call a slice light if
-$q_s\le m+4$, middle if $m+5\le q_s\le N'-m-5$, and heavy if $N'-q_s\le m+4$, where
-$N'=(n-1)_{k-1}$, and argue exactly as for Theorem~\ref{thm:third-post-clique}, with
-$m+3$ replaced by $m+4$ and $m(m+4)$ by $m(m+5)$. If $b\ge2$ and
-$(k,m)\ne(3,4)$ then $Z_{k-1}\ge m(m+5)$, so $2Z_{k-1}\ge Z_k$. The exceptional case
-$(k,m)=(3,4)$ has $N'=30$, $Z_2=32$, $Z_3=68$, and two middle slices give only $64$;
-the heavy--light pairs and the cross estimates supply the remaining $4$, as in the
-case $(3,3)$ of Theorem~\ref{thm:third-post-clique}. The remaining cases
-($b=1$ or $b=0$) are identical, using that $m(m+5)\le(n-2)_{k-1}$ for $k\ge4$ and
-$2m(m+1)\ge m(m+5)$ for $k=3$.
+Otherwise some slice holds at least $m+5$ words. Write $N'=(n-1)_{k-1}$ and
+$q_s$ for the number of words of $S$ in slice $s$, and call a slice \emph{light} if
+$q_s\le m+4$, \emph{heavy} if $N'-q_s\le m+4$, and \emph{middle} otherwise. Let
+$d,a,b$ be the numbers of light, heavy and middle slices, so that $a+b\ge1$ and,
+since $R\le|V|/2$, $a\le n-2$. We use four facts.
+\begin{itemize}
+\item A light slice has internal boundary at least $(k-2)mq_s\ge q_s$, and a heavy
+ slice at least $(k-2)m(N'-q_s)$ (Lemma~\ref{lem:small-set} on the slice, or on its
+ complement in the slice graph).
+\item A middle slice has internal boundary at least $Z_{k-1}$ by induction, applied
+ to the slice or to its complement.
+\item (First cross estimate.) For every slice $t$ the edges leaving $S$ across slices
+ number at least $mq_t-\sum_{s\ne t}q_s$.
+\item (Pair estimate.) If $H_0$ is a set of heavy and $L_0$ a set of light slices and
+ $P\subseteq H_0\times L_0$ is a set of pairs in which every slice occurs in at most
+ $c$ pairs, then $|\bdE S|$ exceeds the total internal boundary of the middle slices
+ by at least $|P|\,(n-2)_{k-1}$, provided $c\le(k-2)m$. (A pair
+ contributes a matching of $(n-2)_{k-1}$ cross edges, and a slice in $c$ pairs
+ recovers what the matching costs from its own internal boundary.)
+\end{itemize}
+Note $Z_k=Z_{k-1}+m(m+5)$, and $Z_{k-1}\ge m(m+5)$ except possibly for small
+$(k,m)$ checked below: for $k\ge4$ or $m\ge5$ the difference
+$Z_{k-1}-m(m+5)=(m+1)(k-2)m+4(k-1)m-20-m(m+5)$ is nonnegative, while for
+$(k,m)=(3,4)$ it is $-4$.
+
+\emph{Case $b\ge2$, $(k,m)\ne(3,4)$.} The internal boundaries of two middle slices
+give $2Z_{k-1}\ge Z_{k-1}+m(m+5)=Z_k$.
+
+\emph{Case $b\ge2$, $(k,m)=(3,4)$.} Here $n=7$, $N'=30$, $Z_2=32$, $Z_3=68$, and
+$R\le105$. Three middle slices give $96\ge68$. With $b=2$ and $a=0$, let $u,v$ be the
+middle slices with $q_u\ge q_v\ge9$. Adding the light bound $4q_s$ (here $(k-2)m=4$) and the first
+cross estimate at $u$,
+\[
+ |\bdE S|\ge 64+4\sum_{L}q_s+4q_u-q_v-\sum_Lq_s\ge 64+3q_u\ge 91>68.
+\]
+With $b=2$ and $a\ge1$: each heavy slice has $q_s\ge22$, each middle slice $q_s\ge9$,
+and $R\le105$, so $22a+18\le105$ and $a\le3$; as there are seven slices,
+$d=5-a\ge2$. One heavy--light pair ($c=1$, $(n-2)_{k-1}=20$) adds $20$ to the two
+middle slices' $64$, giving $84\ge68$.
+
+\emph{Case $b=1$} with middle slice $t$ and $q_t\ge m+5$. If $a=0$, every other
+slice is light, and the light bound together with the first cross estimate at $t$
+gives
+\[
+ |\bdE S|\ge Z_{k-1}+\sum_{s\ne t}q_s+mq_t-\sum_{s\ne t}q_s\ge Z_{k-1}+m(m+5)=Z_k.
+\]
+If $a\ge1$, then also $d\ge1$, because $a\le n-2$. For $k\ge4$ one pair gives $|\bdE S|\ge Z_{k-1}+(n-2)_{k-1}$, and
+$(n-2)_{k-1}\ge(m+2)(m+1)m\ge m(m+5)$. For $k=3$ there are $a+d=n-1\ge6$ heavy and light slices, so one of
+$a,d$ is at least $2$; two pairs sharing one slice ($c=2\le m$) add
+$2(m+1)m\ge m(m+5)$.
+
+\emph{Case $b=0$}, so $a\ge1$ and every slice is heavy or light. If $a=1$, let $s_0$
+be the heavy slice. Its own internal boundary is at least $(N'-q_{s_0})m$, the light
+slices absorb $\sum_{s\ne s_0}q_s$, and the first cross estimate at $s_0$ gives
+\[
+ |\bdE S|\ge (N'-q_{s_0})m+mq_{s_0}=mN'\ge Z_k,
+\]
+the last step because $N'\ge(m+2)(m+1)$ and
+$m((m+1)(k-1)+4k)\le m(n-1)(n-2)$ (checked on the polynomial). If $a\ge2$, then
+also $d\ge2$. For $k\ge4$ two disjoint heavy--light pairs add $2(n-2)_{k-1}\ge Z_k$.
+For $k=3$ take heavy slices $x,y$ and light slices $z,w$ and the four pairs
+$\{x,y\}\times\{z,w\}$, in which every slice occurs twice ($c=2$); they add
+$4(m+1)m\ge Z_3$, since $4(m+1)m-Z_3=2m^2-10m+20>0$.
 \end{proof}
 
 Theorem~\ref{thm:fourth-post-clique} and Lemma~\ref{lem:2m3} are
