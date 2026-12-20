@@ -88,6 +88,8 @@ struct Scan {
     long sets = 0, unsound = 0;
     std::array<long, 3> missed{}; // exact, phi, max(phi, core)
     std::array<Miss, 3> worst{};
+    std::array<long, 3> closest_gap{};
+    std::array<Miss, 3> closest{};
 
     Scan(int m_, int h_, int limit_)
         : m(m_), n(m_ + 3), h(h_), limit(limit_),
@@ -142,8 +144,8 @@ struct Scan {
                         out.push_back(u);
             boundary = static_cast<long>(out.size());
         }
-        std::array<long, 3> bound{0, 0, 0};
-        Miss shape;
+        std::array<long, 3> bound{-1, -1, -1};
+        std::array<Miss, 3> shape;
         for (std::size_t p = 0; p < 3; ++p) {
             std::array<Mask, 16> q{};
             std::array<int, 64> c{};
@@ -185,19 +187,25 @@ struct Scan {
                 projPlane.phi[static_cast<std::size_t>(core)];
             unsound += exact > boundary || cap > boundary;
             const long both = std::max(phi, cap);
-            if (p == 0 || both > bound[2])
-                shape = Miss{0, boundary, R, P, r, cmax, core, set};
-            bound[0] = std::max(bound[0], exact);
-            bound[1] = std::max(bound[1], phi);
-            bound[2] = std::max(bound[2], both);
+            const std::array<long, 3> values{exact, phi, both};
+            for (std::size_t i = 0; i < values.size(); ++i)
+                if (values[i] > bound[i]) {
+                    bound[i] = values[i];
+                    shape[i] = Miss{0, boundary, R, P, r, cmax, core, set};
+                }
         }
         for (std::size_t i = 0; i < 3; ++i) {
             const long gap = bound[i] - target;
+            if (gap < closest_gap[i] || sets == 1) {
+                closest_gap[i] = gap;
+                closest[i] = shape[i];
+                closest[i].gap = gap;
+            }
             if (gap >= 0)
                 continue;
             ++missed[i];
             if (gap < worst[i].gap) {
-                worst[i] = shape;
+                worst[i] = shape[i];
                 worst[i].gap = gap;
             }
         }
@@ -264,6 +272,10 @@ int main(int argc, char **argv) {
                             s.words[v][2]);
         }
         std::printf("\n");
+        const Miss &near = s.closest[i];
+        std::printf("           closest gap %+ld: R=%d P=%d r=%d cmax=%d core=%d |dS|=%ld\n",
+                    s.closest_gap[i], near.R, near.P, near.r, near.cmax,
+                    near.core, near.boundary);
     }
     return s.unsound != 0;
 }
