@@ -4,8 +4,7 @@
 // A(n,2) profile 2(n-1)R - g_n(R) of thm:a2-profile. Disconnected sets are
 // sums of connected ones; A(n,k) is vertex transitive. lambda_h is then the
 // minimum of the right side over R >= h+1, not a shift of lambda_h(A(m+2,2)).
-// Build: g++ -O3 -march=native -std=c++20 scripts/scan_extra_profile.cpp
-//        -o bin/scan_extra_profile
+// Build: make bin/scan_extra_profile
 // Usage: bin/scan_extra_profile n k limit
 //        bin/scan_extra_profile --minima maxm  (where min over R>=h+1 is not at h+1)
 #include <algorithm>

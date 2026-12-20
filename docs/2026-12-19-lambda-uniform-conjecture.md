@@ -24,7 +24,7 @@ with that note's `4k−6` at `m = 1`, `R = 4`.
 
 ## Scans
 
-`scripts/scan_extra_profile.cpp` compares both sides size by size.
+`src/scan_extra_profile.cpp` compares both sides size by size.
 
 | Graph | sizes `R` checked | mismatches |
 |---|---|---:|
