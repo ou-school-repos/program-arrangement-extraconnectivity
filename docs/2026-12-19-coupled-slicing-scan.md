@@ -117,3 +117,20 @@ arbitrary direction. The closed form also matches enumeration at `3 3 10`.
 
 The four runs are additional evidence for the same missing lemma, not a proof.
 
+## The remaining lemma
+
+Let `k = 3`, `N = m+1`, `2 <= h <= m`, and let `S subset A(m+3,3)` have minimum
+degree at least `h` and contain no full line (equivalently `c_max <= m` in every
+slicing direction). Then there is a slicing direction in which the size-only
+slice bound is at least the target:
+
+```text
+(m+1)P - R + sum_s max(0, Phi(q_s) - P + q_s) >= (2h+3)m - h.
+```
+
+Together with `Claims.full_line_boundary` (`k=3`, full line, which gives
+`|dS| >= 2m(m+1) >= T` for every `h <= m`) this would prove the `m = h` case for
+`k = 3`. The scans above say the direction must be chosen; `c_max = 2` is where
+an arbitrary direction can fall short.
+
+
