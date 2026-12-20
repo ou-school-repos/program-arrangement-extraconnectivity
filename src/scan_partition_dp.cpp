@@ -222,8 +222,9 @@ int main(int argc, char **argv) {
                 // (b) per-t DP with the slice-degree constraint.
                 const int Rmax = targets.back();
                 std::vector<char> bad(static_cast<std::size_t>(Rmax) + 1, 0);
-                std::vector<char> reached(static_cast<std::size_t>(Rmax) + 1,
-                                          0);
+                std::vector<long long> bestPhi(
+                    static_cast<std::size_t>(Rmax) + 1, LLONG_MAX);
+                std::vector<int> bestT(static_cast<std::size_t>(Rmax) + 1, -1);
                 std::vector<int> dp(static_cast<std::size_t>(Rmax) + 1, INF);
                 std::vector<int> ndp(static_cast<std::size_t>(Rmax) + 1, INF);
                 dp[0] = 0;
@@ -252,9 +253,12 @@ int main(int argc, char **argv) {
                         }
                         ndp[static_cast<std::size_t>(R)] = value;
                         if (value < INF) {
-                            reached[static_cast<std::size_t>(R)] = 1;
                             const long long phi =
                                 static_cast<long long>(m + 1) * P - R + value;
+                            if (phi < bestPhi[static_cast<std::size_t>(R)]) {
+                                bestPhi[static_cast<std::size_t>(R)] = phi;
+                                bestT[static_cast<std::size_t>(R)] = t;
+                            }
                             if (phi < T)
                                 bad[static_cast<std::size_t>(R)] = 1;
                         }
@@ -262,10 +266,18 @@ int main(int argc, char **argv) {
                     dp.swap(ndp);
                 }
                 for (int R : targets) {
-                    if (bad[static_cast<std::size_t>(R)] &&
-                        levelBound(P, R) < T) {
+                    const std::size_t ri = static_cast<std::size_t>(R);
+                    const long long lv = levelBound(P, R);
+                    const bool survives = bad[ri] && lv < T;
+                    if (verbose && h == m)
+                        std::printf("    P=%d R=%d: min_t phi=%lld at t=%d, "
+                                    "level=%lld, %s\n",
+                                    P, R, bestT[ri] < 0 ? -1LL : bestPhi[ri],
+                                    bestT[ri], lv,
+                                    survives ? "survives" : "closed");
+                    if (survives) {
                         ++surviving;
-                        if (verbose)
+                        if (verbose && h != m)
                             std::printf("    survives: P=%d R=%d\n", P, R);
                     }
                 }
