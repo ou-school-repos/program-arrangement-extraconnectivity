@@ -182,12 +182,6 @@ above. The base case $n=3$ is direct. Induction gives $W(S)\le g_n(R)$;
 row filling attains equality, and the boundary formula gives the result.
 \end{proof}
 
-Theorem~\ref{thm:a2-profile} and Corollary~\ref{cor:a2-extra} are
-machine-checked in \texttt{A2ProfileArith}, \texttt{A2EdgeProfile} and
-\texttt{A2ExtraCuts}. The formal proof bounds the deletion loss by one
-inequality for every value of $a$, and connects the complement of a row-filled
-set directly, without reversing the order of the indices.
-
 \begin{corollary}
 \label{cor:a2-extra}
 For $n\ge3$ and $0\le h<n(n-1)/2$,
@@ -208,3 +202,10 @@ a column. A partial row below $q\ge1$ full rows has a one in its last column
 $j$ off the diagonal, where $j\ge n-1\ge2$. Some full row $i\ne j$ exists, since
 row $1$ is not column $j$.
 \end{proof}
+
+Theorem~\ref{thm:a2-profile}, at the sizes $R<n(n-1)$, and
+Corollary~\ref{cor:a2-extra} are machine-checked in \texttt{A2ProfileArith},
+\texttt{A2EdgeProfile} and \texttt{A2ExtraCuts}. The formal proof differs from
+the text in two places: the full-row case uses one algebraic identity instead
+of comparing two sums, and the complement of a row-filled set is shown to be
+connected directly, without reversing the order of the indices.

@@ -27,12 +27,12 @@ e(e+1). Convexity gives a^2 + b^2 <= (m+1)^2 + (t+1)^2.
 - They do not. Then c = a+b+e, e <= m-2-t, and T <= a^2 + b^2 + a + b + 5e +
   e^2. Hence (m+2)c - T >= m + t(m-1-t) + e(m-3-e) >= 0. QED
 
-## Observation (exhaustive for n <= 7)
+## Theorem (machine-checked): the profile of A(n,2)
 
 Filling the grid row after row, taking the fullest columns first, attains the
-minimum edge boundary at every size. `scripts/check_edge_a_n2.py` checks this
-and the lemma. Whether the profile is already in the literature is not yet
-checked.
+minimum edge boundary at every size, for every n >= 3
+(`Arrangement.Claims.a2_edge_profile`). This replaces the earlier exhaustive
+observation for n <= 7, which `scripts/check_edge_a_n2.py` still reproduces.
 
 ## Conjecture (tested on very small sizes only)
 
