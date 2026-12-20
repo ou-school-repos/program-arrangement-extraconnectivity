@@ -182,6 +182,12 @@ above. The base case $n=3$ is direct. Induction gives $W(S)\le g_n(R)$;
 row filling attains equality, and the boundary formula gives the result.
 \end{proof}
 
+Theorem~\ref{thm:a2-profile} and Corollary~\ref{cor:a2-extra} are
+machine-checked in \texttt{A2ProfileArith}, \texttt{A2EdgeProfile} and
+\texttt{A2ExtraCuts}. The formal proof bounds the deletion loss by one
+inequality for every value of $a$, and connects the complement of a row-filled
+set directly, without reversing the order of the indices.
+
 \begin{corollary}
 \label{cor:a2-extra}
 For $n\ge3$ and $0\le h<n(n-1)/2$,

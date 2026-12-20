@@ -77,6 +77,7 @@ import Arrangement.HullThreshold
 import Arrangement.EdgeZeroSlackCuts
 import Arrangement.ExtraThreshold
 import Arrangement.ExtraThresholdLinear
+import Arrangement.A2ExtraCuts
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -470,6 +471,24 @@ theorem edge_vertex_edit_bound_sharp {n k : ℕ} (hk : 1 ≤ k) (hnk : k ≤ n)
         (Arrangement.Incidence.edgeBoundary V).card ≤
           external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card :=
   Arrangement.Incidence.edit_bound_sharp hk hnk hN
+
+/-- **Edge-isoperimetric profile of `A(n,2)`**: the least edge boundary of `R`
+vertices is `2(n-1)R - g_n(R)`, with `g_n` the row-filling value `profile n R`. -/
+theorem a2_edge_profile {n : ℕ} (hn : 3 ≤ n) (R : ℕ) (hR : R < n * (n - 1)) :
+    IsLeast {c : ℤ | ∃ S : Finset (ArrVertex n 2),
+        S.card = R ∧ ((Arrangement.EdgeConnectivity.edgeBdry S).card : ℤ) = c}
+      (2 * ((n : ℤ) - 1) * R - Arrangement.A2Profile.profile n R) :=
+  Arrangement.A2Profile.edge_profile hn R hR
+
+/-- **`h`-extra edge connectivity of `A(n,2)`** for every admissible `h`. -/
+theorem a2_extra_edge_connectivity {n : ℕ} (hn : 3 ≤ n) (h : ℕ)
+    (hh : 2 * (h + 1) ≤ n * (n - 1)) :
+    IsLeast {c : ℤ | ∃ F : Finset (Sym2 (ArrVertex n 2)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut h F ∧ (F.card : ℤ) = c}
+      (((Finset.Icc (h + 1) (n * (n - 1) / 2)).image
+        fun R : ℕ => 2 * ((n : ℤ) - 1) * R - Arrangement.A2Profile.profile n R).min'
+          ((Finset.nonempty_Icc.mpr (by omega)).image _)) :=
+  Arrangement.A2Profile.extra_edge_connectivity hn h hh
 
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies
