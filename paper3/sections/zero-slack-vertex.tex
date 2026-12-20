@@ -99,8 +99,9 @@ is \path{src/scan_partition_dp.cpp}, run as \texttt{bin/scan\_partition\_dp 4}.
 
 \subsection*{The case \texorpdfstring{$5\le m\le12$}{m from 5 to 12}}
 
-Suppose $\lvert\bdV S\rvert<T$. Then $(m+1)P-R<T$ and
-$2R\le\lvert V\rvert-\lvert\bdV S\rvert$, so
+Suppose $\lvert\bdV S\rvert<T$. By \eqref{eq:slice-max},
+$(m+1)P-R\le\lvert\bdV S\rvert$, and $2R\le\lvert V\rvert-\lvert\bdV S\rvert$.
+Adding, $2(m+1)P\le\lvert V\rvert+\lvert\bdV S\rvert$, so
 \[
  P\le K=\Bigl\lfloor\frac{\lvert V\rvert+T-1}{2(m+1)}\Bigr\rfloor.
 \]
@@ -111,7 +112,8 @@ $q\le\lfloor(m+2)^2/4\rfloor$ and $s=\lceil2\sqrt{q-m-1}\,\rceil$ otherwise,
  its block of constant $s$}),
 \]
 where a full block ends at $\lfloor s^2/4\rfloor$, respectively
-$\lfloor s^2/4\rfloor+m+1$. Reading off the block ends gives $\Phi\ge f$ on
+$\lfloor s^2/4\rfloor+m+1$. Since $\Phi$ decreases inside a block, it is enough to read it at the block
+ends and at $C$, which gives $\Phi\ge f$ on
 $[3,C]$ for the following values.
 \begin{center}
 \begin{tabular}{r|rrrrrrrr}
@@ -150,7 +152,7 @@ It is enough that the right side exceed $(1-\beta/2)(T-1)$. With $\beta=1/2$
 the inequality $b_s\le\alpha+q_s/2$ is automatic if $q_s\le2\alpha$, and
 otherwise follows from $\Phi(q_s)+q_s/2\ge P-\alpha$.
 \begin{itemize}
-\item $m=7$, $45\le P\le51$: take $\alpha=(8P-292)/10$. The right side of
+\item $m=7$, $45\le P\le51$: take $\beta=1/2$ and $\alpha=(8P-292)/10$. The right side of
   \eqref{eq:slice-line} is $112$. Here $q_s>2\alpha$ forces $q_s\ge14$, and
   $\Phi(q)+q/2\ge40>P-\alpha$ on $[14,51]$.
 \item $m=6$, $35\le P\le41$: take $\beta=1/2$ and $\alpha=(7P-189)/9$. The

@@ -216,5 +216,6 @@ slices included).
 At `m = 4`, `P = 20`, the same line method is short by a little. `2 <= m <= 4`
 still rests on the scan.
 
-**Status of this section:** hand arithmetic for `5 <= m <= 12`. The `m >= 7`
-arithmetic had a second check; `m = 5, 6` has not. Not in Paper 3.
+**Status of this section:** hand arithmetic for `5 <= m <= 12`, rechecked by a
+second reviewer. It is now in Paper 3 (`zero-slack-vertex.tex`), which uses the
+smaller-side cap for all these `m` and so differs in some table entries.
