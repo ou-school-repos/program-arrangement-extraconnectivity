@@ -271,15 +271,15 @@ int main(int argc, char **argv) {
         // Proposed exact-equality classification for A(n,2), N >= 3:
         // empty, everything, singletons, opposite pairs {(i,j),(j,i)}, one
         // full line, and one-line midpoint cliques of size floor/ceil((N+1)/2).
-        const bool classify = k == 2 && N >= 3;
+        const bool classify = k == 2;
         const auto inClassified = [&](Mask S) {
             if (S == Mask{0} || S == inside)
                 return true;
             if (popcount(S) == 1)
                 return true;
-            for (Mask L : arr.lines)
-                if (S == L)
-                    return true;
+            if (std::any_of(arr.lines.begin(), arr.lines.end(),
+                            [S](Mask L) { return S == L; }))
+                return true;
             for (Mask L : arr.lines) {
                 if (S & ~L)
                     continue;
