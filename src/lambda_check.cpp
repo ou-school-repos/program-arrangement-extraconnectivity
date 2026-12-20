@@ -60,6 +60,8 @@ std::vector<std::vector<int>> build(int n, int k) {
 }
 
 long formula(long m, long k, long j) {
+    if (j == m + 1) // two parallel full lines: (2m+2)km - 2m(m+2)
+        return (2 * m + 2) * k * m - 2 * m * (m + 2);
     return (m + 1) * (k - 1) * m + j * k * m - j * (j + 1);
 }
 
@@ -103,18 +105,18 @@ int boundary(const std::vector<std::vector<int>> &nbrs,
 }
 
 void report(int m, int k, const std::vector<int> &bestAt, int nv) {
-    for (int j = 1; j <= std::min(m, 8); ++j) {
+    for (int j = 1; j <= std::min(m + 1, 9); ++j) {
         int h = m + j;
         int best = 1 << 30;
         if (h + 1 <= nv / 2)
             best = std::accumulate(
                 bestAt.begin() + h + 1, bestAt.begin() + nv / 2 + 1, best,
                 [](int acc, int x) { return std::min(acc, x); });
-        bool applies = m >= j; // proved range: j=1: m>=1, j=2: m>=2, ...
+        bool applies = m >= j || (j == m + 1 && m >= 4);
         std::printf("lambda_{m+%d}: computed %d, formula %ld %s%s\n", j, best,
                     formula(m, k, j),
                     best == formula(m, k, j) ? "MATCH" : "DIFFERENT",
-                    applies ? "" : " (outside proved range m>=j)");
+                    applies ? "" : " (outside proved range)");
     }
 }
 

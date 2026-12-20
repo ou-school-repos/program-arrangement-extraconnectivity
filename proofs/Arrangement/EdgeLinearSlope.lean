@@ -55,7 +55,7 @@ lemma sb_high {m x : ℕ} (h : 2 * m + 2 ≤ x) :
 
 /-- The five regimes of the split step. -/
 lemma slope_split_arith {m a b : ℕ} (hm : 4 ≤ m) (h4 : 3 * m + 5 ≤ 4 * a) (hb : 1 ≤ b)
-    (hR1 : 2 * m + 3 ≤ a + b) (hR2 : a + b ≤ 3 * m - 1) :
+    (hR1 : 2 * m + 3 ≤ a + b) (hR2 : a + b ≤ 3 * m) :
     slopeBound m a + slopeBound m b + 2 * b ≤ slopeBound m (a + b) := by
   have hR : (slopeBound m (a + b) : ℤ) =
       2 * m * m + 4 * m + 3 * m * ((a : ℤ) + b - 2 * m - 2) := by
@@ -66,10 +66,7 @@ lemma slope_split_arith {m a b : ℕ} (hm : 4 ≤ m) (h4 : 3 * m + 5 ≤ 4 * a) 
   have h4' : 3 * (m : ℤ) + 5 ≤ 4 * a := by exact_mod_cast h4
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
   have hR1' : 2 * (m : ℤ) + 3 ≤ a + b := by exact_mod_cast hR1
-  have hR2' : (a : ℤ) + b ≤ 3 * m - 1 := by
-    have : a + b + 1 ≤ 3 * m := by omega
-    have : (a : ℤ) + b + 1 ≤ 3 * m := by exact_mod_cast this
-    linarith
+  have hR2' : (a : ℤ) + b ≤ 3 * m := by exact_mod_cast hR2
   zify
   rw [hR]
   rcases Nat.lt_or_ge (m + 1) a with ha | ha
@@ -118,9 +115,9 @@ lemma slope_split_arith {m a b : ℕ} (hm : 4 ≤ m) (h4 : 3 * m + 5 ≤ 4 * a) 
         mul_nonneg (sub_nonneg.2 h4') (sub_nonneg.2 ha'),
         mul_nonneg (sub_nonneg.2 hR1') (sub_nonneg.2 hR2')]
 
-/-- **Linear-slope edge bound.** -/
-theorem inner2_slope {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
-    (hS : S.card ≤ 3 * m - 1) : inner2 S ≤ slopeBound m S.card := by
+/-- **Linear-slope edge bound**, through `3m` words. -/
+theorem inner2_slope_3m {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
+    (hS : S.card ≤ 3 * m) : inner2 S ≤ slopeBound m S.card := by
   induction hR : S.card using Nat.strong_induction_on generalizing S with
   | _ R ih =>
     rcases Nat.lt_or_ge (2 * m + 1) R with h1 | h1
@@ -141,7 +138,6 @@ theorem inner2_slope {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
         ring
       omega
     -- R ≥ 2m+3
-    have hRle : R ≤ 3 * m - 1 := by omega
     by_cases hC : ∃ u ∈ S, 2 * (nbrs u ∩ S).card ≤ 3 * m
     · obtain ⟨u, hu, hdeg⟩ := hC
       have hcard := card_erase_of_mem hu
@@ -177,6 +173,11 @@ theorem inner2_slope {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
         (by omega) (by omega)
       rw [show A.card + (S \ A).card = R by omega] at hz
       omega
+
+/-- The bound through `3m - 1` words. -/
+theorem inner2_slope {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
+    (hS : S.card ≤ 3 * m - 1) : inner2 S ≤ slopeBound m S.card :=
+  inner2_slope_3m hm S (by omega)
 
 end
 

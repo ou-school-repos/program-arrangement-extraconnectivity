@@ -696,7 +696,7 @@ is free.
 \begin{lemma}
 \label{lem:slope}
 Let $m\ge4$ and let $S$ be a set of $R$ words of $A(k+m,k)$ with
-$2m+2\le R\le 3m-1$. Then
+$2m+2\le R\le 3m$. Then
 \[
  2e(S)\le F(R):=2m^2+4m+3m(R-2m-2).
 \]
@@ -716,7 +716,7 @@ $4a\ge3m+5$. A word outside $A$ has at most one neighbor in $A$, hence
  2e(S)\le 2e(A)+2e(S\setminus A)+2b\le F(a)+F(b)+2b
 \]
 by induction. It remains to show $F(a)+F(b)+2b\le F(R)$ when
-$(3m+5)/4\le a<R\le 3m-1$. There are five regimes, according to whether
+$(3m+5)/4\le a<R\le 3m$. There are five regimes, according to whether
 $a\le m+1$, $m+2\le a\le 2m+1$ or $a\ge2m+2$ and likewise for $b$. In each,
 $F(a)+F(b)+2b$ is a quadratic in $a$ with $R$ fixed, so it suffices to check
 the endpoints. For example, if $a\ge2m+2$ then $b\le m-2$, $F(b)=b(b-1)$ and
@@ -725,7 +725,7 @@ the endpoints. For example, if $a\ge2m+2$ then $b\le m-2$, $F(b)=b(b-1)$ and
 \]
 The other regimes are the same kind of polynomial inequality in $m$ and $R$ and
 are verified in the Lean module \texttt{EdgeLinearSlope} (lemma
-\texttt{slope\_split\_arith}).
+\texttt{slope\_split\_arith}), with $R=2m+1+s$, $2\le s\le m-1$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:unified-post-clique}]
@@ -743,7 +743,7 @@ $R=q(m+1)+t$. For $q=1$, $R=m+1+e$ with $r\le e\le m$, and the excess is
 $(e-r)(2m-1-e-r)\ge0$ (the factor $e-r$ vanishes when $e=r=m$). For $q\ge2$ the
 profile is at least $2m^2$ and $2m^2-Z_r(2)=(m-r)(m-r-1)\ge0$.
 
-\emph{$k\ge3$, $R\le 2m+r-1$.} Here $|\bdE S|=Rkm-2e(S)$ and $R\le3m-1$, so
+\emph{$k\ge3$, $R\le 2m+r-1$.} Here $|\bdE S|=Rkm-2e(S)$ and $R\le3m$, so
 Lemma~\ref{lem:slope} applies. If $R=m+1+e\le2m+1$ with $r\le e\le m$, the excess over
 $Z_r(k)$ is $(e-r)(km-e-r-1)\ge0$. If $R=2m+2+t$ with $t\ge0$ and $k=3+d$, the excess is
 \[
@@ -829,7 +829,7 @@ smallest component, $2m+2\le R\le|V|/2$; note $Y(k)-Y(k-1)=2m(m+1)$.
 
 \emph{$k=2$.} The profile of $A(m+2,2)$ is at least $2m^2=Y(2)$ for $R\ge2m+2$.
 
-\emph{$k\ge3$, $R\le3m$.} The proof of Lemma~\ref{lem:slope} also works at $R=3m$ (put
+\emph{$k\ge3$, $R\le3m$.} Lemma~\ref{lem:slope} reaches $R=3m$ (put
 $R=2m+1+s$, $2\le s\le m-1$; each regime is a concave function of $a$ whose endpoint
 values are positive, e.g.\ $(3s-1)m-s^2-s\ge2sm-m>0$). With $R=2m+2+t$,
 $kmR-F(R)-Y(k)=(k-3)mt\ge0$.
@@ -860,7 +860,7 @@ $2(m+j+1)(m+1)m\ge Y(j+3)$.
 \end{proof}
 
 \noindent
-Lemma~\ref{lem:slope} is machine-checked as \texttt{inner2\_slope}. The Lean
+Lemma~\ref{lem:slope} is machine-checked as \texttt{inner2\_slope\_3m}. Computer checks agree with Theorem~\ref{thm:two-lines-value}: exhaustive on $A(6,2)$ and annealing on $A(7,3)$, $A(8,3)$, $A(7,2)$ give $\lambda_{2m+1}=Y(k)$ ($32$, $72$, $110$, $50$), with no smaller cut found. The Lean
 files check Theorem~\ref{thm:unified-post-clique} for $r\le4$ only; the proof
 above for general $r$ is a hand proof.
 
