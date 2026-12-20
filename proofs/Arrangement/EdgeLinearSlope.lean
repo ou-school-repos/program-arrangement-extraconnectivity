@@ -29,7 +29,7 @@ def slopeBound (m x : ℕ) : ℕ :=
 
 lemma sb_low {m x : ℕ} (h : x ≤ m + 1) : (slopeBound m x : ℤ) = x * (x - 1) := by
   unfold slopeBound profile
-  rw [if_pos (by omega), if_pos h]
+  rw [ite_eq_left (by omega), ite_eq_left h]
   rcases Nat.eq_zero_or_pos x with rfl | hx
   · simp
   · rw [Nat.cast_mul, Nat.cast_sub hx]
@@ -38,7 +38,7 @@ lemma sb_low {m x : ℕ} (h : x ≤ m + 1) : (slopeBound m x : ℤ) = x * (x - 1
 lemma sb_mid {m x : ℕ} (h1 : m + 1 ≤ x) (h2 : x ≤ 2 * m + 1) :
     (slopeBound m x : ℤ) = (m + 1) * m + (x - m) * (x - m - 1) := by
   unfold slopeBound
-  rw [if_pos h2, profile_top h1]
+  rw [ite_eq_left h2, profile_top h1]
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le h1
   rw [show m + 1 + t - m = t + 1 by omega, show t + 1 - 1 = t by omega]
   push_cast
@@ -47,7 +47,7 @@ lemma sb_mid {m x : ℕ} (h1 : m + 1 ≤ x) (h2 : x ≤ 2 * m + 1) :
 lemma sb_high {m x : ℕ} (h : 2 * m + 2 ≤ x) :
     (slopeBound m x : ℤ) = 2 * m * m + 4 * m + 3 * m * (x - 2 * m - 2) := by
   unfold slopeBound
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le h
   rw [show 2 * m + 2 + t - 2 * m - 2 = t by omega]
   push_cast
@@ -127,7 +127,7 @@ theorem inner2_slope {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
     swap
     · have := inner2_le_profile (m := m) S (by omega)
       unfold slopeBound
-      rw [if_pos h1]
+      rw [ite_eq_left h1]
       rw [hR] at this
       exact this
     rcases Nat.lt_or_ge (2 * m + 2) R with h2 | h2
@@ -135,7 +135,7 @@ theorem inner2_slope {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
     · have hR2 : R = 2 * m + 2 := by omega
       have := inner2_two_lines (m := m) (by omega) S (by omega)
       unfold slopeBound
-      rw [if_neg (by omega), hR2]
+      rw [ite_eq_right (by omega), hR2]
       have e : 2 * m * m + 4 * m + 3 * m * (2 * m + 2 - 2 * m - 2) = 2 * m * (m + 2) := by
         rw [show 2 * m + 2 - 2 * m - 2 = 0 by omega]
         ring
@@ -149,9 +149,9 @@ theorem inner2_slope {m : ℕ} (hm : 4 ≤ m) (S : Finset (ArrVertex (m + k) k))
       have h3 := inner2_erase S u hu
       have hfb : slopeBound m (R - 1) + 3 * m ≤ slopeBound m R := by
         have e1 : slopeBound m R = 2 * m * m + 4 * m + 3 * m * (R - 2 * m - 2) := by
-          unfold slopeBound; rw [if_neg (by omega)]
+          unfold slopeBound; rw [ite_eq_right (by omega)]
         have e2 : slopeBound m (R - 1) = 2 * m * m + 4 * m + 3 * m * (R - 1 - 2 * m - 2) := by
-          unfold slopeBound; rw [if_neg (by omega)]
+          unfold slopeBound; rw [ite_eq_right (by omega)]
         rw [e1, e2]
         obtain ⟨t, ht⟩ : ∃ t, R = 2 * m + 3 + t := ⟨R - (2 * m + 3), by omega⟩
         rw [ht, show 2 * m + 3 + t - 1 - 2 * m - 2 = t by omega,
