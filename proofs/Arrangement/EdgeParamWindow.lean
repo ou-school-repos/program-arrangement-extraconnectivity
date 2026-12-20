@@ -40,7 +40,7 @@ lemma targetZ_succ (m r j : ℕ) (hm : 4 ≤ m) (hr : r ≤ m) :
   have e : targetZ r (j + 1 + 1) m = targetZ r (j + 2) m := rfl
   omega
 
-lemma targetZ_ge (m r j : ℕ) (hm : 4 ≤ m) (hr1 : 1 ≤ r) (hr : r ≤ m)
+lemma targetZ_ge (m r j : ℕ) (hm : 4 ≤ m) (_hr1 : 1 ≤ r) (hr : r ≤ m)
     (hne : ¬ (j = 0 ∧ r = m)) : m * (m + r + 1) ≤ targetZ r (j + 2) m := by
   have h : targetZ r (j + 1 + 1) m + r * (r + 1) = (m + 1) * ((j + 1) * m)
       + r * ((j + 1 + 1) * m) := targetZ_add m r (j + 1) hm hr (by omega)
@@ -316,7 +316,7 @@ lemma param_window_step (m r k' : ℕ) (hm : 4 ≤ m) (hr1 : 1 ≤ r) (hr : r �
       · have hHne : H.Nonempty := card_pos.mp (Nat.pos_of_ne_zero hH0)
         have hN3 : N = (m + 2) * (m + 1) := by
           rw [hNd, hn5, hj]
-          simp [Nat.descFactorial_succ] <;> ring
+          simp [Nat.descFactorial_succ]; ring
         have hHc : H.card ≤ m := by
           by_contra hc
           have hc' : m + 1 ≤ H.card := by omega
@@ -594,7 +594,6 @@ private lemma param_post_clique (m r k : ℕ) (hm : 4 ≤ m) (hr1 : 1 ≤ r) (hr
       have h5 : (0 : ℤ) ≤ (2 * m - r) * (m - r) := mul_nonneg (by linarith) (by linarith)
       have h6 : (0 : ℤ) ≤ d * m * (m + 1 - r + ((S.card : ℤ) - 2 * m - 2)) :=
         mul_nonneg (mul_nonneg hd0 hmz) (by linarith)
-      push_cast at hs ⊢
       nlinarith [h5, h6]
   exact_mod_cast goalz
 
@@ -740,7 +739,7 @@ private lemma exists_line_pendants (m k ρ : ℕ) (hm : 4 ≤ m) (hk : 3 ≤ k) 
     (memP z hz).2 ((memL z).mp hzL 1 h01.symm)
   set S := L ∪ P with hS
   have hScard : S.card = m + ρ + 1 := by
-    rw [hS, card_union_of_disjoint hdis.symm, hLcard, hPc] <;> omega
+    rw [hS, card_union_of_disjoint hdis.symm, hLcard, hPc]; omega
   have huS : u ∈ S := mem_union_left _ huL
   -- a word of `P` sees only `u` on the line
   have nbrL : ∀ z ∈ P, nbrs z ∩ L = {u} := by
