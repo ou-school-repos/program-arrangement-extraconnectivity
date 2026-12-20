@@ -207,4 +207,101 @@ lemma targetZ_all_slices_small {m k' r : ℕ} (hm : 4 ≤ m) (hr1 : 1 ≤ r)
   have hkpos : 0 < k' := by omega
   exact Nat.le_of_mul_le_mul_left hfinal hkpos
 
+/-- The all-slices-small branch of the first two-lines value.  When every
+coordinate slice has at most `2m` words, the summed slice bound proves the
+target as soon as `|S| ≥ 3m`. -/
+lemma twoLines_all_slices_small {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
+    (S : Finset (ArrVertex (m + k' + 1) (k' + 1))) (hR : 3 * m ≤ S.card)
+    (hsmall : ∀ p : Fin (k' + 1), ∀ s : Fin (m + k' + 1),
+      (sliceAt0 (front p S) s).card ≤ 2 * m) :
+    twoLinesValue (k' + 1) m ≤ (edgeBdry S).card := by
+  classical
+  have hsum := Arrangement.EdgeConnectivity.sum_inSlice_front
+    (n := m + k') (k := k') S
+  have htotal : (k' + 1) * (S.card * ((k' - 1) * m)) ≤ k' * (edgeBdry S).card := by
+    have hby : ∀ p : Fin (k' + 1),
+        S.card * ((k' - 1) * m) ≤
+          ∑ s : Fin (m + k' + 1), (edgeBdry (sliceAt0 (front p S) s)).card := by
+      intro p
+      calc
+        S.card * ((k' - 1) * m) =
+            (∑ s : Fin (m + k' + 1), (sliceAt0 (front p S) s).card) * ((k' - 1) * m) := by
+          rw [card_sliceAt0_sum, card_front]
+        _ = ∑ s : Fin (m + k' + 1),
+              (sliceAt0 (front p S) s).card * ((k' - 1) * m) := by rw [sum_mul]
+        _ ≤ ∑ s : Fin (m + k' + 1),
+              (edgeBdry (sliceAt0 (front p S) s)).card := by
+          apply sum_le_sum
+          intro s hs
+          have hqsmall : (sliceAt0 (front p S) s).card ≤ m + m := by
+            have := hsmall p s
+            omega
+          have hh := light_of_le (m := m) (r := m) le_rfl (by omega) (by omega)
+            (sliceAt0 (front p S) s) hqsmall
+          exact hh
+    calc
+      (k' + 1) * (S.card * ((k' - 1) * m))
+          = ∑ p : Fin (k' + 1), S.card * ((k' - 1) * m) := by simp
+      _ ≤ ∑ p : Fin (k' + 1), ∑ s : Fin (m + k' + 1),
+            (edgeBdry (sliceAt0 (front p S) s)).card := sum_le_sum fun p _ => hby p
+      _ = k' * (edgeBdry S).card := hsum
+  have hmul : k' * twoLinesValue (k' + 1) m ≤
+      (k' + 1) * (S.card * ((k' - 1) * m)) := by
+    have harith : (k' : ℤ) * twoLinesValue (k' + 1) m ≤
+        ((k' + 1 : ℕ) : ℤ) * (3 * (m : ℤ)) * (((k' - 1 : ℕ) : ℤ) * m) := by
+      have hmI : (4 : ℤ) ≤ m := by exact_mod_cast hm
+      have hkI : (2 : ℤ) ≤ k' := by exact_mod_cast hk'
+      have hY : (twoLinesValue (k' + 1) m : ℤ) =
+          2 * (k' : ℤ) * m ^ 2 + (2 * (k' : ℤ) - 2) * m := by
+        unfold twoLinesValue
+        push_cast
+        rw [Nat.cast_sub (by omega : 4 ≤ 2 * (k' + 1))]
+        push_cast
+        ring_nf
+      rw [hY]
+      have hd : (0 : ℤ) ≤ ((k' : ℤ) - 2) * m * ((k' + 2) * m - 2 * (k' + 1)) := by
+        have hlast : (0 : ℤ) ≤ ((k' + 2) * m - 2 * (k' + 1)) := by nlinarith
+        exact mul_nonneg (mul_nonneg (by linarith) (by positivity)) hlast
+      have hmpos : (0 : ℤ) ≤ (m : ℤ) * (m - 4) := by nlinarith
+      have hdiff : ((k' + 1 : ℕ) : ℤ) * (3 * (m : ℤ)) *
+          (((k' - 1 : ℕ) : ℤ) * m) -
+          (k' : ℤ) * (2 * (k' : ℤ) * m ^ 2 + (2 * (k' : ℤ) - 2) * m) =
+          ((k' : ℤ) - 2) * m * ((k' + 2) * m - 2 * (k' + 1)) + m * (m - 4) := by
+        rw [show ((k' + 1 : ℕ) : ℤ) = (k' : ℤ) + 1 by norm_num,
+          show ((k' - 1 : ℕ) : ℤ) = (k' : ℤ) - 1 by
+          rw [Nat.cast_sub (by omega : 1 ≤ k')]; norm_num]
+        ring
+      nlinarith [hd, hmpos]
+    have hR' : (3 : ℤ) * m ≤ S.card := by exact_mod_cast hR
+    have hmulZ : (k' : ℤ) * twoLinesValue (k' + 1) m ≤
+        ((k' + 1 : ℕ) : ℤ) * ((S.card : ℤ) * (((k' - 1 : ℕ) : ℤ) * m)) := by
+      have hmI : (0 : ℤ) ≤ m := by positivity
+      have hkI : (2 : ℤ) ≤ k' := by exact_mod_cast hk'
+      have hkSub : ((k' - 1 : ℕ) : ℤ) = (k' : ℤ) - 1 := by
+        rw [Nat.cast_sub (by omega : 1 ≤ k')]
+        norm_num
+      rw [hkSub]
+      have hY : (twoLinesValue (k' + 1) m : ℤ) =
+          2 * (k' : ℤ) * m ^ 2 + (2 * (k' : ℤ) - 2) * m := by
+        unfold twoLinesValue
+        push_cast
+        rw [Nat.cast_sub (by omega : 4 ≤ 2 * (k' + 1))]
+        push_cast
+        ring
+      rw [hY]
+      rw [hY] at harith
+      have hfac : (0 : ℤ) ≤ ((k' + 1 : ℕ) : ℤ) *
+          (((k' - 1 : ℕ) : ℤ) * m) := by positivity
+      have hscale := mul_le_mul_of_nonneg_left hR' hfac
+      rw [hkSub] at harith hscale
+      calc
+        (k' : ℤ) * (2 * (k' : ℤ) * m ^ 2 + (2 * (k' : ℤ) - 2) * m) ≤
+            ((k' + 1 : ℕ) : ℤ) * (3 * (m : ℤ)) * (((k' : ℤ) - 1) * m) := harith
+        _ = (((k' + 1 : ℕ) : ℤ) * (((k' : ℤ) - 1) * m)) * (3 * (m : ℤ)) := by ring
+        _ ≤ (((k' + 1 : ℕ) : ℤ) * (((k' : ℤ) - 1) * m)) * (S.card : ℤ) := hscale
+        _ = ((k' + 1 : ℕ) : ℤ) * ((S.card : ℤ) * (((k' : ℤ) - 1) * m)) := by ring
+    exact_mod_cast hmulZ
+  have hfinal := hmul.trans htotal
+  exact Nat.le_of_mul_le_mul_left hfinal (by omega)
+
 end Arrangement.EdgeConnectivity
