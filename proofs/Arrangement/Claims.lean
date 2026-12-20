@@ -435,8 +435,9 @@ theorem restricted_vertex_connectivity_min {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h
       2 ^ (j + 1) * ((j + 3) + (j + 2) * h) ^ (j + 3) → q ≤ Q)
     (hm : (10 * ((j + 3) + (j + 2) * h) ≤ m ∧
         Q * (4 * j + 9) ≤ m * (j + 1)) ∨
-      (3 * (j + 3) - 2) * Arrangement.LinearSlack.Ak (j + 3) *
-        ((j + 3) + (j + 2) * h) ≤ 2 * (j + 1) * m) :
+      ((3 * (j + 3) - 2) * ((j + 3) * (8 * j + 18)) * ((j + 3) + (j + 2) * h) ≤
+          2 * (j + 1) * m ∧
+        (j + 3) * (j * j + 8 * j + 13) * ((j + 3) + (j + 2) * h) ≤ m)) :
     IsLeast {c : ℕ | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
       Arrangement.LinearSlack.IsRestrictedVertexCut h F ∧ F.card = c}
       ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) :=

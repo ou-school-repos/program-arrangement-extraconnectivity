@@ -164,15 +164,19 @@ theorem restricted_vertex_connectivity {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h)
     · exact key D hrest hDF hDN (by omega)
 
 set_option maxHeartbeats 800000 in
-theorem restricted_vertex_connectivity_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
-    (hm : (3 * (j + 3) - 2) * Ak (j + 3) * ((j + 3) + (j + 2) * h) ≤
-      2 * (j + 1) * m) :
+theorem restricted_vertex_connectivity_split {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
+    (hm1' : (3 * (j + 3) - 2) * ((j + 3) * (8 * j + 18)) * ((j + 3) + (j + 2) * h) ≤
+      2 * (j + 1) * m)
+    (hm2 : (j + 3) * (j * j + 8 * j + 13) * ((j + 3) + (j + 2) * h) ≤ m) :
     IsLeast {c | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
         IsRestrictedVertexCut h F ∧ F.card = c}
       ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) := by
   classical
   have hhB : 2 * h ≤ (j + 2) * h := Nat.mul_le_mul_right _ (by omega)
-  have hm10 : 10 * ((j + 3) + (j + 2) * h) ≤ m := ten_mul_le_of_linear hm
+  have hm10 : 10 * ((j + 3) + (j + 2) * h) ≤ m := by
+    refine le_trans (Nat.mul_le_mul_right _ ?_) hm2
+    exact le_trans (by omega : 10 ≤ 3 * 13)
+      (Nat.mul_le_mul (by omega : 3 ≤ j + 3) (by omega : 13 ≤ j * j + 8 * j + 13))
   have hm1 : 1 ≤ m := by omega
   constructor
   · obtain ⟨A, hcard, hindeg, hsize, ⟨w, hwA, hwN⟩, hfar⟩ :=
@@ -209,8 +213,8 @@ theorem restricted_vertex_connectivity_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ 
         by_contra hzC
         exact hzF (hCN (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzC, x, hx, hadj⟩))
       by_cases hnc : ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ ¬ arr_adjacent x y
-      · have hlow := restricted_nbr_card_ge_linear (m := m) j h h2
-          hm C hC hhalf hCdeg hnc
+      · have hlow := restricted_nbr_card_ge_split (m := m) j h h2
+          hm1' hm2 C hC hhalf hCdeg hnc
         have := Finset.card_le_card hCN
         omega
       · have hcl : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → arr_adjacent x y := by
@@ -293,19 +297,28 @@ theorem restricted_vertex_connectivity_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ 
     · exact key A hAne hAF hAN (by omega)
     · exact key D hrest hDF hDN (by omega)
 
+theorem restricted_vertex_connectivity_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
+    (hm : (3 * (j + 3) - 2) * Ak (j + 3) * ((j + 3) + (j + 2) * h) ≤
+      2 * (j + 1) * m) :
+    IsLeast {c | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
+        IsRestrictedVertexCut h F ∧ F.card = c}
+      ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) :=
+  restricted_vertex_connectivity_split j h h2 (split_of_linear hm).1 (split_of_linear hm).2
+
 /-- The paper's statement with `m ≥ min {M_Q, M_lin}`. -/
 theorem restricted_vertex_connectivity_min {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h)
     (hQ : ∀ q : ℕ, 3 * q ^ (j + 2) ≤
       2 ^ (j + 1) * ((j + 3) + (j + 2) * h) ^ (j + 3) → q ≤ Q)
     (hm : (10 * ((j + 3) + (j + 2) * h) ≤ m ∧
         Q * (4 * j + 9) ≤ m * (j + 1)) ∨
-      (3 * (j + 3) - 2) * Ak (j + 3) * ((j + 3) + (j + 2) * h) ≤
-        2 * (j + 1) * m) :
+      ((3 * (j + 3) - 2) * ((j + 3) * (8 * j + 18)) * ((j + 3) + (j + 2) * h) ≤
+          2 * (j + 1) * m ∧
+        (j + 3) * (j * j + 8 * j + 13) * ((j + 3) + (j + 2) * h) ≤ m)) :
     IsLeast {c | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
         IsRestrictedVertexCut h F ∧ F.card = c}
       ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) := by
   rcases hm with ⟨hm10, hQm⟩ | hmLin
   · exact restricted_vertex_connectivity j h Q h2 hm10 hQ hQm
-  · exact restricted_vertex_connectivity_linear j h h2 hmLin
+  · exact restricted_vertex_connectivity_split j h h2 hmLin.1 hmLin.2
 
 end Arrangement.LinearSlack

@@ -11,15 +11,12 @@ to $C$, its boundary and the rest.) The number $Q_B$ does not depend on $m$.
 
 \begin{theorem}
 \label{thm:restricted}
-Let $k\ge3$, $h\ge2$, $B=k+(k-1)h$, and
-\[
- A_k=2k+k(k-1)\bigl((k+1)^2+4\bigr).
-\]
-Put
+Let $k\ge3$, $h\ge2$ and $B=k+(k-1)h$. Put
 \[
  M_Q=\max\Bigl\{10B,\Bigl\lceil\frac{Q_B(4k-3)}{k-2}\Bigr\rceil\Bigr\},
  \qquad
- M_{\mathrm{lin}}=\Bigl\lceil\frac{(3k-2)A_k}{2(k-2)}B\Bigr\rceil .
+ M_{\mathrm{lin}}=\max\Bigl\{\Bigl\lceil\frac{(3k-2)k(4k-3)}{k-2}B\Bigr\rceil,
+   k(k^2+2k-2)B\Bigr\}.
 \]
 If $m\ge\min\{M_Q,M_{\mathrm{lin}}\}$, then
 \[
@@ -29,7 +26,8 @@ Since
 $h\le m$ here, Theorem~\ref{thm:edge-zero} gives
 $\lambda^{(h)}-\kappa^{(h)}=h(m-h)$.
 The threshold $M_Q$ grows like $B^{k/(k-1)}$ and is the smaller one unless $B$
-is large; $M_{\mathrm{lin}}$ is linear in $B$.
+is large; $M_{\mathrm{lin}}$ is linear in $B$, with a coefficient of order
+$k^3$.
 \end{theorem}
 
 \begin{proof}
@@ -78,18 +76,23 @@ $X\le(k-1)E$, and therefore
 \[
  (m+1)U\le kE+kR<k(m+1)B+kB^2\le(k+1)(m+1)B.
 \]
-Hence $U<(k+1)B$ and $0\le\Delta<(k+1)B$. The collision bound
-of Section~\ref{sec:collision-refinement} now yields
+Hence $U<(k+1)B$ and $\Delta\le U$. The collision bound of
+Section~\ref{sec:collision-refinement} gives
 \[
- 2kR+2X<\bigl(2k+k(k-1)((k+1)^2+4)\bigr)B^2=A_kB^2.
+ 2X\le k(k-1)(4R+\Delta^2).
 \]
-Finally,
-$(3k-2)(h-1)-B=(2k-1)(h-2)\ge0$. The assumed bound on $m$ implies
-$2mg\ge A_kB^2$, so $2(m+1)g>A_kB^2>2kR+2X$. Consequently
+It suffices to show $X+kR\le(m+1)(U-B)$, since then
+$E=(m+1)U-kR-X\ge(m+1)B$.
+
+If $U\le2B$, then $2X+2kR<(8k^2-6k)B^2$. Here
+$(3k-2)(h-1)-B=(2k-1)(h-2)\ge0$, so the first part of $M_{\mathrm{lin}}$
+gives $2mg\ge(8k^2-6k)B^2$, and $U-B\ge g$.
+
+If $U>2B$, then $2R<2B^2<BU$ and $\Delta^2\le U^2<(k+1)BU$, so
 \[
- E=(m+1)U-kR-X>(m+1)B,
+ 2X+2kR\le\bigl(k(k-1)(k+3)+k\bigr)BU=k(k^2+2k-2)BU\le mU
 \]
-contradicting $E<(m+1)B$.
+by the second part of $M_{\mathrm{lin}}$. Finally $mU\le2(m+1)(U-B)$.
 
 \end{proof}
 
@@ -158,10 +161,10 @@ if $m\ge\max\{10,k\}B$, then
 \[
  \kappa_g(A(m+k,k))\ge(m+1)B-\tfrac12A_kB^2,
 \]
-with $A_k$ as in Theorem~\ref{thm:restricted}. Indeed, let $F$ be a smaller
+where $A_k=2k+k(k-1)\bigl((k+1)^2+4\bigr)$. Indeed, let $F$ be a smaller
 $g$-extra cut and take $C$, $R$, $U$ and $X$ as above. The size cap gives
-$R<B^2$, and then $2kR+2X<A_kB^2$ as in the proof of
-Theorem~\ref{thm:restricted}. Since $U\ge\sigma_k(R)\ge B$,
+$R<B^2$. As in the proof of Theorem~\ref{thm:restricted}, $\Delta\le U<(k+1)B$,
+so the collision bound gives $2kR+2X<A_kB^2$. Since $U\ge\sigma_k(R)\ge B$,
 \[
  \lvert\bdV C\rvert=(m+1)U-kR-X>(m+1)B-\tfrac12A_kB^2.
 \]

@@ -58,3 +58,30 @@ for d in range(1, 6):
             continue
         assert sum(E[a] for a in p) + n - max(p) <= E[n] - (d - 1), (d, p)
 print("all arithmetic claims check out")
+
+
+# Split linear threshold (thm:restricted), U <= 2B versus U > 2B.
+def split_threshold():
+    for k in range(3, 41):
+        a_k = 2 * k + k * (k - 1) * ((k + 1) ** 2 + 4)
+        p = k * (8 * k - 6)
+        q = k * (k * k + 2 * k - 2)
+        # never weaker than the single-case threshold (3k-2) A_k B / (2(k-2))
+        assert p <= a_k and 2 * (k - 2) * q <= (3 * k - 2) * a_k, k
+        for h in range(2, 41):
+            b = k + (k - 1) * h
+            g = (k - 2) * (h - 1)
+            assert b <= (3 * k - 2) * (h - 1), (k, h)
+            m = max(-(-(3 * k - 2) * p * b // (2 * (k - 2))), q * b)
+            r, x_of = b * b, lambda u: k * (k - 1) * (4 * b * b + u * u)
+            # U <= 2B: worst R = B^2, Delta = U = 2B
+            assert x_of(2 * b) + 2 * k * r <= 2 * (m + 1) * g, (k, h)
+            # U > 2B: convex in U, so the endpoints suffice
+            for u in (2 * b, (k + 1) * b):
+                lhs = k * (k - 1) * (4 * min(r, b * u // 2) + u * u)
+                lhs += 2 * k * min(r, b * u // 2)
+                assert lhs <= 2 * (m + 1) * (u - b), (k, h, u)
+
+
+split_threshold()
+print("split linear threshold: ok")
