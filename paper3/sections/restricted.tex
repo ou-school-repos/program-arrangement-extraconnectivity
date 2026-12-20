@@ -15,16 +15,21 @@ Let $k\ge3$, $h\ge2$, $B=k+(k-1)h$, and
 \[
  A_k=2k+k(k-1)\bigl((k+1)^2+4\bigr).
 \]
-If
-$m\ge\left\lceil\dfrac{(3k-2)A_k}{2(k-2)}B\right\rceil$, then
+Put
+\[
+ M_Q=\max\Bigl\{10B,\Bigl\lceil\frac{Q_B(4k-3)}{k-2}\Bigr\rceil\Bigr\},
+ \qquad
+ M_{\mathrm{lin}}=\Bigl\lceil\frac{(3k-2)A_k}{2(k-2)}B\Bigr\rceil .
+\]
+If $m\ge\min\{M_Q,M_{\mathrm{lin}}\}$, then
 \[
  \kappa^{(h)}(A(n,k))=(m+1)B-k(h+1)=(h+1)(k-1)m+m-h.
 \]
 Since
 $h\le m$ here, Theorem~\ref{thm:edge-zero} gives
 $\lambda^{(h)}-\kappa^{(h)}=h(m-h)$.
-The coefficient of $B$ in the hypothesis exceeds both $10$ and $k$ for
-$k\ge3$, so $m\ge10B$ and $m\ge kB$.
+The threshold $M_Q$ grows like $B^{k/(k-1)}$ and is the smaller one unless $B$
+is large; $M_{\mathrm{lin}}$ is linear in $B$.
 \end{theorem}
 
 \begin{proof}
@@ -45,28 +50,40 @@ $F$ with $|F|<(m+1)B-k(h+1)$, and let $C$ be a component of $G-F$ with at
 most half the vertices. Every surviving vertex has degree at least $h$ inside
 its component, so $h+1\le R=|C|$; also $2R\le|V(G)|$. Put $E=|\bdV C|$ and
 $U=U(C)$. Then $\bdV C\subseteq F$, so $E<(m+1)B$. The size-cap theorem,
-using $m\ge10B$, gives
+using $m\ge10B$ (both thresholds are at
+least $10B$), gives
 \[
  3R^{k-1}<2^{k-2}B^k<B^{2k-2},
 \]
-where $B\ge7$; hence $R<B^2$. Let $X=X(C)$ and
+where $B\ge7$; hence $R<B^2$. In fact $R\le Q_B$.
+
+If $C$ is a clique, it lies in one coordinate line, so $R\le m+1$ and
+$E=(m+1-R)+R(k-1)m$. This increases with $R$ and at $R=h+1$ equals the
+claimed cut size, a contradiction. So $C$ is not a clique. Put
+$g=(k-2)(h-1)$; Theorem~\ref{thm:sharp-gap} gives $U\ge B+g$.
+
+\emph{Case $m\ge M_Q$.} By Theorem~\ref{thm:bridge}'s incidence count,
+$E=(m+1)U-kR-X$, and Proposition~\ref{prop:collision-volume} gives
+\[
+ E\ge U\Bigl(m+1-\tfrac{(k-1)R}{k}\Bigr)-R.
+\]
+Since $R\le Q_B\le m$, this is at least $(m+1)(B+g)-Q_B(B+g+1)$. The threshold
+implies $mg\ge Q_B(B+g+1)$, because $B+g+1=(2k-3)h+3\le(4k-3)(h-1)$. So
+$E\ge(m+1)B$, a contradiction.
+
+\emph{Case $m\ge M_{\mathrm{lin}}$.} Here $m\ge kB$. Let $X=X(C)$ and
 $\Delta=U-\sigma_k(R)$. The incidence identity is
 $E+X+kR=(m+1)U$. Since every exterior word has multiplicity at most $k$,
 $X\le(k-1)E$, and therefore
 \[
  (m+1)U\le kE+kR<k(m+1)B+kB^2\le(k+1)(m+1)B.
 \]
-Here $m\ge kB$, so $U<(k+1)B$ and $0\le\Delta<(k+1)B$. The collision bound
+Hence $U<(k+1)B$ and $0\le\Delta<(k+1)B$. The collision bound
 of Section~\ref{sec:collision-refinement} now yields
 \[
  2kR+2X<\bigl(2k+k(k-1)((k+1)^2+4)\bigr)B^2=A_kB^2.
 \]
-If $C$ is a clique, it lies in one coordinate line, so $R\le m+1$ and
-$E=(m+1-R)+R(k-1)m$. This increases with $R$ and at $R=h+1$ equals the
-claimed cut size.
-
-Otherwise put $g=(k-2)(h-1)$. Theorem~\ref{thm:sharp-gap} gives
-$U\ge B+g$. Also
+Finally,
 $(3k-2)(h-1)-B=(2k-1)(h-2)\ge0$. The assumed bound on $m$ implies
 $2mg\ge A_kB^2$, so $2(m+1)g>A_kB^2>2kR+2X$. Consequently
 \[
@@ -76,8 +93,8 @@ contradicting $E<(m+1)B$.
 
 \end{proof}
 
-This fixed-$k$ linear-threshold argument is not yet formalized in Lean;
-\texttt{RestrictedKappa} audits the earlier $Q_B$-threshold version.
+The case $m\ge M_Q$ is machine-checked in \texttt{RestrictedKappa}; the case
+$m\ge M_{\mathrm{lin}}$ is not yet formalized.
 
 For vertex
 restricted connectivity, Cheng, Qiu, and Shen give a general-$h$ clique upper
@@ -99,7 +116,7 @@ $0\le h\le n-2$,
  \end{cases}
 \]
 The theorem gives linear-in-$B$ sufficient slack for each fixed $k$. The
-bounded-slack range between $h$ and this $O(k^4B)$ threshold remains open. In
+slack range between $h$ and $\min\{M_Q,M_{\mathrm{lin}}\}$ remains open. In
 the separate $g$-extra bounds below, $Q_B$ may be replaced by any valid integer
 upper bound from the linear-slack size-cap inequality.
 
