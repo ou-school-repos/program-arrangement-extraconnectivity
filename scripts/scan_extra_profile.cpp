@@ -1,15 +1,18 @@
-// Test the conjecture
-//   lambda_h(A(k+m,k)) = lambda_h(A(m+2,2)) + (k-2) m (h+1)
-// against exact minimum boundaries of sets whose components have >= h+1
-// vertices and total size <= limit (A(n,k) is vertex transitive). The right
-// side uses the proved A(n,2) profile: row-filled sets are optimal.
+// Test, size by size, the conjecture
+//   Theta_{A(k+m,k)}(R) = Theta_{A(m+2,2)}(R) + (k-2) m R
+// (Theta = minimum edge boundary over R vertices) for R <= limit, using the
+// A(n,2) profile 2(n-1)R - g_n(R) of thm:a2-profile. Disconnected sets are
+// sums of connected ones; A(n,k) is vertex transitive. lambda_h is then the
+// minimum of the right side over R >= h+1, not a shift of lambda_h(A(m+2,2)).
 // Build: g++ -O3 -march=native -std=c++20 scripts/scan_extra_profile.cpp
 //        -o bin/scan_extra_profile
 // Usage: bin/scan_extra_profile n k limit
+//        bin/scan_extra_profile --minima maxm  (where min over R>=h+1 is not at h+1)
 #include <algorithm>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -97,34 +100,37 @@ static std::vector<long> connected_minima(const Graph &g, std::size_t limit) {
     return s.best;
 }
 
-// lambda_h(A(n,2)) from row-filled sets: rows (first letter) are filled in
-// turn, each next word having the most neighbors among those already chosen.
-static std::vector<long> plane(int n) {
-    const Graph g = arrangement(n, 2);
-    const std::size_t half = g.size() / 2;
-    const std::size_t row = static_cast<std::size_t>(n) - 1;
-    std::vector<long> bdry(half + 1, 0), inner(g.size(), 0);
-    std::vector<char> in(g.size(), 0);
-    for (std::size_t r = 1; r <= half; ++r) {
-        const std::size_t first = (r - 1) / row * row;
-        std::size_t pick = first;
-        for (std::size_t v = first; v < first + row; ++v)
-            if (!in[v] && (in[pick] || inner[v] > inner[pick]))
-                pick = v;
-        in[pick] = 1;
-        bdry[r] =
-            bdry[r - 1] + static_cast<long>(g[pick].size()) - 2 * inner[pick];
-        for (std::size_t u : g[pick])
-            ++inner[u];
+// Theta_{A(n,2)}(R) for R < n(n-1).
+static long plane(long n, long R) {
+    const long q = R / (n - 1), t = R % (n - 1);
+    const long g = q * ((n - 1) * (n - 1) + 1) + (n - 2) * q * q + t * t +
+                   (2 * q - 1) * t + 2 * std::min(t, n - 1 - q);
+    return 2 * (n - 1) * R - g;
+}
+
+static void minima(long maxm) {
+    for (long m = 1; m <= maxm; ++m) {
+        const long n = m + 2, half = n * (n - 1) / 2;
+        for (long h = m + 1; h < half; ++h) {
+            long at = h + 1;
+            for (long R = h + 2; R <= half; ++R)
+                if (plane(n, R) < plane(n, at))
+                    at = R;
+            if (at != h + 1) // k = 2; larger k adds (k-2)mR and favors h+1
+                std::printf("m=%ld h=%ld: lambda_h(A(%ld,2))=%ld at R=%ld, "
+                            "Theta(h+1)=%ld\n",
+                            m, h, n, plane(n, at), at, plane(n, h + 1));
+        }
     }
-    for (std::size_t r = half; r-- > 1;)
-        bdry[r] = std::min(bdry[r], bdry[r + 1]);
-    return bdry; // bdry[h+1] = lambda_h
 }
 
 int main(int argc, char **argv) {
+    if (argc == 3 && std::string_view(argv[1]) == "--minima") {
+        minima(std::atol(argv[2]));
+        return 0;
+    }
     if (argc != 4) {
-        std::fprintf(stderr, "usage: %s n k limit\n", argv[0]);
+        std::fprintf(stderr, "usage: %s n k limit | --minima maxm\n", argv[0]);
         return 2;
     }
     const int n = std::atoi(argv[1]), k = std::atoi(argv[2]), m = n - k;
@@ -133,28 +139,23 @@ int main(int argc, char **argv) {
         return 2;
     }
     const Graph g = arrangement(n, k);
+    const std::size_t half = static_cast<std::size_t>((m + 2) * (m + 1) / 2);
     const std::size_t limit =
-        std::min(static_cast<std::size_t>(std::atoi(argv[3])), g.size() / 2);
+        std::min({static_cast<std::size_t>(std::atoi(argv[3])), g.size() / 2,
+                  2 * half - 1});
     const std::vector<long> conn = connected_minima(g, limit);
-    const std::vector<long> two = plane(m + 2);
+    std::vector<long> all(limit + 1, 0);
     int failures = 0;
-    for (std::size_t h = static_cast<std::size_t>(m) + 1;
-         h < limit && h + 1 < two.size(); ++h) {
-        std::vector<long> all(limit + 1, INF);
-        all[0] = 0;
-        for (std::size_t r = h + 1; r <= limit; ++r)
-            for (std::size_t a = h + 1; a <= r; ++a)
-                all[r] = std::min(all[r], conn[a] + all[r - a]);
-        const auto it = std::min_element(
-            all.begin() + static_cast<std::ptrdiff_t>(h) + 1, all.end());
-        const long want = two[h + 1] + static_cast<long>(k - 2) * m *
-                                           static_cast<long>(h + 1);
-        failures += *it != want;
-        std::printf("A(%d,%d) h=%zu sizes<=%zu: min %ld at %td, predicted %ld"
-                    "%s\n",
-                    n, k, h, limit, *it, it - all.begin(), want,
-                    *it == want ? "" : "  MISMATCH");
-        std::fflush(stdout);
+    for (std::size_t R = 1; R <= limit; ++R) {
+        all[R] = conn[R];
+        for (std::size_t a = 1; a < R; ++a)
+            all[R] = std::min(all[R], conn[a] + all[R - a]);
+        const long r = static_cast<long>(R);
+        const long want = plane(m + 2, r) + static_cast<long>(k - 2) * m * r;
+        failures += all[R] != want;
+        std::printf("A(%d,%d) R=%zu: min %ld, predicted %ld%s\n", n, k, R,
+                    all[R], want, all[R] == want ? "" : "  MISMATCH");
     }
+    std::printf("%d mismatches over R <= %zu\n", failures, limit);
     return failures != 0;
 }
