@@ -4,6 +4,7 @@ Y2(k,m) = (2m+2) k m - 2m(m+2).  Checks: (1) the slope bound's split step at R =
 (2) the all-slices-small inequality for 3m <= R, (3) the H/M/L step inequalities.
 Usage: check_two_lines_value.py [mmax] [kmax]
 """
+
 import sys
 
 
