@@ -152,6 +152,22 @@ The threshold here grows like $B^{k/(k-1)}$, which is smaller for large $B$;
 when both apply, the smaller error term should be taken. This corollary is
 machine-checked.
 
+The argument for $M_{\mathrm{lin}}$ also gives a lower bound with linear slack:
+if $m\ge\max\{10,k\}B$, then
+\[
+ \kappa_g(A(m+k,k))\ge(m+1)B-\tfrac12A_kB^2,
+\]
+with $A_k$ as in Theorem~\ref{thm:restricted}. Indeed, let $F$ be a smaller
+$g$-extra cut and take $C$, $R$, $U$ and $X$ as above. The size cap gives
+$R<B^2$, and then $2kR+2X<A_kB^2$ as in the proof of
+Theorem~\ref{thm:restricted}. Since $U\ge\sigma_k(R)\ge B$,
+\[
+ \lvert\bdV C\rvert=(m+1)U-kR-X>(m+1)B-\tfrac12A_kB^2.
+\]
+The error is smaller than $Q_BB$ only for large $B$. The upper bound still
+requires $m\ge(g+1)(k+1)$, which has order $B^{k/(k-1)}$. This lower bound is
+not formalized.
+
 For small $g$ exact values are known without a large-slack hypothesis. Xu, Lin,
 Zhou and Hsieh~\cite{xu2016arrangement} give $(2k-1)m-1$, $(3k-2)m-3$ and
 $(4k-4)m-4$ for $g=1,2,3$, under their respective ranges of $k$ and $m$. The
