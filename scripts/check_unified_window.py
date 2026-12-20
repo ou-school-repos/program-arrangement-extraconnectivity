@@ -47,13 +47,20 @@ def run():
                 for R in range(m + r + 1, 2 * m + 2):
                     add("small", m, r, k, R * k * m - P(m, R) >= Z(k, m, r))
                 # two lines
-                add("2m+2", m, r, k, (2 * m + 2) * k * m - 2 * m * (m + 2) >= Z(k, m, r))
+                add(
+                    "2m+2", m, r, k, (2 * m + 2) * k * m - 2 * m * (m + 2) >= Z(k, m, r)
+                )
                 # linear-slope range 2m+3 <= R <= 2m+r-1
                 for R in range(2 * m + 3, 2 * m + r):
                     add("F", m, r, k, R * k * m - F(m, R) >= Z(k, m, r))
                 # slice sum from R = 2m+r
-                add("slice-sum", m, r, k,
-                    k * (k - 2) * m * (2 * m + r) >= (k - 1) * Z(k, m, r))
+                add(
+                    "slice-sum",
+                    m,
+                    r,
+                    k,
+                    k * (k - 2) * m * (2 * m + r) >= (k - 1) * Z(k, m, r),
+                )
                 # H/M/L: b >= 2 needs 2 Z_{k-1} >= Z_k
                 add("b>=2", m, r, k, 2 * Z(k - 1, m, r) >= Z(k, m, r))
                 # b = 0, a = 1: m N' >= Z_k, N' = (n-1)_{k-1}
@@ -64,26 +71,56 @@ def run():
                     add("b=1 pair", m, r, k, perm(n - 2, k - 1) >= m * (m + 1 + r))
                     add("b=0 two pairs", m, r, k, 2 * perm(n - 2, k - 1) >= Z(k, m, r))
                 else:
-                    add("b=1 two pairs k=3", m, r, k, 2 * (m + 1) * m >= m * (m + 1 + r))
+                    add(
+                        "b=1 two pairs k=3", m, r, k, 2 * (m + 1) * m >= m * (m + 1 + r)
+                    )
                     add("b=0 four pairs k=3", m, r, k, 4 * (m + 1) * m >= Z(3, m, r))
                 # witness: components of the complement large enough
                 add("witness", m, r, k, k * m - 2 >= m + r + 1)
             # r = m, k = 3 family
             if r == m:
                 Np = (m + 2) * (m + 1)
-                add("r=m d>=1", m, r, 3,
-                    (m + 1) * (Np - 2 * m) + 2 * (2 * m + 1) > (m + 3) * Np // 2)
-    for name in sorted(set(list(checks) + ["base q=1", "base q>=2", "light", "small",
-                                           "2m+2", "F", "slice-sum", "b>=2", "a=1",
-                                           "b=1 pair", "b=0 two pairs",
-                                           "b=1 two pairs k=3", "b=0 four pairs k=3",
-                                           "witness", "r=m d>=1"])):
+                add(
+                    "r=m d>=1",
+                    m,
+                    r,
+                    3,
+                    (m + 1) * (Np - 2 * m) + 2 * (2 * m + 1) > (m + 3) * Np // 2,
+                )
+    for name in sorted(
+        set(
+            list(checks)
+            + [
+                "base q=1",
+                "base q>=2",
+                "light",
+                "small",
+                "2m+2",
+                "F",
+                "slice-sum",
+                "b>=2",
+                "a=1",
+                "b=1 pair",
+                "b=0 two pairs",
+                "b=1 two pairs k=3",
+                "b=0 four pairs k=3",
+                "witness",
+                "r=m d>=1",
+            ]
+        )
+    ):
         bad = checks.get(name, [])
         print(f"{name:22s} {'OK' if not bad else 'FAILS ' + str(len(bad))}")
         if bad:
             ms = sorted({(m, r) for m, r, _ in bad})
             ks = sorted({k for _, _, k in bad})
-            print("   (m,r) failing:", ms[:40], "..." if len(ms) > 40 else "", " k:", ks[:8])
+            print(
+                "   (m,r) failing:",
+                ms[:40],
+                "..." if len(ms) > 40 else "",
+                " k:",
+                ks[:8],
+            )
 
 
 if __name__ == "__main__":
