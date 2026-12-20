@@ -1,5 +1,6 @@
 import Arrangement.EdgeSmallProfile
 import Arrangement.EdgeProfile2m3
+import Arrangement.EdgeLinearSlope
 import Arrangement.A2ExtraCuts
 
 /-!
@@ -258,5 +259,57 @@ lemma three_words_param {m k r : ℕ} (hm : 4 ≤ m) (hr : r ≤ m) (hk : 2 ≤ 
     push_cast at h1 h2 hmain ⊢
     linarith
   exact_mod_cast this
+
+/-- The value at `h = 2m+1`: two parallel full lines joined by `m` edges. -/
+def twoLinesValue (k m : ℕ) : ℕ := 2 * (k - 1) * m ^ 2 + (2 * k - 4) * m
+
+/-- Below `3m` words the linear-slope bound proves the two-lines value. -/
+lemma two_lines_value_small {m k : ℕ} (hm : 4 ≤ m) (hk : 3 ≤ k)
+    (S : Finset (ArrVertex (m + k) k)) (hR : 2 * m + 2 ≤ S.card)
+    (hR2 : S.card ≤ 3 * m - 1) :
+    twoLinesValue k m ≤ (edgeBdry S).card := by
+  have hs := Arrangement.EdgeSmall.inner2_slope (m := m) hm S hR2
+  have hdeg := card_edgeBdry_add_inner S
+  rw [show m + k - k = m by omega] at hdeg
+  change (edgeBdry S).card + Arrangement.EdgeSmall.inner2 S = _ at hdeg
+  have h1 : ((edgeBdry S).card : ℤ) + (Arrangement.EdgeSmall.inner2 S : ℤ) =
+      (S.card : ℤ) * (k * m) := by exact_mod_cast hdeg
+  have h3 : Arrangement.EdgeSmall.slopeBound m S.card =
+      2 * m * m + 4 * m + 3 * m * (S.card - 2 * m - 2) := by
+    unfold Arrangement.EdgeSmall.slopeBound
+    split
+    · exfalso
+      omega
+    · rfl
+  have h4 : (Arrangement.EdgeSmall.inner2 S : ℤ) ≤
+      2 * m * m + 4 * m + 3 * m * ((S.card : ℤ) - 2 * m - 2) := by
+    have h0 : (Arrangement.EdgeSmall.inner2 S : ℤ) ≤
+        ((2 * m * m + 4 * m + 3 * m * (S.card - 2 * m - 2) : ℕ) : ℤ) := by
+      rw [← h3]
+      exact_mod_cast hs
+    have hcast : ((2 * m * m + 4 * m + 3 * m * (S.card - 2 * m - 2) : ℕ) : ℤ) =
+        2 * m * m + 4 * m + 3 * m * ((S.card : ℤ) - 2 * m - 2) := by
+      have hsub : ((S.card - 2 * m - 2 : ℕ) : ℤ) = (S.card : ℤ) - 2 * m - 2 := by
+        rw [show S.card - 2 * m - 2 = S.card - (2 * m + 2) by omega]
+        rw [Nat.cast_sub (by omega : 2 * m + 2 ≤ S.card)]
+        push_cast
+        ring
+      push_cast
+      rw [hsub]
+    rwa [hcast] at h0
+  have hR' : (2 * (m : ℤ) + 2) ≤ S.card := by exact_mod_cast hR
+  have hk3 : (3 : ℤ) ≤ k := by exact_mod_cast hk
+  have hmain : ((twoLinesValue k m : ℕ) : ℤ) ≤ (edgeBdry S).card := by
+    have hgoal : ((twoLinesValue k m : ℕ) : ℤ) =
+        2 * ((k : ℤ) - 1) * m ^ 2 + (2 * (k : ℤ) - 4) * m := by
+      unfold twoLinesValue
+      have hk1 : 1 ≤ k := by omega
+      push_cast [Nat.cast_sub hk1, Nat.cast_sub (by omega : 4 ≤ 2 * k)]
+      ring
+    rw [hgoal]
+    nlinarith [h1, h4, hR', hk3,
+      mul_nonneg (by linarith : (0 : ℤ) ≤ (k : ℤ) - 3)
+        (by linarith : (0 : ℤ) ≤ (S.card : ℤ) - 2 * m - 2)]
+  exact_mod_cast hmain
 
 end Arrangement.EdgeConnectivity
