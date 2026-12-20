@@ -58,6 +58,7 @@ lean_lib «Proofs» where
     `Arrangement.FractureDefs,
     `Arrangement.FullLineBoundary,
     `Arrangement.ZeroSlackKappaThree,
+    `Arrangement.ZeroSlackSmall,
     `Arrangement.EdgeSmallProfile,
     `Arrangement.EdgeSecondWindow,
     `Arrangement.EdgeSecondWindowCuts,

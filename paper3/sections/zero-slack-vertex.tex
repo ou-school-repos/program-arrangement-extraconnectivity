@@ -277,7 +277,13 @@ least $4m^2-4-2Q=3m^2-7m-9\ge T$. In every case $\lvert\bdV S\rvert\ge T$, a
 contradiction.
 \end{proof}
 
-For $m\ge10$ the theorem is machine-checked
-(\texttt{restricted\_vertex\_connectivity\_three}). For $2\le m\le9$ it is not;
-Lemma~\ref{lem:full-line} and the profile formulas are. The argument uses $h=m$ to force $q_s\ge2$ when $t\ge m$, so it
+The theorem is machine-checked for every $m\ge2$, as the following
+declaration.
+\begin{center}
+\texttt{restricted\_vertex\_connectivity\_three\_all}
+\end{center}
+For $m\le9$ the Lean
+proof follows the case analysis above, and checks each profile minimum at the
+block ends by evaluating $\lfloor s^2/4\rfloor$ for the few relevant $s$.
+The argument uses $h=m$ to force $q_s\ge2$ when $t\ge m$, so it
 does not treat $2\le h<m$.

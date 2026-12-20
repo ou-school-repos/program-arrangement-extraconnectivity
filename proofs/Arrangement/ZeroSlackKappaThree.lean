@@ -450,17 +450,25 @@ lemma arith {ι : Type*} {m P R B : ℕ} (hm : 10 ≤ m) (T' : Finset ι) (q Φ 
 
 /-! ## Slicing -/
 
-/-- **Zero slack at `k = 3`, `h = m`** for `m ≥ 10`, as a set statement. -/
-theorem zero_slack_boundary {m : ℕ} (hm : 10 ≤ m) (S : Finset (ArrVertex (m + 3) 3))
+/-- The counts that every proof of the bound uses, for a set with no full line. -/
+theorem slice_data {m : ℕ} (hm : 2 ≤ m) (S : Finset (ArrVertex (m + 3) 3))
     (hne : S.Nonempty)
     (hsmall : 2 * S.card + (boundary S).card ≤ Fintype.card (ArrVertex (m + 3) 3))
-    (hdeg : ∀ x ∈ S, m ≤ (S.filter (arr_adjacent x)).card) :
-    2 * m * (m + 1) ≤ (boundary S).card := by
+    (hdeg : ∀ x ∈ S, m ≤ (S.filter (arr_adjacent x)).card)
+    (hfull : ¬ ∃ (p : Fin 3) (w : ArrVertex (m + 3) 3),
+      ∀ v : ArrVertex (m + 3) 3, (∀ r, r ≠ p → v.1 r = w.1 r) → v ∈ S) :
+    ∃ (T' : Finset (Fin (m + 3))) (q Φ : Fin (m + 3) → ℕ) (P : ℕ),
+      ∑ s ∈ T', q s = S.card ∧ T'.Nonempty ∧ T'.card ≤ m + 3 ∧ (∀ s ∈ T', q s ≤ P) ∧
+      (∀ s ∈ T', q s ≤ (m + 2) * (m + 1)) ∧
+      (∀ s ∈ T', m + 2 ≤ q s + min T'.card m) ∧
+      (∀ s ∈ T', boundary_profile (q s) (m + 2) 2 ≤ Φ s) ∧
+      (∀ s ∈ T', q s * m + (m + 1) ≤ Φ s + q s ∨ 2 * (m + 1) ≤ q s + 2 * min T'.card m) ∧
+      (T'.card = 1 → 2 * (m + 1) ≤ S.card + 2) ∧
+      2 * (m + 1) * P ≤ (boundary S).card + (m + 3) * (m + 2) * (m + 1) ∧
+      (m + 1) * P + ∑ s ∈ T', (Φ s + q s - P) ≤ (boundary S).card + S.card ∧
+      ∃ l : ℕ → ℕ, (∀ r, l r ≤ P) ∧ Antitone l ∧ P + ∑ r ∈ Icc 2 m, l r = S.card ∧
+        P + ∑ r ∈ Icc 2 m, boundary_profile (l r) (m + 3) 2 ≤ (boundary S).card := by
   have hhalf : 2 * S.card ≤ Fintype.card (ArrVertex (m + 3) 3) := by omega
-  by_cases hfull : ∃ (p : Fin 3) (w : ArrVertex (m + 3) 3),
-      ∀ v : ArrVertex (m + 3) 3, (∀ r, r ≠ p → v.1 r = w.1 r) → v ∈ S
-  · obtain ⟨p, w, hw⟩ := hfull
-    exact full_line_boundary_coord S hhalf p w hw
   have hn : m + 3 - 2 = m + 1 := by omega
   set q : Fin (m + 3) → ℕ := fun s => (pre (M := m + 2) (K := 2) s S).card with hq
   set Φ : Fin (m + 3) → ℕ := fun s => external_neighbors (pre (M := m + 2) (K := 2) s S) with hΦ
@@ -702,13 +710,113 @@ theorem zero_slack_boundary {m : ℕ} (hm : 10 ≤ m) (S : Finset (ArrVertex (m 
     have h0 : (m + 1) * Pi.card ≤ (boundary S).card + S.card := by omega
     rw [hV] at hsmall
     nlinarith
-  refine arith hm T' q Φ hR hT'ne hTcard (fun s _ => hqP s) hqlo
-    (fun s hs => by have := hqlo s hs; omega) (fun s _ h => ?_) (fun s _ h h' => ?_)
-    (fun s hs => (hclass s hs).imp (fun hc => (hcb s hs hc).2) id) hone hP hmain
-  · have hb : boundary_profile 2 (m + 2) 2 ≤ Φ s := boundary_profile_le _ h
+  refine ⟨T', q, Φ, Pi.card, hR, hT'ne, hTcard, fun s _ => hqP s, fun s _ => hqn s, hqlo,
+    fun s _ => boundary_profile_le _ rfl,
+    fun s hs => (hclass s hs).imp (fun hc => (hcb s hs hc).2) id, hone, hP, hmain, ?_⟩
+  set L := fun r => FullLine.level S r with hL
+  have hmem : ∀ r y, y ∈ L r ↔ r ≤ FullLine.mult S y := by
+    intro r y; simp [hL, FullLine.level]
+  have hL1 : L 1 = Pi := by
+    ext y
+    rw [hmem, hPi, mem_filter]
+    simp only [mem_univ, true_and]
+    omega
+  have hsubPi : ∀ r, 1 ≤ r → L r ⊆ Pi := by
+    intro r hr y hy
+    rw [hmem] at hy
+    exact mem_filter.mpr ⟨mem_univ _, by omega⟩
+  refine ⟨fun r => (L (max r 1)).card, fun r => card_le_card (hsubPi _ (le_max_right _ _)),
+    fun a b hab => card_le_card fun y hy => ?_, ?_, ?_⟩
+  · rw [hmem] at hy ⊢
+    omega
+  -- the level sets partition `S`
+  · have hsum : ∑ r ∈ Icc 1 m, (L r).card = S.card := by
+      have h1 : ∀ y, ((Icc 1 m).filter (fun r => y ∈ L r)).card = FullLine.mult S y := by
+        intro y
+        have h : (Icc 1 m).filter (fun r => y ∈ L r) = Icc 1 (FullLine.mult S y) := by
+          ext r
+          have := hmult y
+          simp only [mem_filter, mem_Icc, hmem]
+          omega
+        rw [h, Nat.card_Icc]
+        omega
+      rw [← FullLine.sum_mult S]
+      simp only [← h1, card_filter]
+      rw [sum_comm]
+      refine sum_congr rfl fun r _ => ?_
+      rw [← card_filter, filter_univ_mem]
+    rcases Nat.lt_or_ge m 1 with h | h
+    · omega
+    rw [← insert_Icc_add_one_left_eq_Icc h, sum_insert (by simp), hL1] at hsum
+    refine Eq.trans ?_ hsum
+    congr 1
+    refine sum_congr rfl fun r hr => ?_
+    change (L (max r 1)).card = (L r).card
+    rw [max_eq_left (by have := (mem_Icc.mp hr).1; omega)]
+  -- each level set is charged to distinct boundary words
+  · set c : ArrVertex (m + 3) 2 → ℕ := fun y =>
+      ((Icc 2 (m + 1)).filter (fun r => y ∈ StarCut.boundary (L r))).card with hc
+    have hchg : ∀ y, c y + (if y ∈ Pi then 1 else 0) ≤ (line y ∩ boundary S).card := by
+      intro y
+      have h0 := FullLine.levels_le_fiber S y
+      rw [hn] at h0
+      split
+      swap
+      · exact h0
+      rename_i hy
+      have hy' := (mem_filter.mp hy).2
+      have h1 := vertical_le S y hy'
+      have h2 : (Icc 2 (m + 1)).filter (fun r => y ∈ StarCut.boundary (L r)) ⊆
+          Icc (FullLine.mult S y + 1) m := by
+        intro r hr
+        obtain ⟨-, hb⟩ := mem_filter.mp hr
+        obtain ⟨-, hyL, x, hx, -⟩ := mem_filter.mp hb
+        rw [hmem] at hyL hx
+        have := hmult x
+        rw [mem_Icc]; omega
+      have h3 := card_le_card h2
+      rw [Nat.card_Icc] at h3
+      have := hmult y
+      simp only [hc]
+      omega
+    have h1 := sum_le_sum (s := univ) fun y _ => hchg y
+    rw [sum_add_distrib, sum_boole, filter_univ_mem, FullLine.sum_fiber_boundary] at h1
+    have h2 : ∑ r ∈ Icc 2 (m + 1), (StarCut.boundary (L r)).card = ∑ y, c y := by
+      simp only [hc, card_filter]
+      rw [sum_comm]
+      refine sum_congr rfl fun r _ => ?_
+      rw [← card_filter, filter_univ_mem]
+    have h3 : ∑ r ∈ Icc 2 m, boundary_profile (L (max r 1)).card (m + 3) 2 ≤
+        ∑ r ∈ Icc 2 (m + 1), (StarCut.boundary (L r)).card := by
+      refine (sum_le_sum fun r hr => ?_).trans
+        (sum_le_sum_of_subset (Icc_subset_Icc_right (by omega)))
+      rw [max_eq_left (by have := (mem_Icc.mp hr).1; omega)]
+      exact boundary_profile_le _ rfl
+    simp only [Nat.cast_id] at h1
+    change Pi.card + ∑ r ∈ Icc 2 m, boundary_profile (L (max r 1)).card (m + 3) 2 ≤
+      (boundary S).card
+    omega
+
+/-- **Zero slack at `k = 3`, `h = m`** for `m ≥ 10`, as a set statement. -/
+theorem zero_slack_boundary {m : ℕ} (hm : 10 ≤ m) (S : Finset (ArrVertex (m + 3) 3))
+    (hne : S.Nonempty)
+    (hsmall : 2 * S.card + (boundary S).card ≤ Fintype.card (ArrVertex (m + 3) 3))
+    (hdeg : ∀ x ∈ S, m ≤ (S.filter (arr_adjacent x)).card) :
+    2 * m * (m + 1) ≤ (boundary S).card := by
+  have hhalf : 2 * S.card ≤ Fintype.card (ArrVertex (m + 3) 3) := by omega
+  by_cases hfull : ∃ (p : Fin 3) (w : ArrVertex (m + 3) 3),
+      ∀ v : ArrVertex (m + 3) 3, (∀ r, r ≠ p → v.1 r = w.1 r) → v ∈ S
+  · obtain ⟨p, w, hw⟩ := hfull
+    exact full_line_boundary_coord S hhalf p w hw
+  obtain ⟨T', q, Φ, P, hR, hT'ne, hTcard, hqP, hqn, hqlo, hprof, hclass, hone, hP, hmain, -⟩ :=
+    slice_data (by omega) S hne hsmall hdeg hfull
+  refine arith hm T' q Φ hR hT'ne hTcard hqP hqlo
+    (fun s hs => by have := hqlo s hs; omega) (fun s hs h => ?_) (fun s hs h h' => ?_)
+    hclass hone hP hmain
+  · have hb := hprof s hs
+    rw [h] at hb
     exact (profile_two_three hm).trans hb
-  · have hb : boundary_profile (q s) (m + 2) 2 ≤ Φ s := boundary_profile_le _ rfl
-    exact (profile_two_large_volume hm h (hqn s) h').trans hb
+  · exact (profile_two_large_volume hm h (hqn s hs) h').trans (hprof s hs)
 
 /-! ## The exact value -/
 
@@ -907,8 +1015,12 @@ lemma line_cut {m : ℕ} (hm : 2 ≤ m) (y : ArrVertex (m + 3) 2) :
     intro h
     exact hjl (a.2 ((hyv a ha j).trans h.symm))
 
-/-- **`κ^(m)(A(m+3,3)) = 2m(m+1)` for `m ≥ 10`.** -/
-theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 10 ≤ m) :
+/-- The set bound gives the exact restricted connectivity. -/
+theorem restricted_vertex_connectivity_of_bound {m : ℕ} (hm : 2 ≤ m)
+    (bound : ∀ X : Finset (ArrVertex (m + 3) 3), X.Nonempty →
+      2 * X.card + (boundary X).card ≤ Fintype.card (ArrVertex (m + 3) 3) →
+      (∀ x ∈ X, m ≤ (X.filter (arr_adjacent x)).card) →
+      2 * m * (m + 1) ≤ (boundary X).card) :
     IsLeast {c | ∃ F : Finset (ArrVertex (m + 3) 3), IsRestrictedVertexCut m F ∧ F.card = c}
       (2 * m * (m + 1)) := by
   have lower : ∀ F : Finset (ArrVertex (m + 3) 3), IsRestrictedVertexCut m F →
@@ -919,7 +1031,7 @@ theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 10 ≤ m) :
         2 * X.card + F.card ≤ Fintype.card (ArrVertex (m + 3) 3) → boundary X ⊆ F →
         (∀ x ∈ X, m ≤ (X.filter (arr_adjacent x)).card) → 2 * m * (m + 1) ≤ F.card :=
       fun X h1 h2 h3 h4 =>
-        (zero_slack_boundary hm X h1 (by have := card_le_card h3; omega) h4).trans
+        (bound X h1 (by have := card_le_card h3; omega) h4).trans
           (card_le_card h3)
     have hdegA : ∀ x ∈ A, m ≤ (A.filter (arr_adjacent x)).card := by
       intro x hx
@@ -966,8 +1078,15 @@ theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 10 ≤ m) :
   have hne : Nonempty (ArrVertex (m + 3) 2) :=
     ⟨⟨fun i => ⟨i.val, by omega⟩, fun a b h => Fin.ext (by simpa using h)⟩⟩
   obtain ⟨y⟩ := hne
-  obtain ⟨hcut, hle⟩ := line_cut (by omega) y
+  obtain ⟨hcut, hle⟩ := line_cut hm y
   exact ⟨⟨_, hcut, le_antisymm hle (lower _ hcut)⟩, fun c ⟨F, hF, hc⟩ => hc ▸ lower F hF⟩
+
+/-- **`κ^(m)(A(m+3,3)) = 2m(m+1)` for `m ≥ 10`.** -/
+theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 10 ≤ m) :
+    IsLeast {c | ∃ F : Finset (ArrVertex (m + 3) 3), IsRestrictedVertexCut m F ∧ F.card = c}
+      (2 * m * (m + 1)) :=
+  restricted_vertex_connectivity_of_bound (by omega) fun X h1 h2 h3 =>
+    zero_slack_boundary hm X h1 h2 h3
 
 end
 
