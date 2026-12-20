@@ -54,11 +54,17 @@ private lemma sigma2_prev_square_lt (r : ℕ) (hr : 0 < r) :
     omega)
   omega
 
+/-- Exterior words in the first two coordinate boundaries whose opposite
+corner is not filled. -/
+private noncomputable def openFirstTwo {d : ℕ}
+    (W : Finset (ArrVertex n (d + 2))) : Finset (ArrVertex n (d + 2)) :=
+  (coord_boundary W 0 ∩ coord_boundary W 1).filter
+    (fun w => ¬ IsSquarePair W (w, (0 : Fin (d + 2)), 1))
+
 /-- Missing cells in a two-dimensional projection rectangle that are not
 closed by a fourth corner. -/
-private noncomputable def openTwoSquares (W : Finset (ArrVertex n 2)) : Finset (ArrVertex n 2) :=
-  (coord_boundary W 0 ∩ coord_boundary W 1).filter
-    (fun w => ¬ IsSquarePair W (w, (0 : Fin 2), 1))
+private noncomputable def openTwoSquares (W : Finset (ArrVertex n 2)) :
+    Finset (ArrVertex n 2) := openFirstTwo W
 
 /-- The 2D fiber estimate behind the deficit-sensitive open-square theorem. -/
 private lemma openTwoSquares_bound (W : Finset (ArrVertex n 2))
@@ -396,6 +402,76 @@ private lemma unbridged_first_two : ∀ (k : ℕ) (W : Finset (ArrVertex n (k + 
         ∑ s : Fin n, (sum_unique_roots (sliceAt W s) - sigma (k + 2) (sliceAt W s).card) :=
       hdec
     omega
+
+/-- An unbridged pair in the first two directions forces positive root excess. -/
+private lemma openFirstTwo_pos_deficit {d : ℕ}
+    (W : Finset (ArrVertex n (d + 2))) (w : ArrVertex n (d + 2))
+    (hw : w ∈ openFirstTwo W) :
+    1 ≤ sum_unique_roots W - sigma (d + 2) W.card := by
+  simp only [openFirstTwo, Finset.mem_filter] at hw
+  rcases hw with ⟨hinter, hnot⟩
+  rcases Finset.mem_inter.mp hinter with ⟨h0, h1⟩
+  have h0' : w ∉ W ∧ ∃ u, u ∈ W ∧ drop_pos w 0 = drop_pos u 0 := by
+    simpa [coord_boundary] using h0
+  have h1' : w ∉ W ∧ ∃ v, v ∈ W ∧ drop_pos w 1 = drop_pos v 1 := by
+    simpa [coord_boundary] using h1
+  obtain ⟨hwW, u, hu, huDrop⟩ := h0'
+  obtain ⟨_, v, hv, hvDrop⟩ := h1'
+  have hne0 : u.val 0 ≠ w.val 0 := by
+    intro heq
+    have heqUW : u = w := by
+      apply Subtype.ext
+      funext r
+      by_cases hr : r = 0
+      · simpa [hr] using heq
+      · have h := congrFun huDrop ⟨r, hr⟩
+        simpa [drop_pos] using h.symm
+    exact hwW (heqUW ▸ hu)
+  have hne1 : v.val 1 ≠ w.val 1 := by
+    intro heq
+    have heqVW : v = w := by
+      apply Subtype.ext
+      funext r
+      by_cases hr : r = 1
+      · simpa [hr] using heq
+      · have h := congrFun hvDrop ⟨r, hr⟩
+        simpa [drop_pos] using h.symm
+    exact hwW (heqVW ▸ hv)
+  have hno : ∀ a ∈ W, ∀ b ∈ W, ∀ z ∈ W,
+      (∀ r, r ≠ 0 → a.val r = w.val r) →
+      (∀ r, r ≠ 1 → b.val r = w.val r) →
+      z.val 0 = a.val 0 → z.val 1 = b.val 1 →
+      (∀ r, r ≠ 0 → r ≠ 1 → z.val r = w.val r) → False := by
+    intro a ha b hb z hz har hbr e0 e1 hzr
+    have ha0 : a.val 0 ≠ w.val 0 := by
+      intro heq
+      have heqaw : a = w := by
+        apply Subtype.ext
+        funext r
+        by_cases hr : r = 0
+        · simpa [hr] using heq
+        · exact har r hr
+      exact hwW (heqaw ▸ ha)
+    have hb1 : b.val 1 ≠ w.val 1 := by
+      intro heq
+      have heqbw : b = w := by
+        apply Subtype.ext
+        funext r
+        by_cases hr : r = 1
+        · simpa [hr] using heq
+        · exact hbr r hr
+      exact hwW (heqbw ▸ hb)
+    exact hnot ⟨Fin.zero_lt_one, hwW, a, ha, b, hb, z, hz,
+      ha0, har, hb1, hbr, e0, e1, hzr⟩
+  have hstrict := unbridged_first_two d W w u v hwW hu hv
+    (fun r hr => by
+      have h := congrFun huDrop ⟨r, hr⟩
+      simpa [drop_pos] using h.symm)
+    (fun r hr => by
+      have h := congrFun hvDrop ⟨r, hr⟩
+      simpa [drop_pos] using h.symm)
+    hno
+  omega
 
 /-- **Minimum root excess bridges every square.** If `U(S) = σ_k(|S|)`, any two
 active directions at an exterior word are joined by a filled square. -/
