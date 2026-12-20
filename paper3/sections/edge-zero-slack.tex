@@ -653,8 +653,13 @@ slices absorb $\sum_{s\ne s_0}q_s$, and the first cross estimate at $s_0$ gives
 \[
  |\bdE S|\ge (N'-q_{s_0})m+mq_{s_0}=mN'\ge Z_k,
 \]
-the last step because $N'\ge(m+2)(m+1)$ and
-$m((m+1)(k-1)+4k)\le m(n-1)(n-2)$ (checked on the polynomial). If $a\ge2$, then
+the last step because $N'$ is a product of $k-1\ge2$ factors, the two largest
+being $n-1$ and $n-2$, so $N'\ge(m+k-1)(m+k-2)$, while $Z_k<m\bigl((m+1)(k-1)+4k\bigr)$.
+The difference of the two brackets is
+\[
+ (m+k-1)(m+k-2)-(m+1)(k-1)-4k=m^2+(k-2)m+k^2-8k+3,
+\]
+which increases with $m$ and at $m=4$ equals $(k-2)^2+7>0$. If $a\ge2$, then
 also $d\ge2$. For $k\ge4$ two disjoint heavy--light pairs add $2(n-2)_{k-1}\ge Z_k$.
 For $k=3$ take heavy slices $x,y$ and light slices $z,w$ and the four pairs
 $\{x,y\}\times\{z,w\}$, in which every slice occurs twice ($c=2$); they add
