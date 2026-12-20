@@ -53,12 +53,12 @@ static void inequalities() {
         }
 }
 
-struct ArrangementGraph {
+struct NextWindowGraph {
     int size = 0;
     std::vector<std::vector<int>> adj;
 };
 
-static ArrangementGraph arrangement(int n, int k) {
+static NextWindowGraph arrangement(int n, int k) {
     std::vector<std::vector<int>> words{{}};
     for (int p = 0; p < k; ++p) {
         std::vector<std::vector<int>> next;
@@ -70,7 +70,7 @@ static ArrangementGraph arrangement(int n, int k) {
                 }
         words.swap(next);
     }
-    ArrangementGraph g{(int)words.size(), {}};
+    NextWindowGraph g{(int)words.size(), {}};
     g.adj.resize(g.size);
     for (int i = 0; i < g.size; ++i)
         for (int j = 0; j < g.size; ++j) {
@@ -85,7 +85,7 @@ static ArrangementGraph arrangement(int n, int k) {
 
 // Minimum boundary over connected sets of each size <= limit containing vertex
 // 0 (A(n,k) is vertex transitive). Each set is generated exactly once.
-static std::vector<int> connected_minima(const ArrangementGraph &g, int limit) {
+static std::vector<int> connected_minima(const NextWindowGraph &g, int limit) {
     std::vector<int> best(limit + 1, 1 << 30), inner(g.size, 0);
     std::vector<char> in(g.size, 0), seen(g.size, 0);
     int deg = (int)g.adj[0].size();
@@ -123,7 +123,7 @@ static std::vector<int> connected_minima(const ArrangementGraph &g, int limit) {
 
 // Lower bound over all sets (disconnected ones split into components).
 static void exact(int n, int k, int limit) {
-    ArrangementGraph g = arrangement(n, k);
+    NextWindowGraph g = arrangement(n, k);
     int m = n - k;
     limit = std::min(limit, g.size / 2);
     std::vector<int> conn = connected_minima(g, limit), all = conn;
