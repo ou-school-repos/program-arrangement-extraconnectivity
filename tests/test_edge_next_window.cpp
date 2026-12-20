@@ -8,7 +8,7 @@
 #include <cstdlib>
 #include <vector>
 
-using ll = __int128;
+__extension__ using ll = __int128;
 static int failures = 0;
 
 static void need(bool ok, const char *what, int k, int m) {

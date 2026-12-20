@@ -195,8 +195,9 @@ its minimum is at an endpoint; the first endpoint has value $Z_2$, and the
 later full-row endpoints have value $r m(m+2-r)\ge2m^2\ge Z_2$.
 For $k=3,m=1$, the graph is 3-regular of girth 6. For $R=3,4,5,6$, the
 induced edge counts are at most $2,3,4,6$, respectively, giving boundary at
-least $5,6,7,6$. For $7\le R\le12$, the Laplacian gap 1 gives
-$|\bdE S|\ge R(24-R)/24\ge5=Z_3$.
+least $5,6,7,6$. For $7\le R\le12$, the Laplacian gap is $m=1$
+\cite[Theorem~10]{chen2013cyclic}, so
+$|\bdE S|\ge\lceil R(24-R)/24\rceil\ge5=Z_3$.
 
 We induct on $k$ for the remaining cases, namely $k=3,m\ge2$ and
 $k\ge4,m\ge1$. Put $n=k+m$ and let $q$ be the largest size of a slice in
@@ -285,6 +286,10 @@ by $m+k-1$ at each step, while $Z_k$ increases by $m(m+2)$; hence this
 inequality persists: the increase in the left side is
 $2(n-2)_{k-1}(m+k-2)>m(m+2)$. For $k=3,m\ge2$, $a+d=m+3\ge5$, so one class has
 at least three slices. Three pairs with maximum slice multiplicity two give
-at least $Z_2+3m(m+1)>Z_3$. This exhausts the cases, proving the lower
+at least $3m(m+1)>Z_3$, since
+$3m(m+1)-Z_3=(m-1)^2+1>0$. This exhausts the cases, proving the lower
 bound and the theorem.
 \end{proof}
+
+Theorem~\ref{thm:first-post-clique} is machine-checked, as
+\texttt{next\_extra\_edge\_connectivity}.

@@ -237,7 +237,9 @@ For `k = 3, m ≥ 2`, `m(N'−m−1) = m(m+1)²` and `m(m+1)² − T(3,m) = m³�
 maximum slice multiplicity 2. The shared slice has boundary at least
 `m·defect ≥ 2·defect`, so
 
-    |∂_E S| ≥ T(2,m) + 3M_0 = 4m²+6m−2 > T(3,m) = 2m²+5m−2.
+    |∂_E S| ≥ 3M_0 = 3m(m+1) > T(3,m) = 2m²+5m−2,
+
+since `3m(m+1) - T(3,m) = (m-1)^2 + 1 > 0`.
 
 **6. `b = 0, a = 0`.** This case cannot occur. The slice coordinate was chosen
 to attain `q ≥ m+2`, so that coordinate has a slice of size at least `m+2`,
