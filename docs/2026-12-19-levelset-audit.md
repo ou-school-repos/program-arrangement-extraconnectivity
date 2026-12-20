@@ -45,11 +45,11 @@ follows:
 
 Numerical check on the tight families (exact `Φ` by enumeration):
 
-| Set                           | `Φ` at ` | L_t | `, `t≥2` | `sum (m+1-M)` | RHS | `   | ∂_V S | `   |
-| ----------------------------- | -------- | --: | -------: | ------------: | --- | --- | ----- | --- |
-| 4-cycle in `A(5,3)`           | 0        |   8 |        8 |            12 |
-| 3-cube in `A(6,3)`            | 12       |   8 |       20 |            24 |
-| fiber clique, `h=2`, `A(6,3)` | 8+8      |   1 |       17 |            19 |
+| Set                         | `Φ` at sizes `t≥2` | `sum (m+1-M)` | RHS | E = `∂_V S` |
+| --------------------------- | -----------------: | ------------: | --: | --------: |
+| 4-cycle in `A(5,3)`         |                  0 |             8 |   8 |        12 |
+| 3-cube in `A(6,3)`          |                 12 |             8 |  20 |        24 |
+| fiber clique, `h=2`, `A(6,3)` |                8+8 |             1 |  17 |        19 |
 
 Caveat: the inequality has slack on the ties and alone does not reach the target
 there (`20 < 24` on the 3-cube), so it has to be combined with the exact slice
