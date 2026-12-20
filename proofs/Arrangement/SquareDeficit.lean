@@ -61,6 +61,12 @@ private noncomputable def openFirstTwo {d : ℕ}
   (coord_boundary W 0 ∩ coord_boundary W 1).filter
     (fun w => ¬ IsSquarePair W (w, (0 : Fin (d + 2)), 1))
 
+/-- Open squares in a specified ordered pair of coordinates. -/
+private noncomputable def openPairAt {k : ℕ} (W : Finset (ArrVertex n k))
+    (p q : Fin k) : Finset (ArrVertex n k) :=
+  (coord_boundary W p ∩ coord_boundary W q).filter
+    (fun w => ¬ IsSquarePair W (w, (p, q)))
+
 /-- Missing cells in a two-dimensional projection rectangle that are not
 closed by a fourth corner. -/
 private noncomputable def openTwoSquares (W : Finset (ArrVertex n 2)) :
@@ -670,6 +676,263 @@ private lemma openFirstTwo_bound {d : ℕ} (W : Finset (ArrVertex n (d + 2))) :
               simpa using hsum
       · have hE : W = ∅ := Finset.not_nonempty_iff_eq_empty.mp hW
         simp [hE, openFirstTwo, coord_boundary, sum_unique_roots, unique_roots, sigma]
+
+/-- A filled square is invariant under a permutation of the coordinate names. -/
+private lemma isSquarePair_perm {k : ℕ} (e : Fin k ≃ Fin k)
+    (W : Finset (ArrVertex n k)) (w : ArrVertex n k) (p q : Fin k)
+    (hpq : p < q) (hepq : e p < e q) :
+    IsSquarePair (W.map (permEmb e)) (permEmb e w, (p, q)) ↔
+      IsSquarePair W (w, (e p, e q)) := by
+  have val : ∀ (x : ArrVertex n k) (r : Fin k),
+      (permEmb e x).val r = x.val (e r) := fun _ _ => rfl
+  constructor
+  · rintro ⟨_, hw, u, hu, v, hv, z, hz, hup, huoff, hvq, hvoff, hzp, hzq, hzoff⟩
+    obtain ⟨u', hu', rfl⟩ := Finset.mem_map.mp hu
+    obtain ⟨v', hv', rfl⟩ := Finset.mem_map.mp hv
+    obtain ⟨z', hz', rfl⟩ := Finset.mem_map.mp hz
+    have hw' : w ∉ W := by
+      intro h
+      apply hw
+      exact Finset.mem_map_of_mem _ h
+    have huoff' : ∀ r, r ≠ e p → u'.val r = w.val r := by
+      intro r hr
+      have hne : e.symm r ≠ p := by
+        intro h
+        apply hr
+        rw [← h, e.apply_symm_apply]
+      have h := huoff (e.symm r) hne
+      simpa [val] using h
+    have hvoff' : ∀ r, r ≠ e q → v'.val r = w.val r := by
+      intro r hr
+      have hne : e.symm r ≠ q := by
+        intro h
+        apply hr
+        rw [← h, e.apply_symm_apply]
+      have h := hvoff (e.symm r) hne
+      simpa [val] using h
+    have hzoff' : ∀ r, r ≠ e p → r ≠ e q → z'.val r = w.val r := by
+      intro r hrp hrq
+      have hnep : e.symm r ≠ p := by
+        intro h
+        apply hrp
+        rw [← h, e.apply_symm_apply]
+      have hneq : e.symm r ≠ q := by
+        intro h
+        apply hrq
+        rw [← h, e.apply_symm_apply]
+      have h := hzoff (e.symm r) hnep hneq
+      simpa [val] using h
+    refine ⟨hepq, hw', u', hu', v', hv', z', hz', ?_, huoff', ?_, hvoff', ?_, ?_, hzoff'⟩
+    · simpa [val] using hup
+    · simpa [val] using hvq
+    · simpa [val] using hzp
+    · simpa [val] using hzq
+  · rintro ⟨_, hw, u, hu, v, hv, z, hz, hup, huoff, hvq, hvoff, hzp, hzq, hzoff⟩
+    have hw' : permEmb e w ∉ W.map (permEmb e) := by
+      intro h
+      obtain ⟨w', hw', heq⟩ := Finset.mem_map.mp h
+      have hsame : w' = w := (permEmb e).injective heq
+      subst w'
+      exact hw hw'
+    have hu' : permEmb e u ∈ W.map (permEmb e) := Finset.mem_map_of_mem _ hu
+    have hv' : permEmb e v ∈ W.map (permEmb e) := Finset.mem_map_of_mem _ hv
+    have hz' : permEmb e z ∈ W.map (permEmb e) := Finset.mem_map_of_mem _ hz
+    have huoff' : ∀ r, r ≠ p → (permEmb e u).val r = (permEmb e w).val r := by
+      intro r hr
+      have hr' : e r ≠ e p := fun h => hr (e.injective h)
+      simpa [val] using huoff (e r) hr'
+    have hvoff' : ∀ r, r ≠ q → (permEmb e v).val r = (permEmb e w).val r := by
+      intro r hr
+      have hr' : e r ≠ e q := fun h => hr (e.injective h)
+      simpa [val] using hvoff (e r) hr'
+    have hzoff' : ∀ r, r ≠ p → r ≠ q →
+        (permEmb e z).val r = (permEmb e w).val r := by
+      intro r hrp hrq
+      have hrp' : e r ≠ e p := fun h => hrp (e.injective h)
+      have hrq' : e r ≠ e q := fun h => hrq (e.injective h)
+      simpa [val] using hzoff (e r) hrp' hrq'
+    refine ⟨hpq, hw', permEmb e u, hu', permEmb e v, hv', permEmb e z, hz', ?_, huoff', ?_, hvoff', ?_, ?_, hzoff'⟩
+    · simpa [val] using hup
+    · simpa [val] using hvq
+    · simpa [val] using hzp
+    · simpa [val] using hzq
+
+private lemma openFirstTwo_perm {d : ℕ} (e : Fin (d + 2) ≃ Fin (d + 2))
+    (W : Finset (ArrVertex n (d + 2)))
+    (he : e (0 : Fin (d + 2)) < e 1) :
+    openFirstTwo (W.map (permEmb e)) =
+      (openPairAt W (e 0) (e 1)).map (permEmb e) := by
+  have hbase : coord_boundary (W.map (permEmb e)) (0 : Fin (d + 2)) ∩
+      coord_boundary (W.map (permEmb e)) 1 =
+      (coord_boundary W (e 0) ∩ coord_boundary W (e 1)).map (permEmb e) := by
+    rw [coord_boundary_perm, coord_boundary_perm, ← Finset.map_inter]
+  unfold openFirstTwo openPairAt
+  rw [hbase]
+  ext x
+  constructor
+  · intro hx
+    rcases Finset.mem_filter.mp hx with ⟨hxbase, hno⟩
+    obtain ⟨w, hwbase, rfl⟩ := Finset.mem_map.mp hxbase
+    have hno' : ¬ IsSquarePair W (w, (e 0, e 1)) := by
+      intro hsq
+      apply hno
+      exact (isSquarePair_perm e W w (0 : Fin (d + 2)) 1 Fin.zero_lt_one he).2 hsq
+    exact Finset.mem_map.mpr ⟨w, Finset.mem_filter.mpr ⟨hwbase, hno'⟩, rfl⟩
+  · intro hx
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_map.mp hx
+    rcases Finset.mem_filter.mp hw with ⟨hwbase, hno⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_map.mpr ⟨w, hwbase, rfl⟩, ?_⟩
+    intro hsq
+    exact hno ((isSquarePair_perm e W w (0 : Fin (d + 2)) 1 Fin.zero_lt_one he).1 hsq)
+
+/-- The fixed-coordinate estimate holds for every ordered pair of coordinates. -/
+private lemma openPairAt_bound {k : ℕ} (W : Finset (ArrVertex n k))
+    {p q : Fin k} (hpq : p < q) :
+    4 * (openPairAt W p q).card ≤
+      4 * (sigma 2 W.card - 1) * (sum_unique_roots W - sigma k W.card) +
+        (sum_unique_roots W - sigma k W.card) ^ 2 +
+          2 * (sum_unique_roots W - sigma k W.card) := by
+  obtain ⟨d, rfl⟩ : ∃ d, k = d + 2 := by
+    refine ⟨k - 2, ?_⟩
+    have hp := p.isLt
+    have hq := q.isLt
+    have hne : p.val ≠ q.val := fun h => hpq.ne (Fin.ext h)
+    omega
+  let f : Fin (d + 2) ≃ Fin (d + 2) := Equiv.swap 0 p
+  let e : Fin (d + 2) ≃ Fin (d + 2) := f.trans (Equiv.swap (f 1) q)
+  have h01 : (0 : Fin (d + 2)) ≠ 1 := Fin.zero_ne_one
+  have he1 : e 1 = q := by simp [e]
+  have he0 : e 0 = p := by
+    have hf0 : f 0 = p := Equiv.swap_apply_left _ _
+    have hne : p ≠ f 1 := by
+      rw [← hf0]
+      exact fun h => h01 (f.injective h)
+    simp only [e, Equiv.trans_apply, hf0]
+    exact Equiv.swap_apply_of_ne_of_ne hne (ne_of_lt hpq)
+  have he : e (0 : Fin (d + 2)) < e 1 := by rw [he0, he1]; exact hpq
+  have hlocal := openFirstTwo_bound (W.map (permEmb e))
+  rw [openFirstTwo_perm e W he, Finset.card_map, Finset.card_map,
+    sum_unique_roots_perm] at hlocal
+  simpa [he0, he1] using hlocal
+
+private lemma mem_lineDirs_iff_coord_boundary {k : ℕ}
+    (S : Finset (ArrVertex n k)) (w : ArrVertex n k) (hw : w ∉ S)
+    (p : Fin k) : p ∈ lineDirs S w ↔ w ∈ coord_boundary S p := by
+  constructor
+  · intro hp
+    obtain ⟨v, hv⟩ := (Finset.mem_filter.mp hp).2
+    rcases Finset.mem_filter.mp hv with ⟨hvS, hpv, hoff⟩
+    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨hw, v, hvS, funext fun ⟨r, hr⟩ => ?_⟩
+    exact (hoff r hr).symm
+  · intro hw
+    simp only [coord_boundary, Finset.mem_filter, Finset.mem_univ, true_and] at hw
+    obtain ⟨v, hvS, hdrop⟩ := hw.2
+    have hoff : ∀ r, r ≠ p → v.val r = w.val r := by
+      intro r hr
+      have := congrFun hdrop ⟨r, hr⟩
+      exact this.symm
+    have hneq : v.val p ≠ w.val p := by
+      intro heq
+      have hwv : w = v := by
+        apply Subtype.ext
+        funext r
+        by_cases hr : r = p
+        · simpa [hr] using heq.symm
+        · exact (hoff r hr).symm
+      exact hw.1 (hwv ▸ hvS)
+    unfold lineDirs
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨v, ?_⟩
+    simp only [lineNbrs, Finset.mem_filter]
+    exact ⟨hvS, hneq, hoff⟩
+
+/-- The total open-square collision count is bounded by the sum of the
+fixed-coordinate estimates. -/
+theorem openSquare_deficit_bound {n k : ℕ} (S : Finset (ArrVertex n k)) :
+    4 * (∑ w ∈ Finset.univ \ S,
+      ((compMinima (lineDirs S w)
+        (Finset.univ.filter fun pq => IsSquarePair S (w, pq))).card - 1)) ≤
+      Nat.choose k 2 *
+        (4 * (sigma 2 S.card - 1) * (sum_unique_roots S - sigma k S.card) +
+          (sum_unique_roots S - sigma k S.card) ^ 2 +
+          2 * (sum_unique_roots S - sigma k S.card)) := by
+  classical
+  let Pairs : Finset (Fin k × Fin k) :=
+    Finset.univ.filter fun pq => pq.1 < pq.2
+  let B := 4 * (sigma 2 S.card - 1) * (sum_unique_roots S - sigma k S.card) +
+    (sum_unique_roots S - sigma k S.card) ^ 2 +
+      2 * (sum_unique_roots S - sigma k S.card)
+  have hpoint : ∀ w ∈ Finset.univ \ S,
+      (compMinima (lineDirs S w)
+        (Finset.univ.filter fun pq => IsSquarePair S (w, pq))).card - 1 ≤
+        ∑ pq ∈ Pairs, if w ∈ openPairAt S pq.1 pq.2 then 1 else 0 := by
+    intro w hw
+    have hc := compMinima_sub_one_le_unbridged_pairs
+      (lineDirs S w) (Finset.univ.filter fun pq => IsSquarePair S (w, pq))
+    have heq :
+        (Finset.univ.filter fun pq : Fin k × Fin k =>
+          pq.1 < pq.2 ∧ pq.1 ∈ lineDirs S w ∧ pq.2 ∈ lineDirs S w ∧
+            ¬ bridgeAdj (Finset.univ.filter fun pq => IsSquarePair S (w, pq))
+              pq.1 pq.2).card =
+        ∑ pq ∈ Pairs, if w ∈ openPairAt S pq.1 pq.2 then 1 else 0 := by
+      classical
+      rw [Finset.card_filter]
+      simp only [Pairs, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun pq hpq => ?_
+      have hdirp := (mem_lineDirs_iff_coord_boundary S w
+        (Finset.mem_sdiff.mp hw).2 pq.1)
+      have hdirq := (mem_lineDirs_iff_coord_boundary S w
+        (Finset.mem_sdiff.mp hw).2 pq.2)
+      have hnotrev : ¬ IsSquarePair S (w, (pq.2, pq.1)) := by
+        intro h
+        exact (not_lt_of_ge h.1) (Finset.mem_filter.mp hpq).2
+      simp [openPairAt, bridgeAdj, hdirp, hdirq, hnotrev,
+        Finset.mem_filter, Finset.mem_univ]
+    exact hc.trans_eq heq
+  have hsum :
+      (∑ w ∈ Finset.univ \ S,
+        ((compMinima (lineDirs S w)
+          (Finset.univ.filter fun pq => IsSquarePair S (w, pq))).card - 1)) ≤
+        ∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card := by
+    calc
+      _ ≤ ∑ w ∈ Finset.univ \ S,
+          ∑ pq ∈ Pairs, if w ∈ openPairAt S pq.1 pq.2 then 1 else 0 :=
+            Finset.sum_le_sum fun w hw => hpoint w hw
+      _ = ∑ pq ∈ Pairs, ∑ w ∈ Finset.univ \ S,
+          if w ∈ openPairAt S pq.1 pq.2 then 1 else 0 := by
+            simp_rw [Finset.sum_comm]
+      _ = ∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card := by
+            refine Finset.sum_congr rfl fun pq hpq => ?_
+            have hsub : openPairAt S pq.1 pq.2 ⊆ Finset.univ \ S := by
+              intro w hw
+              simp only [openPairAt, Finset.mem_filter, Finset.mem_inter] at hw
+              rcases Finset.mem_filter.mp hw.1.1 with ⟨_, hnotS, _⟩
+              exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hnotS⟩
+            rw [← Finset.sum_filter]
+            simp only [Finset.sum_const_zero, one_smul]
+            rw [Finset.filter_filter]
+            simp [hsub]
+  have hpair :
+      4 * (∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card) ≤
+          Nat.choose k 2 * B := by
+    calc
+      4 * ∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card
+          = ∑ pq ∈ Pairs, 4 * (openPairAt S pq.1 pq.2).card := by
+              simp [Finset.mul_sum]
+      _ ≤ ∑ _pq ∈ Pairs, B := by
+            refine Finset.sum_le_sum fun pq hpq => ?_
+            exact openPairAt_bound S (Finset.mem_filter.mp hpq).2
+      _ = Pairs.card * B := by simp
+    have hpc : Pairs.card = Nat.choose k 2 := by
+      simp [Pairs, Finset.card_filter, Finset.card_Iio]
+    rw [hpc] at hpair
+  calc
+    4 * (∑ w ∈ Finset.univ \ S,
+        ((compMinima (lineDirs S w)
+          (Finset.univ.filter fun pq => IsSquarePair S (w, pq))).card - 1))
+        ≤ 4 * ∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card := Nat.mul_le_mul_left 4 hsum
+    _ ≤ Nat.choose k 2 * B := hpair
 
 /-- **Minimum root excess bridges every square.** If `U(S) = σ_k(|S|)`, any two
 active directions at an exterior word are joined by a filled square. -/
