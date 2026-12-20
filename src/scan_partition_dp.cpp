@@ -214,7 +214,7 @@ int main(int argc, char **argv) {
                         rmax = std::max(rmax, static_cast<long long>(R));
                     }
                 }
-                if (verbose && h == m && minAtP < T)
+                if (verbose && minAtP < T)
                     std::printf("    P=%d: min phi=%lld at R=%d\n", P, minAtP,
                                 minRAtP);
                 if (targets.empty())
@@ -270,17 +270,14 @@ int main(int argc, char **argv) {
                     const std::size_t ri = static_cast<std::size_t>(R);
                     const long long lv = levelBound(P, R);
                     const bool survives = bad[ri] && lv < T;
-                    if (verbose && h == m)
+                    if (verbose)
                         std::printf("    P=%d R=%d: min_t phi=%lld at t=%d, "
                                     "level=%lld, %s\n",
                                     P, R, bestT[ri] < 0 ? -1LL : bestPhi[ri],
                                     bestT[ri], lv,
                                     survives ? "survives" : "closed");
-                    if (survives) {
+                    if (survives)
                         ++surviving;
-                        if (verbose && h != m)
-                            std::printf("    survives: P=%d R=%d\n", P, R);
-                    }
                 }
             }
             std::printf("  h=%d T=%lld: min phi=%lld at P=%d R=%d | failing "
