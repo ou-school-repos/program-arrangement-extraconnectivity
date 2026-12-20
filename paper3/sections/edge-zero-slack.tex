@@ -607,12 +607,12 @@ since $R\le|V|/2$, $a\le n-2$. We use four facts.
  complement in the slice graph).
 \item A middle slice has internal boundary at least $Z_{k-1}$ by induction, applied
  to the slice or to its complement.
-\item (First cross estimate.) For every slice $t$ the edges leaving $S$ across slices
- number at least $mq_t-\sum_{s\ne t}q_s$.
-\item (Pair estimate.) If $H_0$ is a set of heavy and $L_0$ a set of light slices and
- $P\subseteq H_0\times L_0$ is a set of pairs in which every slice occurs in at most
- $c$ pairs, then $|\bdE S|$ exceeds the total internal boundary of the middle slices
- by at least $|P|\,(n-2)_{k-1}$, provided $c\le(k-2)m$. (A pair
+\item (First cross estimate.) For every slice $t$ the boundary edges of $S$ whose
+ ends lie in different slices (different first coordinate) number at least
+ $mq_t-\sum_{s\ne t}q_s$.
+\item (Pair estimate.) If $P$ is a set of pairs (heavy slice, light slice) in which every slice occurs in at most
+ $c$ pairs, then $|\bdE S|$ exceeds the total internal boundary of any set of slices
+ outside $P$ (we use the middle slices, or none) by at least $|P|\,(n-2)_{k-1}$, provided $c\le(k-2)m$. (A pair
  contributes a matching of $(n-2)_{k-1}$ cross edges, and a slice in $c$ pairs
  recovers what the matching costs from its own internal boundary.)
 \end{itemize}
