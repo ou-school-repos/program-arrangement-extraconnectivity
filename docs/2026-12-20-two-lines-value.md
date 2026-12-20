@@ -36,8 +36,8 @@ For k = 2 two rows. The outside is connected and larger than 2m+2.
     light slice exists and one pair adds (m+1)m >= 2m.
   - b = 1: no heavy: cross adds m q_t >= 2m(m+1). Heavy present: j = 0 two pairs
     give 2(m+1)m; j >= 1 one pair gives >= (m+2)(m+1)m >= 2m(m+1).
-  - b = 0: one heavy slice: |bdry| >= mN' - m >= Y(k) since N' - 2(j+2)m - 2j >=
-    m^2 - m + j^2 + j + 2. Two heavy, two light: j = 0 four pairs 4(m+1)m >=
+  - b = 0: one heavy slice: |bdry| >= mN' - m >= Y(k) since N' - 2(j+2)m - 2j - 3 >=
+    m^2 - m + j^2 + j - 1. Two heavy, two light: j = 0 four pairs 4(m+1)m >=
     Y(3); j >= 1 two pairs 2(m+j+1)(m+1)m >= Y(j+3).
 
 ## Slope lemma through R = 3m (R = 2m+1+s, 2 <= s <= m-1, F(R) = 2m^2+(3s+1)m)
