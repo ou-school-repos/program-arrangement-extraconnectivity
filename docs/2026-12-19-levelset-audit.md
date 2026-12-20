@@ -59,13 +59,13 @@ at volume 148 and is invisible to size-capped scans.
 
 ## Full-line case, `k = 3` (formalized)
 
-`Claims.full_line_boundary` (`FullLineBoundary.lean`): if `S` has at most half of
-`A(m+3,3)` and contains every word over one two-letter prefix, then
+`Claims.full_line_boundary` (`FullLineBoundary.lean`): if `S` has at most half
+of `A(m+3,3)` and contains every word over one two-letter prefix, then
 `|dS| >= 2m(m+1)`, the target at `h = m`. The proof uses the level-set bound and
 `kappa(A(m+3,2)) = 2(m+1)`; one level set with its boundary covering everything
 is handled by the projection bound `(m+1)P - R`.
 
-The same argument for general `k >= 3` would need `kappa(A(n,k)) = k(n-k)`.
-The repo only has `connected_of_faults_lt_slack` (fewer than `n-k` faults), so
-the general case is not proved here. The statement is for the last coordinate;
-the other coordinates follow by symmetry, which is not formalized.
+The same argument for general `k >= 3` would need `kappa(A(n,k)) = k(n-k)`. The
+repo only has `connected_of_faults_lt_slack` (fewer than `n-k` faults), so the
+general case is not proved here. The statement is for the last coordinate; the
+other coordinates follow by symmetry, which is not formalized.

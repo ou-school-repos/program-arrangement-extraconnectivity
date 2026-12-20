@@ -115,7 +115,7 @@ struct LevelScan {
     // per slicing direction, by cmax: exact closes, level only, neither
     std::array<std::array<long, 6>, 16> byCmax{};
     long noLinePhiMissed = 0; // no full line in any direction and phi < T
-    long phiMismatch = 0; // closed form against enumeration
+    long phiMismatch = 0;     // closed form against enumeration
 
     LevelScan(int m_, int h_, int limit_, bool usePhi_)
         : m(m_), n(m_ + 3), h(h_), limit(limit_),
