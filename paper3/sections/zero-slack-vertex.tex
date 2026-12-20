@@ -3,7 +3,7 @@
 
 At $k=3$ no slack beyond $m\ge h$ is needed at the endpoint $h=m$.
 
-\begin{theorem}[computer-assisted for $2\le m\le4$]
+\begin{theorem}
 \label{thm:zero-slack-vertex}
 For $m\ge2$, $\kappa^{(m)}(A(m+3,3))=2m(m+1)$.
 \end{theorem}
@@ -80,22 +80,57 @@ most $P-q_s$ lie over $\Pi$. Therefore
 A word of $Q_s$ has at most $\min\{t,m\}-1$ neighbors in other slices, so $Q_s$
 has minimum degree at least $h'=m+1-\min\{t,m\}\ge1$, and $q_s\ge h'+1\ge2$.
 
-\subsection*{Small \texorpdfstring{$m$}{m}}
+\subsection*{The cases \texorpdfstring{$m=2,3,4$}{m = 2, 3, 4}}
 
-For $2\le m\le4$ we check every admissible $(P,R)$ by computer. Here
-$2m\le R\le\lvert V\rvert/2$, $P\le R\le mP$, $t\le m+3$ and
-$q_s\le\min\{P,(m+2)(m+1)\}$. The program minimizes the right side of
-\eqref{eq:slice-max} over all such slice sizes. Where that minimum is below $T$,
-it uses two further conditions. First, by Lemma~\ref{lem:level-set} and
-$M(y)\le m$,
-\[
- \lvert\bdV S\rvert\ge P+\min\sum_{r=2}^{m}\Phi_{m+3,2}(l_r),
-\]
-the minimum over $0\le l_r\le P$ with sum $R-P$. Second, a slice has minimum
-degree at least $d=\max\{0,m-\min\{t-1,m+1\}\}$, so it is a line clique or has
-at least $2d$ words; a slice with $q_s<2d$ therefore has $d+1\le q_s\le m+1$ and
-boundary $q_s(m-1)+m+1$. No pair $(P,R)$ survives both conditions. The program
-is \path{src/scan_partition_dp.cpp}, run as \texttt{bin/scan\_partition\_dp 4}.
+Suppose $\lvert\bdV S\rvert<T$. For large $P$ we use the level sets. Since
+$c\le m$, we have $M(y)\le m$ and $L_{m+1}$ is empty, so
+Lemma~\ref{lem:level-set} gives
+\begin{equation}\label{eq:level}
+ \lvert\bdV S\rvert\ge P+\sum_{r=2}^{m}\Phi_{m+3,2}(\lvert L_r\rvert),
+ \qquad\sum_{r=2}^{m}\lvert L_r\rvert=R-P,\quad\lvert L_r\rvert\le P,
+\end{equation}
+and $R-P\ge mP-T+1$ because $(m+1)P-R\le\lvert\bdV S\rvert$. For small $P$ we
+use the slices. In both ranges the profile values are read from the exact
+formula.
+
+\emph{$m=2$, $T=12$.} Here $2P-11\le R-P\le P$, so $P\le11$. If $P\ge6$ then
+$L_2$ is nonempty and $\Phi_{5,2}\ge6$ on $[1,11]$, so
+\eqref{eq:level} gives $\lvert\bdV S\rvert\ge12$. Let $P\le5$, so every slice
+has $2\le q_s\le5$, where $\Phi(q_s)=5,5,4,5$ for $q_s=2,3,4,5$. If $t=1$, the
+slice is not a clique, so $q_1=P\ge4$ and
+$\lvert\bdV S\rvert\ge2q_1+\Phi(q_1)\ge12$. Let $t\ge2$ and
+$b_s=\min\{q_s,P-\Phi(q_s)\}$, so
+$\lvert\bdV S\rvert\ge3P-\sum_sb_s$ by \eqref{eq:slice-max}. If $P\le3$ then
+$b_s\le P-5$, and $\lvert\bdV S\rvert\ge3P+2(5-P)=P+10\ge12$. If $P=4$ then
+$b_s\le0$. If $P=5$ then $b_s=1$ for $q_s=4$ and $b_s\le0$ otherwise; so
+$\lvert\bdV S\rvert<12$ needs four slices of four words, but $R\le mP=10$.
+
+\emph{$m=3$, $T=24$.} Here $P\le\lfloor(\lvert V\rvert+T-1)/8\rfloor=17$. If
+$P\ge12$ then $R-P\ge3P-23>P$, so $L_2$ and $L_3$ are nonempty and
+$\lvert L_2\rvert\ge7$. Since $\Phi_{6,2}\ge8$ on $[1,17]$ and
+$\Phi_{6,2}\ge11$ on $[7,17]$, \eqref{eq:level} gives
+$\lvert\bdV S\rvert\ge P+19\ge T$. Let $P\le11$. Then $\Phi=\Phi_{5,2}\ge8$ on
+$[2,11]$. If $t=1$, then $q_1\ge6$ and
+$\lvert\bdV S\rvert\ge3q_1+8\ge T$. If $t=2$ and some slice is not a clique,
+then $P\ge4$ and $q_s\ge3$, so \eqref{eq:slice-sum} gives
+$\lvert\bdV S\rvert\ge2P+16\ge T$; if both are cliques, the bound of the proof
+below is $26\ge T$. Let $t\ge3$. If $P\le8$, then
+$\lvert\bdV S\rvert\ge(4-t)P+8t\ge T$, as $t\le6$. If $P\ge9$, then
+$b_s\le P-8$, so $\lvert\bdV S\rvert\ge4P-6(P-8)=48-2P\ge T$.
+
+\emph{$m=4$, $T=40$.} Here $P\le24$. If $P\ge14$ then $R-P\ge4P-39>P$, so
+$L_2$ and $L_3$ are nonempty, and $\lvert L_2\rvert\ge6$ since there are three
+levels. Since $\Phi_{7,2}\ge10$ on $[1,24]$ and $\Phi_{7,2}\ge16$ on $[6,24]$,
+\eqref{eq:level} gives $\lvert\bdV S\rvert\ge P+26\ge T$. Let $P\le13$. Then
+$\Phi=\Phi_{6,2}\ge11$ on $[2,13]$. If $t=1$, then $q_1\ge8$ and
+$\lvert\bdV S\rvert\ge4q_1+11\ge T$. If $t\in\{2,3\}$ and some slice is not a
+clique, then $P\ge2(5-t)$ and \eqref{eq:slice-sum} gives
+$\lvert\bdV S\rvert\ge2(5-t)^2+11t\ge T$; if all are cliques, the bound of the
+proof below is at least $46$. Let $t\ge4$, so $t\le7$. The right side of
+$\lvert\bdV S\rvert\ge(5-t)P+11t$ is linear in $P$ and in $t$, and is at least
+$T$ for $2\le P\le13$.
+
+The program \path{src/scan_partition_dp.cpp} checks these cases independently.
 
 \subsection*{The case \texorpdfstring{$5\le m\le9$}{m from 5 to 9}}
 
@@ -243,6 +278,6 @@ contradiction.
 \end{proof}
 
 For $m\ge10$ the theorem is machine-checked
-(\texttt{restricted\_vertex\_connectivity\_three}). For $5\le m\le9$ it is not;
+(\texttt{restricted\_vertex\_connectivity\_three}). For $2\le m\le9$ it is not;
 Lemma~\ref{lem:full-line} and the profile formulas are. The argument uses $h=m$ to force $q_s\ge2$ when $t\ge m$, so it
 does not treat $2\le h<m$.
