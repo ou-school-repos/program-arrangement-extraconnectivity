@@ -8,10 +8,10 @@ $D=\lfloor 3(k-1)/2\rfloor$ and $\beta=3k-5$, let $q^*$ be the largest $q$ with
 $3q^{k-2}\le2^{k-3}\beta^{k-1}$, set
 \begin{multline*}
  N_k=\max\Bigl\{10\beta,\ \Bigl\lceil\tfrac{q^*(4(k-2)^2+k-1)}{(k-1)(k-3)}\Bigr\rceil,\
- 11D(k-2),\ 8D(k-1),\\
+ 6D(k-2),\\
  \Bigl\lceil\tfrac{4D(k-1)\beta+3}{2k-4}\Bigr\rceil\Bigr\},
 \end{multline*}
-and let $M_k=\max_{4\le j\le k}N_j$. Then $M_4=96$, $M_5=198$ and $M_k=O(k^2)$.
+and let $M_k=\max_{4\le j\le k}N_j$. Then $M_4=95$, $M_5=161$ and $M_k=O(k^2)$.
 
 \begin{theorem}
 \label{thm:all-h}
@@ -133,9 +133,9 @@ and $Q_s$ has minimum degree at least $h+1-\min\{t,m\}$.
 \emph{Slices with minimum degree $h'\ge2$} have $\phi_s\ge T_{k-1}(h')$. This
 is direct for a clique. For other slices it is the induction hypothesis if
 $2q_s+\phi_s\le\nu$. If $2q_s+\phi_s>\nu$ and
-$\phi_s<T_{k-1}(h')\le(k-2)m(m+1)\le\nu/4$, then $q_s>3\nu/8$, and
-Lemma~\ref{lem:all-h-expansion} gives $\phi_s\ge3\nu/(32D)\ge(k-2)m(m+1)$, a
-contradiction.
+$\phi_s<T_{k-1}(h')\le(k-2)m(m+1)\le\nu/4$, then $q_s>3\nu/8$. Also
+$q_s\le P\le3\nu/4$, so Lemma~\ref{lem:all-h-expansion} gives
+$\phi_s\ge3\nu/(16D)\ge(k-2)m(m+1)$, a contradiction.
 
 \emph{$t=1$.} The second display and the previous paragraph give
 $\lvert\bdV S\rvert\ge m\lvert S\rvert+T_{k-1}(h)\ge
@@ -166,8 +166,9 @@ $\lvert\bdV S\rvert\ge(m+1)\phi-(k-1)b$. For $q=2$ this is at least
 $(m+1)((2k-3)m-1)-2(k-1)\ge T_k(m)$. For $3\le q<q_0$ it is at least
 $(m+1)(\beta m-3)-(k-1)q_0\ge T_k(m)$. For $q\ge q_0$ it is at least
 \[
- q\Bigl(\frac{m+1}{4D}-(k-1)\Bigr)\ge\frac{q_0(m+1)}{8D}\ge T_k(m).
+ q\Bigl(\frac{m+1}{4D}-(k-1)\Bigr)\ge\beta m\bigl(m+1-4D(k-1)\bigr)\ge T_k(m),
 \]
+since $(m+1)(2k-4)\ge4D(k-1)\beta$.
 Every case contradicts $\lvert\bdV S\rvert<T_k(h)$.
 \end{proof}
 
