@@ -11,7 +11,7 @@ Let S be a smallest component of an (m+r)-extra cut, m+r+1 <= R = |S| <= |V|/2.
 It suffices to show |bdry S| >= Z_r(k).  Induct on k; k = 2 is section 1.
 
 ## 1. k = 2 (A(m+2,2) profile)
-Write R = q(m+1)+t.  q = 1, t = s - ... i.e. R = m+1+e with r <= e <= m:
+Write R = q(m+1)+t.  For q = 1, R = m+1+e with r <= e <= m:
 excess = (e-r)(2m-1-e-r) >= 0 [e + r <= 2m-1 unless e = r = m, where e-r = 0].
 q >= 2: the profile is >= 2m^2 and 2m^2 - Z_r(2) = (m-r)(m-r-1) >= 0.
 
@@ -79,4 +79,4 @@ the outside has >= km-1 >= m+r+1 words.
 
 ## Scope
 m >= 4 and 1 <= r <= m.  For r = m+1 (h = 2m+1) the extremizer changes to two parallel
-lines (boundary (2m+2)km - 2m(m+2) = 2(k-1)m^2 + (2k-2)m ... ) and Z_{m+1} undershoots.
+lines (boundary (2m+2)km - 2m(m+2)), which beats Z_{m+1}; that value is a separate theorem.
