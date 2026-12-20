@@ -35,7 +35,7 @@ def main(mmax=40, kmax=10):
             for R in range(2 * m + 2, 3 * m + 1):
                 if k * m * R - F(m, R) < Y(m, k):
                     bad.append(("slope", m, k, R))
-            # all slices <= 2m+1: per coordinate at most floor(R/(2m+1)) slices of size 2m+1
+            # all slices <= 2m+1: at most R // (2m+1) slices of size 2m+1 per coordinate
             for R in range(3 * m + 1, 12 * m):
                 c = R // (2 * m + 1)
                 if k * (k - 2) * m * R - k * m * c < (k - 1) * Y(m, k) - 0:
