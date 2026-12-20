@@ -514,7 +514,7 @@ theorem edit_bound_near_equality (V : Finset (ArrVertex n k)) (hnk : k ≤ n)
       min (lineSize V p r - 1) (n - k + 1 - lineSize V p r))
     (hnear : (edgeBoundary V).card ≤ external_neighbors V +
       (n - k + 1) / 2 * d + ε) :
-    midlineDeficit V + (n - k + 1) / 2 *
+    cross_collisions V + midlineDeficit V + (n - k + 1) / 2 *
         ((∑ p : Fin k, ∑ r ∈ rootsAt V p,
           min (lineSize V p r - 1) (n - k + 1 - lineSize V p r)) - d) ≤ ε := by
   have hid := psi_eq_midlineDeficit_add V hnk

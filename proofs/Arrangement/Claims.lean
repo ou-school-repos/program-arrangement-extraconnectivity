@@ -485,7 +485,7 @@ theorem edge_vertex_edit_bound_near_equality {n k : ℕ}
         (n - k + 1 - Arrangement.Incidence.lineSize V p r))
     (hnear : (Arrangement.Incidence.edgeBoundary V).card ≤
       external_neighbors V + (n - k + 1) / 2 * d + ε) :
-    Arrangement.Incidence.midlineDeficit V + (n - k + 1) / 2 *
+    cross_collisions V + Arrangement.Incidence.midlineDeficit V + (n - k + 1) / 2 *
         ((∑ p : Fin k, ∑ r ∈ Arrangement.rootsAt V p,
           min (Arrangement.Incidence.lineSize V p r - 1)
             (n - k + 1 - Arrangement.Incidence.lineSize V p r)) - d) ≤ ε :=
