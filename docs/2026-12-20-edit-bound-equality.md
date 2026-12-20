@@ -1,6 +1,7 @@
 # Equality in the edge--vertex edit bound
 
-**Status (2026-12-20): the reduction is proved; the classification is open.**
+**Status (2026-12-20): classified for `k = 2`, `N >= 3`; open for `k >= 3`.**
+Proof: `prop:a2-equality` in `paper3/sections/stability.tex` (not yet in Lean).
 Computer checks: all of `A(3,2)`, `A(4,2)`, `A(5,2)`, `A(3,3)`, `A(4,3)` with
 `bin/scan_edit_equality`.
 
@@ -35,8 +36,9 @@ L(S) = sum_L min(f_L-1, N-f_L),
 
 the bound is attained exactly when `d(S) = L(S)`.
 
-This is equality in the `Psi` bound. Equality in the edge--vertex theorem is
-stronger: its gap is
+This is equality in the `Psi` bound. The bound
+`floor(N/2) d <= |boundary_E| - |boundary_V|`, without `D_mid`, has the stronger
+equality condition; its slack is
 
 ```text
 X(S) + D_mid(S) + floor(N/2) (L(S) - d(S)),
@@ -99,13 +101,15 @@ has `L(S) = d(S) = 2` but `X(S) > 0`.
 
 ## Exact locus on `A(n,2)`
 
-For `k = 2` and `N >= 3` the following classification is proposed (not proved
-here):
+For `k = 2` and `N >= 3`, the bound without `D_mid` is attained exactly by:
 
 ```text
 empty, all of V, singletons, opposite pairs {(i,j),(j,i)},
 one full line, one-line midpoint cliques of size floor((N+1)/2) or ceil((N+1)/2).
 ```
+
+With `D_mid` on the left, as in `thm:edit-sharp`, every subset of one line is
+allowed; the two lists agree for `N <= 4`.
 
 `bin/scan_edit_equality n 2 --exact-gap` checks it exhaustively: on `A(4,2)` the
 family has `52` sets, the exact locus is the same `52`, and `0` exact sets are
@@ -144,7 +148,6 @@ optimal edit distributes over the lines, not a local one.
 
 ## Open
 
-Characterize `S` with `d(S) = L(S)`, and separately the exact locus
-`X(S) = D_mid(S) = 0, d(S) = L(S)` (and the near-equality version asked for in
-the paper, Section "Questions for the edge--vertex program"). The scans say the
-answer is not any of the simple local conditions above.
+For `k >= 3`, characterize the sets with `d(S) = L(S)` and with exact equality.
+For every `k`, describe the near-equality sets (the paper, Section "Questions
+for the edge--vertex program").
