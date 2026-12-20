@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <numeric>
 #include <random>
 #include <string>
 #include <vector>
@@ -94,10 +95,10 @@ bool connected(const std::vector<std::vector<int>> &nbrs,
 int boundary(const std::vector<std::vector<int>> &nbrs,
              const std::vector<char> &in) {
     int b = 0;
-    for (size_t v = 0; v < nbrs.size(); ++v)
+    for (std::size_t v = 0; v < nbrs.size(); ++v)
         if (in[v])
-            for (int w : nbrs[v])
-                b += !in[w];
+            b = std::accumulate(nbrs[v].begin(), nbrs[v].end(), b,
+                                [&in](int acc, int w) { return acc + !in[w]; });
     return b;
 }
 
@@ -105,9 +106,11 @@ void report(int m, int k, const std::vector<int> &bestAt, int nv) {
     for (int j = 1; j <= 4; ++j) {
         int h = m + j;
         int best = 1 << 30;
-        for (int r = h + 1; r <= nv / 2; ++r)
-            best = std::min(best, bestAt[r]);
-        bool applies = m >= j;  // proved range: j=1: m>=1, j=2: m>=2, ...
+        if (h + 1 <= nv / 2)
+            best = std::accumulate(
+                bestAt.begin() + h + 1, bestAt.begin() + nv / 2 + 1, best,
+                [](int acc, int x) { return std::min(acc, x); });
+        bool applies = m >= j; // proved range: j=1: m>=1, j=2: m>=2, ...
         std::printf("lambda_{m+%d}: computed %d, formula %ld %s%s\n", j, best,
                     formula(m, k, j),
                     best == formula(m, k, j) ? "MATCH" : "DIFFERENT",
@@ -168,35 +171,43 @@ int anneal(int m, int k, long steps, unsigned seed) {
             int cur = boundary(nbrs, in);
             for (long s = 0; s < steps; ++s) {
                 double temp = 3.0 * (1.0 - double(s) / steps) + 0.05;
-                int a = static_cast<int>(rng() % nv), b = static_cast<int>(rng() % nv);
+                int a = static_cast<int>(rng() % nv),
+                    b = static_cast<int>(rng() % nv);
                 if (in[a] == in[b])
                     continue;
-                int delta = 0;
-                for (int w : nbrs[a])
-                    delta += (in[w] == in[a]) ? 1 : -1;
-                for (int w : nbrs[b])
-                    delta += (in[w] == in[b]) ? 1 : -1;
-                delta += 0;  // adjacency of a and b is corrected below
-                bool adjab = std::find(nbrs[a].begin(), nbrs[a].end(), b) != nbrs[a].end();
+                int delta = std::accumulate(
+                    nbrs[a].begin(), nbrs[a].end(), 0, [&](int acc, int w) {
+                        return acc + (in[w] == in[a] ? 1 : -1);
+                    });
+                delta = std::accumulate(
+                    nbrs[b].begin(), nbrs[b].end(), delta, [&](int acc, int w) {
+                        return acc + (in[w] == in[b] ? 1 : -1);
+                    });
+                delta += 0; // adjacency of a and b is corrected below
+                bool adjab = std::find(nbrs[a].begin(), nbrs[a].end(), b) !=
+                             nbrs[a].end();
                 if (adjab)
-                    delta += 2;  // the shared edge stays a boundary edge
+                    delta += 2; // the shared edge stays a boundary edge
                 bool take = delta <= 0 ||
-                            std::exp(-delta / temp) > std::uniform_real_distribution<>(0, 1)(rng);
+                            std::exp(-delta / temp) >
+                                std::uniform_real_distribution<>(0, 1)(rng);
                 if (!take)
                     continue;
                 std::swap(in[a], in[b]);
                 cur += delta;
-                if (cur < bestAt[r] && connected(nbrs, in, 1) && connected(nbrs, in, 0))
+                if (cur < bestAt[r] && connected(nbrs, in, 1) &&
+                    connected(nbrs, in, 0))
                     bestAt[r] = cur;
             }
         }
     }
-    std::printf("A(%d,%d): %d words (annealing, upper bounds only)\n", m + k, k, nv);
+    std::printf("A(%d,%d): %d words (annealing, upper bounds only)\n", m + k, k,
+                nv);
     report(m, k, bestAt, nv);
     return 0;
 }
 
-}  // namespace
+} // namespace
 
 int main(int argc, char **argv) {
     if (argc < 4)
