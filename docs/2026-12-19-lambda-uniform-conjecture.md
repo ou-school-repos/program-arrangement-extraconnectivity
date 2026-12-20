@@ -44,3 +44,20 @@ No scan reaches `m = 4` at the sizes where the two forms differ.
   proof to the per-size statement. The heavy/light inequalities have not been
   rechecked for it.
 - Sizes beyond the range must not give a smaller boundary.
+
+## Proved range: `R <= 2m+1` (2026-12-20)
+
+`EdgeSmallProfile.lean` (`EdgeSmall.inner2_le_profile`) proves, for all `k` and
+`m`, that `R <= 2m+1` words of `A(k+m,k)` span at most as many edges as a full
+line of `m+1` words plus a second partial line:
+`C(R,2)` for `R <= m+1`, else `C(m+1,2) + C(R-m,2)`. It is a direct induction on
+`R` and does not use the slice conjecture or the `A(n,2)` profile.
+
+Consequence (`edgeBdry_ge_post_clique`): for `k >= 3`, `m >= 2`, every set of
+size `m+3 .. 2m+1` has edge boundary at least `T(k,m) + km - 4`. This is **not**
+`lambda_{m+2}`: sizes `2m+2 .. |V|/2` are open, and the cut attaining the value
+is not formalized.
+
+`src/check_slice_superadditivity.cpp` tested a slice-by-slice inequality. Its
+failures from `R = 2m+2` on come from its cross-edge model ignoring distinct
+symbols, so that size is not a real threshold.
