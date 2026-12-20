@@ -139,7 +139,7 @@ int exact(int m, int k) {
             uint32_t notS = ~S;
             int b = 0;
             for (uint32_t t = S; t && b < best; t &= t - 1)
-                b += std::popcount(adj[std::countr_zero(t)] & notS);
+                b += std::popcount(adj[__builtin_ctz(t)] & notS);
             if (b < best) {
                 for (int v = 0; v < nv; ++v)
                     in[v] = (S >> v) & 1;
