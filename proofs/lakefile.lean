@@ -56,6 +56,7 @@ lean_lib «Proofs» where
     `Arrangement.A43ExtraConnectivity,
     `Arrangement.A105HammingCut,
     `Arrangement.FractureDefs,
+    `Arrangement.FullLineBoundary,
     `Arrangement.SliceBasic,
     `Arrangement.FractureArith,
     `Arrangement.HullSliceRecurrence,

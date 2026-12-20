@@ -1,4 +1,5 @@
 import Arrangement.EventualProfile
+import Arrangement.FullLineBoundary
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
 import Arrangement.RootedLayerGraph
@@ -362,6 +363,15 @@ theorem occupied_line_singleton_or_full {n k : ℕ}
       Arrangement.Incidence.lineSize V p r = n - k + 1 :=
   Arrangement.Incidence.occupied_line_singleton_or_full V hnk
     hno hr
+
+/-- **A full line forces the zero-slack boundary (`k = 3`).** A set of at most
+half the vertices of `A(m+3,3)` that contains every word over one two-letter
+prefix has at least `2m(m+1)` boundary vertices. -/
+theorem full_line_boundary {m : ℕ} (S : Finset (ArrVertex (m + 3) 3))
+    (hhalf : 2 * S.card ≤ Fintype.card (ArrVertex (m + 3) 3))
+    (w : ArrVertex (m + 3) 2) (hw : Arrangement.FullLine.line w ⊆ S) :
+    2 * m * (m + 1) ≤ (Arrangement.StarCut.boundary S).card :=
+  Arrangement.FullLine.full_line_boundary S hhalf w hw
 
 /-- Exact full-line plus independent-set decomposition when there are no
 partial occupied lines. -/
