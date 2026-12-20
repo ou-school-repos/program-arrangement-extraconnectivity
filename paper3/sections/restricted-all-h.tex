@@ -1,0 +1,174 @@
+\section{A threshold independent of \texorpdfstring{$h$}{h}}
+\label{sec:all-h}
+
+The thresholds of Theorem~\ref{thm:restricted} grow with $h$, so they never
+reach $h$ close to $m$. Induction on $k$, starting from
+Theorem~\ref{thm:zero-slack-all-h}, removes this dependence. For $k\ge4$ put
+$D=\lfloor 3(k-1)/2\rfloor$ and $\beta=3k-5$, let $q^*$ be the largest $q$ with
+$3q^{k-2}\le2^{k-3}\beta^{k-1}$, set
+\begin{multline*}
+ N_k=\max\Bigl\{10\beta,\ \Bigl\lceil\tfrac{q^*(4(k-2)^2+k-1)}{(k-1)(k-3)}\Bigr\rceil,\
+ 11D(k-2),\ 8D(k-1),\\
+ \Bigl\lceil\tfrac{4D(k-1)\beta+3}{2k-4}\Bigr\rceil\Bigr\},
+\end{multline*}
+and let $M_k=\max_{4\le j\le k}N_j$. Then $M_4=96$, $M_5=198$ and $M_k=O(k^2)$.
+
+\begin{theorem}
+\label{thm:all-h}
+Let $k\ge4$, $m\ge M_k$ and $2\le h\le m$. Then
+\[
+ \kappa^{(h)}(A(m+k,k))=T_k(h):=(h+1)(k-1)m+m-h.
+\]
+\end{theorem}
+
+At $k=4$ the threshold $M_4$ is below that of Theorem~\ref{thm:restricted} for
+every $h\ge2$. For larger $k$ the older threshold stays smaller at small $h$.
+
+The upper bound is the construction in the proof of
+Theorem~\ref{thm:restricted}, which needs only $km-(h+2)\ge h$. For the lower
+bound we show that a nonempty $S\subseteq V=V(A(m+k,k))$ of minimum degree at
+least $h$ with $2\lvert S\rvert+\lvert\bdV S\rvert\le\lvert V\rvert$ has
+$\lvert\bdV S\rvert\ge T_k(h)$. For $k=3$ this holds for all $2\le h\le m$ by
+Theorem~\ref{thm:zero-slack-all-h} and its proof, and we induct on $k$. Note that
+$T_k(h)\le T_k(m)=(k-1)m(m+1)$.
+
+Delete the last coordinate. Let $\Omega=A(m+k,k-1)$, let $c(y)$ count the words
+of $S$ on the line over $y\in\Omega$, let $\Pi=\{c>0\}$ and $P=\lvert\Pi\rvert$.
+The slices $Q_s$, $1\le t\le m+k$ of them nonempty, lie in copies of
+$W=A(m+k-1,k-1)$. Put $q_s=\lvert Q_s\rvert$,
+$\phi_s=\lvert\partial_WQ_s\rvert$ and $\nu=\lvert W\rvert$, so
+$\lvert\Omega\rvert=\nu(m+k)/(m+1)$ and $\lvert V\rvert=(m+1)\lvert\Omega\rvert$.
+
+\begin{lemma}
+\label{lem:all-h-line}
+If $2\lvert S\rvert\le\lvert V\rvert$ and $S$ contains a full line, then
+$\lvert\bdV S\rvert\ge T_k(m)$.
+\end{lemma}
+
+\begin{proof}
+Let $L_r=\{c\ge r\}$ and $M(y)=\max_{x\in N[y]}c(x)$. A line over $y\in\Pi$ has
+$m+1-c(y)$ words of $\bdV S$. Let $y\notin\Pi$ have a neighbor $x$ with
+$c(x)=M(y)$; then $x$ and $y$ differ in one coordinate, and at most one symbol of
+the words of $S$ over $x$ is used by $y$. So the line over $y$ has at least
+$M(y)-1$ words of $\bdV S$. Counting levels as in Lemma~\ref{lem:level-set},
+\[
+ \lvert\bdV S\rvert\ge\sum_{r=2}^{m+1}\lvert\partial_\Omega L_r\rvert,
+\]
+and every $L_r$ here is nonempty. The graph $\Omega$ is connected,
+arc-transitive and $(k-1)(m+1)$-regular, so its connectivity is
+$(k-1)(m+1)$~\cite{watkins1970connectivity}. If each
+$\lvert\partial_\Omega L_r\rvert$ is at least this, the sum is at least $T_k(m)$.
+Otherwise removing some $\partial_\Omega L_r$ leaves $\Omega$ connected, so
+$L_r$ and its boundary cover $\Omega$ and
+$P\ge\lvert L_r\rvert>\lvert\Omega\rvert-(k-1)(m+1)$. Then
+\[
+ \lvert\bdV S\rvert\ge(m+1)P-\lvert S\rvert
+ \ge(m+1)\bigl(\tfrac12\lvert\Omega\rvert-(k-1)(m+1)+1\bigr)\ge T_k(m),
+\]
+because $\lvert\Omega\rvert\ge(m+2)(m+3)(m+k)\ge2(k-1)(2m+1)$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:all-h-expansion}
+For $Q\subseteq V(W)$,
+$\lvert\partial_WQ\rvert\ge\lvert Q\rvert(\nu-\lvert Q\rvert)/(D\nu)$.
+\end{lemma}
+
+\begin{proof}
+Permutations of symbols and of coordinates act transitively on the arcs of $W$.
+Its diameter is at most $D$: to change one word into another, move the
+coordinates along chains of symbol replacements, at one step each, and along
+cycles of length $c\ge2$, at $c+1$ steps each through an unused symbol.
+Take one shortest path for
+each ordered pair of words and average over this group. Each of the $\nu(k-1)m$
+arcs carries at most $\nu D/((k-1)m)$ paths. Every pair in $Q\times(V(W)\setminus
+Q)$ uses an arc leaving $Q$, so there are at least
+$(k-1)m\lvert Q\rvert(\nu-\lvert Q\rvert)/(D\nu)$ such arcs. A word outside $Q$
+receives at most $(k-1)m$ of them.
+\end{proof}
+
+\begin{lemma}
+\label{lem:all-h-profile}
+Let $m\ge N_k$, $Q\subseteq V(W)$, $q=\lvert Q\rvert\le 3\nu/4$ and
+$\phi=\lvert\partial_WQ\rvert$. If $q\ge1$ then $\phi\ge(k-1)m$; if $q\ge2$ then
+$\phi\ge(2k-3)m-1$; and if $q\ge3$ then $\phi\ge\beta m-3$.
+\end{lemma}
+
+\begin{proof}
+Put $d=k-1$. Adjacent words have $m-1$ common neighbors and other pairs at most
+two. So one word has $dm$ boundary words and two have at least $(2d-1)m-1$. By
+inclusion--exclusion three words on one line have $(3d-2)m-2$, the triple
+intersection being $m-2$, and other triples have at least $(3d-2)m-3$, attained
+by a path turning in two directions. Note $3d-2=\beta$.
+
+Let $q_0=4D\beta m$, so $q_0\le\nu/2$. If $q\ge q_0$,
+Lemma~\ref{lem:all-h-expansion} gives $\phi\ge q/(4D)\ge\beta m$. Let $4\le q<q_0$
+and suppose $\phi<\beta m$. Since $m\ge10\beta$, Theorem~\ref{thm:linear-cap} gives
+$q\le q^*$, and $q^*\le m$. A set of $q\ge4$ words has $U\ge4d-4=\beta+(k-3)$ roots. By
+Theorem~\ref{thm:bridge}'s incidence count and
+Proposition~\ref{prop:collision-volume},
+\[
+ \phi\ge U\Bigl(m+1-\tfrac{(d-1)q}{d}\Bigr)-q
+ \ge(4d-4)\Bigl(m+1-\tfrac{(d-1)q}{d}\Bigr)-q\ge(m+1)\beta,
+\]
+since $(m+1)(k-3)\ge q^*\bigl(4(k-2)^2+k-1\bigr)/(k-1)$. This is a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-h}]
+Suppose $\lvert\bdV S\rvert<T_k(h)$. By Lemma~\ref{lem:all-h-line} there is no
+full line. A clique of $r\ge h+1$ words has boundary $(m+1-r)+r(k-1)m\ge
+T_k(h)$, so $S$ is not a clique, $\lvert S\rvert\ge2h$ and $P\ge2$. Also
+$2(m+1)P\le\lvert V\rvert+\lvert\bdV S\rvert$, so
+$P\le\frac12\lvert\Omega\rvert+\frac12(k-1)m\le\frac34\nu$. Hence
+Lemma~\ref{lem:all-h-profile} applies to every slice. As at $k=3$, with
+$b_s=\min\{q_s,P-\phi_s\}$,
+\begin{gather*}
+ \lvert\bdV S\rvert\ge(m+1-t)P+\sum_s\phi_s,\qquad
+ \lvert\bdV S\rvert\ge(m+1)P-\sum_sb_s,\\
+ \lvert\bdV S\rvert\ge(m+1)P-\lvert S\rvert
+   +\sum_s\max\{0,\phi_s-P+q_s\},
+\end{gather*}
+and $Q_s$ has minimum degree at least $h+1-\min\{t,m\}$.
+
+\emph{Slices with minimum degree $h'\ge2$} have $\phi_s\ge T_{k-1}(h')$. This
+is direct for a clique. For other slices it is the induction hypothesis if
+$2q_s+\phi_s\le\nu$. If $2q_s+\phi_s>\nu$ and
+$\phi_s<T_{k-1}(h')\le(k-2)m(m+1)\le\nu/4$, then $q_s>3\nu/8$, and
+Lemma~\ref{lem:all-h-expansion} gives $\phi_s\ge3\nu/(32D)\ge(k-2)m(m+1)$, a
+contradiction.
+
+\emph{$t=1$.} The second display and the previous paragraph give
+$\lvert\bdV S\rvert\ge m\lvert S\rvert+T_{k-1}(h)\ge
+T_k(h)+(h-1)m$.
+
+\emph{$2\le t\le h$.} Put $h'=h+1-t$. Then $\phi_s\ge T_{k-1}(h')$, by the
+paragraph above if $h'\ge2$ and by Lemma~\ref{lem:all-h-profile} if $h'=1$.
+Either every slice is a clique, with $q_s\ge h'+1$, or one is not and
+$q_s\ge2h'$. So $P\ge h'+1$ and
+\[
+ \lvert\bdV S\rvert\ge(m+1-t)(h+2-t)+t\,T_{k-1}(h+1-t).
+\]
+This is concave in $t$, and at $t=2$ and at $t=h$ it equals
+$T_k(h)+(h-1)((k-2)m-2)$.
+
+\emph{$h+1\le t\le m+1$.} Here $\phi_s\ge(k-1)m$, so
+$\lvert\bdV S\rvert\ge2(m+1-t)+(k-1)mt$. This is linear in $t$, equals
+$T_k(h)+(m-h)$ at $t=h+1$, and equals $T_k(m)$ at $t=m+1$.
+
+\emph{$t\ge m+2$.} If $P\le(k-1)m$, then
+$\lvert\bdV S\rvert\ge(m+1-t)P+(k-1)mt\ge T_k(m)$. Let $P>(k-1)m$ and let
+$b=\max_sb_s$, attained at a slice with $q$ words and boundary $\phi$; then
+$\lvert\bdV S\rvert\ge(m+1)P-(m+k)\max\{b,0\}$. If $b\le0$ this exceeds
+$T_k(m)$. If $q=1$, then $h<m$, because slices of $h=m$ have two words; and
+$b\le1$, so $\lvert\bdV S\rvert\ge T_k(m)-(k-1)\ge T_k(h)$. If $q\ge2$ and
+$b>0$, then $P\ge\phi+b$ and $b\le q$, so
+$\lvert\bdV S\rvert\ge(m+1)\phi-(k-1)b$. For $q=2$ this is at least
+$(m+1)((2k-3)m-1)-2(k-1)\ge T_k(m)$. For $3\le q<q_0$ it is at least
+$(m+1)(\beta m-3)-(k-1)q_0\ge T_k(m)$. For $q\ge q_0$ it is at least
+\[
+ q\Bigl(\frac{m+1}{4D}-(k-1)\Bigr)\ge\frac{q_0(m+1)}{8D}\ge T_k(m).
+\]
+Every case contradicts $\lvert\bdV S\rvert<T_k(h)$.
+\end{proof}
+
+Theorem~\ref{thm:all-h} is not machine-checked.
