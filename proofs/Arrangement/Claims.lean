@@ -414,6 +414,31 @@ theorem restricted_vertex_connectivity_exact {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤
   Arrangement.LinearSlack.restricted_vertex_connectivity
     (m := m) j h Q h2 hm hQ hQm
 
+/-- **Linear-slack restricted vertex connectivity.** The exact cut value holds
+once `m` is linear in `B`. -/
+theorem restricted_vertex_connectivity_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
+    (hm : (3 * (j + 3) - 2) * Arrangement.LinearSlack.Ak (j + 3) *
+        ((j + 3) + (j + 2) * h) ≤ 2 * (j + 1) * m) :
+    IsLeast {c : ℕ | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
+      Arrangement.LinearSlack.IsRestrictedVertexCut h F ∧ F.card = c}
+      ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) :=
+  Arrangement.LinearSlack.restricted_vertex_connectivity_linear
+    (m := m) j h h2 hm
+
+/-- **Restricted vertex connectivity at the smaller of the two thresholds.** -/
+theorem restricted_vertex_connectivity_min {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h)
+    (hQ : ∀ q : ℕ, 3 * q ^ (j + 2) ≤
+      2 ^ (j + 1) * ((j + 3) + (j + 2) * h) ^ (j + 3) → q ≤ Q)
+    (hm : (10 * ((j + 3) + (j + 2) * h) ≤ m ∧
+        Q * (4 * j + 9) ≤ m * (j + 1)) ∨
+      (3 * (j + 3) - 2) * Arrangement.LinearSlack.Ak (j + 3) *
+        ((j + 3) + (j + 2) * h) ≤ 2 * (j + 1) * m) :
+    IsLeast {c : ℕ | ∃ F : Finset (ArrVertex (m + j + 3) (j + 3)),
+      Arrangement.LinearSlack.IsRestrictedVertexCut h F ∧ F.card = c}
+      ((m + 1) * ((j + 3) + (j + 2) * h) - (j + 3) * (h + 1)) :=
+  Arrangement.LinearSlack.restricted_vertex_connectivity_min
+    (m := m) j h Q h2 hQ hm
+
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies
 `|∂V| + (n−k+1)·D(V) + X(V) = R·k·(n−k)`. Hence
