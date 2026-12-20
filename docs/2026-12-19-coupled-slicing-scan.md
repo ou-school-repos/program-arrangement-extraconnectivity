@@ -61,3 +61,19 @@ Small-set runs of the new script (`3 3 10`, `4 4 10`) also miss nothing with the
 larger bound.
 
 **Not covered:** `m ≥ 5`, `k ≥ 4`, and every set outside these families.
+
+## Which bound closes each direction, by `c_max`
+
+`c_max` depends on the slicing direction, so these counts are per direction
+(three per set), with no maximizing over directions. "Slice" is the slice bound
+with the true `|∂Q_s|` (the earlier lane notes call it Engine A). That is
+stronger than a size-only `Φ(|Q_s|)`, which is all a proof may be able to use.
+
+- **No direction was left open by both bounds** in any run: large sets for the
+  six `m h` above, and small sets for `3 3 10` and `4 4 10`.
+- **`3 ≤ c_max ≤ h`:** the slice bound alone closed every direction tested
+  (`h = 3`: `c_max = 3`; `h = 4`: `c_max = 3, 4`).
+- **The level-set bound was needed only at `c_max = m+1`:** 3594 directions for
+  `m h = 2 2` and 130 for `3 3`, all on large sets.
+
+The run output lists the full table (`directions with cmax=…`).

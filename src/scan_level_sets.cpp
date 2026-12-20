@@ -9,7 +9,8 @@
 //          (enumeration mode only)
 //   level: sum_{t=2}^{m+1} |dL_t| + sum_{y in Pi} (m+1 - max_{N[y]} c),
 //          L_t = {y : c(y) >= t}
-// A set counts as "missed" by a bound when the bound is below T.
+// A set counts as "missed" by a bound when the bound is below T. The counts by
+// cmax are per slicing direction (three per set), without maximizing over p.
 // Build: make bin/scan_level_sets
 // Usage: bin/scan_level_sets m h limit
 //   limit > 0: every connected set of at most `limit` words containing vertex 0
@@ -97,6 +98,8 @@ struct LevelScan {
     long tight = 0;                   // max(exact, level) equals T
     std::array<long, 2> ruleMissed{}; // exact at largest P / smallest cmax
     std::vector<LevelMiss> tightShapes;
+    // per slicing direction, by cmax: exact closes, level only, neither
+    std::array<std::array<long, 3>, 16> byCmax{};
 
     LevelScan(int m_, int h_, int limit_, bool usePhi_)
         : m(m_), n(m_ + 3), h(h_), limit(limit_),
@@ -204,6 +207,8 @@ struct LevelScan {
                 level += m + 1 - top;
             }
             unsound += exact > boundary || level > boundary;
+            ++byCmax[static_cast<std::size_t>(cmax)]
+                    [exact >= target ? 0U : (level >= target ? 1U : 2U)];
             if (p == 0 || std::max(exact, level) > bound[2])
                 shape = LevelMiss{0, boundary, R, P, r, cmax, set};
             // ties between directions: keep the worse value
@@ -405,6 +410,13 @@ void LevelScan::report() const {
                 std::printf(" %d%d%d", words[v][0], words[v][1], words[v][2]);
         }
         std::printf("\n");
+    }
+    for (std::size_t c = 0; c < byCmax.size(); ++c) {
+        const auto &row = byCmax[c];
+        if (row[0] + row[1] + row[2])
+            std::printf("  directions with cmax=%zu: exact %ld, level only %ld,"
+                        " neither %ld\n",
+                        c, row[0], row[1], row[2]);
     }
     std::printf("  exact bound missed at: largest P %ld, smallest cmax %ld\n",
                 ruleMissed[0], ruleMissed[1]);
