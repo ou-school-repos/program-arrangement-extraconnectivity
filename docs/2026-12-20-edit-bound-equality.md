@@ -1,9 +1,9 @@
 # Equality in the edge--vertex edit bound
 
 **Status (2026-12-20): classified for `k = 2`, `N >= 3`; open for `k >= 3`.**
-Proof: `prop:a2-equality` in `paper3/sections/stability.tex` (not yet in Lean).
-Computer checks: all of `A(3,2)`, `A(4,2)`, `A(5,2)`, `A(3,3)`, `A(4,3)` with
-`bin/scan_edit_equality`.
+Proof: `prop:a2-equality` in `paper3/sections/stability.tex` and
+`proofs/Arrangement/A2Equality.lean`. Computer checks: all of `A(3,2)`,
+`A(4,2)`, `A(5,2)`, `A(3,3)`, `A(4,3)` with `bin/scan_edit_equality`.
 
 ## The reduction
 

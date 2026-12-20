@@ -80,6 +80,7 @@ import Arrangement.EdgeZeroSlackCuts
 import Arrangement.ExtraThreshold
 import Arrangement.ExtraThresholdLinear
 import Arrangement.A2ExtraCuts
+import Arrangement.A2Equality
 import Arrangement.SquareDeficit
 import Arrangement.EdgeNextWindowCuts
 import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -548,6 +549,21 @@ theorem small_set_edge_bound {k m : ℕ} (S : Finset (ArrVertex (m + k) k))
       (Arrangement.EdgeConnectivity.edgeBdry S).card +
         Arrangement.EdgeSmall.profile m S.card :=
   Arrangement.EdgeSmall.card_edgeBdry_add_profile S hS
+
+/-- **Equality in the edit bound on `A(n,2)`**: for `n ≥ 4` the bound is
+attained exactly by the sets in one line, opposite pairs, and the whole graph. -/
+theorem a2_edit_bound_equality {n : ℕ} (hn : 4 ≤ n) (S : Finset (ArrVertex n 2)) :
+    (∀ T I : Finset (ArrVertex n 2),
+      (∀ x ∈ T, ∃ p : Fin 2, root_fiber p
+        (drop_pos x p) ⊆ T) →
+      (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) →
+      (Arrangement.Incidence.edgeBoundary S).card ≤ external_neighbors S +
+        (n - 2 + 1) / 2 * (symmDiff S (T ∪ I)).card +
+          Arrangement.Incidence.midlineDeficit S) ↔
+    (∃ p r, S ⊆ root_fiber p r) ∨
+      (∃ x y : ArrVertex n 2, x.val 0 = y.val 1 ∧ x.val 1 = y.val 0 ∧ S = {x, y}) ∨
+      S = Finset.univ :=
+  Arrangement.Incidence.a2_edit_bound_equality hn S
 
 /-- **The second extra edge connectivity beyond the line**:
 `λ_(m+2)(A(k+m,k)) = (m+1)(k-1)m + 2km - 6` for all `k ≥ 2`, `m ≥ 2`. -/
