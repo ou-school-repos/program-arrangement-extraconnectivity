@@ -878,7 +878,18 @@ theorem openSquare_deficit_bound {n k : ℕ} (S : Finset (ArrVertex n k)) :
         ∑ pq ∈ Pairs, if w ∈ openPairAt S pq.1 pq.2 then 1 else 0 := by
       classical
       rw [Finset.card_filter]
-      simp only [Pairs, Finset.sum_filter]
+      rw [← Finset.sum_filter]
+      have hff : (Finset.univ.filter fun pq : Fin k × Fin k =>
+            pq.1 < pq.2 ∧ pq.1 ∈ lineDirs S w ∧ pq.2 ∈ lineDirs S w ∧
+              ¬ bridgeAdj (Finset.univ.filter fun pq => IsSquarePair S (w, pq))
+                pq.1 pq.2) =
+          Pairs.filter fun pq =>
+            pq.1 ∈ lineDirs S w ∧ pq.2 ∈ lineDirs S w ∧
+              ¬ bridgeAdj (Finset.univ.filter fun pq => IsSquarePair S (w, pq))
+                pq.1 pq.2 := by
+        simp only [Pairs]
+        rw [Finset.filter_filter]
+      rw [hff, Finset.sum_filter]
       refine Finset.sum_congr rfl fun pq hpq => ?_
       have hdirp := (mem_lineDirs_iff_coord_boundary S w
         (Finset.mem_sdiff.mp hw).2 pq.1)
@@ -886,9 +897,8 @@ theorem openSquare_deficit_bound {n k : ℕ} (S : Finset (ArrVertex n k)) :
         (Finset.mem_sdiff.mp hw).2 pq.2)
       have hnotrev : ¬ IsSquarePair S (w, (pq.2, pq.1)) := by
         intro h
-        exact (not_lt_of_ge h.1) (Finset.mem_filter.mp hpq).2
-      simp [openPairAt, bridgeAdj, hdirp, hdirq, hnotrev,
-        Finset.mem_filter, Finset.mem_univ]
+        exact (not_lt_of_ge h.1.le) (Finset.mem_filter.mp hpq).2
+      simp [openPairAt, bridgeAdj, hdirp, hdirq, hnotrev, and_assoc]
     exact hc.trans_eq heq
   have hsum :
       (∑ w ∈ Finset.univ \ S,
@@ -901,7 +911,7 @@ theorem openSquare_deficit_bound {n k : ℕ} (S : Finset (ArrVertex n k)) :
             Finset.sum_le_sum fun w hw => hpoint w hw
       _ = ∑ pq ∈ Pairs, ∑ w ∈ Finset.univ \ S,
           if w ∈ openPairAt S pq.1 pq.2 then 1 else 0 := by
-            simp_rw [Finset.sum_comm]
+            rw [Finset.sum_comm]
       _ = ∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card := by
             refine Finset.sum_congr rfl fun pq hpq => ?_
             have hsub : openPairAt S pq.1 pq.2 ⊆ Finset.univ \ S := by
@@ -909,10 +919,28 @@ theorem openSquare_deficit_bound {n k : ℕ} (S : Finset (ArrVertex n k)) :
               simp only [openPairAt, Finset.mem_filter, Finset.mem_inter] at hw
               rcases Finset.mem_filter.mp hw.1.1 with ⟨_, hnotS, _⟩
               exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hnotS⟩
-            rw [← Finset.sum_filter]
-            simp only [Finset.sum_const_zero, one_smul]
-            rw [Finset.filter_filter]
-            simp [hsub]
+            have hindicator :
+                (∑ w ∈ Finset.univ \ S, if w ∈ openPairAt S pq.1 pq.2 then 1 else 0) =
+                  ((Finset.univ \ S).filter (fun w => w ∈ openPairAt S pq.1 pq.2)).card := by
+              rw [← Finset.sum_filter]
+              simp
+            have hfilter :
+                (Finset.univ \ S).filter (fun w => w ∈ openPairAt S pq.1 pq.2) =
+                  openPairAt S pq.1 pq.2 := by
+              ext w
+              simp only [Finset.mem_filter]
+              constructor
+              · rintro ⟨_, hwo⟩; exact hwo
+              · intro hwo; exact ⟨hsub hwo, hwo⟩
+            rw [hindicator, hfilter]
+  have hpc : Pairs.card = Nat.choose k 2 := by
+    have hprod :
+        (Finset.univ : Finset (Fin k)) ×ˢ (Finset.univ : Finset (Fin k)) = Finset.univ := by
+      ext x
+      simp
+    have h := Finset.card_product_filter_lt (s := (Finset.univ : Finset (Fin k)))
+    rw [hprod, Finset.card_univ, Fintype.card_fin] at h
+    rw [← h]
   have hpair :
       4 * (∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card) ≤
           Nat.choose k 2 * B := by
@@ -924,9 +952,7 @@ theorem openSquare_deficit_bound {n k : ℕ} (S : Finset (ArrVertex n k)) :
             refine Finset.sum_le_sum fun pq hpq => ?_
             exact openPairAt_bound S (Finset.mem_filter.mp hpq).2
       _ = Pairs.card * B := by simp
-    have hpc : Pairs.card = Nat.choose k 2 := by
-      simp [Pairs, Finset.card_filter, Finset.card_Iio]
-    rw [hpc] at hpair
+      _ = Nat.choose k 2 * B := by rw [hpc]
   calc
     4 * (∑ w ∈ Finset.univ \ S,
         ((compMinima (lineDirs S w)
