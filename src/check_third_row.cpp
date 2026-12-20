@@ -9,10 +9,12 @@
 //   capped  same split with b bounded by the capped recursion V(b, a), the least
 //           X such that every largest slice a' in [amin(X), min(s, R-1)] has
 //           V(a',a') + V(R-a',a') + 2(R-a') <= X.
+//   rookfine closed two-level form of the same bound (no recursion), m <= mmax.
+//   rookdp  recursive line-count bound for the same grid, all m <= mmax.
 //   rook    exhaustive: B inside the (m+1)x(m+1) grid minus its diagonal, with
 //           b = m+1+t cells, has sum r(r-1) + sum c(c-1) <= P(b) - 2.
 //
-// usage: check_third_row split|capped|rook [mmax]
+// usage: check_third_row split|capped|rook|rookdp|rookfine [mmax]
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -156,6 +158,69 @@ int run_rook() {
 
 } // namespace
 
+// Recursive rook bound H(b, q): 2e of b cells of a grid whose lines have at most q
+// cells.  With q' the largest line, 2e <= q'(q'-1) + 2(b-q') + H(b-q', q'), and
+// 2e <= 2(q'-1)b; take the best of the two.  Checks H(b, m) <= P(b) - 2 for
+// b = m+1+t, 1 <= t <= tau(m).
+int run_rookdp(int mmax) {
+    int fails = 0;
+    for (int m = 4; m <= mmax; ++m) {
+        const int ta = tau(m);
+        const int bmax = m + 1 + ta;
+        std::vector<std::vector<ll>> h(bmax + 1, std::vector<ll>(m + 1, 0));
+        for (int b = 0; b <= bmax; ++b) {
+            for (int q = 1; q <= m; ++q) {
+                ll best = 0;
+                for (int qq = 1; qq <= q; ++qq) {
+                    if (qq > b && b > 0)
+                        break;
+                    const ll deg = 2LL * (qq - 1) * b;
+                    ll rec = deg;
+                    if (b > 0 && qq <= b)
+                        rec = std::min<ll>(
+                            deg, static_cast<ll>(qq) * (qq - 1) + 2LL * (b - qq) +
+                                     (b - qq > 0 ? h[b - qq][qq] : 0));
+                    best = std::max(best, rec);
+                }
+                h[b][q] = b == 0 ? 0 : best;
+            }
+        }
+        int bad = 0;
+        for (int t = 1; t <= ta; ++t) {
+            const int b = m + 1 + t;
+            const ll p = static_cast<ll>(m) * (m + 1) + static_cast<ll>(t + 1) * t;
+            if (h[b][m] > p - 2)
+                ++bad;
+        }
+        if (bad != 0)
+            std::printf("m=%d: %d failing t\n", m, bad);
+        fails += bad;
+    }
+    std::printf("rookdp failures: %d\n", fails);
+    return fails;
+}
+
+// Closed two-level rook bound: for every largest line q <= m,
+// min(2(q-1)b, q(q-1) + 2r + min(r(r-1), 2(q-1)r)) <= P(b) - 2 with r = b-q.
+int run_rookfine(int mmax) {
+    int fails = 0;
+    for (ll m = 4; m <= mmax; ++m) {
+        for (ll t = 1; t <= tau(m); ++t) {
+            const ll b = m + 1 + t;
+            const ll p = m * (m + 1) + (t + 1) * t;
+            for (ll q = 1; q <= m; ++q) {
+                const ll r = b - q;
+                const ll d = 2 * (q - 1) * b;
+                const ll rec = q * (q - 1) + 2 * r + std::min(r * (r - 1), 2 * (q - 1) * r);
+                if (std::min(d, rec) > p - 2)
+                    ++fails;
+            }
+        }
+    }
+    std::printf("rookfine failures: %d\n", fails);
+    return fails;
+}
+
 int main(int argc, char **argv) {
     if (argc < 2)
         return 2;
@@ -165,6 +230,10 @@ int main(int argc, char **argv) {
         return run_split(mmax, false) == 0 ? 0 : 1;
     if (mode == "capped")
         return run_split(mmax, true) == 0 ? 0 : 1;
+    if (mode == "rookfine")
+        return run_rookfine(mmax) == 0 ? 0 : 1;
+    if (mode == "rookdp")
+        return run_rookdp(mmax) == 0 ? 0 : 1;
     if (mode == "rook")
         return run_rook() == 0 ? 0 : 1;
     return 2;
