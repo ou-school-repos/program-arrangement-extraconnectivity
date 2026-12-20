@@ -67,6 +67,7 @@ lean_lib «Proofs» where
     `Arrangement.EdgeLinearSlope,
     `Arrangement.EdgeParamWindow,
     `Arrangement.EdgeParamBase,
+    `Arrangement.EdgeParamSmall,
     `Arrangement.EdgeFourthWindow,
     `Arrangement.SliceBasic,
     `Arrangement.FractureArith,
