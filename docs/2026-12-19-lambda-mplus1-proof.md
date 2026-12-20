@@ -80,7 +80,7 @@ machine-checked `cor:a2-extra` gives `λ_{m+1}(A(m+2,2)) = m^2+3m−2 = T(2,m)`.
 A hand check: `A(4,3)` is 3-regular with girth 6, so for `R = 3,4,5,6` the
 induced edge count is at most `2,3,4,6`, giving
 `|∂_E S| = 3R − 2e(S) ≥ 5,6,7,6`; for `7 ≤ R ≤ 12`, the Laplacian gap `m = 1`
-gives `|∂_E S| ≥ R(24−R)/24 ≥ 5` (the minimum over the range is at `R = 7`). The
+gives `|∂_E S| ≥ ⌈R(24−R)/24⌉ ≥ 5` (at `R = 7` the ceiling is needed). The
 interval stops at `N/2 = 12` by complement symmetry.
 
 ## 4. Induction
