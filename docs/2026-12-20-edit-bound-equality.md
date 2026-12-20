@@ -37,21 +37,21 @@ the bound is attained exactly when `d(S) = L(S)`.
 
 ## Admissible sets
 
-`T u I` is exactly a set `F` meeting every line in `0`, `1` or `N` words:
-`T` is the set of lines met fully and `I` the remaining words, which are
+`T u I` is exactly a set `F` meeting every line in `0`, `1` or `N` words: `T` is
+the set of lines met fully and `I` the remaining words, which are
 line-independent. So `d(S)` is the Hamming distance from `S` to this family.
 
 ## Data
 
 `bin/scan_edit_equality n k` (exhaustive over all subsets):
 
-| graph | `N` | sets | equality | `d < L` | `d > L` |
-| ----- | --: | ---: | -------: | ------: | ------: |
-| `A(3,2)` | 2 | 64 | 64 | 0 | 0 |
-| `A(4,2)` | 3 | 4096 | 523 | 3573 | 0 |
-| `A(5,2)` | 4 | 1048576 | 11726 | 1036850 | 0 |
-| `A(3,3)` | 1 | 64 | 64 | 0 | 0 |
-| `A(4,3)` | 2 | 16777216 | all | 0 | 0 |
+| graph    | `N` |     sets | equality | `d < L` | `d > L` |
+| -------- | --: | -------: | -------: | ------: | ------: |
+| `A(3,2)` |   2 |       64 |       64 |       0 |       0 |
+| `A(4,2)` |   3 |     4096 |      523 |    3573 |       0 |
+| `A(5,2)` |   4 |  1048576 |    11726 | 1036850 |       0 |
+| `A(3,3)` |   1 |       64 |       64 |       0 |       0 |
+| `A(4,3)` |   2 | 16777216 |      all |       0 |       0 |
 
 `d > L` never occurs, as the theorem requires. For `N <= 2` every set has
 equality: every line has at most two words, so every `S` is admissible and
@@ -79,8 +79,8 @@ optimal edit distributes over the lines, not a local one.
 ## Known sufficient conditions
 
 - `S` admissible: then `d(S) = L(S) = 0`.
-- `S` contained in one line: this is the sharpness theorem
-  (`edit_bound_sharp`, already in Lean).
+- `S` contained in one line: this is the sharpness theorem (`edit_bound_sharp`,
+  already in Lean).
 
 ## Open
 
