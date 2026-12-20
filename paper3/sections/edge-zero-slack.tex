@@ -521,3 +521,93 @@ light slices give $4m(m+1)\ge Z_3$.
 Theorem~\ref{thm:third-post-clique} and Lemma~\ref{lem:two-lines} are
 machine-checked, as \texttt{third\_extra\_edge\_connectivity} and
 \texttt{inner2\_two\_lines}.
+
+\subsection{The fourth value}
+\label{subsec:fourth-post-clique}
+
+One more vertex raises the exact edge count by $4$, and the argument needs one
+further size bound.
+
+\begin{lemma}
+\label{lem:2m3}
+Let $m=n-k\ge4$ and $|S|=2m+3$. Then $2|E(S)|\le 2m^2+4m+4$.
+\end{lemma}
+
+\begin{proof}
+Put $T=2m^2+4m+4$. If some vertex has degree at most $2$ in $S$, delete it;
+Lemma~\ref{lem:two-lines} gives $2|E(S)|\le 2m(m+2)+4=T$. So assume every degree is
+at least $3$. Let $A$ be a largest proper slice of $S$, $a=|A|$, $B=S\setminus A$.
+Every word of $B$ has at most one neighbor in $A$, so $2|E(S)|\le 2|E(A)|+2|E(B)|+2|B|$.
+
+If $a=2m+2$, then $|B|=1$ and Lemma~\ref{lem:two-lines} gives $2|E(S)|\le 2m(m+2)+2<T$.
+If $m+2\le a\le 2m+1$, write $a=m+2+d$; Lemma~\ref{lem:small-set} on $A$ and the
+complete-graph bound on $B$ give a bound that is convex in $d$, and
+$T$ minus it equals $2d(m-d)\ge0$.
+
+If $4\le a\le m$, put $x=m+3-a$. Lemma~\ref{lem:small-set} on $B$ gives
+$2|E(S)|\le a(a-1)+(m+1)m+x(x-1)+2(m+x)$. This is convex in $a$, and $T$ minus it
+equals $(2m-8)+2(a-4)(m-a)\ge0$.
+
+If $a\le3$, every line holds at most $a$ words of a slice, so every degree is at most
+$2a-2\le4$ and $2|E(S)|\le 4(2m+3)\le T$ for $m\ge4$.
+
+Let $a=m+1$, so $|B|=m+2$. If some word of $B$ has no neighbor in $A$, then at most
+$m+1$ edges join $A$ and $B$, and with $2|E(A)|\le(m+1)m$,
+$2|E(B)|\le(m+1)m+2$ the bound is $T$. Otherwise each word of $B$ has exactly one
+neighbor in $A$, hence at least two in $B$. A set of $m+2$ words with minimum degree
+$2$ has $2|E|\le(m+1)m$: take its largest proper slice $P$; if $|P|\le2$ every
+degree is at most $2$; $|P|=m+1$ leaves one word of degree at most $1$; and for
+$3\le|P|\le m$ split off $P$, the resulting bound being at most $(m+1)m$ because
+$(|P|-3)(m-|P|)\ge0$. Then $2|E(S)|\le(m+1)m+(m+1)m+2(m+2)=T$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:fourth-post-clique}
+For $k\ge2$ and $m=n-k\ge4$,
+\[
+ \lambda_{m+4}(A(n,k))=(m+1)(k-1)m+4km-20.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $Z_k=(m+1)(k-1)m+4km-20$, so that $Z_k-Z_{k-1}=m(m+5)$.
+
+\emph{Upper bound.} For $k=2$ take the row-filled set of size $m+5$ and use
+Corollary~\ref{cor:a2-extra}. For $k\ge3$ take a full line together with four
+further words on a second line through one of its words $u$. Then
+$2|E(S)|=(m+1)m+20$, so $|\bdE S|=(m+5)km-(m+1)m-20=Z_k$, and $S$ is connected.
+A word outside $S$ and off the second line has at most two neighbors in $S$,
+and one on the second line has a neighbor outside $S$ off it, so the complement
+is connected exactly as for Theorem~\ref{thm:third-post-clique}; at least
+$km-2\ge m+5$ words have at most two neighbors in $S$.
+
+\emph{Lower bound, $k=2$.} Let $m+5\le R=q(m+1)+s\le|V|/2$ with $0\le s\le m$.
+With the estimate from the proof of Theorem~\ref{thm:second-post-clique}: if $q=1$
+then $s\ge4$, and $m^2+m+s(2m-1-s)-Z_2=(s-4)(2m-5-s)\ge0$; if $q\ge2$ the right
+side is at least $2m^2$, and $2m^2-Z_2=(m-4)(m-5)\ge0$.
+
+\emph{Lower bound, $k\ge3$}, by induction on $k$. If $R\le2m+1$,
+Lemma~\ref{lem:small-set} gives $|\bdE S|\ge Rkm-P(R)$, and at $R=m+5+d$ this
+exceeds $Z_k$ by $d(km-d-9)\ge0$. If $R=2m+2$, Lemma~\ref{lem:two-lines} gives
+$|\bdE S|-Z_k\ge km(m-3)-m^2-3m+20>0$. If $R=2m+3$, Lemma~\ref{lem:2m3} gives
+$|\bdE S|-Z_k\ge km(m-2)-m^2-3m+16>0$.
+Let $R\ge2m+4$ and suppose every slice in every coordinate holds at most $m+4$
+words of $S$. A slice part of size $x$ has internal boundary at least $(k-2)mx$ by
+Lemma~\ref{lem:small-set}; summing over all slices and coordinates,
+$(k-1)|\bdE S|\ge k(k-2)m(2m+4)\ge(k-1)Z_k$.
+
+Otherwise some slice holds at least $m+5$ words. Call a slice light if
+$q_s\le m+4$, middle if $m+5\le q_s\le N'-m-5$, and heavy if $N'-q_s\le m+4$, where
+$N'=(n-1)_{k-1}$, and argue exactly as for Theorem~\ref{thm:third-post-clique}, with
+$m+3$ replaced by $m+4$ and $m(m+4)$ by $m(m+5)$. If $b\ge2$ and
+$(k,m)\ne(3,4)$ then $Z_{k-1}\ge m(m+5)$, so $2Z_{k-1}\ge Z_k$. The exceptional case
+$(k,m)=(3,4)$ has $N'=30$, $Z_2=32$, $Z_3=68$, and two middle slices give only $64$;
+the heavy--light pairs and the cross estimates supply the remaining $4$, as in the
+case $(3,3)$ of Theorem~\ref{thm:third-post-clique}. The remaining cases
+($b=1$ or $b=0$) are identical, using that $m(m+5)\le(n-2)_{k-1}$ for $k\ge4$ and
+$2m(m+1)\ge m(m+5)$ for $k=3$.
+\end{proof}
+
+Theorem~\ref{thm:fourth-post-clique} and Lemma~\ref{lem:2m3} are
+machine-checked, as \texttt{fourth\_extra\_edge\_connectivity} and
+\texttt{inner2\_2m3}.
