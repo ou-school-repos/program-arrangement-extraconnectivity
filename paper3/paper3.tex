@@ -306,6 +306,13 @@ Collision--defect bound & \texttt{SliceCodim2}, \texttt{LevRudnevSlopeLinear} \\
 \end{tabular}
 \end{center}
 
+% Bibliography: allow a little more line stretch so long entries do not
+% come out loose (the Li--Zeng--Xu entry otherwise reports underfull boxes).
+\let\origthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \origthebibliography{#1}%
+  \tolerance=1000
+  \emergencystretch=3em}
 \bibliographystyle{../paper/plain-quoted}
 \bibliography{../paper/references}
 \end{document}
