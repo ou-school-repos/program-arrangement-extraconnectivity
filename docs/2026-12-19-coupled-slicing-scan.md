@@ -131,7 +131,10 @@ slice bound is at least the target:
 Together with `Claims.full_line_boundary` (`k=3`, full line, which gives
 `|dS| >= 2m(m+1) >= T` for every `h <= m`) this would prove the `m = h` case for
 `k = 3`. The scans above say the direction must be chosen; `c_max = 2` is where
-an arbitrary direction can fall short.
+an arbitrary direction can fall short. With the level-set and slice-degree
+bounds added below, the single-direction bound is now certified for every
+`m <= 15` by a finite check over the partition relaxation; the general-`m` lemma
+is still open.
 
 ## Partition relaxation of the remaining lemma (2026-12-20)
 
@@ -153,28 +156,61 @@ fiber clique with `r <= m` has no full line, so that case is real (the scans
 skip cliques). The relaxation ignores how the slice images overlap inside the
 projection, so a failing `(P,R)` is a candidate shape, not a set.
 
-At `h = m` (`h = m` is the main case; the `R >= 2h` constraint depends on `h`,
-so rows need not be monotone in `h`), `M = 12`:
+For every `(P,R)` where `phi < T` the scanner checks two further necessary
+conditions.
 
-| `m` | `T` | min `phi` | failing `P` | failing `R` |
-| --: | --: | --------: | ----------: | ----------: |
-|   2 |  12 |         8 |       5--11 |       5--22 |
-|   3 |  24 |        16 |      12--20 |      32--60 |
-|   4 |  40 |        29 |       4--28 |      8--105 |
-|   5 |  60 |        57 |       4--36 |     10--168 |
-|   6 |  84 |        76 |        4--7 |      12--13 |
-|   7 | 112 |       106 |        4--8 |      14--16 |
-|   8 | 144 |       130 |       4--10 |      16--19 |
-|   9 | 180 |       156 |       4--11 |      18--22 |
-|  10 | 220 |       197 |       4--13 |      20--27 |
-|  11 | 264 |       229 |       4--14 |      22--28 |
-|  12 | 312 |       263 |       4--16 |      24--31 |
+**(a) Level-set bound.** With `c` the multiplicity on `Omega = A(m+3,2)`,
+`L_t = {c >= t}`, `M(y) = max_{x in N[y]} c(x)` and `l_t = |L_t|`,
 
-For `m >= 6` the window is now tight around the degree bound: `2m <= R <= 2m+7`
-and `P <= m+4`. Many rows have no failure at all with `R >= 2h` (for `m = 12`:
-every `h` except `h = 6, 8, 9, 10, 11, 12`). For `m <= 5` the window still
-reaches `|V|/2` because `T` is small compared with `|V|/2`. This does not prove
-the lemma: the window is nonempty, and the relaxation's extreme shapes need not
-be realizable. What it says is that a proof only has to rule out the corner
-`R = 2h + O(1)`, `P = O(m)`; the prism `K_5 box K_2` at `(5,5)` is one such
-corner shape (`P=5, R=10`).
+```text
+|dS| >= sum_{t=2}^{m+1} Phi_{m+3,2}(l_t) + sum_{y in Pi} (m+1-M(y))
+```
+
+(`docs/2026-12-19-levelset-audit.md`). Without a full line `M(y) <= m`, so the
+second sum is at least `P`, and `l_t <= P` sum to `R-P`:
+
+```text
+level(P,R) = P + min sum_{t=2}^m Phi_{m+3,2}(l_t).
+```
+
+The scanner minimizes over ordered tuples, a superset of the real `l_2 >= ...`,
+which only weakens the bound.
+
+**(b) Slice degree.** A word of `Q_s` has at most `min(t-1, m+1)` neighbours
+outside its slice, so its internal degree is at least
+`h' = max(0, h - min(t-1, m+1))`. If `Q_s` is not a clique, two non-adjacent
+words with `h'` neighbours each and at most 2 common neighbours give
+`q_s >= 2h'`. Hence `q_s < 2h'` forces `Q_s` to be a line clique:
+`h'+1 <= q_s <= m+1` and `|dQ_s| = q_s(m-1)+m+1` instead of `Phi(q_s)`. The
+scanner runs the slice DP separately for every `t` with this replacement.
+
+With `M = 15` all `105` rows `2 <= h <= m <= 15` have zero surviving `(P,R)`:
+every base failure is closed by (a) or (b). Because the DP ranges over every
+`(P,R)` that a real set can have, this is a complete certificate of the
+single-direction bound for `m <= 15` (computer check; the general-`m` lemma is
+still open). The base-failure windows at `h = m`, all closed, are:
+
+| `m` | `T` | min `phi` | base failures `P` | base failures `R` | surviving |
+| --: | --: | --------: | ----------------: | ----------------: | --------: |
+|   2 |  12 |         8 |             5--11 |             5--22 |         0 |
+|   3 |  24 |        16 |            12--20 |            32--60 |         0 |
+|   4 |  40 |        29 |             4--28 |            8--105 |         0 |
+|   5 |  60 |        57 |             4--36 |           10--168 |         0 |
+|   6 |  84 |        76 |              4--7 |            12--13 |         0 |
+|   7 | 112 |       106 |              4--8 |            14--16 |         0 |
+|   8 | 144 |       130 |             4--10 |            16--19 |         0 |
+|   9 | 180 |       156 |             4--11 |            18--22 |         0 |
+|  10 | 220 |       197 |             4--13 |            20--27 |         0 |
+|  11 | 264 |       229 |             4--14 |            22--28 |         0 |
+|  12 | 312 |       263 |             4--16 |            24--31 |         0 |
+|  13 | 364 |       297 |             4--17 |            26--36 |         0 |
+|  14 | 420 |       343 |             4--19 |            28--38 |         0 |
+|  15 | 480 |       398 |             4--20 |            30--42 |         0 |
+
+For `m >= 6` the base window is small and starts at the degree bound: `2m <= R`,
+with `R` within a few of `2m` and `P = O(m)` (at `m = 15`: `30 <= R <= 42`,
+`P <= 20`); the prism `K_5 box K_2` at `(5,5)` (`P=5, R=10`, `t=2`) is closed by
+(b): `h' = 4`, `q_s = 5 < 8` forces line cliques, and
+`6*5 - 10 + 2*(26+5-5) = 72 >= 60`. For `m <= 5` the window reaches `|V|/2` and
+is closed as well. What remains for a general proof is to show that the corner
+`R = 2h + O(1)`, `P = O(m)` always satisfies (a) or (b) for `m >= 16`.
