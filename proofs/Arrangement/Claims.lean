@@ -3,6 +3,7 @@ import Arrangement.FullLineBoundary
 import Arrangement.ZeroSlackKappaThree
 import Arrangement.ZeroSlackSmall
 import Arrangement.EdgeSecondWindowCuts
+import Arrangement.EdgeThirdWindow
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
 import Arrangement.RootedLayerGraph
@@ -606,6 +607,14 @@ theorem second_extra_edge_connectivity (m k : ℕ) (hm : 2 ≤ m) (hk : 2 ≤ k)
         Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + 2) F ∧ F.card = c}
       ((m + 1) * ((k - 1) * m) + 2 * (k * m) - 6) :=
   Arrangement.EdgeConnectivity.second_extra_edge_connectivity m k hm hk
+
+/-- **The third extra edge connectivity beyond the line**:
+`λ_(m+3)(A(k+m,k)) = (m+1)(k-1)m + 3km - 12` for all `k ≥ 2`, `m ≥ 3`. -/
+theorem third_extra_edge_connectivity (m k : ℕ) (hm : 3 ≤ m) (hk : 2 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + 3) F ∧ F.card = c}
+      ((m + 1) * ((k - 1) * m) + 3 * (k * m) - 12) :=
+  Arrangement.EdgeConnectivity.third_extra_edge_connectivity m k hm hk
 
 /-- **No open-square collisions at minimum root excess**: if `U(S) = σ_k(|S|)`,
 then `c_S(w) ≤ 1` at every exterior word. -/

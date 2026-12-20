@@ -84,8 +84,9 @@ further slack and that for $k\ge4$ a slack independent of $h$ suffices, and prov
 edge--vertex edit bound. We determine the edge-isoperimetric profile of
 $A(n,2)$ for every
 $n\ge3$, and with it every $\lambda_h(A(n,2))$. With $m=n-k$, we determine the
-first two post-clique values $\lambda_{m+1}(A(n,k))$, for all $k\ge2$ and
-$m\ge1$, and $\lambda_{m+2}(A(n,k))$, for all $k\ge2$ and $m\ge2$.
+first three post-clique values $\lambda_{m+1}(A(n,k))$, for all $k\ge2$ and
+$m\ge1$, $\lambda_{m+2}(A(n,k))$, for all $k\ge2$ and $m\ge2$, and
+$\lambda_{m+3}(A(n,k))$, for all $k\ge2$ and $m\ge3$.
 We also show that
 $\lambda_g(A(n,3))$ has a plateau of length exactly
 $2n-5$ for every $n\ge4$, using computer assistance for $n\le22$.
@@ -261,9 +262,10 @@ connectivity, and near-equality in stability.
       improving on the homogeneous bound in
       Theorem~\ref{thm:open-square-deficit} where possible.
 \item Determine $\lambda_h(A(n,k))$ for $k\ge3$ and
-      $m+2<h<|V(A(n,k))|/2$, beyond the fiber-clique
+      $m+3<h<|V(A(n,k))|/2$, beyond the fiber-clique
       range of Theorem~\ref{thm:edge-zero} and the values in
-      Theorems~\ref{thm:first-post-clique} and~\ref{thm:second-post-clique}.
+      Theorems~\ref{thm:first-post-clique}, \ref{thm:second-post-clique},
+      and~\ref{thm:third-post-clique}.
       For the star graph ($m=1$) the values through $h=5$ are
       known~\cite{li2025transpositiontrees}.
       Corollary~\ref{cor:a2-extra} treats $k=2$.
@@ -303,6 +305,7 @@ No open squares at zero excess & \texttt{SquareDeficit} \\
 Next extra edge connectivity & \texttt{EdgeNextWindowCuts} \\
 Small-set edge bound & \texttt{EdgeSmallProfile} \\
 Second post-clique connectivity & \texttt{EdgeSecondWindowCuts} \\
+Third post-clique connectivity & \texttt{EdgeThirdWindow} \\
 Collision--defect bound & \texttt{SliceCodim2}, \texttt{LevRudnevSlopeLinear} \\
 \bottomrule
 \end{tabular}

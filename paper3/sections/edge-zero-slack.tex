@@ -411,3 +411,112 @@ machine-checked, as \texttt{second\_extra\_edge\_connectivity} and
 \texttt{small\_set\_edge\_bound}. The case $m=1$, $h=3$ is the star graph, where
 Li, Dong, Qin, Shu, and Ma give $\lambda_3(A(k+1,k))=4k-6$ for $k\ge3$
 \cite{li2025transpositiontrees}; that case is not machine-checked here.
+
+\subsection{The third value}
+\label{subsec:third-post-clique}
+
+At $2m+2$ vertices the extremal sets are two full lines joined by $m$ edges.
+
+\begin{lemma}
+\label{lem:two-lines}
+Let $m=n-k\ge1$ and $|S|=2m+2$. Then $2|E(S)|\le 2m(m+2)$.
+\end{lemma}
+
+\begin{proof}
+If some vertex has degree at most $m$ in $S$, delete it;
+Lemma~\ref{lem:small-set} gives $2|E(S)|\le 2m(m+1)+2m$. Otherwise fix a
+coordinate $p$ in which two words of $S$ differ. If a slice in coordinate $p$
+holds $m+2+c$ words but not all of $S$, its complement in $S$ has
+$m-c\ge1$ words, each with at most one neighbor in the slice, and
+Lemma~\ref{lem:small-set} applied to the slice gives a bound below
+$2m(m+2)$.
+
+Suppose next that some $A\subset S$ of size $m+1$ is a slice part or a line part,
+so that every word of $B=S\setminus A$ has at most one neighbor in $A$. Then
+$|B|=m+1$. If $A$ or $B$ is not a clique, then
+$2|E(A)|+2|E(B)|\le 2m(m+1)-2$ and $|E(A,B)|\le m+1$, as required. If both are
+cliques, they are disjoint full coordinate lines, and it is enough to show
+$|E(A,B)|\le m$. Let their directions be $q$ and $q'$. If $q\ne q'$, an edge
+from $x\in A$ to $u\in B$ changes a coordinate other than $q$, because
+$u\notin A$; hence $x_q=u_q$, which is the same symbol for all $u\in B$, and
+at most one $x\in A$ has a neighbor. If $q=q'$ and there is an edge, then the
+fixed symbols of the two lines differ in exactly one coordinate $r$. The word
+of $A$ whose $q$th symbol is the $r$th symbol of $B$ has no neighbor in $B$,
+and each other word of $A$ has at most one.
+
+In the remaining case every slice in coordinate $p$ and every line holds at most
+$m$ words of $S$. Let $f$ be the largest number of words of $S$ on a line. Every
+degree is at most $(m-1)+(f-1)$ and at least $m+1$, so $f\ge3$. The words of a
+line holding $f$ words have at least $m+2-f$ neighbors in $S$ off that line, and
+these are distinct. Hence $2m+2\ge f+f(m+2-f)\ge 3m$, which is impossible
+since $m\ge f\ge3$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:third-post-clique}
+For $k\ge2$ and $m=n-k\ge3$,
+\[
+ \lambda_{m+3}(A(n,k))=(m+1)(k-1)m+3km-12.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $Z_k=(m+1)(k-1)m+3km-12$, so that $Z_k-Z_{k-1}=m(m+4)$.
+
+\emph{Upper bound.} For $k=2$ take the row-filled set of size $m+4$ and use
+Corollary~\ref{cor:a2-extra}. For $k\ge3$ take a full line together with three
+further words on a second line through one of its words $u$. Then
+$2|E(S)|=(m+1)m+12$, so $|\bdE S|=Z_k$, and $S$ is connected. A word outside
+$S$ and off the second line has at most one neighbor on each line, hence at most
+two in $S$. A word $x\notin S$ on the second line has a neighbor $z\notin S$ off
+it. So every $x\notin S$ lies in a component of the complement containing all
+neighbors outside $S$ of a word with at most two neighbors in $S$, and there are
+at least $km-2\ge m+4$ of these.
+
+\emph{Lower bound, $k=2$.} Let $m+4\le R=q(m+1)+s\le|V|/2$ with $0\le s\le m$.
+We use the estimate from the proof of Theorem~\ref{thm:second-post-clique}.
+If $q=1$, then $s\ge3$ and $m^2+m+s(2m-1-s)\ge Z_2$. If $q\ge2$, the right
+side is at least $2m^2$, and $2m^2-Z_2=(m-3)(m-4)\ge0$.
+
+\emph{Lower bound, $k\ge3$}, by induction on $k$. If $R\le 2m+1$,
+Lemma~\ref{lem:small-set} gives $|\bdE S|\ge Rkm-P(R)$, and at $R=m+4+d$ this
+exceeds $Z_k$ by at least $d(km-d-7)\ge0$. If $R=2m+2$,
+Lemma~\ref{lem:two-lines} gives
+\[
+ |\bdE S|-Z_k\ge km(m-2)-m^2-3m+12>0.
+\]
+Let $R\ge2m+3$ and suppose first that every slice in every coordinate holds at
+most $m+3$ words of $S$. A slice part of size $x$ then has internal boundary at
+least $(k-2)mx$ by Lemma~\ref{lem:small-set}. Summing over all slices and
+coordinates,
+\[
+ (k-1)|\bdE S|\ge k(k-2)m(2m+3)\ge(k-1)Z_k.
+\]
+
+Otherwise slice in a coordinate with a slice of size at least $m+4$, and call a
+slice light if $q_s\le m+3$, middle if $m+4\le q_s\le N'-m-4$, and heavy if
+$N'-q_s\le m+3$, where $N'=(n-1)_{k-1}$. Let $d,b,a$ count these types. Again
+$a+b\ge1$ and $a\le n-2$, light and heavy slices have internal boundary at least
+$(k-2)mq_s$ and $(k-2)m(N'-q_s)$, a middle slice has internal boundary at least
+$Z_{k-1}$, and we use the same two cross-boundary estimates.
+
+If $b\ge2$ and $(k,m)\ne(3,3)$, then $Z_{k-1}\ge m(m+4)$, so
+$2Z_{k-1}\ge Z_k$. Let $(k,m)=(3,3)$, so $N'=20$, $Z_2=18$, $Z_3=39$, there
+are six slices and $R\le60$. Three middle slices give $54$. With $b=2$ and
+$a=0$, apply the first cross estimate to the larger middle slice; the total is
+at least $50$. With $b=2$ and $a\ge1$, the bound $R\le60$ gives $d\ge1$, and
+one heavy--light pair adds $12$.
+
+If $b=1$ and $a=0$, the first cross estimate gives $Z_{k-1}+mq_t\ge Z_k$. If
+$b=1$ and $a\ge1$, then $d\ge1$. For $k\ge4$ one heavy--light pair adds
+$(n-2)_{k-1}\ge m(m+4)$. For $k=3$, two pairs add $2m(m+1)\ge m(m+4)$.
+
+If $b=0$ and $a=1$, then as before $|\bdE S|\ge mN'\ge Z_k$. If $b=0$ and
+$a\ge2$, then $d\ge2$. For $k\ge4$, two disjoint heavy--light pairs give
+$2(n-2)_{k-1}\ge Z_k$. For $k=3$, the four pairs formed by two heavy and two
+light slices give $4m(m+1)\ge Z_3$.
+\end{proof}
+
+Theorem~\ref{thm:third-post-clique} and Lemma~\ref{lem:two-lines} are
+machine-checked, as \texttt{third\_extra\_edge\_connectivity} and
+\texttt{inner2\_two\_lines}.
