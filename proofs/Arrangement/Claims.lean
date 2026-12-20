@@ -366,13 +366,14 @@ theorem occupied_line_singleton_or_full {n k : ℕ}
     hno hr
 
 /-- **A full line forces the zero-slack boundary (`k = 3`).** A set of at most
-half the vertices of `A(m+3,3)` that contains every word over one two-letter
-prefix has at least `2m(m+1)` boundary vertices. -/
+half the vertices of `A(m+3,3)` that contains every word agreeing with `w` off
+some coordinate `p` has at least `2m(m+1)` boundary vertices. -/
 theorem full_line_boundary {m : ℕ} (S : Finset (ArrVertex (m + 3) 3))
     (hhalf : 2 * S.card ≤ Fintype.card (ArrVertex (m + 3) 3))
-    (w : ArrVertex (m + 3) 2) (hw : Arrangement.FullLine.line w ⊆ S) :
+    (p : Fin 3) (w : ArrVertex (m + 3) 3)
+    (hw : ∀ v : ArrVertex (m + 3) 3, (∀ r, r ≠ p → v.1 r = w.1 r) → v ∈ S) :
     2 * m * (m + 1) ≤ (Arrangement.StarCut.boundary S).card :=
-  Arrangement.FullLine.full_line_boundary S hhalf w hw
+  Arrangement.FullLine.full_line_boundary_coord S hhalf p w hw
 
 /-- Exact full-line plus independent-set decomposition when there are no
 partial occupied lines. -/

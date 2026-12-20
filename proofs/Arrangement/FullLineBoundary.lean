@@ -1,4 +1,5 @@
 import Arrangement.BaseConnectivity
+import Arrangement.EdgeNextWindow
 import Arrangement.HullK2Rect
 import Arrangement.SliceBasic
 import Arrangement.StarCut
@@ -7,10 +8,10 @@ import Arrangement.StarCut
 # A full line forces the zero-slack boundary (`k = 3`)
 
 If `S ⊆ A(m+3,3)` has at most half of the vertices and contains a full line
-(all words with a fixed two-letter prefix), then `|∂S| ≥ 2m(m+1)`, which is the
+(all words agreeing with one word off one coordinate), then `|∂S| ≥ 2m(m+1)`, which is the
 value `(2h+3)m - h` of the restricted target at `h = m`.
 
-Slice along the last coordinate, `c y` being the number of words of `S` over
+Take the last coordinate (the others follow by swapping) and slice along it, `c y` being the number of words of `S` over
 `y ∈ A(m+3,2)` and `L_t = {c ≥ t}`. Then `|∂S| ≥ Σ_{t=2}^{m+1} |∂L_t|`, and each
 `L_t` is nonempty. Either every `|∂L_t| ≥ κ(A(m+3,2)) = 2(m+1)`, or some
 `L_t` with its boundary is everything, so the projection of `S` is large.
@@ -347,6 +348,41 @@ theorem full_line_boundary {m : ℕ} (S : Finset (ArrVertex (m + 3) 3))
       · nlinarith
     have := Nat.mul_le_mul_left (m + 1) hsq
     nlinarith
+
+/-- **A full line in any coordinate** forces the zero-slack boundary. -/
+theorem full_line_boundary_coord {m : ℕ} (S : Finset (ArrVertex (m + 3) 3))
+    (hhalf : 2 * S.card ≤ Fintype.card (ArrVertex (m + 3) 3))
+    (p : Fin 3) (w : ArrVertex (m + 3) 3)
+    (hw : ∀ v : ArrVertex (m + 3) 3, (∀ r, r ≠ p → v.1 r = w.1 r) → v ∈ S) :
+    2 * m * (m + 1) ≤ (boundary S).card := by
+  classical
+  set e : Fin 3 ≃ Fin 3 := Equiv.swap p (Fin.last 2) with he
+  set S' := S.map (permEmb e) with hS'
+  have hline : line (projLast (permEmb e w)) ⊆ S' := by
+    intro v hv
+    refine mem_map.mpr ⟨permEmb e.symm v, hw _ fun r hr => ?_, permEmb_surj e v⟩
+    have hr' : e.symm r ≠ Fin.last 2 := fun h => hr (by
+      have := congrArg e h
+      rwa [e.apply_symm_apply, he, Equiv.swap_apply_right] at this)
+    obtain ⟨j, hj⟩ := Fin.exists_castSucc_eq.mpr hr'
+    have h := congrFun (congrArg Subtype.val (mem_line.mp hv)) j
+    have h' : v.1 j.castSucc = w.1 (e j.castSucc) := h
+    rw [hj, e.apply_symm_apply] at h'
+    exact h'
+  have hbd : boundary S' = (boundary S).map (permEmb e) := by
+    ext v
+    obtain ⟨v, rfl⟩ : ∃ a, permEmb e a = v := ⟨_, permEmb_surj e v⟩
+    rw [mem_map' (permEmb e)]
+    simp only [boundary, mem_filter, mem_univ, true_and, hS', mem_map' (permEmb e)]
+    refine and_congr_right fun _ => ⟨?_, ?_⟩
+    · rintro ⟨u, hu, h⟩
+      obtain ⟨a, ha, rfl⟩ := mem_map.mp hu
+      exact ⟨a, ha, (Arrangement.EdgeConnectivity.permEmb_adj e _ _).mp h⟩
+    · rintro ⟨a, ha, h⟩
+      exact ⟨permEmb e a, (mem_map' _).mpr ha,
+        (Arrangement.EdgeConnectivity.permEmb_adj e _ _).mpr h⟩
+  have h := full_line_boundary S' (by rwa [hS', card_map]) _ hline
+  rwa [hbd, card_map] at h
 
 end
 
