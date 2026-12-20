@@ -137,6 +137,7 @@ lean_lib «Proofs» where
     `Arrangement.LinearSlackBase,
     `Arrangement.LinearSlackCap,
     `Arrangement.ExtraThreshold,
+    `Arrangement.ExtraThresholdLinear,
     `Arrangement.DiagnosabilityBridge,
     `Arrangement.DiagnosabilityInstances,
     `Arrangement.BaseConnectivity,

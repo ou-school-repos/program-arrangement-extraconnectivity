@@ -422,6 +422,82 @@ theorem restricted_nbr_card_ge_sharp {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h)
 
 def Ak (k : ℕ) : ℕ := 2 * k + k * (k - 1) * ((k + 1) ^ 2 + 4)
 
+/-- **Collision estimate at linear slack.** If a set of fewer than `B²` words has
+boundary below `(m+1)B` and `kB ≤ m`, then `2X + 2kR < A_k B²`. -/
+lemma two_mul_collisions_add_lt {m k B : ℕ} (hk : 2 ≤ k)
+    (A : Finset (ArrVertex (m + k) k))
+    (hlt : (nbr A).card < (m + 1) * B)
+    (hR2 : A.card < B ^ 2)
+    (hkB : k * B ≤ m) :
+    2 * cross_collisions A + 2 * k * A.card < Ak k * B ^ 2 := by
+  classical
+  have hUR := sum_unique_roots_le_rk A.card A rfl
+  have hid := score_identity A rfl (show k ≤ m + k by omega)
+  rw [show m + k - k = m by omega, ← card_nbr] at hid
+  have hsum : (nbr A).card + cross_collisions A + k * A.card =
+      (m + 1) * sum_unique_roots A := by
+    rw [Nat.mul_comm k A.card]
+    zify [hUR] at hid ⊢
+    linear_combination hid
+  obtain ⟨d, hd⟩ : ∃ d, k = d + 1 := ⟨k - 1, by omega⟩
+  have hd1 : k - 1 = d := by omega
+  have hXE : cross_collisions A ≤ d * (nbr A).card := by
+    calc cross_collisions A = ∑ w, (mult A w - 1) := cross_collisions_eq_sum A
+      _ ≤ ∑ w, d * (if 1 ≤ mult A w then 1 else 0) := by
+            apply Finset.sum_le_sum
+            intro w _
+            by_cases hw : 1 ≤ mult A w
+            · have := mult_le_coords A w
+              simp [hw]
+              omega
+            · have h0 : mult A w = 0 := by omega
+              simp [h0]
+      _ = d * ∑ w, (if 1 ≤ mult A w then 1 else 0) := by
+            rw [Finset.mul_sum]
+      _ = d * external_neighbors A := by
+            rw [external_neighbors_eq_sum_ind]
+      _ = d * (nbr A).card := by rw [card_nbr]
+  have hUle : sum_unique_roots A < (k + 1) * B := by
+    have hEX : (nbr A).card + cross_collisions A ≤ k * (nbr A).card := by
+      calc (nbr A).card + cross_collisions A ≤ (nbr A).card + d * (nbr A).card :=
+            Nat.add_le_add_left hXE _
+        _ = (d + 1) * (nbr A).card := by ring
+        _ = k * (nbr A).card := congrArg (· * (nbr A).card) hd.symm
+    have hE' : k * (nbr A).card < k * ((m + 1) * B) :=
+      Nat.mul_lt_mul_of_pos_left hlt (by omega)
+    have hR' : k * A.card < k * B ^ 2 := Nat.mul_lt_mul_of_pos_left hR2 (by omega)
+    have h1 : k * B ^ 2 ≤ (m + 1) * B := by
+      calc k * B ^ 2 = (k * B) * B := by ring
+        _ ≤ (m + 1) * B := Nat.mul_le_mul_right B (by omega)
+    have hchain : (m + 1) * sum_unique_roots A < (m + 1) * ((k + 1) * B) := by
+      have hsplit : (m + 1) * ((k + 1) * B) =
+          k * ((m + 1) * B) + (m + 1) * B := by ring
+      omega
+    exact Nat.lt_of_mul_lt_mul_left hchain
+  have hDelta : sum_unique_roots A - sigma k A.card < (k + 1) * B :=
+    lt_of_le_of_lt (Nat.sub_le _ _) hUle
+  have h4D : 4 * A.card + (sum_unique_roots A - sigma k A.card) ^ 2 <
+      ((k + 1) ^ 2 + 4) * B ^ 2 := by
+    have hR4 : 4 * A.card < 4 * B ^ 2 := Nat.mul_lt_mul_of_pos_left hR2 (by omega)
+    have hD2 : (sum_unique_roots A - sigma k A.card) ^ 2 < ((k + 1) * B) ^ 2 :=
+      Nat.pow_lt_pow_left hDelta (by omega)
+    calc 4 * A.card + (sum_unique_roots A - sigma k A.card) ^ 2
+        < 4 * B ^ 2 + ((k + 1) * B) ^ 2 := Nat.add_lt_add hR4 hD2
+      _ = ((k + 1) ^ 2 + 4) * B ^ 2 := by ring
+  have hsub : k * k - k = k * (k - 1) := by rw [Nat.mul_sub_one]
+  have h2X : 2 * cross_collisions A <
+      k * (k - 1) * (((k + 1) ^ 2 + 4) * B ^ 2) := by
+    have h := two_mul_cross_collisions_le_deficit A
+    rw [hsub] at h
+    exact lt_of_le_of_lt h (Nat.mul_lt_mul_of_pos_left h4D
+      (Nat.mul_pos (by omega) (by omega)))
+  have h3 : 2 * k * A.card < 2 * k * B ^ 2 :=
+    Nat.mul_lt_mul_of_pos_left hR2 (by omega)
+  calc 2 * cross_collisions A + 2 * k * A.card
+      < k * (k - 1) * (((k + 1) ^ 2 + 4) * B ^ 2) + 2 * k * B ^ 2 :=
+        Nat.add_lt_add h2X h3
+    _ = Ak k * B ^ 2 := by unfold Ak; ring
+
 /-- The linear threshold implies the `10 B` size-cap slack. -/
 lemma ten_mul_le_of_linear {m j h : ℕ}
     (hm : (3 * (j + 3) - 2) * Ak (j + 3) * ((j + 3) + (j + 2) * h) ≤
@@ -528,22 +604,6 @@ theorem restricted_nbr_card_ge_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
       (m + 1) * sum_unique_roots A := by
     zify [hUR] at hid ⊢
     linear_combination hid
-  have hXE : cross_collisions A ≤ (j + 2) * (nbr A).card := by
-    calc cross_collisions A = ∑ w, (mult A w - 1) := cross_collisions_eq_sum A
-      _ ≤ ∑ w, (j + 2) * (if 1 ≤ mult A w then 1 else 0) := by
-            apply Finset.sum_le_sum
-            intro w _
-            by_cases hw : 1 ≤ mult A w
-            · have := mult_le_coords A w
-              simp [hw]
-              omega
-            · have h0 : mult A w = 0 := by omega
-              simp [h0]
-      _ = (j + 2) * ∑ w, (if 1 ≤ mult A w then 1 else 0) := by
-            rw [Finset.mul_sum]
-      _ = (j + 2) * external_neighbors A := by
-            rw [external_neighbors_eq_sum_ind]
-      _ = (j + 2) * (nbr A).card := by rw [card_nbr]
   obtain ⟨t, ht⟩ : ∃ t, h = t + 2 := ⟨h - 2, by omega⟩
   have hU : B + (j + 1) * (t + 1) ≤ sum_unique_roots A := by
     have e1 : 2 * ((j + 3) + h * (j + 2)) =
@@ -587,80 +647,9 @@ theorem restricted_nbr_card_ge_linear {m : ℕ} (j h : ℕ) (h2 : 2 ≤ h)
       rw [show 2 * ((j + 3) * B) = 2 * (j + 3) * B by ring]
       exact h2
     exact Nat.le_of_mul_le_mul_left h3 (by omega)
-  have hUle : sum_unique_roots A < (j + 4) * B := by
-    have hm1 : 0 < m + 1 := by omega
-    have hstep : (nbr A).card + cross_collisions A + (j + 3) * A.card <
-        (j + 3) * ((m + 1) * B) + (j + 3) * B ^ 2 := by
-      have hEX : (nbr A).card + cross_collisions A ≤ (j + 3) * (nbr A).card := by
-        nlinarith [hXE]
-      have hE' : (j + 3) * (nbr A).card < (j + 3) * ((m + 1) * B) :=
-        Nat.mul_lt_mul_of_pos_left hlt (by omega)
-      have hR' : (j + 3) * A.card < (j + 3) * B ^ 2 :=
-        Nat.mul_lt_mul_of_pos_left hR2 (by omega)
-      calc (nbr A).card + cross_collisions A + (j + 3) * A.card
-          ≤ (j + 3) * (nbr A).card + (j + 3) * A.card := by omega
-        _ < (j + 3) * ((m + 1) * B) + (j + 3) * B ^ 2 :=
-              Nat.add_lt_add hE' hR'
-    have hfinal : (j + 3) * ((m + 1) * B) + (j + 3) * B ^ 2 ≤
-        (j + 4) * ((m + 1) * B) := by
-      have h1 : (j + 3) * B ^ 2 ≤ (m + 1) * B := by
-        calc (j + 3) * B ^ 2 = ((j + 3) * B) * B := by ring
-          _ ≤ m * B := Nat.mul_le_mul_right B hkB
-          _ ≤ (m + 1) * B := Nat.mul_le_mul_right B (by omega)
-      calc (j + 3) * ((m + 1) * B) + (j + 3) * B ^ 2
-          ≤ (j + 3) * ((m + 1) * B) + (m + 1) * B := Nat.add_le_add_left h1 _
-        _ = (j + 4) * ((m + 1) * B) := by ring
-    have hchain : (m + 1) * sum_unique_roots A < (m + 1) * ((j + 4) * B) := by
-      calc (m + 1) * sum_unique_roots A
-          = (nbr A).card + cross_collisions A + (j + 3) * A.card := hsum.symm
-        _ < (j + 3) * ((m + 1) * B) + (j + 3) * B ^ 2 := hstep
-        _ ≤ (j + 4) * ((m + 1) * B) := hfinal
-        _ = (m + 1) * ((j + 4) * B) := by ring
-    by_contra hle
-    have hle' : (m + 1) * ((j + 4) * B) ≤ (m + 1) * sum_unique_roots A :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hDelta : sum_unique_roots A - sigma (j + 3) A.card < (j + 4) * B :=
-    lt_of_le_of_lt (Nat.sub_le _ _) hUle
-  have h2X := two_mul_cross_collisions_le_deficit A
   have hcoll : 2 * cross_collisions A + 2 * (j + 3) * A.card <
-      Ak (j + 3) * B ^ 2 := by
-    have hR4 : 4 * A.card < 4 * B ^ 2 :=
-      Nat.mul_lt_mul_of_pos_left hR2 (by omega)
-    have hD2 : (sum_unique_roots A - sigma (j + 3) A.card) ^ 2 <
-        ((j + 4) * B) ^ 2 :=
-      Nat.pow_lt_pow_left hDelta (by omega)
-    have h4D : 4 * A.card + (sum_unique_roots A - sigma (j + 3) A.card) ^ 2 <
-        4 * B ^ 2 + ((j + 4) * B) ^ 2 := Nat.add_lt_add hR4 hD2
-    have h4D' : 4 * B ^ 2 + ((j + 4) * B) ^ 2 = ((j + 4) ^ 2 + 4) * B ^ 2 := by
-      ring
-    have hsub : (j + 3) * (j + 3) - (j + 3) = (j + 3) * (j + 2) := by
-      have h := Nat.mul_sub_left_distrib (j + 3) (j + 3) 1
-      rw [Nat.mul_one, show j + 3 - 1 = j + 2 by omega] at h
-      exact h.symm
-    have h2 : 2 * cross_collisions A <
-        (j + 3) * (j + 2) * (((j + 4) ^ 2 + 4) * B ^ 2) := by
-      calc 2 * cross_collisions A
-          ≤ (j + 3) * (j + 2) *
-              (4 * A.card + (sum_unique_roots A - sigma (j + 3) A.card) ^ 2) := by
-            rw [hsub] at h2X
-            exact h2X
-        _ < (j + 3) * (j + 2) * (4 * B ^ 2 + ((j + 4) * B) ^ 2) :=
-              Nat.mul_lt_mul_of_pos_left h4D (by positivity)
-        _ = (j + 3) * (j + 2) * (((j + 4) ^ 2 + 4) * B ^ 2) := by rw [h4D']
-    have h3 : 2 * (j + 3) * A.card < 2 * (j + 3) * B ^ 2 := by
-      have := Nat.mul_lt_mul_of_pos_left hR2
-        (show 0 < 2 * (j + 3) by omega)
-      calc 2 * (j + 3) * A.card = (2 * (j + 3)) * A.card := by ring
-        _ < (2 * (j + 3)) * B ^ 2 := this
-        _ = 2 * (j + 3) * B ^ 2 := by ring
-    calc 2 * cross_collisions A + 2 * (j + 3) * A.card
-        < (j + 3) * (j + 2) * (((j + 4) ^ 2 + 4) * B ^ 2) +
-            2 * (j + 3) * B ^ 2 := Nat.add_lt_add h2 h3
-      _ = Ak (j + 3) * B ^ 2 := by
-            unfold Ak
-            rw [show j + 3 - 1 = j + 2 by omega]
-            ring
+      Ak (j + 3) * B ^ 2 :=
+    two_mul_collisions_add_lt (by omega) A hlt hR2 hkB
   set g := (j + 1) * (t + 1) with hg
   have hAk2 : Ak (j + 3) * B ^ 2 ≤ 2 * (m + 1) * g := by
     have hBle : B ≤ (3 * j + 7) * (t + 1) := by

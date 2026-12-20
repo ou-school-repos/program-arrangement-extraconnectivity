@@ -14,6 +14,7 @@ import Arrangement.IncidenceFactorization
 import Arrangement.EdgeVertexBridge
 import Arrangement.EdgeZeroSlackCuts
 import Arrangement.ExtraThreshold
+import Arrangement.ExtraThresholdLinear
 import Arrangement.EdgeFiberMoments
 import Arrangement.EdgeVertexStability
 import Arrangement.RestrictedKappa
@@ -422,6 +423,7 @@ assert_no_sorry Arrangement.LinearSlack.restricted_edge_connectivity
 assert_no_sorry Arrangement.LinearSlack.kappa_sigma_sandwich
 assert_no_sorry Arrangement.Claims.zero_slack_edge_connectivity
 assert_no_sorry Arrangement.Claims.extra_connectivity_sandwich
+assert_no_sorry Arrangement.Claims.extra_connectivity_linear_lower
 assert_no_sorry Arrangement.EdgeConnectivity.zero_slack_edge_connectivity
 assert_no_sorry Arrangement.LinearSlack.size_cap_two
 assert_no_sorry Arrangement.LinearSlack.size_cap

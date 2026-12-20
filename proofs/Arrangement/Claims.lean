@@ -76,6 +76,7 @@ import Arrangement.HullK2Rect
 import Arrangement.HullThreshold
 import Arrangement.EdgeZeroSlackCuts
 import Arrangement.ExtraThreshold
+import Arrangement.ExtraThresholdLinear
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -448,6 +449,15 @@ theorem edge_vertex_edit_bound {n k : ℕ} (V : Finset (ArrVertex n k)) (hnk : k
       external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card ≤
         (Arrangement.Incidence.edgeBoundary V).card :=
   Arrangement.Incidence.edit_bound V hnk
+
+/-- **Linear-slack lower bound on `g`-extra connectivity.** -/
+theorem extra_connectivity_linear_lower {m : ℕ} (j g : ℕ)
+    (hm : 10 * sigma (j + 2) (g + 1) ≤ m)
+    (hkm : (j + 2) * sigma (j + 2) (g + 1) ≤ m) :
+    (((m + 1) * sigma (j + 2) (g + 1) -
+        Arrangement.LinearSlack.Ak (j + 2) / 2 * sigma (j + 2) (g + 1) ^ 2 : ℕ) : ℕ∞) ≤
+      Arrangement.ExtraConnectivity.kappa g (m + j + 2) (j + 2) :=
+  Arrangement.LinearSlack.kappa_ge_sigma_linear j g hm hkm
 
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies
