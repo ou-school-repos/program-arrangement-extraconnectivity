@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <numeric>
 #include <random>
 #include <vector>
 
@@ -89,7 +90,6 @@ int main(int argc, char **argv) {
         return 2;
     std::mt19937_64 rng(seed);
     int best = -1;
-    std::vector<int> bestSet;
     for (int rs = 0; rs < restarts; ++rs) {
         std::vector<int> perm(nv);
         for (int i = 0; i < nv; ++i)
@@ -103,14 +103,14 @@ int main(int argc, char **argv) {
             pos[members[i]] = i;
         }
         std::vector<int> din(nv, 0);
-        int edges = 0;
         for (int v = 0; v < nv; ++v) {
             for (int w : g.nbrs[v])
                 din[v] += in[w];
         }
-        for (int v : members)
-            edges += din[v];
-        edges /= 2;
+        int edges =
+            std::accumulate(members.begin(), members.end(), 0,
+                            [&din](int acc, int v) { return acc + din[v]; }) /
+            2;
         for (int step = 0; step < steps; ++step) {
             const double temp =
                 2.0 * (1.0 - static_cast<double>(step) / steps) + 0.05;
@@ -144,7 +144,6 @@ int main(int argc, char **argv) {
             }
             if (edges > best) {
                 best = edges;
-                bestSet = members;
             }
         }
     }
