@@ -1,9 +1,9 @@
 # Zero slack at `k = 3`, `h = m`
 
-**Current status (2026-12-20):** Paper 3 (`zero-slack-vertex.tex`) has the
-authoritative thresholds: one formula for `m >= 10` (machine-checked in
-`ZeroSlackKappaThree.lean`), hand arithmetic for `5 <= m <= 9`, computer for
-`2 <= m <= 4`. The sections below record earlier, weaker thresholds.
+**Current status (2026-12-20):** Paper 3 (`zero-slack-vertex.tex`) proves the
+theorem by hand for every `m >= 2`; `m >= 10` is machine-checked in
+`ZeroSlackKappaThree.lean`, and the scan is an independent check. The sections
+below record earlier, weaker states of the argument.
 
 **Status (2026-12-20): hand proof for `m >= 16`, computer-assisted for
 `2 <= m <= 15`, not machine-checked.** It does not cover `2 <= h < m`.
