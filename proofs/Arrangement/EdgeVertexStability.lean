@@ -88,6 +88,32 @@ def partialLines (V : Finset (ArrVertex n k)) (p : Fin k) :
     Finset ({x : Fin k // x ≠ p} → Fin n) :=
   (rootsAt V p).filter (fun r => 2 ≤ lineSize V p r ∧ lineSize V p r ≤ n - k)
 
+/-- The part of the linewise stability gap left after charging each partial
+line at the sharp coefficient `floor((n-k+1)/2)`. -/
+def midlineDeficit (V : Finset (ArrVertex n k)) : ℕ :=
+  ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+    ((lineSize V p r - 1) * (n - k + 1 - lineSize V p r) -
+      (n - k + 1) / 2 * min (lineSize V p r - 1) (n - k + 1 - lineSize V p r))
+
+private lemma midline_cost_lower (N f : ℕ) (hf : 1 ≤ f) (hfN : f ≤ N) :
+    N / 2 * min (f - 1) (N - f) ≤ (f - 1) * (N - f) := by
+  rcases le_total (f - 1) (N - f) with h | h
+  · rw [min_eq_left h]
+    have hmax : N / 2 ≤ N - f := by omega
+    nlinarith
+  · rw [min_eq_right h]
+    have hmax : N / 2 ≤ f - 1 := by omega
+    nlinarith
+
+theorem midlineDeficit_nonneg (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    0 ≤ midlineDeficit V := by
+  classical
+  unfold midlineDeficit
+  refine Finset.sum_nonneg (fun p _ => Finset.sum_nonneg (fun r hr => ?_))
+  obtain ⟨hf, hfN⟩ := lineSize_bounds V p hnk r hr
+  have hcost := midline_cost_lower (n - k + 1) (lineSize V p r) hf hfN
+  omega
+
 /-- Each partial line costs at least `n - k - 1` in `Ψ`. -/
 theorem mul_card_partialLines_le_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
     (n - k - 1) * ∑ p : Fin k, (partialLines V p).card ≤ psi V := by
