@@ -7,10 +7,17 @@
 // for the best T (union of full lines) and I (line-independent) is equivalent
 // to
 //   d(S) = sum_L min(f_L-1, N-f_L),
-// where d(S) = min |S xor (T u I)|.  Equivalently (T u I is exactly a set F
-// with |F cap L| in {0,1,N} for every line L), d(S) is the distance from S to
-// that family.  This tool computes d(S) by a hypercube BFS from all seeds T u I
-// and compares it with the per-line sum.
+// where d(S) = min |S xor (T u I)|.  T u I is *not* the family of sets meeting
+// every line in {0,1,N} words: in A(4,2) (N=3), row 0 u {(1,2)} meets column 2
+// in two words.  The correct description is that F is a seed iff F minus the
+// union of the full lines contained in F is line-independent.  This tool
+// computes d(S) by a hypercube BFS from all seeds T u I and compares it with
+// the per-line sum.
+//
+// Equality in the edge-vertex theorem is stronger than d(S) = L(S): the gap is
+//   X(S) + D_mid(S) + floor(N/2) (L(S) - d(S)),
+// with X = cross_collisions and D_mid = midlineDeficit, so exact equality also
+// needs X(S) = 0 and D_mid(S) = 0.  Pass --exact-gap to report that locus.
 //
 // Build: make bin/scan_edit_equality
 // Usage: bin/scan_edit_equality n k [profile]
@@ -227,7 +234,117 @@ int main(int argc, char **argv) {
         arr.show(S);
     }
     std::printf("\n");
-    if (argc > 3) {
+
+    if (argc > 3 && std::string(argv[3]) == "--exact-gap") {
+        // Exact equality in the edge-vertex theorem needs X = 0, D_mid = 0
+        // and d = L, where
+        //   X = total_coord_edges - external_neighbors (cross_collisions),
+        //   D_mid = sum over occupied lines of
+        //           (f-1)(N-f) - N/2 * min(f-1, N-f).
+        std::vector<std::vector<Mask>> root(
+            static_cast<std::size_t>(k),
+            std::vector<Mask>(static_cast<std::size_t>(Vn), 0));
+        std::vector<Mask> nbr(static_cast<std::size_t>(Vn), 0);
+        for (int v = 0; v < Vn; ++v)
+            for (int w = 0; w < Vn; ++w) {
+                int diff = 0, at = -1;
+                for (int q = 0; q < k; ++q)
+                    if (arr.words[static_cast<std::size_t>(v)]
+                                 [static_cast<std::size_t>(q)] !=
+                        arr.words[static_cast<std::size_t>(w)]
+                                 [static_cast<std::size_t>(q)]) {
+                        ++diff;
+                        at = q;
+                    }
+                if (diff == 0)
+                    for (int p = 0; p < k; ++p)
+                        root[static_cast<std::size_t>(p)]
+                            [static_cast<std::size_t>(v)] |= Mask{1} << w;
+                else if (diff == 1) {
+                    nbr[static_cast<std::size_t>(v)] |= Mask{1} << w;
+                    root[static_cast<std::size_t>(at)]
+                        [static_cast<std::size_t>(v)] |= Mask{1} << w;
+                }
+            }
+        const Mask inside = full - 1;
+        long long exact = 0, eq_not_exact = 0, x_only = 0, dmid_only = 0,
+                  both = 0;
+        std::vector<Mask> exact_examples;
+        for (Mask S = 0; S < full; ++S) {
+            int per_line = 0;
+            long long dmid = 0;
+            for (Mask L : arr.lines) {
+                const int f = popcount(S & L);
+                if (!f)
+                    continue;
+                per_line += std::min(f - 1, N - f);
+                dmid += (f - 1) * (N - f) - N / 2 * std::min(f - 1, N - f);
+            }
+            long long total = 0;
+            for (int p = 0; p < k; ++p) {
+                Mask ru = 0;
+                for (int v = 0; v < Vn; ++v)
+                    if (S >> v & 1)
+                        ru |= root[static_cast<std::size_t>(p)]
+                                  [static_cast<std::size_t>(v)];
+                total += popcount(ru & ~S & inside);
+            }
+            Mask nbrU = 0;
+            for (int v = 0; v < Vn; ++v)
+                if (S >> v & 1)
+                    nbrU |= nbr[static_cast<std::size_t>(v)];
+            const long long X = total - popcount(nbrU & ~S & inside);
+            if (dist[S] != per_line)
+                continue;
+            if (X == 0 && dmid == 0) {
+                ++exact;
+                if (exact_examples.size() < 12)
+                    exact_examples.push_back(S);
+            } else {
+                ++eq_not_exact;
+                if (X > 0 && dmid > 0)
+                    ++both;
+                else if (X > 0)
+                    ++x_only;
+                else
+                    ++dmid_only;
+            }
+        }
+        std::printf("  exact gap (X=0, D_mid=0, d=L): %lld\n", exact);
+        std::printf("  d=L but not exact: %lld (X>0 only %lld, D_mid>0 only "
+                    "%lld, both %lld)\n",
+                    eq_not_exact, x_only, dmid_only, both);
+        std::printf("  exact examples:");
+        for (Mask S : exact_examples) {
+            std::printf("\n   ");
+            arr.show(S);
+        }
+        std::printf("\n");
+
+        // Check the corrected seed characterization: F is T u I for some union
+        // T of full lines and line-independent I iff F minus its full lines is
+        // line-independent.
+        long long seeds = 0, matches = 0;
+        for (Mask F = 0; F < full; ++F) {
+            Mask tmax = 0;
+            for (Mask L : arr.lines)
+                if ((F & L) == L)
+                    tmax |= L;
+            const Mask rem = F & ~tmax;
+            bool indep = true;
+            for (Mask L : arr.lines)
+                if (popcount(rem & L) > 1)
+                    indep = false;
+            const bool is_seed = dist[F] == 0;
+            seeds += is_seed ? 1 : 0;
+            matches += (is_seed == indep) ? 1 : 0;
+        }
+        std::printf("  seeds %lld, agree with 'remainder line-independent': "
+                    "%lld of %u\n",
+                    seeds, matches, full);
+    }
+
+    if (argc > 3 && std::string(argv[3]) != "--exact-gap") {
         const std::string want = argv[3];
         std::printf("  equality sets with profile containing \"%s\":\n",
                     want.c_str());

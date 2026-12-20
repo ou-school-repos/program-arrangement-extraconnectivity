@@ -35,11 +35,33 @@ L(S) = sum_L min(f_L-1, N-f_L),
 
 the bound is attained exactly when `d(S) = L(S)`.
 
-## Admissible sets
+This is equality in the `Psi` bound. Equality in the edge--vertex theorem is
+stronger: its gap is
 
-`T u I` is exactly a set `F` meeting every line in `0`, `1` or `N` words: `T` is
-the set of lines met fully and `I` the remaining words, which are
-line-independent. So `d(S)` is the Hamming distance from `S` to this family.
+```text
+X(S) + D_mid(S) + floor(N/2) (L(S) - d(S)),
+```
+
+where `X = cross_collisions` is the excess of coordinate-wise boundary
+incidences over external neighbors. Since all terms are nonnegative, exact
+equality needs `X(S) = 0`, `D_mid(S) = 0` and `d(S) = L(S)` simultaneously.
+
+## The family `T u I`
+
+`T u I` is **not** the family of sets meeting every line in `0`, `1` or `N`
+words. In `A(4,2)` (`N = 3`), `T` = a full line and `I = {(1,2)}` gives a set
+meeting a column in two words. The correct description:
+
+```text
+F = T u I  <=>  F minus the union of the full lines contained in F
+                is line-independent.
+```
+
+(The maximal `T` contains any other, so one direction is immediate from `I`
+being line-independent; the other takes `T` maximal.) The scanner checks this
+exhaustively: it agrees on all `4096` sets of `A(4,2)` and all `1048576` sets of
+`A(5,2)`, with `1245` and `18221` seeds respectively. The BFS seeds `T | I`
+directly, so the computed `d(S)` never depended on the wrong wording.
 
 ## Data
 
@@ -57,7 +79,27 @@ line-independent. So `d(S)` is the Hamming distance from `S` to this family.
 equality: every line has at most two words, so every `S` is admissible and
 `L(S) = 0`.
 
+## Exact equality in the edge--vertex theorem
+
+`bin/scan_edit_equality n k --exact-gap` also tests `X(S) = 0` and
+`D_mid(S) = 0`:
+
+| graph    | `d = L` | exact (`X = D_mid = 0`) | `d = L` but `X > 0` |
+| -------- | ------: | ----------------------: | ------------------: |
+| `A(4,2)` |     523 |                      52 |                 471 |
+| `A(5,2)` |   11726 |                     142 |               11584 |
+
+So `d(S) = L(S)` is far from exact equality. In both graphs every excluded set
+has `X > 0` and `D_mid = 0`; the latter is forced for `N <= 4`, where
+`(f-1)(N-f) = floor(N/2) min(f-1, N-f)` for every `1 <= f <= N`. `D_mid` can be
+positive only from `N = 5` (`f = 2` gives `3 - 2 = 1`), and no graph with
+`N >= 5` has at most 25 vertices, so the scans cannot separate the two terms.
+For example the double star `S = {(0,1),(0,2),(0,3),(2,1),(3,1)}` in `A(5,2)`
+has `L(S) = d(S) = 2` but `X(S) > 0`.
+
 ## What the data rules out
+
+Throughout this section "equality" means `d(S) = L(S)`.
 
 - **"At most one partial line."** In `A(4,2)`, the profile with one `2`-line is
   all equality, but profiles with two `2`-lines are mixed (for example
@@ -78,12 +120,14 @@ optimal edit distributes over the lines, not a local one.
 
 ## Known sufficient conditions
 
-- `S` admissible: then `d(S) = L(S) = 0`.
+- `S` admissible (a seed): then `d(S) = L(S) = 0`, but `X(S)` need not vanish,
+  so this is not sufficient for exact equality.
 - `S` contained in one line: this is the sharpness theorem (`edit_bound_sharp`,
   already in Lean).
 
 ## Open
 
-Characterize `S` with `d(S) = L(S)` (and the near-equality version asked for in
+Characterize `S` with `d(S) = L(S)`, and separately the exact locus
+`X(S) = D_mid(S) = 0, d(S) = L(S)` (and the near-equality version asked for in
 the paper, Section "Questions for the edge--vertex program"). The scans say the
 answer is not any of the simple local conditions above.
