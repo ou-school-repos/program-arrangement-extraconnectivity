@@ -471,7 +471,7 @@ end Witness
 /-- A set of size `h + 1` with minimum boundary among sets of at least that size,
 connected inside and with every outside word in a large connected outside part,
 determines `λ_h`. -/
-private lemma isLeast_extraEdgeCut_of_witness {n k : ℕ} (h c : ℕ)
+lemma isLeast_extraEdgeCut_of_witness {n k : ℕ} (h c : ℕ)
     (hN : 2 * (h + 1) ≤ n.descFactorial k)
     (lower : ∀ S : Finset (ArrVertex n k), h + 1 ≤ S.card →
       2 * S.card ≤ n.descFactorial k → c ≤ (edgeBdry S).card)
