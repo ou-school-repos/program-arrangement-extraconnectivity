@@ -132,5 +132,3 @@ Together with `Claims.full_line_boundary` (`k=3`, full line, which gives
 `|dS| >= 2m(m+1) >= T` for every `h <= m`) this would prove the `m = h` case for
 `k = 3`. The scans above say the direction must be chosen; `c_max = 2` is where
 an arbitrary direction can fall short.
-
-
