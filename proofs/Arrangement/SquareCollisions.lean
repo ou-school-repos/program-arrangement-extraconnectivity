@@ -191,6 +191,47 @@ private theorem bridge_symm (E : Finset (Fin k × Fin k)) {p q : Fin k}
   | refl => exact .refl
   | tail _ hcd ih => exact .head (Or.symm hcd) ih
 
+open scoped Classical in
+/-- Distinct bridge components supply at least `c - 1` missing direction
+pairs.  We choose the least component minimum and pair it with every other
+component minimum. -/
+theorem compMinima_sub_one_le_unbridged_pairs
+    (V : Finset (Fin k)) (E : Finset (Fin k × Fin k)) :
+    (compMinima V E).card - 1 ≤
+      (Finset.univ.filter fun pq : Fin k × Fin k =>
+        pq.1 < pq.2 ∧ pq.1 ∈ V ∧ pq.2 ∈ V ∧ ¬ bridgeAdj E pq.1 pq.2).card := by
+  classical
+  by_cases hM : (compMinima V E).Nonempty
+  · let M := compMinima V E
+    let p₀ := M.min' hM
+    have hp₀M : p₀ ∈ M := Finset.min'_mem M hM
+    have hp₀V : p₀ ∈ V := (Finset.mem_filter.mp hp₀M).1
+    have hp₀le : ∀ q ∈ M, p₀ ≤ q := fun q hq => Finset.min'_le M q hq
+    have hmem : ∀ q ∈ M.erase p₀,
+        (p₀, q) ∈ Finset.univ.filter (fun pq : Fin k × Fin k =>
+          pq.1 < pq.2 ∧ pq.1 ∈ V ∧ pq.2 ∈ V ∧ ¬ bridgeAdj E pq.1 pq.2) := by
+      intro q hq
+      have hqM : q ∈ M := (Finset.mem_erase.mp hq).2
+      have hqne : q ≠ p₀ := (Finset.mem_erase.mp hq).1
+      have hpq : p₀ < q := lt_of_le_of_ne (hp₀le q hqM) (Ne.symm hqne)
+      have hnot : ¬ bridgeAdj E p₀ q := by
+        intro hadj
+        have hreach : Relation.ReflTransGen (bridgeAdj E) p₀ q := .single hadj
+        have hback := bridge_symm E hreach
+        have hqmin := (Finset.mem_filter.mp hqM).2
+        have hle : q ≤ p₀ := hqmin p₀ hp₀V hback
+        exact hqne (le_antisymm hle hpq.le)
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨hpq, hp₀V, (Finset.mem_filter.mp hqM).1, hnot⟩
+    have hinj : Set.InjOn (fun q : Fin k => (p₀, q)) (M.erase p₀) := by
+      intro a ha b hb hab
+      exact congrArg Prod.snd hab
+    have hcard := Finset.card_le_card_of_injOn (fun q : Fin k => (p₀, q)) hmem hinj
+    rw [Finset.card_erase_of_mem hp₀M] at hcard
+    exact hcard
+  · have hzero : compMinima V E = ∅ := Finset.not_nonempty_iff_eq_empty.mp hM
+    simp [hzero]
+
 /-- A walk using the new pair `(a, b)` starts and ends in the old components of
 `a` or `b`. -/
 private theorem bridge_insert (E : Finset (Fin k × Fin k)) (a b x q : Fin k)
