@@ -65,6 +65,7 @@ lean_lib «Proofs» where
     `Arrangement.EdgeThirdWindow,
     `Arrangement.EdgeProfile2m3,
     `Arrangement.EdgeLinearSlope,
+    `Arrangement.EdgeParamWindow,
     `Arrangement.EdgeParamBase,
     `Arrangement.EdgeFourthWindow,
     `Arrangement.SliceBasic,

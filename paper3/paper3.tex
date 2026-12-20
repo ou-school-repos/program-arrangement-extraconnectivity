@@ -89,8 +89,8 @@ $m\ge1$, $\lambda_{m+2}(A(n,k))$, for all $k\ge2$ and $m\ge2$,
 $\lambda_{m+3}(A(n,k))$, for all $k\ge2$ and $m\ge3$, and
 $\lambda_{m+4}(A(n,k))$, for all $k\ge2$ and $m\ge4$, and the first
 two-line value $\lambda_{2m+1}(A(n,k))$ for $m\ge4$. More generally, for $m\ge4$ we
-determine $\lambda_{m+r}(A(n,k))$ for every $1\le r\le m+1$ (a hand proof; the cases $r\le4$
-are machine-checked), the last value $r=m+1$ being attained by two parallel full lines.
+determine $\lambda_{m+r}(A(n,k))$ for every $1\le r\le m+1$ (machine-checked for $r\le m$; the last value $r=m+1$, attained by two parallel full lines,
+is a hand proof).
 We also show that
 $\lambda_g(A(n,3))$ has a plateau of length exactly
 $2n-5$ for every $n\ge4$, using computer assistance for $n\le22$.
@@ -314,6 +314,7 @@ Third post-clique connectivity & \texttt{EdgeThirdWindow} \\
 Edge bound at $2m+3$ vertices & \texttt{EdgeProfile2m3} \\
 Fourth post-clique connectivity & \texttt{EdgeFourthWindow} \\
 Linear-slope edge bound (to $3m$ words) & \texttt{EdgeLinearSlope} \\
+Unified post-clique connectivity, $1\le r\le m$ & \texttt{EdgeParamWindow} \\
 Collision--defect bound & \texttt{SliceCodim2}, \texttt{LevRudnevSlopeLinear} \\
 \bottomrule
 \end{tabular}

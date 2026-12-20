@@ -5,6 +5,7 @@ import Arrangement.ZeroSlackSmall
 import Arrangement.EdgeSecondWindowCuts
 import Arrangement.EdgeThirdWindow
 import Arrangement.EdgeFourthWindow
+import Arrangement.EdgeParamWindow
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
 import Arrangement.RootedLayerGraph
@@ -624,6 +625,15 @@ theorem fourth_extra_edge_connectivity (m k : ℕ) (hm : 4 ≤ m) (hk : 2 ≤ k)
         Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + 4) F ∧ F.card = c}
       ((m + 1) * ((k - 1) * m) + 4 * (k * m) - 20) :=
   Arrangement.EdgeConnectivity.fourth_extra_edge_connectivity m k hm hk
+
+/-- **The unified post-clique extra edge connectivity**:
+`λ_(m+r)(A(k+m,k)) = (m+1)(k-1)m + rkm - r(r+1)` for all `k ≥ 2`, `m ≥ 4`, `1 ≤ r ≤ m`. -/
+theorem param_extra_edge_connectivity (m r k : ℕ) (hm : 4 ≤ m) (hr1 : 1 ≤ r) (hr : r ≤ m)
+    (hk : 2 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + r) F ∧ F.card = c}
+      ((m + 1) * (k - 1) * m + r * k * m - r * (r + 1)) :=
+  Arrangement.EdgeConnectivity.param_extra_edge_connectivity m r k hm hr1 hr hk
 
 /-- **No open-square collisions at minimum root excess**: if `U(S) = σ_k(|S|)`,
 then `c_S(w) ≤ 1` at every exterior word. -/
