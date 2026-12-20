@@ -285,5 +285,84 @@ declaration.
 For $m\le9$ the Lean
 proof follows the case analysis above, and checks each profile minimum at the
 block ends by evaluating $\lfloor s^2/4\rfloor$ for the few relevant $s$.
-The argument uses $h=m$ to force $q_s\ge2$ when $t\ge m$, so it
-does not treat $2\le h<m$.
+
+\subsection*{Smaller \texorpdfstring{$h$}{h}}
+
+\begin{theorem}
+\label{thm:zero-slack-all-h}
+$\kappa^{(h)}(A(m+3,3))=(2h+3)m-h$ for all $2\le h\le m$.
+\end{theorem}
+
+So at $k=3$ the large-slack hypothesis of Theorem~\ref{thm:restricted} is not
+needed. The case $h=m$ is Theorem~\ref{thm:zero-slack-vertex}, and $h=2$ is
+covered by~\cite{cheng2017restrictedconnectivity}. Let $h<m$ and put
+$T_h=(2h+3)m-h$, so $T_h\le2m^2+1$. The upper bound is the construction in the
+proof of Theorem~\ref{thm:restricted}, which needs only $3m-(h+2)\ge h$. For
+the lower bound, suppose $\lvert\bdV S\rvert<T_h$, where
+$2\lvert S\rvert+\lvert\bdV S\rvert\le\lvert V\rvert$ and $S$ has minimum degree
+at least $h$. Lemma~\ref{lem:full-line} excludes a full line. A clique of
+$r\ge h+1$ words has boundary $(m+1-r)+2mr\ge T_h$, so $S$ is not a clique, and
+$R\ge2h$ and $P\ge2$. The bounds \eqref{eq:slice-max} and
+\eqref{eq:slice-sum} hold, and each $Q_s$ has minimum degree at least
+$h+1-\min\{t,m\}$. Since $T_h<T=2m(m+1)$, the caps on $P$ used for $h=m$ remain
+valid. Also $\Phi(1)=2m$ and $\Phi(2)=3m-1$.
+
+\emph{The case $m\ge5$.} Let $f=14,20,24,26,29$ for $m=5,\dots,9$, with $C$ and
+$K$ as in the table above, and let $f=4m-4$ and $C=Q$ for $m\ge10$. Then
+$f\ge3m-1$ and $\Phi\ge f$ on $[3,\min\{C,(m+2)(m+1)\}]$.
+
+If $C<P\le K$, the choices of $\alpha,\beta$ made for $h=m$ still apply and give
+$\lvert\bdV S\rvert\ge T$: a single-word slice has $b_s\le1\le\alpha$. Let
+$P\le C$.
+\begin{itemize}
+\item $t=1$: $q_1=P=R\ge2h$, so $\lvert\bdV S\rvert\ge2hm+f\ge T_h$.
+\item $2\le t\le h-1$, every slice a clique: $P,q_s\ge h+2-t$ and
+  \[
+   \lvert\bdV S\rvert\ge(m+1-t)(h+2-t)+t\bigl((h+2-t)(m-1)+m+1\bigr).
+  \]
+  This is concave in $t$, and exceeds $T_h$ by $(h-1)(m-2)$ at $t=2$ and by
+  $2(h-2)(m-2)$ at $t=h-1$.
+\item $2\le t\le h-1$, some slice not a clique: $P\ge2(h+1-t)$ and every
+  $q_s\ge3$, so $\lvert\bdV S\rvert\ge2(m+1-t)(h+1-t)+tf$. With
+  $d=4m-4-f$, the excess over $T_h$ is
+  \[
+   2(t-2)^2+2(t-2)(m-h)+(3m-h-6)-td.
+  \]
+  Here $d=0$ for $m=6,7$ and $m\ge10$, and $d=2,2,3$ for $m=5,8,9$; the excess
+  is positive in each case.
+\item $t=h$: $q_s\ge2$ and $P\ge2$, so
+  $\lvert\bdV S\rvert\ge2(m+1-h)+h(3m-1)=T_h+(h-1)(m-2)$.
+\item $h+1\le t\le m+1$: $\Phi(q_s)\ge2m$ and $P\ge2$, so
+  $\lvert\bdV S\rvert\ge2(m+1-t)+2mt\ge T_h$.
+\item $t\ge m+2$: if $P\le2m$ then
+  $\lvert\bdV S\rvert\ge(m+1-t)P+2mt\ge2m(m+1)$. If $P\ge2m+1$, let
+  $b=\max_sb_s$ with $b_s=\min\{q_s,P-\Phi(q_s)\}$, attained at a slice with
+  $q$ words, so $\lvert\bdV S\rvert\ge(m+1)P-(m+3)\max\{b,0\}$. If $b\le0$ or
+  $q=1$ this is at least $(m+1)(2m+1)-(m+3)\ge T_h$. If $q=2$ and $b>0$ then
+  $P\ge3m-1+b$, giving at least $3m^2+2m-5\ge T_h$. If $q\ge3$ and $b>0$ then
+  $b\le P-f$, giving at least $(m+3)f-2C\ge2m(m+1)$ for $m\le9$, and
+  $3m^2-7m-9\ge2m(m+1)$ for $m\ge10$.
+\end{itemize}
+
+\emph{The pairs $(m,h)=(3,2),(4,2),(4,3)$.} Here $T_h=19,26,33$. For large $P$
+use \eqref{eq:level}. If $m=3$ and $P\ge12$, then
+$\lvert L_2\rvert\ge9$ and $L_3$ is nonempty, so
+$\lvert\bdV S\rvert\ge P+19$. If $m=4$ and $P\ge14$, then
+$\lvert L_2\rvert\ge8$ and $L_3$ is nonempty, so
+$\lvert\bdV S\rvert\ge P+26$. Both are at least $T_h$. For smaller $P$,
+$\Phi(1)=2m$, and $\Phi\ge8$ on $[2,11]$ for $m=3$ and $\Phi\ge11$ on $[2,13]$
+for $m=4$; write $\varphi=8,11$. If $t=1$ then $P=R\ge2h$ and
+$\lvert\bdV S\rvert\ge mP+\varphi\ge T_h$. If $t=h=2$ then
+$\lvert\bdV S\rvert\ge2(m-1)+2\varphi\ge T_h$. For $(m,h)=(4,3)$ and $t=2$,
+either all slices are cliques, giving at least $37$, or $P\ge4$, giving at
+least $34$; and $t=3$ gives at least $2\cdot2+33=37$. If $h+1\le t\le m+1$,
+then $\lvert\bdV S\rvert\ge2(m+1-t)+2mt\ge T_h$. If $t\ge m+2$, then
+\eqref{eq:slice-sum} gives at least $T_h$, except when $(m,t)=(3,6)$ with
+$P\ge9$, or $(m,t)=(4,7)$ with $P\ge12$. In those cases
+$b_s\le\max\{1,P-\varphi\}$, and \eqref{eq:slice-max} gives at least $26$ and
+$46$.
+
+The program \path{src/scan_partition_dp.cpp} finds no counterexample for
+$m\le22$. Theorem~\ref{thm:zero-slack-all-h} is not machine-checked for
+$h<m$.
+
