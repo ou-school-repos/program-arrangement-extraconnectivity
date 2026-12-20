@@ -1,5 +1,9 @@
 # First higher post-clique edge connectivity
 
+**Status (2026-12-20): proved** for all `k >= 2`, `m >= 2`
+(`Claims.second_extra_edge_connectivity`, Paper 3). The notes below are the
+record from before the proof; `m = 1` remains open.
+
 The next open case after the proved value \[
 \lambda\_{m+1}(A(k+m,k))=T(k,m),\qquad T(k,m)=(m+1)(k-1)m+km-2, \] is \(h=m+2\).
 The following is a conjectural lead, not a theorem.
