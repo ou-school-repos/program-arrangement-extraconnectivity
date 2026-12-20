@@ -78,12 +78,12 @@ G = (m+1)(P - B + sum_s B'_s) - sum_s |B_s ∩ Pi|
 
 with `r` the number of nonempty slices. Exact enumeration on the tight families:
 
-| Set                        | `sum_s res_s` | `G` |
-| -------------------------- | ------------: | --: |
-| 4-cycle in `A(5,3)`        |            -2 |   2 |
-| 3-cube in `A(6,3)`         |            -4 |   4 |
-| fiber clique, `h=2`, `A(6,3)` |          0 |   0 |
-| fiber clique, `h=3`, `A(7,3)` |          0 |   0 |
+| Set                           | `sum_s res_s` | `G` |
+| ----------------------------- | ------------: | --: |
+| 4-cycle in `A(5,3)`           |            -2 |   2 |
+| 3-cube in `A(6,3)`            |            -4 |   4 |
+| fiber clique, `h=2`, `A(6,3)` |             0 |   0 |
+| fiber clique, `h=3`, `A(7,3)` |             0 |   0 |
 
 So `G` is the only term that can pay for a negative slice residual, and on both
 `m = h` ties it pays exactly. A proof cannot bound the slices independently; it
