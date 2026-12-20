@@ -960,6 +960,49 @@ theorem openSquare_deficit_bound {n k : ℕ} (S : Finset (ArrVertex n k)) :
         ≤ 4 * ∑ pq ∈ Pairs, (openPairAt S pq.1 pq.2).card := Nat.mul_le_mul_left 4 hsum
     _ ≤ Nat.choose k 2 * B := hpair
 
+/-- **The squared open-square deficit bound.** With `C = choose k 2` and
+`Δ = U(S) - σ_k(|S|)`,
+`(4 X_open(S) - C(Δ²+2Δ))² ≤ 64 C² |S| Δ²`, which is the equivalent form of
+Theorem~\ref{thm:open-square-deficit} in Paper 3. -/
+theorem openSquare_deficit_sq {n k : ℕ} (S : Finset (ArrVertex n k)) :
+    (4 * (∑ w ∈ Finset.univ \ S,
+      ((compMinima (lineDirs S w)
+        (Finset.univ.filter fun pq => IsSquarePair S (w, pq))).card - 1)) -
+      Nat.choose k 2 *
+        ((sum_unique_roots S - sigma k S.card) ^ 2 +
+          2 * (sum_unique_roots S - sigma k S.card))) ^ 2 ≤
+      64 * (Nat.choose k 2) ^ 2 * S.card * (sum_unique_roots S - sigma k S.card) ^ 2 := by
+  have h := openSquare_deficit_bound S
+  set C := Nat.choose k 2
+  set D := sum_unique_roots S - sigma k S.card
+  set X := ∑ w ∈ Finset.univ \ S,
+      ((compMinima (lineDirs S w)
+        (Finset.univ.filter fun pq => IsSquarePair S (w, pq))).card - 1)
+  have hd : C * (4 * (sigma 2 S.card - 1) * D + D ^ 2 + 2 * D) =
+      4 * C * (sigma 2 S.card - 1) * D + C * (D ^ 2 + 2 * D) := by ring
+  rw [hd] at h
+  have h1 : 4 * X - C * (D ^ 2 + 2 * D) ≤ 4 * C * (sigma 2 S.card - 1) * D := by
+    omega
+  have hsq : (4 * X - C * (D ^ 2 + 2 * D)) ^ 2 ≤
+      (4 * C * (sigma 2 S.card - 1) * D) ^ 2 := Nat.pow_le_pow_left h1 2
+  refine hsq.trans ?_
+  have hmain : (4 * C * (sigma 2 S.card - 1) * D) ^ 2 ≤
+      64 * C ^ 2 * S.card * D ^ 2 := by
+    rcases Nat.eq_zero_or_pos S.card with h0 | hpos
+    · rw [h0]
+      simp [sigma]
+    · have hs := sigma2_prev_square_lt S.card hpos
+      have hs' : (sigma 2 S.card - 1) ^ 2 ≤ 4 * S.card := le_of_lt hs
+      have hmul : (4 * C * (sigma 2 S.card - 1) * D) ^ 2 =
+          16 * C ^ 2 * (sigma 2 S.card - 1) ^ 2 * D ^ 2 := by ring
+      rw [hmul]
+      have hstep : 16 * C ^ 2 * (sigma 2 S.card - 1) ^ 2 ≤ 16 * C ^ 2 * (4 * S.card) :=
+        Nat.mul_le_mul_left _ hs'
+      calc 16 * C ^ 2 * (sigma 2 S.card - 1) ^ 2 * D ^ 2
+          ≤ 16 * C ^ 2 * (4 * S.card) * D ^ 2 := Nat.mul_le_mul_right _ hstep
+        _ = 64 * C ^ 2 * S.card * D ^ 2 := by ring
+  exact hmain
+
 /-- **Minimum root excess bridges every square.** If `U(S) = σ_k(|S|)`, any two
 active directions at an exterior word are joined by a filled square. -/
 theorem isSquarePair_of_deficit_zero {n k : ℕ} (S : Finset (ArrVertex n k))

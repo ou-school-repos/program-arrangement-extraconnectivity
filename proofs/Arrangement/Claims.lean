@@ -635,6 +635,18 @@ theorem open_square_eq_zero_of_deficit_zero {n k : ℕ} (S : Finset (ArrVertex n
   classical
   convert Arrangement.openSquare_eq_zero_of_deficit_zero S hS
 
+/-- **Open-square deficit bound, squared form**: with `C = choose k 2` and
+`Δ = U(S) - σ_k(|S|)`, `(4 X_open(S) - C(Δ²+2Δ))² ≤ 64 C² |S| Δ²`. -/
+theorem open_square_deficit_sq {n k : ℕ} (S : Finset (ArrVertex n k)) :
+    (4 * (∑ w ∈ Finset.univ \ S, ((Arrangement.compMinima (Arrangement.lineDirs S w)
+      (by classical exact
+        Finset.univ.filter fun pq => Arrangement.IsSquarePair S (w, pq))).card - 1)) -
+      Nat.choose k 2 * ((sum_unique_roots S - Arrangement.sigma k S.card) ^ 2 +
+        2 * (sum_unique_roots S - Arrangement.sigma k S.card))) ^ 2 ≤
+      64 * (Nat.choose k 2) ^ 2 * S.card *
+        (sum_unique_roots S - Arrangement.sigma k S.card) ^ 2 :=
+  Arrangement.openSquare_deficit_sq S
+
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies
 `|∂V| + (n−k+1)·D(V) + X(V) = R·k·(n−k)`. Hence
