@@ -149,17 +149,18 @@ Suppose this holds with `f` as in the table. Then:
   (All-clique slices are handled above.)
 - **`t >= m`, `P <= 3m+3`:** `(m+1-t)P + t(3m-1)` is linear in `P` and in `t`;
   its corners are at least `T`.
-- **`t >= m`, `P >= 3m+4`:** `b_s <= P - f`, also when `q_s = 2`, so
-  `|dS| >= (m+3)f - 2P >= T`.
+- **`t >= m`, `P >= 3m+4`:** `b_s <= max(2, P - f)`, where the `2` covers
+  `q_s = 2`. If `P >= f+2`, then `|dS| >= (m+3)f - 2P >= T` (table). Otherwise
+  `|dS| >= (m+1)P - 2(m+3) >= 3m^2+5m-2 >= T`.
 
 | `m` | `T` | cap on `P` | `f` | `P` covered | `(m+3)f - 2P` at the top |
 | --: | --: | ---------: | --: | ----------- | -----------------------: |
 |   7 | 112 |         58 |  24 | `P <= 44`   |                      152 |
 |   8 | 144 |         70 |  26 | `P <= 62`   |                      162 |
 |   9 | 180 |         83 |  29 | `P <= 79`   |                      190 |
-|  10 | 220 |         98 |  32 | all         |                      220 |
-|  11 | 264 |        113 |  40 | all         |                      334 |
-|  12 | 312 |        129 |  44 | all         |                      402 |
+|  10 | 220 |         97 |  32 | all         |                      222 |
+|  11 | 264 |        112 |  40 | all         |                      336 |
+|  12 | 312 |        128 |  44 | all         |                      404 |
 
 ### The top of the range for `m = 7, 8, 9`
 
