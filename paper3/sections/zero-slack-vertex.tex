@@ -294,8 +294,7 @@ $\kappa^{(h)}(A(m+3,3))=(2h+3)m-h$ for all $2\le h\le m$.
 \end{theorem}
 
 So at $k=3$ the large-slack hypothesis of Theorem~\ref{thm:restricted} is not
-needed. The case $h=m$ is Theorem~\ref{thm:zero-slack-vertex}, and $h=2$ is
-covered by~\cite{cheng2017restrictedconnectivity}. Let $h<m$ and put
+needed. The case $h=m$ is Theorem~\ref{thm:zero-slack-vertex}. Let $h<m$ and put
 $T_h=(2h+3)m-h$, so $T_h\le2m^2+1$. The upper bound is the construction in the
 proof of Theorem~\ref{thm:restricted}, which needs only $3m-(h+2)\ge h$. For
 the lower bound, suppose $\lvert\bdV S\rvert<T_h$, where
@@ -340,8 +339,7 @@ $P\le C$.
   $q$ words, so $\lvert\bdV S\rvert\ge(m+1)P-(m+3)\max\{b,0\}$. If $b\le0$ or
   $q=1$ this is at least $(m+1)(2m+1)-(m+3)\ge T_h$. If $q=2$ and $b>0$ then
   $P\ge3m-1+b$, giving at least $3m^2+2m-5\ge T_h$. If $q\ge3$ and $b>0$ then
-  $b\le P-f$, giving at least $(m+3)f-2C\ge2m(m+1)$ for $m\le9$, and
-  $3m^2-7m-9\ge2m(m+1)$ for $m\ge10$.
+  $b\le P-f$, giving at least $(m+3)f-2C\ge2m(m+1)$.
 \end{itemize}
 
 \emph{The pairs $(m,h)=(3,2),(4,2),(4,3)$.} Here $T_h=19,26,33$. For large $P$
@@ -360,9 +358,8 @@ then $\lvert\bdV S\rvert\ge2(m+1-t)+2mt\ge T_h$. If $t\ge m+2$, then
 \eqref{eq:slice-sum} gives at least $T_h$, except when $(m,t)=(3,6)$ with
 $P\ge9$, or $(m,t)=(4,7)$ with $P\ge12$. In those cases
 $b_s\le\max\{1,P-\varphi\}$, and \eqref{eq:slice-max} gives at least $26$ and
-$46$.
+$51$.
 
 The program \path{src/scan_partition_dp.cpp} finds no counterexample for
 $m\le22$. Theorem~\ref{thm:zero-slack-all-h} is not machine-checked for
 $h<m$.
-

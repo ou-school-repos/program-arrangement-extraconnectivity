@@ -29,6 +29,10 @@ peer reviewed}}}}%
 }
 \pagestyle{plain}
 
+% Let short lines stretch a little rather than report underfull boxes
+% (mainly affects bibliography entries with long titles).
+\setlength{\emergencystretch}{1.5em}
+
 % -- Theorems --------------------------------------------------------------
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -74,7 +78,7 @@ component-size cap, restricted-connectivity formulas, and a sharper threshold
 for $g$-extra connectivity. For edge cuts we determine the $h$-extra and
 $h$-restricted connectivities for all $h\le n-k$, with no large-slack
 hypothesis. For fixed $k\ge3$ we also give a linear-in-$B$ sufficient slack
-for exact $h$-restricted vertex connectivity, show that $k=3$, $h=m$ needs no
+for exact $h$-restricted vertex connectivity, show that $k=3$, $2\le h\le m$ needs no
 further slack, and prove a sharp all-gap
 edge--vertex edit bound. We determine the edge-isoperimetric profile of
 $A(n,2)$ for every
