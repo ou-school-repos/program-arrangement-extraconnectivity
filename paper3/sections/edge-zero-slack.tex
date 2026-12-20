@@ -811,7 +811,157 @@ $2(m+j+1)(m+1)m$, and
 \]
 \end{proof}
 
+\begin{theorem}
+\label{thm:two-lines-value}
+For all $k\ge2$ and $m\ge4$,
+\[
+ \lambda_{2m+1}\bigl(A(k+m,k)\bigr)=(2m+2)km-2m(m+2)=2(k-1)m^2+(2k-4)m=:Y(k).
+\]
+\end{theorem}
+
+Here the extremizer is two parallel full lines joined by $m$ edges ($2e=2m(m+2)$ on
+$2m+2$ words), and $Y(k)=Z_{m+1}(k)+2$. The proof follows that of
+Theorem~\ref{thm:unified-post-clique} with the light threshold $m+r$ replaced by $2m+1$.
+
+\begin{proof}
+The witness has boundary $Y(k)$, and for $k=2$ two rows do the same. Let $S$ be a
+smallest component, $2m+2\le R\le|V|/2$; note $Y(k)-Y(k-1)=2m(m+1)$.
+
+\emph{$k=2$.} The profile of $A(m+2,2)$ is at least $2m^2=Y(2)$ for $R\ge2m+2$.
+
+\emph{$k\ge3$, $R\le3m$.} The proof of Lemma~\ref{lem:slope} also works at $R=3m$ (put
+$R=2m+1+s$, $2\le s\le m-1$; each regime is a concave function of $a$ whose endpoint
+values are positive, e.g.\ $(3s-1)m-s^2-s\ge2sm-m>0$). With $R=2m+2+t$,
+$kmR-F(R)-Y(k)=(k-3)mt\ge0$.
+
+\emph{$k\ge3$, $R\ge3m+1$, all slices of at most $2m+1$ words.} A slice of $x=m+1+e$
+words has at least $(k-2)mx-m\cdot[x=2m+1]$ outside edges, since $xm-P(x)=e(m-e-1)$.
+In each coordinate at most $c=\lfloor R/(2m+1)\rfloor$ slices have exactly $2m+1$ words, so
+$(k-1)|\bdE S|\ge km\bigl((k-2)R-c\bigr)$. At $R=3m+1$ ($c=1$) this exceeds
+$(k-1)Y(k)$ by $m\bigl(m(k^2-2k-2)-k^2+3k-4\bigr)\ge0$, and the margin does not decrease
+as $R$ grows (for $R\ge4m+2$ use $c\le R/(2m+1)$).
+
+\emph{$k\ge3$, some slice of at least $2m+2$ words.} Run the slice argument of
+Theorem~\ref{thm:unified-post-clique} with light meaning $q_s\le2m+1$, heavy
+$N'-q_s\le2m+1$, and increment $2m(m+1)$. The light bound loses at most $m$, at
+$x=2m+1$, which still leaves at least $x$ (the cross estimate needs this) and at least
+$2x$ (the pair estimate with $c=2$ needs this, since $2m^2\ge2(2m+1)$). At most $n'-1$
+slices are heavy because $(n'-1)^2>4m+2$. If $b\ge2$: for $j\ge1$,
+$Y(j+2)\ge Y(3)=4m^2+2m\ge2m(m+1)$. For $j=0$ ($k=3$) $2Y(2)=4m^2$ falls $2m$ short, and
+three middle slices give $6m^2\ge Y(3)$; with exactly two and no heavy slice the cross
+estimate at the larger one ($q\ge2m+2$) adds $(m-1)q>2m$; with a heavy slice there are
+at most $m$ of them, because $(m-1)(m+2)(m+1)>2(m+1)(2m-3)$, so a light slice exists and
+one pair adds $(m+1)m\ge2m$. If $b=1$ with no heavy slice the cross estimate adds
+$mq_t\ge2m(m+1)$; with a heavy slice, two pairs ($j=0$) add $2(m+1)m$ and one pair
+($j\ge1$) adds at least $(m+2)(m+1)m$. If $b=0$ and one slice is heavy, $|\bdE S|\ge
+mN'-m\ge Y(k)$, as $N'-2(j+2)m-2j\ge m^2-m+j^2+j+2$; with two heavy and two light slices,
+four pairs ($j=0$) add $4(m+1)m\ge Y(3)$ and two pairs ($j\ge1$) add
+$2(m+j+1)(m+1)m\ge Y(j+3)$.
+\end{proof}
+
 \noindent
 Lemma~\ref{lem:slope} is machine-checked as \texttt{inner2\_slope}. The Lean
 files check Theorem~\ref{thm:unified-post-clique} for $r\le4$ only; the proof
 above for general $r$ is a hand proof.
+
+\subsection{The first two-line value}
+\label{subsec:first-two-line-value}
+
+The next value is attained by two parallel full lines. The exact edge bound
+from Lemma~\ref{lem:two-lines} supplies the initial volume, while the slope
+bound controls the short interval above it.
+
+\begin{theorem}
+\label{thm:first-two-line-value}
+For $k\ge2$ and $m=n-k\ge4$,
+\[
+ \lambda_{2m+1}(A(n,k))=2(k-1)m^2+(2k-4)m.
+\]
+\end{theorem}
+
+\begin{proof}
+Put $Y_k=2(k-1)m^2+(2k-4)m$. For $k=2$, the exact profile of
+$A(m+2,2)$ gives the lower bound: every eligible side has size at least
+$2m+2$, so its row quotient is at least two and the profile is at least
+$2m^2=Y_2$. Two full rows joined by their $m$ common-coordinate edges attain
+this value; the complement, consisting of the other rows, is connected.
+
+Suppose $k\ge3$ and argue by induction on $k$. A witness consists of two
+parallel full coordinate lines whose fixed tuples differ in exactly one
+coordinate. They meet $m$ edges, so the set has size $2m+2$ and edge boundary
+$Y_k$. The set is connected. Also $2m+2<km$, so the complement is connected
+by the vertex-connectivity value $\kappa(A(n,k))=km$ (Watkins' theorem for
+connected edge-transitive graphs).
+
+For the lower bound, let $S$ be the smaller side of an eligible cut and put
+$R=|S|$, so $2m+2\le R\le |V|/2$. If $2m+2\le R\le3m-1$, write
+$R=2m+2+t$. Lemma~\ref{lem:slope} gives $2e(S)\le F(R)$, and hence
+\[
+ |\bdE S|=Rkm-2e(S)\ge Rkm-F(R)=Y_k+(k-3)mt\ge Y_k.
+\]
+
+Assume now $R\ge3m$. First suppose every coordinate slice contains at
+most $2m+1$ words of $S$. The small-set profile gives every slice $U$ the
+internal boundary bound $|\bdE U|\ge(k-2)m|U|$: for $|U|\le m+1$ this follows
+from $2e(U)\le |U|(|U|-1)$, and for $|U|=m+1+t\le2m+1$ it follows from
+\[
+ (m+1+t)m-\bigl(m(m+1)+t(t-1)\bigr)=t(m+1-t)\ge0.
+\]
+Summing over all slices in all $k$ coordinates yields
+\[
+ (k-1)|\bdE S|\ge k(k-2)mR\ge3k(k-2)m^2\ge(k-1)Y_k.
+\]
+For the last inequality, writing $K=k-1\ge2$, the difference is
+$(K^2-3)m^2-2K(K-1)m$. Since $m\ge4$, this is at least
+$2m(K+3)(K-2)\ge0$.
+
+Otherwise slice in a coordinate containing a slice of size at least $2m+2$.
+Write $N'=|A(m+k-1,k-1)|$ and classify the slices as light
+($q_s\le2m+1$), middle ($2m+2\le q_s\le N'-2m-2$), or heavy
+($N'-q_s\le2m+1$). These classes are disjoint. Put $n'=m+k-1$; there are
+at most $n'-1$ heavy slices. Otherwise
+$n'(N'-(2m+1))\le R\le(n'+1)N'/2$, contradicting
+$(n'-1)N'>2n'(2m+1)$. The latter follows from $N'\ge n'(n'-1)$ and
+$(n'-1)^2\ge(m+1)^2>4m+2$. Let the numbers of light, middle, and heavy
+slices be $d,b,a$, respectively. Light and heavy slices contribute at least
+$(k-2)mq_s$ and $(k-2)m(N'-q_s)$ internal boundary; a middle slice
+contributes at least $Y_{k-1}$ by induction, applied to it or its complement.
+We also use the distinguished-slice cross estimate
+\[
+ mq_t\le |\text{cross}|+\sum_{s\ne t}q_s,
+\]
+and the heavy--light matching estimate: one heavy--light pair contributes
+at least $(N'-1)_{k-1}$ after its two slice-boundary terms are included.
+Here $Y_k-Y_{k-1}=2m(m+1)$.
+
+If $b\ge2$ and $k\ge4$, then $2Y_{k-1}\ge Y_k$. For $k=3$, three middle
+slices suffice since $6m^2\ge Y_3$. If there are exactly two middle slices
+and no heavy slice, apply the cross estimate to the larger one, whose size
+is at least $2m+2$; together with the light-slice terms this gives at least
+$4m^2+m(2m+2)\ge Y_3$. If a heavy slice is present, the half-volume bound
+forces a light slice: otherwise there are $m+1$ heavy slices and two middle
+ones, whose total size exceeds half the graph since
+$(m-1)N'>4m^2-2m-6$ for $N'=(m+1)(m+2)$. One heavy--light pair supplies
+$m(m+1)$ beyond $4m^2$, enough for $Y_3$.
+
+If $b=1$ and $a=0$, the cross estimate at the middle slice supplies the
+increment $mq_t\ge2m(m+1)$, giving $Y_k$. If $b=1$ and $a\ge1$, there is
+also a light slice. For $k\ge4$ one heavy--light pair supplies at least
+$2m(m+1)$; for $k=3$ use two pairs sharing a slice, each with multiplicity
+two, to supply $2m(m+1)$.
+
+Finally, if $b=0$ and $a=1$, the heavy slice's own boundary and the
+distinguished-slice estimate give $|\bdE S|\ge mN'\ge Y_k$. At $k=3$ this
+follows from $mN'=m(m+1)(m+2)\ge Y_3$; as $k$ increases, $N'$ is multiplied
+by $m+k$, while $Y_{k+1}/Y_k=1+(m+1)/((m+1)k-(m+2))<2$. If $b=0$ and
+$a\ge2$, there are at least two light slices. For $k\ge4$, two disjoint
+heavy--light pairs suffice since $2(N'-1)_{k-1}\ge Y_k$. At $k=4$ this is
+$2m(m+1)(m+2)\ge Y_4$, and as $k$ increases the left side is multiplied
+by $m+k-1>2$ while $Y_{k+1}/Y_k<2$. For $k=3$, the four pairs between two
+heavy and two light slices, each with multiplicity two, contribute
+$4m(m+1)\ge Y_3$. This proves the lower bound.
+\end{proof}
+
+The lower bound for $2m+2\le R\le3m-1$ is machine-checked as
+\texttt{two\_lines\_value\_small}; the full theorem above is not yet
+machine-checked.
