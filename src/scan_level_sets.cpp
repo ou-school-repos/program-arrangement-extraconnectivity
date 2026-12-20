@@ -114,6 +114,7 @@ struct LevelScan {
     std::vector<LevelMiss> tightShapes;
     // per slicing direction, by cmax: exact closes, level only, neither
     std::array<std::array<long, 6>, 16> byCmax{};
+    long noLinePhiMissed = 0; // no full line in any direction and phi < T
     long phiMismatch = 0; // closed form against enumeration
 
     LevelScan(int m_, int h_, int limit_, bool usePhi_)
@@ -175,7 +176,7 @@ struct LevelScan {
         }
         std::array<long, 5> bound{};
         std::array<long, 2> rule{};
-        int bestP = -1, leastC = 1 << 30;
+        int bestP = -1, leastC = 1 << 30, mostC = 0;
         LevelMiss shape;
         for (std::size_t p = 0; p < 3; ++p) {
             std::array<Mask, 16> q{};
@@ -222,6 +223,7 @@ struct LevelScan {
                         c[static_cast<std::size_t>(__builtin_ctzll(near))]);
                 level += m + 1 - top;
             }
+            mostC = std::max(mostC, cmax);
             unsound += exact > boundary || level > boundary;
             ++byCmax[static_cast<std::size_t>(cmax)]
                     [exact >= target ? 0U : (level >= target ? 1U : 2U)];
@@ -240,6 +242,7 @@ struct LevelScan {
             bound[3] = std::max(bound[3], phi);
             bound[4] = std::max({bound[4], phi, level});
         }
+        noLinePhiMissed += bound[3] < target && mostC <= m;
         for (std::size_t i = 0; i < 2; ++i)
             ruleMissed[i] += rule[i] < target;
         if (bound[2] == target) {
@@ -442,6 +445,7 @@ void LevelScan::report() const {
     }
     std::printf("  exact bound missed at: largest P %ld, smallest cmax %ld\n",
                 ruleMissed[0], ruleMissed[1]);
+    std::printf("  phi missed with no full line: %ld\n", noLinePhiMissed);
     std::printf("  either = T on %ld sets:", tight);
     for (const LevelMiss &w : tightShapes)
         std::printf(" [R=%d P=%d r=%d cmax=%d |dS|=%ld]", w.R, w.P, w.r, w.cmax,

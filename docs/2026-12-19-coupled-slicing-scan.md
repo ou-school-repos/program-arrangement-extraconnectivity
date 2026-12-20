@@ -91,3 +91,10 @@ enumeration up to the enumeration limit. Rerun with `limit = 0` for
   (4,4) with `c_max = 2`; another direction closes each of those sets.
 
 This is evidence on the tested families, not a proof.
+
+The scanner also counts sets where `phi < T` and no direction has a full line
+(`c_max = m+1`). That count is 0 in all six large-family runs. So on these sets
+`Claims.full_line_boundary` plus the size-only bound would cover everything
+(the Lean theorem states only the last coordinate). The weak spot of `phi` below
+`c_max = m+1` is per direction at `c_max = 2`, so a proof cannot take an
+arbitrary direction. The closed form also matches enumeration at `3 3 10`.
