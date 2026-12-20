@@ -153,3 +153,131 @@ $R((k-2)m+1)\ge(2m+1)((k-2)m+1)\ge Z$.\qedhere
 
 Theorem~\ref{thm:edge-zero} is machine-checked, as
 \texttt{zero\_slack\_edge\_connectivity}.
+
+\subsection{The first value beyond the fiber clique}
+\label{subsec:first-post-clique}
+
+The first extra-connectivity value beyond the fiber-clique range has a
+different extremal set: a fiber clique with one additional vertex.
+
+\begin{theorem}
+\label{thm:first-post-clique}
+For $k\ge2$ and $m=n-k\ge1$,
+\[
+ \lambda_{m+1}(A(n,k))=(m+1)(k-1)m+km-2.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $Z_k=(m+1)(k-1)m+km-2$. For the upper bound, take the coordinate
+fiber clique $K=\{(*,1,2,\ldots,k-1)\}$ and add
+$v=(0,k,2,\ldots,k-1)$. The new vertex has exactly one neighbor in $K$,
+so the boundary of $S=K\cup\{v\}$ is
+\[
+ |\bdE S|=(m+1)(k-1)m+km-2=Z_k.
+\]
+The set is connected. If $k\ge3$, $S$ lies in one coordinate slice. Every
+other slice is an intact copy of $A(n-1,k-1)$, and every pair of such slices
+has $(n-2)_{k-1}\ge1$ edges between them. Each vertex left in the punctured
+slice has $m$ neighbors outside it. Thus the complement is connected. For
+$k=2$, after transposing the array, $S$ is row-filled; the row-filled
+connectivity argument used in Corollary~\ref{cor:a2-extra} gives a connected
+complement. In both cases the complement has at least $m+2$ vertices, so
+$\bdE S$ is an $(m+1)$-extra cut.
+
+It remains to prove $|\bdE S|\ge Z_k$ whenever
+$m+2\le R=|S|\le |V(A(n,k))|/2$. For $k=2$ this follows from
+Corollary~\ref{cor:a2-extra}: on each row block the profile is concave, so
+its minimum is at an endpoint; the first endpoint has value $Z_2$, and the
+later full-row endpoints have value $r m(m+2-r)\ge2m^2\ge Z_2$.
+For $k=3,m=1$, the graph is 3-regular of girth 6. For $R=3,4,5,6$, the
+induced edge counts are at most $2,3,4,6$, respectively, giving boundary at
+least $5,6,7,6$. For $7\le R\le12$, the Laplacian gap 1 gives
+$|\bdE S|\ge R(24-R)/24\ge5=Z_3$.
+
+We induct on $k$ for the remaining cases, namely $k=3,m\ge2$ and
+$k\ge4,m\ge1$. Put $n=k+m$ and let $q$ be the largest size of a slice in
+any coordinate. A slice has degree $(k-1)m$ and hence, for a slice part of
+size $x$, its boundary is at least $x((k-1)m-x+1)$.
+
+First suppose $q\le m+1$. If $R\ge2m+3$, summing over all $k$ coordinates
+gives
+\[
+ (k-1)|\bdE S|\ge kR(k-2)m\ge k(2m+3)(k-2)m>(k-1)Z_k.
+\]
+The last difference is
+$(k^2-2k-1)m^2+(k^2-3k-1)m+2(k-1)>0$.
+If $m+2\le R\le2m+2$ and $2q\le R-1$, the same slice sum gives
+\[
+ 2(k-1)|\bdE S|\ge kR(2(k-1)m+3-R).
+\]
+The right side is concave in $R$. Its excess over $2(k-1)Z_k$ at the
+endpoints $R=m+2$ and $R=2m+2$ is respectively
+$(k-2)(m^2+m)+6k-4$ and
+$(2k^2-4k-2)m^2-2m+6k-4$, both positive in the stated ranges. Thus the
+desired strict bound follows. In the remaining case $2q\ge R$, take a slice
+$T$ of size $q$ and put $d=R-q$. Each vertex outside this slice has at most
+one neighbor in it. The simple degree bound therefore gives
+\[
+ |\bdE S|\ge q(km-q+1)+d(km-d-1).
+\]
+This expression decreases as $q$ increases over $q\ge R/2$, so it is
+minimized at $q=m+1$. It is then
+$(m+1)(k-1)m+d(km-d-1)$, where $1\le d\le m+1$. The last term is concave
+in $d$ and is at least $km-2$: at $d=1$ it equals $km-2$, and at
+$d=m+1$ its excess is $m((k-1)m-3)\ge0$.
+
+Now suppose $q\ge m+2$, and slice in a coordinate attaining $q$. Write
+$N'=(n-1)_{k-1}$ and $q_s=|S\cap V_{p,s}|$. Call a slice light if
+$q_s\le m+1$, middle if $m+2\le q_s\le N'-m-2$, and heavy if
+$N'-q_s\le m+1$. These classes partition the $n$ slices. Let their counts
+be $d,b,a$, respectively. The chosen coordinate has a slice of size at
+least $m+2$, so $a+b\ge1$. A light slice has internal boundary at least
+$(k-2)m q_s$; a heavy slice has internal boundary at least
+$(k-2)m(N'-q_s)$; and a middle slice has internal boundary at least
+$Z_{k-1}$ by induction, applied to it or its complement. Also $a\le n-2$:
+otherwise $R\ge(n-1)(N'-m-1)>nN'/2$, using
+$N'\ge(n-1)(n-2)$ and $(n-2)^2>2(m+1)$ in these parameter ranges.
+
+Two cross-boundary estimates will be used. For a fixed slice $t$, summing
+over the coordinate lines that meet $S$ in slice $t$ gives
+\[
+ m q_t\le c_t+\sum_{s\ne t}q_s,
+\]
+where $c_t$ counts boundary edges from slice $t$ to all other slices.
+For distinct slices $s,t$, the $(n-2)_{k-1}$ common tails avoiding both
+symbols give a matching between the slices. If $r_s=N'-q_s$, at most
+$r_s+q_t$ of these matching edges fail to cross the cut, so
+\[
+ (n-2)_{k-1}\le c_{s,t}+r_s+q_t,
+\]
+where $c_{s,t}$ counts boundary edges from $S$ in slice $s$ to the
+complement in slice $t$.
+The within-slice boundaries and cross-boundary edges are disjoint.
+
+If $b\ge2$, two middle slices give $2Z_{k-1}\ge Z_k$. If $b=1,a=0$,
+apply the first cross estimate to the middle slice and use the light-slice
+bounds; this gives $Z_{k-1}+m q_t\ge Z_k$. If $b=1,a\ge1$, then $d\ge1$.
+For one heavy-light pair $(s,t)$, the matching estimate and the two
+within-slice bounds contribute at least
+$c_{s,t}+(k-2)m(r_s+q_t)\ge(n-2)_{k-1}$. This is at least $m(m+2)$
+when $k\ge4$.
+When $k=3$, $m\ge2$ and $a+d=m+2\ge4$, so one of the two classes has at
+least two slices. Two pairs sharing such a slice give at least
+$Z_2+2m(m+1)>Z_3$; the shared slice's boundary pays both copies of its
+defect since $m\ge2$.
+
+If $b=0,a=1$, the first cross estimate and the light-slice bounds give
+$|\bdE S|\ge m q_t\ge m(N'-m-1)$. For $k=3,m\ge2$, this is
+$m(m+1)^2$, which exceeds $Z_3$ by $m^3-4m+2>0$. For $k\ge4$,
+$N'-m-1\ge(k-1)(m+1)+k$, so $m(N'-m-1)\ge Z_k+2$.
+If $b=0,a\ge2$, then $d\ge2$.
+For $k\ge4$, two disjoint heavy-light pairs give at least
+$2(n-2)_{k-1}\ge Z_k$. At $k=4$ the left side is
+$2m(m+1)(m+2)>Z_4$. As $k$ increases, the falling factorial is multiplied
+by $m+k-1$ at each step, while $Z_k$ increases by $m(m+2)$; hence this
+inequality persists. For $k=3,m\ge2$, $a+d=m+3\ge5$, so one class has
+at least three slices. Three pairs with maximum slice multiplicity two give
+at least $Z_2+3m(m+1)>Z_3$. This exhausts the cases, proving the lower
+bound and the theorem.
+\end{proof}
