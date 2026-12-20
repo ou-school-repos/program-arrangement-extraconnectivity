@@ -4,15 +4,11 @@
 
     λ_{m+1}(A(k+m, k)) = T(k,m) := (m+1)(k−1)m + km − 2.
 
-**Status (2026-12-19).** This is a repaired and audited proof, not yet in Lean
-or Paper 3.
-
-- The `k = 2` case is exactly the machine-checked
-  `A2Profile.extra_edge_connectivity` (`cor:a2-extra`).
-- The `A(4,3)` case (`k = 3`, `m = 1`) is certified by the exact scanner
-  (`arr edge-regime 4 3 12`) and by the short hand argument below.
-- The induction for all remaining `(k,m)` is complete below. The H/M/L step of
-  the earlier draft had an inequality gap; the repair is in §4.4.
+**Status (2026-12-19).** Machine-checked for every `k ≥ 2`, `m ≥ 1`
+(`Claims.next_extra_edge_connectivity`, in the `EdgeNextWindow*` modules) and
+written up in Paper 3. The Lean proof differs from the text below in two places:
+`A(4,3)` is handled by slicing it into four hexagons, and the upper bound shows
+that every outside vertex keeps many outside neighbors.
 
 The earlier draft's separate `k = 3` plateau argument and star-graph argument
 are unnecessary: the H/M/L induction closes `k = 3, m ≥ 2` directly from the
@@ -275,4 +271,4 @@ This proves (1) in every case.
 - Not claimed here: the strict separation `λ_{m+1} < λ^{(m+1)}`. The scan shows
   it at `A(4,3)` (`5 < 6`), but the equality analysis of `(m+1)`-restricted cuts
   has not been carried out.
-- Not yet done: a Lean formalization and a Paper 3 section.
+- Lean formalization and Paper 3 section: done.

@@ -2,7 +2,7 @@ import Arrangement.EdgeNextWindowMain
 import Arrangement.EdgeZeroSlackCuts
 
 /-!
-# The next window: the assembled bound and `λ^(m+1)(A(n,k))`
+# The next window: the assembled bound and `λ_(m+1)(A(n,k))`
 -/
 
 set_option autoImplicit false
@@ -533,7 +533,7 @@ end Witness
 
 /-! ## The cut theorem -/
 
-/-- **`λ^(m+1)(A(k+m, k)) = (m+1)(k-1)m + km - 2`** for all `k ≥ 2` and `m ≥ 1`. -/
+/-- **`λ_(m+1)(A(k+m, k)) = (m+1)(k-1)m + km - 2`** for all `k ≥ 2` and `m ≥ 1`. -/
 theorem next_extra_edge_connectivity (m k : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
     IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
         IsExtraEdgeCut (m + 1) F ∧ F.card = c}
