@@ -15,7 +15,8 @@ For $k=4$ put $N_4=50$, and let $M_k=\max_{4\le j\le k}N_j$. Then
 $M_4=50$, $M_5=161$ and $M_k=O(k^2)$.
 The existing large-slice expansion step uses
 $3\nu/(16D)\ge(k-2)m(m+1)$; for $k=4$ this is
-$3(m+3)(m+2)\ge128m$, which holds when $m\ge50$.
+$3(m+3)(m+2)\ge128m$. At $m=50$ the difference is $1868$, and it increases
+for $m\ge50$.
 
 \begin{theorem}
 \label{thm:all-h}
@@ -108,13 +109,17 @@ by a path turning in two directions. Note $3d-2=\beta$.
 
 For $k=4$, assume $m\ge8$. We first show that every set $Z\subseteq V(W)$ with
 $3\le z=|Z|\le3\nu/4$ and no full coordinate line has boundary at least
-$7m-3$. Choose a coordinate with maximum projection size $P$. The root bound
+$7m-3$. Here $W=A(m+3,3)$ has
+$\nu=(m+3)(m+2)(m+1)$ vertices: its vertices are ordered injections, not
+unordered $3$-subsets. Choose a coordinate with maximum projection size $P$. The root bound
 $U(Z)\ge\sigma_3(z)\ge7$ and $U(Z)\le3P$ give $P\ge3$. If $P\ge7m-3$, then
 $z\le mP$ (there is no full line), and the vertical boundary alone is at least
 $(m+1)P-z\ge P\ge7m-3$. Otherwise $P\le7m-4$. Slice in this coordinate,
 with $t\le m+3$ nonempty slices of sizes $q_s\le P$. The exact profile of
 $A(m+2,2)$ gives $\Phi(1)=2m$, $\Phi(2)=3m-1$,
-$\Phi(3)=4m-3$, and $\Phi(r)\ge4m-4$ for $4\le r\le7m-4$; the last
+$\Phi(3)=4m-3$: for $r=2,3$, use $s^*(2)=3$, $s^*(3)=4$ and the exact
+profile identity $\Phi(r)+r+\lfloor s^*(r)^2/4\rfloor=(m+1)s^*(r)$.
+It also gives $\Phi(r)\ge4m-4$ for $4\le r\le7m-4$; the last
 inequality follows from the block-end formula and
 $4(6m-5)\le(2m-2)^2$. The slice boundary sum is at least
 $(m+1-t)P+\sum_s\Phi(q_s)$. If $t=1$, use $P=z\ge3$: at $P=3$ this is
