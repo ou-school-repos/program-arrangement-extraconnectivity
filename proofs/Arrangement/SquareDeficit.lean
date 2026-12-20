@@ -21,12 +21,12 @@ projection sizes sum to `sigma₂(r) + δ`, the missing cells in their rectangle
 are controlled by the root excess `δ`. -/
 private lemma missing_cells_of_root_excess (a b r s δ : ℕ)
     (hs : a + b = s + δ) (hδ : 1 ≤ δ)
-    (hr : (s - 1) ^ 2 + 3 ≤ 4 * r) (hrab : r ≤ a * b) :
+    (hr : (s - 1) ^ 2 + 1 ≤ 4 * r) (hrab : r ≤ a * b) :
     4 * (a * b - r) ≤ 4 * (s - 1) * δ + δ ^ 2 + 2 * δ := by
   have hab : 4 * (a * b) ≤ (a + b) ^ 2 := by nlinarith [sq_nonneg (a - b : ℤ)]
   have hsub : (a * b - r) + r = a * b := Nat.sub_add_cancel hrab
   rw [hs] at hab
-  have hmain : (s + δ) ^ 2 ≤ (s - 1) ^ 2 + 3 +
+  have hmain : (s + δ) ^ 2 ≤ (s - 1) ^ 2 + 1 +
       (4 * (s - 1) * δ + δ ^ 2 + 2 * δ) := by
     by_cases hs0 : s = 0
     · simp [hs0]
@@ -39,6 +39,63 @@ private lemma missing_cells_of_root_excess (a b r s δ : ℕ)
       rw [hst]
       nlinarith
   nlinarith [hsub, hab, hr, hmain]
+
+/-- The two-dimensional cube-order square bound is strict by at least three
+above the previous level. -/
+private lemma sigma2_prev_square_lt (r : ℕ) (hr : 0 < r) :
+    (sigma 2 r - 1) ^ 2 < 4 * r := by
+  by_contra h
+  have hs : 4 * r ≤ (sigma 2 r - 1) ^ 2 := by omega
+  have hsig := sigma2_le r (sigma 2 r - 1) (by nlinarith [hs])
+  have hpos : 1 ≤ sigma 2 r := Nat.one_le_iff_ne_zero.mpr (by
+    intro hzero
+    simp [hzero] at hs
+    omega)
+  omega
+
+/-- Missing cells in a two-dimensional projection rectangle that are not
+closed by a fourth corner. -/
+private noncomputable def openTwoSquares (W : Finset (ArrVertex n 2)) : Finset (ArrVertex n 2) :=
+  (coord_boundary W 0 ∩ coord_boundary W 1).filter
+    (fun w => ¬ IsSquarePair W (w, (0 : Fin 2), 1))
+
+/-- The 2D fiber estimate behind the deficit-sensitive open-square theorem. -/
+private lemma openTwoSquares_bound (W : Finset (ArrVertex n 2))
+    (hdelta : 1 ≤ sum_unique_roots W - sigma 2 W.card) :
+    4 * (openTwoSquares W).card ≤
+      4 * (sigma 2 W.card - 1) * (sum_unique_roots W - sigma 2 W.card) +
+        (sum_unique_roots W - sigma 2 W.card) ^ 2 +
+          2 * (sum_unique_roots W - sigma 2 W.card) := by
+  set a := unique_roots 0 W
+  set b := unique_roots 1 W
+  set s := sigma 2 W.card
+  set δ := sum_unique_roots W - sigma 2 W.card
+  have hroots : sum_unique_roots W = a + b := by
+    simp [a, b, sum_unique_roots]
+  have hsum : a + b = s + δ := by
+    have hle := sigma_le_sum_unique_roots W
+    simp [s, δ] at hle ⊢
+    omega
+  have hsub := overlap_add_card_le W (p := (0 : Fin 2)) (q := 1) (by decide)
+  have hopen : (openTwoSquares W).card ≤ (coord_boundary W 0 ∩ coord_boundary W 1).card :=
+    Finset.card_le_card (Finset.filter_subset _ _)
+  have hrab : W.card ≤ a * b := by
+    have : (coord_boundary W 0 ∩ coord_boundary W 1).card + W.card ≤ a * b := by
+      simpa [a, b] using hsub
+    omega
+  by_cases hR : W.card = 0
+  · have hW : W = ∅ := Finset.card_eq_zero.mp hR
+    have hδzero : δ = 0 := by simp [δ, hW, sum_unique_roots, unique_roots, sigma]
+    omega
+  · have hr' : (s - 1) ^ 2 < 4 * W.card := by
+      exact sigma2_prev_square_lt W.card (Nat.pos_of_ne_zero hR)
+    have hr : (s - 1) ^ 2 + 1 ≤ 4 * W.card := by omega
+    have hmiss := missing_cells_of_root_excess a b W.card s δ hsum hdelta hr hrab
+    have hbound : 4 * (openTwoSquares W).card ≤ 4 * (a * b - W.card) := by
+      have h1 : (openTwoSquares W).card + W.card ≤ a * b := le_trans
+        (Nat.add_le_add_right hopen _) hsub
+      omega
+    simpa [s, δ] using le_trans hbound hmiss
 
 /-- The two-coordinate case: an unbridged square costs at least one root. -/
 private lemma unbridged_two (W : Finset (ArrVertex n 2)) (w u v : ArrVertex n 2)
