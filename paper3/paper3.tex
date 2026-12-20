@@ -74,7 +74,8 @@ component-size cap, restricted-connectivity formulas, and a sharper threshold
 for $g$-extra connectivity. For edge cuts we determine the $h$-extra and
 $h$-restricted connectivities for all $h\le n-k$, with no large-slack
 hypothesis. For fixed $k\ge3$ we also give a linear-in-$B$ sufficient slack
-for exact $h$-restricted vertex connectivity, and prove a sharp all-gap
+for exact $h$-restricted vertex connectivity, show with computer assistance for
+$m\le12$ that $k=3$, $h=m$ needs no further slack, and prove a sharp all-gap
 edge--vertex edit bound. We determine the edge-isoperimetric profile of
 $A(n,2)$ for every
 $n\ge3$, and with it every $\lambda_h(A(n,2))$. With $m=n-k$, we determine the
@@ -236,6 +237,7 @@ used repeatedly in the restricted-connectivity arguments below.
 \input{sections/sharp-gap}
 \input{sections/edge-zero-slack}
 \input{sections/restricted}
+\input{sections/zero-slack-vertex}
 \input{sections/collision-refinement}
 \input{sections/stability}
 \input{sections/plateau}
@@ -260,7 +262,9 @@ connectivity, and near-equality in stability.
       known~\cite{li2025transpositiontrees}.
       Corollary~\ref{cor:a2-extra} treats $k=2$.
 \item Lower the slack threshold of Theorem~\ref{thm:restricted}
-      toward $m=h$ for $k\ge3$. The case $k=2$ is already determined by Li,
+      toward $m=h$ for $k\ge3$. The endpoint $k=3$, $h=m$ is
+      Theorem~\ref{thm:zero-slack-vertex}; $k=3$ with $2\le h<m$, and every
+      $k\ge4$, remain open. The case $k=2$ is already determined by Li,
       Zeng, and Xu~\cite{li2022notereliability}.
 \item Characterize the sets that nearly attain the edit bound of
       Theorem~\ref{thm:edit-sharp}. For $k=2$ the sets that attain it exactly
