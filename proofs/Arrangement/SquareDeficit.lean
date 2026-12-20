@@ -16,6 +16,30 @@ open Finset Classical
 
 variable {n : ℕ}
 
+/-- Arithmetic core of the two-dimensional open-square estimate.  If the
+projection sizes sum to `sigma₂(r) + δ`, the missing cells in their rectangle
+are controlled by the root excess `δ`. -/
+private lemma missing_cells_of_root_excess (a b r s δ : ℕ)
+    (hs : a + b = s + δ) (hδ : 1 ≤ δ)
+    (hr : (s - 1) ^ 2 + 3 ≤ 4 * r) (hrab : r ≤ a * b) :
+    4 * (a * b - r) ≤ 4 * (s - 1) * δ + δ ^ 2 + 2 * δ := by
+  have hab : 4 * (a * b) ≤ (a + b) ^ 2 := by nlinarith [sq_nonneg (a - b : ℤ)]
+  have hsub : (a * b - r) + r = a * b := Nat.sub_add_cancel hrab
+  rw [hs] at hab
+  have hmain : (s + δ) ^ 2 ≤ (s - 1) ^ 2 + 3 +
+      (4 * (s - 1) * δ + δ ^ 2 + 2 * δ) := by
+    by_cases hs0 : s = 0
+    · simp [hs0]
+      nlinarith
+    · have hs1 : 1 ≤ s := by omega
+      set t := s - 1 with ht
+      have hst : s = t + 1 := by omega
+      have htδ : t ≤ t * δ := by nlinarith
+      have hsq : t ^ 2 + 3 ≤ (t + 1 + δ) ^ 2 := by nlinarith
+      rw [hst]
+      nlinarith
+  nlinarith [hsub, hab, hr, hmain]
+
 /-- The two-coordinate case: an unbridged square costs at least one root. -/
 private lemma unbridged_two (W : Finset (ArrVertex n 2)) (w u v : ArrVertex n 2)
     (hw : w ∉ W) (hu : u ∈ W) (hv : v ∈ W)
