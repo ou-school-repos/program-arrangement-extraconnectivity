@@ -129,3 +129,62 @@ This contradicts `|dS| < T` in every case. QED
   `h < m` a slice may be a single word, and this argument does not apply as is.
 - The corner tables in `2026-12-19-coupled-slicing-scan.md` are not used beyond
   `m <= 15`. Its windows grow with `m`, so the corner is not `R = 2h + O(1)`.
+
+## Lowering the hand range to `m >= 7`
+
+Notation as above. Only the cases `7 <= m <= 12` are new. Recall
+`|dS| >= (m+1)P - sum_s b_s` with `b_s = min(q_s, P - Phi(q_s))`, `t <= m+3`,
+and `P <= floor((T - 1 + |V|/2)/(m+1))`.
+
+At the end of a block (fixed `s`), `Phi = (m+1)s - 2 floor(s^2/4)`; inside a
+block `Phi` falls by one per step of `q`. So minima are read off block ends and
+the cap.
+
+### The common case: `Phi >= f` on `[3, P]`
+
+Suppose this holds with `f` as in the table. Then:
+
+- **`t = 1`:** `mq + Phi(q)` with `q >= 2m` is at least `T`.
+- **`2 <= t <= m-1`, a non-clique slice:** `|dS| >= 2(m+1-t)^2 + tf >= T`.
+  (All-clique slices are handled above.)
+- **`t >= m`, `P <= 3m+3`:** `(m+1-t)P + t(3m-1)` is linear in `P` and in `t`;
+  its corners are at least `T`.
+- **`t >= m`, `P >= 3m+4`:** `b_s <= P - f`, also when `q_s = 2`, so
+  `|dS| >= (m+3)f - 2P >= T`.
+
+| `m` | `T` | cap on `P` | `f` | `P` covered | `(m+3)f - 2P` at the top |
+| --: | --: | ---------: | --: | ----------- | -----------------------: |
+|   7 | 112 |         58 |  24 | `P <= 44`   |                      152 |
+|   8 | 144 |         70 |  26 | `P <= 62`   |                      162 |
+|   9 | 180 |         83 |  29 | `P <= 79`   |                      190 |
+|  10 | 220 |         98 |  32 | all         |                      220 |
+|  11 | 264 |        113 |  40 | all         |                      334 |
+|  12 | 312 |        129 |  44 | all         |                      402 |
+
+### The top of the range for `m = 7, 8, 9`
+
+Here some large slice has a small boundary, but they cannot all be large,
+because `sum_s q_s = R <= |V|/2`. Pick `alpha >= 0` with `b_s <= alpha + q_s/2`.
+This is automatic when `q_s <= 2 alpha`; otherwise it follows from
+`Phi(q_s) + q_s/2 >= P - alpha`. Then, for every `t`,
+
+```text
+|dS| >= (m+1)P - (m+3) alpha - |V|/4.
+```
+
+| `m` | `P`      | `alpha`       | needed for `q > 2 alpha` | minimum of `Phi + q/2` there | result            |
+| --: | -------- | ------------- | -----------------------: | ---------------------------: | ----------------- |
+|   7 | `45..58` | `(8P-292)/10` |                `<= 40.8` |            `40`, then `42.5` | `>= T = 112`      |
+|   8 | `63..70` | `P - 49`      |                     `49` |                         `54` | `291.5-2P >= 151` |
+|   9 | `80..83` | `P - 57`      |                     `57` |                  at least 57 | `354-2P >= 188`   |
+
+For `m = 7` the value `40` occurs only for `q <= 20`, which lies above `2 alpha`
+only when `alpha < 10`, where `P - alpha < 39.2`.
+
+### `m <= 6`
+
+At `m = 6` the two bounds above leave a gap near `P = 40`, where the linear
+bound on `b_s` is short by a fraction. A finer case split on slice sizes may
+close it; this has not been done. `2 <= m <= 6` still rests on the scan.
+
+**Status of this section:** hand arithmetic, not reviewed, not in Paper 3.
