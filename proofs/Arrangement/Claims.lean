@@ -1,6 +1,7 @@
 import Arrangement.EventualProfile
 import Arrangement.FullLineBoundary
 import Arrangement.ZeroSlackKappaThree
+import Arrangement.ZeroSlackSmall
 import Arrangement.EdgeSecondWindowCuts
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
@@ -392,6 +393,22 @@ theorem restricted_vertex_connectivity_three {m : ℕ} (hm : 10 ≤ m) :
         Arrangement.LinearSlack.IsRestrictedVertexCut m F ∧ F.card = c}
       (2 * m * (m + 1)) :=
   Arrangement.ZeroSlack.restricted_vertex_connectivity_three hm
+
+/-- **Zero slack at `k = 3`, `h = m`, as a set bound for every `m ≥ 2`.** -/
+theorem zero_slack_boundary_three_all {m : ℕ} (hm : 2 ≤ m)
+    (S : Finset (ArrVertex (m + 3) 3)) (hne : S.Nonempty)
+    (hsmall : 2 * S.card + (Arrangement.StarCut.boundary S).card ≤
+      Fintype.card (ArrVertex (m + 3) 3))
+    (hdeg : ∀ x ∈ S, m ≤ (S.filter (arr_adjacent x)).card) :
+    2 * m * (m + 1) ≤ (Arrangement.StarCut.boundary S).card :=
+  Arrangement.ZeroSlack.zero_slack_boundary_all hm S hne hsmall hdeg
+
+/-- **`κ^(m)(A(m+3,3)) = 2m(m+1)` for every `m ≥ 2`.** -/
+theorem restricted_vertex_connectivity_three_all {m : ℕ} (hm : 2 ≤ m) :
+    IsLeast {c | ∃ F : Finset (ArrVertex (m + 3) 3),
+        Arrangement.LinearSlack.IsRestrictedVertexCut m F ∧ F.card = c}
+      (2 * m * (m + 1)) :=
+  Arrangement.ZeroSlack.restricted_vertex_connectivity_three_all hm
 
 /-- Exact full-line plus independent-set decomposition when there are no
 partial occupied lines. -/
