@@ -114,6 +114,38 @@ theorem midlineDeficit_nonneg (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
   have hcost := midline_cost_lower (n - k + 1) (lineSize V p r) hf hfN
   omega
 
+/-- `Ψ` is the midpoint penalty plus the per-line charge at the sharp
+coefficient: `Ψ(V) = D_mid(V) + ⌊N/2⌋·Σ_L min(f_L-1, N-f_L)`.  Hence the edit
+bound is an equality exactly when the edits number the sum of the per-line
+minima. -/
+theorem psi_eq_midlineDeficit_add (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    psi V = midlineDeficit V +
+      (n - k + 1) / 2 * ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+        min (lineSize V p r - 1) (n - k + 1 - lineSize V p r) := by
+  classical
+  rw [psi_eq_sum_lines V hnk, midlineDeficit, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun p _ => ?_)
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl (fun r hr => ?_)
+  obtain ⟨h1, h2⟩ := lineSize_bounds V p hnk r hr
+  have hcost := midline_cost_lower (n - k + 1) (lineSize V p r) h1 h2
+  exact (Nat.sub_add_cancel hcost).symm
+
+/-- Equality in the edit bound forces the number of edits to be the sum of the
+per-line minima (for `N = n-k+1 ≥ 2`). -/
+theorem card_symmDiff_eq_sum_min_of_edit_bound_eq (V T I : Finset (ArrVertex n k))
+    (hnk : k ≤ n) (hN : 2 ≤ n - k + 1)
+    (h : (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card + midlineDeficit V = psi V) :
+    (symmDiff V (T ∪ I)).card = ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+      min (lineSize V p r - 1) (n - k + 1 - lineSize V p r) := by
+  classical
+  have hid := psi_eq_midlineDeficit_add V hnk
+  have hpos : 0 < (n - k + 1) / 2 := by omega
+  have hmul : (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card =
+      (n - k + 1) / 2 * ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+        min (lineSize V p r - 1) (n - k + 1 - lineSize V p r) := by omega
+  exact Nat.mul_left_cancel hpos hmul
+
 /-- Each partial line costs at least `n - k - 1` in `Ψ`. -/
 theorem mul_card_partialLines_le_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
     (n - k - 1) * ∑ p : Fin k, (partialLines V p).card ≤ psi V := by
