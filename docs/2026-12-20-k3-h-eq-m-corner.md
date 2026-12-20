@@ -3,8 +3,8 @@
 **Current status (2026-12-20):** Paper 3 (`zero-slack-vertex.tex`) proves the
 theorem by hand for every `m >= 2`, and Lean checks every `m >= 2`
 (`ZeroSlackKappaThree.lean` for `m >= 10`, `ZeroSlackSmall.lean` below that);
-the scan is an independent check. The sections
-below record earlier, weaker states of the argument.
+the scan is an independent check. The sections below record earlier, weaker
+states of the argument.
 
 **Status (2026-12-20): hand proof for `m >= 16`, computer-assisted for
 `2 <= m <= 15`, not machine-checked.** It does not cover `2 <= h < m`.

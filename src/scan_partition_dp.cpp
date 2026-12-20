@@ -184,7 +184,7 @@ int main(int argc, char **argv) {
             const long long T = (2LL * h + 3) * m - h;
             long long minPhi = LLONG_MAX;
             int bp = -1, br = -1;
-            long long failing = 0, surviving = 0;
+            long long failing = 0, surviving = 0, sliceOnly = 0;
             int pmin = INT_MAX, pmax = -1;
             long long rmin = LLONG_MAX, rmax = -1;
             for (int P = 1; P <= lineMax; ++P) {
@@ -269,6 +269,8 @@ int main(int argc, char **argv) {
                 for (int R : targets) {
                     const std::size_t ri = static_cast<std::size_t>(R);
                     const long long lv = levelBound(P, R);
+                    if (bad[ri])
+                        ++sliceOnly;
                     const bool survives = bad[ri] && lv < T;
                     if (verbose)
                         std::printf("    P=%d R=%d: min_t phi=%lld at t=%d, "
@@ -282,10 +284,11 @@ int main(int argc, char **argv) {
             }
             std::printf("  h=%d T=%lld: min phi=%lld at P=%d R=%d | failing "
                         "(P,R) pairs %lld, P in [%d,%d], R in [%lld,%lld]; "
-                        "surviving level+slice-degree %lld\n",
+                        "surviving level+slice-degree %lld; "
+                        "surviving slice-degree alone %lld\n",
                         h, T, minPhi, bp, br, failing, failing ? pmin : 0,
                         failing ? pmax : 0, failing ? rmin : 0,
-                        failing ? rmax : 0, surviving);
+                        failing ? rmax : 0, surviving, sliceOnly);
             totalSurviving += surviving;
         }
     }
