@@ -76,6 +76,7 @@ int main(int argc, char **argv) {
 
     const int INF = INT_MAX / 4;
     const long long BIG = 1LL << 50;
+    long long totalSurviving = 0;
     for (int m = 2; m <= M; ++m) {
         const int n = m + 3;
         const int sliceMax = (m + 2) * (m + 1);
@@ -288,7 +289,8 @@ int main(int argc, char **argv) {
                         h, T, minPhi, bp, br, failing, failing ? pmin : 0,
                         failing ? pmax : 0, failing ? rmin : 0,
                         failing ? rmax : 0, surviving);
+            totalSurviving += surviving;
         }
     }
-    return 0;
+    return totalSurviving == 0 ? 0 : 1;
 }

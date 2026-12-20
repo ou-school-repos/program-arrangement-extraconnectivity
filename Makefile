@@ -191,7 +191,7 @@ _check/default: format lint
 .PHONY: test
 test: bin/predict bin/arrangement bin/pattern_catalogue \
 	bin/validate_extra_cut_naive bin/validate_extra_cut_bitmap \
-	bin/exact_profile_naive bin/envelope_sweep \
+	bin/exact_profile_naive bin/envelope_sweep bin/scan_partition_dp \
 	bin/audit_plain_residual_a105 $(TEST_BINS) ##H @Test Run fast test suites
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test suite
@@ -211,6 +211,7 @@ test: bin/predict bin/arrangement bin/pattern_catalogue \
 	./bin/test_edge_stability_sharp
 	./bin/test_edge_next_window
 	./bin/test_shadow_hull
+	./bin/scan_partition_dp 15
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	# Begin test
 	# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
