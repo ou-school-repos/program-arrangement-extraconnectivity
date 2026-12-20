@@ -60,27 +60,31 @@ for d in range(1, 6):
 print("all arithmetic claims check out")
 
 
-# Split linear threshold (thm:restricted), U <= 2B versus U > 2B.
+# Split linear threshold (thm:restricted), U <= 5B/4 versus U > 5B/4.
 def split_threshold():
     for k in range(3, 41):
-        a_k = 2 * k + k * (k - 1) * ((k + 1) ** 2 + 4)
-        p = k * (8 * k - 6)
-        q = k * (k * k + 2 * k - 2)
-        # never weaker than the single-case threshold (3k-2) A_k B / (2(k-2))
-        assert p <= a_k and 2 * (k - 2) * q <= (3 * k - 2) * a_k, k
+        p = k * (89 * k - 57)
+        q = k * (5 * k * k + 16 * k - 13)
         for h in range(2, 41):
             b = k + (k - 1) * h
             g = (k - 2) * (h - 1)
-            assert b <= (3 * k - 2) * (h - 1), (k, h)
-            m = max(-(-(3 * k - 2) * p * b // (2 * (k - 2))), q * b)
-            r, x_of = b * b, lambda u: k * (k - 1) * (4 * b * b + u * u)
-            # U <= 2B: worst R = B^2, Delta = U = 2B
-            assert x_of(2 * b) + 2 * k * r <= 2 * (m + 1) * g, (k, h)
-            # U > 2B: convex in U, so the endpoints suffice
-            for u in (2 * b, (k + 1) * b):
-                lhs = k * (k - 1) * (4 * min(r, b * u // 2) + u * u)
-                lhs += 2 * k * min(r, b * u // 2)
-                assert lhs <= 2 * (m + 1) * (u - b), (k, h, u)
+            # g >= (k-2) B / (3k-2), i.e. (3k-2)(h-1) - B = (2k-1)(h-2) >= 0
+            assert (3 * k - 2) * (h - 1) >= b, (k, h)
+            assert (3 * k - 2) * (h - 1) - b == (2 * k - 1) * (h - 2), (k, h)
+            m = max(-(-(3 * k - 2) * p * b // (32 * (k - 2))), -(-q * b // 2))
+            r = b * b - 1  # R < B^2
+            # U <= 5B/4: worst Delta = U = floor(5B/4)
+            for u in range(b, 5 * b // 4 + 1):
+                lhs = 16 * (k * (k - 1) * (4 * r + u * u) + 2 * k * r)
+                assert lhs <= k * (89 * k - 57) * b * b, (k, h, u)
+            assert 32 * m * g >= k * (89 * k - 57) * b * b, (k, h)
+            # U > 5B/4: R < min(B^2, 4BU/5), Delta <= U < (k+1)B
+            for u in range(5 * b // 4 + 1, (k + 1) * b + 1):
+                rr = min(r, 4 * b * u // 5 - 1)
+                lhs = 5 * (k * (k - 1) * (4 * rr + u * u) + 2 * k * rr)
+                assert lhs <= k * (5 * k * k + 16 * k - 13) * b * u, (k, h, u)
+                assert k * (5 * k * k + 16 * k - 13) * b * u <= 2 * m * u, (k, h, u)
+                assert u <= 5 * (u - b), (k, h, u)
 
 
 split_threshold()
