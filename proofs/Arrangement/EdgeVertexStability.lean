@@ -231,4 +231,183 @@ theorem full_lines_independent_remainder (V : Finset (ArrVertex n k))
         exact ⟨Finset.mem_univ _, hxV, p, hfull⟩
       exact (Finset.mem_sdiff.mp hx).2 hxin
 
+/-- **Sharp edit bound.** Every `V` is within `Ψ(V) / ⌊N/2⌋` edits of a union
+`T` of full coordinate lines together with a set `I` containing no two words on
+a coordinate line, where `N = n - k + 1`. -/
+theorem edit_bound_psi (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    ∃ T I : Finset (ArrVertex n k),
+      (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) ∧
+      (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) ∧
+      (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card ≤ psi V := by
+  classical
+  set N := n - k + 1 with hN
+  -- `T` is the union of the lines holding more than `(N+1)/2` words of `V`.
+  set T : Finset (ArrVertex n k) :=
+    Finset.univ.filter (fun x => ∃ p : Fin k, N + 1 < 2 * lineSize V p (drop_pos x p)) with hT
+  -- `I` is a largest independent subset of `V \ T`.
+  let Ind : Finset (ArrVertex n k) → Prop :=
+    fun J => ∀ x ∈ J, ∀ y ∈ J, x ≠ y → ¬ arr_adjacent x y
+  obtain ⟨I, hImem, hImax⟩ := Finset.exists_max_image ((V \ T).powerset.filter Ind)
+    Finset.card ⟨∅, by simp [Ind]⟩
+  obtain ⟨hIsub, hIind⟩ := Finset.mem_filter.mp hImem
+  rw [Finset.mem_powerset] at hIsub
+  have hsymm : ∀ x y : ArrVertex n k, arr_adjacent x y → arr_adjacent y x := by
+    intro x y h
+    unfold arr_adjacent at h ⊢
+    simpa only [ne_comm] using h
+  have hroot : ∀ x y : ArrVertex n k, arr_adjacent x y →
+      ∃ p : Fin k, drop_pos y p = drop_pos x p := by
+    intro x y h
+    have hdiff : (Finset.univ.filter (fun p : Fin k => x.val p ≠ y.val p)).card = 1 := h
+    obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hdiff
+    refine ⟨p, funext fun q => ?_⟩
+    by_contra hneq
+    have hmem : q.1 ∈ Finset.univ.filter (fun r : Fin k => x.val r ≠ y.val r) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun he => hneq he.symm⟩
+    rw [hp, Finset.mem_singleton] at hmem
+    exact q.2 hmem
+  refine ⟨T, I, ?_, hIind, ?_⟩
+  · intro x hx
+    obtain ⟨p, hp⟩ := (Finset.mem_filter.mp hx).2
+    refine ⟨p, fun y hy => Finset.mem_filter.mpr ⟨Finset.mem_univ _, p, ?_⟩⟩
+    rw [(Finset.mem_filter.mp hy).2]
+    exact hp
+  · -- Cost of one line: `added` words on a heavy line, `removed` on a light one.
+    let added : (p : Fin k) → ({x : Fin k // x ≠ p} → Fin n) → Finset (ArrVertex n k) :=
+      fun p r => if N + 1 < 2 * lineSize V p r then root_fiber p r \ V else ∅
+    let removed : (p : Fin k) → ({x : Fin k // x ≠ p} → Fin n) → Finset (ArrVertex n k) :=
+      fun p r => if 2 * lineSize V p r ≤ N + 1 ∧ ∃ y ∈ I, drop_pos y p = r
+        then V.filter (fun v => drop_pos v p = r) \ I else ∅
+    have hcover : symmDiff V (T ∪ I) ⊆ Finset.univ.biUnion
+        (fun p : Fin k => (rootsAt V p).biUnion (fun r => added p r ∪ removed p r)) := by
+      intro x hx
+      rw [Finset.mem_biUnion]
+      rcases Finset.mem_symmDiff.mp hx with ⟨hxV, hxout⟩ | ⟨hxin, hxV⟩
+      · rw [Finset.mem_union, not_or] at hxout
+        obtain ⟨hxT, hxI⟩ := hxout
+        have hex : ∃ y ∈ I, arr_adjacent x y := by
+          by_contra hno
+          have hins : insert x I ∈ (V \ T).powerset.filter Ind := by
+            refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr
+              (Finset.insert_subset (Finset.mem_sdiff.mpr ⟨hxV, hxT⟩) hIsub), ?_⟩
+            intro a ha b hb hab hadj
+            rcases Finset.mem_insert.mp ha with hax | haI
+            · rcases Finset.mem_insert.mp hb with hbx | hbI
+              · exact hab (hax.trans hbx.symm)
+              · exact hno ⟨b, hbI, hax ▸ hadj⟩
+            · rcases Finset.mem_insert.mp hb with hbx | hbI
+              · exact hno ⟨a, haI, hbx ▸ hsymm a b hadj⟩
+              · exact hIind a haI b hbI hab hadj
+          have hle := hImax _ hins
+          rw [Finset.card_insert_of_notMem hxI] at hle
+          omega
+        obtain ⟨y, hyI, hadj⟩ := hex
+        obtain ⟨p, hp⟩ := hroot x y hadj
+        refine ⟨p, Finset.mem_univ _, Finset.mem_biUnion.mpr
+          ⟨drop_pos x p, Finset.mem_image.mpr ⟨x, hxV, rfl⟩,
+            Finset.mem_union_right _ ?_⟩⟩
+        have hlight : 2 * lineSize V p (drop_pos x p) ≤ N + 1 := by
+          by_contra h
+          exact hxT (Finset.mem_filter.mpr ⟨Finset.mem_univ _, p, by omega⟩)
+        have hcond : 2 * lineSize V p (drop_pos x p) ≤ N + 1 ∧
+            ∃ y ∈ I, drop_pos y p = drop_pos x p := ⟨hlight, y, hyI, hp⟩
+        simp only [removed, ite_eq_left hcond]
+        exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨hxV, rfl⟩, hxI⟩
+      · have hxT : x ∈ T := by
+          rcases Finset.mem_union.mp hxin with h | h
+          · exact h
+          · exact absurd (Finset.mem_sdiff.mp (hIsub h)).1 hxV
+        obtain ⟨p, hp⟩ := (Finset.mem_filter.mp hxT).2
+        have hne : (V.filter (fun v => drop_pos v p = drop_pos x p)).Nonempty := by
+          apply Finset.card_pos.mp
+          change 0 < lineSize V p (drop_pos x p)
+          omega
+        obtain ⟨v, hv⟩ := hne
+        obtain ⟨hvV, hvr⟩ := Finset.mem_filter.mp hv
+        refine ⟨p, Finset.mem_univ _, Finset.mem_biUnion.mpr
+          ⟨drop_pos x p, Finset.mem_image.mpr ⟨v, hvV, hvr⟩,
+            Finset.mem_union_left _ ?_⟩⟩
+        simp only [added, ite_eq_left hp]
+        exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, hxV⟩
+    have hline : ∀ p : Fin k, ∀ r ∈ rootsAt V p,
+        N / 2 * (added p r ∪ removed p r).card ≤
+          (lineSize V p r - 1) * (N - lineSize V p r) := by
+      intro p r hr
+      obtain ⟨h1, h2⟩ := lineSize_bounds V p hnk r hr
+      rw [← hN] at h2
+      by_cases hheavy : N + 1 < 2 * lineSize V p r
+      · have hrem : removed p r = ∅ := by
+          simp only [removed]
+          exact ite_eq_right (fun h => by omega)
+        have hadd : (added p r).card = N - lineSize V p r := by
+          obtain ⟨v, _, hvr⟩ := Finset.mem_image.mp hr
+          have hinj : Function.Injective r := by
+            subst hvr
+            intro a b hab
+            exact Subtype.ext (v.property hab)
+          have hsub : V.filter (fun v => drop_pos v p = r) ⊆ root_fiber p r := by
+            intro u hu
+            exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hu).2⟩
+          have hinter : V ∩ root_fiber p r = V.filter (fun v => drop_pos v p = r) := by
+            ext u
+            simp [root_fiber]
+          simp only [added, ite_eq_left hheavy]
+          rw [Finset.card_sdiff, hinter, root_fiber_card_eq' p r hinj hnk]
+          rfl
+        rw [hrem, Finset.union_empty, hadd]
+        exact Nat.mul_le_mul_right _ (by omega)
+      · have hadd : added p r = ∅ := by
+          simp only [added]
+          exact ite_eq_right hheavy
+        rw [hadd, Finset.empty_union]
+        by_cases hcond : 2 * lineSize V p r ≤ N + 1 ∧ ∃ y ∈ I, drop_pos y p = r
+        · obtain ⟨y, hyI, hyr⟩ := hcond.2
+          have hyV : y ∈ V := (Finset.mem_sdiff.mp (hIsub hyI)).1
+          have hrem : (removed p r).card ≤ lineSize V p r - 1 := by
+            simp only [removed, ite_eq_left hcond]
+            have hsub : V.filter (fun v => drop_pos v p = r) \ I ⊆
+                (V.filter (fun v => drop_pos v p = r)).erase y := by
+              intro u hu
+              obtain ⟨huf, huI⟩ := Finset.mem_sdiff.mp hu
+              exact Finset.mem_erase.mpr ⟨fun h => huI (h ▸ hyI), huf⟩
+            refine (Finset.card_le_card hsub).trans_eq ?_
+            rw [Finset.card_erase_of_mem (Finset.mem_filter.mpr ⟨hyV, hyr⟩)]
+            rfl
+          rcases Nat.eq_or_lt_of_le h1 with hone | htwo
+          · have : (removed p r).card = 0 := by omega
+            simp [this]
+          · calc N / 2 * (removed p r).card
+                ≤ (N - lineSize V p r) * (lineSize V p r - 1) :=
+                  Nat.mul_le_mul (by omega) hrem
+              _ = _ := Nat.mul_comm _ _
+        · have : removed p r = ∅ := by
+            simp only [removed]
+            exact ite_eq_right hcond
+          simp [this]
+    have hpsi : psi V = ∑ p : Fin k, ∑ r ∈ rootsAt V p,
+        (lineSize V p r - 1) * (N - lineSize V p r) := psi_eq_sum_lines V hnk
+    calc N / 2 * (symmDiff V (T ∪ I)).card
+        ≤ N / 2 * ∑ p : Fin k, ∑ r ∈ rootsAt V p, (added p r ∪ removed p r).card :=
+          Nat.mul_le_mul_left _ ((Finset.card_le_card hcover).trans
+            (Finset.card_biUnion_le.trans
+              (Finset.sum_le_sum (fun _ _ => Finset.card_biUnion_le))))
+      _ = ∑ p : Fin k, ∑ r ∈ rootsAt V p, N / 2 * (added p r ∪ removed p r).card := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl (fun _ _ => Finset.mul_sum _ _ _)
+      _ ≤ psi V := by
+          rw [hpsi]
+          exact Finset.sum_le_sum (fun p _ => Finset.sum_le_sum (hline p))
+
+/-- The edit bound in terms of the edge--vertex boundary gap. -/
+theorem edit_bound (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    ∃ T I : Finset (ArrVertex n k),
+      (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) ∧
+      (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) ∧
+      external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card ≤
+        (edgeBoundary V).card := by
+  obtain ⟨T, I, hT, hI, h⟩ := edit_bound_psi V hnk
+  refine ⟨T, I, hT, hI, ?_⟩
+  rw [card_edgeBoundary_eq]
+  omega
+
 end Arrangement.Incidence

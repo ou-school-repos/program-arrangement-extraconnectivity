@@ -439,6 +439,16 @@ theorem restricted_vertex_connectivity_min {m : ℕ} (j h Q : ℕ) (h2 : 2 ≤ h
   Arrangement.LinearSlack.restricted_vertex_connectivity_min
     (m := m) j h Q h2 hQ hm
 
+/-- **Sharp-constant edit bound.** `⌊(n-k+1)/2⌋` times the edit distance to
+"full lines plus an independent set" is at most the edge--vertex gap. -/
+theorem edge_vertex_edit_bound {n k : ℕ} (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
+    ∃ T I : Finset (ArrVertex n k),
+      (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) ∧
+      (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) ∧
+      external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card ≤
+        (Arrangement.Incidence.edgeBoundary V).card :=
+  Arrangement.Incidence.edit_bound V hnk
+
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies
 `|∂V| + (n−k+1)·D(V) + X(V) = R·k·(n−k)`. Hence
