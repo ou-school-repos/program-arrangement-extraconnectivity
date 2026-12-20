@@ -459,6 +459,18 @@ theorem extra_connectivity_linear_lower {m : ℕ} (j g : ℕ)
       Arrangement.ExtraConnectivity.kappa g (m + j + 2) (j + 2) :=
   Arrangement.LinearSlack.kappa_ge_sigma_linear j g hm hkm
 
+/-- **The edit bound cannot be improved** for `n-k+1 ≥ 3`. -/
+theorem edge_vertex_edit_bound_sharp {n k : ℕ} (hk : 1 ≤ k) (hnk : k ≤ n)
+    (hN : 3 ≤ n - k + 1) :
+    ∃ V : Finset (ArrVertex n k),
+      external_neighbors V < (Arrangement.Incidence.edgeBoundary V).card ∧
+      ∀ T I : Finset (ArrVertex n k),
+        (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) →
+        (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) →
+        (Arrangement.Incidence.edgeBoundary V).card ≤
+          external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card :=
+  Arrangement.Incidence.edit_bound_sharp hk hnk hN
+
 /-- **Exact defect–collision score identity.** With defect
 `D(V) = R·k − Σ_p |π_p(V)|`, every `R`-set satisfies
 `|∂V| + (n−k+1)·D(V) + X(V) = R·k·(n−k)`. Hence

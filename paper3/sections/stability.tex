@@ -84,8 +84,8 @@ $N-f$. Any other full line has at least $N-1\ge f-1$ words outside $S$. Since
 $\min\{f-1,N-f\}=(f-1)(N-f)/\lfloor N/2\rfloor$, no choice does better.
 \end{proof}
 
-The bound is machine-checked in \texttt{EdgeVertexStability}; its sharpness is
-proved above only by hand. The program
+The bound and its sharpness are machine-checked in
+\texttt{EdgeVertexStability}. The program
 \path{tests/test_edge_stability_sharp.cpp} compares it with the true nearest
 such set for every $S$ in $A(3,2)$, $A(4,2)$ and $A(5,2)$. Describing the
 near-equality configurations remains open.

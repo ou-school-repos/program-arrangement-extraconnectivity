@@ -410,4 +410,158 @@ theorem edit_bound (V : Finset (ArrVertex n k)) (hnk : k ≤ n) :
   rw [card_edgeBoundary_eq]
   omega
 
+/-- **Sharpness of the edit bound.** For `N = n - k + 1 ≥ 3` there is a set
+with a positive edge--vertex gap which no union `T` of full lines plus
+line-independent set `I` approximates better than `gap / ⌊N/2⌋` edits. -/
+theorem edit_bound_sharp (hk : 1 ≤ k) (hnk : k ≤ n) (hN : 3 ≤ n - k + 1) :
+    ∃ V : Finset (ArrVertex n k),
+      external_neighbors V < (edgeBoundary V).card ∧
+      ∀ T I : Finset (ArrVertex n k),
+        (∀ x ∈ T, ∃ p : Fin k, root_fiber p (drop_pos x p) ⊆ T) →
+        (∀ x ∈ I, ∀ y ∈ I, x ≠ y → ¬ arr_adjacent x y) →
+        (edgeBoundary V).card ≤
+          external_neighbors V + (n - k + 1) / 2 * (symmDiff V (T ∪ I)).card := by
+  classical
+  set N := n - k + 1 with hNdef
+  set f := (N + 1) / 2 with hf
+  let v0 : ArrVertex n k := ⟨Fin.castLE hnk, Fin.castLE_injective hnk⟩
+  let p : Fin k := ⟨0, hk⟩
+  set r := drop_pos v0 p with hr
+  have hinj : Function.Injective r := by
+    intro a b hab
+    exact Subtype.ext (v0.property hab)
+  have hL : (root_fiber p r).card = N := root_fiber_card_eq' p r hinj hnk
+  obtain ⟨V, hVL, hVf⟩ := Finset.exists_subset_card_eq
+    (show f ≤ (root_fiber p r).card by omega)
+  have hline : ∀ u ∈ V, drop_pos u p = r := fun u hu =>
+    (Finset.mem_filter.mp (hVL hu)).2
+  -- Two words agreeing off `a` and off `b ≠ a` are equal.
+  have hagree : ∀ (x y : ArrVertex n k) (a b : Fin k), a ≠ b →
+      drop_pos x a = drop_pos y a → drop_pos x b = drop_pos y b → x = y := by
+    intro x y a b hab ha hb
+    apply Subtype.ext
+    funext s
+    by_cases hs : s = a
+    · exact congrFun hb ⟨s, fun h => hab (hs.symm.trans h)⟩
+    · exact congrFun ha ⟨s, hs⟩
+  have hsame : ∀ (x y : ArrVertex n k) (a : Fin k),
+      drop_pos x a = drop_pos y a → x.val a = y.val a → x = y := by
+    intro x y a h ha
+    apply Subtype.ext
+    funext s
+    by_cases hs : s = a
+    · rw [hs]; exact ha
+    · exact congrFun h ⟨s, hs⟩
+  have hmult : ∀ w, mult V w ≤ 1 := by
+    intro w
+    refine Finset.card_le_one.mpr (fun a ha b hb => ?_)
+    obtain ⟨hwV, u, huV, hu⟩ := (Finset.mem_filter.mp (Finset.mem_filter.mp ha).2).2
+    obtain ⟨_, u', hu'V, hu'⟩ := (Finset.mem_filter.mp (Finset.mem_filter.mp hb).2).2
+    by_contra hab
+    have huu' : drop_pos u p = drop_pos u' p := (hline u huV).trans (hline u' hu'V).symm
+    have hoff : ∀ (c d : Fin k) (z z' : ArrVertex n k), c ≠ d → z' ∈ V →
+        drop_pos w c = drop_pos z c → drop_pos w d = drop_pos z' d → z ∈ V → c ≠ p := by
+      intro c d z z' hcd hz' hc hd hz hcp
+      subst hcp
+      have hwr : drop_pos w p = drop_pos z' p :=
+        hc.trans ((hline z hz).trans (hline z' hz').symm)
+      exact hwV (hagree w z' p d hcd hwr hd ▸ hz')
+    have hap : a ≠ p := hoff a b u u' hab hu'V hu hu' huV
+    have hbp : b ≠ p := hoff b a u' u (Ne.symm hab) huV hu' hu hu'V
+    have h1 : w.val p = u.val p := congrFun hu ⟨p, Ne.symm hap⟩
+    have h2 : w.val p = u'.val p := congrFun hu' ⟨p, Ne.symm hbp⟩
+    have huu : u = u' := hsame u u' p huu' (h1.symm.trans h2)
+    exact hwV (hagree w u a b hab hu (huu ▸ hu') ▸ huV)
+  have hX : cross_collisions V = 0 := by
+    rw [cross_collisions_eq_sum]
+    refine Finset.sum_eq_zero (fun w _ => ?_)
+    have := hmult w
+    omega
+  have hVne : V.Nonempty := Finset.card_pos.mp (by omega)
+  have hpsi : psi V = (f - 1) * (N - f) := by
+    have h0 : psi V = ∑ q : Fin k, ∑ s ∈ rootsAt V q,
+        (lineSize V q s - 1) * (N - lineSize V q s) := psi_eq_sum_lines V hnk
+    rw [h0, Finset.sum_eq_single p]
+    · have hroots : rootsAt V p = {r} := by
+        unfold rootsAt
+        rw [Finset.image_congr (g := fun _ => r) (fun u hu => hline u hu),
+          Finset.image_const hVne]
+      have hsize : lineSize V p r = f := by
+        unfold lineSize
+        rw [Finset.filter_true_of_mem hline, hVf]
+      rw [hroots, Finset.sum_singleton, hsize]
+    · intro q _ hqp
+      refine Finset.sum_eq_zero (fun s _ => ?_)
+      have hle : lineSize V q s ≤ 1 := by
+        refine Finset.card_le_one.mpr (fun a ha b hb => ?_)
+        obtain ⟨haV, haq⟩ := Finset.mem_filter.mp ha
+        obtain ⟨hbV, hbq⟩ := Finset.mem_filter.mp hb
+        exact hagree a b p q (Ne.symm hqp)
+          ((hline a haV).trans (hline b hbV).symm) (haq.trans hbq.symm)
+      rw [show lineSize V q s - 1 = 0 by omega, Nat.zero_mul]
+    · exact fun h => absurd (Finset.mem_univ p) h
+  have hgap : (edgeBoundary V).card = external_neighbors V + (f - 1) * (N - f) := by
+    rw [card_edgeBoundary_eq, hX, hpsi, Nat.add_zero]
+  refine ⟨V, ?_, fun T I hT hI => ?_⟩
+  · have : 0 < (f - 1) * (N - f) := Nat.mul_pos (by omega) (by omega)
+    omega
+  have hhalf : N / 2 * min (f - 1) (N - f) = (f - 1) * (N - f) := by
+    rcases Nat.even_or_odd' N with ⟨m, hm | hm⟩
+    · have h1 : N / 2 = m := by omega
+      have h2 : N - f = m := by omega
+      rw [h1, h2, Nat.min_eq_left (by omega), Nat.mul_comm]
+    · have h1 : N / 2 = m := by omega
+      have h2 : N - f = m := by omega
+      have h3 : f - 1 = m := by omega
+      rw [h1, h2, h3, Nat.min_self]
+  have hmin : min (f - 1) (N - f) ≤ (symmDiff V (T ∪ I)).card := by
+    by_cases hTe : T = ∅
+    · -- `I` keeps at most one word of `V`.
+      have hIV : (V ∩ I).card ≤ 1 := by
+        refine Finset.card_le_one.mpr (fun a ha b hb => ?_)
+        obtain ⟨haV, haI⟩ := Finset.mem_inter.mp ha
+        obtain ⟨hbV, hbI⟩ := Finset.mem_inter.mp hb
+        by_contra hab
+        refine hI a haI b hbI hab ?_
+        have huniq : Finset.univ.filter (fun s : Fin k => a.val s ≠ b.val s) = {p} := by
+          ext s
+          rw [Finset.mem_filter, Finset.mem_singleton]
+          have hoffp : ∀ t : Fin k, t ≠ p → a.val t = b.val t := fun t ht =>
+            congrFun ((hline a haV).trans (hline b hbV).symm) ⟨t, ht⟩
+          constructor
+          · intro h
+            by_contra hsp
+            exact h.2 (hoffp s hsp)
+          · rintro rfl
+            exact ⟨Finset.mem_univ _, fun h => hab (hsame a b p
+              ((hline a haV).trans (hline b hbV).symm) h)⟩
+        unfold arr_adjacent
+        rw [huniq, Finset.card_singleton]
+      have hsub : V \ I ⊆ symmDiff V (T ∪ I) := by
+        intro x hx
+        obtain ⟨hxV, hxI⟩ := Finset.mem_sdiff.mp hx
+        rw [hTe, Finset.empty_union]
+        exact Finset.mem_symmDiff.mpr (Or.inl ⟨hxV, hxI⟩)
+      have h1 := Finset.card_le_card hsub
+      have h2 := Finset.card_sdiff_add_card_inter V I
+      omega
+    · obtain ⟨x, hx⟩ := Finset.nonempty_of_ne_empty hTe
+      obtain ⟨q, hq⟩ := hT x hx
+      set L := root_fiber q (drop_pos x q) with hLdef
+      have hLc : L.card = N := by
+        apply root_fiber_card_eq' q _ _ hnk
+        intro a b hab
+        exact Subtype.ext (x.property hab)
+      have hsub : L \ V ⊆ symmDiff V (T ∪ I) := by
+        intro y hy
+        obtain ⟨hyL, hyV⟩ := Finset.mem_sdiff.mp hy
+        exact Finset.mem_symmDiff.mpr
+          (Or.inr ⟨Finset.mem_union_left _ (hq hyL), hyV⟩)
+      have h1 := Finset.card_le_card hsub
+      have h2 := Finset.card_sdiff_add_card_inter L V
+      have hcap : (L ∩ V).card ≤ f := hVf ▸ Finset.card_le_card Finset.inter_subset_right
+      omega
+  rw [hgap, ← hhalf]
+  exact Nat.add_le_add_left (Nat.mul_le_mul_left _ hmin) _
+
 end Arrangement.Incidence

@@ -402,6 +402,7 @@ assert_no_sorry Arrangement.Claims.fiber_third_moment
 assert_no_sorry Arrangement.Claims.psi_degree_root_identity
 assert_no_sorry Arrangement.Claims.edge_vertex_stability
 assert_no_sorry Arrangement.Claims.edge_vertex_edit_bound
+assert_no_sorry Arrangement.Claims.edge_vertex_edit_bound_sharp
 assert_no_sorry Arrangement.Incidence.edit_bound_psi
 assert_no_sorry Arrangement.Claims.no_partial_lines_of_small_gap
 assert_no_sorry Arrangement.Claims.occupied_line_singleton_or_full
