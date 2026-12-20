@@ -643,8 +643,8 @@ private lemma fourth_post_clique {m k : ℕ} (hm : 4 ≤ m) (hk : 3 ≤ k)
     have hmul := Nat.mul_le_mul_left d hd9
     nlinarith
 
-/-- **The third edge window.** For `m + 5 ≤ |S| ≤ |V| / 2` in `A(k + m, k)` with
-`m ≥ 3`, the edge boundary is at least `(m+1)(k-1)m + 4km - 20`. -/
+/-- **The fourth edge window.** For `m + 5 ≤ |S| ≤ |V| / 2` in `A(k + m, k)` with
+`m ≥ 4`, the edge boundary is at least `(m+1)(k-1)m + 4km - 20`. -/
 theorem fourth_window_bound (m : ℕ) (hm : 4 ≤ m) (k : ℕ) (hk : 2 ≤ k) :
     ∀ n, n = k + m → ∀ S : Finset (ArrVertex n k), m + 5 ≤ S.card →
       2 * S.card ≤ n.descFactorial k →
@@ -928,7 +928,7 @@ private lemma exists_line_four_pendants (m k : ℕ) (hm : 4 ≤ m) (hk : 3 ≤ k
 
 /-! ## The cut theorem -/
 
-/-- **`λ_(m+4)(A(k+m, k)) = (m+1)(k-1)m + 4km - 20`** for all `k ≥ 2` and `m ≥ 3`. -/
+/-- **`λ_(m+4)(A(k+m, k)) = (m+1)(k-1)m + 4km - 20`** for all `k ≥ 2` and `m ≥ 4`. -/
 theorem fourth_extra_edge_connectivity (m k : ℕ) (hm : 4 ≤ m) (hk : 2 ≤ k) :
     IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
         IsExtraEdgeCut (m + 4) F ∧ F.card = c}
