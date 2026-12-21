@@ -15,8 +15,8 @@
 namespace {
 
 long gq(long n, long q, long t) {
-    return q * ((n - 1) * (n - 1) + 1) + (n - 2) * q * q + t * t + (2 * q - 1) * t +
-           2 * std::min(t, n - 1 - q);
+    return q * ((n - 1) * (n - 1) + 1) + (n - 2) * q * q + t * t +
+           (2 * q - 1) * t + 2 * std::min(t, n - 1 - q);
 }
 
 } // namespace
@@ -42,7 +42,8 @@ int main(int argc, char **argv) {
                 bestR = r;
             }
         }
-        std::printf("h=%ld (h-m=%ld) lambda=%ld at R=%ld\n", h, h - m, best, bestR);
+        std::printf("h=%ld (h-m=%ld) lambda=%ld at R=%ld\n", h, h - m, best,
+                    bestR);
         best = -1;
     }
     return 0;

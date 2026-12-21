@@ -1,12 +1,13 @@
 // Checks behind the third-row profile (docs/2026-12-20-third-row.md).
 //
-// G(R) = P(R) for R <= 2m+1 (P(x) = x(x-1) for x <= m, else m(m+1)+(x-m)(x-m-1)) and
-// G(2m+2+t) = 2m^2+4m+t^2+3t for 0 <= t <= tau(m), tau(m) the largest t with
-// 2m^2-4tm-t^2-3t-4 >= 0.
+// G(R) = P(R) for R <= 2m+1 (P(x) = x(x-1) for x <= m, else
+// m(m+1)+(x-m)(x-m-1)) and G(2m+2+t) = 2m^2+4m+t^2+3t for 0 <= t <= tau(m),
+// tau(m) the largest t with 2m^2-4tm-t^2-3t-4 >= 0.
 //
 //   split   largest-slice split G(a)+G(b)+2b <= G(R), over a >= amin, where a
 //           maximum degree >= ceil((G(R)+1)/R) forces 2a-2 >= degree.
-//   capped  same split with b bounded by the capped recursion V(b, a), the least
+//   capped  same split with b bounded by the capped recursion V(b, a), the
+//   least
 //           X such that every largest slice a' in [amin(X), min(s, R-1)] has
 //           V(a',a') + V(R-a',a') + 2(R-a') <= X.
 //   rookfine closed two-level form of the same bound (no recursion), m <= mmax.
@@ -38,7 +39,8 @@ ll g(ll m, ll x) {
 
 int tau(ll m) {
     int t = 0;
-    while (2 * m * m - 4 * (t + 1) * m - (t + 1) * (t + 1) - 3 * (t + 1) - 4 >= 0)
+    while (2 * m * m - 4 * (t + 1) * m - (t + 1) * (t + 1) - 3 * (t + 1) - 4 >=
+           0)
         ++t;
     return t;
 }
@@ -97,11 +99,12 @@ int run_split(int mmax, bool capped) {
                     bad.emplace_back(static_cast<int>(a), ex);
             }
         }
-        int other = 0;
-        for (const auto &f : bad)
-            if (f.first != m + 1 || f.second != 2)
-                ++other;
-        std::printf("m=%d tau=%d failures=%zu other=%d", m, ta, bad.size(), other);
+        const int other = static_cast<int>(
+            std::count_if(bad.begin(), bad.end(), [m](const auto &f) {
+                return f.first != m + 1 || f.second != 2;
+            }));
+        std::printf("m=%d tau=%d failures=%zu other=%d", m, ta, bad.size(),
+                    other);
         for (size_t i = 0; i < bad.size() && i < 6; ++i)
             std::printf(" (a=%d,+%lld)", bad[i].first, bad[i].second);
         std::printf("\n");
@@ -150,10 +153,11 @@ int run_rook() {
             rk.rows.assign(m + 1, 0);
             rk.cols.assign(m + 1, 0);
             rk.rec(0, rk.b, 0);
-            const ll p = static_cast<ll>(m) * (m + 1) + static_cast<ll>(t + 1) * t;
+            const ll p =
+                static_cast<ll>(m) * (m + 1) + static_cast<ll>(t + 1) * t;
             const bool ok = rk.best <= p - 2;
-            std::printf("m=%d t=%d max=%lld P-2=%lld %s\n", m, t, rk.best, p - 2,
-                        ok ? "OK" : "FAIL");
+            std::printf("m=%d t=%d max=%lld P-2=%lld %s\n", m, t, rk.best,
+                        p - 2, ok ? "OK" : "FAIL");
             fails += ok ? 0 : 1;
         }
     }
@@ -162,10 +166,10 @@ int run_rook() {
 
 } // namespace
 
-// Recursive rook bound H(b, q): 2e of b cells of a grid whose lines have at most q
-// cells.  With q' the largest line, 2e <= q'(q'-1) + 2(b-q') + H(b-q', q'), and
-// 2e <= 2(q'-1)b; take the best of the two.  Checks H(b, m) <= P(b) - 2 for
-// b = m+1+t, 1 <= t <= tau(m).
+// Recursive rook bound H(b, q): 2e of b cells of a grid whose lines have at
+// most q cells.  With q' the largest line, 2e <= q'(q'-1) + 2(b-q') + H(b-q',
+// q'), and 2e <= 2(q'-1)b; take the best of the two.  Checks H(b, m) <= P(b) -
+// 2 for b = m+1+t, 1 <= t <= tau(m).
 int run_rookdp(int mmax) {
     int fails = 0;
     for (int m = 4; m <= mmax; ++m) {
@@ -182,7 +186,8 @@ int run_rookdp(int mmax) {
                     ll rec = deg;
                     if (b > 0 && qq <= b)
                         rec = std::min<ll>(
-                            deg, static_cast<ll>(qq) * (qq - 1) + 2LL * (b - qq) +
+                            deg, static_cast<ll>(qq) * (qq - 1) +
+                                     2LL * (b - qq) +
                                      (b - qq > 0 ? h[b - qq][qq] : 0));
                     best = std::max(best, rec);
                 }
@@ -192,7 +197,8 @@ int run_rookdp(int mmax) {
         int bad = 0;
         for (int t = 1; t <= ta; ++t) {
             const int b = m + 1 + t;
-            const ll p = static_cast<ll>(m) * (m + 1) + static_cast<ll>(t + 1) * t;
+            const ll p =
+                static_cast<ll>(m) * (m + 1) + static_cast<ll>(t + 1) * t;
             if (h[b][m] > p - 2)
                 ++bad;
         }
@@ -215,7 +221,8 @@ int run_rookfine(int mmax) {
             for (ll q = 1; q <= m; ++q) {
                 const ll r = b - q;
                 const ll d = 2 * (q - 1) * b;
-                const ll rec = q * (q - 1) + 2 * r + std::min(r * (r - 1), 2 * (q - 1) * r);
+                const ll rec = q * (q - 1) + 2 * r +
+                               std::min(r * (r - 1), 2 * (q - 1) * r);
                 if (std::min(d, rec) > p - 2)
                     ++fails;
             }
