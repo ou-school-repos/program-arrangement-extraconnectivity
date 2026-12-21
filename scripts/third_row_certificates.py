@@ -66,6 +66,12 @@ def main():
         status = "ok" if not neg else "NEGATIVE: " + str(poly.as_expr())
         bad += bool(neg)
         print(f"{name:55s} {status}")
+    # Leftover single cases: Q(4,1)<0 and Q(6,2)<0 are covered by the degree-forced
+    # rounding argument in the doc (a0 rounds up to a >= m, deficit exactly 0 or > 0),
+    # and the grid endpoint at (4,1) by the explicit two-level values 10,18,18,18 <= 20.
+    # Record the raw values so the doc's numbers are reproducible.
+    print("Q(4,1) =", quartic(4, 1), " Q(6,2) =", quartic(6, 2),
+          " grid(4,1) =", grid(4, 1))
     for name, (e, gens) in piecewise().items():
         gens = gens if isinstance(gens, tuple) else (gens,)
         poly = Poly(expand(e), *gens)
