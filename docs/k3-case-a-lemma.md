@@ -564,3 +564,16 @@ where a_x, a_y, a_z are the slice sizes along the three coordinates. This is exa
 **Note on `closure` (R < 19,167).** The scan reports a needed constant c <= 41.9 (worst R = 157), so c = 42 has relative slack 0.24%, far above double rounding error; the floating-point caveat there is only the bisection for M*, accurate to about 1e-15.
 
 Update: `K3HolderCore.lean` now also has `sum_ge_three_rpow` (x y z >= R^2 gives x + y + z >= 3 R^(2/3), the AM-GM step) and `planar_proj_sum` (2 sqrt(a) <= |pi_1 A| + |pi_2 A|, the planar bound). It compiles with no errors. What remains of Theorem H in Lean is only the bookkeeping that ties these to `ArrVertex`, `sigma_3` and the deficit identity sum_c delta^(c) = E + sum sigma_2 - 2 sigma_3.
+
+## Route 13, continued: routes 2 and 3 for rigid R <= 128
+
+**Proposition E0 (by hand, every R >= 3).** If S is rigid, all coordinates case A, and E = Delta(S) = 0, then L_q <= drop_q for every q.
+_Proof._ By Fact 4 the plane sections of S each have Delta = 0 (their defects sum to E - delta = 0), so hole(T) <= hole_0(m) for every section of size m (Fact 3 with d = 0). Hence H_a, H_b <= sum hole_0(m) <= (1/3) sum m = R/3 (the hole table gives hole_0(m) <= m/3 for m <= 10, and hole_0(m) <= sqrt(m) + 1/4 <= m/3 for m >= 11). Fact 2 gives L_q <= H_a + H_b <= 2R/3 <= R <= drop_q (case A). QED.
+
+So the rigid residual lives entirely in 1 <= E <= floor g_3(R). In the range R <= 128 this means E in {1, ..., 5}.
+
+**Route 2 (defect extras with the exact hole table): fails.** For E >= 1 write hole(T) <= hole_0(m) + (sigma_2(m) d)/2 + d^2/4 (the extra from a section with defect d). Summing with sum d <= E and using the slice cap gives the Route 1 inequality, which fails for the same 62 sizes: the extras 3 (sigma_2(M)+1/2) E + (3/2) E^2 are of size 3-4 R^(1/3) E ~ 0.3-0.5 R for R ~ 50-128, too large against drop = R at this scale, and the true slack in drop (R log-gap) only appears at R >= 129.
+
+**Route 3 (shorten by structure): no gain.** The product bound R <= b_0 b_1 b_2 and P_c >= max part cut the triples but leave a list of (R, partition triple, E) cases that differs from R to R; there is no uniform feature to induct on, and E in {1, ..., 5} with the partition lists of `rigid_classes` is the case table itself.
+
+**Where this leaves the range.** For 3 <= R <= 128 the proof is the case table of `rigid_classes` (exhaustive over slice partitions, with the soundness argument above) plus Proposition E0 for E = 0 (by hand). A written-by-hand version would be the same table with about 60 sizes listed by hand; I judge that adds no certainty over the program, which prints the same table. If a hand-written table is required, it is a mechanical transcription, and that is a decision for you.
