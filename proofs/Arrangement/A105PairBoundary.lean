@@ -161,6 +161,7 @@ private lemma common_nbrs_adjacent_le_four
   rw [hlineAfter] at hsubCard
   omega
 
+set_option maxHeartbeats 10000000 in
 private lemma common_nbrs_distance_two_le_two
     (u v : ArrVertex 9 4)
     (huv : dd u v = 2) :
@@ -318,6 +319,7 @@ private lemma common_nbrs_distance_two_le_two
     C.card ≤ D.card := card_le_card_of_injOn coord (fun w hw => hCoordD w hw) hinj
     _ = 2 := hDcard
 
+set_option maxHeartbeats 10000000 in
 theorem external_neighbors_adjacent_pair_ge_34
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v) :
     34 ≤ external_neighbors ({u, v} : Finset (ArrVertex 9 4)) := by
@@ -368,6 +370,7 @@ theorem external_neighbors_adjacent_pair_ge_34
 /-- A distinct nonadjacent pair in `A(9,4)` has at least 38 external
 neighbors. At distance two, the pair has at most two common neighbors; at
 larger distance it has none. -/
+set_option maxHeartbeats 10000000 in
 theorem external_neighbors_nonadjacent_pair_ge_38
     (u v : ArrVertex 9 4) (hDistance : 2 ≤ dd u v) :
     38 ≤ external_neighbors ({u, v} : Finset (ArrVertex 9 4)) := by
@@ -441,6 +444,7 @@ theorem external_neighbors_nonadjacent_pair_ge_38
 /-- At least `36 - |P|` of an adjacent pair's external neighbors remain
 outside a pool containing both endpoints. The pair endpoints themselves are
 not boundary vertices, so at most `|P|-2` boundary points lie in the pool. -/
+set_option maxHeartbeats 10000000 in
 theorem external_pair_outside_pool_ge
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
     (P : Finset (ArrVertex 9 4))
@@ -490,6 +494,7 @@ theorem external_pair_outside_pool_ge
 /- The portion of an adjacent pair's boundary absorbed by a pool `Q` is at
 most the sum of the two endpoint degrees into `Q`, minus the pair endpoints
 that lie in `Q`. This is the graph-level form of the `c_i` bookkeeping. -/
+set_option maxHeartbeats 10000000 in
 theorem pair_boundary_absorption_le
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
     (Q : Finset (ArrVertex 9 4)) (du dv k : ℕ)
@@ -553,6 +558,7 @@ theorem pair_boundary_absorption_le
 degree into `Q` is at most `2D`, then at most `2D + |X| - 2` pair-boundary
 vertices can be absorbed by the pool. This is the finite-set form of the
 `36 - 2 max(d,e) - x` residual estimate. -/
+set_option maxHeartbeats 10000000 in
 theorem pair_boundary_absorption_split_pool_le
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
     (Q X P : Finset (ArrVertex 9 4)) (D : ℕ)
@@ -633,6 +639,7 @@ theorem pair_boundary_absorption_split_pool_le
 /-- Degree-sum form of the root-free pair coupling. If both pair endpoints
 lie in `P` and their combined degree into `P` is at most `2D+x`, then the
 pair leaves at least `36-(2D+x)` boundary vertices outside `P`. -/
+set_option maxHeartbeats 10000000 in
 theorem external_pair_outside_pool_ge_of_degree_sum
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
     (P : Finset (ArrVertex 9 4)) (D x : ℕ)
@@ -686,6 +693,7 @@ theorem external_pair_outside_pool_ge_of_degree_sum
 /-- The degree-capped split-pool statement used by the scalar coupling. Every
 pool vertex has degree at most `d` into the main slice `Q`, or at most `e`
 when it is one of the `X` exceptional pool vertices. -/
+set_option maxHeartbeats 10000000 in
 theorem external_pair_outside_pool_ge_of_split_degree_caps
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
     (Q X P : Finset (ArrVertex 9 4)) (d e : ℕ)
