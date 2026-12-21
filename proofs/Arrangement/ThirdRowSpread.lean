@@ -109,116 +109,124 @@ theorem spread_endpoint_pos (m t : ℤ) (hm : 4 ≤ m) (ht : 1 ≤ t) (htm : t +
 
 /-! ### Link to the arrangement graph
 
-For `S ⊆ V(A(n, k+2))` split coordinate `0` from the rest: the row of a word is its symbol at
-coordinate `0` (its slice) and the column is the tail (its coordinate-`0` line).  Every edge of
-`S` stays in the row (it changes a later coordinate) or in the column (it changes coordinate
-`0`), so `inner2 S ≤ ∑ (row + column − 2)`. -/
+For `S ⊆ V(A(n, K))` and a coordinate `p`: the row of a word is its symbol at `p` (its
+`p`-slice) and the column is its restriction to the other coordinates (its `p`-line).  Every edge
+of `S` stays in the row (it changes another coordinate) or in the column (it changes `p`), so
+`inner2 S ≤ ∑ (row + column − 2)`.  Rows have at most `a` words if the `p`-slices do, and
+columns do if the slices of some other coordinate `q` do (a `p`-line lies in a `q`-slice). -/
 
 section Graph
 
 open Arrangement Arrangement.EdgeSmall Arrangement.EdgeConnectivity
 open scoped Classical
 
-variable {n k : ℕ}
+variable {n K : ℕ}
 
-/-- Row key: the symbol at coordinate `0`. -/
-def rowKey (v : ArrVertex n (k + 2)) : Fin n := v.val 0
+/-- Row key: the symbol at coordinate `p`. -/
+def rowKey (p : Fin K) (v : ArrVertex n K) : Fin n := v.val p
 
-/-- Column key: the symbols at coordinates `1, 2, …`. -/
-def colKey (v : ArrVertex n (k + 2)) : Fin (k + 1) → Fin n := fun q => v.val q.succ
+/-- Column key: the symbols at the coordinates other than `p`. -/
+def colKey (p : Fin K) (v : ArrVertex n K) : {r : Fin K // r ≠ p} → Fin n := fun r => v.val r.1
 
-lemma key_injective (v w : ArrVertex n (k + 2)) (h1 : rowKey v = rowKey w)
-    (h2 : colKey v = colKey w) : v = w := by
+lemma key_injective (p : Fin K) (v w : ArrVertex n K) (h1 : rowKey p v = rowKey p w)
+    (h2 : colKey p v = colKey p w) : v = w := by
   apply Subtype.ext
-  funext q
-  refine Fin.cases ?_ (fun r => ?_) q
-  · exact h1
-  · exact congrFun h2 r
+  funext r
+  by_cases hr : r = p
+  · rw [hr]; exact h1
+  · exact congrFun h2 ⟨r, hr⟩
 
-/-- An edge changes coordinate `0` (same column) or a later coordinate (same row). -/
-lemma adj_row_or_col {v w : ArrVertex n (k + 2)} (h : arr_adjacent v w) :
-    rowKey v = rowKey w ∨ colKey v = colKey w := by
-  by_cases h0 : v.val 0 = w.val 0
+/-- An edge changes coordinate `p` (same column) or another coordinate (same row). -/
+lemma adj_row_or_col (p : Fin K) {v w : ArrVertex n K} (h : arr_adjacent v w) :
+    rowKey p v = rowKey p w ∨ colKey p v = colKey p w := by
+  by_cases h0 : v.val p = w.val p
   · exact Or.inl h0
   · right
     funext r
     by_contra hr
-    have h1 : (Finset.univ.filter (fun p : Fin (k + 2) => v.val p ≠ w.val p)).card = 1 := h
-    have m0 : (0 : Fin (k + 2)) ∈ Finset.univ.filter (fun p : Fin (k + 2) => v.val p ≠ w.val p) :=
-      by simpa using h0
-    have mr : r.succ ∈ Finset.univ.filter (fun p : Fin (k + 2) => v.val p ≠ w.val p) := by
-      simpa [colKey] using hr
-    have := Finset.card_le_one.mp h1.le 0 m0 r.succ mr
-    exact absurd this (Fin.succ_ne_zero r).symm
+    have h1 : (Finset.univ.filter (fun x : Fin K => v.val x ≠ w.val x)).card = 1 := h
+    have hsub : ({p, r.1} : Finset (Fin K)) ⊆
+        Finset.univ.filter (fun x : Fin K => v.val x ≠ w.val x) := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · simpa using h0
+      · rw [Finset.mem_singleton.mp hx]; simpa [colKey] using hr
+    have := Finset.card_le_card hsub
+    rw [Finset.card_pair (Ne.symm r.2)] at this
+    omega
 
-/-- **Inner edges of a set whose slices are all small.**  If every slice of `S` (every
-coordinate, every symbol) has at most `a` words, then
-`a (2e(S) + 2|S|) ≤ a² |S| + |S|²`, i.e. `2e(S) ≤ |S| (a - 2 + |S| / a)`. -/
-theorem inner2_le_slice_line (S : Finset (ArrVertex n (k + 2))) (a : ℕ)
-    (hs : ∀ (p : Fin (k + 2)) (s : Fin n), (S.filter fun w => w.val p = s).card ≤ a) :
+/-- **Inner edges of a set whose slices are all small.**  If the `p`-slices and the `q`-slices of
+`S` (`p ≠ q`) all have at most `a` words, then `a (2e(S) + 2|S|) ≤ a² |S| + |S|²`, i.e.
+`2e(S) ≤ |S| (a - 2 + |S| / a)`. -/
+theorem inner2_le_slice_line (S : Finset (ArrVertex n K)) (a : ℕ) (p q : Fin K) (hpq : p ≠ q)
+    (hp : ∀ s : Fin n, (S.filter fun w => w.val p = s).card ≤ a)
+    (hq : ∀ s : Fin n, (S.filter fun w => w.val q = s).card ≤ a) :
     a * (inner2 S + 2 * S.card) ≤ a ^ 2 * S.card + S.card * S.card := by
-  let M : Finset (Fin n × (Fin (k + 1) → Fin n)) := S.image fun v => (rowKey v, colKey v)
-  have hinj : Set.InjOn (fun v : ArrVertex n (k + 2) => (rowKey v, colKey v)) S := by
+  let M : Finset (Fin n × ({r : Fin K // r ≠ p} → Fin n)) :=
+    S.image fun v => (rowKey p v, colKey p v)
+  have hinj : Set.InjOn (fun v : ArrVertex n K => (rowKey p v, colKey p v)) S := by
     intro v _ w _ h
-    exact key_injective v w (congrArg Prod.fst h) (congrArg Prod.snd h)
+    exact key_injective p v w (congrArg Prod.fst h) (congrArg Prod.snd h)
   have hMcard : M.card = S.card := Finset.card_image_of_injOn hinj
-  have hfilt : ∀ P : Fin n × (Fin (k + 1) → Fin n) → Prop, ∀ [DecidablePred P],
-      (M.filter P).card = (S.filter fun w => P (rowKey w, colKey w)).card := by
+  have hfilt : ∀ P : Fin n × ({r : Fin K // r ≠ p} → Fin n) → Prop, ∀ [DecidablePred P],
+      (M.filter P).card = (S.filter fun w => P (rowKey p w, colKey p w)).card := by
     intro P _
     simp only [M]
     rw [Finset.filter_image]
     exact Finset.card_image_of_injOn (hinj.mono (by
       intro x hx; exact (Finset.mem_filter.mp hx).1))
-  have hrow : ∀ v ∈ S, rowCount M (rowKey v) = (S.filter fun w => rowKey w = rowKey v).card := by
+  have hrow : ∀ v ∈ S, rowCount M (rowKey p v) =
+      (S.filter fun w => rowKey p w = rowKey p v).card := by
     intro v _
-    exact hfilt (fun p => p.1 = rowKey v)
-  have hcol : ∀ v ∈ S, colCount M (colKey v) = (S.filter fun w => colKey w = colKey v).card := by
+    exact hfilt (fun x => x.1 = rowKey p v)
+  have hcol : ∀ v ∈ S, colCount M (colKey p v) =
+      (S.filter fun w => colKey p w = colKey p v).card := by
     intro v _
-    exact hfilt (fun p => p.2 = colKey v)
+    exact hfilt (fun x => x.2 = colKey p v)
   have hr : ∀ s, rowCount M s ≤ a := by
     intro s
-    exact (hfilt (fun p => p.1 = s)).trans_le (hs 0 s)
+    exact (hfilt (fun x => x.1 = s)).trans_le (hp s)
   have hc : ∀ y, colCount M y ≤ a := by
     intro y
-    refine (hfilt (fun p => p.2 = y)).trans_le ?_
-    by_cases hy : ∃ w ∈ S, colKey w = y
+    refine (hfilt (fun x => x.2 = y)).trans_le ?_
+    by_cases hy : ∃ w ∈ S, colKey p w = y
     · obtain ⟨w0, hw0, rfl⟩ := hy
-      refine le_trans (Finset.card_le_card ?_) (hs 1 (w0.val 1))
+      refine le_trans (Finset.card_le_card ?_) (hq (w0.val q))
       intro w hw
       obtain ⟨hwS, hwc⟩ := Finset.mem_filter.mp hw
-      exact Finset.mem_filter.mpr ⟨hwS, by simpa [colKey] using congrFun hwc 0⟩
+      exact Finset.mem_filter.mpr ⟨hwS, by simpa [colKey] using congrFun hwc ⟨q, Ne.symm hpq⟩⟩
     · push Not at hy
-      have : (S.filter fun w => colKey w = y) = ∅ :=
+      have : (S.filter fun w => colKey p w = y) = ∅ :=
         Finset.filter_eq_empty_iff.mpr fun w hw h => hy w hw h
       rw [this]
       simp
   have hZ := slice_line_square_bound M a hr hc
-  -- sum over M equals sum over S
-  have hsum : ∑ p ∈ M, (rowCount M p.1 + colCount M p.2) =
-      ∑ v ∈ S, ((S.filter fun w => rowKey w = rowKey v).card +
-        (S.filter fun w => colKey w = colKey v).card) := by
+  have hsum : ∑ x ∈ M, (rowCount M x.1 + colCount M x.2) =
+      ∑ v ∈ S, ((S.filter fun w => rowKey p w = rowKey p v).card +
+        (S.filter fun w => colKey p w = colKey p v).card) := by
     rw [Finset.sum_image hinj]
     exact Finset.sum_congr rfl fun v hv => by rw [hrow v hv, hcol v hv]
-  -- inner2 bound
-  have hin : inner2 S + 2 * S.card ≤ ∑ v ∈ S, ((S.filter fun w => rowKey w = rowKey v).card +
-        (S.filter fun w => colKey w = colKey v).card) := by
+  have hin : inner2 S + 2 * S.card ≤ ∑ v ∈ S, ((S.filter fun w => rowKey p w = rowKey p v).card +
+        (S.filter fun w => colKey p w = colKey p v).card) := by
     unfold inner2
-    have : ∀ v ∈ S, (nbrs v ∩ S).card + 2 ≤ (S.filter fun w => rowKey w = rowKey v).card +
-        (S.filter fun w => colKey w = colKey v).card := by
+    have key : ∀ v ∈ S, (nbrs v ∩ S).card + 2 ≤ (S.filter fun w => rowKey p w = rowKey p v).card +
+        (S.filter fun w => colKey p w = colKey p v).card := by
       intro v hv
-      have hsub : nbrs v ∩ S ⊆ ((S.filter fun w => rowKey w = rowKey v).erase v) ∪
-          ((S.filter fun w => colKey w = colKey v).erase v) := by
+      have hsub : nbrs v ∩ S ⊆ ((S.filter fun w => rowKey p w = rowKey p v).erase v) ∪
+          ((S.filter fun w => colKey p w = colKey p v).erase v) := by
         intro w hw
         obtain ⟨h1, h2⟩ := Finset.mem_inter.mp hw
         have hadj := mem_nbrs.mp h1
         have hne : w ≠ v := fun h => arr_adjacent_irrefl v (h ▸ hadj)
-        rcases adj_row_or_col hadj with h | h
+        rcases adj_row_or_col p hadj with h | h
         · exact Finset.mem_union_left _ (Finset.mem_erase.mpr ⟨hne, Finset.mem_filter.mpr
             ⟨h2, h.symm⟩⟩)
         · exact Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨hne, Finset.mem_filter.mpr
             ⟨h2, h.symm⟩⟩)
-      have hv1 : v ∈ S.filter fun w => rowKey w = rowKey v := Finset.mem_filter.mpr ⟨hv, rfl⟩
-      have hv2 : v ∈ S.filter fun w => colKey w = colKey v := Finset.mem_filter.mpr ⟨hv, rfl⟩
+      have hv1 : v ∈ S.filter fun w => rowKey p w = rowKey p v :=
+        Finset.mem_filter.mpr ⟨hv, rfl⟩
+      have hv2 : v ∈ S.filter fun w => colKey p w = colKey p v :=
+        Finset.mem_filter.mpr ⟨hv, rfl⟩
       have := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
       rw [Finset.card_erase_of_mem hv1, Finset.card_erase_of_mem hv2] at this
       have p1 := Finset.card_pos.mpr ⟨v, hv1⟩
@@ -227,20 +235,20 @@ theorem inner2_le_slice_line (S : Finset (ArrVertex n (k + 2))) (a : ℕ)
     calc ∑ v ∈ S, (nbrs v ∩ S).card + 2 * S.card
         = ∑ v ∈ S, ((nbrs v ∩ S).card + 2) := by
           rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]; ring
-      _ ≤ _ := Finset.sum_le_sum this
+      _ ≤ _ := Finset.sum_le_sum key
   rw [hsum, hMcard] at hZ
   have := Nat.mul_le_mul_left a hin
   omega
 
 /-- **Spread regime of the third-row profile lemma.**  If `|S| = 2m + 2 + t` with
-`1 ≤ t ≤ m - 3` and every slice of `S` has at most `t + 2` words, then
-`2e(S) ≤ 2m² + 4m + t² + 3t`.  (Taking the cap `a = t + 2` directly makes the monotonicity
-step of the paper unnecessary.) -/
+`1 ≤ t ≤ m - 3` and the slices of `S` in two different coordinates have at most `t + 2` words,
+then `2e(S) ≤ 2m² + 4m + t² + 3t`. -/
 theorem inner2_le_profile_of_small_slices (m t : ℕ) (hm : 4 ≤ m) (ht : 1 ≤ t) (htm : t + 3 ≤ m)
-    (S : Finset (ArrVertex n (k + 2))) (hcard : S.card = 2 * m + 2 + t)
-    (hs : ∀ (p : Fin (k + 2)) (s : Fin n), (S.filter fun w => w.val p = s).card ≤ t + 2) :
+    (S : Finset (ArrVertex n K)) (hcard : S.card = 2 * m + 2 + t) (p q : Fin K) (hpq : p ≠ q)
+    (hp : ∀ s : Fin n, (S.filter fun w => w.val p = s).card ≤ t + 2)
+    (hq : ∀ s : Fin n, (S.filter fun w => w.val q = s).card ≤ t + 2) :
     inner2 S ≤ 2 * m ^ 2 + 4 * m + t ^ 2 + 3 * t := by
-  have h1 := inner2_le_slice_line S (t + 2) hs
+  have h1 := inner2_le_slice_line S (t + 2) p q hpq hp hq
   have h2 := spread_endpoint_pos m t (by exact_mod_cast hm) (by exact_mod_cast ht)
     (by exact_mod_cast htm)
   rw [hcard] at h1
@@ -253,6 +261,38 @@ theorem inner2_le_profile_of_small_slices (m t : ℕ) (hm : 4 ≤ m) (ht : 1 ≤
   have hc : ((2 * m ^ 2 + 4 * m + t ^ 2 + 3 * t : ℕ) : ℤ) < (inner2 S : ℤ) := by exact_mod_cast hcon
   push_cast at hc
   nlinarith
+
+/-- `inner2` is even (twice the edge count). -/
+theorem inner2_even (S : Finset (ArrVertex n K)) : Even (inner2 S) := by
+  have h1 : inner2 S = ∑ x ∈ S ×ˢ S, if arr_adjacent x.1 x.2 then 1 else 0 := by
+    rw [Finset.sum_product]
+    unfold inner2
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul, mul_one]
+    congr 1
+    ext v
+    simp [mem_nbrs, and_comm]
+  have h2 : ((inner2 S : ℕ) : ZMod 2) = 0 := by
+    rw [h1]
+    push_cast
+    refine Finset.sum_involution (fun x _ => x.swap) ?_ ?_ ?_ ?_
+    · intro x _
+      by_cases h : arr_adjacent x.1 x.2
+      · have h' : arr_adjacent x.2 x.1 := arr_adjacent_symm h
+        simp [h, h']
+        decide
+      · have h' : ¬ arr_adjacent x.2 x.1 := fun h'' => h (arr_adjacent_symm h'')
+        simp [h, h']
+    · intro x _ hx hs
+      have : x.1 = x.2 := by simpa [Prod.swap] using (congrArg Prod.fst hs).symm
+      have hadj : arr_adjacent x.1 x.2 := by
+        by_contra h; simp [h] at hx
+      exact arr_adjacent_irrefl x.1 (this ▸ hadj)
+    · intro x hx
+      simp only [Finset.mem_product] at hx ⊢
+      exact ⟨hx.2, hx.1⟩
+    · intro x _; simp
+  exact (ZMod.natCast_eq_zero_iff_even).mp h2
 
 end Graph
 
