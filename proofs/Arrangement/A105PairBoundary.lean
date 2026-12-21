@@ -1,6 +1,8 @@
 import Arrangement.EdgeSmallProfile
 import Arrangement.RootedLayerShadow3
 
+set_option maxHeartbeats 10000000
+
 /-!
 # Pair boundary facts for the `A(9,4)` projection coupling
 
@@ -184,7 +186,7 @@ private lemma common_nbrs_distance_two_le_two
     let Dw := univ.filter fun r : Fin 4 => u.val r ≠ w.val r
     let Dwv := univ.filter fun r : Fin 4 => w.val r ≠ v.val r
     have hDw : Dw = {coord w} := hCoordEq w (mem_inter.mp hw).1
-    have hDwv : Dwv.card = 1 := by simpa [Dwv, dd] using hvAdj
+    have hDwv : Dwv.card = 1 := by simpa [Dwv, dd, arr_adjacent] using hvAdj
     by_contra hnot
     have hsub : D ⊆ Dwv := by
       intro r hr
