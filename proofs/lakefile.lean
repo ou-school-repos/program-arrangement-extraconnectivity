@@ -187,6 +187,7 @@ lean_lib «Proofs» where
     `Arrangement.ThirdRowWitnessExt,
     `Arrangement.ThirdRowFinalExt,
     `Arrangement.Claims,
+    `Arrangement.ProofAudit,
   ]
 
 /-! Finite A(10,5) profile-cascade experiments stay out of the default
@@ -205,6 +206,7 @@ lean_lib Experimental where
     `Experimental.A105SymbolExclusion,
     `Experimental.A105FrequencyCoupled,
     `Experimental.SliceIncidenceGraph,
+    `Experimental.ProofAudit,
   ]
 
 /-! Remaining research modules. Build with `lake build Research`; several
