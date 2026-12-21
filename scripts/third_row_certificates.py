@@ -31,7 +31,7 @@ def main():
         "(m-1)(N-2h)": (m - 1) * (n2 - 2 * h),
         "small slices k=3, R=6m": 10 * m**2 - 22 * m - 6 * s * m + 2 * s**2 + 6 * s,
         "slope both large": 4 * m**2 + 2 * m + 3 * s * m - s**2 - 3 * s - 12 * m,
-        "slope lower end: 3m^2-4ms+14m-12s-41": 3 * m**2 - 4 * m * s + 14 * m - 12 * s - 41,
+        "slope lower end": 3 * m**2 - 4 * m * s + 14 * m - 12 * s - 41,
         "increment slack 3m-2s-4-2": 3 * m - 2 * s - 6,
     }
     bad = 0
