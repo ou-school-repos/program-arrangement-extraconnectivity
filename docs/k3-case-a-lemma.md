@@ -113,9 +113,11 @@ with Z = sum 2 hole_0(m) <= (2/3) sum m = 2R (checked: 3 hole_0(m) <= m for all 
 200,000, `closure`), M_c the largest c-slice, Delta_c <= E. In case A, sum_q drop_q >= 3R.
 Also B_q = delta^(q) (E + Delta_q) >= E delta^(q), so sum_q B_q >= E sum_c delta^(c).
 
-- **E >= 2 g_3(R):** Theorem H gives sum delta >= E/2, so sum B >= E^2/2, and AM-GM
-  (3 sigma' E <= R + 9 (sigma'^2/(4R)) E^2/... ) gives sum L <= sum drop + 20 E^2 <= sum
-  drop + 40 sum B. No scan needed; every R.
+- **E >= 2 g_3(R):** Theorem H gives sum delta >= E/2, so sum B >= E^2/2. Use
+  sigma_2(M_c) + 1/2 <= 2 sqrt(R) + 3/2 and 6 sqrt(R) E <= R + 9 E^2 (AM-GM), and
+  E <= E^2 for E >= 1. Then sum L <= 2R + 3(2 sqrt(R) + 3/2) E + (3/2) E^2
+  <= 3R + (9 + 4.5 + 1.5) E^2 = 3R + 15 E^2 <= sum drop + 30 sum B. (Hand algebra, not
+  scanned.) No scan needed; every R.
 - **E < 2 g_3(R) and sum delta >= 1:** sum B >= E max(1, E - g_3). With M_c bounded by
   delta^(c) >= M_c + 2R/sqrt(M_c) - sigma_3(R) (and delta^(c) <= E), the needed c is at
   most **41.9** for every R <= 20,000 (worst at R = 157), and 0 beyond R = 11,809
@@ -125,7 +127,7 @@ Also B_q = delta^(q) (E + Delta_q) >= E delta^(q), so sum_q B_q >= E sum_c delta
   values of R, all <= 1,241.
 
 **Result.** For K = 3, some coordinate q satisfies 2 L_q <= 2 drop_q + C' B_q with C'
-about 84, **for every set S of size R >= 3 except possibly** sets with all three
+about 84 (the 41.9 scan constant is the binding one, times the factor 2 in 2L), **for every set S of size R >= 3 except possibly** sets with all three
 coordinates case A, delta^(0) = delta^(1) = delta^(2) = 0, E >= 1 and R <= 1,241. If
 any coordinate is case B the existing case-B result applies (which itself is a finite
 scan to a_0 <= 5500 plus the large-regime theorem).
