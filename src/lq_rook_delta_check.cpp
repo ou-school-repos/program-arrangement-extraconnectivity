@@ -120,8 +120,8 @@ static Out evalSet(const std::set<W> &S) {
         drop += CL(R);
         const ll delta = D - sumD;
         const ll bud = delta * delta + 2 * delta * sumD;
-        const ll slack = static_cast<ll>(Q.size()) * static_cast<ll>(P.size()) -
-                         R - L;
+        const ll slack =
+            static_cast<ll>(Q.size()) * static_cast<ll>(P.size()) - R - L;
         o.slackMin = std::min(o.slackMin, slack);
         double need = 0;
         if (L > drop)
@@ -175,9 +175,10 @@ int main(int argc, char **argv) {
             const int sz = 3 + static_cast<int>(rng() % 60);
             const int sym = 2 + static_cast<int>(rng() % 5);
             for (int i = 0; i < sz; ++i)
-                S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(sym)),
-                           static_cast<int>(rng() % static_cast<unsigned>(sym)),
-                           static_cast<int>(rng() % static_cast<unsigned>(sym))});
+                S.insert(
+                    W{static_cast<int>(rng() % static_cast<unsigned>(sym)),
+                      static_cast<int>(rng() % static_cast<unsigned>(sym)),
+                      static_cast<int>(rng() % static_cast<unsigned>(sym))});
             const ll R = static_cast<ll>(S.size());
             const ll D = rootsum(S, 3) - sigma(3, R);
             for (int q = 0; q < 3; ++q) {
@@ -192,23 +193,102 @@ int main(int argc, char **argv) {
                 }
                 ll sumD = 0, mx = 0;
                 for (const auto &kv : Q) {
-                    sumD += rs2(kv.second) - sig2(static_cast<ll>(kv.second.size()));
+                    sumD += rs2(kv.second) -
+                            sig2(static_cast<ll>(kv.second.size()));
                     mx = std::max(mx, static_cast<ll>(kv.second.size()));
                 }
                 const ll delta = D - sumD, ov = R - static_cast<ll>(P.size());
                 ++rows;
-                minGap = std::min(minGap, delta - (static_cast<ll>(P.size()) - mx));
+                minGap =
+                    std::min(minGap, delta - (static_cast<ll>(P.size()) - mx));
                 if (delta == 0) {
                     ++zeroDelta;
                     maxOvAtZero = std::max(maxOvAtZero, ov);
                 }
                 if (delta > 0)
-                    maxOvPerD = std::max(maxOvPerD, static_cast<double>(ov) /
-                                                        static_cast<double>(delta));
+                    maxOvPerD =
+                        std::max(maxOvPerD, static_cast<double>(ov) /
+                                                static_cast<double>(delta));
             }
         }
-        printf("rows %lld; min(delta-(|P|-max a)) = %lld (must be >=0); rows with delta=0: %lld, max overlap there %lld; max overlap/delta (delta>0) %.2f\n",
+        printf("rows %lld; min(delta-(|P|-max a)) = %lld (must be >=0); rows "
+               "with delta=0: %lld, max overlap there %lld; max overlap/delta "
+               "(delta>0) %.2f\n",
                rows, minGap, zeroDelta, maxOvAtZero, maxOvPerD);
+        return 0;
+    }
+    if (mode3 == "caseb") {
+        // Per-coordinate (not best-coordinate) test on case-B coordinates only:
+        // L_q <= drop + c (delta^2 + 2 delta sumD). Reports max c and the number
+        // of coordinates with L>drop but zero budget.
+        double worst = 0;
+        ll rows = 0, viol = 0;
+        std::set<W> wS;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int sz = 4 + static_cast<int>(rng() % 50);
+            const int sym = 3 + static_cast<int>(rng() % 12);
+            const int mode = static_cast<int>(rng() % 3);
+            for (int i = 0; i < sz; ++i) {
+                W w(3, 0);
+                if (mode == 0 || i < sz / 4)
+                    for (int j = 0; j < 3; ++j)
+                        w[static_cast<std::size_t>(j)] =
+                            static_cast<int>(rng() % static_cast<unsigned>(sym));
+                else {
+                    const int ch = 1 + static_cast<int>(rng() % (mode == 1 ? 1 : 2));
+                    for (int k = 0; k < ch; ++k)
+                        w[rng() % 3] =
+                            static_cast<int>(rng() % static_cast<unsigned>(sym));
+                }
+                S.insert(w);
+            }
+            if (S.size() < 3)
+                continue;
+            const ll R = static_cast<ll>(S.size());
+            const ll D = rootsum(S, 3) - sigma(3, R);
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                ll L = 0, sumD = 0, drop = CL(R), mx = 0;
+                for (const auto &kv : Q) {
+                    const ll sz2 = static_cast<ll>(kv.second.size());
+                    L += bdIn(P, kv.second);
+                    sumD += rs2(kv.second) - sig2(sz2);
+                    drop -= CL(sz2);
+                    mx = std::max(mx, sz2);
+                }
+                if (mx <= (1LL << (d - 1)))
+                    continue;
+                ++rows;
+                const ll delta = D - sumD;
+                const ll bud = delta * delta + 2 * delta * sumD;
+                if (L <= drop)
+                    continue;
+                if (bud <= 0) {
+                    ++viol;
+                    continue;
+                }
+                const double c = static_cast<double>(L - drop) /
+                                 static_cast<double>(bud);
+                if (c > worst) {
+                    worst = c;
+                    wS = S;
+                }
+            }
+        }
+        printf("case-B coordinates: %lld; zero-budget violations %lld; max c %.3f (|S|=%zu)\n",
+               rows, viol, worst, wS.size());
         return 0;
     }
     if (mode3 == "pin") {
@@ -259,7 +339,8 @@ int main(int argc, char **argv) {
                     static_cast<int>(rng() % static_cast<unsigned>(sym));
             if (mode >= 1) {
                 W c(3, 0);
-                const int ch = 1 + static_cast<int>(rng() % (mode == 1 ? 1 : 2));
+                const int ch =
+                    1 + static_cast<int>(rng() % (mode == 1 ? 1 : 2));
                 for (int k = 0; k < ch; ++k)
                     c[rng() % 3] =
                         static_cast<int>(rng() % static_cast<unsigned>(sym));
@@ -275,7 +356,8 @@ int main(int argc, char **argv) {
             wS = S;
         }
     }
-    printf("max over sets of best-coord c in L<=drop+c(d^2+2 d sumD): %.3f (|S|=%zu)\n",
+    printf("max over sets of best-coord c in L<=drop+c(d^2+2 d sumD): %.3f "
+           "(|S|=%zu)\n",
            worst, wS.size());
     return 0;
 }
