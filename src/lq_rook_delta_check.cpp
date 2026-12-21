@@ -522,6 +522,77 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
+    if (mode3 == "cachain") {
+        // Relaxation chain at case-A coordinates: for each relaxation of L_q (exact boundary,
+        // line-pool r+c-2a, pool |P|-a) report the max over sets of (L-drop)^+/budget for
+        // budget = delta^2 and delta^2+2 delta sumD. Usage: rd iters seed cachain
+        double mx[3][2] = {{0, 0}, {0, 0}, {0, 0}};
+        long cnt = 0;
+        for (int it = 0; it < iters; ++it) {
+            const int gm = 3 + static_cast<int>(rng() % 5);
+            const int N = 6 + static_cast<int>(rng() % 70);
+            std::set<W> S;
+            for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
+                S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                           static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                           static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            const ll R = static_cast<ll>(S.size());
+            if (R < 3)
+                continue;
+            const ll D = rootsum(S, 3) - sigma(3, R);
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                ll Lx = 0, Ll = 0, Lp = 0, sumD = 0, drop = CL(R), big = 0;
+                for (const auto &kv : Q) {
+                    const ll sz = static_cast<ll>(kv.second.size());
+                    std::set<int> rr, cc;
+                    for (const auto &y : kv.second) {
+                        rr.insert(y.first);
+                        cc.insert(y.second);
+                    }
+                    ll lp = -2 * sz;
+                    for (const auto &y : P) {
+                        lp += rr.count(y.first) ? 1 : 0;
+                        lp += cc.count(y.second) ? 1 : 0;
+                    }
+                    Lx += bdIn(P, kv.second);
+                    Ll += std::max(lp, 0LL);
+                    Lp += static_cast<ll>(P.size()) - sz;
+                    sumD += rs2(kv.second) - sig2(sz);
+                    drop -= CL(sz);
+                    big = std::max(big, sz);
+                }
+                if (big > (1LL << (d - 1)))
+                    continue;
+                ++cnt;
+                const ll delta = D - sumD;
+                const ll bud[2] = {delta * delta, delta * delta + 2 * delta * sumD};
+                const ll Ls[3] = {Lx, Ll, Lp};
+                for (int r = 0; r < 3; ++r)
+                    for (int u = 0; u < 2; ++u)
+                        if (Ls[r] > drop && bud[u] > 0)
+                            mx[r][u] = std::max(mx[r][u], static_cast<double>(Ls[r] - drop) /
+                                                              static_cast<double>(bud[u]));
+            }
+        }
+        const char *nm[3] = {"exact boundary", "line-pool    ", "pool |P|-a   "};
+        printf("case-A coordinates tested: %ld\n", cnt);
+        for (int r = 0; r < 3; ++r)
+            printf("%s: max c vs delta^2 = %.3f ; vs delta^2+2 delta sumD = %.3f\n", nm[r],
+                   mx[r][0], mx[r][1]);
+        return 0;
+    }
     if (mode3 == "casea") {
         // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are
         // random subsets of a box [m1]x[m2] (coordinate 2 = slice index
