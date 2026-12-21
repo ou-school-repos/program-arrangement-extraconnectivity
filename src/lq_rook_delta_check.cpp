@@ -486,10 +486,11 @@ int main(int argc, char **argv) {
     }
     if (mode3 == "capin") {
         const int N = argc > 4 ? atoi(argv[4]) : 16;
+        const int gm = argc > 5 && atoi(argv[5]) > 1 ? atoi(argv[5]) : 4;
         auto rw = [&] {
             W w(3, 0);
             for (int k = 0; k < 3; ++k)
-                w[static_cast<std::size_t>(k)] = static_cast<int>(rng() % 4);
+                w[static_cast<std::size_t>(k)] = static_cast<int>(rng() % static_cast<unsigned>(gm));
             return w;
         };
         std::set<W> S;
