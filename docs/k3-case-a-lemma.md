@@ -575,9 +575,12 @@ coordinates case A, |S| = R.
 | Case A, E < 2 g_3, sum delta >= 1, R >= 125,000 | by hand            | Theorem T                                                           |
 | same, 19,167 <= R < 125,000                     | exhaustion         | `k3_tail_regime`, c = 42, min slack 1.9e-3                          |
 | same, R < 19,167                                | exhaustion (older) | `closure`, c <= 41.9; margins not tabulated                         |
-| Rigid, R >= 17,576                              | by hand            | Theorem R'                                                          |
-| Rigid, 129 <= R <= 17,575                       | exhaustion         | exact integer DP to 6000; `rigid_tail` slack 1e-4 on [4707, 17,600] |
-| Rigid, 3 <= R <= 128                            | exhaustion         | `rigid_classes` + Lemma P; soundness argued above                   |
+| Rigid (delta^(q) = 0 at a case-A q), R >= 27    | by hand            | Theorem PB + Lemmas F1, G' (Route 14)                               |
+| Rigid (same), 3 <= R <= 26                      | by hand (numeric)  | 24 comparisons sigma_3(R) <= 3R^(2/3) + 2R/(R^(1/3)+1)^2, Route 14  |
+
+(Superseded rigid rows, kept as cross-checks: Theorem R' for R >= 17,576;
+exact integer DP and `rigid_tail` for 129 <= R <= 17,575; `rigid_classes` with
+Lemma P and the certificate table for 3 <= R <= 128.)
 | Case B, a_0 > 5418                              | by hand            | `docs/k3-heavy-slice-large-regime.md` (C' = 8)                      |
 | Case B, 68 <= a_0 <= 5418                       | exhaustion         | finite arithmetic scan to a_0 <= 5500 (same doc)                    |
 | Case B, a_0 <= 67 (R < 134)                     | exhaustion         | per-row refinement DP, numerical (same doc)                         |
@@ -649,3 +652,128 @@ hand-written table is required, it is a mechanical transcription, and that is a
 decision for you.
 
 **Certificate table.** `docs/k3-rigid-small-table.txt` lists, for every R in [3, 128], every admissible slice partition with its P, Phi, number of parts, exact drop and Hmax(E) for each E up to floor g_3. Closure of R is then a finite check by hand: for each triple of partitions with E = 2 sigma_3 - sum Phi in [0, gcap], P_0 P_1 P_2 >= R^2 and b_0 b_1 b_2 >= R, find q with Hmax_a(E) + Hmax_b(E) <= drop_q. The header of the file states the rule. This is the exhaustive case table of Route 13 in a form a reader can verify without running code; I did not transcribe the per-R verdicts by hand.
+
+## Route 14: the pool bound closes the rigid regime (by hand for R >= 27)
+
+This replaces Routes 8, 10, 11 and 13 for rigid sets. It uses one direction
+only, needs no bound on E, and does not use Facts 2-4, Theorem H, the hole
+table or any partition triple.
+
+**Theorem PB.** Let S ⊂ Z^3 with |S| = R >= 3, and let q be a coordinate with
+delta^(q) = 0 that is case A (every q-slice has at most 2^(d-1) points, d =
+ceil(log2 R)). Then L_q <= b_q P_q - R <= R <= drop_q.
+
+Only delta^(q) = 0 at this one coordinate is assumed. A rigid set (all three
+delta^(c) = 0) satisfies it at every coordinate.
+
+_Proof._ Write P = P_q, b = b_q (the number of q-slices), a_1, ..., a_b the
+slice sizes, y = sqrt(P).
+
+1. **Pool bound.** The boundary of Q_s in G[P] lies in P \ Q_s, so |boundary
+   Q_s| <= P - a_s and L_q <= sum_s (P - a_s) = bP - R.
+2. **Rigidity.** delta^(q) = 0 says P + sum_s sigma_2(a_s) = sigma_3(R). A
+   largest slice projects injectively into P, so 1 <= a_s <= P for every s.
+3. **Chord bound.** On [1, P] the concave function 2 sqrt(a) lies above its
+   chord through (1, 2) and (P, 2y), that is 2 sqrt(a) >= 2y/(y+1) + 2a/(y+1).
+   With sigma_2(a) >= 2 sqrt(a) and sum a_s = R: sum_s sigma_2(a_s) >= 2by/(y+1)
+   + 2R/(y+1).
+4. **Contradiction.** Suppose bP > 2R, i.e. b > 2R/y^2. Steps 2 and 3 give
+   sigma_3(R) > y^2 + 4R/(y(y+1)) + 2R/(y+1) = F(y), where F(y) := y^2 + 2R(y+2)
+   / (y(y+1)) = y^2 + 2R/y + 2R/(y(y+1)). Lemma F below gives F(y) >=
+   sigma_3(R) for every y > 0, a contradiction. Hence bP <= 2R and L_q <= R.
+5. **Drop.** Case A gives drop_q = sum_s a_s (d - ceil(log2 a_s)) >= sum_s a_s =
+   R. QED.
+
+**Lemma F1 (minimum of F).** For every R > 0 and y > 0, with u = R^(1/3): F(y) >=
+3u^2 + h(u), h(u) := 2u^3/(u+1)^2 = 2R/(R^(1/3)+1)^2.
+
+_Proof._ Put y = tu. Then F(y) - 3u^2 = u^2 phi(t) + 2u^2/(t(tu+1)) with phi(t)
+= t^2 + 2/t - 3 = (t-1)^2 (t+2)/t >= 0.
+
+- t <= 1: the second term is >= 2u^2/(u+1) >= h(u).
+- t >= 2: phi is increasing on [1, inf) (phi' = 2t - 2/t^2), so the first term is
+  >= u^2 phi(2) = 2u^2 >= h(u).
+- t = 1 + s, s in [0, 1]: the first term is u^2 s^2 (3+s)/(1+s) >= 2u^2 s^2.
+  Since t(tu+1) <= (1+s)^2 (u+1) and 1/(1+s)^2 >= 1 - 2s, the second term is >=
+  (2u^2/(u+1))(1 - 2s). The quadratic 2u^2 s^2 - (4u^2/(u+1)) s + 2u^2/(u+1) has
+  minimum 2u^2/(u+1) - 2u^2/(u+1)^2 = h(u), at s = 1/(u+1). QED.
+
+Also h'(u) = 2u^2 (u+3)/(u+1)^3 >= 1 for u >= 1, because 2u^2 (u+3) - (u+1)^3 =
+u^3 + 3u^2 - 3u - 1 is 0 at u = 1 and increasing.
+
+**Lemma G' (sharper Lemma G for R >= 27).** sigma_3(R) - 3R^(2/3) <= R^(1/3)/2 +
+5/3 for every R >= 27.
+
+_Proof._ Use the construction of Lemma G. Write R = |B| + r with B the largest
+box of the chain k^3, k^2 (k+1), k (k+1)^2 (k = floor(R^(1/3)) >= 3) not
+exceeding R, and 0 <= r <= (k+1)^2. Then sigma_3(R) <= U(B) + ceil(2 sqrt r) <=
+U(B) + 2 sqrt(r) + 1 (or U(B) if r = 0). Put m = |B|^(1/3), so k <= m <= u.
+
+1. **U(B) <= 3m^2 + 0.49.** For B = k^3 this is equality. For B = k^2 (k+1),
+   m^2 = k^2 (1 + x)^(2/3) with x = 1/k, and (1+x)^(2/3) >= 1 + 2x/3 - x^2/9
+   (second derivative >= -2/9), so 3m^2 >= 3k^2 + 2k - 1/3 = U(B) - 1/3. For B =
+   k (k+1)^2, m^2 = (k+1)^2 (1 - x)^(2/3) with x = 1/(k+1) <= 1/4, and (1-x)^(2/3)
+   >= 1 - 2x/3 - (1/9)(1-x)^(-4/3) x^2 with (3/4)^(-4/3) = 1.4675, so 3m^2 >=
+   3(k+1)^2 - 2(k+1) - 0.49 = U(B) - 0.49.
+2. **Taylor.** x^(2/3) has second derivative >= -(2/9) m^(-4) on [m^3, inf), so
+   3R^(2/3) >= 3m^2 + 2r/m - r^2/(3m^4).
+3. **The layer term.** With rho = sqrt(r)/m in [0, (k+1)/k] ⊂ [0, 4/3]: 2 sqrt(r)
+   - 2r/m + r^2/(3m^4) = m/2 - 2m (rho - 1/2)^2 + rho^4/3 <= m/2 + chi(rho),
+   with chi(rho) = -6(rho - 1/2)^2 + rho^4/3 (m >= 3). chi <= 0.6^4/3 = 0.044 if
+   |rho - 1/2| <= 0.1; chi <= -0.06 + 0.75^4/3 = 0.046 if 0.1 <= |rho - 1/2|
+   and rho <= 0.75; chi <= -0.375 + 1/3 < 0 on [0.75, 1]; chi <= -1.5 +
+   (4/3)^4/3 < 0 on [1, 4/3]. So chi <= 0.05.
+4. Summing: sigma_3(R) - 3R^(2/3) <= 0.49 + 1 + 0.05 + m/2 <= u/2 + 1.54. QED.
+
+(Check, not used: `rigid_pool 27 2000000 g` gives max sigma_3 - 3u^2 - u/2 =
+1.30.)
+
+**Lemma F (F >= sigma_3).** For every R >= 1 and y > 0, F(y) >= sigma_3(R).
+
+_Proof._ By Lemma F1 it suffices that sigma_3(R) <= 3R^(2/3) + h(u).
+
+- R >= 27 (u >= 3): Lemma G' gives sigma_3 - 3u^2 <= u/2 + 5/3, and h(u) - u/2
+  - 5/3 is increasing (h' >= 1) and equals 3.375 - 3.167 > 0 at u = 3.
+- R <= 26: the 26 values below (sigma_3 exact from the chain formula; bound =
+  3R^(2/3) + 2R/(R^(1/3)+1)^2). Each is one numeric comparison; the smallest
+  margin is 0.134 at R = 5.
+
+| R      | 1    | 2    | 3    | 4    | 5     | 6     | 7     | 8     | 9     |
+| ------ | ---- | ---- | ---- | ---- | ----- | ----- | ----- | ----- | ----- |
+| sigma3 | 3    | 5    | 7    | 8    | 10    | 11    | 12    | 12    | 14    |
+| bound  | 3.50 | 5.55 | 7.25 | 8.75 | 10.13 | 11.42 | 12.63 | 13.78 | 14.88 |
+
+| R      | 10    | 11    | 12    | 13    | 14    | 15    | 16    | 17    | 18    |
+| ------ | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- |
+| sigma3 | 15    | 16    | 16    | 18    | 19    | 20    | 20    | 21    | 21    |
+| bound  | 15.93 | 16.95 | 17.94 | 18.90 | 19.83 | 20.74 | 21.63 | 22.50 | 23.35 |
+
+| R      | 19    | 20    | 21    | 22    | 23    | 24    | 25    | 26    |
+| ------ | ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- |
+| sigma3 | 23    | 24    | 25    | 25    | 26    | 26    | 27    | 27    |
+| bound  | 24.18 | 25.00 | 25.81 | 26.60 | 27.38 | 28.14 | 28.90 | 29.64 |
+
+QED. (`rigid_pool 1 26 h` prints this table; `rigid_pool 3 100000 h` finds no
+failure at any R, smallest margin 0.134 at R = 5.)
+
+**Cross-checks (not used by the proof).**
+
+- Exact maximum of bP - R over all partitions with P + sum sigma_2 <= sigma_3
+  and parts <= P (`rigid_pool 3 128 dp`): at most 0.6 R (at R = 5).
+- The same quantity over the 930 partitions of the certificate table
+  (`docs/k3-rigid-small-table.txt`): at most 0.6 R, never above drop.
+- `rigid_pool 3 6000 F` (F at every integer P, without Lemma F1): no failure.
+
+**What this supersedes.** Theorem R' (rigid, R >= 17,576), the `rigid_arith`
+and `rigid_tail` evaluations of [129, 17,575], and the `rigid_classes`
+partition-triple table for [3, 128] (with Lemma P, the R = 5 argument,
+Proposition E0 and the certificate table) are all implied by Theorem PB. They
+stay in the repository as independent cross-checks. The rigid regime is now
+one hand proof for R >= 27 plus the 24 numeric comparisons for 3 <= R <= 26.
+
+**Why it does not extend to sum delta >= 1.** With delta^(q) = delta > 0 the
+same steps give bP <= 2R only while delta <= min F - sigma_3 (about 1.5
+R^(1/3)); beyond that the excess bP - 2R grows like delta P/2, which is not
+bounded by a multiple of B_q = delta^(q) (E + Delta_q) when E is small. This
+is the `cubeplus` obstruction of Route 1. The `closure` row of the status table
+is unchanged.
