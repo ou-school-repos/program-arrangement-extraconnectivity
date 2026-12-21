@@ -389,5 +389,23 @@ int main(int argc, char **argv) {
         std::snprintf(nm, sizeof nm, "grid %dx%d dens %.1f", a, b, dens);
         show(nm, 2, S);
     }
+    // Cube plus half-cube over one slice: {0}x{0,1}^d  U  {1}x even({0,1}^d).
+    for (int d = 3; d <= 6; ++d) {
+        std::set<W> S;
+        for (int x = 0; x < (1 << d); ++x) {
+            W w(static_cast<std::size_t>(d + 1));
+            w[0] = 0;
+            for (int j = 0; j < d; ++j)
+                w[static_cast<std::size_t>(j + 1)] = (x >> j) & 1;
+            S.insert(w);
+            if (__builtin_popcount(static_cast<unsigned>(x)) % 2 == 0) {
+                w[0] = 1;
+                S.insert(w);
+            }
+        }
+        char nm[40];
+        std::snprintf(nm, sizeof nm, "cube+evenhalf d=%d", d);
+        show(nm, d + 1, S);
+    }
     return 0;
 }
