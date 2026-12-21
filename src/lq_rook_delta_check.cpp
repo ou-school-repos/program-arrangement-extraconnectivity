@@ -74,11 +74,10 @@ static ll bdIn(const std::set<std::pair<int, int>> &P,
         rows.insert(y.first);
         cols.insert(y.second);
     }
-    ll c = 0;
-    for (const auto &y : P)
-        if (!Q.count(y) && (rows.count(y.first) || cols.count(y.second)))
-            ++c;
-    return c;
+    return static_cast<ll>(
+        std::count_if(P.begin(), P.end(), [&Q, &rows, &cols](const auto &y) {
+            return !Q.count(y) && (rows.count(y.first) || cols.count(y.second));
+        }));
 }
 static ll sig2(ll m) { return sigma(2, m); }
 static ll rs2(const std::set<std::pair<int, int>> &Q) {
@@ -131,6 +130,46 @@ static Out evalSet(const std::set<W> &S) {
         o.need = std::min(o.need, need);
     }
     return o;
+}
+// Max over case-B coordinates of the c in L <= drop + c(delta^2+2 delta sumD);
+// 1e9 if some case-B coordinate has L > drop with zero budget; -1 if no case B.
+static double caseBNeed(const std::set<W> &S) {
+    const ll R = static_cast<ll>(S.size());
+    const ll D = rootsum(S, 3) - sigma(3, R);
+    ll d = 0;
+    while ((1LL << d) < R)
+        ++d;
+    double worst = -1;
+    for (int q = 0; q < 3; ++q) {
+        const int a = (q + 1) % 3, b = (q + 2) % 3;
+        std::set<std::pair<int, int>> P;
+        std::map<int, std::set<std::pair<int, int>>> Q;
+        for (const W &w : S) {
+            const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                        w[static_cast<std::size_t>(b)]};
+            P.insert(y);
+            Q[w[static_cast<std::size_t>(q)]].insert(y);
+        }
+        ll L = 0, sumD = 0, drop = CL(R), mx = 0;
+        for (const auto &kv : Q) {
+            const ll sz = static_cast<ll>(kv.second.size());
+            L += bdIn(P, kv.second);
+            sumD += rs2(kv.second) - sig2(sz);
+            drop -= CL(sz);
+            mx = std::max(mx, sz);
+        }
+        if (mx <= (1LL << (d - 1)))
+            continue;
+        worst = std::max(worst, 0.0);
+        const ll delta = D - sumD;
+        const ll bud = delta * delta + 2 * delta * sumD;
+        if (L <= drop)
+            continue;
+        worst = std::max(worst, bud <= 0 ? 1e9
+                                         : static_cast<double>(L - drop) /
+                                               static_cast<double>(bud));
+    }
+    return worst;
 }
 int main(int argc, char **argv) {
     const int iters = argc > 1 ? atoi(argv[1]) : 4000;
@@ -219,8 +258,8 @@ int main(int argc, char **argv) {
     }
     if (mode3 == "caseb") {
         // Per-coordinate (not best-coordinate) test on case-B coordinates only:
-        // L_q <= drop + c (delta^2 + 2 delta sumD). Reports max c and the number
-        // of coordinates with L>drop but zero budget.
+        // L_q <= drop + c (delta^2 + 2 delta sumD). Reports max c and the
+        // number of coordinates with L>drop but zero budget.
         double worst = 0;
         ll rows = 0, viol = 0;
         std::set<W> wS;
@@ -233,13 +272,14 @@ int main(int argc, char **argv) {
                 W w(3, 0);
                 if (mode == 0 || i < sz / 4)
                     for (int j = 0; j < 3; ++j)
-                        w[static_cast<std::size_t>(j)] =
-                            static_cast<int>(rng() % static_cast<unsigned>(sym));
+                        w[static_cast<std::size_t>(j)] = static_cast<int>(
+                            rng() % static_cast<unsigned>(sym));
                 else {
-                    const int ch = 1 + static_cast<int>(rng() % (mode == 1 ? 1 : 2));
+                    const int ch =
+                        1 + static_cast<int>(rng() % (mode == 1 ? 1 : 2));
                     for (int k = 0; k < ch; ++k)
-                        w[rng() % 3] =
-                            static_cast<int>(rng() % static_cast<unsigned>(sym));
+                        w[rng() % 3] = static_cast<int>(
+                            rng() % static_cast<unsigned>(sym));
                 }
                 S.insert(w);
             }
@@ -279,16 +319,78 @@ int main(int argc, char **argv) {
                     ++viol;
                     continue;
                 }
-                const double c = static_cast<double>(L - drop) /
-                                 static_cast<double>(bud);
+                const double c =
+                    static_cast<double>(L - drop) / static_cast<double>(bud);
                 if (c > worst) {
                     worst = c;
                     wS = S;
                 }
             }
         }
-        printf("case-B coordinates: %lld; zero-budget violations %lld; max c %.3f (|S|=%zu)\n",
+        printf("case-B coordinates: %lld; zero-budget violations %lld; max c "
+               "%.3f (|S|=%zu)\n",
                rows, viol, worst, wS.size());
+        return 0;
+    }
+    if (mode3 == "cbfam") {
+        const int k = argc > 4 ? atoi(argv[4]) : 5;
+        double worst = -1;
+        for (int it = 0; it < iters; ++it) {
+            const int l = 2 + static_cast<int>(rng() % 12);
+            const int c = 1 + static_cast<int>(rng() % 6);
+            std::set<W> S;
+            for (int x = 0; x < l; ++x)
+                S.insert(W{x, 0, 0});
+            for (int j = 1; j <= c; ++j) {
+                const int m = 1 + static_cast<int>(rng() % 4);
+                const int o = static_cast<int>(rng() % l);
+                for (int i = 0; i < m && o + i < l; ++i)
+                    S.insert(W{o + i, j, 0});
+            }
+            const int s = (1 << k) - static_cast<int>(S.size());
+            if (s < 0)
+                continue;
+            for (int i = 0; i < s; ++i)
+                S.insert(W{100 + i, 0, 100 + i});
+            const double v = caseBNeed(S);
+            if (v > worst) {
+                worst = v;
+                printf("k=%d l=%d c=%d s=%d case-B c = %.3f\n", k, l, c, s, v);
+            }
+        }
+        return 0;
+    }
+    if (mode3 == "cbpin") {
+        const int N = argc > 4 ? atoi(argv[4]) : 16;
+        auto rw = [&] {
+            W w(3, 0);
+            const int ch = 1 + static_cast<int>(rng() % 2);
+            for (int k = 0; k < ch; ++k)
+                w[rng() % 3] = static_cast<int>(rng() % 12);
+            return w;
+        };
+        std::set<W> S;
+        S.insert(W(3, 0));
+        for (int i = 0; static_cast<int>(S.size()) < N; ++i) {
+            W w(3, 0);
+            w[static_cast<std::size_t>(i % 3)] = 1 + i / 3;
+            S.insert(w);
+        }
+        double cur = caseBNeed(S), best = cur;
+        for (int it = 0; it < iters; ++it) {
+            auto T = S;
+            T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+            T.insert(rw());
+            if (static_cast<int>(T.size()) != N)
+                continue;
+            const double v = caseBNeed(T);
+            if (v >= cur || rng() % 40 == 0) {
+                S = T;
+                cur = v;
+                best = std::max(best, v);
+            }
+        }
+        printf("cbpin N=%d: max case-B c = %.3f\n", N, best);
         return 0;
     }
     if (mode3 == "pin") {
