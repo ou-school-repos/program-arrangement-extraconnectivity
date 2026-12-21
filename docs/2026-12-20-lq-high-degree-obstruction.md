@@ -1,0 +1,50 @@
+# A high-degree obstruction for the local `L_q` charge
+
+The proposed single-vertex route `Δ ≥ c (deg(y) - log₂ R) |T_y|` cannot hold
+without additional hypotheses. In fact, the weighted-degree surrogate
+`W = Σ_y |T_y| deg(y)` is not bounded by `R log₂(2R) + Δ²` with a universal
+constant.
+
+Take `K = 2`, `a = 2^j`, an alphabet split into disjoint sets `A,B` of size `a`,
+and
+
+```text
+S = A × B ⊆ A(2a, 2).
+```
+
+Then `R = a²`, the two coordinate projections have size `a`, and `σ₂(a²) = 2a`
+(by the two-coordinate projection inequality, with equality for this rectangle).
+Hence `Δ = 0`. Slice in the second coordinate. The projection pool is `P=A`; its
+arrangement graph is `A(2a,1)`, the complete graph on `A`. For every `y ∈ A`,
+`T_y=B`, so
+
+```text
+|T_y| = a,       deg_P(y) = a - 1,
+W = Σ_y |T_y| deg_P(y) = a²(a - 1) = R(a - 1).
+```
+
+Since `⌈log₂ R⌉ = 2j`, the excess degree is `a - 1 - 2j`, while `Δ=0`. Therefore
+no positive constant `c` can make `Δ ≥ c (deg_P(y)-⌈log₂R⌉)|T_y|` hold for all
+`S,y`. Also
+
+```text
+W / (R log₂(2R) + Δ²) = (a - 1)/(2j + 1) → ∞.
+```
+
+This does **not** refute the desired `L_q` inequality: here every symbol fiber
+is all of `P`, so `L_q=0` despite the large `W`. The failure is in replacing the
+boundary by `W`; that replacement discards cancellation when neighboring
+projection points carry the same symbol set.
+
+The appropriate local object is the variation of the symbol fibers. For each
+symbol `s`, put `P_s={y∈P : s∈T_y}`. Then the exact boundary interpretation is
+
+```text
+L_q = Σ_s |∂_P P_s|,
+```
+
+where `∂_P` is the exterior vertex boundary in the induced projection graph. Any
+next charging argument should use these fiber boundaries (or edgewise
+differences `T_y △ T_z`) rather than `|T_y| deg_P(y)`. This rectangle is a
+stress test: a valid bound must vanish when all `T_y` are identical, regardless
+of the degree of `P`.
