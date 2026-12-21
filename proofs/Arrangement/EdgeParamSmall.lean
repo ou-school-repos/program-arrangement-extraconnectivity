@@ -578,7 +578,7 @@ private lemma m_add_two_le (k m : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
 /-- A heavy slice is the complement of a light one: if the rest of the universe
 has at most `2m+1` words, the slice keeps `(k-1)m` outside edges per word, up to
 the loss `m`. -/
-lemma slice_heavy_two_m_add_one {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
+lemma slice_heavy_two_m_add_one {m k' : ℕ} (_hm : 4 ≤ m) (hk' : 2 ≤ k')
     (S : Finset (ArrVertex (m + k' + 1) (k' + 1))) (s : Fin (m + k' + 1))
     (h : Fintype.card (ArrVertex (m + k') k') - (sliceAt0 S s).card ≤ 2 * m + 1) :
     (Fintype.card (ArrVertex (m + k') k') - (sliceAt0 S s).card) * ((k' - 1) * m) ≤
