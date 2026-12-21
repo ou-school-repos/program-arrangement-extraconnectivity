@@ -407,4 +407,161 @@ lemma twoLines_slice_bound_2m1 {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
   have h2 := twoLines_slice_count (m := m) hk' S
   exact h1.trans (Nat.add_le_add_left (Nat.mul_le_mul_left m h2) _)
 
+/-- The arithmetic closing the `2m+1` branch: the loss `m*c` still leaves the
+two-lines value below the summed slice bound. -/
+private lemma twoLines_2m1_arith (m k' R c : ℕ) (hm : 4 ≤ m) (hk' : 2 ≤ k')
+    (hR : 3 * m + 1 ≤ R) (hc : c = R / (2 * m + 1)) :
+    (k' : ℤ) * (twoLinesValue (k' + 1) m) ≤
+      ((k' + 1 : ℕ) : ℤ) * ((R : ℤ) * (((k' : ℤ) - 1) * m) - (m : ℤ) * (c : ℤ)) := by
+  have hmI : (4 : ℤ) ≤ m := by exact_mod_cast hm
+  have hkI : (2 : ℤ) ≤ k' := by exact_mod_cast hk'
+  have hR' : (3 : ℤ) * m + 1 ≤ R := by exact_mod_cast hR
+  have hc1 : (c : ℤ) * (2 * m + 1) ≤ (R : ℤ) := by
+    have h : c * (2 * m + 1) ≤ R := by
+      rw [hc]
+      exact Nat.div_mul_le_self R (2 * m + 1)
+    exact_mod_cast h
+  have hpos : (0 : ℤ) < 2 * m + 1 := by linarith
+  have hY : (twoLinesValue (k' + 1) m : ℤ) =
+      2 * (k' : ℤ) * m ^ 2 + (2 * (k' : ℤ) - 2) * m := by
+    unfold twoLinesValue
+    push_cast
+    rw [Nat.cast_sub (by omega : 4 ≤ 2 * (k' + 1))]
+    push_cast
+    ring
+  rw [hY]
+  push_cast
+  have hkplus : 0 ≤ (k' : ℤ) + 1 := by omega
+  have hkminus : 0 ≤ (k' : ℤ) - 1 := by omega
+  have hmpos : 0 ≤ (m : ℤ) := by omega
+  have hkmpos : 0 ≤ ((k' : ℤ) + 1) * m := mul_nonneg (by omega) hmpos
+  have hcoeff : 0 ≤ ((k' : ℤ) + 1) * m * ((k' : ℤ) - 1) :=
+    mul_nonneg hkmpos hkminus
+  by_cases hcle : (c : ℤ) ≤ 1
+  · have hrslack : 0 ≤ ((k' : ℤ) + 1) * m * ((k' : ℤ) - 1) *
+        (R - (3 * m + 1)) := mul_nonneg hcoeff (by omega)
+    have hcslack : 0 ≤ ((k' : ℤ) + 1) * m * (1 - c) :=
+      mul_nonneg hkmpos (by omega)
+    have hfactor :
+        ((k' : ℤ) + 1) * m * ((k' : ℤ) - 1) * (3 * m + 1) -
+          ((k' : ℤ) + 1) * m -
+          (k' : ℤ) * (2 * (k' : ℤ) * m ^ 2 + (2 * (k' : ℤ) - 2) * m) =
+        ((k' : ℤ) ^ 2 - 3) * m * (m - 4) +
+          ((k' : ℤ) - 2) * (3 * (k' : ℤ) + 7) * m := by ring
+    have hA : 0 ≤ (k' : ℤ) ^ 2 - 3 := by nlinarith
+    nlinarith [hrslack, hcslack, hfactor,
+      mul_nonneg hA (by nlinarith : (0 : ℤ) ≤ m - 4)]
+  · have hc2 : (2 : ℤ) ≤ c := by omega
+    have hc1' : (2 * (m : ℤ) + 1) * (c : ℤ) ≤ R := by nlinarith [hc1]
+    have hmul : ((k' : ℤ) + 1) * m * ((k' : ℤ) - 1) * ((2 * m + 1) * c) ≤
+        ((k' : ℤ) + 1) * m * ((k' : ℤ) - 1) * R :=
+      mul_le_mul_of_nonneg_left hc1' hcoeff
+    have hprod :
+        ((k' : ℤ) + 1) * m * ((k' : ℤ) - 1) * ((2 * m + 1) * c) -
+          ((k' : ℤ) + 1) * m * c =
+        ((k' : ℤ) + 1) * m * c * (((k' : ℤ) - 1) * (2 * m + 1) - 1) := by ring
+    have hB : 0 ≤ ((k' : ℤ) - 1) * (2 * m + 1) - 1 := by nlinarith
+    have hfactor :
+        2 * ((k' : ℤ) + 1) * m * (((k' : ℤ) - 1) * (2 * m + 1) - 1) -
+          (k' : ℤ) * (2 * (k' : ℤ) * m ^ 2 + (2 * (k' : ℤ) - 2) * m) =
+        2 * ((k' : ℤ) ^ 2 - 2) * m ^ 2 - 4 * m := by ring
+    have hA : 0 ≤ (k' : ℤ) ^ 2 - 2 := by nlinarith
+    have hcB : 2 * ((k' : ℤ) + 1) * m *
+        (((k' : ℤ) - 1) * (2 * m + 1) - 1) ≤
+        ((k' : ℤ) + 1) * m * c * (((k' : ℤ) - 1) * (2 * m + 1) - 1) := by
+      nlinarith [mul_nonneg hkmpos
+        (mul_nonneg (by omega : (0 : ℤ) ≤ c - 2) hB)]
+    nlinarith [hmul, hprod, hfactor, hcB,
+      mul_nonneg hA (by nlinarith : (0 : ℤ) ≤ m ^ 2),
+      mul_nonneg hmpos (by nlinarith : (0 : ℤ) ≤ m - 2)]
+
+/-- The all-slices-small branch with the exact loss at `2m+1`-word slices. -/
+lemma twoLines_all_slices_small_2m1 {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
+    (S : Finset (ArrVertex (m + k' + 1) (k' + 1))) (hR : 3 * m + 1 ≤ S.card)
+    (hsmall : ∀ p : Fin (k' + 1), ∀ s : Fin (m + k' + 1),
+      (sliceAt0 (front p S) s).card ≤ 2 * m + 1) :
+    twoLinesValue (k' + 1) m ≤ (edgeBdry S).card := by
+  have h1 := twoLines_slice_bound_2m1 hm hk' S hsmall
+  have h2 := twoLines_2m1_arith m k' S.card (S.card / (2 * m + 1)) hm hk' hR rfl
+  have h1' : ((k' + 1 : ℕ) : ℤ) * ((S.card : ℤ) * (((k' : ℤ) - 1) * m)) ≤
+      (k' : ℤ) * ((edgeBdry S).card : ℤ) +
+        (m : ℤ) * (((k' + 1 : ℕ) : ℤ) * ((S.card / (2 * m + 1) : ℕ) : ℤ)) := by
+    have hz : (((k' + 1) * (S.card * ((k' - 1) * m)) : ℕ) : ℤ) ≤
+        ((k' * (edgeBdry S).card + m * ((k' + 1) * (S.card / (2 * m + 1))) : ℕ) : ℤ) := by
+      exact_mod_cast h1
+    push_cast at hz
+    rw [Nat.cast_sub (by omega : 1 ≤ k')] at hz
+    exact hz
+  have h3 : (k' : ℤ) * (twoLinesValue (k' + 1) m) ≤ (k' : ℤ) * ((edgeBdry S).card : ℤ) := by
+    nlinarith [h1', h2]
+  have h3n : k' * twoLinesValue (k' + 1) m ≤ k' * (edgeBdry S).card := by
+    exact_mod_cast h3
+  exact Nat.le_of_mul_le_mul_left h3n (by omega)
+
+/-- The endpoint `R=3m` omitted by the two adjacent small-slice ranges. -/
+lemma twoLines_value_at_3m {m k : ℕ} (hm : 4 ≤ m) (hk : 3 ≤ k)
+    (S : Finset (ArrVertex (m + k) k)) (hR : S.card = 3 * m) :
+    twoLinesValue k m ≤ (edgeBdry S).card := by
+  have hs := Arrangement.EdgeSmall.inner2_slope_3m (m := m) hm S (by omega)
+  have hdeg := card_edgeBdry_add_inner S
+  rw [show m + k - k = m by omega] at hdeg
+  change (edgeBdry S).card + Arrangement.EdgeSmall.inner2 S = _ at hdeg
+  have hsum : ((edgeBdry S).card : ℤ) + (Arrangement.EdgeSmall.inner2 S : ℤ) =
+      (S.card : ℤ) * (k * m) := by exact_mod_cast hdeg
+  have hslope : (Arrangement.EdgeSmall.inner2 S : ℤ) ≤
+      5 * (m : ℤ) ^ 2 - 2 * m := by
+    have hbound : Arrangement.EdgeSmall.slopeBound m S.card =
+        5 * m ^ 2 - 2 * m := by
+      unfold Arrangement.EdgeSmall.slopeBound
+      rw [ite_eq_right (by omega)]
+      rw [hR]
+      rw [show 3 * m - 2 * m - 2 = m - 2 by omega]
+      have hm2 : m - 2 + 2 = m := by omega
+      have hprod : m * (m - 2) + 2 * m = m ^ 2 := by
+        calc
+          m * (m - 2) + 2 * m = m * ((m - 2) + 2) := by ring
+          _ = m ^ 2 := by rw [hm2]; ring
+      have hfull : 5 * m ^ 2 =
+          (2 * m * m + 4 * m + 3 * m * (m - 2)) + 2 * m := by
+        nlinarith [hprod]
+      omega
+    have hs' : Arrangement.EdgeSmall.inner2 S ≤ Arrangement.EdgeSmall.slopeBound m S.card := hs
+    rw [hbound] at hs'
+    have hsInt : (Arrangement.EdgeSmall.inner2 S : ℤ) ≤
+        ((5 * m ^ 2 - 2 * m : ℕ) : ℤ) := by exact_mod_cast hs'
+    have hsub : 2 * m ≤ 5 * m ^ 2 := by nlinarith [sq_nonneg (m : ℤ)]
+    rw [Nat.cast_sub hsub] at hsInt
+    push_cast at hsInt
+    exact hsInt
+  have htarget : (twoLinesValue k m : ℤ) =
+      2 * ((k : ℤ) - 1) * (m : ℤ) ^ 2 + (2 * (k : ℤ) - 4) * m := by
+    unfold twoLinesValue
+    have hk1 : 1 ≤ k := by omega
+    push_cast [Nat.cast_sub hk1, Nat.cast_sub (by omega : 4 ≤ 2 * k)]
+    ring
+  have hmI : (4 : ℤ) ≤ m := by exact_mod_cast hm
+  have hkI : (3 : ℤ) ≤ k := by exact_mod_cast hk
+  have hR' : (S.card : ℤ) = 3 * m := by exact_mod_cast hR
+  have hgoal : (twoLinesValue k m : ℤ) ≤ (edgeBdry S).card := by
+    rw [hR'] at hsum
+    rw [htarget]
+    nlinarith [hsum, hslope,
+      mul_nonneg (by linarith : (0 : ℤ) ≤ (k : ℤ) - 3)
+        (by nlinarith : (0 : ℤ) ≤ m * (m - 2))]
+  exact_mod_cast hgoal
+
+/-- With all slices at most `2m+1`, the first two-lines lower bound now covers
+every side size `R ≥ 2m+2`. -/
+lemma twoLines_all_small_slices {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
+    (S : Finset (ArrVertex (m + k' + 1) (k' + 1))) (hR : 2 * m + 2 ≤ S.card)
+    (hsmall : ∀ p : Fin (k' + 1), ∀ s : Fin (m + k' + 1),
+      (sliceAt0 (front p S) s).card ≤ 2 * m + 1) :
+    twoLinesValue (k' + 1) m ≤ (edgeBdry S).card := by
+  by_cases htop : S.card ≤ 3 * m - 1
+  · exact two_lines_value_small hm (by omega) S hR htop
+  · by_cases heq : S.card = 3 * m
+    · exact twoLines_value_at_3m hm (by omega) S heq
+    · have hlarge : 3 * m + 1 ≤ S.card := by omega
+      exact twoLines_all_slices_small_2m1 hm hk' S hlarge hsmall
+
 end Arrangement.EdgeConnectivity
