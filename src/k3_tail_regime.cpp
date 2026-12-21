@@ -48,12 +48,16 @@ static ll sigma(int n, ll m) {
 int main(int argc, char **argv) {
     const ll lo = argc > 1 ? atoll(argv[1]) : 3, hi = argc > 2 ? atoll(argv[2]) : 100000;
     const double c = argc > 3 ? atof(argv[3]) : 0.0;
-    ll fails = 0, last = 0;
+    ll fails = 0, last = 0, tight = 0;
+    double minslack = 1e300;
     for (ll R = lo; R <= hi; ++R) {
         const double r = static_cast<double>(R);
         const double E = 4.0 * (static_cast<double>(sigma(3, R)) - 3.0 * std::pow(r, 2.0 / 3.0));
-        if (6.0 * std::sqrt(static_cast<double>(sigma(3, R)) + E) * E + 4.5 * E + 1.5 * E * E > (r + c * E) * (1.0 - 1e-9)) { ++fails; last = R; }
+        const double lhs = 6.0 * std::sqrt(static_cast<double>(sigma(3, R)) + E) * E + 4.5 * E + 1.5 * E * E;
+        const double rhs = r + c * E;
+        if (lhs > rhs * (1.0 - 1e-9)) { ++fails; last = R; }
+        else if ((rhs - lhs) / rhs < minslack) { minslack = (rhs - lhs) / rhs; tight = R; }
     }
-    std::printf("R in [%lld,%lld]: %lld failures, last failing R = %lld\n", lo, hi, fails, last);
+    std::printf("R in [%lld,%lld]: %lld failures, last failing R = %lld; min relative slack over passing R = %.3g at R = %lld\n", lo, hi, fails, last, minslack, tight);
     return 0;
 }
