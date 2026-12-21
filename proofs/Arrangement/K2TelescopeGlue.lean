@@ -124,4 +124,18 @@ theorem k2_telescope_step {n : ℕ} (c o : Fin 2) (hco : c ≠ o) (S : Finset (A
   rw [hΔ']
   exact key
 
+/-- Better-coordinate form: for every `S` with `|S| ≥ 2` some ordering `(c, o)` of the two
+coordinates satisfies the base step. -/
+theorem k2_telescope_exists {n : ℕ} (S : Finset (ArrVertex n 2)) (hR : 2 ≤ S.card) :
+    ∃ c o : Fin 2, c ≠ o ∧
+      2 * (lq2 c o S).card ≤
+        2 * (S.card * Nat.clog 2 S.card -
+          ∑ s ∈ S.image (fun v => v.1 c),
+            (S.filter fun v => v.1 c = s).card * Nat.clog 2 (S.filter fun v => v.1 c = s).card)
+        + 2 * ((S.image fun v => v.1 o).card + (S.image fun v => v.1 c).card
+            - sigma 2 S.card) ^ 2 := by
+  by_cases h : (S.image fun v => v.1 (1 : Fin 2)).card ≤ (S.image fun v => v.1 (0 : Fin 2)).card
+  · exact ⟨0, 1, by decide, k2_telescope_step 0 1 (by decide) S hR h⟩
+  · exact ⟨1, 0, by decide, k2_telescope_step 1 0 (by decide) S hR (by omega)⟩
+
 end Arrangement
