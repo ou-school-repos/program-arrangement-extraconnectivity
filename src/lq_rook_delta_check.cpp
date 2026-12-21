@@ -228,8 +228,8 @@ static double poolNeed(const std::set<W> &S, ll &dmin) {
     }
     return worst;
 }
-// Case-A coordinates with 0 <= delta <= dmax: returns max (pool - drop); sets bd to its delta,
-// bp to its pool. Returns -1e9 when no such coordinate exists.
+// Case-A coordinates with 0 <= delta <= dmax: returns max (pool - drop); sets
+// bd to its delta, bp to its pool. Returns -1e9 when no such coordinate exists.
 static double stabVal(const std::set<W> &S, ll dmax, ll &bd, ll &bp) {
     const ll R = static_cast<ll>(S.size());
     const ll D = rootsum(S, 3) - sigma(3, R);
@@ -854,8 +854,9 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "stab") {
-        // Stability test: climb to maximize pool - drop over sets with a case-A coordinate of
-        // delta <= dmax, started near a cube [s]^3. Usage: rd iters seed stab dmax s restarts
+        // Stability test: climb to maximize pool - drop over sets with a case-A
+        // coordinate of delta <= dmax, started near a cube [s]^3. Usage: rd
+        // iters seed stab dmax s restarts
         const ll dmax = argc > 4 ? atoll(argv[4]) : 2;
         const int s0 = argc > 5 ? atoi(argv[5]) : 4;
         const int restarts = argc > 6 ? atoi(argv[6]) : 10;
@@ -872,11 +873,13 @@ int main(int argc, char **argv) {
             for (int it = 0; it < iters; ++it) {
                 auto T = S;
                 const int mv = static_cast<int>(rng() % 3);
-                const W w{static_cast<int>(rng() % static_cast<unsigned>(s + 1)),
-                          static_cast<int>(rng() % static_cast<unsigned>(s + 1)),
-                          static_cast<int>(rng() % static_cast<unsigned>(s + 1))};
+                const W w{
+                    static_cast<int>(rng() % static_cast<unsigned>(s + 1)),
+                    static_cast<int>(rng() % static_cast<unsigned>(s + 1)),
+                    static_cast<int>(rng() % static_cast<unsigned>(s + 1))};
                 if (mv != 1 && T.size() > 8)
-                    T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+                    T.erase(std::next(T.begin(),
+                                      static_cast<long>(rng() % T.size())));
                 if (mv != 0 && T.size() < 300)
                     T.insert(w);
                 ll d2 = 0, p2 = 0;
@@ -886,8 +889,9 @@ int main(int argc, char **argv) {
                     cur = v;
                     if (v > best) {
                         best = v;
-                        printf("restart %d it %d R=%zu delta=%lld pool=%lld pool-drop=%.0f\n", rs,
-                               it, S.size(), d2, p2, v);
+                        printf("restart %d it %d R=%zu delta=%lld pool=%lld "
+                               "pool-drop=%.0f\n",
+                               rs, it, S.size(), d2, p2, v);
                     }
                 }
             }
