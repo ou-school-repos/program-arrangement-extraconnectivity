@@ -325,6 +325,94 @@ theorem full_slice_grid_bound (hm : 4 ≤ m) (S A : Finset (ArrVertex (m + (k + 
       exact hrq (a'.2 h3)
   exact inner2_le_grid_bound m t hm ht htm (S \ A) p q hqp.symm a0.1 F hFcard hB hb
 
+
+/-- **The `a = m + 1` step at `t = m - 1`** (`|B| = 2m`): `2e(B) ≤ 2m² - 2`.  Let `A` be the slice `{w ∈ S : w p = v}`, with `m + 1` words and
+the complete-graph edge count, and suppose every word of `B = S \ A` has a neighbor in `A`.
+Then `B` embeds in the off-diagonal grid and, with `|B| = m + 1 + t` (`1 ≤ t ≤ m - 2`),
+`2e(B) ≤ m² - m + t² + 3t + 2`. -/
+theorem full_slice_grid_bound_top (hm : 4 ≤ m) (S A : Finset (ArrVertex (m + (k + 2)) (k + 2)))
+    (p : Fin (k + 2)) (v : Fin (m + (k + 2)))
+    (hAdef : A = S.filter fun w => w.1 p = v) (hA : A.card = m + 1)
+    (hAe : inner2 A = (m + 1) * m)
+    (hnb : ∀ b ∈ S \ A, (nbrs b ∩ A).Nonempty)
+    (t : ℕ) (htm : t + 1 = m) (hb : (S \ A).card = m + 1 + t) :
+    (inner2 (S \ A) : ℤ) ≤ 2 * (m : ℤ) ^ 2 - 2 := by
+  have hclique := clique_of_inner2_eq A (by rw [hAe, hA]; simp)
+  obtain ⟨q, a0, ha0, hagree, -⟩ := clique_line (by omega) A hA hclique
+  have hAp : ∀ x ∈ A, x.1 p = v := fun x hx => by
+    rw [hAdef] at hx; exact (Finset.mem_filter.mp hx).2
+  have hqp : q ≠ p := by
+    intro hqp
+    subst hqp
+    have : A ⊆ {a0} := by
+      intro x hx
+      rw [Finset.mem_singleton]
+      refine val_eq_of_agree fun r => ?_
+      by_cases hr : r = q
+      · rw [hr, hAp x hx, hAp a0 ha0]
+      · exact hagree x hx r hr
+    have := Finset.card_le_card this
+    simp at this
+    omega
+  -- the free symbols
+  set F : Finset (Fin (m + (k + 2))) := Finset.univ \ (Finset.univ.erase q).image a0.1 with hFdef
+  have hFcard : F.card = m + 1 := by
+    have himg : ((Finset.univ.erase q).image a0.1).card = k + 1 := by
+      rw [Finset.card_image_of_injective _ a0.2]
+      simp
+    rw [hFdef, Finset.card_sdiff_of_subset (Finset.subset_univ _), himg]
+    simp
+    omega
+  have hB : ∀ b ∈ S \ A, (∀ r, r ≠ p → r ≠ q → b.1 r = a0.1 r) ∧ b.1 p ∈ F ∧ b.1 q ∈ F := by
+    intro b hbS
+    obtain ⟨hbS', hbA⟩ := Finset.mem_sdiff.mp hbS
+    have hbp : b.1 p ≠ v := fun h => hbA (by rw [hAdef]; exact Finset.mem_filter.mpr ⟨hbS', h⟩)
+    obtain ⟨a', ha'⟩ := hnb b hbS
+    obtain ⟨ha'n, ha'A⟩ := Finset.mem_inter.mp ha'
+    have hadj := mem_nbrs.mp ha'n
+    have hne : b.1 p ≠ a'.1 p := by rw [hAp a' ha'A]; exact hbp
+    have hagr := agree_of_adj_of_ne hadj hne
+    have hoff : ∀ r, r ≠ p → r ≠ q → b.1 r = a0.1 r := fun r hrp hrq =>
+      (hagr r hrp).trans (hagree a' ha'A r hrq)
+    refine ⟨hoff, ?_, ?_⟩
+    · rw [hFdef, Finset.mem_sdiff]
+      refine ⟨Finset.mem_univ _, ?_⟩
+      rw [Finset.mem_image]
+      rintro ⟨r, hr, hrb⟩
+      have hrq : r ≠ q := Finset.ne_of_mem_erase hr
+      by_cases hrp : r = p
+      · rw [hrp, hAp a0 ha0] at hrb
+        exact hbp hrb.symm
+      · have : b.1 p = b.1 r := by rw [hoff r hrp hrq]; exact hrb.symm
+        exact hrp (b.2 this).symm
+    · rw [hFdef, Finset.mem_sdiff]
+      refine ⟨Finset.mem_univ _, ?_⟩
+      rw [Finset.mem_image]
+      rintro ⟨r, hr, hrb⟩
+      have hrq : r ≠ q := Finset.ne_of_mem_erase hr
+      have h1 : b.1 q = a'.1 q := hagr q hqp
+      have h2 : a'.1 r = a0.1 r := hagree a' ha'A r hrq
+      have h3 : a'.1 r = a'.1 q := by rw [h2, hrb, h1]
+      exact hrq (a'.2 h3)
+  have h1 := inner2_add_le_grid_profile m hm (S \ A) p q hqp.symm a0.1 F hFcard hB
+    (by rw [hb]; nlinarith)
+  rw [hb] at h1
+  have h2 : A2Profile.profile (m + 1) (m + 1 + t) = gq ((m + 1 : ℕ) : ℤ) 2 0 := by
+    apply A2Profile.profile_eq (m + 1) (m + 1 + t) (by omega) 2 0 (by norm_num)
+      (by norm_num) (by push_cast; omega)
+    push_cast; omega
+  rw [h2] at h1
+  unfold gq at h1
+  have h3 : min (0 : ℤ) (((m + 1 : ℕ) : ℤ) - 1 - 2) = 0 := by
+    apply min_eq_left
+    push_cast
+    omega
+  rw [h3] at h1
+  push_cast at h1
+  have e : (t : ℤ) = (m : ℤ) - 1 := by omega
+  rw [e] at h1
+  nlinarith
+
 end FullSlice
 
 end Arrangement.ThirdRowGrid
