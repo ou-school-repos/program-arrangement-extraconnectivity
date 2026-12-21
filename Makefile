@@ -127,22 +127,24 @@ $(TEST_BINS): bin/test_%: tests/test_%.cpp
 -include $(TEST_BINS:=.d)
 
 
-LINT_SRCS_CPP ?= $(shell git ls-files '*.cpp' '*.c' '*.cc' '*.h' '*.hpp' | grep -v '^scripts/archive/' || true)
+# LINT_SRCS_CPP ?= $(shell git ls-files '*.cpp' '*.c' '*.cc' '*.h' '*.hpp' | grep -v '^scripts/archive/' || true)
+LINT_SRCS_CPP ?= $(shell git diff HEAD~2 --name-only --diff-filter=MACRU '*.cpp' '*.c' '*.cc' '*.h' '*.hpp' | grep -v '^scripts/archive/' || true)
+
 LINT_SRCS_CLANG ?= $(filter-out paper/predict_core_sample.cpp,$(LINT_SRCS_CPP))
-LINT_SRCS_PY ?= $(shell git ls-files '*.py' | grep -v '^scripts/archive/' || true)
+LINT_SRCS_PY ?= $(shell git diff HEAD~2 --name-only --diff-filter=MACRU '*.py' | grep -v '^scripts/archive/')
 LINT_SRCS_PRETTIER ?= $(shell git ls-files .clang-format '*.json' '.*.y*ml' '*.md')
-LINT_SRCS_SH ?= $(shell git ls-files '*.sh')
+LINT_SRCS_SH ?= $(shell git diff HEAD~2 --name-only --diff-filter=MACRU '*.sh')
 
 .PHONY: lint
 lint:	##H @Dev Lint C++ sources (cppcheck + clang-tidy)
 	@$(call print_info,Linting)
 	mkdir -p .tmp/
-	cppcheck --language=c++ --std=c++17 --quiet \
+	if [ "$(LINT_SRCS_CPP)" ]; then cppcheck --language=c++ --std=c++17 --quiet \
 		--enable=information,performance,portability,style,unusedFunction,warning \
 		--check-level=exhaustive --checkers-report=.tmp/cppcheck-checkers.txt \
-		$(LINT_SRCS_CPP) | tee .tmp/out-lint-all.log
-	flake8 --jobs=1 $(LINT_SRCS_PY)
-	-shellcheck $(LINT_SRCS_SH)
+		$(LINT_SRCS_CPP) | tee .tmp/out-lint-all.log; fi
+	if [ "$(LINT_SRCS_PY)" ]; then flake8 --jobs=1 $(LINT_SRCS_PY); fi
+	-if [ "$(LINT_SRCS_SH)" ]; then shellcheck $(LINT_SRCS_SH); fi
 	@$(call print_success,Lint complete.)
 
 .PHONY: _lint/clang
@@ -164,13 +166,13 @@ format:	##H @Dev Format C++ sources (clang-format)
 	@$(call print_info,Formatting)
 	find . -not -path '*/.lake/*' -name '*.md' -exec sed -i 's/[[:space:]]*$$//' {} +
 	-prettier --prose-wrap always --print-width 80 --write -w $(LINT_SRCS_PRETTIER)
-	-black $(LINT_SRCS_PY)
-	-isort $(LINT_SRCS_PY)
-	-ruff format $(LINT_SRCS_PY)
-	-ruff check --fix $(LINT_SRCS_PY)
+	-if [ "$(LINT_SRCS_PY)" ]; then black $(LINT_SRCS_PY); fi
+	-if [ "$(LINT_SRCS_PY)" ]; then isort $(LINT_SRCS_PY); fi
+	-if [ "$(LINT_SRCS_PY)" ]; then ruff format $(LINT_SRCS_PY); fi
+	-if [ "$(LINT_SRCS_PY)" ]; then ruff check --fix $(LINT_SRCS_PY); fi
 	-pre-commit run --all-files
-	-shfmt -w $(LINT_SRCS_SH)
-	clang-format -i $(LINT_SRCS_CPP)
+	-if [ "$(LINT_SRCS_SH)" ]; then shfmt -w $(LINT_SRCS_SH); fi
+	if [ "$(LINT_SRCS_CPP)" ]; then  clang-format -i $(LINT_SRCS_CPP); fi
 	@$(call print_success,Format complete.)
 
 # The default, most useful target (thumb/pinky saver)

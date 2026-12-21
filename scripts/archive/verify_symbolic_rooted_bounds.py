@@ -29,9 +29,7 @@ def _load(name: str, path: Path):
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 
-verify = _load(
-    "verify_o3_exact_duals", SCRIPTS_DIR / "verify_o3_exact_duals.py"
-)
+verify = _load("verify_o3_exact_duals", SCRIPTS_DIR / "verify_o3_exact_duals.py")
 
 BMIN_94 = [
     0,
@@ -107,9 +105,7 @@ def main() -> None:
     assert [bmin(4, 5, d) for d in range(21)] == BMIN_94
     print("PASS: balanced-pair closed form and BMin A(9,4) table verified")
 
-    certs = json.loads(
-        (SCRIPTS_DIR / "data" / "o3_dual_certificates.json").read_text()
-    )
+    certs = json.loads((SCRIPTS_DIR / "data" / "o3_dual_certificates.json").read_text())
     families = (
         ("a94", 5, 4, 26, 6, 10, 17, verify.EXPECTED_94),
         ("a83", 5, 3, 26, 3, 5, 12, verify.EXPECTED_83),
