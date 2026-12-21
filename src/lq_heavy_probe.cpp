@@ -367,7 +367,8 @@ int main(int argc, char **argv) {
             if (f.viol[2] > 0 || f.mx[2] > worst) {
                 worst = f.viol[2] > 0 ? 1e9 : f.mx[2];
                 const Stat st = probe(S, K);
-                printf("k=%d l=%d c=%d s=%d ratio %.3f | whole step: best-coord C' %.3f, heavy-coord C' %.3f, caseA %d\n",
+                printf("k=%d l=%d c=%d s=%d ratio %.3f | whole step: "
+                       "best-coord C' %.3f, heavy-coord C' %.3f, caseA %d\n",
                        k, l, c, s, worst, st.needBest, st.needLast,
                        st.hasA ? 1 : 0);
             }
@@ -430,8 +431,8 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (argc > 6 && std::string(argv[5]) == "pinclimb") {
-        // Size-pinned hill-climb (swap moves only) from a star of N points, over
-        // sets with no case-A coordinate. N = argv[6].
+        // Size-pinned hill-climb (swap moves only) from a star of N points,
+        // over sets with no case-A coordinate. N = argv[6].
         const int N = atoi(argv[6]);
         auto rw = [&] {
             W w(static_cast<std::size_t>(K), 0);
@@ -448,7 +449,9 @@ int main(int argc, char **argv) {
             w[static_cast<std::size_t>(i % K)] = 1 + i / K;
             S.insert(w);
         }
-        double cur = probe(S, K).hasA ? -1 : probe(S, K).needBest, best = cur;
+        const bool any = argc > 7 && std::string(argv[7]) == "any";
+        double cur = (!any && probe(S, K).hasA) ? -1 : probe(S, K).needBest,
+               best = cur;
         std::set<W> bestS = S;
         for (int it = 0; it < iters; ++it) {
             auto T = S;
@@ -457,7 +460,7 @@ int main(int argc, char **argv) {
             if (static_cast<int>(T.size()) != N)
                 continue;
             const Stat st = probe(T, K);
-            if (st.hasA)
+            if (st.hasA && !any)
                 continue;
             if (st.needBest >= cur || rng() % 40 == 0) {
                 S = T;
@@ -468,8 +471,15 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        printf("pinclimb K=%d N=%d: start %.3f best no-case-A C' = %.3f\n", K,
-               N, best < 0 ? -1.0 : best, best);
+        printf(
+            "pinclimb K=%d N=%d any=%d: best whole-step best-coord C' = %.3f\n",
+            K, N, any ? 1 : 0, best);
+        for (const W &w : bestS) {
+            for (int c : w)
+                printf("%d ", c);
+            printf("; ");
+        }
+        printf("\n");
         return 0;
     }
     if (argc > 5 && std::string(argv[5]) == "climb") {
