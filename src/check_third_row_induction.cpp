@@ -1,6 +1,5 @@
 // Exact-integer sweep of the k-induction for the third row (h = 2m+1+s):
-//   W(k) = D k m - T0,  D = 2m+2+s,  T0 = 2m^2+4m+s^2+3s,  s <= min(tau(m),
-//   m-3).
+//   W(k) = D k m - T0,  D = 2m+2+s,  T0 = 2m^2+4m+s^2+3s,  1 <= s <= m-3.
 // Checks (all must print OK):
 //   small   all slices <= h and R > R1: k((k-2)mR - eps*floor(R/(2m+1))) >=
 //   (k-1)W(k),
@@ -30,13 +29,6 @@ ll g(ll m, ll x) {
     return 2 * m * m + 4 * m + t * t + 3 * t;
 }
 
-ll tau(ll m) {
-    ll t = 0;
-    while (2 * m * m - 4 * (t + 1) * m - (t + 1) * (t + 1) - 3 * (t + 1) - 4 >=
-           0)
-        ++t;
-    return t;
-}
 
 ll fall(ll n, ll k) {
     ll r = 1;
@@ -62,7 +54,7 @@ int main(int argc, char **argv) {
             bad.push_back({name, m, s, k});
     };
     for (ll m = 4; m <= mmax; ++m) {
-        for (ll s = 1; s <= std::min(tau(m), m - 3); ++s) {
+        for (ll s = 1; s <= m - 3; ++s) {
             const ll d = 2 * m + 2 + s;
             const ll t0 = 2 * m * m + 4 * m + s * s + 3 * s;
             const ll h = 2 * m + 1 + s;

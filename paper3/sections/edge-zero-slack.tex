@@ -876,14 +876,14 @@ Put $D=2m+2+s$, $T_0=2m^2+4m+s^2+3s$, $h=2m+1+s$ and
 $W_s(k)=Dkm-T_0=Y(k)+skm-s(s+3)$.
 
 \begin{theorem}\label{thm:third-row}
-Let $m\ge4$, $1\le s\le 4m/9$, $2m^2-4sm-s^2-3s-4\ge0$ and $k\ge2$. Then
+Let $m\ge4$, $1\le s\le m-3$ and $k\ge2$. Then
 $\lambda_{2m+1+s}(A(k+m,k))=W_s(k)$.
 \end{theorem}
 
 \noindent
-This is a hand proof; the few small cases are explicit arithmetic. Exact-integer
+This is a hand proof. Exact-integer
 C++ programs (\texttt{check\_third\_row}, \texttt{check\_third\_row\_slope},
-\texttt{check\_third\_row\_induction}) also confirm every inequality for $m\le200$. No Lean
+\texttt{check\_third\_row\_induction}, \texttt{check\_third\_row\_spread}) also confirm every inequality over $s\le m-3$ for $m\le100$ (induction $m\le60$, $k\le8$; profile spread step $m\le600$). No Lean
 proof exists. The restriction on $s$
 is necessary at $k=2$: three full rows give $3m(m-1)$, which is less than $W_s(2)$ by
 $(m-s)(m-s-3)$ once $s\ge m-2$.
@@ -894,22 +894,10 @@ parallel line, each in one of the $m-1$ columns common to all three lines. The $
 extra word has $2+(i-1)$ neighbors in $S$, so $2e=2m(m+2)+\sum_{i\le s}2(i+1)=T_0$. Both
 sides are connected because $|S|<km=\kappa$.
 
-\emph{Profile lemma.} If $|S|=2m+2+t$, $1\le t\le s$, then $2e(S)\le T(t)=2m^2+4m+t^2+3t$.
-Induct on $|S|$ with $G=P$ below $2m+2$. If $2e(S)>G(R)$, a word of degree at least
-$\lceil(G(R)+1)/R\rceil$ forces a largest slice $A$, $a=|A|$, with $2a-2$ at least that
-degree; the hypothesis $2m^2-4tm-t^2-3t-4\ge0$ gives $a\ge t+1$. With $b=R-a$ and
-$e(A,B)\le b$ the deficit $G(R)-G(a)-G(b)-2b$ is: $b(2t'+2)$ for $a=2m+2+t'$; a concave
-quadratic equal to $2(m-1)$ at both ends for $m+2+t\le a\le 2m+1$; a concave quadratic
-equal to $2(t-1)$ at both ends for $m+2\le a\le m+1+t$; a concave quadratic equal to
-$2(m-t-3)$ at $a=m$ for $a\le m$ and, at the degree-forced end $a_0=1+(G+1)/2R$, equal to a
-quartic $2Q(m,t)/4R^2$ with $Q>0$ by nonnegative-coefficient certificates (exact rational polynomial certificates; the points $(m,t)=(4,1),(6,2),(8,3),(10,4),(12,5),(23,10),(43,19)$ by the rounding of the degree-forced $a$); and $-2$ for
-$a=m+1$. In the last case equality needs $A=K_{m+1}$, a full line, and every word of $B$
-adjacent to $A$; then $B$ lies in an $(m+1)\times(m+1)$ grid with its diagonal removed,
-whose rows and columns have at most $m$ cells. With largest line $q$ and $r=b-q$,
-$2e(B)\le\min\bigl(2(q-1)b,\;q(q-1)+2r+\min(r(r-1),2(q-1)r)\bigr)$, which is convex in
-$q$ on $[(b+1)/3,m]$ and increasing below; the endpoint $q=m$ gives
-$m^2-m+t^2+3t+2\le m(m+1)+t(t+1)-2$, and the endpoint $q=(b+1)/3$ reduces to
-$2(2m-t)(m-2t)\ge2m+2t+20$. So $2e(B)\le P(b)-2$ and the total is at most $G(R)$.
+\emph{Profile lemma.} If $|S|=2m+2+t$, $1\le t\le m-3$, then $2e(S)\le T(t)=2m^2+4m+t^2+3t$.
+Induct on $|S|$ with $G=P$ below $2m+2$. Let $A$ be a largest slice (over all coordinates and symbols), $a=|A|$, $b=R-a$, so $2e(S)\le G(a)+G(b)+2b$ since a word outside a slice has at most one neighbor in it. The deficit $G(R)-G(a)-G(b)-2b$ is: $b(2t'+2)$ for $a=2m+2+t'$; a concave quadratic equal to $2(m-1)$ at both ends for $m+2+t\le a\le 2m+1$; a concave quadratic equal to $2(t-1)$ at both ends for $m+2\le a\le m+1+t$; and, for $t+3\le a\le m$, exactly $2(a-t-3)(m-a)+2(m-t-3)\ge0$. For $a=m+1$ it is $-2$: equality needs $A=K_{m+1}$ and every word of $B$ adjacent to $A$, so $B$ embeds in $A(m+1,2)$ and the exact profile of $A(m+1,2)$ (machine-checked as \texttt{A2Profile.weight\_le\_profile}) gives $2e(B)\le m^2-m+t^2+3t+2\le P(b)-2$ for $t\le m-2$.
+For $a\le t+2$ no induction is needed. If every slice of $S$ has at most $a$ words, form the bipartite graph whose two sides are the slices of one coordinate and the lines in that direction, with one edge per word. Slice degrees are at most $a$, and so are line degrees (a line lies in a slice of another coordinate). Since $2e(S)\le\sum_\sigma r_\sigma^2+\sum_\ell j_\ell^2-2R$, and for a slice of degree $x$ the neighbor degrees sum to at most $\min(ax,R)$ while $x+\min(a,R/x)\le a+R/a$ for $x\le a$, we get $\sum r^2+\sum j^2\le R(a+R/a)$, i.e.\ $2e(S)\le R(a-2+R/a)$. Together with the degree bound $2e(S)\le2(a-1)R$ this is $2e(S)\le R\min(2a-2,a-2+R/a)$, nondecreasing in $a$. At $a=t+2$,
+$aT(t)-R(a^2-2a+R)=2mt(m-t-2)-2(t+2)>0$ for $t\le m-3$, $m\ge4$. So $2e(S)\le T(t)$ whenever $a\le t+2$, and the total is at most $G(R)$ in every case.
 
 \emph{Shifted slope.} With $F=G$ up to $R_s=D$ and $F(x)=G(R_s)+3m(x-R_s)$ after,
 $2e(S)\le F(|S|)$ for $|S|\le6m$: delete a word of degree at most $3m/2$, or split along a

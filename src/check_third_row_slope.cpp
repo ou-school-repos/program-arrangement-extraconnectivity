@@ -34,13 +34,6 @@ ll f(ll m, ll s, ll x) {
     return g(m, rs) + 3 * m * (x - rs);
 }
 
-ll tau(ll m) {
-    ll t = 0;
-    while (2 * m * m - 4 * (t + 1) * m - (t + 1) * (t + 1) - 3 * (t + 1) - 4 >=
-           0)
-        ++t;
-    return t;
-}
 
 } // namespace
 
@@ -48,7 +41,7 @@ int main(int argc, char **argv) {
     const ll mmax = argc > 1 ? std::atoll(argv[1]) : 40;
     int bad = 0;
     for (ll m = 4; m <= mmax; ++m) {
-        for (ll s = 1; s <= tau(m); ++s) {
+        for (ll s = 1; s <= m - 3; ++s) {
             const ll rs = 2 * m + 2 + s;
             ll rmax = rs;
             for (ll r = rs + 1; r <= 8 * m; ++r) {
@@ -64,7 +57,7 @@ int main(int argc, char **argv) {
                 std::printf("m=%lld s=%lld rmax=%lld < 3m\n", m, s, rmax);
                 ++bad;
             }
-            if (m % 10 == 4 && s == tau(m))
+            if (m % 10 == 4 && s == m - 3)
                 std::printf("m=%lld s=%lld R_s=%lld rmax=%lld (3m=%lld)\n", m,
                             s, rs, rmax, 3 * m);
         }
