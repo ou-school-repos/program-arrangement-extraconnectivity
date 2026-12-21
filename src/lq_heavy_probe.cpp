@@ -122,10 +122,10 @@ static Stat probe(const std::set<W> &S, int K) {
         std::set<W> Pset;
         auto sl = sliceSets(S, q, Pset);
         ll mx = 0, sumCL = 0, sumD2 = 0, L = 0, drop_light = 0, Llight = 0;
-        mx = std::accumulate(sl.begin(), sl.end(), mx,
-                             [](ll acc, const std::set<W> &Q) {
-                                 return std::max(acc, static_cast<ll>(Q.size()));
-                             });
+        mx = std::accumulate(
+            sl.begin(), sl.end(), mx, [](ll acc, const std::set<W> &Q) {
+                return std::max(acc, static_cast<ll>(Q.size()));
+            });
         for (const auto &Q : sl) {
             const ll a = static_cast<ll>(Q.size());
             const ll dq = rootsum(Q, K - 1) - sigma(K - 1, a);
@@ -366,7 +366,10 @@ int main(int argc, char **argv) {
             fitRows(S, K, f);
             if (f.viol[2] > 0 || f.mx[2] > worst) {
                 worst = f.viol[2] > 0 ? 1e9 : f.mx[2];
-                printf("k=%d l=%d c=%d s=%d ratio %.3f\n", k, l, c, s, worst);
+                const Stat st = probe(S, K);
+                printf("k=%d l=%d c=%d s=%d ratio %.3f | whole step: best-coord C' %.3f, heavy-coord C' %.3f, caseA %d\n",
+                       k, l, c, s, worst, st.needBest, st.needLast,
+                       st.hasA ? 1 : 0);
             }
         }
         return 0;
@@ -395,8 +398,8 @@ int main(int argc, char **argv) {
                         fitRows(S, K, f);
                         if (f.viol[2] > 0 || f.mx[2] > worst) {
                             worst = f.viol[2] > 0 ? 1e9 : f.mx[2];
-                            printf("l=%d s=%d c=%d |S|=%zu ratio %.3f\n", l, s, c,
-                                   S.size(), worst);
+                            printf("l=%d s=%d c=%d |S|=%zu ratio %.3f\n", l, s,
+                                   c, S.size(), worst);
                         }
                     }
         return 0;
