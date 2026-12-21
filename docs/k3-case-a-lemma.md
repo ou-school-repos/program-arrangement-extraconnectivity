@@ -352,16 +352,42 @@ smaller), or a classification of rigid sets of size <= 128.
 
 ### Route 9: the overlap term (result: identity proved and checked; no usable lower bound)
 
-By Fact 1, L = |W_1 \ S| + |W_2 \ S| - |(W_1 n W_2) \ S| = H_a + H_b - O with
-O = #{(a,b,s) not in S : (a,b) in P, (a,s) in pi_as S, (b,s) in pi_bs S} (the triples whose three
-pair-projections all lie in the projections of S: the Loomis-Whitney completion of S, minus S;
-note (a,b) in P is the third). A bound O >= theta (H_a + H_b) would give L <= (1 - theta)(H_a + H_b)
-and shrink the DP's 2H. `src/overlap_identity.cpp` checks the identity: 0 violations in 45,000
-random sets in [4]^3, [6]^3, [8]^3. Over the same sets O/(H_a + H_b) is at most 1/2 (an upper
-bound, which is the wrong direction: it says L >= (H_a + H_b)/2) and I have no lower bound: a
-hole of a section S^a lies in W_2 only if (b,s) is also covered by some other a' in the
-projection pi_bs S, and nothing forces that (two far-apart pieces have O = 0). So the overlap
-bound alone cannot lower the DP; any gain must use rigidity (delta^(c) = 0), i.e. a statement
-that rigid sets have their holes covered, which is the Lemma-S-type structure again. This route
-therefore reduces to the same open point: show E <= 1, or a classification, for rigid sets of
-size <= 128 (51 values of R).
+By Fact 1, L = |W_1 \ S| + |W_2 \ S| - |(W_1 n W_2) \ S| = H_a + H_b - O with O
+= #{(a,b,s) not in S : (a,b) in P, (a,s) in pi_as S, (b,s) in pi_bs S} (the
+triples whose three pair-projections all lie in the projections of S: the
+Loomis-Whitney completion of S, minus S; note (a,b) in P is the third). A bound
+O >= theta (H_a + H_b) would give L <= (1 - theta)(H_a + H_b) and shrink the
+DP's 2H. `src/overlap_identity.cpp` checks the identity: 0 violations in 45,000
+random sets in [4]^3, [6]^3, [8]^3. Over the same sets O/(H_a + H_b) is at most
+1/2 (an upper bound, which is the wrong direction: it says L >= (H_a + H_b)/2)
+and I have no lower bound: a hole of a section S^a lies in W_2 only if (b,s) is
+also covered by some other a' in the projection pi_bs S, and nothing forces that
+(two far-apart pieces have O = 0). So the overlap bound alone cannot lower the
+DP; any gain must use rigidity (delta^(c) = 0), i.e. a statement that rigid sets
+have their holes covered, which is the Lemma-S-type structure again. This route
+therefore reduces to the same open point: show E <= 1, or a classification, for
+rigid sets of size <= 128 (51 values of R).
+
+### Route 10: exact slice partitions (rigid sets, R <= 128): residual reduced to 7 values
+
+The previous DP let every plane section carry the defect independently. The sections
+perpendicular to direction c are exactly the slices along c, so in a rigid set direction c has a
+slice partition lambda^c of R (parts <= 2^(d-1), case A) with
+P_c = sigma_3(R) - Phi(lambda^c) >= max lambda^c, Phi = sum sigma_2, and
+E = 2 sigma_3 - (Phi_0 + Phi_1 + Phi_2) in [0, floor g_3]. Then
+H_c <= Hmax(lambda^c, E) = max sum_s (floor((sigma_2(a_s) + d_s)^2/4) - a_s) over d_s >= 0,
+sum d_s <= E (Fact 3, Fact 4), and drop_q = CL(R) - sum_s CL(a_s) exactly. `src/rigid_classes.cpp`
+enumerates all admissible partitions (the constraint Phi + max <= sigma_3 leaves 1 to 44 partitions
+for each R <= 128), groups them by Phi (worst Hmax, least drop in each class: a sound
+relaxation), keeps triples with E in range and Loomis-Whitney P_0P_1P_2 >= R^2, and calls a
+triple closed when for some q, Hmax_a + Hmax_b <= drop_q (then L_q <= H_a + H_b <= drop_q).
+
+Result (`rigid_classes 3 128`, run in slices): **every R in [3, 128] is closed except
+R in {5, 11, 13, 14, 15, 21, 30}**. For those the open triples are (R, E, Phi):
+(5, 2, (6,6,6)), (11, 2, (10,10,10)), (13, 2, (11,11,12)), (14, 3, (11,11,13)), (15, 2,
+(12,12,14)), (21, 4, (14,16,16)), (30, 4, (16,20,22)); the per-partition variant with the
+b_c <= min(P_a, P_b) condition (`rigid_classes R R x`) does not remove them. So for rigid
+case-A coordinates L <= drop for **all R >= 3 except these seven values**, with the proofs: hand
+proof for R >= 17,576 (Theorem R'), evaluation of the same inequalities below it. What remains is
+to show no rigid set of these sizes realizes those profiles (e.g. R = 5, P_c = 4, slices (4, 1) in
+all three directions), a finite exhaustive search per R, which I have not run.
