@@ -274,15 +274,13 @@ connectivity, and near-equality in stability.
       For the star graph ($m=1$) the values through $h=5$ are
       known~\cite{li2025transpositiontrees}.
       Corollary~\ref{cor:a2-extra} treats $k=2$.
-      Three sub-questions are open. (a)~The third-row formula
-      $W_s(k)$ for $m-2\le s\le m-1$: annealing for $k=3,4$ and
-      $6\le m\le11$ finds no better set, but at $k=2$ the formula fails once
-      $s\ge m-2$ (three full lines), so any proof must separate $k=2$.
-      (b)~The $q$-th row, sizes $q(m+1)+t$ with $q\ge3$: the profile lemma and
-      the slope lemma are not extended past $3m-1$ words in the profile
-      and $6m$ in the slope. (The Lean proof of the third-row
-      $k$-induction and of the matching cut,
-      \texttt{third\_row\_extra\_edge\_connectivity}, is complete for $1\le s\le m-3$.)
+      The third-row formula $W_s(k)$ is now proved for all $1\le s\le m-1$
+      (Theorems~\ref{thm:third-row} and~\ref{thm:third-row-end}; at $k=2$ it fails once
+      $s\ge m-2$, three full lines). What remains open is the $q$-th row, sizes
+      $q(m+1)+t$ with $q\ge3$ beyond the third row: the profile lemma and the slope
+      lemma are not extended past $3m+1$ words in the profile and $6m$ in the slope.
+      (The Lean proof of the third-row $k$-induction and of the matching cut is complete
+      for $1\le s\le m-3$ with $k\ge2$ and for $s\in\{m-2,m-1\}$ with $k\ge3$.)
 \item Lower the slack threshold of Theorem~\ref{thm:restricted}
       toward $m=h$. At $k=3$ no slack beyond $m\ge h$ is needed
       (Theorem~\ref{thm:zero-slack-all-h}). For $k\ge4$ Theorem~\ref{thm:all-h}
