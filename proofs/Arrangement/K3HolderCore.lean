@@ -225,4 +225,41 @@ theorem slice_sqrt_product {α β γ : Type*} [DecidableEq α] [DecidableEq β] 
           rw [sum_cnt S g0, sum_cnt S g1, sum_cnt S g2]
           ring
 
+/-- AM-GM step of Theorem H: `x y z ≥ R²` gives `x + y + z ≥ 3 R^(2/3)`. -/
+theorem sum_ge_three_rpow {x y z R : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) (hR : 0 ≤ R)
+    (h : R ^ 2 ≤ x * y * z) : 3 * R ^ (2 / 3 : ℝ) ≤ x + y + z := by
+  have amgm := Real.geom_mean_le_arith_mean3_weighted (w₁ := 1 / 3) (w₂ := 1 / 3) (w₃ := 1 / 3)
+    (p₁ := x) (p₂ := y) (p₃ := z) (by norm_num) (by norm_num) (by norm_num) hx hy hz
+    (by norm_num)
+  have h1 : x ^ (1 / 3 : ℝ) * y ^ (1 / 3 : ℝ) * z ^ (1 / 3 : ℝ) = (x * y * z) ^ (1 / 3 : ℝ) := by
+    rw [Real.mul_rpow (by positivity) hz, Real.mul_rpow hx hy]
+  have h2 : R ^ (2 / 3 : ℝ) = (R ^ 2) ^ (1 / 3 : ℝ) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hR]
+    norm_num
+  have h3 : (R ^ 2) ^ (1 / 3 : ℝ) ≤ (x * y * z) ^ (1 / 3 : ℝ) :=
+    Real.rpow_le_rpow (by positivity) h (by norm_num)
+  rw [h1] at amgm
+  linarith [amgm, h2, h3]
+
+/-- Planar bound: `sigma_2(a) ≥ 2 √a`, i.e. the two coordinate projections of a planar set with
+`a` points have sizes summing to at least `2 √a`. -/
+theorem planar_proj_sum {α β : Type*} [DecidableEq α] [DecidableEq β] (A : Finset (α × β)) :
+    2 * Real.sqrt (A.card : ℝ) ≤ ((A.image Prod.fst).card : ℝ) + ((A.image Prod.snd).card : ℝ) := by
+  have hsub : A ⊆ (A.image Prod.fst) ×ˢ (A.image Prod.snd) := by
+    intro p hp
+    exact Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hp, Finset.mem_image_of_mem _ hp⟩
+  have hc : (A.card : ℝ) ≤ ((A.image Prod.fst).card : ℝ) * ((A.image Prod.snd).card : ℝ) := by
+    have := Finset.card_le_card hsub
+    rw [Finset.card_product] at this
+    exact_mod_cast this
+  set a : ℝ := (A.card : ℝ)
+  set p : ℝ := ((A.image Prod.fst).card : ℝ)
+  set q : ℝ := ((A.image Prod.snd).card : ℝ)
+  have ha : 0 ≤ a := Nat.cast_nonneg _
+  have hp : 0 ≤ p := Nat.cast_nonneg _
+  have hq : 0 ≤ q := Nat.cast_nonneg _
+  have hs := Real.sq_sqrt ha
+  apply le_of_sq_le_sq _ (by positivity)
+  nlinarith [sq_nonneg (p - q), hs, hc]
+
 end Arrangement.K3HolderCore
