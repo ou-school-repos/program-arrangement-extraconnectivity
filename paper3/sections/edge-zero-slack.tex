@@ -868,7 +868,9 @@ $2(m+j+1)(m+1)m\ge Y(j+3)$.
 
 \noindent
 Lemma~\ref{lem:slope} is machine-checked as \texttt{inner2\_slope\_3m}. Computer checks agree with Theorem~\ref{thm:two-lines-value}: exhaustive on $A(6,2)$ and annealing on $A(7,3)$, $A(8,3)$, $A(7,2)$ give $\lambda_{2m+1}=Y(k)$ ($32$, $72$, $110$, $50$), with no smaller cut found. Theorem~\ref{thm:unified-post-clique} is machine-checked for all $m\ge4$, $1\le r\le m$ and $k\ge2$, as
-\texttt{param\_extra\_edge\_connectivity}; Theorem~\ref{thm:two-lines-value} is a hand proof.
+\texttt{param\_extra\_edge\_connectivity} for $1\le r\le m$ and, as the $s=0$
+instance of Theorem~\ref{thm:third-row}, \texttt{two\_lines\_value} for
+Theorem~\ref{thm:two-lines-value}.
 
 \subsection*{The third row: two lines and $s$ more words}
 
@@ -876,7 +878,8 @@ Put $D=2m+2+s$, $T_0=2m^2+4m+s^2+3s$, $h=2m+1+s$ and
 $W_s(k)=Dkm-T_0=Y(k)+skm-s(s+3)$.
 
 \begin{theorem}\label{thm:third-row}
-Let $m\ge4$, $1\le s\le m-3$ and $k\ge2$. Then
+Let $m\ge4$, $0\le s\le m-3$ and $k\ge2$ (the case $s=0$ is
+Theorem~\ref{thm:two-lines-value}). Then
 $\lambda_{2m+1+s}(A(k+m,k))=W_s(k)$.
 \end{theorem}
 
@@ -903,7 +906,7 @@ adjacent off-fiber word, giving $km+m-1\ge4m-1>D$.
 \noindent
 This is a hand proof. Exact-integer
 C++ programs (\texttt{check\_third\_row}, \texttt{check\_third\_row\_slope},
-\texttt{check\_third\_row\_induction}, \texttt{check\_third\_row\_spread}) also confirm every inequality over $s\le m-3$ for $m\le100$ (induction $m\le60$, $k\le8$; profile spread step $m\le600$). The whole profile lemma (strong induction over the largest proper slice, spread regime, parity and grid argument for $a=m+1$) is machine-checked as \texttt{inner2\_le\_GZ} in \texttt{ThirdRowProfile.lean}; the $k$-induction for the connectivity half has no Lean proof yet. The restriction on $s$
+\texttt{check\_third\_row\_induction}, \texttt{check\_third\_row\_spread}) also confirm every inequality over $s\le m-3$ for $m\le100$ (induction $m\le60$, $k\le8$; profile spread step $m\le600$). The whole profile lemma (strong induction over the largest proper slice, spread regime, parity and grid argument for $a=m+1$) is machine-checked as \texttt{inner2\_le\_GZ} in \texttt{ThirdRowProfile.lean}, and the $k$-induction for the connectivity half is machine-checked as \texttt{third\_row\_extra\_edge\_connectivity} for $0\le s\le m-3$, $k\ge2$ (\texttt{ThirdRowFinal.lean}), with the endpoint cases $s\in\{m-2,m-1\}$, $k\ge3$ in \texttt{third\_row\_extra\_edge\_connectivity\_ext} (\texttt{ThirdRowFinalExt.lean}); both and \texttt{two\_lines\_value} are exported in \texttt{Claims}. The restriction on $s$
 is necessary at $k=2$: three full rows give $3m(m-1)$, which is less than $W_s(2)$ by
 $(m-s)(m-s-3)$ once $s\ge m-2$.
 

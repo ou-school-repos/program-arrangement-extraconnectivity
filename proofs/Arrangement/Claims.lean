@@ -5,6 +5,7 @@ import Arrangement.ZeroSlackSmall
 import Arrangement.EdgeSecondWindowCuts
 import Arrangement.EdgeThirdWindow
 import Arrangement.EdgeFourthWindow
+import Arrangement.ThirdRowFinalExt
 import Arrangement.EdgeParamWindow
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
@@ -634,6 +635,32 @@ theorem param_extra_edge_connectivity (m r k : ℕ) (hm : 4 ≤ m) (hr1 : 1 ≤ 
         Arrangement.EdgeConnectivity.IsExtraEdgeCut (m + r) F ∧ F.card = c}
       ((m + 1) * (k - 1) * m + r * k * m - r * (r + 1)) :=
   Arrangement.EdgeConnectivity.param_extra_edge_connectivity m r k hm hr1 hr hk
+
+/-- **Third row, interior sizes**: `λ_(2m+1+s)(A(k+m,k)) = W_s(k)` for all
+`m ≥ 4`, `0 ≤ s ≤ m - 3`, `k ≥ 2` (includes the `s = 0` case `λ_(2m+1)`). -/
+theorem third_row_extra_edge_connectivity (m s k : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s)
+    (hsm : s + 3 ≤ m) (hk : 2 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut (2 * m + 1 + s) F ∧ F.card = c}
+      (Arrangement.ThirdRowWindow.W m s k).toNat :=
+  Arrangement.ThirdRowFinal.third_row_extra_edge_connectivity m s k hm hs hsm hk
+
+/-- **Third row, endpoint sizes**: `λ_(2m+1+s)(A(k+m,k)) = W_s(k)` for
+`s ∈ {m - 2, m - 1}`, `m ≥ 4`, `k ≥ 3`. -/
+theorem third_row_extra_edge_connectivity_ext (m s k : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2)
+    (hsm : s + 1 ≤ m) (hk : 3 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut (2 * m + 1 + s) F ∧ F.card = c}
+      (Arrangement.ThirdRowWindow.W m s k).toNat :=
+  Arrangement.ThirdRowFinalExt.third_row_extra_edge_connectivity_ext m s k hm hs hsm hk
+
+/-- **The first two-parallel-lines value**: `λ_(2m+1)(A(k+m,k)) = twoLinesValue k m`
+for all `m ≥ 4`, `k ≥ 2` (the `s = 0` instance of the third row). -/
+theorem two_lines_value (m k : ℕ) (hm : 4 ≤ m) (hk : 2 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        Arrangement.EdgeConnectivity.IsExtraEdgeCut (2 * m + 1) F ∧ F.card = c}
+      (Arrangement.EdgeConnectivity.twoLinesValue k m) :=
+  Arrangement.ThirdRowFinal.two_lines_value_final m k hm hk
 
 /-- **No open-square collisions at minimum root excess**: if `U(S) = σ_k(|S|)`,
 then `c_S(w) ≤ 1` at every exterior word. -/

@@ -101,7 +101,7 @@ lemma ar6e (N : ℕ) (hN : (m + j + 2) * ((m + 1) * (j + 1)) ≤ N) :
   have hmm : (0 : ℤ) ≤ m * m := by nlinarith
   rcases Wform m s j hm hs hsm with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · have hs' : (s : ℤ) = m - 1 := by omega
-    rw [h2, hs'] 
+    rw [h2, hs']
     nlinarith [mul_nonneg hj hmm, mul_nonneg hj (show (0 : ℤ) ≤ m by omega),
       mul_nonneg (mul_nonneg hj hmm) (show (0 : ℤ) ≤ m by omega),
       mul_nonneg hmm (show (0 : ℤ) ≤ m - 4 by omega), mul_nonneg (mul_nonneg hj hj) hmm]

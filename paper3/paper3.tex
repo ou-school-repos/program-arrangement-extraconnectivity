@@ -89,8 +89,8 @@ $m\ge1$, $\lambda_{m+2}(A(n,k))$, for all $k\ge2$ and $m\ge2$,
 $\lambda_{m+3}(A(n,k))$, for all $k\ge2$ and $m\ge3$, and
 $\lambda_{m+4}(A(n,k))$, for all $k\ge2$ and $m\ge4$, and the first
 two-line value $\lambda_{2m+1}(A(n,k))$ for $m\ge4$. More generally, for $m\ge4$ we
-determine $\lambda_{m+r}(A(n,k))$ for every $1\le r\le m+1$ (machine-checked for $r\le m$; the last value $r=m+1$, attained by two parallel full lines,
-is a hand proof).
+determine $\lambda_{m+r}(A(n,k))$ for every $1\le r\le m+1$ (machine-checked for all
+ $1\le r\le m+1$; the last value $r=m+1$ is attained by two parallel full lines).
 We also show that
 $\lambda_g(A(n,3))$ has a plateau of length exactly
 $2n-5$ for every $n\ge4$, using computer assistance for $n\le22$.
@@ -274,13 +274,15 @@ connectivity, and near-equality in stability.
       For the star graph ($m=1$) the values through $h=5$ are
       known~\cite{li2025transpositiontrees}.
       Corollary~\ref{cor:a2-extra} treats $k=2$.
-      The third-row formula $W_s(k)$ is now proved for all $1\le s\le m-1$
-      (Theorems~\ref{thm:third-row} and~\ref{thm:third-row-end}; at $k=2$ it fails once
+      The third-row formula $W_s(k)$ is now proved for all $0\le s\le m-1$
+      (Theorems~\ref{thm:third-row} and~\ref{thm:third-row-end}; at $s=0$ this is
+      Theorem~\ref{thm:two-lines-value}; at $k=2$ it fails once
       $s\ge m-2$, three full lines). What remains open is the $q$-th row, sizes
       $q(m+1)+t$ with $q\ge3$ beyond the third row: the profile lemma and the slope
       lemma are not extended past $3m+1$ words in the profile and $6m$ in the slope.
       (The Lean proof of the third-row $k$-induction and of the matching cut is complete
-      for $1\le s\le m-3$ with $k\ge2$ and for $s\in\{m-2,m-1\}$ with $k\ge3$.)
+      for $0\le s\le m-3$ with $k\ge2$ and for $s\in\{m-2,m-1\}$ with $k\ge3$,
+      exported in \texttt{Claims}.)
 \item Lower the slack threshold of Theorem~\ref{thm:restricted}
       toward $m=h$. At $k=3$ no slack beyond $m\ge h$ is needed
       (Theorem~\ref{thm:zero-slack-all-h}). For $k\ge4$ Theorem~\ref{thm:all-h}
@@ -323,10 +325,10 @@ Fourth post-clique connectivity & \texttt{EdgeFourthWindow} \\
 Linear-slope edge bound (to $3m$ words) & \texttt{EdgeLinearSlope} \\
 Unified post-clique connectivity, $1\le r\le m$ & \texttt{EdgeParamWindow} \\
 Collision--defect bound & \texttt{SliceCodim2}, \texttt{LevRudnevSlopeLinear} \\
-Third row: profile lemma, shifted slope lemma, $k=2$ base,
-  all-small-slices case (parts of Theorem~\ref{thm:third-row}; the heavy-slice
-  $k$-induction is not yet in Lean) &
-  \texttt{ThirdRowProfile}, \texttt{ThirdRowSlope}, \texttt{ThirdRowWindow} \\
+Third row $W_s(k)$ for all $0\le s\le m-1$
+  (Theorems~\ref{thm:third-row}, \ref{thm:third-row-end} and
+  \ref{thm:two-lines-value} at $s=0$) &
+  \texttt{ThirdRowFinal}, \texttt{ThirdRowFinalExt} \\
 \bottomrule
 \end{tabular}
 \end{center}
