@@ -159,6 +159,62 @@ static Stat probe(const std::set<W> &S, int K) {
     }
     return st;
 }
+struct Fit {
+    double mx[5] = {0, 0, 0, 0, 0};
+    ll viol[5] = {0, 0, 0, 0, 0};
+    ll rows = 0;
+};
+// Case-B rows: fit L_light <= c * denominator for candidate denominators.
+static void fitRows(const std::set<W> &S, int K, Fit &f) {
+    const ll R = static_cast<ll>(S.size());
+    const ll D = rootsum(S, K) - sigma(K, R);
+    ll d = 0;
+    while ((1LL << d) < R)
+        ++d;
+    for (int q = 0; q < K; ++q) {
+        std::set<W> Pset;
+        auto sl = sliceSets(S, q, Pset);
+        ll mx = 0, sumD = 0, Llight = 0, dropL = 0, D0 = 0;
+        std::size_t hv = 0;
+        for (std::size_t i = 0; i < sl.size(); ++i) {
+            const ll a = static_cast<ll>(sl[i].size());
+            sumD += rootsum(sl[i], K - 1) - sigma(K - 1, a);
+            if (a > mx) {
+                mx = a;
+                hv = i;
+            }
+        }
+        if (mx <= (1LL << (d - 1)))
+            continue;
+        const ll delta = D - sumD;
+        for (std::size_t i = 0; i < sl.size(); ++i) {
+            const ll a = static_cast<ll>(sl[i].size());
+            if (i == hv) {
+                D0 = rootsum(sl[i], K - 1) - sigma(K - 1, a);
+                continue;
+            }
+            Llight += boundaryIn(Pset, sl[i], K - 1);
+            ll lg = 0;
+            while ((1LL << lg) < a)
+                ++lg;
+            dropL += a * (d - lg);
+        }
+        const ll den[5] = {dropL, dropL + delta, dropL + delta + delta * D0,
+                           dropL + delta * delta + delta * D0,
+                           dropL + delta * delta + delta * D0 + D0 * D0};
+        ++f.rows;
+        for (int c = 0; c < 5; ++c) {
+            if (Llight == 0)
+                continue;
+            if (den[c] <= 0)
+                ++f.viol[c];
+            else
+                f.mx[c] = std::max(
+                    f.mx[c], static_cast<double>(Llight) /
+                                 static_cast<double>(den[c]));
+        }
+    }
+}
 int main(int argc, char **argv) {
     const int K = argc > 1 ? atoi(argv[1]) : 3;
     const int sym = argc > 2 ? atoi(argv[2]) : 4;
@@ -216,6 +272,30 @@ int main(int argc, char **argv) {
         }
         printf("cube K=%d: worst best-coord C' %.3f (|S|=%zu), worst heavy-coord C' %.3f (|S|=%zu)\n",
                K, wBest, wBestS.size(), wLast, wLastS.size());
+        return 0;
+    }
+    if (argc > 5 && std::string(argv[5]) == "fit") {
+        Fit f;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int sz = 4 + static_cast<int>(rng() % 40);
+            for (int i = 0; i < sz; ++i) {
+                W w(static_cast<std::size_t>(K), 0);
+                const int ch = 1 + static_cast<int>(rng() % 2);
+                for (int c = 0; c < ch; ++c)
+                    w[rng() % static_cast<unsigned>(K)] =
+                        static_cast<int>(rng() % static_cast<unsigned>(sym));
+                S.insert(w);
+            }
+            if (S.size() >= 3)
+                fitRows(S, K, f);
+        }
+        printf("fit K=%d: %lld case-B rows. max L_light/den (violations when den<=0):\n",
+               K, f.rows);
+        const char *nm[5] = {"drop", "drop+d", "drop+d+d*D0", "drop+d^2+d*D0",
+                             "drop+d^2+d*D0+D0^2"};
+        for (int c = 0; c < 5; ++c)
+            printf("  %-20s max %.3f viol %lld\n", nm[c], f.mx[c], f.viol[c]);
         return 0;
     }
     if (argc > 5 && std::string(argv[5]) == "climb") {
