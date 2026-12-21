@@ -458,3 +458,18 @@ This is at most 3R = 2R + u^3 iff u^3 >= 27u^2 + 339u + 690, which holds at u = 
 - c = 0: no failure for R > 26,373 (last failure 26,373, checked to 3,000,000);
 - c = 42: no failure for R > 19,166 (checked to 2,000,000).
 Below 19,167 the earlier `closure` scan (c <= 41.9) applies. So the E < 2 g_3, sum delta >= 1 regime is a hand proof for R >= 125,000 and a per-R computation below, with no asymptotic estimate left.
+
+## Theorem H for every K >= 3 (by hand)
+
+**Theorem H(K).** For S ⊂ Z^K with |S| = R, E = Delta(S) = sum_c P_c - sigma_K(R), and delta^(c) = P_c + sum_s sigma_{K-1}(a_s^(c)) - sigma_K(R) (slices perpendicular to c):
+sum_c delta^(c) >= E - g_K(R), where g_K(R) := (K-1)(sigma_K(R) - K R^((K-1)/K)).
+For K = 3 this is the earlier g_3 = 2(sigma_3 - 3 R^(2/3)).
+
+_Proof._ Let b_c(w) be the size of the c-slice through w in S, and T_c = sum_w b_c(w)^(-1/(K-1)) = sum_s (a_s^(c))^((K-2)/(K-1)).
+1. **Lower bound on sigma_{K-1}.** Loomis-Whitney in dimension K-1 gives prod |pi_i| >= a^(K-2) for a set of a points, and AM-GM gives sigma_{K-1}(a) >= (K-1) a^((K-2)/(K-1)). Summing over slices: sum_s sigma_{K-1}(a_s^(c)) >= (K-1) T_c.
+2. **Hölder.** Take alpha = (K-1)/(K^2-K+1), beta = 1/(K^2-K+1), so K alpha + beta = 1. Then R = sum_w prod_c (b_c^(-1/(K-1)))^alpha (prod_c b_c)^beta, because the exponent of each b_c is -alpha/(K-1) + beta = 0. Hölder with weights (alpha, ..., alpha, beta) gives R <= (prod_c T_c)^alpha (sum_w prod_c b_c)^beta.
+3. **Box bound.** S lies in the product of its coordinate sets, so sum_{w in S} prod_c b_c(w) <= sum over the whole product of prod_c a_{x_c} = R^K.
+4. Hence prod_c T_c >= R^((1 - K beta)/alpha) = R^(K-1) (as (K^2-K+1-K)/(K-1) = K-1), and AM-GM gives sum_c T_c >= K R^((K-1)/K).
+5. **Assemble.** Since U = sum_c P_c = E + sigma_K, we get sum_c delta^(c) = E + sigma_K + sum_c sum_s sigma_{K-1} - K sigma_K >= E - (K-1) sigma_K + (K-1) K R^((K-1)/K) = E - g_K(R). QED.
+
+Every step is valid for all K >= 3 (and K = 2, where it reduces to sigma_2(a) >= 2 sqrt(a)). It does not need Lemma S. The note that Lemma S fails for stars at large K does not touch it. What I have not done for K >= 4: the averaged inequality that uses Theorem H (Facts 1-4 are K = 3 plane-section statements, the slice cap is the K = 3 version, and the hole table is two-dimensional), the rigid residual, and any computed ranges.
