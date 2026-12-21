@@ -11,7 +11,10 @@
 //   Z + 6 (sigma_2(M) + 1/2) E + 3 E^2 <= 4 R max(1, d - ceil(log2 M)),
 // Z = min(4R, 3.75 (sigma_4 + E)), E = floor(g_4), M = rigid slice cap (largest
 // M with M + 3R/M^(1/3) <= sigma_4); evaluated on R = 2^k (1 + j/8).
-// Usage: k4_scale Rlo Rhi [pool|pooldp|avg]
+// Mode "g4": checks Lemma G_4, sigma_4(R) - 4R^(3/4) <= (4/9)k^2 + 7k + 39
+// (k = floor(R^(1/4))), and reports the largest value of the left side minus
+// (4/9)k^2 (the size of the O(k) term actually used).
+// Usage: k4_scale Rlo Rhi [pool|pooldp|avg|g4]
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -54,6 +57,36 @@ static ll sigma(int n, ll m) {
 int main(int argc, char **argv) {
     const ll Rlo = argc > 1 ? atoll(argv[1]) : 16,
              Rhi = argc > 2 ? atoll(argv[2]) : 1000000;
+    if (argc > 3 && std::string(argv[3]) == "g4") {
+        ll viol = 0, worstR = 0;
+        double worst = -1e300, maxLin = -1e300;
+        ll linR = 0;
+        for (ll R = Rlo; R <= Rhi; ++R) {
+            ll k = static_cast<ll>(std::floor(std::pow(static_cast<double>(R), 0.25)));
+            while ((k + 1) * (k + 1) * (k + 1) * (k + 1) <= R)
+                ++k;
+            while (k * k * k * k > R)
+                --k;
+            const double kk = static_cast<double>(k);
+            const double lhs = static_cast<double>(sigma(4, R)) -
+                               4.0 * std::pow(static_cast<double>(R), 0.75);
+            const double rhs = 4.0 / 9.0 * kk * kk + 7 * kk + 39;
+            if (lhs > rhs)
+                ++viol;
+            if (lhs - rhs > worst) {
+                worst = lhs - rhs;
+                worstR = R;
+            }
+            if ((lhs - 4.0 / 9.0 * kk * kk) / kk > maxLin && k >= 5) {
+                maxLin = (lhs - 4.0 / 9.0 * kk * kk) / kk;
+                linR = R;
+            }
+        }
+        std::printf("g4: violations %lld; max lhs - rhs = %.3f at R=%lld; max "
+                    "(lhs - 4k^2/9)/k for k >= 5 = %.4f at R=%lld\n",
+                    viol, worst, worstR, maxLin, linR);
+        return 0;
+    }
     if (argc > 3 && std::string(argv[3]) == "avg") {
         ll lastFail = 0, n = 0, nf = 0;
         for (int k = 4; k <= 40; ++k)

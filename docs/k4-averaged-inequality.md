@@ -120,6 +120,90 @@ with M_2 the largest 2D section, and case A gives sum_q drop_q >= 4R.
 | Facts 1-4 at K = 4             | by hand (above)                              |
 | Slice cap at K = 4             | by hand (above)                              |
 | Zero-order term Z <= 3.75 U    | by hand (above)                              |
+| Lemma G_4 (g_4 <= (4/3)sqrt R + 21 R^(1/4) + 117) | by hand (below)                 |
 | Averaged inequality at K = 4   | open: obstruction 2 (E^2 ~ R), see above     |
 | Pool route at K = 4            | open: chord margin too small (obstruction 3) |
 | Rigid K = 4, R > 16,384 (grid) | numerical only (`k4_scale avg`)              |
+
+## Lemma G_4 (by hand)
+
+**Lemma G_4.** For every R >= 1, with k = floor(R^(1/4)):
+
+sigma_4(R) - 4R^(3/4) <= (4/9) k^2 + 7k + 39,
+
+hence g_4(R) = 3(sigma_4(R) - 4R^(3/4)) <= (4/3) sqrt(R) + 21 R^(1/4) + 117.
+
+The leading term is sharp: on R = m^4 + 8m^3/27 the left side is (4/9) m^2 +
+O(m) (`k4_scale`: g_4/sqrt(R) = 1.3317 at m = 60).
+
+_Proof._ Put w = R^(1/4), D = (k+1)^4 - k^4 = 4k^3 + 6k^2 + 4k + 1 >= 4k^3,
+rho = R - k^4 in [0, D).
+
+_Construction._ The chain k^4, k^3(k+1), k^2(k+1)^2, k(k+1)^3, (k+1)^4 has
+boxes B_0..B_3 with
+
+| j | B_j          | U(B_j)               | face extended | rho_j^0 = \|B_j\| - k^4 |
+| - | ------------ | -------------------- | ------------- | ----------------------- |
+| 0 | k^4          | 4k^3                 | k^3           | 0                       |
+| 1 | k^3 (k+1)    | 4k^3 + 3k^2          | k^2 (k+1)     | k^3                     |
+| 2 | k^2 (k+1)^2  | 4k^3 + 6k^2 + 2k     | k (k+1)^2     | 2k^3 + k^2              |
+| 3 | k (k+1)^3    | 4k^3 + 9k^2 + 6k + 1 | (k+1)^3       | 3k^3 + 3k^2 + k         |
+
+Write R = |B_j| + r with 0 <= r <= |face|. Put an optimal 3D set of r points
+(an initial segment of the 3D chain, which lies in a chain box no larger than
+the face) on a new layer over the face. The projection along the layer normal
+gains nothing; the other three gain its 3D projections. So sigma_4(R) <=
+U(B_j) + sigma_3(r), and Lemma G gives sigma_3(r) <= 3r^(2/3) + r^(1/3)/2 +
+14/3 with r^(1/3) <= k + 1.
+
+_Lower bound on w._ With eps = rho/D in [0, 1): (k + eps)^4 = k^4 + 4k^3 eps +
+6k^2 eps^2 + 4k eps^3 + eps^4 <= k^4 + eps D = R, so w >= k + eps and 4w^3 >=
+4k^3 + 12k^2 eps + 12k eps^2.
+
+_Estimate._ In stage j, eps = (rho_j^0 + r)/D >= eps_j^0 := rho_j^0/D. So
+
+sigma_4 - 4w^3 <= c_j + [3r^(2/3) - (12k^2/D) r] + (k+1)/2 + 14/3,
+c_j := U(B_j) - 4k^3 - 12k^2 rho_j^0/D - 12k (eps_j^0)^2.
+
+- The bracket is at most D^2/(36k^4) (maximum of 3x^2 - lambda x^3 over x =
+  r^(1/3) is 4/lambda^2, lambda = 12k^2/D). With D/(6k^2) = 2k/3 + 1 + 2/(3k) +
+  1/(6k^2): D^2/(36k^4) <= (4/9)k^2 + (4/3)k + 1.889 + 1.556/k + 0.78/k^2 +
+  0.25/k^3.
+- The identities 4k^3 = D - (6k^2+4k+1), 2(2k^3+k^2) = D - (2k+1)^2 and
+  4(3k^3+3k^2+k) = 3D - (6k^2+8k+3) give, with D >= 4k^3:
+  - c_0 = 0;
+  - c_1 = 3k^2 (6k^2+4k+1)/D - 12k (eps_1^0)^2 <= 4.5k + 3 + 0.75/k;
+  - c_2 = 2k + 6k^2 (2k+1)^2/D - 12k (eps_2^0)^2;
+  - c_3 = 6k + 1 + 3k^2 (6k^2+8k+3)/D - 12k (eps_3^0)^2.
+  For c_2, c_3 use eps_2^0 = 1/2 - (2k+1)^2/(2D) and eps_3^0 = 3/4 -
+  (6k^2+8k+3)/(4D), and (a - x)^2 >= a^2 - 2ax (valid whatever the sign of a -
+  x, since eps_j^0 >= 0): 12k (eps_2^0)^2 >= 3k - 6 - 6/k - 1.5/k^2 and 12k
+  (eps_3^0)^2 >= 6.75k - 6.75 - 9/k - 3.375/k^2. Hence c_2 <= 5k + 12 + 7.5/k
+  + 1.5/k^2 and c_3 <= 3.75k + 13.75 + 11.25/k + 3.375/k^2; all c_j <= 5k + 14
+  + 11.25/k + 3.4/k^2.
+- Summing: sigma_4 - 4w^3 <= (4/9)k^2 + 6.84k + 21.06 + 12.81/k + 4.18/k^2 +
+  0.25/k^3 <= (4/9)k^2 + 7k + 39 for every k >= 1 (at k = 1 the left side is
+  45.1 <= 46, and the left side minus 7k decreases in k). Finally k <= w. QED.
+
+Check (not used): `k4_scale 1 20000000 g4` finds no violation (largest
+left-minus-right -43.6, at R = 11). The true linear coefficient is smaller:
+max (sigma_4 - 4R^(3/4) - (4/9)k^2)/k = 1.76 over k >= 5 in that range.
+
+## The suggested 2D-section cap: no gain at K = 4
+
+A suggestion was to replace sum_T d_T^2 <= E^2 by sum_T d_T^2 <= (max d_T) E <=
+2 M_2 E, using d_T = |pi_i T| + |pi_q T| - sigma_2(|T|) < 2|T| <= 2 M_2 (M_2 =
+largest 2D section). The inequality is correct. But at K = 4 a near-optimal set
+has M_2 of order sqrt(R) while E <= g_4 ~ (4/3) sqrt(R), so 2 M_2 E is no
+smaller than E^2, and M_2 has no proved cap below the 3D slice cap M <= sigma_4
++ E ~ 4R^(3/4). It helps only when E >> M_2, which is the K >= 5 regime (g_K ~
+R^((K-2)/K) against sections of size R^(2/K)), and even there it needs a proved
+cap on M_2.
+
+## Not done
+
+The piecewise-linear lower hull of sigma_3 on the chain boxes, which would
+replace the chord of 3a^(2/3) in a K = 4 pool argument. With Lemma G_4 the
+rigid K = 4 averaged inequality is reduced to the log-gain arithmetic (numerical
+threshold R > 16,384 with exact g_4); a hand version with the G_4 constants
+would have a larger threshold and has not been worked out.
