@@ -861,7 +861,7 @@ at most $m$ of them, because $(m-1)(m+2)(m+1)>2(m+1)(2m-3)$, so a light slice ex
 one pair adds $(m+1)m\ge2m$. If $b=1$ with no heavy slice the cross estimate adds
 $mq_t\ge2m(m+1)$; with a heavy slice, two pairs ($j=0$) add $2(m+1)m$ and one pair
 ($j\ge1$) adds at least $(m+2)(m+1)m$. If $b=0$ and one slice is heavy, $|\bdE S|\ge
-mN'-2m\ge Y(k)$, as $N'-2(j+2)m-2j-3\ge m^2-m+j^2+j-1$; with two heavy and two light slices,
+mN'-m\ge Y(k)$, as $N'-2(j+2)m-2j-3\ge m^2-m+j^2+j-1$; with two heavy and two light slices,
 four pairs ($j=0$) add $4(m+1)m\ge Y(3)$ and two pairs ($j\ge1$) add
 $2(m+j+1)(m+1)m\ge Y(j+3)$.
 \end{proof}
@@ -924,6 +924,6 @@ $W_s(j+2)\ge mD$ ($j\ge1$) or, for $k=3$, $3W_s(2)\ge W_s(3)$, with $b=2$ closed
 cross estimate $(m-1)(h+1)$ or one heavy--light pair $(m+1)m$ and $|H|\le m$; for $b=1$ the
 cross estimate gives $m(h+1)=mD$, and for $k=3$ three heavy--light pairs give
 $3m(m+1)\ge mD$ (each slice in at most three pairs, paid by $mq-\mathrm{loss}\ge3q$); for
-$b=0$ one heavy slice gives (heavy slice $\ge3(N'-q)$, rest by the cross estimate) $mN'-(m-3)h\ge W_s(k)+mD$ (Lean: \texttt{ar6}), and two heavy and two light slices give two
+$b=0$ one heavy slice gives (heavy slice $\ge3(N'-q)$, rest by the cross estimate) $mN'-(m-3)h\ge W_s(k)$ (Lean: \texttt{ar6}), and two heavy and two light slices give two
 pairs ($k\ge4$) or six pairs in a $2\times3$ grid, $6m(m+1)\ge W_s(3)$ ($k=3$).
 \end{proof}
