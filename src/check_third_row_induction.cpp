@@ -99,7 +99,8 @@ int main(int argc, char **argv) {
                     add(w(j + 2) >= delta, "b>=2 j>=1", m, s, k);
                     add(2 * w(j + 2) >= w(j + 3), "2W(k-1)>=W(k)", m, s, k);
                     // b = 0, a = 1: the heavy-slice loss is at most 2m.
-                    add(m * fall(m + j + 2, j + 2) - 2 * m >= w(k), "a=1", m, s, k);
+                    add(m * fall(m + j + 2, j + 2) - 2 * m >= w(k), "a=1", m, s,
+                        k);
                     // |H|<=n'-1: (n'-1)^2 > 2h
                     add((np - 1) * (np - 1) > 2 * h, "H<=n'-1", m, s, k);
                     // two disjoint pairs, each adds (n'-2)_{k'-?}: at least
