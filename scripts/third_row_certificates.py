@@ -6,6 +6,7 @@ Substitute m = 3s+u, s = 1+v with u, v >= 0 (this covers every m >= 3 and
 m - s >= 3, true for m >= 4, s <= m/3.)
 usage: third_row_certificates.py
 """
+
 from sympy import Poly, expand, symbols
 
 U, V, W = symbols("u v w", nonnegative=True)
@@ -13,9 +14,22 @@ U, V, W = symbols("u v w", nonnegative=True)
 
 def quartic(m, t):
     """Q(m,t): 4R^2 D_C(a0) = 2Q for the degree-forced end of regime C."""
-    return (4 * m**4 - 4 * m**3 * t - 12 * m**2 * t**2 - 12 * m**2 * t - 24 * m**2
-            + 2 * m * t**3 + 6 * m * t**2 - 18 * m * t - 32 * m + t**4 + 6 * t**3
-            + 9 * t**2 - 4 * t - 13)
+    return (
+        4 * m**4
+        - 4 * m**3 * t
+        - 12 * m**2 * t**2
+        - 12 * m**2 * t
+        - 24 * m**2
+        + 2 * m * t**3
+        + 6 * m * t**2
+        - 18 * m * t
+        - 32 * m
+        + t**4
+        + 6 * t**3
+        + 9 * t**2
+        - 4 * t
+        - 13
+    )
 
 
 def grid(m, t):
@@ -70,8 +84,14 @@ def main():
     # rounding argument in the doc (a0 rounds up to a >= m, deficit exactly 0 or > 0),
     # and the grid endpoint at (4,1) by the explicit two-level values 10,18,18,18 <= 20.
     # Record the raw values so the doc's numbers are reproducible.
-    print("Q(4,1) =", quartic(4, 1), " Q(6,2) =", quartic(6, 2),
-          " grid(4,1) =", grid(4, 1))
+    print(
+        "Q(4,1) =",
+        quartic(4, 1),
+        " Q(6,2) =",
+        quartic(6, 2),
+        " grid(4,1) =",
+        grid(4, 1),
+    )
     for name, (e, gens) in piecewise().items():
         gens = gens if isinstance(gens, tuple) else (gens,)
         poly = Poly(expand(e), *gens)
