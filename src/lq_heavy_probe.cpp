@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <random>
@@ -77,8 +78,8 @@ static std::vector<std::set<W>> sliceSets(const std::set<W> &S, int q,
         Pset.insert(x);
     }
     std::vector<std::set<W>> out;
-    for (auto &kv : m)
-        out.push_back(kv.second);
+    std::transform(m.begin(), m.end(), std::back_inserter(out),
+                   [](const auto &kv) { return kv.second; });
     return out;
 }
 static ll boundaryIn(const std::set<W> &Pset, const std::set<W> &Q, int k) {
@@ -88,9 +89,7 @@ static ll boundaryIn(const std::set<W> &Pset, const std::set<W> &Q, int k) {
             continue;
         bool adj = false;
         for (int p = 0; p < k && !adj; ++p) {
-            W z = y;
             for (const W &x : Q) {
-                z = x;
                 bool ok = true;
                 for (int j = 0; j < k; ++j)
                     if (j != p && x[j] != y[j])
@@ -123,8 +122,10 @@ static Stat probe(const std::set<W> &S, int K) {
         std::set<W> Pset;
         auto sl = sliceSets(S, q, Pset);
         ll mx = 0, sumCL = 0, sumD2 = 0, L = 0, drop_light = 0, Llight = 0;
-        for (const auto &Q : sl)
-            mx = std::max(mx, static_cast<ll>(Q.size()));
+        mx = std::accumulate(sl.begin(), sl.end(), mx,
+                             [](ll acc, const std::set<W> &Q) {
+                                 return std::max(acc, static_cast<ll>(Q.size()));
+                             });
         for (const auto &Q : sl) {
             const ll a = static_cast<ll>(Q.size());
             const ll dq = rootsum(Q, K - 1) - sigma(K - 1, a);
@@ -226,8 +227,9 @@ int main(int argc, char **argv) {
         std::set<W> wBestS, wLastS;
         for (int it = 0; it < iters; ++it) {
             std::vector<int> side(static_cast<std::size_t>(K - 1));
-            for (int &s : side)
-                s = 2 + static_cast<int>(rng() % static_cast<unsigned>(sym));
+            std::generate(side.begin(), side.end(), [&rng, sym]() {
+                return 2 + static_cast<int>(rng() % static_cast<unsigned>(sym));
+            });
             std::set<W> S;
             std::vector<int> idx(static_cast<std::size_t>(K - 1), 0);
             auto emit = [&](const W &y, int s) {
@@ -335,6 +337,37 @@ int main(int argc, char **argv) {
             for (int c : w)
                 printf("%d ", c);
             printf("\n");
+        }
+        return 0;
+    }
+    if (argc > 5 && std::string(argv[5]) == "family2" && K == 3) {
+        // Same family, R pinned to 2^k by choosing the singleton count s.
+        // argv[2]=k (log2 R). Random l, c, light sizes/offsets.
+        const int k = sym;
+        double worst = 0;
+        for (int it = 0; it < iters; ++it) {
+            const int l = 2 + static_cast<int>(rng() % 12);
+            const int c = 1 + static_cast<int>(rng() % 6);
+            std::set<W> S;
+            for (int x = 0; x < l; ++x)
+                S.insert(W{x, 0, 0});
+            for (int j = 1; j <= c; ++j) {
+                const int m = 1 + static_cast<int>(rng() % 4);
+                const int o = static_cast<int>(rng() % l);
+                for (int i = 0; i < m && o + i < l; ++i)
+                    S.insert(W{o + i, j, 0});
+            }
+            const int s = (1 << k) - static_cast<int>(S.size());
+            if (s < 0)
+                continue;
+            for (int i = 0; i < s; ++i)
+                S.insert(W{100 + i, 0, 100 + i});
+            Fit f;
+            fitRows(S, K, f);
+            if (f.viol[2] > 0 || f.mx[2] > worst) {
+                worst = f.viol[2] > 0 ? 1e9 : f.mx[2];
+                printf("k=%d l=%d c=%d s=%d ratio %.3f\n", k, l, c, s, worst);
+            }
         }
         return 0;
     }
