@@ -8,7 +8,8 @@
 //
 //   g++ -O2 -std=c++17 -o anneal_third_row src/anneal_third_row.cpp
 //   ./anneal_third_row K M S [ITERS=400000] [RESTARTS=8] [SEED=1] [EXTRA=0]
-//   (EXTRA enlarges |S| to 2m+2+s+EXTRA; the boundary is compared with the witness's)
+//   (EXTRA enlarges |S| to 2m+2+s+EXTRA; the boundary is compared with the
+//   witness's)
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -66,7 +67,8 @@ void build() {
 
 int main(int argc, char **argv) {
     if (argc < 4) {
-        std::fprintf(stderr, "usage: %s K M S [ITERS] [RESTARTS] [SEED]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s K M S [ITERS] [RESTARTS] [SEED]\n",
+                     argv[0]);
         return 2;
     }
     K = std::atoi(argv[1]);
@@ -111,8 +113,9 @@ int main(int argc, char **argv) {
             if (!in[w])
                 add(w);
         }
-        long e2 = std::accumulate(mem.begin(), mem.end(), 0L,
-                                  [&](long acc, int v) { return acc + cnt[v]; });
+        long e2 =
+            std::accumulate(mem.begin(), mem.end(), 0L,
+                            [&](long acc, int v) { return acc + cnt[v]; });
         for (long it = 0; it < iters; ++it) {
             double T = 2.0 * (1.0 - static_cast<double>(it) / iters) + 0.05;
             int out = mem[rng() % mem.size()];
@@ -128,11 +131,13 @@ int main(int argc, char **argv) {
             // delta of 2e: remove out (lose 2*cnt[out]), add cand
             long loss = 2L * cnt[out];
             int c = cnt[cand];
-            const bool adjc = std::find(adj[out].begin(), adj[out].end(), cand) != adj[out].end();
+            const bool adjc = std::find(adj[out].begin(), adj[out].end(),
+                                        cand) != adj[out].end();
             if (adjc)
                 --c;
             long delta = 2L * c - loss;
-            if (delta >= 0 || std::exp(delta / T) > std::uniform_real_distribution<>(0, 1)(rng)) {
+            if (delta >= 0 || std::exp(delta / T) >
+                                  std::uniform_real_distribution<>(0, 1)(rng)) {
                 del(out);
                 add(cand);
                 e2 += delta;
@@ -144,7 +149,8 @@ int main(int argc, char **argv) {
     // compare boundaries: size D set vs the size-D0 witness boundary
     const long bnd = 1L * D * K * M - best;
     const long wit = 1L * D0 * K * M - t0;
-    std::printf("k=%d m=%d s=%d size=%d bnd=%ld witness=%ld %s\n", K, M, s, D, bnd, wit,
+    std::printf("k=%d m=%d s=%d size=%d bnd=%ld witness=%ld %s\n", K, M, s, D,
+                bnd, wit,
                 bnd < wit ? "BEATS" : (bnd == wit ? "ties" : "above"));
     return bnd < wit ? 1 : 0;
 }
