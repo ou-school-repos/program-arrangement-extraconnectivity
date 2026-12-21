@@ -3,6 +3,7 @@ import Arrangement.A105FrequencyCoupled
 import Arrangement.RootedLayerGraph
 import Arrangement.RootedLayerShadow3
 import Arrangement.A105OutsideRootLayer
+import Arrangement.A105PairBoundary
 import Arrangement.RootedLayerO3
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
@@ -97,6 +98,14 @@ assert_no_sorry Arrangement.A105.kappa_le_hamming_cut
 assert_no_sorry Arrangement.A105.kappa_eq_298_A10_5_of_profile_lower
 assert_no_sorry Arrangement.A105Outside.outside_root_layer_one_line_mates
 assert_no_sorry Arrangement.A105Outside.boundary_layer3_ge
+assert_no_sorry Arrangement.A105.external_pair_not_layer3_from_endpoint
+assert_no_sorry Arrangement.A105.external_neighbors_adjacent_pair_ge_34
+assert_no_sorry Arrangement.A105.external_pair_outside_pool_ge
+assert_no_sorry Arrangement.A105.pair_boundary_absorption_le
+assert_no_sorry Arrangement.A105.pair_boundary_absorption_split_pool_le
+assert_no_sorry Arrangement.A105.external_pair_outside_pool_ge_of_degree_sum
+assert_no_sorry Arrangement.A105.external_pair_outside_pool_ge_of_split_degree_caps
+assert_no_sorry Arrangement.A105.pair_root_layer3_cap
 
 -- Claims.lean digest
 assert_no_sorry Arrangement.Claims.E_superadditive
