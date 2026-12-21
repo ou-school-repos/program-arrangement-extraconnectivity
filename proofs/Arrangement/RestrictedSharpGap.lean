@@ -20,6 +20,15 @@ open Arrangement Arrangement.ExtraConnectivity Finset
 
 variable {n k : ℕ}
 
+/-- A vertex can be counted in at most all `k` coordinate boundaries. -/
+private lemma mult_le_coords (V : Finset (ArrVertex n k)) (w : ArrVertex n k) :
+    mult V w ≤ k := by
+  unfold mult
+  calc
+    (Finset.univ.filter (fun p : Fin k => w ∈ coord_boundary V p)).card
+        ≤ (Finset.univ : Finset (Fin k)).card := Finset.card_le_univ _
+    _ = k := by simp
+
 /-- Coordinates in which `u` and `v` differ. -/
 private def diff (u v : ArrVertex n k) : Finset (Fin k) :=
   Finset.univ.filter (fun q => u.val q ≠ v.val q)
