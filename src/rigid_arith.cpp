@@ -43,22 +43,26 @@ static ll sigma(int n, ll m) {
     r += (n - i) * ipw(s + 1, i) * ipw(s, n - i - 1);
     return r + sigma(n - 1, m - chain(n, lo));
 }
-static double g3(ll R) {
-    return 2.0 * (static_cast<double>(sigma(3, R)) -
-                  3.0 * std::pow(static_cast<double>(R), 2.0 / 3.0));
+// Exact integer versions (no floating point):
+// floor(g3(R)) = max k with (2 sigma3 - k)^3 >= 216 R^2  [g3 >= k/2 ... i.e.
+// sigma3-3R^(2/3) >= k/2 gives g3 >= k] slice cap: largest M <= R with M <=
+// sigma3 and 4 R^2 <= (sigma3 - M)^2 M  [M + 2R/sqrt(M) <= sigma3].
+static ll egcap(ll R) {
+    const __int128 s3 = sigma(3, R), t = static_cast<__int128>(216) * R * R;
+    ll k = 0;
+    while ((2 * s3 - (k + 1)) > 0 &&
+           (2 * s3 - (k + 1)) * (2 * s3 - (k + 1)) * (2 * s3 - (k + 1)) >= t)
+        ++k;
+    return k;
 }
-static double mstar(ll R, ll E) {
-    const double target = static_cast<double>(sigma(3, R) + E);
-    double lo = std::pow(static_cast<double>(R), 2.0 / 3.0),
-           hi = static_cast<double>(R);
-    for (int it = 0; it < 60; ++it) {
-        double mid = 0.5 * (lo + hi);
-        if (mid + 2.0 * R / std::sqrt(mid) <= target)
-            lo = mid;
-        else
-            hi = mid;
-    }
-    return lo;
+static ll mcap(ll R) {
+    const ll s3 = sigma(3, R);
+    ll best = 1;
+    for (ll M = 1; M <= std::min(R, s3); ++M)
+        if (4 * static_cast<__int128>(R) * R <=
+            static_cast<__int128>(s3 - M) * (s3 - M) * M)
+            best = M;
+    return best;
 }
 static std::vector<ll> g_emax; // optional per-R cap from rigid_profile (arg 3)
 int main(int argc, char **argv) {
@@ -82,8 +86,10 @@ int main(int argc, char **argv) {
         const ll top = std::min(hi, N), lo = hi - blk + 1;
         ll Eg = 0;
         for (ll R = 3; R <= top; ++R)
-            Eg = std::max<ll>(Eg, static_cast<ll>(std::floor(g3(R) + 1e-9)));
-        const ll Mc = static_cast<ll>(std::floor(mstar(top, 0))) + 1;
+            Eg = std::max<ll>(Eg, egcap(R));
+        ll Mc = 1;
+        for (ll R = std::max<ll>(3, lo); R <= top; ++R)
+            Mc = std::max(Mc, mcap(R));
         const ll NEG = -(1LL << 40);
         std::vector<std::vector<ll>> f(top + 1, std::vector<ll>(Eg + 1, NEG));
         f[0][0] = 0;
@@ -102,7 +108,7 @@ int main(int argc, char **argv) {
                 f[r][e] = best;
             }
         for (ll R = std::max<ll>(3, lo); R <= top; ++R) {
-            ll E = static_cast<ll>(std::floor(g3(R) + 1e-9));
+            ll E = egcap(R);
             if (!g_emax.empty())
                 E = std::min(E, g_emax[static_cast<std::size_t>(R)]);
             ll mx = 0;
@@ -110,7 +116,7 @@ int main(int argc, char **argv) {
                 mx = std::max(mx, f[R][e]);
             // drop >= R (ceil log2 R - ceil log2 M): sum_s CL(a_s) <= R
             // ceil(log2 M) since a_s <= M
-            const ll Mr = static_cast<ll>(std::floor(mstar(R, 0) + 1e-9));
+            const ll Mr = mcap(R);
             ll lr = 0, lm = 0;
             while ((1LL << lr) < R)
                 ++lr;

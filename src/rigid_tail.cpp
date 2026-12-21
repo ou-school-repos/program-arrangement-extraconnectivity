@@ -62,7 +62,8 @@ int main(int argc, char **argv) {
     const ll Rlo = argc > 1 ? atoll(argv[1]) : 922,
              Rhi = argc > 2 ? atoll(argv[2]) : 200000000;
     const double eps = argc > 3 ? atof(argv[3]) : 0.001;
-    ll R0 = Rlo, blocks = 0, fails = 0, lastFail = 0;
+    ll R0 = Rlo, blocks = 0, fails = 0, lastFail = 0, tight = 0;
+    double minslack = 1e300;
     while (R0 <= Rhi) {
         ll R1 = std::max<ll>(
             R0, static_cast<ll>(static_cast<double>(R0) * (1.0 + eps)));
@@ -77,14 +78,18 @@ int main(int argc, char **argv) {
             mcap(static_cast<double>(R1), static_cast<double>(sigma(3, R1)));
         const double X = E * E / 2 + 4 * std::sqrt(M) * E + 1.5 * E;
         ++blocks;
-        if (X > static_cast<double>(R0) / 3.0) {
+        const double cap = static_cast<double>(R0) / 3.0;
+        if (X > cap) {
             ++fails;
             lastFail = R1;
+        } else if ((cap - X) / cap < minslack) {
+            minslack = (cap - X) / cap;
+            tight = R0;
         }
         R0 = R1 + 1;
     }
     std::printf("R in [%lld,%lld], eps=%g: %lld blocks, %lld not closed, "
-                "largest failing block ends at %lld\n",
-                Rlo, Rhi, eps, blocks, fails, lastFail);
+                "largest failing block ends at %lld; min relative slack %.3g at R0=%lld\n",
+                Rlo, Rhi, eps, blocks, fails, lastFail, minslack, tight);
     return 0;
 }

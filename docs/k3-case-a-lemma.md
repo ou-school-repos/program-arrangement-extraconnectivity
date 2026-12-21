@@ -445,33 +445,110 @@ evaluated inequalities for 129 ≤ R ≤ 17,575, and exact partition enumeration
 
 ## Route 12: the regime E < 2 g_3 with sum delta >= 1, by hand for R >= 125,000
 
-The averaged inequality needs, in the regime E < 2 g_3(R), that 2R + 3(sigma_2(M) + 1/2)E + (3/2)E^2 <= 3R (plus c sum B for a constant c when sum delta >= 1). The earlier text bounded sigma_2(M) by 2 sqrt(R), which is too weak. A slice cap fixes it.
+The averaged inequality needs, in the regime E < 2 g_3(R), that 2R +
+3(sigma_2(M) + 1/2)E + (3/2)E^2 <= 3R (plus c sum B for a constant c when sum
+delta >= 1). The earlier text bounded sigma_2(M) by 2 sqrt(R), which is too
+weak. A slice cap fixes it.
 
-**Slice cap.** For any coordinate c with largest c-slice M: P_c >= M, and sigma_2(a_s) >= 2 sqrt(a_s) >= 2 a_s / sqrt(M) since a_s <= M. Summing, delta^(c) >= M + 2R/sqrt(M) - sigma_3(R). Also delta^(c) <= E (Fact 4: Sum Delta(S_b) = E - delta^(b) >= 0). Hence **M <= sigma_3(R) + E**, so sigma_2(M) + 1/2 <= 2 sqrt(sigma_3 + E) + 3/2.
+**Slice cap.** For any coordinate c with largest c-slice M: P_c >= M, and
+sigma_2(a_s) >= 2 sqrt(a_s) >= 2 a_s / sqrt(M) since a_s <= M. Summing,
+delta^(c) >= M + 2R/sqrt(M) - sigma_3(R). Also delta^(c) <= E (Fact 4: Sum
+Delta(S_b) = E - delta^(b) >= 0). Hence **M <= sigma_3(R) + E**, so sigma_2(M) +
+1/2 <= 2 sqrt(sigma_3 + E) + 3/2.
 
-**Theorem T (hand proof, R >= 125,000).** If E <= 2 g_3(R) then sum_q L_q <= sum_q drop_q (no B-term needed).
-_Proof._ Put u = R^(1/3). Lemma G gives sigma_3 <= 3u^2 + u/2 + 5 and g_3 <= u + 10, so E <= 2u + 20 and sigma_3 + E <= 3u^2 + 2.5u + 25 <= (1.75u)^2 for u >= 50 (that needs 0.0625 u^2 >= 2.5u + 25, true at u = 50: 156 >= 150, and the left side grows faster). So sigma_2(M) + 1/2 <= 3.5u + 1.5. The left side is increasing in E, so take E = 2u + 20:
-2R + 3(3.5u + 1.5)(2u + 20) + (3/2)(2u + 20)^2 = 2R + 27u^2 + 339u + 690.
-This is at most 3R = 2R + u^3 iff u^3 >= 27u^2 + 339u + 690, which holds at u = 40 (64,000 >= 57,450) and for every larger u (derivative comparison). Combined with sum drop_q >= 3R (case A). QED, for u >= 50, i.e. R >= 125,000.
+**Theorem T (hand proof, R >= 125,000).** If E <= 2 g*3(R) then sum_q L_q <=
+sum_q drop_q (no B-term needed). \_Proof.* Put u = R^(1/3). Lemma G gives
+sigma_3 <= 3u^2 + u/2 + 5 and g_3 <= u + 10, so E <= 2u + 20 and sigma_3 + E <=
+3u^2 + 2.5u + 25 <= (1.75u)^2 for u >= 50 (that needs 0.0625 u^2 >= 2.5u + 25,
+true at u = 50: 156 >= 150, and the left side grows faster). So sigma_2(M) + 1/2
+<= 3.5u + 1.5. The left side is increasing in E, so take E = 2u + 20: 2R +
+3(3.5u + 1.5)(2u + 20) + (3/2)(2u + 20)^2 = 2R + 27u^2 + 339u + 690. This is at
+most 3R = 2R + u^3 iff u^3 >= 27u^2 + 339u + 690, which holds at u = 40
+(64,000 >= 57,450) and for every larger u (derivative comparison). Combined with
+sum drop_q >= 3R (case A). QED, for u >= 50, i.e. R >= 125,000.
 
-**Computed range.** `k3_tail_regime Rlo Rhi c` checks the same inequality with the exact sigma_3 and E = 2 g_3 for every R (doubles, 1e-9 margin), with an optional c E term for sum delta >= 1 (sum B >= E):
+**Computed range.** `k3_tail_regime Rlo Rhi c` checks the same inequality with
+the exact sigma_3 and E = 2 g_3 for every R (doubles, 1e-9 margin), with an
+optional c E term for sum delta >= 1 (sum B >= E):
+
 - c = 0: no failure for R > 26,373 (last failure 26,373, checked to 3,000,000);
-- c = 42: no failure for R > 19,166 (checked to 2,000,000).
-Below 19,167 the earlier `closure` scan (c <= 41.9) applies. So the E < 2 g_3, sum delta >= 1 regime is a hand proof for R >= 125,000 and a per-R computation below, with no asymptotic estimate left.
+- c = 42: no failure for R > 19,166 (checked to 2,000,000). Below 19,167 the
+  earlier `closure` scan (c <= 41.9) applies. So the E < 2 g_3, sum delta >= 1
+  regime is a hand proof for R >= 125,000 and a per-R computation below, with no
+  asymptotic estimate left.
 
 ## Theorem H for every K >= 3 (by hand)
 
-**Theorem H(K).** For S ⊂ Z^K with |S| = R, E = Delta(S) = sum_c P_c - sigma_K(R), and delta^(c) = P_c + sum_s sigma_{K-1}(a_s^(c)) - sigma_K(R) (slices perpendicular to c):
-sum_c delta^(c) >= E - g_K(R), where g_K(R) := (K-1)(sigma_K(R) - K R^((K-1)/K)).
-For K = 3 this is the earlier g_3 = 2(sigma_3 - 3 R^(2/3)).
+**Theorem H(K).** For S ⊂ Z^K with |S| = R, E = Delta(S) = sum*c P_c -
+sigma_K(R), and delta^(c) = P_c + sum_s sigma*{K-1}(a_s^(c)) - sigma_K(R)
+(slices perpendicular to c): sum_c delta^(c) >= E - g_K(R), where g_K(R) :=
+(K-1)(sigma_K(R) - K R^((K-1)/K)). For K = 3 this is the earlier g_3 =
+2(sigma_3 - 3 R^(2/3)).
 
-_Proof._ Let b_c(w) be the size of the c-slice through w in S, and T_c = sum_w b_c(w)^(-1/(K-1)) = sum_s (a_s^(c))^((K-2)/(K-1)).
-1. **Lower bound on sigma_{K-1}.** Loomis-Whitney in dimension K-1 gives prod |pi_i| >= a^(K-2) for a set of a points, and AM-GM gives sigma_{K-1}(a) >= (K-1) a^((K-2)/(K-1)). Summing over slices: sum_s sigma_{K-1}(a_s^(c)) >= (K-1) T_c.
-2. **Hölder.** Take alpha = (K-1)/(K^2-K+1), beta = 1/(K^2-K+1), so K alpha + beta = 1. Then R = sum_w prod_c (b_c^(-1/(K-1)))^alpha (prod_c b_c)^beta, because the exponent of each b_c is -alpha/(K-1) + beta = 0. Hölder with weights (alpha, ..., alpha, beta) gives R <= (prod_c T_c)^alpha (sum_w prod_c b_c)^beta.
-3. **Box bound.** S lies in the product of its coordinate sets, so sum_{w in S} prod_c b_c(w) <= sum over the whole product of prod_c a_{x_c} = R^K.
-4. Hence prod_c T_c >= R^((1 - K beta)/alpha) = R^(K-1) (as (K^2-K+1-K)/(K-1) = K-1), and AM-GM gives sum_c T_c >= K R^((K-1)/K).
-5. **Assemble.** Since U = sum_c P_c = E + sigma_K, we get sum_c delta^(c) = E + sigma_K + sum_c sum_s sigma_{K-1} - K sigma_K >= E - (K-1) sigma_K + (K-1) K R^((K-1)/K) = E - g_K(R). QED.
+_Proof._ Let b_c(w) be the size of the c-slice through w in S, and T_c = sum_w
+b_c(w)^(-1/(K-1)) = sum_s (a_s^(c))^((K-2)/(K-1)).
 
-Every step is valid for all K >= 3 (and K = 2, where it reduces to sigma_2(a) >= 2 sqrt(a)). It does not need Lemma S. The note that Lemma S fails for stars at large K does not touch it. What I have not done for K >= 4: the averaged inequality that uses Theorem H (Facts 1-4 are K = 3 plane-section statements, the slice cap is the K = 3 version, and the hole table is two-dimensional), the rigid residual, and any computed ranges.
+1. **Lower bound on sigma\_{K-1}.** Loomis-Whitney in dimension K-1 gives prod
+   |pi*i| >= a^(K-2) for a set of a points, and AM-GM gives sigma*{K-1}(a) >=
+   (K-1) a^((K-2)/(K-1)). Summing over slices: sum*s sigma*{K-1}(a_s^(c)) >=
+   (K-1) T_c.
+2. **Hölder.** Take alpha = (K-1)/(K^2-K+1), beta = 1/(K^2-K+1), so K alpha +
+   beta = 1. Then R = sum_w prod_c (b_c^(-1/(K-1)))^alpha (prod_c b_c)^beta,
+   because the exponent of each b_c is -alpha/(K-1) + beta = 0. Hölder with
+   weights (alpha, ..., alpha, beta) gives R <= (prod_c T_c)^alpha (sum_w prod_c
+   b_c)^beta.
+3. **Box bound.** S lies in the product of its coordinate sets, so sum*{w in S}
+   prod_c b_c(w) <= sum over the whole product of prod_c a*{x_c} = R^K.
+4. Hence prod_c T_c >= R^((1 - K beta)/alpha) = R^(K-1) (as (K^2-K+1-K)/(K-1) =
+   K-1), and AM-GM gives sum_c T_c >= K R^((K-1)/K).
+5. **Assemble.** Since U = sum*c P_c = E + sigma_K, we get sum_c delta^(c) = E +
+   sigma_K + sum_c sum_s sigma*{K-1} - K sigma_K >= E - (K-1) sigma_K + (K-1) K
+   R^((K-1)/K) = E - g_K(R). QED.
 
-**Floating-point check (Route 12).** `k3_tail_regime` now prints the minimum relative slack over the passing R. For c = 42 on [19,167, 3,000,000] it is 1.9e-3 (at R = 19,180); for c = 0 on [26,374, 3,000,000] it is 2.4e-3. Double-precision evaluation of sigma_3 (exact integers) and R^(2/3) carries relative error near 1e-15, so these per-R checks are valid proofs by exhaustion, with a margin about 10^12 times the rounding error. Together with Theorem T (hand proof, R >= 125,000) the regime E < 2 g_3, sum delta >= 1 is closed for every R >= 19,167 with no scan caveat. Below 19,167 it rests on the `closure` scan (c <= 41.9, worst R = 157), whose margins I have not tabulated.
+Every step is valid for all K >= 3 (and K = 2, where it reduces to sigma_2(a) >=
+2 sqrt(a)). It does not need Lemma S. The note that Lemma S fails for stars at
+large K does not touch it. What I have not done for K >= 4: the averaged
+inequality that uses Theorem H (Facts 1-4 are K = 3 plane-section statements,
+the slice cap is the K = 3 version, and the hole table is two-dimensional), the
+rigid residual, and any computed ranges.
+
+**Floating-point check (Route 12).** `k3_tail_regime` now prints the minimum
+relative slack over the passing R. For c = 42 on [19,167, 3,000,000] it is
+1.9e-3 (at R = 19,180); for c = 0 on [26,374, 3,000,000] it is 2.4e-3.
+Double-precision evaluation of sigma_3 (exact integers) and R^(2/3) carries
+relative error near 1e-15, so these per-R checks are valid proofs by exhaustion,
+with a margin about 10^12 times the rounding error. Together with Theorem T
+(hand proof, R >= 125,000) the regime E < 2 g_3, sum delta >= 1 is closed for
+every R >= 19,167 with no scan caveat. Below 19,167 it rests on the `closure`
+scan (c <= 41.9, worst R = 157), whose margins I have not tabulated.
+
+## Route 13: rigid residual, status table, and the soundness of the exhaustive method
+
+**Hand-proof attempt for rigid R <= 128 (route 1 of 3): fails.** The uniform bound 2R + 3(sigma_2(M)+1/2)E + (3/2)E^2 <= 3R * max(log2-gap, 1) with E = floor g_3 and the rigid slice cap M fails for 62 sizes in [3, 200] (R = 32..62 except a few, R = 103..128 among them, and others). So no uniform inequality reaches R <= 128, and a hand proof would be a case analysis over about 60 sizes. I do not have a structural classification that shortens it. I record the exhaustive method below as the proof for this range, with its soundness argued by hand.
+
+**Soundness of `rigid_classes` (the method, by hand).** Let S be rigid and all coordinates case A, |S| = R.
+1. For each direction c the slice partition lambda^c of R has parts <= 2^(d-1) (case A). Since delta^(c) = 0, P_c = sigma_3(R) - Phi(lambda^c), and a largest slice injects into P_c, so P_c >= max lambda^c. The enumeration keeps exactly the partitions with Phi + max <= sigma_3.
+2. sum_c P_c = sigma_3 + E gives E = 2 sigma_3 - sum_c Phi_c. Theorem H with sum delta = 0 gives E <= g_3(R). Loomis-Whitney gives P_0 P_1 P_2 >= R^2. Lemma P gives R <= b_0 b_1 b_2.
+3. The sections perpendicular to c are the slices along c, so H_c = sum of hole(S^c) over those sections obeys hole <= floor((sigma_2(m) + d)^2/4) - m (Fact 3) with sum of the defects d equal to E (Fact 4, rigid). The knapsack over the parts of lambda^c maximizes this exactly.
+4. drop_q = CL(R) - sum_s CL(a_s^(q)) is exact for the partition lambda^q.
+5. If H_a + H_b <= drop_q for the worst partition (largest H, least drop) in each Phi class, then L_q <= H_a + H_b <= drop_q for every set realizing the triple. Grouping by Phi only weakens the test, so closure is sound.
+Therefore every triple closed by the tool is closed for every rigid set, and the tool's coverage of [3,128] is a proof by exhaustion; the open triples reported earlier were closed by Lemma P and (for R = 5) by the 2x2-square argument. The remaining inequality tests are integer comparisons.
+
+**Floating-point status of the rigid middle range.**
+- `rigid_arith` now uses exact integer arithmetic for E = floor g_3 (max k with (2 sigma_3 - k)^3 >= 216 R^2) and the slice cap (largest M <= R with 4R^2 <= (sigma_3 - M)^2 M), and takes the cap at each block as the maximum of the exact caps (no monotonicity needed). Run: all R in [129, 6000] close, only R <= 128 fail (58 sizes).
+- `rigid_tail` (per-R, eps = 0) closes every R in [4707, 17,600] with minimum relative slack 1.0e-4 (at R = 4153; run on [4001, 17,600], the only failures are in [4001, 4706]), against double rounding near 1e-15.
+
+## Status table, K = 3
+
+| Regime | Proof | Provenance |
+|---|---|---|
+| Case A, E >= 2 g_3, all R | by hand | Theorem H + AM-GM algebra |
+| Case A, E < 2 g_3, sum delta >= 1, R >= 125,000 | by hand | Theorem T |
+| same, 19,167 <= R < 125,000 | exhaustion | `k3_tail_regime`, c = 42, min slack 1.9e-3 |
+| same, R < 19,167 | exhaustion (older) | `closure`, c <= 41.9; margins not tabulated |
+| Rigid, R >= 17,576 | by hand | Theorem R' |
+| Rigid, 129 <= R <= 17,575 | exhaustion | exact integer DP to 6000; `rigid_tail` slack 1e-4 on [4707, 17,600] |
+| Rigid, 3 <= R <= 128 | exhaustion | `rigid_classes` + Lemma P; soundness argued above |
+| Case B, a_0 > 5418 | by hand | `docs/k3-heavy-slice-large-regime.md` (C' = 8) |
+| Case B, 68 <= a_0 <= 5418 | exhaustion | finite arithmetic scan to a_0 <= 5500 (same doc) |
+| Case B, a_0 <= 67 (R < 134) | exhaustion | per-row refinement DP, numerical (same doc) |
