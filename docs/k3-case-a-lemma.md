@@ -312,3 +312,20 @@ hand, [129, 17,575] by evaluation of the same inequalities). Open: rigid sets wi
 for the R listed by `rigid_arith 200 5`. The number of failing R falls fast with the sharpened
 drop, and the failures are cases where Theorem H allows E up to 6 while every rigid set
 found has E <= 1.
+
+### Exact profile constraint for R <= 128 (result: small gain, residual stays)
+
+Rigid means P_c = sigma_3(R) - sum_s sigma_2(a_s^(c)) in each direction. `src/rigid_profile.cpp`
+computes, for each R, every P for which a partition of R into b parts <= P with sum sigma_2 =
+sigma_3(R) - P exists; then E_max(R) = max (P_0+P_1+P_2 - sigma_3) over triples with b_c <= min of
+the other two P (the b_c distinct c-values lie in both other projections), R^2 <= P_0P_1P_2
+(Loomis-Whitney) and E <= floor(g_3) (Theorem H). Feeding E_max into `rigid_arith 200 5 emax.txt`:
+E_max < floor(g_3) only at 34 values of R <= 128 (e.g. R = 7, 25, 26, 35, 45-47, 77-79, 96-99,
+121-123 get E = 0), and the failing set shrinks from 57 to **51 values of R <= 128**
+(5, 6, 9, 10, 11, 13, 14, 15, 19-24, 29-32, 37-44, 49-59, 103-114, 117, 128). The profile
+constraint does not cap E at 1 because, e.g., R = 21 admits P in {6,7,8,9,11,12} with E up to 11
+before Theorem H cuts it to 4. So pure arithmetic on (R, E, M, P_c, b_c) cannot close these R; what
+the DP loses is that it lets one plane section hold all of E independently in the two
+directions. A proof for these R needs structure the profile ignores: how the plane sections of
+two directions intersect (Fact 2 counts W_1 and W_2 separately; their union minus S is smaller),
+or a classification of rigid sets of size <= 128.

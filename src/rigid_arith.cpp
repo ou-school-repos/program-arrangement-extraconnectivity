@@ -60,7 +60,15 @@ static double mstar(ll R, ll E) {
     }
     return lo;
 }
+static std::vector<ll> g_emax;  // optional per-R cap from rigid_profile (arg 3)
 int main(int argc, char **argv) {
+    if (argc > 3) {
+        g_emax.assign(100000, 1LL << 40);
+        FILE *f = std::fopen(argv[3], "r");
+        long R0, E0;
+        while (f && std::fscanf(f, "%ld %ld", &R0, &E0) == 2) g_emax[static_cast<std::size_t>(R0)] = E0;
+        if (f) std::fclose(f);
+    }
     // Usage: rigid_arith N [blk]. Blocks of width blk: per-block slice cap from the rigid inequality
     // M + 2R/sqrt(M) <= sigma_3(R) (no E term; delta^(c)=0 exactly), E <= floor(g3(R)). Case A drop lower bound
     // R*(ceil log2 R - ceil log2 M) (at least R).
@@ -88,7 +96,8 @@ int main(int argc, char **argv) {
                 f[r][e] = best;
             }
         for (ll R = std::max<ll>(3, lo); R <= top; ++R) {
-            const ll E = static_cast<ll>(std::floor(g3(R) + 1e-9));
+            ll E = static_cast<ll>(std::floor(g3(R) + 1e-9));
+            if (!g_emax.empty()) E = std::min(E, g_emax[static_cast<std::size_t>(R)]);
             ll mx = 0;
             for (ll e = 0; e <= std::min(E, Eg); ++e) mx = std::max(mx, f[R][e]);
             // drop >= R (ceil log2 R - ceil log2 M): sum_s CL(a_s) <= R ceil(log2 M) since a_s <= M
