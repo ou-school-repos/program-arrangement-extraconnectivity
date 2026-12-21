@@ -41,24 +41,48 @@ a_0 > 20026.)
 
 ## Small regime, first case: one singleton light slice (t = 1)
 
-S = Q_0 x {0} U {(x,1)}, Q_0 a planar set of a_0 >= 2 points, o = [x in Q_0], |P| = a_0 + 1 - o.
-Write u_0 = |pi_a Q_0| + |pi_b Q_0| = Delta_0 + sigma_2(a_0), Delta_0 = Delta(Q_0).
+S = Q_0 x {0} U {(x,1)}, Q_0 a planar set of a_0 >= 2 points, o = [x in Q_0],
+|P| = a_0 + 1 - o. Write u_0 = |pi_a Q_0| + |pi_b Q_0| = Delta_0 + sigma_2(a_0),
+Delta_0 = Delta(Q_0).
 
-1. **Exact delta.** Delta(Q_1) = 0 and U(S) = |P| + u_0 + 2, so
-   delta = |P| + 2 + sigma_2(a_0) - sigma_3(a_0 + 1). It depends on a_0 and o only.
-   (Verified against the direct computation on 20,000 random sets: 0 mismatches.)
-2. **L from line structure.** Points of Q_0 on x's row have distinct column values and points
-   on x's column have distinct row values, so l_r + l_c <= u_0. Hence
-   L <= 1 + sigma_2(a_0) + Delta_0 (o = 0), L <= sigma_2(a_0) + Delta_0 - 2 (o = 1).
-   (0 violations on the same 20,000 sets.)
-3. **drop** = ceil(log2(a_0 + 1)) = d (heavy slice has ceil(log2 a_0) = d, the singleton has CL = 0).
-4. **Arithmetic** (`src/k3_t1_check.cpp`, a_0 = 2..6000): delta = 0 only at (a_0, o) = (2,1) and
-   (4,1); there L <= a_0 - 1 <= drop. Otherwise delta >= 1 and
-   (1 + sigma_2(a_0) - drop)^+ <= 2 delta^2 (max ratio exactly 2, at a_0 = 2).
-   The Delta_0 term is paid by 4 delta Delta_0 >= Delta_0.
-5. **Conclusion.** For every a_0 >= 2, L <= drop + 2 (delta^2 + 2 delta Delta_0), i.e. the step
-   holds with C' = 4 for t = 1. For a_0 > 5418 this also follows from the large regime.
-   The check in item 4 is finite computation up to 6000 (no all-a_0 proof of the arithmetic
-   inequality yet; the large regime covers a_0 > 5418).
+1. **Exact delta.** Delta(Q_1) = 0 and U(S) = |P| + u_0 + 2, so delta = |P| +
+   2 + sigma_2(a_0) - sigma_3(a_0 + 1). It depends on a_0 and o only. (Verified
+   against the direct computation on 20,000 random sets: 0 mismatches.)
+2. **L from line structure.** Points of Q_0 on x's row have distinct column
+   values and points on x's column have distinct row values, so l_r + l_c <=
+   u_0. Hence L <= 1 + sigma_2(a_0) + Delta_0 (o = 0), L <= sigma_2(a_0) +
+   Delta_0 - 2 (o = 1). (0 violations on the same 20,000 sets.)
+3. **drop** = ceil(log2(a_0 + 1)) = d (heavy slice has ceil(log2 a_0) = d, the
+   singleton has CL = 0).
+4. **Arithmetic** (`src/k3_t1_check.cpp`, a_0 = 2..6000): delta = 0 only at
+   (a_0, o) = (2,1) and (4,1); there L <= a_0 - 1 <= drop. Otherwise delta >= 1
+   and (1 + sigma_2(a_0) - drop)^+ <= 2 delta^2 (max ratio exactly 2, at a_0 =
+   2). The Delta_0 term is paid by 4 delta Delta_0 >= Delta_0.
+5. **Conclusion.** For every a_0 >= 2, L <= drop + 2 (delta^2 + 2 delta
+   Delta_0), i.e. the step holds with C' = 4 for t = 1. For a_0 > 5418 this also
+   follows from the large regime. The check in item 4 is finite computation up
+   to 6000 (no all-a_0 proof of the arithmetic inequality yet; the large regime
+   covers a_0 > 5418).
 
 Still open: t >= 2 light slices with overlap, and all of K >= 4.
+
+## t singleton light slices (distinct points x_1..x_t, symbols 1..t)
+
+S = Q_0 x {0} U {(x_i, i)}, o = #{i : x_i in Q_0}, |P| = a_0 + t - o, Delta(Q_i) = 0.
+
+- Exact: delta = |P| + 2t + sigma_2(a_0) - sigma_3(a_0 + t) (same counting as t = 1; 0 mismatches
+  on 20,000 random sets, `src/k3_tsingle_check.cpp`).
+- L <= (t - o) + t u_0 - o + t(t - 1), u_0 = Delta_0 + sigma_2(a_0): the heavy boundary is at most
+  |P| - a_0 = t - o, each singleton sees at most u_0 (minus itself) points of Q_0 on its two
+  lines (distinct-values argument as before) and at most t - 1 other singletons.
+  (0 violations on the same random sets.)
+- drop = t d, d = ceil(log2(a_0 + t)).
+- Needed constant: c >= max((base - drop)^+ / delta^2, t / (2 delta)), the second term paying
+  t Delta_0 through 2 delta Delta_0. Scan over all a_0 in [2, 5500], all t with a_0 > 2^(d-1),
+  all o in [0, min(t, a_0)]: max c = 1.000 (a_0 = 3), otherwise <= 0.19; no row with
+  delta = 0 and base > drop. Together with the large regime (a_0 > 5418, C' = 8) this covers
+  every a_0, so for singleton light slices at distinct points
+  L <= drop + 4 (delta^2 + 2 delta Delta_0) (C' = 8 from the large regime; 2 from the scan).
+
+Still open: light slices of size >= 2 (their own boundary and Delta(Q_s) > 0), light slices that
+overlap each other, and K >= 4.
