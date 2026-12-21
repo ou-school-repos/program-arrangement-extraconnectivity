@@ -946,10 +946,12 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "ellchain") {
-        // Tests the line-length reduction L <= drop + C delta ell (ell = longest row/column of P),
-        // which with AM-GM (delta ell <= c delta^2 + ell^2/(4c)) would reduce case A to
-        // ell^2 <~ drop. Reports max (L-drop)^+/(delta ell), max ell^2/drop, and the largest
-        // (L-drop)^+/delta^2 at case-A coordinates. Usage: rd iters seed ellchain [cube]
+        // Tests the line-length reduction L <= drop + C delta ell (ell =
+        // longest row/column of P), which with AM-GM (delta ell <= c delta^2 +
+        // ell^2/(4c)) would reduce case A to ell^2 <~ drop. Reports max
+        // (L-drop)^+/(delta ell), max ell^2/drop, and the largest
+        // (L-drop)^+/delta^2 at case-A coordinates. Usage: rd iters seed
+        // ellchain [cube]
         const bool cube = argc > 4 && std::string(argv[4]) == "cube";
         const bool lineFam = argc > 4 && std::string(argv[4]) == "line";
         double m1 = 0, m2 = 0, m3 = 0, m4 = 0;
@@ -957,8 +959,8 @@ int main(int argc, char **argv) {
         for (int it = 0; it < iters; ++it) {
             std::set<W> S;
             if (lineFam) {
-                // nearly planar / long-line sets: x in {0..xr-1} with xr in 1..3, long y range,
-                // few slices, random density
+                // nearly planar / long-line sets: x in {0..xr-1} with xr
+                // in 1..3, long y range, few slices, random density
                 const int xr = 1 + static_cast<int>(rng() % 3);
                 const int yr = 4 + static_cast<int>(rng() % 40);
                 const int bb = 2 + static_cast<int>(rng() % 6);
@@ -969,21 +971,25 @@ int main(int argc, char **argv) {
                             if (static_cast<int>(rng() % 100) < dens)
                                 S.insert(W{x, y, s});
             } else if (cube) {
-                const int mm1 = 2 + static_cast<int>(rng() % 9), mm2 = 2 + static_cast<int>(rng() % 9);
+                const int mm1 = 2 + static_cast<int>(rng() % 9),
+                          mm2 = 2 + static_cast<int>(rng() % 9);
                 const int bb = 2 + static_cast<int>(rng() % 9);
                 const int dens = 25 * (1 + static_cast<int>(rng() % 4));
                 for (int s = 0; s < bb; ++s)
                     for (int x = 0; x < mm1; ++x)
                         for (int y = 0; y < mm2; ++y)
-                            if (dens == 100 || static_cast<int>(rng() % 100) < dens)
+                            if (dens == 100 ||
+                                static_cast<int>(rng() % 100) < dens)
                                 S.insert(W{x, y, s});
             } else {
                 const int gm = 3 + static_cast<int>(rng() % 5);
                 const int N = 6 + static_cast<int>(rng() % 70);
-                for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
-                    S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
-                               static_cast<int>(rng() % static_cast<unsigned>(gm)),
-                               static_cast<int>(rng() % static_cast<unsigned>(gm))});
+                for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N;
+                     ++i)
+                    S.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm))});
             }
             const ll R = static_cast<ll>(S.size());
             if (R < 3 || R > 400)
@@ -1024,35 +1030,42 @@ int main(int argc, char **argv) {
                     continue;
                 ++cnt;
                 const ll delta = D - sumD;
-                m2 = std::max(m2, static_cast<double>(ell * ell) / static_cast<double>(drop));
+                m2 = std::max(m2, static_cast<double>(ell * ell) /
+                                      static_cast<double>(drop));
                 if (L > 0 && delta <= 0)
                     ++zeroL;
                 if (L > 0 && delta > 0)
                     m4 = std::max(m4, static_cast<double>(L) /
-                                          (static_cast<double>(delta) * static_cast<double>(ell)));
+                                          (static_cast<double>(delta) *
+                                           static_cast<double>(ell)));
                 if (L > drop) {
                     if (delta <= 0) {
                         ++zeroD;
                         continue;
                     }
                     m1 = std::max(m1, static_cast<double>(L - drop) /
-                                          (static_cast<double>(delta) * static_cast<double>(ell)));
+                                          (static_cast<double>(delta) *
+                                           static_cast<double>(ell)));
                     m3 = std::max(m3, static_cast<double>(L - drop) /
-                                          (static_cast<double>(delta) * static_cast<double>(delta)));
+                                          (static_cast<double>(delta) *
+                                           static_cast<double>(delta)));
                 }
             }
         }
-        printf("case-A coordinates %ld; L>drop with delta<=0: %ld; L>0 with delta<=0: %ld\n", cnt,
-               zeroD, zeroL);
-        printf("max (L-drop)+/(delta ell) = %.3f ; max L/(delta ell) = %.3f ; max ell^2/drop = %.3f ; "
+        printf("case-A coordinates %ld; L>drop with delta<=0: %ld; L>0 with "
+               "delta<=0: %ld\n",
+               cnt, zeroD, zeroL);
+        printf("max (L-drop)+/(delta ell) = %.3f ; max L/(delta ell) = %.3f ; "
+               "max ell^2/drop = %.3f ; "
                "max (L-drop)+/delta^2 = %.3f\n",
                m1, m4, m2, m3);
         return 0;
     }
     if (mode3 == "compress") {
-        // Does down-compression (push each axis-parallel line's points to the smallest values)
-        // raise the case-A need c = (L-drop)^+/delta^2 (exact boundary)? If the worst sets are
-        // down-sets, a proof can restrict to staircases. Usage: rd iters seed compress
+        // Does down-compression (push each axis-parallel line's points to the
+        // smallest values) raise the case-A need c = (L-drop)^+/delta^2 (exact
+        // boundary)? If the worst sets are down-sets, a proof can restrict to
+        // staircases. Usage: rd iters seed compress
         g_useLP = false;
         g_noD = true;
         auto compressAll = [&](std::set<W> S) {
@@ -1061,8 +1074,9 @@ int main(int argc, char **argv) {
                     std::map<std::pair<int, int>, int> cnt;
                     std::set<W> T;
                     for (const W &w : S) {
-                        const std::pair<int, int> key{w[static_cast<std::size_t>((c + 1) % 3)],
-                                                      w[static_cast<std::size_t>((c + 2) % 3)]};
+                        const std::pair<int, int> key{
+                            w[static_cast<std::size_t>((c + 1) % 3)],
+                            w[static_cast<std::size_t>((c + 2) % 3)]};
                         W u(3, 0);
                         u[static_cast<std::size_t>((c + 1) % 3)] = key.first;
                         u[static_cast<std::size_t>((c + 2) % 3)] = key.second;
@@ -1080,9 +1094,10 @@ int main(int argc, char **argv) {
             const int gm = 3 + static_cast<int>(rng() % 6);
             const int N = 6 + static_cast<int>(rng() % 90);
             for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
-                S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
-                           static_cast<int>(rng() % static_cast<unsigned>(gm)),
-                           static_cast<int>(rng() % static_cast<unsigned>(gm))});
+                S.insert(
+                    W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                      static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                      static_cast<int>(rng() % static_cast<unsigned>(gm))});
             if (S.size() < 4)
                 continue;
             const double a = caseNeed(S, false);
@@ -1098,9 +1113,209 @@ int main(int argc, char **argv) {
             } else if (b < a - 1e-12)
                 ++down;
         }
-        printf("sets %ld: compression raised c in %ld, lowered in %ld; max c original %.3f, "
+        printf("sets %ld: compression raised c in %ld, lowered in %ld; max c "
+               "original %.3f, "
                "compressed %.3f, largest rise %.3f\n",
                n, up, down, mo, mc, maxRise);
+        return 0;
+    }
+    if (mode3 == "bands") {
+        // Bin case-A coordinates by rho = ell^2/|P| (ell = longest row/column
+        // of P) and report, per bin, the count, max (L-drop)^+/delta^2 and max
+        // (L-drop)^+/(delta ell). Mixed generators.
+        const int NB = 6;
+        double mc[NB] = {0}, ml[NB] = {0};
+        long cn[NB] = {0};
+        long bad = 0;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int fam = static_cast<int>(rng() % 3);
+            if (fam == 0) {
+                const int gm = 3 + static_cast<int>(rng() % 5);
+                const int N = 6 + static_cast<int>(rng() % 70);
+                for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N;
+                     ++i)
+                    S.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            } else if (fam == 1) {
+                const int mm1 = 2 + static_cast<int>(rng() % 9),
+                          mm2 = 2 + static_cast<int>(rng() % 9);
+                const int bb = 2 + static_cast<int>(rng() % 9);
+                const int dens = 25 * (1 + static_cast<int>(rng() % 4));
+                for (int s = 0; s < bb; ++s)
+                    for (int x = 0; x < mm1; ++x)
+                        for (int y = 0; y < mm2; ++y)
+                            if (dens == 100 ||
+                                static_cast<int>(rng() % 100) < dens)
+                                S.insert(W{x, y, s});
+            } else {
+                const int xr = 1 + static_cast<int>(rng() % 4);
+                const int yr = 4 + static_cast<int>(rng() % 40);
+                const int bb = 2 + static_cast<int>(rng() % 6);
+                const int dens = 10 + static_cast<int>(rng() % 90);
+                for (int s = 0; s < bb; ++s)
+                    for (int x = 0; x < xr; ++x)
+                        for (int y = 0; y < yr; ++y)
+                            if (static_cast<int>(rng() % 100) < dens)
+                                S.insert(W{x, y, s});
+            }
+            const ll R = static_cast<ll>(S.size());
+            if (R < 3 || R > 400)
+                continue;
+            const ll D = rootsum(S, 3) - sigma(3, R);
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                std::map<int, ll> rl, cl;
+                for (const auto &y : P) {
+                    ++rl[y.first];
+                    ++cl[y.second];
+                }
+                ll ell = 0;
+                for (const auto &kv : rl)
+                    ell = std::max(ell, kv.second);
+                for (const auto &kv : cl)
+                    ell = std::max(ell, kv.second);
+                ll L = 0, sumD = 0, drop = CL(R), big = 0;
+                for (const auto &kv : Q) {
+                    const ll sz = static_cast<ll>(kv.second.size());
+                    L += bdIn(P, kv.second);
+                    sumD += rs2(kv.second) - sig2(sz);
+                    drop -= CL(sz);
+                    big = std::max(big, sz);
+                }
+                if (d == 0 || big > (1LL << (d - 1)))
+                    continue;
+                const ll delta = D - sumD;
+                const double rho = static_cast<double>(ell * ell) /
+                                   static_cast<double>(P.size());
+                int bin = 0;
+                for (double th = 2; th <= rho && bin < NB - 1; th *= 2)
+                    ++bin;
+                ++cn[bin];
+                if (L > drop) {
+                    if (delta <= 0) {
+                        ++bad;
+                        continue;
+                    }
+                    mc[bin] =
+                        std::max(mc[bin], static_cast<double>(L - drop) /
+                                              (static_cast<double>(delta) *
+                                               static_cast<double>(delta)));
+                    ml[bin] =
+                        std::max(ml[bin], static_cast<double>(L - drop) /
+                                              (static_cast<double>(delta) *
+                                               static_cast<double>(ell)));
+                }
+            }
+        }
+        const char *nm[NB] = {"rho<2     ", "2-4      ", "4-8      ",
+                              "8-16     ",  "16-32    ", ">=32     "};
+        for (int i = 0; i < NB; ++i)
+            printf(
+                "%s count %8ld  max c(delta^2) %.3f  max c(delta*ell) %.3f\n",
+                nm[i], cn[i], mc[i], ml[i]);
+        printf("L>drop with delta<=0: %ld\n", bad);
+        return 0;
+    }
+    if (mode3 == "sliceind") {
+        // Induction on slices: Phi(S,q) = 2 drop + delta^2 - 2 L (>= 0 is the
+        // case-A target with c = 1/2). Compare Phi before and after deleting
+        // the smallest slice at coordinate q. Reports how often Phi decreases
+        // and the worst decrease, and the min Phi seen. Usage: rd iters seed
+        // sliceind
+        auto phi = [&](const std::set<W> &S, int q, bool &caseA, ll &sz0) {
+            const ll R = static_cast<ll>(S.size());
+            const ll D = rootsum(S, 3) - sigma(3, R);
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
+            const int a = (q + 1) % 3, b = (q + 2) % 3;
+            std::set<std::pair<int, int>> P;
+            std::map<int, std::set<std::pair<int, int>>> Q;
+            for (const W &w : S) {
+                const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                            w[static_cast<std::size_t>(b)]};
+                P.insert(y);
+                Q[w[static_cast<std::size_t>(q)]].insert(y);
+            }
+            ll L = 0, sumD = 0, drop = CL(R), big = 0;
+            sz0 = 1 << 30;
+            for (const auto &kv : Q) {
+                const ll sz = static_cast<ll>(kv.second.size());
+                L += bdIn(P, kv.second);
+                sumD += rs2(kv.second) - sig2(sz);
+                drop -= CL(sz);
+                big = std::max(big, sz);
+                sz0 = std::min(sz0, sz);
+            }
+            caseA = d > 0 && big <= (1LL << (d - 1));
+            const ll delta = D - sumD;
+            return 2 * drop + delta * delta - 2 * L;
+        };
+        long n = 0, dec = 0;
+        ll worst = 0, minPhi = 1LL << 40;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int gm = 3 + static_cast<int>(rng() % 5);
+            const int N = 8 + static_cast<int>(rng() % 60);
+            for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
+                S.insert(
+                    W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                      static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                      static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            for (int q = 0; q < 3; ++q) {
+                bool ca = false, cb = false;
+                ll s0 = 0, s1 = 0;
+                const ll p0 = phi(S, q, ca, s0);
+                if (!ca)
+                    continue;
+                minPhi = std::min(minPhi, p0);
+                // delete the smallest slice
+                std::map<int, int> cnt;
+                for (const W &w : S)
+                    ++cnt[w[static_cast<std::size_t>(q)]];
+                int smallKey = -1;
+                ll smallSz = 1 << 30;
+                for (const auto &kv : cnt)
+                    if (kv.second < smallSz) {
+                        smallSz = kv.second;
+                        smallKey = kv.first;
+                    }
+                if (cnt.size() < 3)
+                    continue;
+                std::set<W> T;
+                for (const W &w : S)
+                    if (w[static_cast<std::size_t>(q)] != smallKey)
+                        T.insert(w);
+                if (T.size() < 3)
+                    continue;
+                const ll p1 = phi(T, q, cb, s1);
+                if (!cb)
+                    continue;
+                ++n;
+                if (p0 < p1) {
+                    ++dec;
+                    worst = std::max(worst, p1 - p0);
+                }
+            }
+        }
+        printf("pairs %ld; Phi decreased (S worse than S minus smallest slice) "
+               "in %ld; worst "
+               "decrease %lld; min Phi over case-A coordinates %lld\n",
+               n, dec, worst, minPhi);
         return 0;
     }
     if (mode3 == "casea") {
