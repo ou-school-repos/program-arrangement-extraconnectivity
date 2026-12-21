@@ -261,3 +261,54 @@ closes [922, 6000]; the interval [6001, 17,575] is closed by no written argument
 (except the unproved-with-slack `rigid_tail` blocks) no scan; R <= 921 is open. (The
 statement g_3 <= 1.1 u + 2 itself follows from Lemma G only for u >= 60; for smaller u I
 have only the scan up to R = 3000. Theorem R' does not need it.)
+
+### Proofs of the facts Theorem R uses, and the corrected hole table
+
+**Fact 1 (exact).** Dropping coordinate q, P = pi_q S (a set of pairs (a,b)), Q_s the slice at
+q = s. A pair y = (a,b) lies in the boundary of Q_s in the Hamming graph G[P] iff y in P \ Q_s
+and y shares its row or its column with a point of Q_s, i.e. (a,s) in pi_as S or (b,s) in
+pi_bs S. So L = |(W_1 u W_2) \ S| with W_1 = {(a,b,s): (a,b) in P, (a,s) in pi_as S},
+W_2 likewise with (b,s) in pi_bs S (identify (y,s) with (a,b,s); y in Q_s iff (a,b,s) in S).
+
+**Fact 2 (L <= H_a + H_b).** Fix a. The a-section S^a = {(b,s): (a,b,s) in S}. In W_1 with
+this a, (a,b) in P iff b in pi_b S^a, and (a,s) in pi_as S iff s in pi_s S^a: both depend only
+on S^a. So the a-fiber of W_1 is pi_b S^a x pi_s S^a, and |W_1 \ S| = sum_a (|pi_b S^a| |pi_s S^a|
+- |S^a|) = sum_a hole(S^a) =: H_a. Likewise |W_2 \ S| = sum_b hole(S_b) =: H_b. Union bound.
+
+**Fact 3 (hole).** For planar T, |T| = m, d = |pi_1 T| + |pi_2 T| - sigma_2(m) (>= 0 because
+|pi_1||pi_2| >= m gives |pi_1| + |pi_2| >= ceil(2 sqrt m) = sigma_2(m)):
+hole(T) = |pi_1||pi_2| - m <= floor((sigma_2(m) + d)^2 / 4) - m by AM-GM.
+
+**Fact 4 (sum of plane defects).** sum_b (|pi_a S_b| + |pi_s S_b|) = |pi_ab S| + |pi_bs S|
+(each point of pi_ab S lies in exactly one section b, same for pi_bs), which is U(S) -
+|pi_as S| = U - P_b. And sum_b sigma_2(|S_b|) = sum_s sigma_2(a_s^(b)) (the sections S_b are the
+slices along b). Hence sum_b Delta(S_b) = U - (P_b + sum_s sigma_2(a_s^(b))) = U - (delta^(b) +
+sigma_3(R)) = E - delta^(b). Rigid: = E. Same for a.
+
+**Corrected table (step 4 of Theorem R).** hole_0(m) = floor(ceil(2 sqrt m)^2/4) - m for
+m = 1..12 is 0,0,1,0,1,0,2,1,0,2,1,0, and hole_0(m) <= m/3 holds for all m <= 10 by this
+table (equality at m = 3), and for m >= 11 analytically: hole_0 <= sqrt(m) + 1/4 <= m/3 iff
+sqrt(m) >= (3 + sqrt 12)/2 = 3.23, true from m = 11. (The table printed earlier in the
+Theorem R text was wrong; this one was computed.)
+
+### Sharper drop and slice cap: the residual shrinks to R <= 128
+
+Two sharpenings, both from the rigid facts: (i) delta^(c) = 0 gives M + 2R/sqrt(M) <= sigma_3(R)
+without the E term (so M <= M*(R) from sigma_3 alone); (ii) in case A,
+drop = CL(R) - sum CL(a_s) >= R (ceil log2 R - ceil log2 M) because every a_s <= M, which is at
+least R and is 2R-3R for R of a few hundred. `rigid_arith N blk` (rewritten) uses both, with
+per-block slice cap and exact floor(g_3(R)).
+
+- `rigid_arith 1000 50`: 2 max H <= drop lower bound for **every R in [129, 1000]**; the
+  failing R are all <= 128 (57 values below 200, listed by the tool).
+- Earlier (weaker) runs close [922, 6000] and `rigid_tail 4000 17600 0` (one block per R, no
+  sampling) closes [4707, 17600]; Theorem R' covers R >= 17,576. These are explicit finite
+  evaluations of the inequalities of Theorem R, not a hand proof, with the caveat that the
+  slice cap of a block is taken at its top endpoint (monotone in R, not written out) and
+  floating point is used for g_3, M*.
+
+**Status.** For rigid case-A coordinates, L <= drop holds for every R >= 129 (R >= 17,576 by
+hand, [129, 17,575] by evaluation of the same inequalities). Open: rigid sets with R <= 128,
+for the R listed by `rigid_arith 200 5`. The number of failing R falls fast with the sharpened
+drop, and the failures are cases where Theorem H allows E up to 6 while every rigid set
+found has E <= 1.
