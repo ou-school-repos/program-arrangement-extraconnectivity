@@ -50,7 +50,8 @@ lemma ar1e : (m : ℤ) * (2 * m + 2 + s) + 3 * e ≤ 2 * W m s (j + 2) := by
     rw [h2, hs']
     rcases he' with h | h <;> rw [h] <;> nlinarith
 
-lemma ar2e (hj1 : 1 ≤ j) (he0 : e = 0) : (m : ℤ) * (2 * m + 2 + s) ≤ W m s (j + 2) := by
+omit he in
+lemma ar2e (hj1 : 1 ≤ j) (_he0 : e = 0) : (m : ℤ) * (2 * m + 2 + s) ≤ W m s (j + 2) := by
   have hm' : (4 : ℤ) ≤ m := by exact_mod_cast hm
   have hj : (1 : ℤ) ≤ j := by exact_mod_cast hj1
   have hmm : (0 : ℤ) ≤ m * m := by nlinarith
@@ -91,6 +92,7 @@ lemma ar5e : (m : ℤ) * (2 * m + 2 + s) + e ≤ 3 * ((m + 1) * m) := by
   have hs' : (s : ℤ) ≤ m - 1 := by omega
   nlinarith [mul_nonneg (show (0 : ℤ) ≤ m by omega) (show (0 : ℤ) ≤ m - 1 - s by omega)]
 
+omit he in
 lemma ar6e (N : ℕ) (hN : (m + j + 2) * ((m + 1) * (j + 1)) ≤ N) :
     W m s (j + 2) + m * (2 * m + 2 + s) + ((m : ℤ) - 3) * (2 * m + 1 + s) ≤ m * (N : ℤ) := by
   have hm' : (4 : ℤ) ≤ m := by exact_mod_cast hm
@@ -111,6 +113,7 @@ lemma ar6e (N : ℕ) (hN : (m + j + 2) * ((m + 1) * (j + 1)) ≤ N) :
       mul_nonneg (mul_nonneg hj hmm) (show (0 : ℤ) ≤ m by omega),
       mul_nonneg hmm (show (0 : ℤ) ≤ m - 4 by omega), mul_nonneg (mul_nonneg hj hj) hmm]
 
+omit he in
 lemma ar7e (F : ℕ) (hF : (m + 1) * m * (j + 1) ≤ F) :
     W m s (j + 2) + m * (2 * m + 2 + s) ≤ 6 * (F : ℤ) := by
   have hm' : (4 : ℤ) ≤ m := by exact_mod_cast hm
@@ -125,6 +128,7 @@ lemma ar7e (F : ℕ) (hF : (m + 1) * m * (j + 1) ≤ F) :
     rw [h2, hs']
     nlinarith [mul_nonneg hj hmm, mul_nonneg hj (show (0 : ℤ) ≤ m by omega)]
 
+omit he in
 lemma ar8e (X N : ℕ) (hN : N = (m + 2) * (m + 1))
     (h1 : (m + 1) * (N - (2 * m + 1 + s)) + 2 * (2 * m + 2 + s) ≤ X)
     (h2 : 2 * X ≤ (m + 3) * N) : False := by

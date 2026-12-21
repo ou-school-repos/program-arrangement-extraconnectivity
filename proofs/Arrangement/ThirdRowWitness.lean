@@ -114,7 +114,7 @@ lemma inner2_iota (m k : ℕ) (hk : 2 ≤ k) (S : Finset (ArrVertex (m + 2) 2)) 
 
 open Arrangement.ThirdRowWindow in
 /-- The `k = 2` extremal set: two full rows and `s` cells. -/
-lemma base_set (m s n : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hnm : n = m + 2) :
+lemma base_set (m s n : ℕ) (hm : 4 ≤ m) (_hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hnm : n = m + 2) :
     ∃ S : Finset (ArrVertex n 2), S.card = 2 * m + 2 + s ∧
       ((edgeBdry S).card : ℤ) = W m s 2 ∧
       (∀ x ∈ S, ∀ y ∈ S,

@@ -152,12 +152,25 @@ lemma all_small_arith (m s k R : ℤ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3
 lemma GZ_le_loss (m q : ℤ) (hm : 4 ≤ m) (hq0 : 0 ≤ q) (hq : q ≤ 3 * m - 1) :
     GZ m q ≤ m * q + (if 2 * m + 1 ≤ q then 2 * m else 0) := by
   unfold GZ
-  split_ifs <;> first | (exfalso; omega) | skip
-  all_goals first
-    | nlinarith
-    | nlinarith [mul_nonneg (show (0 : ℤ) ≤ q - m - 1 by omega) (show (0 : ℤ) ≤ 2 * m - q by omega)]
-    | nlinarith [mul_nonneg (show (0 : ℤ) ≤ q - 2 * m - 2 by omega)
-        (show (0 : ℤ) ≤ m - 3 - (q - 2 * m - 2) by omega)]
+  by_cases h2 : q ≤ 2 * m + 1
+  · rw [ite_eq_left h2]
+    by_cases h1 : q ≤ m + 1
+    · rw [ite_eq_left h1]
+      have h3 : ¬ 2 * m + 1 ≤ q := by omega
+      rw [ite_eq_right h3]
+      nlinarith [mul_nonneg hq0 (show (0 : ℤ) ≤ m + 1 - q by omega)]
+    · rw [ite_eq_right h1]
+      by_cases h3 : 2 * m + 1 ≤ q
+      · rw [ite_eq_left h3]
+        nlinarith
+      · rw [ite_eq_right h3]
+        nlinarith [mul_nonneg (show (0 : ℤ) ≤ 2 * m - q by omega)
+          (show (0 : ℤ) ≤ q - m - 1 by omega)]
+  · rw [ite_eq_right h2]
+    have h3 : 2 * m + 1 ≤ q := by omega
+    rw [ite_eq_left h3]
+    nlinarith [mul_nonneg (show (0 : ℤ) ≤ q - 2 * m - 2 by omega)
+      (show (0 : ℤ) ≤ m - 3 - (q - 2 * m - 2) by omega)]
 
 /-- A slice of `q ≤ 3m-1` words of `A(m+k', k')` keeps `((k'-1)m - 1) q` boundary edges. -/
 lemma slice_bdry_ge (m k' : ℕ) (hm : 4 ≤ m) (hk' : 2 ≤ k')

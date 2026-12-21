@@ -274,7 +274,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
           have hh : 2 * S.card ≤ (m + 3) * N := by
             have e : n' + 1 = m + 3 := by omega
             rw [← e]; exact hhalf
-          exact ar8e m s j e hm hs hsm he' S.card N hN3 hX hh
+          exact ar8e m s hm hs hsm S.card N hN3 hX hh
         obtain ⟨l0, hl0⟩ := card_pos.mp (show 0 < L.card by omega)
         have h := box {h0} {l0} (by simpa using hh0) (by simpa using hl0) (by simp) (by simp)
         rw [card_singleton, card_singleton] at h
@@ -288,7 +288,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
         push_cast at hZ
         linarith
     · have he0 : e = 0 := by rcases he' with h | ⟨h1, _⟩ <;> [exact h; omega]
-      have := ar2e m s j e hm hs hsm he' hjpos he0
+      have := ar2e m s j e hm hs hsm hjpos he0
       have he0z : (e : ℤ) = 0 := by exact_mod_cast he0
       linarith
   have hM2' : M.card ≤ 1 := by omega
@@ -385,7 +385,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
         exact_mod_cast hbH
       push_cast [Nat.cast_sub hqN0] at this; exact this
     have hqsZ : (N : ℤ) ≤ q s0 + (2 * m + 1 + s) := by exact_mod_cast hqs
-    have h6 := ar6e m s j e hm hs hsm he' N hNlow
+    have h6 := ar6e m s j hm hs hsm N hNlow
     have hm3 : (0 : ℤ) ≤ (m - 3) * (q s0 - ((N : ℤ) - (2 * m + 1 + s))) :=
       mul_nonneg (by have : (4 : ℤ) ≤ m := by exact_mod_cast hm
                      linarith) (by linarith)
@@ -397,7 +397,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
     have h := box A' B' hA' hB' h3A h3B
     rw [hMe, sum_empty, zero_add] at h
     have h6F : 6 * (m * D1) ≤ A'.card * B'.card * (m * D1) := Nat.mul_le_mul_right _ hAB
-    have h7 := ar7e m s j e hm hs hsm he' (m * D1) hFlow
+    have h7 := ar7e m s j hm hs hsm (m * D1) hFlow
     have h6FZ : (6 : ℤ) * ((m * D1 : ℕ) : ℤ) ≤ (A'.card * B'.card * (m * D1) : ℕ) := by
       exact_mod_cast h6F
     have hZ : ((A'.card * B'.card * (m * D1) : ℕ) : ℤ) ≤ (edgeBdry S).card := by exact_mod_cast h

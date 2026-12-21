@@ -39,7 +39,7 @@ noncomputable def upd (z : ArrVertex n k) (p : Fin k) (a : Fin n) : ArrVertex n 
   if h : ∀ r, z.val r ≠ a then ⟨Function.update z.val p a, update_inj z p a h⟩ else z
 
 lemma upd_eq (z : ArrVertex n k) (p : Fin k) (a : Fin n) (h : ∀ r, z.val r ≠ a) :
-    upd z p a = ⟨Function.update z.val p a, update_inj z p a h⟩ := dif_pos h
+    upd z p a = ⟨Function.update z.val p a, update_inj z p a h⟩ := dite_eq_left h
 
 lemma upd_self (z : ArrVertex n k) (p : Fin k) (a : Fin n) (h : ∀ r, z.val r ≠ a) :
     (upd z p a).val p = a := by
