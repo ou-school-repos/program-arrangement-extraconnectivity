@@ -1,31 +1,64 @@
 # K = 3, case B: the large-heavy-slice regime (manual proof)
 
-Setting: S in A(n,3), coordinate q, slices Q_s in P, a_s = |Q_s|, R = |S|, d = ceil(log2 R).
-Case B: a_0 = max a_s > 2^(d-1). Put t = R - a_0 (light mass), b = number of slices,
-delta = Delta(S) - sum_s Delta(Q_s), L = L_q = sum_s |boundary of Q_s in G[P]|.
+Setting: S in A(n,3), coordinate q, slices Q_s in P, a_s = |Q_s|, R = |S|, d =
+ceil(log2 R). Case B: a_0 = max a_s > 2^(d-1). Put t = R - a_0 (light mass), b =
+number of slices, delta = Delta(S) - sum_s Delta(Q_s), L = L_q = sum_s |boundary
+of Q_s in G[P]|.
 
-**Claim.** If a_0 > 5418 then 2 L <= 2 drop + 8 (Delta(S)^2 - sum_s Delta(Q_s)^2),
-i.e. the telescoping step holds with C' = 8 at q. (C' = 6 for a_0 > 20026.)
+**Claim.** If a_0 > 5418 then 2 L <= 2 drop + 8 (Delta(S)^2 - sum_s
+Delta(Q_s)^2), i.e. the telescoping step holds with C' = 8 at q. (C' = 6 for
+a_0 > 20026.)
 
 **Proof.**
+
 1. Heavy means a_0 > R/2, so t < a_0 and R < 2 a_0.
-2. Each light slice has at least one point, so b - 1 <= t. Also |P| <= R.
-   Per slice, |boundary Q_s| <= |P| - a_s, so L <= b|P| - R <= (t+1)R - R = tR < 2 a_0^2.
-3. Lev-Rudnev slack (Lean: `sigma_deficit_decomposition`, `sigma_le_max_add_sum`):
-   delta >= a_0 + sum_s sigma_2(a_s) - sigma_3(R) >= a_0 - sigma_3(R)
-   (checked numerically on 12,000 (set, coordinate) rows by `src/lq_rook_delta_check.cpp delta`).
-4. sigma_3(R) <= 3 ceil(R^(1/3))^2 <= 3 ceil((2 a_0)^(1/3))^2 (a box [s]^3 holds R points).
-   So delta >= a_0 - 3 ceil((2a_0)^(1/3))^2 =: delta_lb.
-5. `src/k3_heavy_threshold.cpp`: c*delta_lb^2 >= 2 a_0^2 for all a_0 > 5418 with c = 4
-   (a_0 > 20026 with c = 3). Hence L < 2 a_0^2 <= 4 delta^2.
-6. drop >= 0 and Delta^2 - sum Delta(Q_s)^2 >= delta^2 (since Delta = delta + sum Delta(Q_s)),
-   so 2L <= 2 drop + 8 (Delta^2 - sum Delta(Q_s)^2). QED.
+2. Each light slice has at least one point, so b - 1 <= t. Also |P| <= R. Per
+   slice, |boundary Q_s| <= |P| - a_s, so L <= b|P| - R <= (t+1)R - R = tR < 2
+   a_0^2.
+3. Lev-Rudnev slack (Lean: `sigma_deficit_decomposition`,
+   `sigma_le_max_add_sum`): delta >= a_0 + sum_s sigma_2(a_s) - sigma_3(R) >=
+   a_0 - sigma_3(R) (checked numerically on 12,000 (set, coordinate) rows by
+   `src/lq_rook_delta_check.cpp delta`).
+4. sigma_3(R) <= 3 ceil(R^(1/3))^2 <= 3 ceil((2 a_0)^(1/3))^2 (a box [s]^3 holds
+   R points). So delta >= a_0 - 3 ceil((2a_0)^(1/3))^2 =: delta_lb.
+5. `src/k3_heavy_threshold.cpp`: c\*delta_lb^2 >= 2 a_0^2 for all a_0 > 5418
+   with c = 4 (a_0 > 20026 with c = 3). Hence L < 2 a_0^2 <= 4 delta^2.
+6. drop >= 0 and Delta^2 - sum Delta(Q_s)^2 >= delta^2 (since Delta = delta +
+   sum Delta(Q_s)), so 2L <= 2 drop + 8 (Delta^2 - sum Delta(Q_s)^2). QED.
 
 **What this does and does not give.**
-- It handles every case-B coordinate with a heavy slice above about 5,400 points, with no
-  case-A coordinate needed. It uses only the existing slice recursion and the pool cap.
-- The threshold depends on K: for general K, sigma_K(R) ~ K R^((K-1)/K), so delta_lb > 0 needs
-  a_0 >~ (cK)^K. So this is not K-free; it is the "R large for fixed K" regime.
-- The hard regime is a_0 < 5418, where all numerical extremes live (4 to 7 points, constant
-  0.5). There the argument above loses a factor of about a_0 in step 2, and the step needs the
-  planar line structure (the open lemma). Not proved.
+
+- It handles every case-B coordinate with a heavy slice above about 5,400
+  points, with no case-A coordinate needed. It uses only the existing slice
+  recursion and the pool cap.
+- The threshold depends on K: for general K, sigma_K(R) ~ K R^((K-1)/K), so
+  delta_lb > 0 needs a_0 >~ (cK)^K. So this is not K-free; it is the "R large
+  for fixed K" regime.
+- The hard regime is a_0 < 5418, where all numerical extremes live (4 to 7
+  points, constant 0.5). There the argument above loses a factor of about a_0 in
+  step 2, and the step needs the planar line structure (the open lemma). Not
+  proved.
+
+## Small regime, first case: one singleton light slice (t = 1)
+
+S = Q_0 x {0} U {(x,1)}, Q_0 a planar set of a_0 >= 2 points, o = [x in Q_0], |P| = a_0 + 1 - o.
+Write u_0 = |pi_a Q_0| + |pi_b Q_0| = Delta_0 + sigma_2(a_0), Delta_0 = Delta(Q_0).
+
+1. **Exact delta.** Delta(Q_1) = 0 and U(S) = |P| + u_0 + 2, so
+   delta = |P| + 2 + sigma_2(a_0) - sigma_3(a_0 + 1). It depends on a_0 and o only.
+   (Verified against the direct computation on 20,000 random sets: 0 mismatches.)
+2. **L from line structure.** Points of Q_0 on x's row have distinct column values and points
+   on x's column have distinct row values, so l_r + l_c <= u_0. Hence
+   L <= 1 + sigma_2(a_0) + Delta_0 (o = 0), L <= sigma_2(a_0) + Delta_0 - 2 (o = 1).
+   (0 violations on the same 20,000 sets.)
+3. **drop** = ceil(log2(a_0 + 1)) = d (heavy slice has ceil(log2 a_0) = d, the singleton has CL = 0).
+4. **Arithmetic** (`src/k3_t1_check.cpp`, a_0 = 2..6000): delta = 0 only at (a_0, o) = (2,1) and
+   (4,1); there L <= a_0 - 1 <= drop. Otherwise delta >= 1 and
+   (1 + sigma_2(a_0) - drop)^+ <= 2 delta^2 (max ratio exactly 2, at a_0 = 2).
+   The Delta_0 term is paid by 4 delta Delta_0 >= Delta_0.
+5. **Conclusion.** For every a_0 >= 2, L <= drop + 2 (delta^2 + 2 delta Delta_0), i.e. the step
+   holds with C' = 4 for t = 1. For a_0 > 5418 this also follows from the large regime.
+   The check in item 4 is finite computation up to 6000 (no all-a_0 proof of the arithmetic
+   inequality yet; the large regime covers a_0 > 5418).
+
+Still open: t >= 2 light slices with overlap, and all of K >= 4.
