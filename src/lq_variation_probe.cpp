@@ -52,8 +52,10 @@ struct Row {
     double rW2 = 0, rW1 = 0,
            rL2 = 0; // worst over q of W/(R+D^2), W/(R+D), L/(R+D^2)
     double rVar = 0;
+    double rHole = 0;
     double bW2 = 1e18, bL2 = 1e18; // best over q
     ll R = 0, D = 0, Wq = 0, Lq = 0, maxprod = 0, variation = 0;
+    ll holes = 0;
     double ex = 0; // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
 };
 static Row analyze(const std::set<W> &S, int K) {
@@ -79,6 +81,22 @@ static Row analyze(const std::set<W> &S, int K) {
             const int s = x[q];
             x.erase(x.begin() + q);
             T[x].insert(s);
+        }
+        std::set<int> allSymbols;
+        std::for_each(T.begin(), T.end(), [&allSymbols](const auto &kv) {
+            allSymbols.insert(kv.second.begin(), kv.second.end());
+        });
+        const ll holes =
+            static_cast<ll>(T.size()) * static_cast<ll>(allSymbols.size()) -
+            row.R;
+        const double holeRatio =
+            static_cast<double>(holes) /
+            (static_cast<double>(row.R) *
+                 std::log2(2.0 * static_cast<double>(row.R)) +
+             static_cast<double>(row.D) * static_cast<double>(row.D));
+        if (holeRatio > row.rHole) {
+            row.rHole = holeRatio;
+            row.holes = holes;
         }
         ll variation = 0;
         for (auto it = T.begin(); it != T.end(); ++it) {
@@ -163,13 +181,14 @@ static void show(const char *name, int K, const std::set<W> &S) {
     std::printf(
         "%-22s K=%2d R=%4lld Delta=%6lld | W/(R+D^2) worst %.3f best %.3f | "
         "W/(R log2(2R)+D^2) %.3f | "
-        "L/(R+D^2) worst %.3f (L=%lld) | edge-var/(Rlog+D^2) %.3f (V=%lld) | "
+        "L/(R+D^2) worst %.3f (L=%lld) | holes/(Rlog+D^2) %.3f (H=%lld) | "
+        "edge-var/(Rlog+D^2) %.3f (V=%lld) | "
         "excess %.1f (E/D^2 %.3f, E/D %.2f)\n",
         name, K, r.R, r.D, r.rW2, r.bW2,
         static_cast<double>(r.Wq) /
             (static_cast<double>(r.R) * lg +
              static_cast<double>(r.D) * static_cast<double>(r.D)),
-        r.rL2, r.Lq, r.rVar, r.variation, r.ex,
+        r.rL2, r.Lq, r.rHole, r.holes, r.rVar, r.variation, r.ex,
         r.D ? r.ex / (static_cast<double>(r.D) * static_cast<double>(r.D))
             : 0.0,
         r.D ? r.ex / static_cast<double>(r.D) : 0.0);
@@ -222,6 +241,17 @@ static std::set<W> product2(int K, int a) {
         }
     return S;
 }
+// Each of a first-coordinate symbols uses a cyclic half of a disjoint
+// 2a-symbol pool in coordinate 1. For even a, every pool symbol occurs in
+// exactly a/2 fibers, making the edge variation cubic while L_q is quadratic.
+static std::set<W> balancedFibers(int a) {
+    std::set<W> S;
+    const int pool = 2 * a;
+    for (int y = 0; y < a; ++y)
+        for (int j = 0; j < a; ++j)
+            S.insert(W{y, a + ((2 * y + j) % pool)});
+    return S;
+}
 int main(int argc, char **argv) {
     const int K = 24; // every family below fits in 24 coordinates
     std::mt19937 rng(argc > 1 ? static_cast<unsigned>(std::atoi(argv[1])) : 1u);
@@ -231,6 +261,11 @@ int main(int argc, char **argv) {
         show(nm, K, product2(K, a));
         std::snprintf(nm, sizeof nm, "product %d x %d, K=2", a, a);
         show(nm, 2, product2(2, a));
+    }
+    for (int a : {4, 8, 16, 32}) {
+        char nm[40];
+        std::snprintf(nm, sizeof nm, "balanced fibers %d", a);
+        show(nm, 2, balancedFibers(a));
     }
     for (int t : {2, 4, 8, 16, 32, 64})
         for (int d : {0, 2, 4, 6}) {
