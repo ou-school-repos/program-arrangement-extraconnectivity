@@ -207,7 +207,8 @@ int main(int argc, char **argv) {
     }
     if (mode3 == "delta") {
         // delta vs |P|-max a_s (known lower bound) and vs overlap R-|P|.
-        ll minGap = 1LL << 40, maxOvAtZero = -1, rows = 0, zeroDelta = 0;
+        ll minLam = 1LL << 40, minGap = 1LL << 40, maxOvAtZero = -1, rows = 0,
+           zeroDelta = 0;
         double maxOvPerD = 0;
         for (int it = 0; it < iters; ++it) {
             std::set<W> S;
@@ -236,6 +237,12 @@ int main(int argc, char **argv) {
                             sig2(static_cast<ll>(kv.second.size()));
                     mx = std::max(mx, static_cast<ll>(kv.second.size()));
                 }
+                const ll sumSig = std::accumulate(
+                    Q.begin(), Q.end(), 0LL, [](ll acc, const auto &kv) {
+                        return acc + sig2(static_cast<ll>(kv.second.size()));
+                    });
+                const ll lam = mx + sumSig - sigma(3, R);
+                minLam = std::min(minLam, D - sumD - lam);
                 const ll delta = D - sumD, ov = R - static_cast<ll>(P.size());
                 ++rows;
                 minGap =
@@ -250,6 +257,9 @@ int main(int argc, char **argv) {
                                                 static_cast<double>(delta));
             }
         }
+        printf("min(delta - lambda) = %lld (lambda = max a + sum sigma2(a_s) - "
+               "sigma3(R)); ",
+               minLam);
         printf("rows %lld; min(delta-(|P|-max a)) = %lld (must be >=0); rows "
                "with delta=0: %lld, max overlap there %lld; max overlap/delta "
                "(delta>0) %.2f\n",
