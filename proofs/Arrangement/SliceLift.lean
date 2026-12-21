@@ -84,4 +84,6 @@ lemma mem_liftSlice_image_iff {m k : ℕ} (s : Fin (m + 1))
     · rw [← hx]; exact projLast_avoids_lastSym x
     · exact liftSlice_removeWord_projLast s x hx
 
+end
+
 end Arrangement.Cascade
