@@ -48,3 +48,27 @@ next charging argument should use these fiber boundaries (or edgewise
 differences `T_y △ T_z`) rather than `|T_y| deg_P(y)`. This rectangle is a
 stress test: a valid bound must vanish when all `T_y` are identical, regardless
 of the degree of `P`.
+
+## Edge variation survives the rectangle stress test
+
+For an edge `yz` of the projection graph `G[P]`, define
+`v(yz)=|T_y △ T_z|` and `V_q=Σ_{yz∈E(G[P])}v(yz)`. Counting a boundary
+vertex-symbol pair by an incident crossing edge gives the elementary
+comparison `L_q ≤ V_q`. Unlike `W`, this statistic vanishes on the balanced
+rectangle because each edge has `T_y=T_z`.
+
+I added `src/lq_variation_probe.cpp` to evaluate `V_q` on rectangle products,
+line-times-cube, cube-plus-star, and random mixtures. On the tested structured
+sets, `V_q/(R log₂(2R)+Δ²)` stayed below `0.12`; the rectangle cases had
+`V_q=0`, including the `K=2`, `Δ=0` stress test. This is a probe, not a
+universal bound. It suggests the next conjecture should be stated directly in
+terms of fiber variation, for example
+
+```text
+V_q ≤ C (R log₂(2R) + Δ²)
+```
+
+with `C` independent of `K`. The algebraic reduction is now `L_q≤V_q` plus
+this variation estimate; the remaining hard step is controlling the total
+crossing-edge variation of the symbol fibers from the global projection
+defect.
