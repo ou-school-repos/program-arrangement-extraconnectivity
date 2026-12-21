@@ -620,6 +620,11 @@ of Theorem H in Lean is only the bookkeeping that ties these to `ArrVertex`,
 `sigma_3` and the deficit identity sum_c delta^(c) = E + sum sigma_2 - 2
 sigma_3.
 
+**Done:** `proofs/Arrangement/K3TheoremH.lean` ties these to `ArrVertex n 3`,
+`sigma` and `unique_roots`. It proves `sigma2_sq_ge` (sigma_2(a)^2 at least 4a),
+`slice_sigma2_sum_ge` (the slice form, at least 6 R^(2/3)) and `theorem_H` (the
+deficit form), with no `sorry`. So Theorem H for K = 3 is fully in Lean.
+
 ## Route 13, continued: routes 2 and 3 for rigid R <= 128
 
 **Proposition E0 (by hand, every R >= 3).** If S is rigid, all coordinates case
