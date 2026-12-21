@@ -209,9 +209,8 @@ static void fitRows(const std::set<W> &S, int K, Fit &f) {
             if (den[c] <= 0)
                 ++f.viol[c];
             else
-                f.mx[c] = std::max(
-                    f.mx[c], static_cast<double>(Llight) /
-                                 static_cast<double>(den[c]));
+                f.mx[c] = std::max(f.mx[c], static_cast<double>(Llight) /
+                                                static_cast<double>(den[c]));
         }
     }
 }
@@ -249,12 +248,14 @@ int main(int argc, char **argv) {
                 const int sz = 1 + static_cast<int>(rng() % 4);
                 W base(static_cast<std::size_t>(K - 1));
                 for (std::size_t j = 0; j < base.size(); ++j)
-                    base[j] = static_cast<int>(rng() % static_cast<unsigned>(side[j]));
+                    base[j] = static_cast<int>(rng() %
+                                               static_cast<unsigned>(side[j]));
                 for (int i = 0; i < sz; ++i) {
                     W y = base;
                     // spread along one random axis (a line) or random point
                     const std::size_t ax = rng() % y.size();
-                    y[ax] = static_cast<int>(rng() % static_cast<unsigned>(side[ax]));
+                    y[ax] = static_cast<int>(rng() %
+                                             static_cast<unsigned>(side[ax]));
                     emit(y, s);
                 }
             }
@@ -270,7 +271,8 @@ int main(int argc, char **argv) {
                 wLastS = S;
             }
         }
-        printf("cube K=%d: worst best-coord C' %.3f (|S|=%zu), worst heavy-coord C' %.3f (|S|=%zu)\n",
+        printf("cube K=%d: worst best-coord C' %.3f (|S|=%zu), worst "
+               "heavy-coord C' %.3f (|S|=%zu)\n",
                K, wBest, wBestS.size(), wLast, wLastS.size());
         return 0;
     }
@@ -326,8 +328,14 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        printf("fitclimb K=%d sym=%d: max L_light/(drop+d+d*D0) = %.3f, |S|=%zu\n",
-               K, sym, best, bestS.size());
+        printf(
+            "fitclimb K=%d sym=%d: max L_light/(drop+d+d*D0) = %.3f, |S|=%zu\n",
+            K, sym, best, bestS.size());
+        for (const W &w : bestS) {
+            for (int c : w)
+                printf("%d ", c);
+            printf("\n");
+        }
         return 0;
     }
     if (argc > 5 && std::string(argv[5]) == "fit") {
@@ -346,7 +354,8 @@ int main(int argc, char **argv) {
             if (S.size() >= 3)
                 fitRows(S, K, f);
         }
-        printf("fit K=%d: %lld case-B rows. max L_light/den (violations when den<=0):\n",
+        printf("fit K=%d: %lld case-B rows. max L_light/den (violations when "
+               "den<=0):\n",
                K, f.rows);
         const char *nm[5] = {"drop", "drop+d", "drop+d+d*D0", "drop+d^2+d*D0",
                              "drop+d^2+d*D0+D0^2"};
@@ -356,7 +365,8 @@ int main(int argc, char **argv) {
     }
     if (argc > 5 && std::string(argv[5]) == "climb") {
         // Hill-climb the best-coordinate C' restricted to sets with NO case-A
-        // coordinate (every coordinate has a slice > 2^(d-1)). Seeded by a star.
+        // coordinate (every coordinate has a slice > 2^(d-1)). Seeded by a
+        // star.
         auto rw = [&] {
             W w(static_cast<std::size_t>(K), 0);
             const int ch = 1 + static_cast<int>(rng() % 2);
@@ -404,8 +414,9 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        printf("climb K=%d sym=%d: best no-case-A best-coord C' = %.3f, |S|=%zu\n",
-               K, sym, best, bestS.size());
+        printf(
+            "climb K=%d sym=%d: best no-case-A best-coord C' = %.3f, |S|=%zu\n",
+            K, sym, best, bestS.size());
         for (const W &w : bestS) {
             for (int c : w)
                 printf("%d ", c);
@@ -463,7 +474,8 @@ int main(int argc, char **argv) {
            nNoA);
     printf("worst best-coord C' overall %.3f | A-coord %.3f | no-A %.3f\n",
            worst, worstA, worstNoA);
-    printf("heavy bound L_heavy<=|P|-a0 violations %d; max Llight/droplight %.3f\n",
+    printf("heavy bound L_heavy<=|P|-a0 violations %d; max Llight/droplight "
+           "%.3f\n",
            badHeavy, lr);
     printf("worst no-A set size %zu\n", wS.size());
     return 0;
