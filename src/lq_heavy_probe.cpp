@@ -218,6 +218,65 @@ int main(int argc, char **argv) {
                K, wBest, wBestS.size(), wLast, wLastS.size());
         return 0;
     }
+    if (argc > 5 && std::string(argv[5]) == "climb") {
+        // Hill-climb the best-coordinate C' restricted to sets with NO case-A
+        // coordinate (every coordinate has a slice > 2^(d-1)). Seeded by a star.
+        auto rw = [&] {
+            W w(static_cast<std::size_t>(K), 0);
+            const int ch = 1 + static_cast<int>(rng() % 2);
+            for (int c = 0; c < ch; ++c)
+                w[rng() % static_cast<unsigned>(K)] =
+                    static_cast<int>(rng() % static_cast<unsigned>(sym));
+            return w;
+        };
+        std::set<W> S;
+        S.insert(W(static_cast<std::size_t>(K), 0));
+        for (int j = 0; j < K; ++j)
+            for (int s = 1; s <= 2; ++s) {
+                W w(static_cast<std::size_t>(K), 0);
+                w[static_cast<std::size_t>(j)] = s;
+                S.insert(w);
+            }
+        double cur = -1, best = -1;
+        std::set<W> bestS;
+        for (int it = 0; it < iters; ++it) {
+            auto T = S;
+            const unsigned r = rng() % 3;
+            auto at = [&] {
+                return std::next(T.begin(),
+                                 static_cast<long>(rng() % T.size()));
+            };
+            if (r == 0 || T.size() < 4)
+                T.insert(rw());
+            else if (r == 1)
+                T.erase(at());
+            else {
+                T.erase(at());
+                T.insert(rw());
+            }
+            if (T.size() < 3 || T.size() > 60)
+                continue;
+            const Stat st = probe(T, K);
+            if (st.hasA)
+                continue;
+            if (st.needBest >= cur || rng() % 40 == 0) {
+                S = T;
+                cur = st.needBest;
+                if (cur > best) {
+                    best = cur;
+                    bestS = T;
+                }
+            }
+        }
+        printf("climb K=%d sym=%d: best no-case-A best-coord C' = %.3f, |S|=%zu\n",
+               K, sym, best, bestS.size());
+        for (const W &w : bestS) {
+            for (int c : w)
+                printf("%d ", c);
+            printf("\n");
+        }
+        return 0;
+    }
     double worst = 0, worstA = 0, worstNoA = 0, lr = 0;
     int nA = 0, nNoA = 0, badHeavy = 0;
     std::set<W> wS;
