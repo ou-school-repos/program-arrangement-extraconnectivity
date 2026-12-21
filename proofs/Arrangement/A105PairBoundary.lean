@@ -1,8 +1,6 @@
 import Arrangement.EdgeSmallProfile
 import Arrangement.RootedLayerShadow3
 
-set_option maxHeartbeats 10000000
-
 /-!
 # Pair boundary facts for the `A(9,4)` projection coupling
 
@@ -420,7 +418,7 @@ theorem external_neighbors_nonadjacent_pair_ge_38
             exact arr_adjacent_irrefl u (EdgeSmall.mem_nbrs.mp hwA)
           · subst w
             exact hnotadj (EdgeSmall.mem_nbrs.mp hwA)
-        exact mem_filter.mpr ⟨mem_univ _, hnotS, u, by simp [S],
+        exact mem_filter.mpr ⟨mem_univ _, hnotS, u, by simp,
           EdgeSmall.mem_nbrs.mp hwA⟩
       · have hnotS : w ∉ S := by
           intro hS
@@ -430,7 +428,7 @@ theorem external_neighbors_nonadjacent_pair_ge_38
             exact hnotadj (arr_adjacent_symm (EdgeSmall.mem_nbrs.mp hwB))
           · subst w
             exact arr_adjacent_irrefl v (EdgeSmall.mem_nbrs.mp hwB)
-        exact mem_filter.mpr ⟨mem_univ _, hnotS, v, by simp [S],
+        exact mem_filter.mpr ⟨mem_univ _, hnotS, v, by simp,
           EdgeSmall.mem_nbrs.mp hwB⟩
   have hA : A.card = 20 := by simp [A, card_nbrs]
   have hB : B.card = 20 := by simp [B, card_nbrs]
