@@ -66,6 +66,7 @@ static ll rootsum(const std::set<W> &S, int K) {
     return U;
 }
 #include <random>
+#include <string>
 static ll bdIn(const std::set<std::pair<int, int>> &P,
                const std::set<std::pair<int, int>> &Q) {
     std::set<int> rows, cols;
@@ -134,6 +135,71 @@ static Out evalSet(const std::set<W> &S) {
 int main(int argc, char **argv) {
     const int iters = argc > 1 ? atoi(argv[1]) : 4000;
     std::mt19937 rng(argc > 2 ? static_cast<unsigned>(atoi(argv[2])) : 1u);
+    const std::string mode3 = argc > 3 ? argv[3] : "";
+    if (mode3 == "fam") {
+        // line + singletons + light row-slices, R pinned to 2^k (argv[4]=k)
+        const int k = argc > 4 ? atoi(argv[4]) : 5;
+        double worst = 0;
+        for (int it = 0; it < iters; ++it) {
+            const int l = 2 + static_cast<int>(rng() % 12);
+            const int c = 1 + static_cast<int>(rng() % 6);
+            std::set<W> S;
+            for (int x = 0; x < l; ++x)
+                S.insert(W{x, 0, 0});
+            for (int j = 1; j <= c; ++j) {
+                const int m = 1 + static_cast<int>(rng() % 4);
+                const int o = static_cast<int>(rng() % l);
+                for (int i = 0; i < m && o + i < l; ++i)
+                    S.insert(W{o + i, j, 0});
+            }
+            const int s = (1 << k) - static_cast<int>(S.size());
+            if (s < 0)
+                continue;
+            for (int i = 0; i < s; ++i)
+                S.insert(W{100 + i, 0, 100 + i});
+            const Out o = evalSet(S);
+            if (o.need > worst) {
+                worst = o.need;
+                printf("k=%d l=%d c=%d s=%d best-coord c = %.3f\n", k, l, c, s,
+                       worst);
+            }
+        }
+        return 0;
+    }
+    if (mode3 == "pin") {
+        // swap-only climb at fixed size N (argv[4]) maximizing the best-coord c
+        const int N = argc > 4 ? atoi(argv[4]) : 16;
+        auto rw = [&] {
+            W w(3, 0);
+            const int ch = 1 + static_cast<int>(rng() % 2);
+            for (int k = 0; k < ch; ++k)
+                w[rng() % 3] = static_cast<int>(rng() % 12);
+            return w;
+        };
+        std::set<W> S;
+        S.insert(W(3, 0));
+        for (int i = 0; static_cast<int>(S.size()) < N; ++i) {
+            W w(3, 0);
+            w[static_cast<std::size_t>(i % 3)] = 1 + i / 3;
+            S.insert(w);
+        }
+        double cur = evalSet(S).need, best = cur;
+        for (int it = 0; it < iters; ++it) {
+            auto T = S;
+            T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+            T.insert(rw());
+            if (static_cast<int>(T.size()) != N)
+                continue;
+            const double v = evalSet(T).need;
+            if (v >= cur || rng() % 40 == 0) {
+                S = T;
+                cur = v;
+                best = std::max(best, v);
+            }
+        }
+        printf("pin N=%d: best best-coord c = %.3f\n", N, best);
+        return 0;
+    }
     double worst = 0;
     std::set<W> wS;
     for (int it = 0; it < iters; ++it) {
