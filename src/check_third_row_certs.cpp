@@ -137,7 +137,8 @@ P var(int which) {
 }
 
 bool ok(const std::vector<P> &v) {
-    return std::all_of(v.begin(), v.end(), [](const P &e) { return nonneg(e); });
+    return std::all_of(v.begin(), v.end(),
+                       [](const P &e) { return nonneg(e); });
 }
 long long hval(long long m, long long s) {
     return 2 * m * m - 4 * s * m - s * s - 3 * s - 4;
@@ -149,13 +150,15 @@ bool rounding_ok(long long m, long long t) {
     long long R = 2 * m + 2 + t, G = 2 * m * m + 4 * m + t * t + 3 * t;
     long long deg = (G + 1 + R - 1) / R, a0 = (deg + 2 + 1) / 2;
     for (long long a = std::max(a0, t + 1); a <= m; a++)
-        if (2 * (-a * a + a * m + a * t + 3 * a - m * t - 2 * m - t - 3) < 0) return false;
+        if (2 * (-a * a + a * m + a * t + 3 * a - m * t - 2 * m - t - 3) < 0)
+            return false;
     return true;
 }
 
 int main(int argc, char **argv) {
     // usage: check_third_row_certs [A B S0]  range A*m >= B*s (default 4 9 30)
-    const long long A = argc > 3 ? atoll(argv[1]) : 4, B = argc > 3 ? atoll(argv[2]) : 9;
+    const long long A = argc > 3 ? atoll(argv[1]) : 4,
+                    B = argc > 3 ? atoll(argv[2]) : 9;
     const int S0 = argc > 3 ? atoi(argv[3]) : 30;
     int bad = 0;
     P u = var(0), v = var(0), w = var(1);
@@ -177,7 +180,8 @@ int main(int argc, char **argv) {
             if (pass == 1)
                 for (long long m = std::max(4LL, lo); m < m0; m++)
                     if (hval(m, s) >= 0 && !rounding_ok(m, s))
-                        std::printf("  ROUNDING FAILS at (%lld,%lld)\n", m, s), bad++;
+                        std::printf("  ROUNDING FAILS at (%lld,%lld)\n", m, s),
+                            bad++;
         }
         P s = P(S0) + v, m = frac(1, A, B * s + w);
         bool good = ok(fn(m, s));
