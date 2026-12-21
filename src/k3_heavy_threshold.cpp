@@ -1,8 +1,9 @@
 // Threshold for the large-heavy-slice argument (K=3, case B):
-//   L_q <= t R < 2 a0^2,  delta >= a0 - sigma_3(R) >= a0 - 3 ceil((2 a0)^(1/3))^2.
-// Finds the least A such that for all a0 >= A (up to a bound), c*delta_lb^2 >= 2 a0^2
-// with delta_lb = a0 - 3*ceil((2 a0)^(1/3))^2, for c = 1,2,3,4.
-// Usage: k3_heavy_threshold [maxA]
+//   L_q <= t R < 2 a0^2,  delta >= a0 - sigma_3(R) >= a0 - 3 ceil((2
+//   a0)^(1/3))^2.
+// Finds the least A such that for all a0 >= A (up to a bound), c*delta_lb^2 >=
+// 2 a0^2 with delta_lb = a0 - 3*ceil((2 a0)^(1/3))^2, for c = 1,2,3,4. Usage:
+// k3_heavy_threshold [maxA]
 #include <cstdio>
 #include <cstdlib>
 using ll = long long;
@@ -22,7 +23,8 @@ int main(int argc, char **argv) {
             if (lb <= 0 || c * lb * lb < 2 * a * a)
                 last_bad = a;
         }
-        std::printf("c=%d: holds for all a0 > %lld (checked to %lld)\n", c, last_bad, maxA);
+        std::printf("c=%d: holds for all a0 > %lld (checked to %lld)\n", c,
+                    last_bad, maxA);
     }
     return 0;
 }

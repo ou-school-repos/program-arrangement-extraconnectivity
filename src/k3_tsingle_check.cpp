@@ -1,9 +1,10 @@
-// K=3, t singleton light slices at distinct points (symbols 1..t), heavy planar Q0.
-// Exact: delta = |P| + 2t + sigma2(a0) - sigma3(a0+t), |P| = a0 + t - o (o = #x_i in Q0).
-// Bound: L <= (t-o) + t*u0 - o + t(t-1), u0 = Delta0 + sigma2(a0); drop = t*d,
-// d = ceil(log2(a0+t)). Needed c = max((base-drop)^+/delta^2, t/(2 delta)) over
-// a0 in [2,maxA], 1<=t, case B (a0 > 2^(d-1)), 0<=o<=min(t,a0), delta>=1.
-// Also verifies delta formula and bound on random sets. Usage: k3_tsingle_check [loA maxA]
+// K=3, t singleton light slices at distinct points (symbols 1..t), heavy planar
+// Q0. Exact: delta = |P| + 2t + sigma2(a0) - sigma3(a0+t), |P| = a0 + t - o (o
+// = #x_i in Q0). Bound: L <= (t-o) + t*u0 - o + t(t-1), u0 = Delta0 +
+// sigma2(a0); drop = t*d, d = ceil(log2(a0+t)). Needed c =
+// max((base-drop)^+/delta^2, t/(2 delta)) over a0 in [2,maxA], 1<=t, case B (a0
+// > 2^(d-1)), 0<=o<=min(t,a0), delta>=1. Also verifies delta formula and bound
+// on random sets. Usage: k3_tsingle_check [loA maxA]
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -72,10 +73,12 @@ static void verify(int iters) {
     long badF = 0, badL = 0;
     for (int it = 0; it < iters; ++it) {
         std::set<std::pair<int, int>> Q0;
-        const int n0 = 3 + static_cast<int>(rng() % 12), m = 2 + static_cast<int>(rng() % 6);
+        const int n0 = 3 + static_cast<int>(rng() % 12),
+                  m = 2 + static_cast<int>(rng() % 6);
         auto rp = [&](int mm) {
-            return std::pair<int, int>{static_cast<int>(rng() % static_cast<unsigned>(mm)),
-                                       static_cast<int>(rng() % static_cast<unsigned>(mm))};
+            return std::pair<int, int>{
+                static_cast<int>(rng() % static_cast<unsigned>(mm)),
+                static_cast<int>(rng() % static_cast<unsigned>(mm))};
         };
         for (int i = 0; i < n0; ++i)
             Q0.insert(rp(m));
@@ -84,15 +87,21 @@ static void verify(int iters) {
         while (static_cast<int>(X.size()) < t)
             X.insert(rp(m + 1));
         std::set<W> S;
-        for (const auto &y : Q0)
-            S.insert(W{y.first, y.second, 0});
+        std::transform(Q0.begin(), Q0.end(), std::inserter(S, S.end()),
+                       [](const std::pair<int, int> &y) {
+                           return W{y.first, y.second, 0};
+                       });
         int sym = 1;
-        for (const auto &x : X)
-            S.insert(W{x.first, x.second, sym++});
+        std::transform(X.begin(), X.end(), std::inserter(S, S.end()),
+                       [&sym](const std::pair<int, int> &x) {
+                           return W{x.first, x.second, sym++};
+                       });
         const ll a0 = static_cast<ll>(Q0.size());
-        ll o = 0;
-        for (const auto &x : X)
-            o += Q0.count(x) ? 1 : 0;
+        const ll o =
+            std::accumulate(X.begin(), X.end(), 0LL,
+                            [&Q0](ll acc, const std::pair<int, int> &x) {
+                                return acc + (Q0.count(x) ? 1 : 0);
+                            });
         std::set<int> ra, cb;
         for (const auto &y : Q0) {
             ra.insert(y.first);
@@ -105,22 +114,22 @@ static void verify(int iters) {
             ++badF;
         std::set<std::pair<int, int>> Pset = Q0;
         Pset.insert(X.begin(), X.end());
-        auto share = [](const std::pair<int, int> &u, const std::pair<int, int> &v) {
+        auto share = [](const std::pair<int, int> &u,
+                        const std::pair<int, int> &v) {
             return u != v && (u.first == v.first || u.second == v.second);
         };
         ll L = 0;
         for (const auto &y : Pset)
             if (!Q0.count(y))
-                for (const auto &u : Q0)
-                    if (share(u, y)) {
-                        ++L;
-                        break;
-                    }
+                L += std::any_of(
+                    Q0.begin(), Q0.end(),
+                    [&y, &share](const auto &u) { return share(u, y); });
         for (const auto &x : X)
-            for (const auto &y : Pset)
-                if (share(x, y))
-                    ++L;
-        // (singleton slices are mutually non-overlapping; Q0 slice boundary counted above)
+            L += static_cast<ll>(std::count_if(
+                Pset.begin(), Pset.end(),
+                [&x, &share](const auto &y) { return share(x, y); }));
+        // (singleton slices are mutually non-overlapping; Q0 slice boundary
+        // counted above)
         const ll u0 = D0 + sigma(2, a0);
         if (L > (t - o) + t * u0 - o + static_cast<ll>(t) * (t - 1))
             ++badL;
@@ -148,18 +157,22 @@ int main(int argc, char **argv) {
                 continue;
             for (ll o = 0; o <= std::min(t, a); ++o) {
                 const ll P = a + t - o;
-                const ll delta = P + 2 * t + s2[static_cast<std::size_t>(a)] - s3[static_cast<std::size_t>(a + t)];
-                const ll base = (t - o) + t * s2[static_cast<std::size_t>(a)] - o + t * (t - 1);
+                const ll delta = P + 2 * t + s2[static_cast<std::size_t>(a)] -
+                                 s3[static_cast<std::size_t>(a + t)];
+                const ll base = (t - o) + t * s2[static_cast<std::size_t>(a)] -
+                                o + t * (t - 1);
                 const ll drop = t * d;
                 if (delta <= 0) {
                     if (base > drop)
                         ++zero;
                     continue;
                 }
-                const double c1 = base > drop ? static_cast<double>(base - drop) /
-                                                    static_cast<double>(delta * delta)
-                                              : 0.0;
-                const double c2 = static_cast<double>(t) / (2.0 * static_cast<double>(delta));
+                const double c1 = base > drop
+                                      ? static_cast<double>(base - drop) /
+                                            static_cast<double>(delta * delta)
+                                      : 0.0;
+                const double c2 =
+                    static_cast<double>(t) / (2.0 * static_cast<double>(delta));
                 const double c = std::max(c1, c2);
                 if (c > worstC) {
                     worstC = c;
@@ -169,7 +182,8 @@ int main(int argc, char **argv) {
                 }
             }
         }
-    std::printf("max c %.3f at a0=%lld t=%lld o=%lld; delta=0 rows needing argument: %lld\n",
+    std::printf("max c %.3f at a0=%lld t=%lld o=%lld; delta=0 rows needing "
+                "argument: %lld\n",
                 worstC, wa, wt, wo, zero);
     return 0;
 }

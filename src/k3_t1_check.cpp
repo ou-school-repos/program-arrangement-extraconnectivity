@@ -1,20 +1,21 @@
 // K=3, one singleton light slice (t=1), exact formula check.
-// S = Q0 x {0}  U  {x} x {1}.  delta = |P| + 2 + sigma2(a0) - sigma3(a0+1) exactly
-// (|P| = a0 + 1 - o, o = [x in Q0]).  Bound used: L <= 1 + sigma2(a0) + D0 (o=0),
-// L <= sigma2(a0) + D0 - 2 (o=1), drop = ceil(log2(a0+1)).  For each a0 >= 2 prints
-// delta, and the c needed with D0 = 0:  c >= (Lbound - drop)/delta^2  (delta>=1);
-// lists a0 with delta = 0.  Usage: k3_t1_check [maxA]
+// S = Q0 x {0}  U  {x} x {1}.  delta = |P| + 2 + sigma2(a0) - sigma3(a0+1)
+// exactly
+// (|P| = a0 + 1 - o, o = [x in Q0]).  Bound used: L <= 1 + sigma2(a0) + D0
+// (o=0), L <= sigma2(a0) + D0 - 2 (o=1), drop = ceil(log2(a0+1)).  For each a0
+// >= 2 prints delta, and the c needed with D0 = 0:  c >= (Lbound -
+// drop)/delta^2  (delta>=1); lists a0 with delta = 0.  Usage: k3_t1_check
+// [maxA]
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <set>
 #include <string>
 #include <vector>
-#include <cstdio>
-#include <cstdlib>
 using ll = long long;
 using W = std::vector<int>;
 static const ll CAP = 1LL << 40;
@@ -68,23 +69,28 @@ static ll rootsum(const std::set<W> &S, int K) {
     return U;
 }
 #include <random>
-// Verify the exact delta formula and the L bound on random planar Q0 plus one point.
+// Verify the exact delta formula and the L bound on random planar Q0 plus one
+// point.
 static long verify(int iters) {
     std::mt19937 rng(5);
     long bad = 0, badF = 0, badL = 0;
     for (int it = 0; it < iters; ++it) {
         std::set<std::pair<int, int>> Q0;
-        const int n0 = 2 + static_cast<int>(rng() % 14), m = 2 + static_cast<int>(rng() % 6);
+        const int n0 = 2 + static_cast<int>(rng() % 14),
+                  m = 2 + static_cast<int>(rng() % 6);
         for (int i = 0; i < n0; ++i)
             Q0.insert({static_cast<int>(rng() % static_cast<unsigned>(m)),
                        static_cast<int>(rng() % static_cast<unsigned>(m))});
         if (Q0.size() < 2)
             continue;
-        const std::pair<int, int> x{static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
-                                    static_cast<int>(rng() % static_cast<unsigned>(m + 1))};
+        const std::pair<int, int> x{
+            static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
+            static_cast<int>(rng() % static_cast<unsigned>(m + 1))};
         std::set<W> S;
-        for (const auto &y : Q0)
-            S.insert(W{y.first, y.second, 0});
+        std::transform(Q0.begin(), Q0.end(), std::inserter(S, S.end()),
+                       [](const std::pair<int, int> &y) {
+                           return W{y.first, y.second, 0};
+                       });
         S.insert(W{x.first, x.second, 1});
         const ll a0 = static_cast<ll>(Q0.size());
         const ll o = Q0.count(x) ? 1 : 0;
@@ -111,9 +117,10 @@ static long verify(int iters) {
                         adj = true;
                 L += adj;
             }
-        for (const auto &y : Q0)
-            if (y != x && (y.first == x.first || y.second == x.second))
-                ++L;
+        L += static_cast<ll>(
+            std::count_if(Q0.begin(), Q0.end(), [&x](const auto &y) {
+                return y != x && (y.first == x.first || y.second == x.second);
+            }));
         const ll Lb = o ? sigma(2, a0) + D0 - 2 : 1 + sigma(2, a0) + D0;
         if (L > Lb)
             ++badL;
@@ -122,7 +129,8 @@ static long verify(int iters) {
     return bad;
 }
 int main(int argc, char **argv) {
-    std::printf("formula/bound violations on random sets: %ld\n", verify(20000));
+    std::printf("formula/bound violations on random sets: %ld\n",
+                verify(20000));
     const ll maxA = argc > 1 ? atoll(argv[1]) : 3000;
     double worstC = 0;
     ll worstA = 0;
@@ -135,8 +143,9 @@ int main(int argc, char **argv) {
             const ll delta = P + 2 + sigma(2, a) - sigma(3, a + 1);
             const ll Lb = o ? sigma(2, a) - 2 : 1 + sigma(2, a);
             if (delta <= 0) {
-                std::printf("a0=%lld o=%d: delta=%lld Lb=%lld drop=%lld %s\n", a, o,
-                            delta, Lb, d, Lb <= d ? "ok" : "NEEDS ARGUMENT");
+                std::printf("a0=%lld o=%d: delta=%lld Lb=%lld drop=%lld %s\n",
+                            a, o, delta, Lb, d,
+                            Lb <= d ? "ok" : "NEEDS ARGUMENT");
                 continue;
             }
             const double c = Lb > d ? static_cast<double>(Lb - d) /
@@ -148,7 +157,7 @@ int main(int argc, char **argv) {
             }
         }
     }
-    std::printf("max c needed (D0=0 worst case, delta>=1): %.3f at a0=%lld\n", worstC,
-                worstA);
+    std::printf("max c needed (D0=0 worst case, delta>=1): %.3f at a0=%lld\n",
+                worstC, worstA);
     return 0;
 }

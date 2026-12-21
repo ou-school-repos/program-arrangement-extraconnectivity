@@ -101,26 +101,28 @@ int main(int argc, char **argv) {
         const ll pa = static_cast<ll>(ra.size()),
                  pb = static_cast<ll>(cb.size());
         const ll a0 = static_cast<ll>(Q0.size());
-        ll p1 = 0;
-        for (const auto &y : P)
-            p1 += Q0.count(y) ? 0 : 1;
+        const ll p1 =
+            std::accumulate(P.begin(), P.end(), 0LL,
+                            [&Q0](ll acc, const std::pair<int, int> &y) {
+                                return acc + (Q0.count(y) ? 0 : 1);
+                            });
         auto bd = [&](const std::set<std::pair<int, int>> &Q) {
             ll c = 0;
             for (const auto &y : P)
                 if (!Q.count(y))
-                    for (const auto &u : Q)
-                        if (u.first == y.first || u.second == y.second) {
-                            ++c;
-                            break;
-                        }
+                    c += std::any_of(Q.begin(), Q.end(), [&y](const auto &u) {
+                        return u.first == y.first || u.second == y.second;
+                    });
             return c;
         };
         if (bd(Q0) > p1)
             ++badB0;
         ll sumSig = sigma(2, a0);
         std::set<W> S;
-        for (const auto &y : Q0)
-            S.insert(W{y.first, y.second, 0});
+        std::transform(Q0.begin(), Q0.end(), std::inserter(S, S.end()),
+                       [](const std::pair<int, int> &y) {
+                           return W{y.first, y.second, 0};
+                       });
         int sym = 1;
         for (const auto &Ql : Ls) {
             const ll a = static_cast<ll>(Ql.size());
@@ -131,16 +133,20 @@ int main(int argc, char **argv) {
             if (bd(Ql) > bound)
                 ++badB;
             sumSig += sigma(2, a);
-            for (const auto &y : Ql)
-                S.insert(W{y.first, y.second, sym});
+            std::transform(Ql.begin(), Ql.end(), std::inserter(S, S.end()),
+                           [sym](const std::pair<int, int> &y) {
+                               return W{y.first, y.second, sym};
+                           });
             ++sym;
         }
         const ll R = static_cast<ll>(S.size());
         // light slices may repeat points across slices only via distinct
         // symbols: R counts words
-        ll sumA = a0;
-        for (const auto &Ql : Ls)
-            sumA += static_cast<ll>(Ql.size());
+        const ll sumA = std::accumulate(
+            Ls.begin(), Ls.end(), a0,
+            [](ll acc, const std::set<std::pair<int, int>> &Ql) {
+                return acc + static_cast<ll>(Ql.size());
+            });
         if (R != sumA)
             continue;
         ll sumD = static_cast<ll>(ra.size() + cb.size()) - sigma(2, a0);
@@ -156,9 +162,11 @@ int main(int argc, char **argv) {
         const ll delta = rootsum(S, 3) - sigma(3, R) - sumD;
         if (delta != static_cast<ll>(P.size()) + sumSig - sigma(3, R))
             ++badD;
-        ll mxL = 0;
-        for (const auto &Ql : Ls)
-            mxL = std::max(mxL, static_cast<ll>(Ql.size()));
+        const ll mxL = std::accumulate(
+            Ls.begin(), Ls.end(), 0LL,
+            [](ll acc, const std::set<std::pair<int, int>> &Ql) {
+                return std::max(acc, static_cast<ll>(Ql.size()));
+            });
         if (a0 >= mxL && delta < p1)
             ++badGe;
         ++n;

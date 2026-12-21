@@ -11,6 +11,7 @@
 // dlb) ). g(p) = (A + B p)/(d0+p)^2 is unimodal in p, so p in {0, t, floor/ceil
 // p*} is exact. Also verifies the identity and the L bound on random sets.
 // Usage: k3_general_light [lo hi]
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -88,8 +89,10 @@ static void verify(int iters) {
         const int n0 = 4 + static_cast<int>(rng() % 12);
         for (int i = 0; i < n0; ++i)
             Q0.insert(rp(m));
-        for (const auto &y : Q0)
-            S.insert(W{y.first, y.second, 0});
+        std::transform(Q0.begin(), Q0.end(), std::inserter(S, S.end()),
+                       [](const std::pair<int, int> &y) {
+                           return W{y.first, y.second, 0};
+                       });
         const int b = 1 + static_cast<int>(rng() % 4);
         std::set<std::pair<int, int>> Pset = Q0;
         std::vector<std::set<std::pair<int, int>>> Ls(
@@ -137,21 +140,20 @@ static void verify(int iters) {
             ll c = 0;
             for (const auto &y : Pset)
                 if (!Q.count(y))
-                    for (const auto &u : Q)
-                        if (u.first == y.first || u.second == y.second) {
-                            ++c;
-                            break;
-                        }
+                    c += std::any_of(Q.begin(), Q.end(), [&y](const auto &u) {
+                        return u.first == y.first || u.second == y.second;
+                    });
             return c;
         };
-        ll L = bd(Q0);
-        for (const auto &Ql : Ls)
-            L += bd(Ql);
+        const ll L = std::accumulate(
+            Ls.begin(), Ls.end(), bd(Q0),
+            [&bd](ll acc, const std::set<std::pair<int, int>> &Ql) {
+                return acc + bd(Ql);
+            });
         // note: light slices may overlap Q0/each other; t counts slice sizes
-        ll p1 = 0;
-        for (const auto &y : Pset)
-            if (!Q0.count(y))
-                ++p1;
+        const ll p1 = static_cast<ll>(
+            std::count_if(Pset.begin(), Pset.end(),
+                          [&Q0](const auto &y) { return !Q0.count(y); }));
         const ll U0 = static_cast<ll>(ra.size() + cb.size());
         if (L > p1 + lightN * (U0 + p1))
             ++badL;
@@ -184,7 +186,7 @@ int main(int argc, char **argv) {
             const ll d0 = a + sa + st - s3[static_cast<std::size_t>(a + t)];
             const ll A = t * sa - t, B = t + 1;
             ll cand[4] = {0, t, 0, 0};
-            const ll ps = B > 0 ? d0 - (2 * A + B - 1) / B : 0;
+            const ll ps = d0 - (2 * A + B - 1) / B;
             cand[2] = std::max(0LL, std::min(t, ps));
             cand[3] = std::max(0LL, std::min(t, ps + 1));
             for (ll p : cand) {
