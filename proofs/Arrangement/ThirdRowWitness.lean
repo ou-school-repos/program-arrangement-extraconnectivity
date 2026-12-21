@@ -114,7 +114,7 @@ lemma inner2_iota (m k : ℕ) (hk : 2 ≤ k) (S : Finset (ArrVertex (m + 2) 2)) 
 
 open Arrangement.ThirdRowWindow in
 /-- The `k = 2` extremal set: two full rows and `s` cells. -/
-lemma base_set (m s n : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hnm : n = m + 2) :
+lemma base_set (m s n : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hnm : n = m + 2) :
     ∃ S : Finset (ArrVertex n 2), S.card = 2 * m + 2 + s ∧
       ((edgeBdry S).card : ℤ) = W m s 2 ∧
       (∀ x ∈ S, ∀ y ∈ S,
@@ -199,7 +199,7 @@ lemma exit_fiber (m k : ℕ) (hm : 1 ≤ m) (hk : 3 ≤ k) (x : ArrVertex (k + m
   exact hs p (Fin.ext (h2.trans h1.symm))
 
 open Arrangement.ThirdRowWindow in
-theorem witness_ge3 (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hk : 3 ≤ k) :
+theorem witness_ge3 (m s k : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hk : 3 ≤ k) :
     ∃ S : Finset (ArrVertex (k + m) k), S.card = 2 * m + 2 + s ∧
       ((edgeBdry S).card : ℤ) = W m s k ∧
       (∀ x ∈ S, ∀ y ∈ S,

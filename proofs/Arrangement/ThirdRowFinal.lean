@@ -4,7 +4,7 @@ import Arrangement.ThirdRowWitness
 /-!
 # `λ_(2m+1+s)(A(k+m,k)) = W_s(k)`
 
-For `m ≥ 4`, `1 ≤ s ≤ m - 3`, `k ≥ 2`: the least edge cut leaving every component of
+For `m ≥ 4`, `0 ≤ s ≤ m - 3`, `k ≥ 2`: the least edge cut leaving every component of
 `A(k+m,k) - F` with at least `2m+1+s` ... words has exactly `W_s(k)` edges.
 -/
 
@@ -16,7 +16,7 @@ open Finset Relation Arrangement Arrangement.EdgeConnectivity Arrangement.ThirdR
   Arrangement.ThirdRowMain Arrangement.ThirdRowWitness
 open scoped Classical
 
-theorem third_row_extra_edge_connectivity (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s)
+theorem third_row_extra_edge_connectivity (m s k : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s)
     (hsm : s + 3 ≤ m) (hk : 2 ≤ k) :
     IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
         IsExtraEdgeCut (2 * m + 1 + s) F ∧ F.card = c} (W m s k).toNat := by
@@ -54,5 +54,20 @@ theorem third_row_extra_edge_connectivity (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 �
       refine ⟨S, by omega, by omega, hin, fun x hx => ?_⟩
       obtain ⟨T, h1, h2, h3⟩ := hout x hx
       exact ⟨T, by omega, h2, h3⟩
+
+/-- `λ_(2m+1)(A(k+m,k)) = twoLinesValue k m`: the `s = 0` instance of the third-row
+theorem, i.e. the first two-parallel-lines value. -/
+theorem two_lines_value_final (m k : ℕ) (hm : 4 ≤ m) (hk : 2 ≤ k) :
+    IsLeast {c : ℕ | ∃ F : Finset (Sym2 (ArrVertex (k + m) k)),
+        IsExtraEdgeCut (2 * m + 1) F ∧ F.card = c} (twoLinesValue k m) := by
+  have hW : W m 0 k = ((twoLinesValue k m : ℕ) : ℤ) := by
+    unfold W twoLinesValue
+    push_cast [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_sub (by omega : 4 ≤ 2 * k),
+      Nat.cast_sub (by omega : 4 ≤ k * 2)]
+    ring
+  have h := third_row_extra_edge_connectivity m 0 k hm (by omega) (by omega) hk
+  rw [Nat.add_zero] at h
+  rw [hW] at h
+  simpa using h
 
 end Arrangement.ThirdRowFinal

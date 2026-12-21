@@ -38,7 +38,7 @@ lemma GZ_p3 (m x : ℤ) (h : 2 * m + 2 ≤ x) :
   unfold GZ; split_ifs <;> first | rfl | (exfalso; omega)
 
 /-- Base of the slope split, `R = R_s + 1`: `G(u) + G(v) + 2v ≤ G(R_s) + 3m`, `u + v = R_s + 1`. -/
-lemma slope_base (m s u v : ℤ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+lemma slope_base (m s u v : ℤ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m)
     (huv : u + v = 2 * m + 3 + s) (hu : 3 * m + 5 ≤ 4 * u) (hv : 1 ≤ v) :
     GZ m u + GZ m v + 2 * v ≤ GZ m (2 * m + 2 + s) + 3 * m := by
   have hT := GZ_p3 m (2 * m + 2 + s) (by omega)
@@ -51,12 +51,12 @@ lemma slope_base (m s u v : ℤ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ 
       nlinarith [mul_nonneg (show (0 : ℤ) ≤ 4 * u - 3 * m - 5 by omega) (show (0 : ℤ) ≤ m + 1 - u by omega),
         mul_nonneg (show (0 : ℤ) ≤ u - s - 2 by omega) (show (0 : ℤ) ≤ m + 1 - u by omega),
         mul_nonneg (show (0 : ℤ) ≤ m - s - 3 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
-        mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
+        mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
     · rw [GZ_p3 m v (by omega)]
       obtain rfl : v = 2 * m + 3 + s - u := by omega
       nlinarith [mul_nonneg (show (0 : ℤ) ≤ 4 * u - 3 * m - 5 by omega) (show (0 : ℤ) ≤ s + 1 - u by omega),
         mul_nonneg (show (0 : ℤ) ≤ m - s - 3 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
-        mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
+        mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega),
         mul_nonneg (show (0 : ℤ) ≤ s + 1 - u by omega) (show (0 : ℤ) ≤ m - s - 3 by omega)]
   · rcases le_or_gt u (2 * m + 1) with h2 | h2
     · rw [GZ_p2 m u (by omega) h2]
@@ -65,18 +65,18 @@ lemma slope_base (m s u v : ℤ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ 
         obtain rfl : v = 2 * m + 3 + s - u := by omega
         nlinarith [mul_nonneg (show (0 : ℤ) ≤ u - m - 2 by omega) (show (0 : ℤ) ≤ 2 * m + 1 - u by omega),
           mul_nonneg (show (0 : ℤ) ≤ m - s - 3 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
-          mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
+          mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega),
           mul_nonneg (show (0 : ℤ) ≤ u - m - 2 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega)]
       · rw [GZ_p2 m v (by omega) (by omega)]
         obtain rfl : v = 2 * m + 3 + s - u := by omega
         nlinarith [mul_nonneg (show (0 : ℤ) ≤ u - m - 2 by omega) (show (0 : ℤ) ≤ m + 1 + s - u by omega),
           mul_nonneg (show (0 : ℤ) ≤ m - s - 3 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
-          mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
+          mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
     · rw [GZ_p3 m u (by omega), GZ_p1 m v (by omega) (by omega)]
       obtain rfl : v = 2 * m + 3 + s - u := by omega
       nlinarith [mul_nonneg (show (0 : ℤ) ≤ u - 2 * m - 2 by omega) (show (0 : ℤ) ≤ 2 * m + 2 + s - u by omega),
         mul_nonneg (show (0 : ℤ) ≤ m - s - 3 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
-        mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
+        mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
 
 lemma FZ_le (m s x : ℤ) (h : x ≤ 2 * m + 2 + s) : FZ m s x = GZ m x := by
   unfold FZ; simp [h]
@@ -145,7 +145,7 @@ lemma G_big_a (m a : ℤ) (hm : 4 ≤ m) (ha : 3 * m + 5 ≤ 4 * a) (ha2 : a ≤
     · nlinarith
 
 /-- Split inequality `F(a) + F(b) + 2b ≤ F(R)` for `4a ≥ 3m+5`. -/
-lemma slope_split (m s R a : ℤ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+lemma slope_split (m s R a : ℤ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m)
     (hR1 : 2 * m + 2 + s < R) (hR2 : R ≤ 6 * m) (ha : 3 * m + 5 ≤ 4 * a) (haR : a < R) :
     FZ m s a + FZ m s (R - a) + 2 * (R - a) ≤ FZ m s R := by
   have hT := GZ_p3 m (2 * m + 2 + s) (by omega)
@@ -243,7 +243,7 @@ lemma inner2_erase {n K : ℕ} (S : Finset (ArrVertex n K)) (v : ArrVertex n K) 
   simpa using h
 
 /-- **Shifted slope lemma.**  Up to `6m` words, `2e(S) ≤ F_s(|S|)`. -/
-theorem inner2_le_FZ (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
+theorem inner2_le_FZ (m s k : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) :
     ∀ R : ℕ, R ≤ 6 * m → ∀ S : Finset (ArrVertex (m + (k + 2)) (k + 2)), S.card = R →
       (inner2 S : ℤ) ≤ FZ m s R := by
   intro R
@@ -306,7 +306,7 @@ theorem inner2_le_FZ (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 �
 
 /-- **Boundary between the window and `6m`.**  For `K = k + 3 ≥ 3` and `R_s ≤ |S| ≤ 6m`,
 `|∂S| ≥ W_s(K) + (K-3) m (|S| - R_s) ≥ W_s(K)`. -/
-theorem bdry_ge_W_slope (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+theorem bdry_ge_W_slope (m s k : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m)
     (S : Finset (ArrVertex (m + (k + 1 + 2)) (k + 1 + 2)))
     (hlo : 2 * m + 2 + s ≤ S.card) (hhi : S.card ≤ 6 * m) :
     W m s (k + 3) + ((k : ℤ) * m) * (S.card - (2 * m + 2 + s)) ≤ ((edgeBdry S).card : ℤ) := by

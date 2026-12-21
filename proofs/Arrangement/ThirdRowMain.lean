@@ -3,7 +3,7 @@ import Arrangement.ThirdRowStep
 /-!
 # Third-row lower bound: the combined induction on `k`
 
-For `m ≥ 4`, `1 ≤ s ≤ m - 3`, `k ≥ 2` and `S ⊆ V(A(k+m,k))` with `2m+2+s ≤ |S|` and
+For `m ≥ 4`, `0 ≤ s ≤ m - 3`, `k ≥ 2` and `S ⊆ V(A(k+m,k))` with `2m+2+s ≤ |S|` and
 `2|S| ≤ |V|`, the edge boundary has at least `W_s(k)` edges.
 -/
 
@@ -15,7 +15,7 @@ open Finset Arrangement Arrangement.EdgeSmall Arrangement.EdgeConnectivity
   Arrangement.ThirdRowWindow Arrangement.ThirdRowStep Arrangement.ThirdRowSlope
 open scoped Classical
 
-private lemma slope_wrap (m s j n : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+private lemma slope_wrap (m s j n : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m)
     (hn : n = m + (j + 1 + 2)) (S : Finset (ArrVertex n (j + 1 + 2)))
     (hlo : 2 * m + 2 + s ≤ S.card) (hhi : S.card ≤ 6 * m) :
     W m s (j + 3) ≤ ((edgeBdry S).card : ℤ) := by
@@ -26,7 +26,7 @@ private lemma slope_wrap (m s j n : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s 
                                    linarith)
   linarith
 
-private lemma small_wrap (m s k' n' : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+private lemma small_wrap (m s k' n' : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m)
     (hk' : 2 ≤ k') (hn : n' = m + k') (S : Finset (ArrVertex (n' + 1) (k' + 1)))
     (hR : 6 * m ≤ S.card)
     (hsmall : ∀ (p : Fin (k' + 1)) (s' : Fin (n' + 1)),
@@ -35,7 +35,7 @@ private lemma small_wrap (m s k' n' : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : 
   subst hn
   exact all_small_third m s k' hm hs hsm hk' S hR hsmall
 
-theorem third_window_all (m s : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (k : ℕ)
+theorem third_window_all (m s : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (k : ℕ)
     (hk : 2 ≤ k) :
     ∀ n, n = k + m → ∀ S : Finset (ArrVertex n k), 2 * m + 2 + s ≤ S.card →
       2 * S.card ≤ n.descFactorial k → W m s k ≤ ((edgeBdry S).card : ℤ) := by

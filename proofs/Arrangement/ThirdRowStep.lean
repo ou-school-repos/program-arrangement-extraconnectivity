@@ -29,54 +29,54 @@ lemma slice_bdry_three {m s k' n : ℕ} (hm : 4 ≤ m) (hsm : s + 3 ≤ m) (hk' 
 
 section Arith
 
-private lemma facts (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
-    (4 : ℤ) ≤ m ∧ (1 : ℤ) ≤ s ∧ (s : ℤ) + 3 ≤ m ∧ (0 : ℤ) ≤ j := by
+private lemma facts (m s j : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) :
+    (4 : ℤ) ≤ m ∧ (0 : ℤ) ≤ s ∧ (s : ℤ) + 3 ≤ m ∧ (0 : ℤ) ≤ j := by
   refine ⟨by exact_mod_cast hm, by exact_mod_cast hs, by exact_mod_cast hsm, by positivity⟩
 
-lemma ar1 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
+lemma ar1 (m s j : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) :
     (m : ℤ) * (2 * m + 2 + s) ≤ 2 * W m s (j + 2) := by
   obtain ⟨h1, h2, h3, hj⟩ := facts m s j hm hs hsm
   unfold W; push_cast
   nlinarith [mul_nonneg hj (show (0 : ℤ) ≤ m * (2 * m + 2 + s) by nlinarith),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
     mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
 
-lemma ar2 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hj1 : 1 ≤ j) :
+lemma ar2 (m s j : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hj1 : 1 ≤ j) :
     (m : ℤ) * (2 * m + 2 + s) ≤ W m s (j + 2) := by
   obtain ⟨h1, h2, h3, hj⟩ := facts m s j hm hs hsm
   have hj' : (1 : ℤ) ≤ j := by exact_mod_cast hj1
   unfold W; push_cast
   nlinarith [mul_nonneg (show (0 : ℤ) ≤ j - 1 by omega) (show (0 : ℤ) ≤ m * (2 * m + 2 + s) by nlinarith),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
     mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
 
-lemma ar3 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
+lemma ar3 (m s j : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) :
     (2 * m + 2 + s : ℤ) ≤ W m s (j + 2) := by
   obtain ⟨h1, h2, h3, hj⟩ := facts m s j hm hs hsm
   unfold W; push_cast
   nlinarith [mul_nonneg hj (show (0 : ℤ) ≤ m * (2 * m + 2 + s) by nlinarith),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
     mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega),
     mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
 
-lemma ar4 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
+lemma ar4 (m s j : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) :
     (m : ℤ) * (2 * m + 2 + s) ≤ W m s (j + 2) + m * (m + 1) := by
   obtain ⟨h1, h2, h3, hj⟩ := facts m s j hm hs hsm
   unfold W; push_cast
   nlinarith [mul_nonneg hj (show (0 : ℤ) ≤ m * (2 * m + 2 + s) by nlinarith),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
     mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-    mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
+    mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
 
-lemma ar5 (m s : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
+lemma ar5 (m s : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) :
     (m : ℤ) * (2 * m + 2 + s) ≤ 3 * ((m + 1) * m) := by
   obtain ⟨h1, h2, h3, hj⟩ := facts m s 0 hm hs hsm
   nlinarith
 
-lemma ar6 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (N : ℕ)
+lemma ar6 (m s j : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (N : ℕ)
     (hN : (m + j + 2) * ((m + 1) * (j + 1)) ≤ N) :
     W m s (j + 2) + m * (2 * m + 2 + s) + ((m : ℤ) - 3) * (2 * m + 1 + s) ≤ m * (N : ℤ) := by
   obtain ⟨h1, h2, h3, hj⟩ := facts m s j hm hs hsm
@@ -87,19 +87,19 @@ lemma ar6 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (N : �
   rcases Nat.eq_zero_or_pos j with h0 | hpos
   · subst h0
     push_cast at hmN ⊢
-    nlinarith [mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+    nlinarith [mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
       mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-      mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
+      mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega),
       mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
   · have hj1 : (1 : ℤ) ≤ j := by exact_mod_cast hpos
     nlinarith [mul_nonneg (show (0 : ℤ) ≤ j - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
       mul_nonneg (show (0 : ℤ) ≤ j - 1 by omega) (show (0 : ℤ) ≤ m * m by nlinarith),
       mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-      mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+      mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
       mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - 4 by omega),
       mul_nonneg hj (show (0 : ℤ) ≤ m * m by nlinarith)]
 
-lemma ar7 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (F : ℕ)
+lemma ar7 (m s j : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (F : ℕ)
     (hF : (m + 1) * m * (j + 1) ≤ F) :
     W m s (j + 2) + m * (2 * m + 2 + s) ≤ 6 * (F : ℤ) := by
   obtain ⟨h1, h2, h3, hj⟩ := facts m s j hm hs hsm
@@ -108,17 +108,17 @@ lemma ar7 (m s j : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (F : �
   rcases Nat.eq_zero_or_pos j with h0 | hpos
   · subst h0
     push_cast at hF' ⊢
-    nlinarith [mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-      mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
+    nlinarith [mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+      mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
   · have hj1 : (1 : ℤ) ≤ j := by exact_mod_cast hpos
     nlinarith [mul_nonneg (show (0 : ℤ) ≤ j - 1 by omega) (show (0 : ℤ) ≤ m * m by nlinarith),
       mul_nonneg (show (0 : ℤ) ≤ j - 1 by omega) (show (0 : ℤ) ≤ m by omega),
       mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
-      mul_nonneg (show (0 : ℤ) ≤ s - 1 by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
+      mul_nonneg (show (0 : ℤ) ≤ s by omega) (show (0 : ℤ) ≤ m - s - 3 by omega),
       mul_nonneg hj (show (0 : ℤ) ≤ m * m by nlinarith),
       mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m - 4 by omega)]
 
-lemma ar8 (m s X N : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hN : N = (m + 2) * (m + 1))
+lemma ar8 (m s X N : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hN : N = (m + 2) * (m + 1))
     (h1 : (m + 1) * (N - (2 * m + 1 + s)) + 2 * (2 * m + 2 + s) ≤ X)
     (h2 : 2 * X ≤ (m + 3) * N) : False := by
   have hle : 2 * m + 1 + s ≤ N := by subst hN; nlinarith
@@ -199,7 +199,7 @@ private lemma desc_three_p (a k : ℕ) (hk : 3 ≤ k) :
 
 set_option maxHeartbeats 4000000 in
 /-- The induction step when some first-coordinate slice has more than `2m+1+s` words. -/
-theorem third_window_step (m s k' : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+theorem third_window_step (m s k' : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m)
     (hk' : 2 ≤ k')
     (ih : ∀ T : Finset (ArrVertex (k' + m) k'), 2 * m + 2 + s ≤ T.card →
       2 * T.card ≤ (k' + m).descFactorial k' → W m s k' ≤ ((edgeBdry T).card : ℤ))

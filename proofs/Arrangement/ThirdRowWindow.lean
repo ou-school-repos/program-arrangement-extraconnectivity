@@ -44,7 +44,7 @@ theorem bdry_ge_W (m k t : ℕ) (hm : 4 ≤ m) (ht : 1 ≤ t) (htm : t + 3 ≤ m
 
 /-- Core inequality for the `k = 2` base: row-filling value `q m (m+2-q) + t (2m+3-2q-t) -
 2 min(t, m+1-q)` is at least `W_s(2)`. -/
-lemma k2_core (m s q t : ℤ) (hm : 4 ≤ m) (_hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hq : 2 ≤ q)
+lemma k2_core (m s q t : ℤ) (hm : 4 ≤ m) (_hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hq : 2 ≤ q)
     (hq2 : 2 * q ≤ m + 2) (ht0 : 0 ≤ t) (htm : t ≤ m) (hst : q = 2 → s ≤ t) :
     (2 * m + 2 + s) * 2 * m - (2 * m ^ 2 + 4 * m + s ^ 2 + 3 * s) ≤
       q * m * (m + 2 - q) + t * (2 * m + 3 - 2 * q - t) - 2 * min t (m + 1 - q) := by
@@ -76,8 +76,8 @@ lemma k2_core (m s q t : ℤ) (hm : 4 ≤ m) (_hs : 1 ≤ s) (hsm : s + 3 ≤ m)
     linarith
 
 /-- **`k = 2` base.**  Sets of at least `2m+2+s` words (at most half the graph) in `A(m+2, 2)`
-have boundary at least `W_s(2)`, for `1 ≤ s ≤ m-3`. -/
-theorem window_two_third (m s : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+have boundary at least `W_s(2)`, for `0 ≤ s ≤ m-3`. -/
+theorem window_two_third (m s : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m)
     (S : Finset (ArrVertex (2 + m) 2)) (hlo : 2 * m + 2 + s ≤ S.card)
     (hhalf : 2 * S.card ≤ (2 + m) * (m + 1)) :
     W m s 2 ≤ ((edgeBdry S).card : ℤ) := by
@@ -131,7 +131,7 @@ theorem window_two_third (m s : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 
   linarith
 
 /-- Arithmetic of the all-slices-small case: `R ≥ 6m` words, `k ≥ 3`. -/
-lemma all_small_arith (m s k R : ℤ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hk : 3 ≤ k)
+lemma all_small_arith (m s k R : ℤ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hk : 3 ≤ k)
     (hR : 6 * m ≤ R) :
     (k - 1) * ((2 * m + 2 + s) * k * m - (2 * m ^ 2 + 4 * m + s ^ 2 + 3 * s)) ≤
       k * ((k - 2) * m * R - R) := by
@@ -176,7 +176,7 @@ lemma slice_bdry_ge (m k' : ℕ) (hm : 4 ≤ m) (hk' : 2 ≤ k')
   nlinarith
 
 /-- **All slices small.**  `6m ≤ |S|` and every slice at most `2m+1+s` words. -/
-theorem all_small_third (m s k' : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hk' : 2 ≤ k')
+theorem all_small_third (m s k' : ℕ) (hm : 4 ≤ m) (hs : 0 ≤ s) (hsm : s + 3 ≤ m) (hk' : 2 ≤ k')
     (S : Finset (ArrVertex (m + k' + 1) (k' + 1))) (hR : 6 * m ≤ S.card)
     (hsmall : ∀ (p : Fin (k' + 1)) (s' : Fin (m + k' + 1)),
       (sliceAt0 (front p S) s').card ≤ 2 * m + 1 + s) :
