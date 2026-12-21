@@ -277,13 +277,22 @@ int main(int argc, char **argv) {
         std::snprintf(nm, sizeof nm, "hybrid3 a=%d", a);
         show(nm, 3, S);
     }
-    // R disjoint words (2i, 2i+1) in K = 2: every pair is a boundary pair, L_q = R(R-1)
+    // R disjoint words (2i, 2i+1) in K = 2: every pair is a boundary pair, L_q
+    // = R(R-1)
     for (int R : {2, 3, 5, 7, 8, 13, 32, 100}) {
         std::set<W> S;
-        for (int i = 0; i < R; ++i) S.insert(W{2 * i, 2 * i + 1});
+        for (int i = 0; i < R; ++i)
+            S.insert(W{2 * i, 2 * i + 1});
         char nm[40];
         std::snprintf(nm, sizeof nm, "disjoint pairs R=%d", R);
         show(nm, 2, S);
+    }
+    {   // slice profile (5,1,1) over |P| = 6 (found by k2_base_arith): C' = 10/9 > 1
+        std::set<W> S;
+        for (int y = 1; y <= 5; ++y) S.insert(W{y, 100});
+        S.insert(W{6, 101});
+        S.insert(W{1, 102});
+        show("profile (5,1,1) over P=6", 2, S);
     }
     for (int trial = 0; trial < 6; ++trial) {
         const int a = 5 + static_cast<int>(rng() % 10),
