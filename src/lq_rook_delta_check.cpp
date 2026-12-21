@@ -1874,9 +1874,9 @@ int main(int argc, char **argv) {
                     pc.insert({w[static_cast<std::size_t>((c + 1) % 3)],
                                w[static_cast<std::size_t>((c + 2) % 3)]});
                 }
-                ll ss = 0;
-                for (const auto &kv : cnt)
-                    ss += sig2(kv.second);
+                const ll ss = std::accumulate(
+                    cnt.begin(), cnt.end(), 0LL,
+                    [](ll acc, const auto &kv) { return acc + sig2(kv.second); });
                 sd += static_cast<ll>(pc.size()) + ss - sigma(3, R);
             }
             Eout = E;
