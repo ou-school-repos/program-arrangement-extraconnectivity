@@ -869,3 +869,69 @@ $2(m+j+1)(m+1)m\ge Y(j+3)$.
 \noindent
 Lemma~\ref{lem:slope} is machine-checked as \texttt{inner2\_slope\_3m}. Computer checks agree with Theorem~\ref{thm:two-lines-value}: exhaustive on $A(6,2)$ and annealing on $A(7,3)$, $A(8,3)$, $A(7,2)$ give $\lambda_{2m+1}=Y(k)$ ($32$, $72$, $110$, $50$), with no smaller cut found. Theorem~\ref{thm:unified-post-clique} is machine-checked for all $m\ge4$, $1\le r\le m$ and $k\ge2$, as
 \texttt{param\_extra\_edge\_connectivity}; Theorem~\ref{thm:two-lines-value} is a hand proof.
+
+\subsection*{The third row: two lines and $s$ more words}
+
+Put $D=2m+2+s$, $T_0=2m^2+4m+s^2+3s$, $h=2m+1+s$ and
+$W_s(k)=Dkm-T_0=Y(k)+skm-s(s+3)$.
+
+\begin{theorem}\label{thm:third-row}
+Let $m\ge4$, $1\le s\le 2m/5$, $(m,s)\ne(5,2)$ and $k\ge2$. Then
+$\lambda_{2m+1+s}(A(k+m,k))=W_s(k)$.
+\end{theorem}
+
+\noindent
+This is a hand proof; the finite inequalities in it were checked by exact-integer C++
+sweeps (\texttt{check\_third\_row}, \texttt{check\_third\_row\_slope},
+\texttt{check\_third\_row\_induction}), and no Lean proof exists. The restriction on $s$
+is necessary at $k=2$: three full rows give $3m(m-1)$, which is less than $W_s(2)$ by
+$(m-s)(m-s-3)$ once $s\ge m-2$.
+
+\begin{proof}[Proof sketch with all case values]
+\emph{Witness.} Two parallel full lines (joined by $m$ edges) plus $s$ words of a third
+parallel line, each in one of the $m-1$ columns common to all three lines. The $i$-th
+extra word has $2+(i-1)$ neighbors in $S$, so $2e=2m(m+2)+\sum_{i\le s}2(i+1)=T_0$. Both
+sides are connected because $|S|<km=\kappa$.
+
+\emph{Profile lemma.} If $|S|=2m+2+t$, $1\le t\le s$, then $2e(S)\le T(t)=2m^2+4m+t^2+3t$.
+Induct on $|S|$ with $G=P$ below $2m+2$. If $2e(S)>G(R)$, a word of degree at least
+$\lceil(G(R)+1)/R\rceil$ forces a largest slice $A$, $a=|A|$, with $2a-2$ at least that
+degree; the hypothesis $2m^2-4tm-t^2-3t-4\ge0$ gives $a\ge t+1$. With $b=R-a$ and
+$e(A,B)\le b$ the deficit $G(R)-G(a)-G(b)-2b$ is: $b(2t'+2)$ for $a=2m+2+t'$; a concave
+quadratic equal to $2(m-1)$ at both ends for $m+2+t\le a\le 2m+1$; a concave quadratic
+equal to $2(t-1)$ at both ends for $m+2\le a\le m+1+t$; a concave quadratic equal to
+$2(m-t-3)$ at $a=m$ for $a\le m$, positive at the degree-forced end; and $-2$ for
+$a=m+1$. In the last case equality needs $A=K_{m+1}$, a full line, and every word of $B$
+adjacent to $A$; then $B$ lies in an $(m+1)\times(m+1)$ grid with its diagonal removed,
+whose rows and columns have at most $m$ cells. With largest line $q$ and $r=b-q$,
+$2e(B)\le\min\bigl(2(q-1)b,\;q(q-1)+2r+\min(r(r-1),2(q-1)r)\bigr)$, which is convex in
+$q$ on $[(b+1)/3,m]$ and increasing below; the endpoint $q=m$ gives
+$m^2-m+t^2+3t+2\le m(m+1)+t(t+1)-2$, and the endpoint $q=(b+1)/3$ reduces to
+$2(2m-t)(m-2t)\ge2m+2t+20$. So $2e(B)\le P(b)-2$ and the total is at most $G(R)$.
+
+\emph{Shifted slope.} With $F=G$ up to $R_s=D$ and $F(x)=G(R_s)+3m(x-R_s)$ after,
+$2e(S)\le F(|S|)$ for $|S|\le4m$: delete a word of degree at most $3m/2$, or split along a
+largest slice $a\ge(3m+5)/4$. If $a,b\ge R_s$ the slack is $3mR_s-G(R_s)-2b>0$; if one is
+below $R_s$ it is $x(x-1)\le(3m-2)x$; if both are below $R_s$ the deficit is nondecreasing in
+$R$ because $G$ increases by at most $2m+2$, so $R=R_s+1$ suffices, where it is the
+profile deficit plus $3m-2s-4\ge2$. Hence for $R_s\le R\le4m$ and $k\ge3$,
+$|\partial_ES|\ge kmR-F(R)=W_s(k)+(k-3)m(R-R_s)$.
+
+\emph{$k=2$.} By the profile of $A(m+2,2)$, $R=2(m+1)+u$ gives
+$2m^2+u(2m-u-3)$, concave in $u$ with endpoint value $3m(m-1)\ge W_s(2)$ at $u=m$; for
+three or more rows $\partial_E=qm(m+2-q)+t(2m-2q+1-t)\ge3m(m-1)$.
+
+\emph{$k\ge3$, $R>4m$.} A slice of $q$ words has at least $(k-2)mq-\mathrm{loss}(q)$ outside
+edges, where the loss is $m$, $2m$, $m+4$ at $q=2m+1,2m+2,2m+3$ and smaller after. If all
+slices have at most $h$ words, summing over coordinates gives
+$(k-1)|\partial_ES|\ge k\bigl((k-2)mR-\varepsilon\lfloor R/(2m+1)\rfloor\bigr)\ge(k-1)W_s(k)$
+for $R\ge4m$. Otherwise split into light ($q\le h$), heavy ($N'-q\le h$) and middle slices
+($b$ of them); the increment is $W_s(k)-W_s(k-1)=mD$ and the cases are those of
+Theorem~\ref{thm:two-lines-value} with $2m+1$ replaced by $h$: for $b\ge2$ one has
+$W_s(j+2)\ge mD$ ($j\ge1$) or, for $k=3$, $3W_s(2)\ge W_s(3)$, with $b=2$ closed by the
+cross estimate $(m-1)(h+1)$ or one heavy--light pair $(m+1)m$ and $|H|\le m$; for $b=1$ the
+cross estimate gives $m(h+1)=mD$, and for $k=3$ three heavy--light pairs give
+$3m(m+1)\ge mD$ (each slice in at most three pairs, paid by $mq-\mathrm{loss}\ge3q$); for
+$b=0$ one heavy slice gives $mN'-m\ge W_s(k)$, and two heavy and two light slices give two
+pairs ($k\ge4$) or six pairs in a $2\times3$ grid, $6m(m+1)\ge W_s(3)$ ($k=3$).
+\end{proof}
