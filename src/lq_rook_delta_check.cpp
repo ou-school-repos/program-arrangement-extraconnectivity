@@ -1013,11 +1013,15 @@ int main(int argc, char **argv) {
                     ++rowLen[y.first];
                     ++colLen[y.second];
                 }
-                ll ell = 0;
-                for (const auto &kv : rowLen)
-                    ell = std::max(ell, kv.second);
-                for (const auto &kv : colLen)
-                    ell = std::max(ell, kv.second);
+                const ll ell = std::max(
+                    std::accumulate(rowLen.begin(), rowLen.end(), 0LL,
+                                    [](ll acc, const auto &kv) {
+                                        return std::max(acc, kv.second);
+                                    }),
+                    std::accumulate(colLen.begin(), colLen.end(), 0LL,
+                                    [](ll acc, const auto &kv) {
+                                        return std::max(acc, kv.second);
+                                    }));
                 ll L = 0, sumD = 0, drop = CL(R), big = 0;
                 for (const auto &kv : Q) {
                     const ll sz = static_cast<ll>(kv.second.size());
@@ -1183,11 +1187,15 @@ int main(int argc, char **argv) {
                     ++rl[y.first];
                     ++cl[y.second];
                 }
-                ll ell = 0;
-                for (const auto &kv : rl)
-                    ell = std::max(ell, kv.second);
-                for (const auto &kv : cl)
-                    ell = std::max(ell, kv.second);
+                const ll ell = std::max(
+                    std::accumulate(rl.begin(), rl.end(), 0LL,
+                                    [](ll acc, const auto &kv) {
+                                        return std::max(acc, kv.second);
+                                    }),
+                    std::accumulate(cl.begin(), cl.end(), 0LL,
+                                    [](ll acc, const auto &kv) {
+                                        return std::max(acc, kv.second);
+                                    }));
                 ll L = 0, sumD = 0, drop = CL(R), big = 0;
                 for (const auto &kv : Q) {
                     const ll sz = static_cast<ll>(kv.second.size());
