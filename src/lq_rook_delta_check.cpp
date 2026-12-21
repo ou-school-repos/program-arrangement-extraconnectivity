@@ -452,6 +452,76 @@ int main(int argc, char **argv) {
         printf("small a0=%d t=%d: max case-B c = %.3f\n", a0, tt, best);
         return 0;
     }
+    if (mode3 == "cafam") {
+        // Structured case-A families: Latin squares, cube + even half, boxes, box unions, lines.
+        double worst = -1;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int fam = static_cast<int>(rng() % 6);
+            const int m = 2 + static_cast<int>(rng() % 6);
+            if (fam == 0) {
+                const int sh = static_cast<int>(rng() % m);
+                for (int x = 0; x < m; ++x)
+                    for (int y = 0; y < m; ++y)
+                        S.insert(W{x, y, (x + y + sh) % m});
+            } else if (fam == 1) {
+                const int c = 2 + static_cast<int>(rng() % 3);
+                for (int x = 0; x < c; ++x)
+                    for (int y = 0; y < c; ++y)
+                        for (int z = 0; z < c; ++z)
+                            S.insert(W{x, y, z});
+                const int h = 2 + static_cast<int>(rng() % 4);
+                const int o = static_cast<int>(rng() % 3);
+                for (int x = 0; x < h; ++x)
+                    for (int y = 0; y < h; ++y)
+                        for (int z = 0; z < h; ++z)
+                            if ((x + y + z) % 2 == 0)
+                                S.insert(W{x + o, y + o, z + o + c});
+            } else if (fam == 2) {
+                const int a = 1 + static_cast<int>(rng() % 5), b = 1 + static_cast<int>(rng() % 5),
+                          c = 1 + static_cast<int>(rng() % 5);
+                for (int x = 0; x < a; ++x)
+                    for (int y = 0; y < b; ++y)
+                        for (int z = 0; z < c; ++z)
+                            if (rng() % 8 != 0)
+                                S.insert(W{x, y, z});
+            } else if (fam == 3) {
+                for (int u = 0; u < 2; ++u) {
+                    const int a = 1 + static_cast<int>(rng() % 4), b = 1 + static_cast<int>(rng() % 4),
+                              c = 1 + static_cast<int>(rng() % 4);
+                    const int ox = static_cast<int>(rng() % 3), oy = static_cast<int>(rng() % 3),
+                              oz = static_cast<int>(rng() % 3);
+                    for (int x = 0; x < a; ++x)
+                        for (int y = 0; y < b; ++y)
+                            for (int z = 0; z < c; ++z)
+                                S.insert(W{x + ox, y + oy, z + oz});
+                }
+            } else if (fam == 4) {
+                // line + singletons spread over other slices
+                const int l = 2 + static_cast<int>(rng() % 12);
+                for (int x = 0; x < l; ++x)
+                    S.insert(W{x, 0, 0});
+                const int c = 1 + static_cast<int>(rng() % 8);
+                for (int j = 1; j <= c; ++j)
+                    S.insert(W{static_cast<int>(rng() % l), static_cast<int>(rng() % 3), j});
+            } else {
+                // two lines in different directions plus a diagonal
+                for (int x = 0; x < m + 3; ++x) {
+                    S.insert(W{x, 0, 0});
+                    S.insert(W{0, x, 1});
+                    S.insert(W{x, x, 2});
+                }
+            }
+            if (S.size() < 3 || S.size() > 160)
+                continue;
+            const double v = caseNeed(S, false);
+            if (v > worst) {
+                worst = v;
+                printf("fam=%d m=%d |S|=%zu case-A c = %.3f\n", fam, m, S.size(), v);
+            }
+        }
+        return 0;
+    }
     if (mode3 == "casea") {
         // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are
         // random subsets of a box [m1]x[m2] (coordinate 2 = slice index
