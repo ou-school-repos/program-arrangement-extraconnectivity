@@ -247,14 +247,16 @@ static std::set<W> randGrid(int K, int a, int b, int c, double dens,
                 }
     return S;
 }
-// cube of size 2^j above one symbol (coordinate 0) plus N singleton slices: the point
-// (x_i, fresh symbol i) sits over cube word x_i, so P = the cube and there are N+1 slices.
+// cube of size 2^j above one symbol (coordinate 0) plus N singleton slices: the
+// point (x_i, fresh symbol i) sits over cube word x_i, so P = the cube and
+// there are N+1 slices.
 static std::set<W> cubeSingles(int K, int j, int N) {
     std::set<W> S;
     for (int x = 0; x < (1 << j); ++x) {
         W w(K);
         w[0] = 1000;
-        for (int p = 1; p < K; ++p) w[p] = 2 * p + ((p <= j ? (x >> (p - 1)) : 0) & 1);
+        for (int p = 1; p < K; ++p)
+            w[p] = 2 * p + ((p <= j ? (x >> (p - 1)) : 0) & 1);
         S.insert(w);
         if (x < N) {
             w[0] = 2000 + x;
@@ -263,16 +265,20 @@ static std::set<W> cubeSingles(int K, int j, int N) {
     }
     return S;
 }
-// prints pool and L_q for cubeSingles; shows the pool envelope alone is not O(R log R + D^2)
+// prints pool and L_q for cubeSingles; shows the pool envelope alone is not O(R
+// log R + D^2)
 static void poolFamily(int K) {
     for (int j : {4, 6, 8, 10}) {
         const int m = 1 << j;
         const int N = static_cast<int>(std::sqrt(static_cast<double>(m)));
         const LqLocalRow r = analyze(cubeSingles(K, j, N), K);
         const double lg = std::log2(2.0 * static_cast<double>(r.R));
-        const double den = static_cast<double>(r.R) * lg + static_cast<double>(r.D) * static_cast<double>(r.D);
-        std::printf("cubeSingles j=%d m=%d N=%d R=%lld Delta=%lld  L=%lld  V=%lld  pool=%lld  pool/(R lg+D^2)=%.2f  L/(..)=%.3f\n",
-                    j, m, N, r.R, r.D, r.Lq, r.Vl, r.Pl, static_cast<double>(r.Pl) / den,
+        const double den = static_cast<double>(r.R) * lg +
+                           static_cast<double>(r.D) * static_cast<double>(r.D);
+        std::printf("cubeSingles j=%d m=%d N=%d R=%lld Delta=%lld  L=%lld  "
+                    "V=%lld  pool=%lld  pool/(R lg+D^2)=%.2f  L/(..)=%.3f\n",
+                    j, m, N, r.R, r.D, r.Lq, r.Vl, r.Pl,
+                    static_cast<double>(r.Pl) / den,
                     static_cast<double>(r.Lq) / den);
     }
 }
