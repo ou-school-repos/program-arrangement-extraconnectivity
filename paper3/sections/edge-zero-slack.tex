@@ -883,8 +883,7 @@ $\lambda_{2m+1+s}(A(k+m,k))=W_s(k)$.
 \noindent
 This is a hand proof. Exact-integer
 C++ programs (\texttt{check\_third\_row}, \texttt{check\_third\_row\_slope},
-\texttt{check\_third\_row\_induction}, \texttt{check\_third\_row\_spread}) also confirm every inequality over $s\le m-3$ for $m\le100$ (induction $m\le60$, $k\le8$; profile spread step $m\le600$). No Lean
-proof exists. The restriction on $s$
+\texttt{check\_third\_row\_induction}, \texttt{check\_third\_row\_spread}) also confirm every inequality over $s\le m-3$ for $m\le100$ (induction $m\le60$, $k\le8$; profile spread step $m\le600$). The spread step of the profile lemma (every slice at most $t+2$ words implies $2e(S)\le T(t)$) is machine-checked as \texttt{inner2\_le\_profile\_of\_small\_slices} in \texttt{ThirdRowSpread.lean}; the rest of the theorem has no Lean proof. The restriction on $s$
 is necessary at $k=2$: three full rows give $3m(m-1)$, which is less than $W_s(2)$ by
 $(m-s)(m-s-3)$ once $s\ge m-2$.
 
