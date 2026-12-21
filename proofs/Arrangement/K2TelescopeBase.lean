@@ -73,4 +73,31 @@ theorem base_step {ι : Type*} [DecidableEq ι] (S : Finset ι) (f : ι → ℕ)
   have h3 := drop_ge S f d hd h2
   exact step_arith _ P S.card s Δ L _ hs hsum hL (by omega)
 
+/-- Grid model of `L_q` for `K = 2`: vertices outside `S` that have an `S`-neighbor
+sharing the first coordinate and an `S`-neighbor sharing the second. -/
+def doubleBoundary {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (S : Finset (α × β)) (W : Finset (α × β)) : Finset (α × β) :=
+  W.filter fun w => w ∉ S ∧ (∃ u ∈ S, u.1 = w.1) ∧ ∃ v ∈ S, v.2 = w.2
+
+/-- `L_q ≤ P b - R`: the double boundary lies in `(π₁ S × π₂ S) \ S`. -/
+theorem lq_le_Pb_sub_R {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (S W : Finset (α × β)) :
+    (doubleBoundary S W).card + S.card ≤ (S.image Prod.fst).card * (S.image Prod.snd).card := by
+  have hsub : doubleBoundary S W ⊆ (S.image Prod.fst ×ˢ S.image Prod.snd) \ S := by
+    intro w hw
+    simp only [doubleBoundary, Finset.mem_filter] at hw
+    obtain ⟨-, hn, ⟨u, hu, hu1⟩, ⟨v, hv, hv2⟩⟩ := hw
+    simp only [Finset.mem_sdiff, Finset.mem_product, Finset.mem_image]
+    exact ⟨⟨⟨u, hu, hu1⟩, ⟨v, hv, hv2⟩⟩, hn⟩
+  have hSsub : S ⊆ S.image Prod.fst ×ˢ S.image Prod.snd := by
+    intro w hw
+    simp only [Finset.mem_product, Finset.mem_image]
+    exact ⟨⟨w, hw, rfl⟩, ⟨w, hw, rfl⟩⟩
+  calc (doubleBoundary S W).card + S.card
+      ≤ ((S.image Prod.fst ×ˢ S.image Prod.snd) \ S).card + S.card :=
+        Nat.add_le_add_right (Finset.card_le_card hsub) _
+    _ = (S.image Prod.fst ×ˢ S.image Prod.snd).card := by
+        rw [Finset.card_sdiff_add_card_eq_card hSsub]
+    _ = _ := by rw [Finset.card_product]
+
 end Arrangement.K2TelescopeBase
