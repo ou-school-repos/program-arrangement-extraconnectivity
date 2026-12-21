@@ -524,56 +524,128 @@ scan (c <= 41.9, worst R = 157), whose margins I have not tabulated.
 
 ## Route 13: rigid residual, status table, and the soundness of the exhaustive method
 
-**Hand-proof attempt for rigid R <= 128 (route 1 of 3): fails.** The uniform bound 2R + 3(sigma_2(M)+1/2)E + (3/2)E^2 <= 3R * max(log2-gap, 1) with E = floor g_3 and the rigid slice cap M fails for 62 sizes in [3, 200] (R = 32..62 except a few, R = 103..128 among them, and others). So no uniform inequality reaches R <= 128, and a hand proof would be a case analysis over about 60 sizes. I do not have a structural classification that shortens it. I record the exhaustive method below as the proof for this range, with its soundness argued by hand.
+**Hand-proof attempt for rigid R <= 128 (route 1 of 3): fails.** The uniform
+bound 2R + 3(sigma_2(M)+1/2)E + (3/2)E^2 <= 3R \* max(log2-gap, 1) with E =
+floor g_3 and the rigid slice cap M fails for 62 sizes in [3, 200] (R = 32..62
+except a few, R = 103..128 among them, and others). So no uniform inequality
+reaches R <= 128, and a hand proof would be a case analysis over about 60 sizes.
+I do not have a structural classification that shortens it. I record the
+exhaustive method below as the proof for this range, with its soundness argued
+by hand.
 
-**Soundness of `rigid_classes` (the method, by hand).** Let S be rigid and all coordinates case A, |S| = R.
-1. For each direction c the slice partition lambda^c of R has parts <= 2^(d-1) (case A). Since delta^(c) = 0, P_c = sigma_3(R) - Phi(lambda^c), and a largest slice injects into P_c, so P_c >= max lambda^c. The enumeration keeps exactly the partitions with Phi + max <= sigma_3.
-2. sum_c P_c = sigma_3 + E gives E = 2 sigma_3 - sum_c Phi_c. Theorem H with sum delta = 0 gives E <= g_3(R). Loomis-Whitney gives P_0 P_1 P_2 >= R^2. Lemma P gives R <= b_0 b_1 b_2.
-3. The sections perpendicular to c are the slices along c, so H_c = sum of hole(S^c) over those sections obeys hole <= floor((sigma_2(m) + d)^2/4) - m (Fact 3) with sum of the defects d equal to E (Fact 4, rigid). The knapsack over the parts of lambda^c maximizes this exactly.
+**Soundness of `rigid_classes` (the method, by hand).** Let S be rigid and all
+coordinates case A, |S| = R.
+
+1. For each direction c the slice partition lambda^c of R has parts <= 2^(d-1)
+   (case A). Since delta^(c) = 0, P_c = sigma_3(R) - Phi(lambda^c), and a
+   largest slice injects into P_c, so P_c >= max lambda^c. The enumeration keeps
+   exactly the partitions with Phi + max <= sigma_3.
+2. sum_c P_c = sigma_3 + E gives E = 2 sigma_3 - sum_c Phi_c. Theorem H with sum
+   delta = 0 gives E <= g_3(R). Loomis-Whitney gives P_0 P_1 P_2 >= R^2. Lemma P
+   gives R <= b_0 b_1 b_2.
+3. The sections perpendicular to c are the slices along c, so H_c = sum of
+   hole(S^c) over those sections obeys hole <= floor((sigma_2(m) + d)^2/4) - m
+   (Fact 3) with sum of the defects d equal to E (Fact 4, rigid). The knapsack
+   over the parts of lambda^c maximizes this exactly.
 4. drop_q = CL(R) - sum_s CL(a_s^(q)) is exact for the partition lambda^q.
-5. If H_a + H_b <= drop_q for the worst partition (largest H, least drop) in each Phi class, then L_q <= H_a + H_b <= drop_q for every set realizing the triple. Grouping by Phi only weakens the test, so closure is sound.
-Therefore every triple closed by the tool is closed for every rigid set, and the tool's coverage of [3,128] is a proof by exhaustion; the open triples reported earlier were closed by Lemma P and (for R = 5) by the 2x2-square argument. The remaining inequality tests are integer comparisons.
+5. If H_a + H_b <= drop_q for the worst partition (largest H, least drop) in
+   each Phi class, then L_q <= H_a + H_b <= drop_q for every set realizing the
+   triple. Grouping by Phi only weakens the test, so closure is sound. Therefore
+   every triple closed by the tool is closed for every rigid set, and the tool's
+   coverage of [3,128] is a proof by exhaustion; the open triples reported
+   earlier were closed by Lemma P and (for R = 5) by the 2x2-square argument.
+   The remaining inequality tests are integer comparisons.
 
 **Floating-point status of the rigid middle range.**
-- `rigid_arith` now uses exact integer arithmetic for E = floor g_3 (max k with (2 sigma_3 - k)^3 >= 216 R^2) and the slice cap (largest M <= R with 4R^2 <= (sigma_3 - M)^2 M), and takes the cap at each block as the maximum of the exact caps (no monotonicity needed). Run: all R in [129, 6000] close, only R <= 128 fail (58 sizes).
-- `rigid_tail` (per-R, eps = 0) closes every R in [4707, 17,600] with minimum relative slack 1.0e-4 (at R = 4153; run on [4001, 17,600], the only failures are in [4001, 4706]), against double rounding near 1e-15.
+
+- `rigid_arith` now uses exact integer arithmetic for E = floor g_3 (max k with
+  (2 sigma_3 - k)^3 >= 216 R^2) and the slice cap (largest M <= R with 4R^2 <=
+  (sigma_3 - M)^2 M), and takes the cap at each block as the maximum of the
+  exact caps (no monotonicity needed). Run: all R in [129, 6000] close, only R
+  <= 128 fail (58 sizes).
+- `rigid_tail` (per-R, eps = 0) closes every R in [4707, 17,600] with minimum
+  relative slack 1.0e-4 (at R = 4153; run on [4001, 17,600], the only failures
+  are in [4001, 4706]), against double rounding near 1e-15.
 
 ## Status table, K = 3
 
-| Regime | Proof | Provenance |
-|---|---|---|
-| Case A, E >= 2 g_3, all R | by hand | Theorem H + AM-GM algebra |
-| Case A, E < 2 g_3, sum delta >= 1, R >= 125,000 | by hand | Theorem T |
-| same, 19,167 <= R < 125,000 | exhaustion | `k3_tail_regime`, c = 42, min slack 1.9e-3 |
-| same, R < 19,167 | exhaustion (older) | `closure`, c <= 41.9; margins not tabulated |
-| Rigid, R >= 17,576 | by hand | Theorem R' |
-| Rigid, 129 <= R <= 17,575 | exhaustion | exact integer DP to 6000; `rigid_tail` slack 1e-4 on [4707, 17,600] |
-| Rigid, 3 <= R <= 128 | exhaustion | `rigid_classes` + Lemma P; soundness argued above |
-| Case B, a_0 > 5418 | by hand | `docs/k3-heavy-slice-large-regime.md` (C' = 8) |
-| Case B, 68 <= a_0 <= 5418 | exhaustion | finite arithmetic scan to a_0 <= 5500 (same doc) |
-| Case B, a_0 <= 67 (R < 134) | exhaustion | per-row refinement DP, numerical (same doc) |
+| Regime                                          | Proof              | Provenance                                                          |
+| ----------------------------------------------- | ------------------ | ------------------------------------------------------------------- |
+| Case A, E >= 2 g_3, all R                       | by hand            | Theorem H + AM-GM algebra                                           |
+| Case A, E < 2 g_3, sum delta >= 1, R >= 125,000 | by hand            | Theorem T                                                           |
+| same, 19,167 <= R < 125,000                     | exhaustion         | `k3_tail_regime`, c = 42, min slack 1.9e-3                          |
+| same, R < 19,167                                | exhaustion (older) | `closure`, c <= 41.9; margins not tabulated                         |
+| Rigid, R >= 17,576                              | by hand            | Theorem R'                                                          |
+| Rigid, 129 <= R <= 17,575                       | exhaustion         | exact integer DP to 6000; `rigid_tail` slack 1e-4 on [4707, 17,600] |
+| Rigid, 3 <= R <= 128                            | exhaustion         | `rigid_classes` + Lemma P; soundness argued above                   |
+| Case B, a_0 > 5418                              | by hand            | `docs/k3-heavy-slice-large-regime.md` (C' = 8)                      |
+| Case B, 68 <= a_0 <= 5418                       | exhaustion         | finite arithmetic scan to a_0 <= 5500 (same doc)                    |
+| Case B, a_0 <= 67 (R < 134)                     | exhaustion         | per-row refinement DP, numerical (same doc)                         |
 
 ## Lean: the analytic core of Theorem H
 
-`proofs/Arrangement/K3HolderCore.lean` (compiles with `lake env lean`; axioms propext, Classical.choice, Quot.sound only; not yet registered in `lakefile`/`Claims`, which another session owns) proves, for any finite `S ⊂ α × β × γ`:
+`proofs/Arrangement/K3HolderCore.lean` (compiles with `lake env lean`; axioms
+propext, Classical.choice, Quot.sound only; not yet registered in
+`lakefile`/`Claims`, which another session owns) proves, for any finite
+`S ⊂ α × β × γ`:
 
 `slice_sqrt_product`: |S|^2 <= (sum_x sqrt a_x)(sum_y sqrt a_y)(sum_z sqrt a_z),
 
-where a_x, a_y, a_z are the slice sizes along the three coordinates. This is exactly the step "S_0 S_1 S_2 >= R^2" of Theorem H. The proof is the four-term Hölder argument (pointwise weighted AM-GM with weights 2/7, 2/7, 2/7, 1/7, `holder_core`), the fiber identity sum_{p in S} 1/sqrt(a(p)) = sum_x sqrt(a_x) (`sum_inv_sqrt`), and the box bound sum_{p in S} a_0(p) a_1(p) a_2(p) <= R^3 (S sits inside the product of its coordinate images). Still to formalize for the full Theorem H: the AM-GM step S_0 + S_1 + S_2 >= 3 R^(2/3), the bound sigma_2(a) >= 2 sqrt(a), and the translation to `ArrVertex` and `sigma_3`. Lemma G, the slice cap and Theorem T are not formalized.
+where a*x, a_y, a_z are the slice sizes along the three coordinates. This is
+exactly the step "S_0 S_1 S_2 >= R^2" of Theorem H. The proof is the four-term
+Hölder argument (pointwise weighted AM-GM with weights 2/7, 2/7, 2/7, 1/7,
+`holder_core`), the fiber identity sum*{p in S} 1/sqrt(a(p)) = sum*x sqrt(a_x)
+(`sum_inv_sqrt`), and the box bound sum*{p in S} a_0(p) a_1(p) a_2(p) <= R^3 (S
+sits inside the product of its coordinate images). Still to formalize for the
+full Theorem H: the AM-GM step S_0 + S_1 + S_2 >= 3 R^(2/3), the bound
+sigma_2(a) >= 2 sqrt(a), and the translation to `ArrVertex` and `sigma_3`. Lemma
+G, the slice cap and Theorem T are not formalized.
 
-**Note on `closure` (R < 19,167).** The scan reports a needed constant c <= 41.9 (worst R = 157), so c = 42 has relative slack 0.24%, far above double rounding error; the floating-point caveat there is only the bisection for M*, accurate to about 1e-15.
+**Note on `closure` (R < 19,167).** The scan reports a needed constant c <= 41.9
+(worst R = 157), so c = 42 has relative slack 0.24%, far above double rounding
+error; the floating-point caveat there is only the bisection for M\*, accurate
+to about 1e-15.
 
-Update: `K3HolderCore.lean` now also has `sum_ge_three_rpow` (x y z >= R^2 gives x + y + z >= 3 R^(2/3), the AM-GM step) and `planar_proj_sum` (2 sqrt(a) <= |pi_1 A| + |pi_2 A|, the planar bound). It compiles with no errors. What remains of Theorem H in Lean is only the bookkeeping that ties these to `ArrVertex`, `sigma_3` and the deficit identity sum_c delta^(c) = E + sum sigma_2 - 2 sigma_3.
+Update: `K3HolderCore.lean` now also has `sum_ge_three_rpow` (x y z >= R^2 gives
+x + y + z >= 3 R^(2/3), the AM-GM step) and `planar_proj_sum` (2 sqrt(a) <=
+|pi_1 A| + |pi_2 A|, the planar bound). It compiles with no errors. What remains
+of Theorem H in Lean is only the bookkeeping that ties these to `ArrVertex`,
+`sigma_3` and the deficit identity sum_c delta^(c) = E + sum sigma_2 - 2
+sigma_3.
 
 ## Route 13, continued: routes 2 and 3 for rigid R <= 128
 
-**Proposition E0 (by hand, every R >= 3).** If S is rigid, all coordinates case A, and E = Delta(S) = 0, then L_q <= drop_q for every q.
-_Proof._ By Fact 4 the plane sections of S each have Delta = 0 (their defects sum to E - delta = 0), so hole(T) <= hole_0(m) for every section of size m (Fact 3 with d = 0). Hence H_a, H_b <= sum hole_0(m) <= (1/3) sum m = R/3 (the hole table gives hole_0(m) <= m/3 for m <= 10, and hole_0(m) <= sqrt(m) + 1/4 <= m/3 for m >= 11). Fact 2 gives L_q <= H_a + H_b <= 2R/3 <= R <= drop_q (case A). QED.
+**Proposition E0 (by hand, every R >= 3).** If S is rigid, all coordinates case
+A, and E = Delta(S) = 0, then L*q <= drop_q for every q. \_Proof.* By Fact 4 the
+plane sections of S each have Delta = 0 (their defects sum to E - delta = 0), so
+hole(T) <= hole_0(m) for every section of size m (Fact 3 with d = 0). Hence H_a,
+H_b <= sum hole_0(m) <= (1/3) sum m = R/3 (the hole table gives hole_0(m) <= m/3
+for m <= 10, and hole_0(m) <= sqrt(m) + 1/4 <= m/3 for m >= 11). Fact 2 gives
+L_q <= H_a + H_b <= 2R/3 <= R <= drop_q (case A). QED.
 
-So the rigid residual lives entirely in 1 <= E <= floor g_3(R). In the range R <= 128 this means E in {1, ..., 5}.
+So the rigid residual lives entirely in 1 <= E <= floor g_3(R). In the range R
+<= 128 this means E in {1, ..., 5}.
 
-**Route 2 (defect extras with the exact hole table): fails.** For E >= 1 write hole(T) <= hole_0(m) + (sigma_2(m) d)/2 + d^2/4 (the extra from a section with defect d). Summing with sum d <= E and using the slice cap gives the Route 1 inequality, which fails for the same 62 sizes: the extras 3 (sigma_2(M)+1/2) E + (3/2) E^2 are of size 3-4 R^(1/3) E ~ 0.3-0.5 R for R ~ 50-128, too large against drop = R at this scale, and the true slack in drop (R log-gap) only appears at R >= 129.
+**Route 2 (defect extras with the exact hole table): fails.** For E >= 1 write
+hole(T) <= hole_0(m) + (sigma_2(m) d)/2 + d^2/4 (the extra from a section with
+defect d). Summing with sum d <= E and using the slice cap gives the Route 1
+inequality, which fails for the same 62 sizes: the extras 3 (sigma_2(M)+1/2) E +
+(3/2) E^2 are of size 3-4 R^(1/3) E ~ 0.3-0.5 R for R ~ 50-128, too large
+against drop = R at this scale, and the true slack in drop (R log-gap) only
+appears at R >= 129.
 
-**Route 3 (shorten by structure): no gain.** The product bound R <= b_0 b_1 b_2 and P_c >= max part cut the triples but leave a list of (R, partition triple, E) cases that differs from R to R; there is no uniform feature to induct on, and E in {1, ..., 5} with the partition lists of `rigid_classes` is the case table itself.
+**Route 3 (shorten by structure): no gain.** The product bound R <= b_0 b_1 b_2
+and P_c >= max part cut the triples but leave a list of (R, partition triple, E)
+cases that differs from R to R; there is no uniform feature to induct on, and E
+in {1, ..., 5} with the partition lists of `rigid_classes` is the case table
+itself.
 
-**Where this leaves the range.** For 3 <= R <= 128 the proof is the case table of `rigid_classes` (exhaustive over slice partitions, with the soundness argument above) plus Proposition E0 for E = 0 (by hand). A written-by-hand version would be the same table with about 60 sizes listed by hand; I judge that adds no certainty over the program, which prints the same table. If a hand-written table is required, it is a mechanical transcription, and that is a decision for you.
+**Where this leaves the range.** For 3 <= R <= 128 the proof is the case table
+of `rigid_classes` (exhaustive over slice partitions, with the soundness
+argument above) plus Proposition E0 for E = 0 (by hand). A written-by-hand
+version would be the same table with about 60 sizes listed by hand; I judge that
+adds no certainty over the program, which prints the same table. If a
+hand-written table is required, it is a mechanical transcription, and that is a
+decision for you.
+
+**Certificate table.** `docs/k3-rigid-small-table.txt` lists, for every R in [3, 128], every admissible slice partition with its P, Phi, number of parts, exact drop and Hmax(E) for each E up to floor g_3. Closure of R is then a finite check by hand: for each triple of partitions with E = 2 sigma_3 - sum Phi in [0, gcap], P_0 P_1 P_2 >= R^2 and b_0 b_1 b_2 >= R, find q with Hmax_a(E) + Hmax_b(E) <= drop_q. The header of the file states the rule. This is the exhaustive case table of Route 13 in a form a reader can verify without running code; I did not transcribe the per-R verdicts by hand.
