@@ -78,9 +78,8 @@ int main(int argc, char** argv) {
         }
         for (auto& kv : m) lines[p].push_back(kv.second);
     }
-    long nS = 0, idBad = 0, violA = 0, violB = 0;
+    long nS = 0, idBad = 0, violB = 0;
     double maxA_worst = 0, maxA_best = 0, maxCp = 0;
-    std::vector<int> idx;
     auto eval = [&](u32 S) {
         const int R = __builtin_popcount(S);
         // root count U over drop-one-coordinate keys
@@ -115,7 +114,7 @@ int main(int argc, char** argv) {
             for (int v = 0; v < V; ++v)
                 if (S >> v & 1) sl[words[v][q]].push_back(v);
             ll sumX = 0, sumCL = 0, sumD2 = 0;
-            for (auto& kv : sl) {
+            for (const auto& kv : sl) {
                 const int s = kv.first;
                 std::set<std::vector<int>> Q;
                 for (int v : kv.second) {
@@ -178,6 +177,5 @@ int main(int argc, char** argv) {
                 maxA_best);
     std::printf("one-slice step: min C' needed %.4f, violations (den<=0, num>0) %ld\n", maxCp,
                 violB);
-    (void)violA;
     return 0;
 }
