@@ -1609,7 +1609,7 @@ int main(int argc, char **argv) {
         // E - 2 sum delta seen.
         double maxRatio = 0;
         ll maxE0 = 0, maxExcess = -(1LL << 40), bestR = 1LL << 40;
-        long n = 0;
+        long n = 0, holderBad = 0;
         for (int it = 0; it < iters; ++it) {
             std::set<W> S;
             const int fam = static_cast<int>(rng() % 5);
@@ -1684,6 +1684,15 @@ int main(int argc, char **argv) {
                 sumDelta += static_cast<ll>(pc.size()) + ss - sigma(3, R);
             }
             ++n;
+            {
+                // Theorem H: sum_c delta^(c) >= E - 2 (sigma_3(R) - 3 R^(2/3))
+                const double g3 =
+                    2.0 * (static_cast<double>(sigma(3, R)) -
+                           3.0 * std::pow(static_cast<double>(R), 2.0 / 3.0));
+                if (static_cast<double>(sumDelta) <
+                    static_cast<double>(E) - g3 - 1e-9)
+                    ++holderBad;
+            }
             if (E - 2 * sumDelta >= 1 && static_cast<ll>(S.size()) < bestR) {
                 bestR = static_cast<ll>(S.size());
                 printf("tight example R=%lld E=%lld sum delta=%lld:", R, E,
@@ -1700,9 +1709,220 @@ int main(int argc, char **argv) {
             else
                 maxE0 = std::max(maxE0, E);
         }
-        printf("sets %ld; max E/(sum delta) = %.3f; max E when sum delta = 0: "
-               "%lld; max (E - 2 sum delta) = %lld\n",
-               n, maxRatio, maxE0, maxExcess);
+        printf(
+            "sets %ld; max E/(sum delta) = %.3f; max E when sum delta = 0: "
+            "%lld; max (E - 2 sum delta) = %lld; Theorem H violations: %ld\n",
+            n, maxRatio, maxE0, maxExcess, holderBad);
+        return 0;
+    }
+    if (mode3 == "g3scan") {
+        // g3(R) = 2 (sigma_3(R) - 3 R^(2/3)): max of g3/R^(1/3) and of g3 over
+        // R <= N, and the smallest R0 such that g3(R) <= c1 R^(1/3) + c2 for
+        // the printed (c1, c2). Usage: rd 0 0 g3scan N
+        const ll N = argc > 4 ? atoll(argv[4]) : 3000;
+        double mr = 0, mg = 0;
+        ll rmr = 0;
+        for (ll R = 2; R <= N; ++R) {
+            const double g3 =
+                2.0 * (static_cast<double>(sigma(3, R)) -
+                       3.0 * std::pow(static_cast<double>(R), 2.0 / 3.0));
+            const double r = g3 / std::cbrt(static_cast<double>(R));
+            if (r > mr) {
+                mr = r;
+                rmr = R;
+            }
+            mg = std::max(mg, g3);
+        }
+        printf("R<=%lld: max g3/R^(1/3) = %.3f (at R=%lld); max g3 = %.3f\n", N,
+               mr, rmr, mg);
+        return 0;
+    }
+    if (mode3 == "closure") {
+        // Sufficient-condition scan for the all-case-A averaged inequality
+        // (route 7):
+        //  (a) 2 hole0(m) <= (2/3) m for all m <= N, hole0(m) =
+        //  floor(sigma2(m)^2/4) - m; (b) for each R: Emax = largest integer E <
+        //  2 g3(R); M* = largest M with M + 2R/sqrt(M) <=
+        //      sigma3(R) + Emax; the residual regime closes iff 3
+        //      (sigma2(M*)+1/2) Emax + 1.5 Emax^2 <= R.
+        // Reports the largest failing R <= N and how many R fail. Usage: rd 0 0
+        // closure N
+        const ll N = argc > 4 ? atoll(argv[4]) : 100000;
+        ll bad1 = 0;
+        for (ll m = 1; m <= N; ++m) {
+            const ll s = sig2(m);
+            const ll h = (s * s) / 4 - m;
+            if (3 * h > m)
+                ++bad1;
+        }
+        ll fails = 0, lastFail = 0;
+        for (ll R = 3; R <= N; ++R) {
+            const double g3 =
+                2.0 * (static_cast<double>(sigma(3, R)) -
+                       3.0 * std::pow(static_cast<double>(R), 2.0 / 3.0));
+            ll Emax = static_cast<ll>(std::ceil(2.0 * g3)) - 1;
+            if (2.0 * g3 <= 0.0 || Emax < 0)
+                continue;
+            Emax = std::max<ll>(Emax, 0);
+            const double target = static_cast<double>(sigma(3, R) + Emax);
+            // largest M with M + 2R/sqrt(M) <= target, M >= R^(2/3): bisection
+            // on [R^(2/3), R]
+            double lo = std::pow(static_cast<double>(R), 2.0 / 3.0),
+                   hi = static_cast<double>(R);
+            for (int it = 0; it < 60; ++it) {
+                const double mid = 0.5 * (lo + hi);
+                if (mid + 2.0 * static_cast<double>(R) / std::sqrt(mid) <=
+                    target)
+                    lo = mid;
+                else
+                    hi = mid;
+            }
+            const double Mstar = lo;
+            const double sM = std::ceil(2.0 * std::sqrt(Mstar));
+            const double lhs =
+                3.0 * (sM + 0.5) * static_cast<double>(Emax) +
+                1.5 * static_cast<double>(Emax) * static_cast<double>(Emax);
+            if (lhs > static_cast<double>(R)) {
+                ++fails;
+                lastFail = R;
+            }
+        }
+        printf("(a) violations of 3 hole0(m) <= m for m <= %lld: %lld\n", N,
+               bad1);
+
+        // (c)/(d): residual regime refined by sum delta. Sum delta >= max(0, E
+        // - g3), B >= E sum delta.
+        //  (d) sum delta = 0 forces E <= g3: closes iff 3 (sigma2(M*)+1/2) E
+        //  + 1.5 E^2 <= R at E = floor(g3). (c) sum delta >= 1: needed c = max
+        //  over E in [1, 2g3) of the deficit / (E max(1, E - g3)).
+        ll failZero = 0, lastFailZero = 0;
+        double cmax = 0;
+        ll cmaxR = 0;
+        auto Mstar = [&](ll R, ll E) {
+            const double target = static_cast<double>(sigma(3, R) + E);
+            double lo = std::pow(static_cast<double>(R), 2.0 / 3.0),
+                   hi = static_cast<double>(R);
+            for (int it = 0; it < 60; ++it) {
+                const double mid = 0.5 * (lo + hi);
+                if (mid + 2.0 * static_cast<double>(R) / std::sqrt(mid) <=
+                    target)
+                    lo = mid;
+                else
+                    hi = mid;
+            }
+            return lo;
+        };
+        for (ll R = 3; R <= std::min<ll>(N, 20000); ++R) {
+            const double g3 =
+                2.0 * (static_cast<double>(sigma(3, R)) -
+                       3.0 * std::pow(static_cast<double>(R), 2.0 / 3.0));
+            const ll Ez = static_cast<ll>(std::floor(g3 + 1e-9));
+            if (Ez >= 1) {
+                const double sM = std::ceil(2.0 * std::sqrt(Mstar(R, Ez)));
+                const double lhs =
+                    3.0 * (sM + 0.5) * static_cast<double>(Ez) +
+                    1.5 * static_cast<double>(Ez) * static_cast<double>(Ez);
+                if (lhs > static_cast<double>(R)) {
+                    ++failZero;
+                    lastFailZero = R;
+                }
+            }
+            const ll Ehi = static_cast<ll>(std::ceil(2.0 * g3)) - 1;
+            for (ll E = 1; E <= Ehi; ++E) {
+                const double sM = std::ceil(2.0 * std::sqrt(Mstar(R, E)));
+                const double lhs =
+                    3.0 * (sM + 0.5) * static_cast<double>(E) +
+                    1.5 * static_cast<double>(E) * static_cast<double>(E) -
+                    static_cast<double>(R);
+                if (lhs <= 0)
+                    continue;
+                const double den = static_cast<double>(E) *
+                                   std::max(1.0, static_cast<double>(E) - g3);
+                if (lhs / den > cmax) {
+                    cmax = lhs / den;
+                    cmaxR = R;
+                }
+            }
+        }
+        printf("(d) sum delta = 0 residual (E <= g3) not closed for %lld "
+               "values of R <= 20000; largest = %lld\n",
+               failZero, lastFailZero);
+        printf("(c) sum delta >= 1 residual: needed c (for R <= 20000) = %.1f "
+               "at R = %lld\n",
+               cmax, cmaxR);
+        printf("(b) R in [3,%lld] where the residual regime is NOT closed: "
+               "%lld; largest such R = %lld\n",
+               N, fails, lastFail);
+        return 0;
+    }
+    if (mode3 == "rigid") {
+        // Climb for rigid sets (all three delta^(c) = 0) with large E =
+        // Delta(S): maximize E - 4 sum delta over sets in [g]^3, started from
+        // boxes with a few holes/extras. Reports the best E with sum delta = 0
+        // and the best score. Usage: rd iters seed rigid g restarts
+        const int g = argc > 4 ? atoi(argv[4]) : 5;
+        const int restarts = argc > 5 ? atoi(argv[5]) : 10;
+        auto score = [&](const std::set<W> &S, ll &Eout, ll &sdOut) {
+            const ll R = static_cast<ll>(S.size());
+            const ll E = rootsum(S, 3) - sigma(3, R);
+            ll sd = 0;
+            for (int c = 0; c < 3; ++c) {
+                std::map<int, ll> cnt;
+                std::set<std::pair<int, int>> pc;
+                for (const W &w : S) {
+                    ++cnt[w[static_cast<std::size_t>(c)]];
+                    pc.insert({w[static_cast<std::size_t>((c + 1) % 3)],
+                               w[static_cast<std::size_t>((c + 2) % 3)]});
+                }
+                ll ss = 0;
+                for (const auto &kv : cnt)
+                    ss += sig2(kv.second);
+                sd += static_cast<ll>(pc.size()) + ss - sigma(3, R);
+            }
+            Eout = E;
+            sdOut = sd;
+            return E - 4 * sd;
+        };
+        ll bestE0 = 0, bestScore = -(1LL << 40);
+        for (int rs = 0; rs < restarts; ++rs) {
+            const int a = 2 + static_cast<int>(rng() %
+                                               static_cast<unsigned>(g - 1)),
+                      b = 2 + static_cast<int>(rng() %
+                                               static_cast<unsigned>(g - 1)),
+                      c = 2 + static_cast<int>(rng() %
+                                               static_cast<unsigned>(g - 1));
+            std::set<W> S;
+            for (int x = 0; x < a; ++x)
+                for (int y = 0; y < b; ++y)
+                    for (int z = 0; z < c; ++z)
+                        S.insert(W{x, y, z});
+            ll E = 0, sd = 0;
+            ll cur = score(S, E, sd);
+            for (int it = 0; it < iters; ++it) {
+                auto T = S;
+                const int mv = static_cast<int>(rng() % 3);
+                if (mv != 1 && T.size() > 6)
+                    T.erase(std::next(T.begin(),
+                                      static_cast<long>(rng() % T.size())));
+                if (mv != 0)
+                    T.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(g)),
+                          static_cast<int>(rng() % static_cast<unsigned>(g)),
+                          static_cast<int>(rng() % static_cast<unsigned>(g))});
+                ll E2 = 0, sd2 = 0;
+                const ll v = score(T, E2, sd2);
+                if (v >= cur || rng() % 60 == 0) {
+                    S = T;
+                    cur = v;
+                    if (sd2 == 0 && E2 > bestE0)
+                        bestE0 = E2;
+                    bestScore = std::max(bestScore, v);
+                }
+            }
+        }
+        printf("best E with sum delta = 0: %lld ; best score E - 4 sum delta = "
+               "%lld\n",
+               bestE0, bestScore);
         return 0;
     }
     if (mode3 == "casea") {
