@@ -135,7 +135,7 @@ static Out evalSet(const std::set<W> &S) {
 }
 // Max over case-B coordinates of the c in L <= drop + c(delta^2+2 delta sumD);
 // 1e9 if some case-B coordinate has L > drop with zero budget; -1 if no case B.
-static bool g_useLP = false;
+static bool g_useLP = false, g_noD = false;
 static double caseNeed(const std::set<W> &S, bool wantB) {
     const ll R = static_cast<ll>(S.size());
     const ll D = rootsum(S, 3) - sigma(3, R);
@@ -178,7 +178,7 @@ static double caseNeed(const std::set<W> &S, bool wantB) {
             continue;
         worst = std::max(worst, 0.0);
         const ll delta = D - sumD;
-        const ll bud = delta * delta + 2 * delta * sumD;
+        const ll bud = delta * delta + (g_noD ? 0 : 2 * delta * sumD);
         if (L <= drop)
             continue;
         worst = std::max(worst, bud <= 0 ? 1e9
@@ -193,6 +193,7 @@ int main(int argc, char **argv) {
     std::mt19937 rng(argc > 2 ? static_cast<unsigned>(atoi(argv[2])) : 1u);
     const std::string mode3 = argc > 3 ? argv[3] : "";
     g_useLP = argc > 6 && std::string(argv[6]) == "lp";
+    g_noD = argc > 7 && std::string(argv[7]) == "nod";
     if (mode3 == "fam") {
         // line + singletons + light row-slices, R pinned to 2^k (argv[4]=k)
         const int k = argc > 4 ? atoi(argv[4]) : 5;
