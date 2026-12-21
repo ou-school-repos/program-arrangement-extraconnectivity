@@ -38,6 +38,7 @@ import Arrangement.SliceBoxFiber
 import Arrangement.Fiber2D
 import Arrangement.K2TelescopeBase
 import Arrangement.K2TelescopeGlue
+import Arrangement.K3TheoremH
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
 import Arrangement.KappaTernaryClosed
@@ -1391,6 +1392,24 @@ theorem k2_telescope_exists_claims {n : ℕ} (S : Finset (ArrVertex n 2))
         + 2 * ((S.image fun v => v.1 o).card +
             (S.image fun v => v.1 c).card - sigma 2 S.card) ^ 2 :=
   Arrangement.k2_telescope_exists S hR
+
+/-- **Theorem H, slice form, for `K = 3`.** The sum of the `σ₂` slice
+projection costs over all three coordinates is at least `6 R^(2/3)`. -/
+theorem k3_slice_sigma2_sum_ge {n : ℕ} (S : Finset (ArrVertex n 3)) :
+    6 * (S.card : ℝ) ^ (2 / 3 : ℝ) ≤
+      ∑ c : Fin 3, ∑ x ∈ S.image (fun v => v.1 c),
+        (sigma 2 (Arrangement.K3TheoremH.sliceCard S c x) : ℝ) :=
+  Arrangement.K3TheoremH.slice_sigma2_sum_ge S
+
+/-- **Theorem H, deficit form, for `K = 3` on `ArrVertex n 3`.** -/
+theorem theorem_H_K3 {n : ℕ} (S : Finset (ArrVertex n 3)) :
+    ((sum_unique_roots S : ℝ) - sigma 3 S.card) -
+        2 * ((sigma 3 S.card : ℝ) - 3 * (S.card : ℝ) ^ (2 / 3 : ℝ)) ≤
+      ∑ c : Fin 3, ((unique_roots c S : ℝ) +
+        (∑ x ∈ S.image (fun v => v.1 c),
+          (sigma 2 (Arrangement.K3TheoremH.sliceCard S c x) : ℝ)) -
+          sigma 3 S.card) :=
+  Arrangement.K3TheoremH.theorem_H S
 
 /-! ## Paper-level claims (stated, not asserted)
 

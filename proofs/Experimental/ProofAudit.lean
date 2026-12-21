@@ -31,3 +31,4 @@ assert_no_sorry Arrangement.Bootstrap.coupledRungF0_sound
 assert_no_sorry Arrangement.Bootstrap.profile_94_22_ge_161
 assert_no_sorry Arrangement.Bootstrap.profile_105_29
 assert_no_sorry Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_28
+assert_no_sorry Arrangement.incidence_sum_le_available_minus_one

@@ -82,6 +82,8 @@ lean_lib «Proofs» where
     `Arrangement.Fiber2D,
     `Arrangement.K2TelescopeBase,
     `Arrangement.K2TelescopeGlue,
+    `Arrangement.K3HolderCore,
+    `Arrangement.K3TheoremH,
     `Arrangement.MixedBoxFiberExact,
     `Arrangement.MixedBoxErase,
     `Arrangement.CollisionBoundClosed,

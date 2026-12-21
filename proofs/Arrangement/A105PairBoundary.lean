@@ -180,110 +180,145 @@ private lemma common_nbrs_distance_two_le_two
     have hs := Classical.choose_spec
       (Finset.card_eq_one.mp (EdgeSmall.mem_nbrs.mp hw))
     simpa [coord, hw] using hs
-  have hCoordMem (w : ArrVertex 9 4) (hw : w ∈ C) : coord w ∈ D := by
-    have huAdj := EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).1
-    have hvAdj := arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).2)
-    let Dw := univ.filter fun r : Fin 4 => u.val r ≠ w.val r
-    let Dwv := univ.filter fun r : Fin 4 => w.val r ≠ v.val r
-    have hDw : Dw = {coord w} := hCoordEq w (mem_inter.mp hw).1
-    have hDwv : Dwv.card = 1 := by simpa [Dwv, dd, arr_adjacent] using hvAdj
-    by_contra hnot
-    have hsub : D ⊆ Dwv := by
+  have hCoordD (w : ArrVertex 9 4) (hw : w ∈ C) : coord w ∈ D := by
+    have hwU : w ∈ nbrs u := (mem_inter.mp hw).1
+    have hwV : w ∈ nbrs v := (mem_inter.mp hw).2
+    have hwArrU : arr_adjacent u w := EdgeSmall.mem_nbrs.mp hwU
+    have hwArrV : arr_adjacent w v :=
+      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp hwV)
+    have hsetU := hCoordEq w hwU
+    have hcDiffU : u.val (coord w) ≠ w.val (coord w) := by
+      have : coord w ∈ univ.filter (fun r : Fin 4 => u.val r ≠ w.val r) := by
+        rw [hsetU]; simp
+      exact (mem_filter.mp this).2
+    have hsetV : univ.filter (fun r : Fin 4 => w.val r ≠ v.val r) =
+        {Classical.choose (Finset.card_eq_one.mp hwArrV)} :=
+      Classical.choose_spec (Finset.card_eq_one.mp hwArrV)
+    have hVcard : (univ.filter (fun r : Fin 4 => w.val r ≠ v.val r)).card = 1 := hwArrV
+    by_contra hnotD
+    have hEq : u.val (coord w) = v.val (coord w) := by
+      by_contra hne; exact hnotD (mem_filter.mpr ⟨mem_univ _, hne⟩)
+    have hcDiffV : w.val (coord w) ≠ v.val (coord w) := by
+      intro heq
+      exact hcDiffU (hEq.trans heq.symm)
+    have hnotsub : ¬ D ⊆ ({coord w} : Finset (Fin 4)) := by
+      intro hsub
+      have hle := card_le_card hsub
+      rw [hDcard, card_singleton] at hle
+      omega
+    obtain ⟨p, hpD, hpNot⟩ := Finset.not_subset.mp hnotsub
+    have hpc : p ≠ coord w := by
+      intro hpc; subst p; exact hpNot (by simp)
+    have hwpU : w.val p = u.val p := by
+      by_contra hne
+      have hmem : p ∈ univ.filter (fun r : Fin 4 => u.val r ≠ w.val r) :=
+        mem_filter.mpr ⟨mem_univ _, fun heq => hne heq.symm⟩
+      rw [hsetU] at hmem
+      exact hpc (mem_singleton.mp hmem)
+    have hpDiff : u.val p ≠ v.val p := (mem_filter.mp hpD).2
+    have hpDiffV : w.val p ≠ v.val p := by rw [hwpU]; exact hpDiff
+    have hsub : ({coord w, p} : Finset (Fin 4)) ⊆
+        univ.filter (fun r : Fin 4 => w.val r ≠ v.val r) := by
       intro r hr
-      have hrc : r ≠ coord w := by
-        intro he
-        exact hnot (he ▸ hr)
-      have hrnot : r ∉ Dw := by rw [hDw]; simp [hrc]
-      have huw : u.val r = w.val r := by
-        by_contra hne
-        exact hrnot (mem_filter.mpr ⟨mem_univ _, hne⟩)
-      exact mem_filter.mpr ⟨mem_univ _, fun heq =>
-        (mem_filter.mp hr).2 (huw.trans heq)⟩
-    have hle := card_le_card hsub
-    rw [hDcard, hDwv] at hle
+      simp only [mem_insert, mem_singleton] at hr
+      rcases hr with rfl | rfl
+      · exact mem_filter.mpr ⟨mem_univ _, hcDiffV⟩
+      · exact mem_filter.mpr ⟨mem_univ _, hpDiffV⟩
+    have hge := card_le_card hsub
+    rw [Finset.card_pair (Ne.symm hpc)] at hge
+    rw [hVcard] at hge
     omega
   have hinj : Set.InjOn coord (↑C) := by
     intro x hx y hy hxy
-    have hcD := hCoordMem x hx
-    have hqExists : ∃ q ∈ D, q ≠ coord x := by
-      have hpos : 0 < (D.erase (coord x)).card := by
-        rw [card_erase_of_mem hcD, hDcard]
-        omega
-      obtain ⟨q, hq⟩ := card_pos.mp hpos
-      exact ⟨q, (mem_erase.mp hq).2, (mem_erase.mp hq).1⟩
-    obtain ⟨q, hqD, hqc⟩ := hqExists
-    have hxC := (mem_inter.mp hx).1
-    have hyC := (mem_inter.mp hy).1
-    have hxU : univ.filter (fun r : Fin 4 => u.val r ≠ x.val r) =
-        {coord x} := hCoordEq x hxC
-    have hyU : univ.filter (fun r : Fin 4 => u.val r ≠ y.val r) =
-        {coord x} := by rw [← hxy]; exact hCoordEq y hyC
-    have hxqU : x.val q = u.val q := by
+    have hxC : x ∈ nbrs u ∩ nbrs v := hx
+    have hyC : y ∈ nbrs u ∩ nbrs v := hy
+    have hxU : x ∈ nbrs u := (mem_inter.mp hxC).1
+    have hxV : x ∈ nbrs v := (mem_inter.mp hxC).2
+    have hyU : y ∈ nbrs u := (mem_inter.mp hyC).1
+    have hyV : y ∈ nbrs v := (mem_inter.mp hyC).2
+    let c : Fin 4 := coord x
+    have hcdef : c = coord x := rfl
+    have hcd : coord y = c := hxy.symm
+    have hcD : c ∈ D := hCoordD x hxC
+    have hcDiff : u.val c ≠ v.val c := (mem_filter.mp hcD).2
+    have hxSet := hCoordEq x hxU
+    have hySet := hCoordEq y hyU
+    have hxcU : u.val c ≠ x.val c := by
+      have : c ∈ univ.filter (fun r : Fin 4 => u.val r ≠ x.val r) := by
+        rw [hxSet]; simp [hcdef]
+      exact (mem_filter.mp this).2
+    have hycU : u.val c ≠ y.val c := by
+      have : c ∈ univ.filter (fun r : Fin 4 => u.val r ≠ y.val r) := by
+        rw [hySet, hcd]; simp
+      exact (mem_filter.mp this).2
+    have hxAgree (r : Fin 4) (hr : r ≠ c) : x.val r = u.val r := by
       by_contra hne
-      have hmem : q ∈ univ.filter (fun r : Fin 4 => u.val r ≠ x.val r) :=
-        mem_filter.mpr ⟨mem_univ _, hne⟩
-      rw [hxU] at hmem
-      exact hqc (mem_singleton.mp hmem)
-    have hyqU : y.val q = u.val q := by
+      have hmem : r ∈ univ.filter (fun t : Fin 4 => u.val t ≠ x.val t) :=
+        mem_filter.mpr ⟨mem_univ _, fun heq => hne heq.symm⟩
+      rw [hxSet] at hmem
+      exact hr (mem_singleton.mp hmem)
+    have hyAgree (r : Fin 4) (hr : r ≠ c) : y.val r = u.val r := by
       by_contra hne
-      have hmem : q ∈ univ.filter (fun r : Fin 4 => u.val r ≠ y.val r) :=
-        mem_filter.mpr ⟨mem_univ _, hne⟩
-      rw [hyU] at hmem
-      exact hqc (mem_singleton.mp hmem)
-    have hqDiff : u.val q ≠ v.val q := (mem_filter.mp hqD).2
-    have hxV : arr_adjacent x v :=
-      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hx).2)
-    have hyV : arr_adjacent y v :=
-      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hy).2)
-    have hxqV : x.val q ≠ v.val q := by rw [hxqU]; exact hqDiff
-    have hyqV : y.val q ≠ v.val q := by rw [hyqU]; exact hqDiff
-    have hxVset : univ.filter (fun r : Fin 4 => x.val r ≠ v.val r) = {q} := by
-      obtain ⟨r, hr⟩ := Finset.card_eq_one.mp hxV
-      have hmem : q ∈ univ.filter (fun r : Fin 4 => x.val r ≠ v.val r) :=
-        mem_filter.mpr ⟨mem_univ _, hxqV⟩
-      rw [hr] at hmem
-      have hrq : r = q := mem_singleton.mp hmem
-      subst r
-      exact hr
-    have hyVset : univ.filter (fun r : Fin 4 => y.val r ≠ v.val r) = {q} := by
-      obtain ⟨r, hr⟩ := Finset.card_eq_one.mp hyV
-      have hmem : q ∈ univ.filter (fun r : Fin 4 => y.val r ≠ v.val r) :=
-        mem_filter.mpr ⟨mem_univ _, hyqV⟩
-      rw [hr] at hmem
-      have hrq : r = q := mem_singleton.mp hmem
-      subst r
-      exact hr
-    have hxc : x.val (coord x) = v.val (coord x) := by
-      by_contra hne
-      have hmem : coord x ∈ univ.filter (fun r : Fin 4 => x.val r ≠ v.val r) :=
-        mem_filter.mpr ⟨mem_univ _, hne⟩
-      rw [hxVset] at hmem
-      exact hqc (mem_singleton.mp hmem).symm
-    have hyc : y.val (coord x) = v.val (coord x) := by
-      by_contra hne
-      have hmem : coord x ∈ univ.filter (fun r : Fin 4 => y.val r ≠ v.val r) :=
-        mem_filter.mpr ⟨mem_univ _, hne⟩
-      rw [hyVset] at hmem
-      exact hqc (mem_singleton.mp hmem).symm
+      have hmem : r ∈ univ.filter (fun t : Fin 4 => u.val t ≠ y.val t) :=
+        mem_filter.mpr ⟨mem_univ _, fun heq => hne heq.symm⟩
+      rw [hySet, hcd] at hmem
+      exact hr (mem_singleton.mp hmem)
+    have hxcV : x.val c = v.val c := by
+      by_contra hneV
+      have hxArrV : arr_adjacent x v :=
+        arr_adjacent_symm (EdgeSmall.mem_nbrs.mp hxV)
+      have hVcard : (univ.filter (fun r : Fin 4 => x.val r ≠ v.val r)).card = 1 := hxArrV
+      have hpos : 0 < (D.erase c).card := by
+        rw [card_erase_of_mem hcD, hDcard]; omega
+      obtain ⟨p, hpE⟩ := card_pos.mp hpos
+      have hpD : p ∈ D := (mem_erase.mp hpE).2
+      have hpc : p ≠ c := (mem_erase.mp hpE).1
+      have hpDiff : u.val p ≠ v.val p := (mem_filter.mp hpD).2
+      have hpX : x.val p ≠ v.val p := by
+        rw [hxAgree p hpc]; exact hpDiff
+      have hsub : ({c, p} : Finset (Fin 4)) ⊆
+          univ.filter (fun r : Fin 4 => x.val r ≠ v.val r) := by
+        intro r hr
+        simp only [mem_insert, mem_singleton] at hr
+        rcases hr with rfl | rfl
+        · exact mem_filter.mpr ⟨mem_univ _, hneV⟩
+        · exact mem_filter.mpr ⟨mem_univ _, hpX⟩
+      have hge := card_le_card hsub
+      rw [Finset.card_pair (Ne.symm hpc)] at hge
+      rw [hVcard] at hge
+      omega
+    have hycV : y.val c = v.val c := by
+      by_contra hneV
+      have hyArrV : arr_adjacent y v :=
+        arr_adjacent_symm (EdgeSmall.mem_nbrs.mp hyV)
+      have hVcard : (univ.filter (fun r : Fin 4 => y.val r ≠ v.val r)).card = 1 := hyArrV
+      have hpos : 0 < (D.erase c).card := by
+        rw [card_erase_of_mem hcD, hDcard]; omega
+      obtain ⟨p, hpE⟩ := card_pos.mp hpos
+      have hpD : p ∈ D := (mem_erase.mp hpE).2
+      have hpc : p ≠ c := (mem_erase.mp hpE).1
+      have hpDiff : u.val p ≠ v.val p := (mem_filter.mp hpD).2
+      have hpY : y.val p ≠ v.val p := by
+        rw [hyAgree p hpc]; exact hpDiff
+      have hsub : ({c, p} : Finset (Fin 4)) ⊆
+          univ.filter (fun r : Fin 4 => y.val r ≠ v.val r) := by
+        intro r hr
+        simp only [mem_insert, mem_singleton] at hr
+        rcases hr with rfl | rfl
+        · exact mem_filter.mpr ⟨mem_univ _, hneV⟩
+        · exact mem_filter.mpr ⟨mem_univ _, hpY⟩
+      have hge := card_le_card hsub
+      rw [Finset.card_pair (Ne.symm hpc)] at hge
+      rw [hVcard] at hge
+      omega
     apply Subtype.ext
     funext r
-    by_cases hrc : r = coord x
-    · subst r
-      exact hxc.trans hyc.symm
-    · have hxr : x.val r = u.val r := by
-        by_contra hne
-        have hmem : r ∈ univ.filter (fun t : Fin 4 => u.val t ≠ x.val t) :=
-          mem_filter.mpr ⟨mem_univ _, hne⟩
-        rw [hxU] at hmem
-        exact hrc (mem_singleton.mp hmem)
-      have hyr : y.val r = u.val r := by
-        by_contra hne
-        have hmem : r ∈ univ.filter (fun t : Fin 4 => u.val t ≠ y.val t) :=
-          mem_filter.mpr ⟨mem_univ _, hne⟩
-        rw [hyU] at hmem
-        exact hrc (mem_singleton.mp hmem)
-      exact hxr.trans hyr.symm
-  exact card_le_card_of_injOn coord (fun w hw => hCoordMem w hw) hinj
+    by_cases hrc : r = c
+    · subst r; exact hxcV.trans hycV.symm
+    · exact (hxAgree r hrc).trans (hyAgree r hrc).symm
+  calc
+    C.card ≤ D.card := card_le_card_of_injOn coord (fun w hw => hCoordD w hw) hinj
+    _ = 2 := hDcard
 
 theorem external_neighbors_adjacent_pair_ge_34
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v) :
@@ -356,7 +391,7 @@ theorem external_neighbors_nonadjacent_pair_ge_38
           have hwu : arr_adjacent u w := EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).1
           have hwv : arr_adjacent w v :=
             arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).2)
-          have htri := rooted_distance_triangle u v w
+          have htri := rooted_distance_triangle u w v
           change dd u w = 1 at hwu
           change dd w v = 1 at hwv
           omega

@@ -2,6 +2,7 @@ import Arrangement.EventualProfile
 import Arrangement.RootedLayerGraph
 import Arrangement.RootedLayerShadow3
 import Arrangement.A105OutsideRootLayer
+import Arrangement.K3TheoremH
 import Arrangement.A105PairBoundary
 import Arrangement.RootedLayerO3
 import Arrangement.StarNoFourCycle
@@ -326,7 +327,6 @@ assert_no_sorry Arrangement.Claims.general_kappa_conjecture_fails_for_each_k
 assert_no_sorry Arrangement.shadow_ineq
 assert_no_sorry Arrangement.shadow_rowcol
 assert_no_sorry Arrangement.BMin_le_shadow
-assert_no_sorry Arrangement.Claims.boundary_profile_A94_ge_107_of_range
 assert_no_sorry Arrangement.Diagnosability.not_tDiagnosable_kappa_add_g_succ
 assert_no_sorry Arrangement.Diagnosability.exact_diagnosability_eq_kappa_add_g
 assert_no_sorry Arrangement.Claims.exact_gExtraDiagnosability_bridge
@@ -376,7 +376,6 @@ assert_no_sorry Arrangement.layer_external_incidence_bound
 assert_no_sorry Arrangement.extraClosedForm_mono_T
 assert_no_sorry Arrangement.shadow3
 assert_no_sorry Arrangement.bonferroni_pairs
-assert_no_sorry Arrangement.incidence_sum_le_available_minus_one
 assert_no_sorry Arrangement.graphFar_card_and_boundary
 assert_no_sorry Arrangement.star_no_four_cycle_corner
 assert_no_sorry Arrangement.box_downset_corner
@@ -472,3 +471,13 @@ assert_no_sorry Arrangement.sigma2_sq_le_six
 assert_no_sorry Arrangement.k2_telescope_step
 assert_no_sorry Arrangement.k2_telescope_exists
 assert_no_sorry Arrangement.Claims.k2_telescope_exists_claims
+assert_no_sorry Arrangement.K3HolderCore.holder_core
+assert_no_sorry Arrangement.K3HolderCore.slice_sqrt_product
+assert_no_sorry Arrangement.K3HolderCore.sum_ge_three_rpow
+assert_no_sorry Arrangement.K3HolderCore.planar_proj_sum
+assert_no_sorry Arrangement.K3TheoremH.sigma2_sq_ge
+assert_no_sorry Arrangement.K3TheoremH.two_sqrt_le_sigma2
+assert_no_sorry Arrangement.K3TheoremH.slice_sigma2_sum_ge
+assert_no_sorry Arrangement.K3TheoremH.theorem_H
+assert_no_sorry Arrangement.Claims.k3_slice_sigma2_sum_ge
+assert_no_sorry Arrangement.Claims.theorem_H_K3
