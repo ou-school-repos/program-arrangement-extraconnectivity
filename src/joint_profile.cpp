@@ -5,14 +5,14 @@
 //   B = (n-k+1) U - k R - X.
 // Build: g++ -O2 -std=c++17 -o joint_profile src/joint_profile.cpp
 // Usage: joint_profile N K
-#include <cstdint>
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <vector>
 using u32 = uint32_t;
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
     if (argc < 3) {
         std::fprintf(stderr, "usage: joint_profile N K\n");
         return 1;
@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
     const int k = std::atoi(argv[2]);
     std::vector<std::vector<int>> words;
     std::vector<int> cur;
-    auto gen = [&](auto&& self, unsigned used) -> void {
+    auto gen = [&](auto &&self, unsigned used) -> void {
         if (static_cast<int>(cur.size()) == k) {
             words.push_back(cur);
             return;
@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
             key[p] = -1;
             m[key] |= 1u << v;
         }
-        for (auto& kv : m) {
+        for (auto &kv : m) {
             lines[p].push_back(kv.second);
             for (int v = 0; v < V; ++v)
                 if (kv.second >> v & 1)
@@ -83,26 +83,32 @@ int main(int argc, char** argv) {
             sumbd += __builtin_popcount(occ & ~S);
         }
         const int X = sumbd - B;
-        if (B != (n - k + 1) * U - k * R - X) ++bad;
-        Rec& r = best[{R, U}];
-        if (e2 / 2 > r.e) r.e = e2 / 2;
-        if (B < r.B) r.B = B;
-        if (X > r.X) r.X = X;
+        if (B != (n - k + 1) * U - k * R - X)
+            ++bad;
+        Rec &r = best[{R, U}];
+        if (e2 / 2 > r.e)
+            r.e = e2 / 2;
+        if (B < r.B)
+            r.B = B;
+        if (X > r.X)
+            r.X = X;
     }
     std::printf("A(%d,%d): V=%d identity violations=%ld\n", n, k, V, bad);
-    // Per-coordinate convexity bound on 2e given (R, U): coordinate p has u_p occupied lines of
-    // capacity c = n-k+1 (line sizes at most c); maximize over u_0+...+u_{k-1} = U by dynamic
-    // programming.
+    // Per-coordinate convexity bound on 2e given (R, U): coordinate p has u_p
+    // occupied lines of capacity c = n-k+1 (line sizes at most c); maximize
+    // over u_0+...+u_{k-1} = U by dynamic programming.
     const int c = n - k + 1;
-    // u lines of sizes in [1, c] summing to R: sum s(s-1) <= q c (c-1) + r (r+1) with
-    // q = floor((R-u)/(c-1)), r = (R-u) mod (c-1)  (and 0 when c = 1).
+    // u lines of sizes in [1, c] summing to R: sum s(s-1) <= q c (c-1) + r
+    // (r+1) with q = floor((R-u)/(c-1)), r = (R-u) mod (c-1)  (and 0 when c =
+    // 1).
     auto f = [&](int R, int u) -> int {
-        if (c == 1) return 0;
+        if (c == 1)
+            return 0;
         const int ex = R - u, q = ex / (c - 1), r = ex % (c - 1);
         return q * c * (c - 1) + r * (r + 1);
     };
     std::printf("R U maxE minB maxX bound2e gap(bound2e-2maxE)\n");
-    for (const auto& kv : best) {
+    for (const auto &kv : best) {
         const int R = kv.first.first, U = kv.first.second;
         const int lo = (R + c - 1) / c;
         std::vector<long> dp(U + 1, -1);
@@ -116,8 +122,8 @@ int main(int argc, char** argv) {
             dp = nd;
         }
         const long bound = dp[U];
-        std::printf("%d %d %d %d %d %ld %ld\n", R, U, kv.second.e, kv.second.B, kv.second.X, bound,
-                    bound - 2L * kv.second.e);
+        std::printf("%d %d %d %d %d %ld %ld\n", R, U, kv.second.e, kv.second.B,
+                    kv.second.X, bound, bound - 2L * kv.second.e);
     }
     return 0;
 }

@@ -208,6 +208,8 @@ int main(int argc, char **argv) {
     std::printf(
         "one-slice step: min C' needed %.4f, violations (den<=0, num>0) %ld\n",
         maxCp, violB);
-    std::printf("recursion delta = |P| + sum sigma(a_s) - sigma(R) violations %ld; pool bound delta >= |P| - max a_s violations %ld\n", recBad, poolBad);
+    std::printf("recursion delta = |P| + sum sigma(a_s) - sigma(R) violations "
+                "%ld; pool bound delta >= |P| - max a_s violations %ld\n",
+                recBad, poolBad);
     return 0;
 }
