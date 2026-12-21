@@ -904,9 +904,18 @@ than $D$, so we add the $m$ words at distance two obtained by changing a second 
 adjacent off-fiber word, giving $km+m-1\ge4m-1>D$.
 
 \noindent
-This is a hand proof. Exact-integer
+The proof above is a hand proof of the case $s\ge1$; the case $s=0$ is
+Theorem~\ref{thm:two-lines-value}. Its two main ingredients are independently
+machine-checked: the whole profile lemma (strong induction over the largest
+proper slice, spread regime, parity and grid argument for $a=m+1$) as
+\texttt{inner2\_le\_GZ} in \texttt{ThirdRowProfile.lean}, and the $k$-induction
+for the connectivity half as \texttt{third\_row\_extra\_edge\_connectivity} for
+$0\le s\le m-3$, $k\ge2$ (\texttt{ThirdRowFinal.lean}), with the endpoint cases
+$s\in\{m-2,m-1\}$, $k\ge3$ in \texttt{third\_row\_extra\_edge\_connectivity\_ext}
+(\texttt{ThirdRowFinalExt.lean}); both and \texttt{two\_lines\_value} are
+exported in \texttt{Claims}. Exact-integer
 C++ programs (\texttt{check\_third\_row}, \texttt{check\_third\_row\_slope},
-\texttt{check\_third\_row\_induction}, \texttt{check\_third\_row\_spread}) also confirm every inequality over $s\le m-3$ for $m\le100$ (induction $m\le60$, $k\le8$; profile spread step $m\le600$). The whole profile lemma (strong induction over the largest proper slice, spread regime, parity and grid argument for $a=m+1$) is machine-checked as \texttt{inner2\_le\_GZ} in \texttt{ThirdRowProfile.lean}, and the $k$-induction for the connectivity half is machine-checked as \texttt{third\_row\_extra\_edge\_connectivity} for $0\le s\le m-3$, $k\ge2$ (\texttt{ThirdRowFinal.lean}), with the endpoint cases $s\in\{m-2,m-1\}$, $k\ge3$ in \texttt{third\_row\_extra\_edge\_connectivity\_ext} (\texttt{ThirdRowFinalExt.lean}); both and \texttt{two\_lines\_value} are exported in \texttt{Claims}. The restriction on $s$
+\texttt{check\_third\_row\_induction}, \texttt{check\_third\_row\_spread}) also confirm every inequality over $s\le m-3$ for $m\le100$ (induction $m\le60$, $k\le8$; profile spread step $m\le600$). The restriction on $s$
 is necessary at $k=2$: three full rows give $3m(m-1)$, which is less than $W_s(2)$ by
 $(m-s)(m-s-3)$ once $s\ge m-2$.
 
