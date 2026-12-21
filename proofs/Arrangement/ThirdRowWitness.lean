@@ -230,13 +230,23 @@ theorem witness_ge3 (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤
     unfold W
     unfold W at hb2
     push_cast at hb2
-    nlinarith [e1z, e2z, hb2]
+    have hdiff : ((edgeBdry S).card : ℤ) = (edgeBdry S2).card +
+        (2 * m + 2 + s) * (k - 2) * m := by
+      nlinarith [e1z, e2z]
+    rw [hdiff, hb2]
+    ring
   · intro x hx y hy
     obtain ⟨a, ha, rfl⟩ := mem_map.mp hx
     obtain ⟨b, hb, rfl⟩ := mem_map.mp hy
-    exact (hin2 a ha b hb).mono fun c d hcd =>
-      ⟨(adj_iota m k hk2 c d).mpr hcd.1, mem_map_of_mem ι hcd.2.1,
+    have hmap : (fun c d => arr_adjacent c d ∧ c ∈ S2 ∧ d ∈ S2) ≤
+        Function.onFun (fun u v => arr_adjacent u v ∧ u ∈ S ∧ v ∈ S) (iota m k hk2) := by
+      intro c d hcd
+      exact ⟨(adj_iota m k hk2 c d).mpr hcd.1, mem_map_of_mem ι hcd.2.1,
         mem_map_of_mem ι hcd.2.2⟩
+    exact @ReflTransGen.lift (ArrVertex (m + 2) 2) (ArrVertex (k + m) k)
+      (fun c d => arr_adjacent c d ∧ c ∈ S2 ∧ d ∈ S2)
+      (fun c d => arr_adjacent c d ∧ c ∈ S ∧ d ∈ S) (iota m k hk2) hmap a b
+      (hin2 a ha b hb)
   · intro x hx
     obtain ⟨z, hxz, hzF⟩ : ∃ z : ArrVertex (k + m) k, ¬ InF m k z ∧
         ReflTransGen (fun a b => arr_adjacent a b ∧ a ∉ S ∧ b ∉ S) x z := by
