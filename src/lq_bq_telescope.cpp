@@ -225,8 +225,9 @@ static void climb(int K, int sym, int maxR, unsigned seed, int iters) {
     std::mt19937 rng(seed);
     auto rw = [&] {
         W w(static_cast<std::size_t>(K));
-        for (int &c : w)
-            c = static_cast<int>(rng() % static_cast<unsigned>(sym));
+        std::generate(w.begin(), w.end(), [&rng, sym]() {
+            return static_cast<int>(rng() % static_cast<unsigned>(sym));
+        });
         return w;
     };
     std::set<W> S;
