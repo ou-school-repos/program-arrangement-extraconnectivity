@@ -41,7 +41,9 @@ int balancedPairs(int rows, int total) {
 }
 
 int bMin(int degree) {
-    return degree * 20 - choose2(degree) + balancedPairs(4, degree) +
+    // A neighbor of the root has only 15 vertices in its distance-two
+    // layer: 20 total neighbors minus the root and its four line-mates.
+    return degree * 15 - choose2(degree) + balancedPairs(4, degree) +
            balancedPairs(5, degree);
 }
 
@@ -98,15 +100,20 @@ void checkPairState(const State &state) {
     int best = std::numeric_limits<int>::max();
     int bestInside = -1;
     int bestOutside = -1;
-    for (int d = 0; d < state.largest; ++d) {
-        const int eMax = state.poolExcess == 0 ? 0 : state.largest;
+    for (int d = 0; d < state.largest && d <= kDegree; ++d) {
+        const int eMax =
+            state.poolExcess == 0 ? 0 : std::min(state.largest, kDegree);
         for (int e = 0; e <= eMax; ++e) {
-            const int root =
-                rootBound(state.largest, d, e, state.poolExcess > 0);
             const int degreeCap = std::max(d, e);
+            const int rootBase =
+                rootBound(state.largest, d, e, state.poolExcess > 0);
             const int absorbed = 2 * degreeCap + state.poolExcess;
-            const int pairResidual = std::max(0, 34 - absorbed);
-            const int value = base + root - state.poolExcess +
+            // The adjacent pair has 34 external neighbors. Its two endpoints
+            // are in P and are not boundary vertices, so the overlap budget
+            // loses two points and the remaining outside-pool boundary is at
+            // least 36 - 2*degreeCap - poolExcess.
+            const int pairResidual = std::max(0, 36 - absorbed);
+            const int value = base + rootBase - state.poolExcess +
                               state.pairSlices * pairResidual;
             if (value < best) {
                 best = value;
