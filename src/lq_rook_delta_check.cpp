@@ -951,11 +951,24 @@ int main(int argc, char **argv) {
         // ell^2 <~ drop. Reports max (L-drop)^+/(delta ell), max ell^2/drop, and the largest
         // (L-drop)^+/delta^2 at case-A coordinates. Usage: rd iters seed ellchain [cube]
         const bool cube = argc > 4 && std::string(argv[4]) == "cube";
-        double m1 = 0, m2 = 0, m3 = 0;
-        long cnt = 0, zeroD = 0;
+        const bool lineFam = argc > 4 && std::string(argv[4]) == "line";
+        double m1 = 0, m2 = 0, m3 = 0, m4 = 0;
+        long cnt = 0, zeroD = 0, zeroL = 0;
         for (int it = 0; it < iters; ++it) {
             std::set<W> S;
-            if (cube) {
+            if (lineFam) {
+                // nearly planar / long-line sets: x in {0..xr-1} with xr in 1..3, long y range,
+                // few slices, random density
+                const int xr = 1 + static_cast<int>(rng() % 3);
+                const int yr = 4 + static_cast<int>(rng() % 40);
+                const int bb = 2 + static_cast<int>(rng() % 6);
+                const int dens = 10 + static_cast<int>(rng() % 90);
+                for (int s = 0; s < bb; ++s)
+                    for (int x = 0; x < xr; ++x)
+                        for (int y = 0; y < yr; ++y)
+                            if (static_cast<int>(rng() % 100) < dens)
+                                S.insert(W{x, y, s});
+            } else if (cube) {
                 const int mm1 = 2 + static_cast<int>(rng() % 9), mm2 = 2 + static_cast<int>(rng() % 9);
                 const int bb = 2 + static_cast<int>(rng() % 9);
                 const int dens = 25 * (1 + static_cast<int>(rng() % 4));
@@ -1012,6 +1025,11 @@ int main(int argc, char **argv) {
                 ++cnt;
                 const ll delta = D - sumD;
                 m2 = std::max(m2, static_cast<double>(ell * ell) / static_cast<double>(drop));
+                if (L > 0 && delta <= 0)
+                    ++zeroL;
+                if (L > 0 && delta > 0)
+                    m4 = std::max(m4, static_cast<double>(L) /
+                                          (static_cast<double>(delta) * static_cast<double>(ell)));
                 if (L > drop) {
                     if (delta <= 0) {
                         ++zeroD;
@@ -1024,9 +1042,11 @@ int main(int argc, char **argv) {
                 }
             }
         }
-        printf("case-A coordinates %ld; L>drop with delta<=0: %ld\n", cnt, zeroD);
-        printf("max (L-drop)+/(delta ell) = %.3f ; max ell^2/drop = %.3f ; max (L-drop)+/delta^2 = %.3f\n",
-               m1, m2, m3);
+        printf("case-A coordinates %ld; L>drop with delta<=0: %ld; L>0 with delta<=0: %ld\n", cnt,
+               zeroD, zeroL);
+        printf("max (L-drop)+/(delta ell) = %.3f ; max L/(delta ell) = %.3f ; max ell^2/drop = %.3f ; "
+               "max (L-drop)+/delta^2 = %.3f\n",
+               m1, m4, m2, m3);
         return 0;
     }
     if (mode3 == "casea") {
