@@ -44,6 +44,7 @@ struct Row {
     double rW2 = 0, rW1 = 0, rL2 = 0;  // worst over q of W/(R+D^2), W/(R+D), L/(R+D^2)
     double bW2 = 1e18, bL2 = 1e18;      // best over q
     ll R = 0, D = 0, Wq = 0, Lq = 0, maxprod = 0;
+    double ex = 0;  // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
 };
 static Row analyze(const std::set<W>& S, int K) {
     Row row;
@@ -77,6 +78,8 @@ static Row analyze(const std::set<W>& S, int K) {
                 bucket[p][key].push_back(&kv.first);
             }
         ll Wq = 0, maxprod = 0;
+        double exq = 0;
+        const double lg = std::log2(2.0 * static_cast<double>(row.R));
         std::map<W, std::set<int>> reach;  // x -> symbols seen on neighbors
         for (const auto& kv : T) {
             ll deg = 0;
@@ -91,12 +94,14 @@ static Row analyze(const std::set<W>& S, int K) {
             }
             const ll t = static_cast<ll>(kv.second.size());
             Wq += t * deg;
+            exq += static_cast<double>(t) * std::max(0.0, static_cast<double>(deg) - lg);
             maxprod = std::max(maxprod, t * deg);
         }
         ll Lq = 0;
         for (const auto& kv : reach)
             for (int s : kv.second)
                 if (!T[kv.first].count(s)) ++Lq;
+        row.ex = std::max(row.ex, exq);
         const double w2 = static_cast<double>(Wq) / d2, l2 = static_cast<double>(Lq) / d2;
         if (w2 > row.rW2) {
             row.rW2 = w2;
@@ -117,8 +122,10 @@ static void show(const char* name, int K, const std::set<W>& S) {
     const Row r = analyze(S, K);
     const double lg = std::log2(2.0 * static_cast<double>(r.R));
     std::printf("%-22s K=%2d R=%4lld Delta=%6lld | W/(R+D^2) worst %.3f best %.3f | W/(R log2(2R)+D^2) %.3f | "
-                "L/(R+D^2) worst %.3f (L=%lld) | maxprod %lld\n",
-                name, K, r.R, r.D, r.rW2, r.bW2, static_cast<double>(r.Wq) / (static_cast<double>(r.R) * lg + static_cast<double>(r.D) * static_cast<double>(r.D)), r.rL2, r.Lq, r.maxprod);
+                "L/(R+D^2) worst %.3f (L=%lld) | excess %.1f (E/D^2 %.3f, E/D %.2f)\n",
+                name, K, r.R, r.D, r.rW2, r.bW2, static_cast<double>(r.Wq) / (static_cast<double>(r.R) * lg + static_cast<double>(r.D) * static_cast<double>(r.D)), r.rL2, r.Lq, r.ex,
+                r.D ? r.ex / (static_cast<double>(r.D) * static_cast<double>(r.D)) : 0.0,
+                r.D ? r.ex / static_cast<double>(r.D) : 0.0);
     std::fflush(stdout);
 }
 // line (t symbols in coordinate 0) x cube (d binary coordinates 1..d)
