@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <set>
@@ -134,6 +135,7 @@ static Out evalSet(const std::set<W> &S) {
 }
 // Max over case-B coordinates of the c in L <= drop + c(delta^2+2 delta sumD);
 // 1e9 if some case-B coordinate has L > drop with zero budget; -1 if no case B.
+static bool g_useLP = false;
 static double caseNeed(const std::set<W> &S, bool wantB) {
     const ll R = static_cast<ll>(S.size());
     const ll D = rootsum(S, 3) - sigma(3, R);
@@ -154,7 +156,20 @@ static double caseNeed(const std::set<W> &S, bool wantB) {
         ll L = 0, sumD = 0, drop = CL(R), mx = 0;
         for (const auto &kv : Q) {
             const ll sz = static_cast<ll>(kv.second.size());
-            L += bdIn(P, kv.second);
+            if (g_useLP) {
+                std::set<int> rr, cc;
+                for (const auto &y : kv.second) {
+                    rr.insert(y.first);
+                    cc.insert(y.second);
+                }
+                ll lp = -2 * sz;
+                for (const auto &y : P) {
+                    lp += rr.count(y.first) ? 1 : 0;
+                    lp += cc.count(y.second) ? 1 : 0;
+                }
+                L += std::max(lp, 0LL);
+            } else
+                L += bdIn(P, kv.second);
             sumD += rs2(kv.second) - sig2(sz);
             drop -= CL(sz);
             mx = std::max(mx, sz);
@@ -177,6 +192,7 @@ int main(int argc, char **argv) {
     const int iters = argc > 1 ? atoi(argv[1]) : 4000;
     std::mt19937 rng(argc > 2 ? static_cast<unsigned>(atoi(argv[2])) : 1u);
     const std::string mode3 = argc > 3 ? argv[3] : "";
+    g_useLP = argc > 6 && std::string(argv[6]) == "lp";
     if (mode3 == "fam") {
         // line + singletons + light row-slices, R pinned to 2^k (argv[4]=k)
         const int k = argc > 4 ? atoi(argv[4]) : 5;
@@ -373,23 +389,30 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "small") {
-        // Heavy planar slice of a0 points (coordinate 2 = 0) in an m x m grid plus t light
-        // points (coordinate 2 = 1..t', any symbols). Swap-climb maximizing the max
-        // case-B c over coordinates. a0 = argv[4], t = argv[5].
+        // Heavy planar slice of a0 points (coordinate 2 = 0) in an m x m grid
+        // plus t light points (coordinate 2 = 1..t', any symbols). Swap-climb
+        // maximizing the max case-B c over coordinates. a0 = argv[4], t =
+        // argv[5].
         const int a0 = argc > 4 ? atoi(argv[4]) : 9;
         const int tt = argc > 5 ? atoi(argv[5]) : 6;
-        const int m = 2 + static_cast<int>(std::ceil(std::sqrt(static_cast<double>(a0 + tt)))) ;
+        const int m = 2 + static_cast<int>(std::ceil(
+                              std::sqrt(static_cast<double>(a0 + tt))));
         auto rp = [&] {
-            return std::pair<int, int>{static_cast<int>(rng() % static_cast<unsigned>(m)),
-                                       static_cast<int>(rng() % static_cast<unsigned>(m))};
+            return std::pair<int, int>{
+                static_cast<int>(rng() % static_cast<unsigned>(m)),
+                static_cast<int>(rng() % static_cast<unsigned>(m))};
         };
         auto build = [&](const std::set<std::pair<int, int>> &Q0,
                          const std::vector<std::array<int, 3>> &Ls) {
             std::set<W> S;
-            for (const auto &y : Q0)
-                S.insert(W{y.first, y.second, 0});
-            for (const auto &l : Ls)
-                S.insert(W{l[0], l[1], l[2]});
+            std::transform(Q0.begin(), Q0.end(), std::inserter(S, S.end()),
+                           [](const std::pair<int, int> &y) {
+                               return W{y.first, y.second, 0};
+                           });
+            std::transform(Ls.begin(), Ls.end(), std::inserter(S, S.end()),
+                           [](const std::array<int, 3> &l) {
+                               return W{l[0], l[1], l[2]};
+                           });
             return S;
         };
         std::set<std::pair<int, int>> Q0;
@@ -405,12 +428,14 @@ int main(int argc, char **argv) {
             auto Q1 = Q0;
             auto L1 = Ls;
             if (rng() % 2) {
-                Q1.erase(std::next(Q1.begin(), static_cast<long>(rng() % Q1.size())));
+                Q1.erase(std::next(Q1.begin(),
+                                   static_cast<long>(rng() % Q1.size())));
                 while (static_cast<int>(Q1.size()) < a0)
                     Q1.insert(rp());
             } else {
                 const auto y = rp();
-                L1[rng() % L1.size()] = {y.first, y.second, 1 + static_cast<int>(rng() % 3)};
+                L1[rng() % L1.size()] = {y.first, y.second,
+                                         1 + static_cast<int>(rng() % 3)};
             }
             const auto S1 = build(Q1, L1);
             if (static_cast<int>(S1.size()) != a0 + tt)
@@ -427,15 +452,18 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "casea") {
-        // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are random subsets of a
-        // box [m1]x[m2] (coordinate 2 = slice index 0..b-1). Per-coordinate max c.
+        // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are
+        // random subsets of a box [m1]x[m2] (coordinate 2 = slice index
+        // 0..b-1). Per-coordinate max c.
         double worst = -1;
         std::set<W> wS;
         for (int it = 0; it < iters; ++it) {
-            const int m1 = 2 + static_cast<int>(rng() % 6), m2 = 2 + static_cast<int>(rng() % 6);
+            const int m1 = 2 + static_cast<int>(rng() % 6),
+                      m2 = 2 + static_cast<int>(rng() % 6);
             const int b = 2 + static_cast<int>(rng() % 6);
             std::set<W> S;
-            const double dens = 0.2 + 0.8 * static_cast<double>(rng() % 100) / 100.0;
+            const double dens =
+                0.2 + 0.8 * static_cast<double>(rng() % 100) / 100.0;
             for (int s = 0; s < b; ++s) {
                 const double dd = (rng() % 3 == 0) ? 1.0 : dens;
                 for (int x = 0; x < m1; ++x)
@@ -451,7 +479,8 @@ int main(int argc, char **argv) {
                 wS = S;
             }
         }
-        printf("case-A coordinates: max c = %.3f (|S|=%zu)\n", worst, wS.size());
+        printf("case-A coordinates: max c = %.3f (|S|=%zu)\n", worst,
+               wS.size());
         return 0;
     }
     if (mode3 == "capin") {
