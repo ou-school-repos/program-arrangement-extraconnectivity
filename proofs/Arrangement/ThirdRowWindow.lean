@@ -1,5 +1,6 @@
 import Arrangement.ThirdRowProfile
 import Arrangement.A2ExtraCuts
+import Arrangement.EdgeNextWindow
 
 /-!
 # Third-row window: targets and the `k = 2` size-`2m+2+t` bound
@@ -128,5 +129,86 @@ theorem window_two_third (m s : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 
   unfold W
   push_cast
   linarith
+
+/-- Arithmetic of the all-slices-small case: `R ≥ 6m` words, `k ≥ 3`. -/
+lemma all_small_arith (m s k R : ℤ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hk : 3 ≤ k)
+    (hR : 6 * m ≤ R) :
+    (k - 1) * ((2 * m + 2 + s) * k * m - (2 * m ^ 2 + 4 * m + s ^ 2 + 3 * s)) ≤
+      k * ((k - 2) * m * R - R) := by
+  obtain ⟨u, rfl⟩ : ∃ u, k = 3 + u := ⟨k - 3, by ring⟩
+  obtain ⟨v, rfl⟩ : ∃ v, R = 6 * m + v := ⟨R - 6 * m, by ring⟩
+  obtain ⟨w, rfl⟩ : ∃ w, m = s + 3 + w := ⟨m - s - 3, by ring⟩
+  have hu : 0 ≤ u := by omega
+  have hv : 0 ≤ v := by omega
+  have hw : 0 ≤ w := by omega
+  have hs0 : 0 ≤ s := by omega
+  nlinarith [mul_nonneg hu hv, mul_nonneg hu hw, mul_nonneg hs0 hw, mul_nonneg hs0 hu,
+    mul_nonneg hw hv, mul_nonneg hs0 hv, mul_nonneg (mul_nonneg hu hu) hw,
+    mul_nonneg (mul_nonneg hu hu) hs0, mul_nonneg (mul_nonneg hu hw) hw,
+    mul_nonneg (mul_nonneg hu hw) hs0, mul_nonneg (mul_nonneg hu hs0) hs0,
+    mul_nonneg (mul_nonneg hw hw) hs0, mul_nonneg hw hw, mul_nonneg hs0 hs0]
+
+/-- The slice loss: `GZ q ≤ m q + 2m` once `q ≥ 2m+1`, and `GZ q ≤ m q` below. -/
+lemma GZ_le_loss (m q : ℤ) (hm : 4 ≤ m) (hq0 : 0 ≤ q) (hq : q ≤ 3 * m - 1) :
+    GZ m q ≤ m * q + (if 2 * m + 1 ≤ q then 2 * m else 0) := by
+  unfold GZ
+  split_ifs <;> first | (exfalso; omega) | skip
+  all_goals first
+    | nlinarith
+    | nlinarith [mul_nonneg (show (0 : ℤ) ≤ q - m - 1 by omega) (show (0 : ℤ) ≤ 2 * m - q by omega)]
+    | nlinarith [mul_nonneg (show (0 : ℤ) ≤ q - 2 * m - 2 by omega)
+        (show (0 : ℤ) ≤ m - 3 - (q - 2 * m - 2) by omega)]
+
+/-- A slice of `q ≤ 3m-1` words of `A(m+k', k')` keeps `((k'-1)m - 1) q` boundary edges. -/
+lemma slice_bdry_ge (m k' : ℕ) (hm : 4 ≤ m) (hk' : 2 ≤ k')
+    (U : Finset (ArrVertex (m + k') k')) (hU : U.card ≤ 3 * m - 1) :
+    (((k' : ℤ) - 1) * m - 1) * U.card ≤ ((edgeBdry U).card : ℤ) := by
+  obtain ⟨k0, rfl⟩ : ∃ k0, k' = k0 + 2 := ⟨k' - 2, by omega⟩
+  have h1 := card_edgeBdry_add_inner U
+  rw [Nat.add_sub_cancel] at h1
+  have h1n : (edgeBdry U).card + inner2 U = U.card * ((k0 + 2) * m) := h1
+  have h2 := inner2_le_GZ m k0 hm U.card hU U rfl
+  have h3 := GZ_le_loss m U.card (by exact_mod_cast hm) (by positivity) (by omega)
+  have h1z : ((edgeBdry U).card : ℤ) + inner2 U = U.card * ((k0 + 2) * m) := by exact_mod_cast h1n
+  have hl : (if 2 * (m : ℤ) + 1 ≤ U.card then 2 * (m : ℤ) else 0) ≤ U.card := by
+    split_ifs <;> omega
+  push_cast at h1z ⊢
+  nlinarith
+
+/-- **All slices small.**  `6m ≤ |S|` and every slice at most `2m+1+s` words. -/
+theorem all_small_third (m s k' : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hk' : 2 ≤ k')
+    (S : Finset (ArrVertex (m + k' + 1) (k' + 1))) (hR : 6 * m ≤ S.card)
+    (hsmall : ∀ (p : Fin (k' + 1)) (s' : Fin (m + k' + 1)),
+      (sliceAt0 (front p S) s').card ≤ 2 * m + 1 + s) :
+    W m s (k' + 1) ≤ ((edgeBdry S).card : ℤ) := by
+  classical
+  have hsum := sum_inSlice_front (n := m + k') (k := k') S
+  have hper : ∀ p : Fin (k' + 1),
+      (((k' : ℤ) - 1) * m - 1) * S.card ≤
+        ∑ s' : Fin (m + k' + 1), ((edgeBdry (sliceAt0 (front p S) s')).card : ℤ) := by
+    intro p
+    have hq : (S.card : ℤ) = ∑ s' : Fin (m + k' + 1), ((sliceAt0 (front p S) s').card : ℤ) := by
+      rw [← Nat.cast_sum, card_sliceAt0_sum, card_front]
+    rw [hq, Finset.mul_sum]
+    exact Finset.sum_le_sum fun s' _ =>
+      slice_bdry_ge m k' hm hk' _ ((hsmall p s').trans (by omega))
+  have htot : ((k' : ℤ) + 1) * ((((k' : ℤ) - 1) * m - 1) * S.card) ≤
+      k' * ((edgeBdry S).card : ℤ) := by
+    have e : (k' : ℤ) * (edgeBdry S).card = ∑ p : Fin (k' + 1),
+        ∑ s' : Fin (m + k' + 1), ((edgeBdry (sliceAt0 (front p S) s')).card : ℤ) := by
+      exact_mod_cast hsum.symm
+    rw [e]
+    calc ((k' : ℤ) + 1) * ((((k' : ℤ) - 1) * m - 1) * S.card)
+        = ∑ p : Fin (k' + 1), (((k' : ℤ) - 1) * m - 1) * S.card := by simp
+      _ ≤ _ := Finset.sum_le_sum fun p _ => hper p
+  have harith := all_small_arith m s (k' + 1) S.card (by exact_mod_cast hm)
+    (by exact_mod_cast hs) (by exact_mod_cast hsm) (by exact_mod_cast (by omega))
+    (by exact_mod_cast hR)
+  unfold W
+  have hk0 : (0 : ℤ) < k' := by exact_mod_cast (show 0 < k' by omega)
+  push_cast at harith ⊢
+  by_contra hcon
+  push Not at hcon
+  nlinarith
 
 end Arrangement.ThirdRowWindow
