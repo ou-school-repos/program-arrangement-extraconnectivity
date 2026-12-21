@@ -1326,6 +1326,118 @@ int main(int argc, char **argv) {
                n, dec, worst, minPhi);
         return 0;
     }
+    if (mode3 == "planehole") {
+        // Route 6: plane-hole decomposition. Checks (i) L <= H_a + H_b (holes
+        // of the plane sections S_a, S_b), (ii) the 2D hole bound hole(T) <=
+        // D^2/4 + sigma2 D/2 + sqrt|T| + 1/4, (iii) sum_b Delta(S_b) = E -
+        // delta^(b), and measures how Da, Db compare with delta^(q) and sum
+        // Delta_s. Usage: rd iters seed planehole
+        long n = 0, badL = 0, badH = 0, badId = 0, dq0 = 0, dq0pos = 0;
+        double maxDaRatio = 0;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int gm = 3 + static_cast<int>(rng() % 5);
+            const int N = 6 + static_cast<int>(rng() % 70);
+            for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
+                S.insert(
+                    W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                      static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                      static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            const ll R = static_cast<ll>(S.size());
+            if (R < 4)
+                continue;
+            const ll U = rootsum(S, 3);
+            const ll E = U - sigma(3, R);
+            // plane data along coordinate c: sum of Delta(S_v), sum of holes,
+            // sum sigma2(|S_v|)
+            ll PD[3] = {0, 0, 0}, PH[3] = {0, 0, 0}, PS[3] = {0, 0, 0};
+            ll PR[3] = {0, 0, 0};
+            for (int c = 0; c < 3; ++c) {
+                std::map<int, std::set<std::pair<int, int>>> pl;
+                for (const W &w : S)
+                    pl[w[static_cast<std::size_t>(c)]].insert(
+                        {w[static_cast<std::size_t>((c + 1) % 3)],
+                         w[static_cast<std::size_t>((c + 2) % 3)]});
+                for (const auto &kv : pl) {
+                    std::set<int> p1, p2;
+                    for (const auto &y : kv.second) {
+                        p1.insert(y.first);
+                        p2.insert(y.second);
+                    }
+                    const ll m = static_cast<ll>(kv.second.size());
+                    const ll u2 = static_cast<ll>(p1.size() + p2.size());
+                    const ll dd = u2 - sig2(m);
+                    const ll hole = static_cast<ll>(p1.size()) *
+                                        static_cast<ll>(p2.size()) -
+                                    m;
+                    PD[c] += dd;
+                    PH[c] += hole;
+                    PS[c] += sig2(m);
+                    // (ii): 4 hole <= D^2 + 2 sigma2 D + 4 sqrt(m) + 1
+                    if (4.0 * static_cast<double>(hole) >
+                        static_cast<double>(dd * dd + 2 * sig2(m) * dd) +
+                            4.0 * std::sqrt(static_cast<double>(m)) + 1.0 +
+                            1e-9)
+                        ++badH;
+                    PR[c] += m;
+                }
+                // (iii): E - delta^(c) = sum Delta(S_v), with delta^(c) =
+                // |pi_hat_c S| + sum sigma2 - sigma3
+                std::set<std::pair<int, int>> pc;
+                for (const W &w : S)
+                    pc.insert({w[static_cast<std::size_t>((c + 1) % 3)],
+                               w[static_cast<std::size_t>((c + 2) % 3)]});
+                const ll deltaC =
+                    static_cast<ll>(pc.size()) + PS[c] - sigma(3, R);
+                if (E - deltaC != PD[c])
+                    ++badId;
+            }
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                ll L = 0, SD = 0, drop = CL(R), big = 0;
+                for (const auto &kv : Q) {
+                    const ll sz = static_cast<ll>(kv.second.size());
+                    L += bdIn(P, kv.second);
+                    SD += rs2(kv.second) - sig2(sz);
+                    drop -= CL(sz);
+                    big = std::max(big, sz);
+                }
+                if (d == 0 || big > (1LL << (d - 1)))
+                    continue;
+                ++n;
+                if (L > PH[a] + PH[b])
+                    ++badL;
+                const ll dq = E - SD;
+                const ll Dab = std::max(PD[a], PD[b]);
+                if (dq == 0) {
+                    ++dq0;
+                    if (Dab > 0)
+                        ++dq0pos;
+                } else
+                    maxDaRatio =
+                        std::max(maxDaRatio, static_cast<double>(Dab) /
+                                                 static_cast<double>(dq));
+            }
+        }
+        printf("case-A coords %ld; (i) L>Ha+Hb: %ld; (ii) hole bound bad: %ld; "
+               "(iii) identity bad: %ld\n",
+               n, badL, badH, badId);
+        printf("delta^(q)=0 coords: %ld, of which max(Da,Db)>0: %ld; max "
+               "max(Da,Db)/delta^(q) = %.3f\n",
+               dq0, dq0pos, maxDaRatio);
+        return 0;
+    }
     if (mode3 == "casea") {
         // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are
         // random subsets of a box [m1]x[m2] (coordinate 2 = slice index
