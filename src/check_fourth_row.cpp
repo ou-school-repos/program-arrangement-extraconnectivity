@@ -42,14 +42,14 @@ int main(int argc, char **argv) {
                    "profile-split", m, 3, R);
             }
         // Full-line fiber split: zero-cross case and arbitrary external part C.
-        // The nonzero-cross comparison is e2(R-c)+e2(c)+c <= e2(R).
+        // The nonzero-cross comparison is e2(R-c)+e2(c)+2c <= e2(R).
         for (ll R = 3 * m + 2; R <= 4 * m - 2; ++R) {
             ++profileChecks;
             ck(e2(m, m + 1) + e2(m, R - m - 1) <= e2(m, R), "fiber-zero-cross",
                m, 3, R);
             for (ll c = 1; c <= R - (m + 2); ++c) {
                 ++profileChecks;
-                ck(e2(m, R - c) + e2(m, c) + c <= e2(m, R), "fiber-cross", m, 3,
+                ck(e2(m, R - c) + e2(m, c) + 2 * c <= e2(m, R), "fiber-cross", m, 3,
                    c);
             }
         }
