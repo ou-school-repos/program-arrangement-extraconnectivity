@@ -552,3 +552,13 @@ Therefore every triple closed by the tool is closed for every rigid set, and the
 | Case B, a_0 > 5418 | by hand | `docs/k3-heavy-slice-large-regime.md` (C' = 8) |
 | Case B, 68 <= a_0 <= 5418 | exhaustion | finite arithmetic scan to a_0 <= 5500 (same doc) |
 | Case B, a_0 <= 67 (R < 134) | exhaustion | per-row refinement DP, numerical (same doc) |
+
+## Lean: the analytic core of Theorem H
+
+`proofs/Arrangement/K3HolderCore.lean` (compiles with `lake env lean`; axioms propext, Classical.choice, Quot.sound only; not yet registered in `lakefile`/`Claims`, which another session owns) proves, for any finite `S ⊂ α × β × γ`:
+
+`slice_sqrt_product`: |S|^2 <= (sum_x sqrt a_x)(sum_y sqrt a_y)(sum_z sqrt a_z),
+
+where a_x, a_y, a_z are the slice sizes along the three coordinates. This is exactly the step "S_0 S_1 S_2 >= R^2" of Theorem H. The proof is the four-term Hölder argument (pointwise weighted AM-GM with weights 2/7, 2/7, 2/7, 1/7, `holder_core`), the fiber identity sum_{p in S} 1/sqrt(a(p)) = sum_x sqrt(a_x) (`sum_inv_sqrt`), and the box bound sum_{p in S} a_0(p) a_1(p) a_2(p) <= R^3 (S sits inside the product of its coordinate images). Still to formalize for the full Theorem H: the AM-GM step S_0 + S_1 + S_2 >= 3 R^(2/3), the bound sigma_2(a) >= 2 sqrt(a), and the translation to `ArrVertex` and `sigma_3`. Lemma G, the slice cap and Theorem T are not formalized.
+
+**Note on `closure` (R < 19,167).** The scan reports a needed constant c <= 41.9 (worst R = 157), so c = 42 has relative slack 0.24%, far above double rounding error; the floating-point caveat there is only the bisection for M*, accurate to about 1e-15.
