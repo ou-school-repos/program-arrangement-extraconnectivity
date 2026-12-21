@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iterator>
+#include <functional>
 #include <map>
 #include <numeric>
 #include <set>
@@ -187,8 +188,9 @@ static double caseNeed(const std::set<W> &S, bool wantB) {
     }
     return worst;
 }
-// Max over case-A coordinates of (pool - drop)^+ / delta^2 where pool = sum_s(|P| - a_s);
-// 1e9 if delta <= 0 with pool > drop. dmin tracks the smallest delta seen (case-A coords).
+// Max over case-A coordinates of (pool - drop)^+ / delta^2 where pool =
+// sum_s(|P| - a_s); 1e9 if delta <= 0 with pool > drop. dmin tracks the
+// smallest delta seen (case-A coords).
 static double poolNeed(const std::set<W> &S, ll &dmin) {
     const ll R = static_cast<ll>(S.size());
     const ll D = rootsum(S, 3) - sigma(3, R);
@@ -220,9 +222,10 @@ static double poolNeed(const std::set<W> &S, ll &dmin) {
         const ll delta = D - sumD;
         dmin = std::min(dmin, delta);
         if (pool > drop)
-            worst = std::max(worst, delta <= 0 ? 1e9
-                                               : static_cast<double>(pool - drop) /
-                                                     static_cast<double>(delta * delta));
+            worst = std::max(
+                worst, delta <= 0 ? 1e9
+                                  : static_cast<double>(pool - drop) /
+                                        static_cast<double>(delta * delta));
     }
     return worst;
 }
@@ -674,16 +677,20 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "capool") {
-        // Climb on sets near full products (small delta) maximizing the pool-form need
-        // (pool - drop)/delta^2 at case-A coordinates. Usage: rd iters seed capool m restarts
+        // Climb on sets near full products (small delta) maximizing the
+        // pool-form need (pool - drop)/delta^2 at case-A coordinates. Usage: rd
+        // iters seed capool m restarts
         const int m = argc > 4 ? atoi(argv[4]) : 4;
         const int restarts = argc > 5 ? atoi(argv[5]) : 20;
         double best = 0;
         ll gdmin = 1LL << 40;
         for (int rs = 0; rs < restarts; ++rs) {
-            const int ma = 1 + static_cast<int>(rng() % static_cast<unsigned>(m)),
-                      mb = 1 + static_cast<int>(rng() % static_cast<unsigned>(m)),
-                      mc = 1 + static_cast<int>(rng() % static_cast<unsigned>(m));
+            const int ma = 1 +
+                           static_cast<int>(rng() % static_cast<unsigned>(m)),
+                      mb = 1 +
+                           static_cast<int>(rng() % static_cast<unsigned>(m)),
+                      mc = 1 +
+                           static_cast<int>(rng() % static_cast<unsigned>(m));
             std::set<W> S;
             for (int x = 0; x < ma; ++x)
                 for (int y = 0; y < mb; ++y)
@@ -696,11 +703,13 @@ int main(int argc, char **argv) {
             for (int it = 0; it < iters; ++it) {
                 auto T = S;
                 const int mv = static_cast<int>(rng() % 3);
-                const W w{static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
-                          static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
-                          static_cast<int>(rng() % static_cast<unsigned>(m + 1))};
+                const W w{
+                    static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
+                    static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
+                    static_cast<int>(rng() % static_cast<unsigned>(m + 1))};
                 if (mv != 1 && T.size() > 4)
-                    T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+                    T.erase(std::next(T.begin(),
+                                      static_cast<long>(rng() % T.size())));
                 if (mv != 0 && T.size() < 300)
                     T.insert(w);
                 if (T.size() < 4)
@@ -713,13 +722,90 @@ int main(int argc, char **argv) {
                     cur = v;
                     if (v > best) {
                         best = v;
-                        printf("restart %d it %d |S|=%zu pool-form c = %.3f\n", rs, it,
-                               S.size(), v);
+                        printf("restart %d it %d |S|=%zu pool-form c = %.3f\n",
+                               rs, it, S.size(), v);
                     }
                 }
             }
         }
-        printf("best pool-form c = %.3f ; smallest case-A delta seen = %lld\n", best, gdmin);
+        printf("best pool-form c = %.3f ; smallest case-A delta seen = %lld\n",
+               best, gdmin);
+        return 0;
+    }
+    if (mode3 == "dzero") {
+        // Enumerate every subset of [g]^3 with <= maxsz points; at each case-A coordinate with
+        // delta = |P| + sum sigma2(a_s) - sigma3(R) = 0, record the slice profile and whether
+        // pool = b|P| - R exceeds drop. Usage: rd 0 0 dzero maxsz g
+        const int maxsz = argc > 4 ? atoi(argv[4]) : 8;
+        const int g = argc > 5 ? atoi(argv[5]) : 3;
+        const int cells = g * g * g;
+        std::map<std::string, long> prof;
+        long sets = 0, zeros = 0, viol = 0;
+        std::vector<int> cur;
+        auto eval = [&]() {
+            std::set<W> S;
+            for (int c : cur)
+                S.insert(W{c / (g * g), (c / g) % g, c % g});
+            const ll R = static_cast<ll>(S.size());
+            if (R < 3)
+                return;
+            ++sets;
+            const ll D = rootsum(S, 3) - sigma(3, R);
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                ll sumD = 0, drop = CL(R), big = 0;
+                std::vector<ll> sz;
+                for (const auto &kv : Q) {
+                    const ll s = static_cast<ll>(kv.second.size());
+                    sumD += rs2(kv.second) - sig2(s);
+                    drop -= CL(s);
+                    big = std::max(big, s);
+                    sz.push_back(s);
+                }
+                if (big > (1LL << (d - 1)))
+                    continue;
+                if (D - sumD != 0)
+                    continue;
+                ++zeros;
+                std::sort(sz.begin(), sz.end());
+                const ll pool = static_cast<ll>(sz.size()) * static_cast<ll>(P.size()) - R;
+                if (pool > drop)
+                    ++viol;
+                std::string key = "R=" + std::to_string(R) + " |P|=" + std::to_string(P.size()) +
+                                  " slices=";
+                for (ll s : sz)
+                    key += std::to_string(s) + ",";
+                key += " pool=" + std::to_string(pool) + " drop=" + std::to_string(drop) +
+                       (pool > drop ? " VIOLATES" : "");
+                ++prof[key];
+            }
+        };
+        std::function<void(int)> rec = [&](int from) {
+            eval();
+            if (static_cast<int>(cur.size()) == maxsz)
+                return;
+            for (int c = from; c < cells; ++c) {
+                cur.push_back(c);
+                rec(c + 1);
+                cur.pop_back();
+            }
+        };
+        rec(0);
+        for (const auto &kv : prof)
+            printf("%6ld x  %s\n", kv.second, kv.first.c_str());
+        printf("sets %ld; case-A coordinates with delta=0: %ld; pool>drop among them: %ld\n",
+               sets, zeros, viol);
         return 0;
     }
     if (mode3 == "casea") {
