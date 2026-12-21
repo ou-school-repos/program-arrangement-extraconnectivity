@@ -466,7 +466,7 @@ int main(int argc, char **argv) {
                 T.erase(at());
                 T.insert(rw());
             }
-            if (T.size() < 3 || T.size() > 60)
+            if (T.size() < 3 || T.size() > 100)
                 continue;
             const Stat st = probe(T, K);
             if (st.hasA)
