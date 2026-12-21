@@ -131,7 +131,9 @@ static Row analyze(const std::set<W> &S, int K) {
             row.Vl = Vq / 2;
         {
             std::set<int> syms;
-            for (const auto &kv : T) syms.insert(kv.second.begin(), kv.second.end());
+            std::for_each(T.begin(), T.end(), [&syms](const auto &kv) {
+                syms.insert(kv.second.begin(), kv.second.end());
+            });
             const ll pool = static_cast<ll>(T.size()) * static_cast<ll>(syms.size()) - row.R;
             row.Mn = std::max(row.Mn, std::min(Vq / 2, pool));
         }
@@ -278,6 +280,33 @@ int main(int argc, char **argv) {
             std::snprintf(nm, sizeof nm, "grid%dx%dx%d K=%d", a, b, c, K2);
             show(nm, K2, S);
         }
+    // dense grid + m extra words with fresh symbols in both grid coordinates (large V and large pool)
+    {
+        double worst = 0;
+        int wa = 0, wm = 0;
+        for (int a : {10, 20, 40, 80})
+            for (int m : {0, 1, 2, 4, 8, 16, 32, 64, 128, 256}) {
+                for (double dens : {0.3, 0.5, 0.8}) {
+                    auto S = randGrid(2, a, a, 1, dens, rng);
+                    for (int e = 0; e < m; ++e) {
+                        W w(2);
+                        w[0] = 50000 + e;
+                        w[1] = 60000 + e;
+                        S.insert(w);
+                    }
+                    const Row r = analyze(S, 2);
+                    const double lg2 = std::log2(2.0 * static_cast<double>(r.R));
+                    const double den = static_cast<double>(r.R) * lg2 + static_cast<double>(r.D) * static_cast<double>(r.D);
+                    const double ratio = static_cast<double>(r.Mn) / den;
+                    if (ratio > worst) {
+                        worst = ratio;
+                        wa = a;
+                        wm = m;
+                    }
+                }
+            }
+        std::printf("mixed grid+fresh K=2: worst min(V,pool)/(R lg+D^2) %.3f at a=%d m=%d\n", worst, wa, wm);
+    }
     for (int a : {10, 20, 40, 80, 160}) {
         char nm[40];
         std::snprintf(nm, sizeof nm, "biggrid %dx%d K=2", a, a);
