@@ -83,58 +83,82 @@ extra input relating sum Delta(Q_s) to drop or to the number of slices.
 
 ## Theorem H and the averaged inequality (supersedes the Lemma S plan)
 
-Lemma S as stated is not needed. A pasted lead from another session proposed a Hölder
-replacement; I re-derived and checked it.
+Lemma S as stated is not needed. A pasted lead from another session proposed a
+Hölder replacement; I re-derived and checked it.
 
-**Theorem H (any K = 3 set, unconditional).** With S_c = sum_s sqrt(a_s^(c)) (slices
-perpendicular to coordinate c) and E = Delta(S):
+**Theorem H (any K = 3 set, unconditional).** With S_c = sum_s sqrt(a_s^(c))
+(slices perpendicular to coordinate c) and E = Delta(S):
 
-  sum_c delta^(c) >= E - g_3(R),  g_3(R) := 2 (sigma_3(R) - 3 R^(2/3)).
+sum_c delta^(c) >= E - g_3(R), g_3(R) := 2 (sigma_3(R) - 3 R^(2/3)).
 
-*Proof.* Let b_c(w) be the size of the c-slice containing w in S. Then sum_w b_c(w)^(-1/2)
-= S_c, and R = sum_w prod_c (b_c^(-1/2))^(2/7) (b_0 b_1 b_2)^(1/7) (the exponent of each
-b_c is -1/7 + 1/7 = 0). Hölder with weights (2/7, 2/7, 2/7, 1/7) gives R <= (S_0 S_1
-S_2)^(2/7) (sum_w b_0 b_1 b_2)^(1/7), and sum_{w in S} b_0 b_1 b_2 <= sum over all (x,y,z)
-in X x Y x Z of a_x a_y a_z = R^3 (positive terms, S inside the box of its three
-coordinate sets). So S_0 S_1 S_2 >= R^2 and S_0 + S_1 + S_2 >= 3 R^(2/3) (AM-GM). Since
-sigma_2(a) >= 2 sqrt(a) and sum_c delta^(c) = E + sum_{c,s} sigma_2(a_s^(c)) - 2 sigma_3(R)
-(from U = sum_c P_c = E + sigma_3), the claim follows. QED. (Numerically: 0 violations in
-~200,000 sets, `lemS`; max g_3 / R^(1/3) = 1.569 at R = 21, max g_3 = 16.8 for R <= 3000,
-`g3scan`.) The same argument works for every K >= 3 with Hölder exponents
-(K-1)/(K^2-K+1) and 1/(K^2-K+1) and sigma_{K-1}(a) >= (K-1) a^((K-2)/(K-1)); I have not
-checked that version. The pasted note also says Lemma S is false for large K (stars); I
-did not check that either, and it does not affect K = 3.
+_Proof._ Let b*c(w) be the size of the c-slice containing w in S. Then sum_w
+b_c(w)^(-1/2) = S_c, and R = sum_w prod_c (b_c^(-1/2))^(2/7) (b_0 b_1 b_2)^(1/7)
+(the exponent of each b_c is -1/7 + 1/7 = 0). Hölder with weights (2/7, 2/7,
+2/7, 1/7) gives R <= (S_0 S_1 S_2)^(2/7) (sum_w b_0 b_1 b_2)^(1/7), and sum*{w
+in S} b*0 b_1 b_2 <= sum over all (x,y,z) in X x Y x Z of a_x a_y a_z = R^3
+(positive terms, S inside the box of its three coordinate sets). So S_0 S_1
+S_2 >= R^2 and S_0 + S_1 + S_2 >= 3 R^(2/3) (AM-GM). Since sigma_2(a) >= 2
+sqrt(a) and sum_c delta^(c) = E + sum*{c,s} sigma*2(a_s^(c)) - 2 sigma_3(R)
+(from U = sum_c P_c = E + sigma_3), the claim follows. QED. (Numerically: 0
+violations in ~200,000 sets, `lemS`; max g_3 / R^(1/3) = 1.569 at R = 21, max
+g_3 = 16.8 for R <= 3000, `g3scan`.) The same argument works for every K >= 3
+with Hölder exponents (K-1)/(K^2-K+1) and 1/(K^2-K+1) and sigma*{K-1}(a) >=
+(K-1) a^((K-2)/(K-1)); I have not checked that version. The pasted note also
+says Lemma S is false for large K (stars); I did not check that either, and it
+does not affect K = 3.
 
-**Averaged inequality, all three coordinates case A.** Facts 1-4 above, with the integer
-form hole(T) <= floor((sigma_2(m) + d)^2/4) - m, give
-  sum_q L_q <= 2 sum_{c,v} h(m_v^c, d_v^c) <= Z + sum_c (sigma_2(M_c) + 1/2) Delta_c
-               + (1/2) sum_c Delta_c^2,
-with Z = sum 2 hole_0(m) <= (2/3) sum m = 2R (checked: 3 hole_0(m) <= m for all m <=
-200,000, `closure`), M_c the largest c-slice, Delta_c <= E. In case A, sum_q drop_q >= 3R.
-Also B_q = delta^(q) (E + Delta_q) >= E delta^(q), so sum_q B_q >= E sum_c delta^(c).
+**Averaged inequality, all three coordinates case A.** Facts 1-4 above, with the
+integer form hole(T) <= floor((sigma*2(m) + d)^2/4) - m, give sum_q L_q <= 2
+sum*{c,v} h(m_v^c, d_v^c) <= Z + sum_c (sigma_2(M_c) + 1/2) Delta_c + (1/2)
+sum_c Delta_c^2, with Z = sum 2 hole_0(m) <= (2/3) sum m = 2R (checked: 3
+hole_0(m) <= m for all m <= 200,000, `closure`), M_c the largest c-slice,
+Delta_c <= E. In case A, sum_q drop_q >= 3R. Also B_q = delta^(q) (E +
+Delta_q) >= E delta^(q), so sum_q B_q >= E sum_c delta^(c).
 
 - **E >= 2 g_3(R):** Theorem H gives sum delta >= E/2, so sum B >= E^2/2. Use
-  sigma_2(M_c) + 1/2 <= 2 sqrt(R) + 3/2 and 6 sqrt(R) E <= R + 9 E^2 (AM-GM), and
-  E <= E^2 for E >= 1. Then sum L <= 2R + 3(2 sqrt(R) + 3/2) E + (3/2) E^2
-  <= 3R + (9 + 4.5 + 1.5) E^2 = 3R + 15 E^2 <= sum drop + 30 sum B. (Hand algebra, not
-  scanned.) No scan needed; every R.
-- **E < 2 g_3(R) and sum delta >= 1:** sum B >= E max(1, E - g_3). With M_c bounded by
-  delta^(c) >= M_c + 2R/sqrt(M_c) - sigma_3(R) (and delta^(c) <= E), the needed c is at
-  most **41.9** for every R <= 20,000 (worst at R = 157), and 0 beyond R = 11,809
-  (`closure`: no residual failure for R in [11,810, 200,000]; for larger R the left side
-  is about 34 R^(2/3) << R, an asymptotic estimate, not scanned).
-- **E < 2 g_3(R) and sum delta = 0** (rigid sets, E <= g_3(R)): not closed for 486
-  values of R, all <= 1,241.
+  sigma_2(M_c) + 1/2 <= 2 sqrt(R) + 3/2 and 6 sqrt(R) E <= R + 9 E^2 (AM-GM),
+  and E <= E^2 for E >= 1. Then sum L <= 2R + 3(2 sqrt(R) + 3/2) E + (3/2) E^2
+  <= 3R + (9 + 4.5 + 1.5) E^2 = 3R + 15 E^2 <= sum drop + 30 sum B. (Hand
+  algebra, not scanned.) No scan needed; every R.
+- **E < 2 g_3(R) and sum delta >= 1:** sum B >= E max(1, E - g_3). With M_c
+  bounded by delta^(c) >= M_c + 2R/sqrt(M_c) - sigma_3(R) (and delta^(c) <= E),
+  the needed c is at most **41.9** for every R <= 20,000 (worst at R = 157), and
+  0 beyond R = 11,809 (`closure`: no residual failure for R in [11,810,
+  200,000]; for larger R the left side is about 34 R^(2/3) << R, an asymptotic
+  estimate, not scanned).
+- **E < 2 g_3(R) and sum delta = 0** (rigid sets, E <= g_3(R)): not closed for
+  486 values of R, all <= 1,241.
 
-**Result.** For K = 3, some coordinate q satisfies 2 L_q <= 2 drop_q + C' B_q with C'
-about 84 (the 41.9 scan constant is the binding one, times the factor 2 in 2L), **for every set S of size R >= 3 except possibly** sets with all three
-coordinates case A, delta^(0) = delta^(1) = delta^(2) = 0, E >= 1 and R <= 1,241. If
-any coordinate is case B the existing case-B result applies (which itself is a finite
-scan to a_0 <= 5500 plus the large-regime theorem).
+**Result.** For K = 3, some coordinate q satisfies 2 L_q <= 2 drop_q + C' B_q
+with C' about 84 (the 41.9 scan constant is the binding one, times the factor 2
+in 2L), **for every set S of size R >= 3 except possibly** sets with all three
+coordinates case A, delta^(0) = delta^(1) = delta^(2) = 0, E >= 1 and R <=
+1,241. If any coordinate is case B the existing case-B result applies (which
+itself is a finite scan to a_0 <= 5500 plus the large-regime theorem).
 
-**What is left.** The rigid residual. Empirically E <= 1 for every rigid set found (99,531
-sets in `lemS`; a hill-climb for rigid sets with large E found none, `rigid`; all rigid
-sets of <= 8 points in [3]^3 have E = 0, `dall`). If E <= 1 held for rigid sets the
-residual closes for R >= about 100 by the same formula. A proof needs a Loomis-Whitney
-stability or classification statement (e.g. the Ellis-Friedgut-Kindler-Yehudayoff
-stability theorem mentioned in the other session's note) and remains open.
+**What is left.** The rigid residual. Empirically E <= 1 for every rigid set
+found (99,531 sets in `lemS`; a hill-climb for rigid sets with large E found
+none, `rigid`; all rigid sets of <= 8 points in [3]^3 have E = 0, `dall`). If E
+<= 1 held for rigid sets the residual closes for R >= about 100 by the same
+formula. A proof needs a Loomis-Whitney stability or classification statement
+(e.g. the Ellis-Friedgut-Kindler-Yehudayoff stability theorem mentioned in the
+other session's note) and remains open.
+
+## Route 8: rigid sets, arithmetic closure of L <= drop (partial)
+
+Goal: for a rigid case-A coordinate (all delta^(c) = 0) show L <= drop, without E <= 1.
+Facts used: E <= g_3(R) (Theorem H); largest slice M satisfies M + 2R/sqrt(M) <= sigma_3(R) + E
+(from delta^(c) = 0 and the pool form); L <= H_a + H_b (Fact 2), each H a sum over plane
+sections of h(m,d) = floor((sigma_2(m)+d)^2/4) - m (Fact 3, integer form), with sum m = R,
+sum d <= E (Fact 4), m <= M; case A gives drop >= R. `src/rigid_arith.cpp` maximizes H exactly
+by DP over (sum m, sum d) and reports the R where 2 max H > R.
+
+Result: **fails for 280 values of R in [3, 4000], the largest being R = 921; no failure for
+R in [922, 4000].** Beyond 4000 the same bound is about 4.4 R^(2/3) << R/3 (asymptotic
+estimate, not scanned). So L <= drop is proved for rigid case-A coordinates with R >= 922
+(modulo the unscanned tail and Fact 1-4 as already verified); **the residual is rigid sets
+with R <= 921.** The loss is the cap M and the per-section hole bound, which let one big
+section carry all of the defect E; a rigid set also needs the sections of all three
+directions to be consistent, and that is not used. Closing R <= 921 needs that coupling
+(e.g. E = sum_s Delta(Q_s) in each direction as a constraint on the profile) or a finite
+search over rigid sets, not an inequality on (R, E, M) alone.
