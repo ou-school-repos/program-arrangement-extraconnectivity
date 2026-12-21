@@ -945,6 +945,90 @@ int main(int argc, char **argv) {
                s, bestPool, rPool, bestL, rL);
         return 0;
     }
+    if (mode3 == "ellchain") {
+        // Tests the line-length reduction L <= drop + C delta ell (ell = longest row/column of P),
+        // which with AM-GM (delta ell <= c delta^2 + ell^2/(4c)) would reduce case A to
+        // ell^2 <~ drop. Reports max (L-drop)^+/(delta ell), max ell^2/drop, and the largest
+        // (L-drop)^+/delta^2 at case-A coordinates. Usage: rd iters seed ellchain [cube]
+        const bool cube = argc > 4 && std::string(argv[4]) == "cube";
+        double m1 = 0, m2 = 0, m3 = 0;
+        long cnt = 0, zeroD = 0;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            if (cube) {
+                const int mm1 = 2 + static_cast<int>(rng() % 9), mm2 = 2 + static_cast<int>(rng() % 9);
+                const int bb = 2 + static_cast<int>(rng() % 9);
+                const int dens = 25 * (1 + static_cast<int>(rng() % 4));
+                for (int s = 0; s < bb; ++s)
+                    for (int x = 0; x < mm1; ++x)
+                        for (int y = 0; y < mm2; ++y)
+                            if (dens == 100 || static_cast<int>(rng() % 100) < dens)
+                                S.insert(W{x, y, s});
+            } else {
+                const int gm = 3 + static_cast<int>(rng() % 5);
+                const int N = 6 + static_cast<int>(rng() % 70);
+                for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
+                    S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                               static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                               static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            }
+            const ll R = static_cast<ll>(S.size());
+            if (R < 3 || R > 400)
+                continue;
+            const ll D = rootsum(S, 3) - sigma(3, R);
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                std::map<int, ll> rowLen, colLen;
+                for (const auto &y : P) {
+                    ++rowLen[y.first];
+                    ++colLen[y.second];
+                }
+                ll ell = 0;
+                for (const auto &kv : rowLen)
+                    ell = std::max(ell, kv.second);
+                for (const auto &kv : colLen)
+                    ell = std::max(ell, kv.second);
+                ll L = 0, sumD = 0, drop = CL(R), big = 0;
+                for (const auto &kv : Q) {
+                    const ll sz = static_cast<ll>(kv.second.size());
+                    L += bdIn(P, kv.second);
+                    sumD += rs2(kv.second) - sig2(sz);
+                    drop -= CL(sz);
+                    big = std::max(big, sz);
+                }
+                if (d == 0 || big > (1LL << (d - 1)))
+                    continue;
+                ++cnt;
+                const ll delta = D - sumD;
+                m2 = std::max(m2, static_cast<double>(ell * ell) / static_cast<double>(drop));
+                if (L > drop) {
+                    if (delta <= 0) {
+                        ++zeroD;
+                        continue;
+                    }
+                    m1 = std::max(m1, static_cast<double>(L - drop) /
+                                          (static_cast<double>(delta) * static_cast<double>(ell)));
+                    m3 = std::max(m3, static_cast<double>(L - drop) /
+                                          (static_cast<double>(delta) * static_cast<double>(delta)));
+                }
+            }
+        }
+        printf("case-A coordinates %ld; L>drop with delta<=0: %ld\n", cnt, zeroD);
+        printf("max (L-drop)+/(delta ell) = %.3f ; max ell^2/drop = %.3f ; max (L-drop)+/delta^2 = %.3f\n",
+               m1, m2, m3);
+        return 0;
+    }
     if (mode3 == "casea") {
         // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are
         // random subsets of a box [m1]x[m2] (coordinate 2 = slice index
