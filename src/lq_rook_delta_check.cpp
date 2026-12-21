@@ -1542,10 +1542,9 @@ int main(int argc, char **argv) {
         std::vector<int> cur;
         auto eval = [&]() {
             std::set<W> S;
-            std::transform(cur.begin(), cur.end(), std::inserter(S, S.end()),
-                           [g](int c) {
-                               return W{c / (g * g), (c / g) % g, c % g};
-                           });
+            std::transform(
+                cur.begin(), cur.end(), std::inserter(S, S.end()),
+                [g](int c) { return W{c / (g * g), (c / g) % g, c % g}; });
             const ll R = static_cast<ll>(S.size());
             if (R < 3)
                 return;
@@ -1687,7 +1686,8 @@ int main(int argc, char **argv) {
             ++n;
             if (E - 2 * sumDelta >= 1 && static_cast<ll>(S.size()) < bestR) {
                 bestR = static_cast<ll>(S.size());
-                printf("tight example R=%lld E=%lld sum delta=%lld:", R, E, sumDelta);
+                printf("tight example R=%lld E=%lld sum delta=%lld:", R, E,
+                       sumDelta);
                 for (const W &w : S)
                     printf(" (%d,%d,%d)", w[0], w[1], w[2]);
                 printf("\n");
