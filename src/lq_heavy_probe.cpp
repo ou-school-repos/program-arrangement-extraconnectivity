@@ -274,6 +274,62 @@ int main(int argc, char **argv) {
                K, wBest, wBestS.size(), wLast, wLastS.size());
         return 0;
     }
+    if (argc > 5 && std::string(argv[5]) == "fitclimb") {
+        // Climb the max ratio L_light/(drop+delta+delta*D0) over case-B rows.
+        auto rw = [&] {
+            W w(static_cast<std::size_t>(K), 0);
+            const int ch = 1 + static_cast<int>(rng() % 3);
+            for (int c = 0; c < ch; ++c)
+                w[rng() % static_cast<unsigned>(K)] =
+                    static_cast<int>(rng() % static_cast<unsigned>(sym));
+            return w;
+        };
+        auto score = [&](const std::set<W> &T) {
+            Fit f;
+            fitRows(T, K, f);
+            return f.viol[2] > 0 ? 1e9 : f.mx[2];
+        };
+        std::set<W> S;
+        S.insert(W(static_cast<std::size_t>(K), 0));
+        for (int j = 0; j < K; ++j)
+            for (int s = 1; s <= 2; ++s) {
+                W w(static_cast<std::size_t>(K), 0);
+                w[static_cast<std::size_t>(j)] = s;
+                S.insert(w);
+            }
+        double cur = score(S), best = cur;
+        std::set<W> bestS = S;
+        for (int it = 0; it < iters; ++it) {
+            auto T = S;
+            const unsigned r = rng() % 3;
+            auto at = [&] {
+                return std::next(T.begin(),
+                                 static_cast<long>(rng() % T.size()));
+            };
+            if (r == 0 || T.size() < 4)
+                T.insert(rw());
+            else if (r == 1)
+                T.erase(at());
+            else {
+                T.erase(at());
+                T.insert(rw());
+            }
+            if (T.size() < 3 || T.size() > 80)
+                continue;
+            const double v = score(T);
+            if (v >= cur || rng() % 40 == 0) {
+                S = T;
+                cur = v;
+                if (v > best) {
+                    best = v;
+                    bestS = T;
+                }
+            }
+        }
+        printf("fitclimb K=%d sym=%d: max L_light/(drop+d+d*D0) = %.3f, |S|=%zu\n",
+               K, sym, best, bestS.size());
+        return 0;
+    }
     if (argc > 5 && std::string(argv[5]) == "fit") {
         Fit f;
         for (int it = 0; it < iters; ++it) {
