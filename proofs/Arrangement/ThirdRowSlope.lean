@@ -1,4 +1,5 @@
 import Arrangement.ThirdRowWindow
+import Arrangement.EdgeProfile2m3
 
 /-!
 # Shifted slope lemma: arithmetic
@@ -10,7 +11,9 @@ set_option autoImplicit false
 
 namespace Arrangement.ThirdRowSlope
 
-open Arrangement.ThirdRowArith Arrangement.ThirdRowWindow
+open Finset Arrangement Arrangement.EdgeSmall Arrangement.EdgeConnectivity
+  Arrangement.ThirdRowArith Arrangement.ThirdRowWindow Arrangement.ThirdRowProfile
+open scoped Classical
 
 /-- The shifted-slope profile anchored at `R_s = 2m + 2 + s`. -/
 def FZ (m s x : ℤ) : ℤ :=
@@ -165,5 +168,140 @@ lemma slope_split (m s R a : ℤ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤
       have hstep := GZ_mono_step m s (2 * m + 3 + s - a) (R - a) hm hsm (by omega) (by omega)
         (by omega)
       nlinarith
+
+lemma FZ_succ (m s x : ℤ) (h : 2 * m + 2 + s ≤ x) : FZ m s (x + 1) = FZ m s x + 3 * m := by
+  rw [FZ_gt m s (x + 1) (by omega)]
+  by_cases hx : x = 2 * m + 2 + s
+  · subst hx; rw [FZ_le m s _ le_rfl]; ring
+  · rw [FZ_gt m s x (by omega)]; ring
+
+/-- A largest proper slice of a set of more than `m + 1` words. -/
+lemma exists_largest_slice (m k : ℕ) (S : Finset (ArrVertex (m + (k + 2)) (k + 2)))
+    (hS : m + 2 ≤ S.card) :
+    ∃ (p : Fin (k + 2)) (s : Fin (m + (k + 2))),
+      (∃ v ∈ S, v.1 p ≠ s) ∧
+      ∀ (p' : Fin (k + 2)) (s' : Fin (m + (k + 2))),
+        (S.filter fun w => w.1 p' = s').card < S.card →
+          (S.filter fun w => w.1 p' = s').card ≤ (S.filter fun w => w.1 p = s).card := by
+  obtain ⟨p, q, hpq, hpnc, hqnc⟩ := two_nonconst S hS
+  let NC : Fin (k + 2) → Prop := fun r => ∃ x ∈ S, ∃ y ∈ S, x.1 r ≠ y.1 r
+  let f : Fin (k + 2) × Fin (m + (k + 2)) → ℕ := fun x => (S.filter fun v => v.1 x.1 = x.2).card
+  obtain ⟨w, hw⟩ : S.Nonempty := Finset.card_pos.mp (by omega)
+  let Fs : Finset (Fin (k + 2) × Fin (m + (k + 2))) :=
+    (Finset.univ.filter NC) ×ˢ (Finset.univ : Finset (Fin (m + (k + 2))))
+  have hFne : Fs.Nonempty := ⟨(p, w.1 p), by simp [Fs, NC, hpnc]⟩
+  obtain ⟨⟨p0, s0⟩, hmem, hmax⟩ := Finset.exists_max_image Fs f hFne
+  have hp0nc : NC p0 := by simpa [Fs] using (Finset.mem_product.mp hmem).1
+  refine ⟨p0, s0, ?_, ?_⟩
+  · obtain ⟨x, hx, y, hy, hxy⟩ := hp0nc
+    by_cases hxs : x.1 p0 = s0
+    · exact ⟨y, hy, fun h => hxy (hxs.trans h.symm)⟩
+    · exact ⟨x, hx, hxs⟩
+  · intro p' s' hlt
+    by_cases hnc : NC p'
+    · exact hmax (p', s') (by simp [Fs, hnc])
+    · have hnc' : ∀ x ∈ S, ∀ y ∈ S, x.1 p' = y.1 p' := by
+        intro x hx y hy
+        by_contra h
+        exact hnc ⟨x, hx, y, hy, h⟩
+      by_cases hne : (S.filter fun v => v.1 p' = s').Nonempty
+      · exfalso
+        obtain ⟨z, hz⟩ := hne
+        obtain ⟨hzS, hzs⟩ := Finset.mem_filter.mp hz
+        have : (S.filter fun v => v.1 p' = s') = S := by
+          apply Finset.filter_true_of_mem
+          intro v hv
+          rw [hnc' v hv z hzS, hzs]
+        rw [this] at hlt
+        exact lt_irrefl _ hlt
+      · rw [Finset.not_nonempty_iff_eq_empty] at hne
+        rw [hne]; simp
+
+/-- Deleting a word removes `2 deg` from `inner2`. -/
+lemma inner2_erase {n K : ℕ} (S : Finset (ArrVertex n K)) (v : ArrVertex n K) (hv : v ∈ S) :
+    inner2 S = inner2 (S \ {v}) + 2 * (nbrs v ∩ S).card := by
+  have h := inner2_split_eq S {v} (by simpa using hv)
+  have h0 : inner2 ({v} : Finset (ArrVertex n K)) = 0 := by
+    unfold inner2
+    simp only [Finset.sum_singleton]
+    refine Finset.card_eq_zero.mpr (Finset.eq_empty_of_forall_notMem fun w hw => ?_)
+    obtain ⟨h1, h2⟩ := Finset.mem_inter.mp hw
+    rw [Finset.mem_singleton] at h2
+    subst h2
+    exact arr_adjacent_irrefl _ (mem_nbrs.mp h1)
+  have h1 : (nbrs v ∩ (S \ {v})).card = (nbrs v ∩ S).card := by
+    congr 1
+    ext w
+    simp only [Finset.mem_inter, Finset.mem_sdiff, Finset.mem_singleton]
+    constructor
+    · rintro ⟨a, b, _⟩; exact ⟨a, b⟩
+    · rintro ⟨a, b⟩
+      refine ⟨a, b, ?_⟩
+      rintro rfl
+      exact arr_adjacent_irrefl _ (mem_nbrs.mp a)
+  rw [h0, Finset.sum_singleton, h1] at h
+  simpa using h
+
+/-- **Shifted slope lemma.**  Up to `6m` words, `2e(S) ≤ F_s(|S|)`. -/
+theorem inner2_le_FZ (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
+    ∀ R : ℕ, R ≤ 6 * m → ∀ S : Finset (ArrVertex (m + (k + 2)) (k + 2)), S.card = R →
+      (inner2 S : ℤ) ≤ FZ m s R := by
+  intro R
+  induction R using Nat.strong_induction_on with
+  | _ R ih =>
+  intro hR S hSR
+  by_cases hsmall : (R : ℤ) ≤ 2 * m + 2 + s
+  · rw [FZ_le m s R hsmall]
+    exact inner2_le_GZ m k hm R (by omega) S hSR
+  push Not at hsmall
+  have hRm : m + 2 ≤ S.card := by omega
+  by_cases hlow : ∃ v ∈ S, 2 * (nbrs v ∩ S).card ≤ 3 * m
+  · obtain ⟨v, hv, hdeg⟩ := hlow
+    have h1 := inner2_erase S v hv
+    have hc : (S \ {v}).card = R - 1 := by rw [Finset.card_sdiff_of_subset (by simpa using hv)]; simp [hSR]
+    have h2 := ih (R - 1) (by omega) (by omega) (S \ {v}) hc
+    have h3 := FZ_succ m s ((R - 1 : ℕ) : ℤ) (by push_cast [Nat.cast_sub (show 1 ≤ R by omega)]; omega)
+    have e : (((R - 1 : ℕ) : ℤ) + 1) = R := by push_cast [Nat.cast_sub (show 1 ≤ R by omega)]; ring
+    rw [e] at h3
+    have h1z : (inner2 S : ℤ) = inner2 (S \ {v}) + 2 * ((nbrs v ∩ S).card : ℤ) := by
+      exact_mod_cast h1
+    have : (2 * (nbrs v ∩ S).card : ℤ) ≤ 3 * m := by exact_mod_cast hdeg
+    linarith
+  push Not at hlow
+  obtain ⟨p0, s0, hout, hmaxA⟩ := exists_largest_slice m k S hRm
+  set A := S.filter (fun w => w.1 p0 = s0) with hAdef
+  obtain ⟨hsplit, hc1⟩ := split_slice S A p0 s0 hAdef
+  have hAS : A ⊆ S := Finset.filter_subset _ _
+  have hAlt : A.card < R := by
+    obtain ⟨v, hv, hvs⟩ := hout
+    have hvA : v ∉ A := fun h => hvs (Finset.mem_filter.mp h).2
+    have : v ∈ S \ A := Finset.mem_sdiff.mpr ⟨hv, hvA⟩
+    have := Finset.card_pos.mpr ⟨v, this⟩
+    rw [Finset.card_sdiff_of_subset hAS] at this
+    omega
+  have hdeg : ∀ u ∈ S, (nbrs u ∩ S).card ≤ 2 * A.card - 2 :=
+    deg_le_slices S hRm A.card (fun p s' h => hmaxA p s' h)
+  have hbig : 3 * m + 5 ≤ 4 * A.card := by
+    obtain ⟨w, hw⟩ : S.Nonempty := Finset.card_pos.mp (by omega)
+    have := hdeg w hw
+    have := hlow w hw
+    omega
+  have hBc : (S \ A).card = R - A.card := by rw [Finset.card_sdiff_of_subset hAS, hSR]
+  have ihA := ih A.card hAlt (by omega) A rfl
+  have ihB := ih (S \ A).card (by omega) (by omega) (S \ A) rfl
+  have hZle : ∑ v ∈ S \ A, (nbrs v ∩ A).card ≤ (S \ A).card := by
+    have := Finset.sum_le_card_nsmul (S \ A) (fun v => (nbrs v ∩ A).card) 1 hc1
+    simpa using this
+  have hsplitZ : (inner2 S : ℤ) = inner2 A + inner2 (S \ A) +
+      2 * ((∑ v ∈ S \ A, (nbrs v ∩ A).card : ℕ) : ℤ) := by exact_mod_cast hsplit
+  have hZz : ((∑ v ∈ S \ A, (nbrs v ∩ A).card : ℕ) : ℤ) ≤ ((S \ A).card : ℤ) := by
+    exact_mod_cast hZle
+  have hcast : (((S \ A).card : ℕ) : ℤ) = (R : ℤ) - A.card := by
+    rw [hBc]; push_cast [Nat.cast_sub (show A.card ≤ R by omega)]; ring
+  rw [hcast] at ihB hZz
+  have hsl := slope_split m s R A.card (by exact_mod_cast hm) (by exact_mod_cast hs)
+    (by exact_mod_cast hsm) hsmall (by exact_mod_cast hR) (by exact_mod_cast hbig)
+    (by exact_mod_cast hAlt)
+  linarith
 
 end Arrangement.ThirdRowSlope
