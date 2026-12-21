@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <map>
+#include <numeric>
 #include <vector>
 using ll = long long;
 
@@ -51,31 +52,31 @@ static ll sigma(int k, int r) {
     memo[key] = value;
     return value;
 }
-struct Best {
+struct ProfileBest {
     double ratio = -1;
     int K = 0, R = 0, M = 0, b = 0;
     ll delta = 0, holes = 0;
     std::vector<int> parts;
 };
-static void consider(Best &best, int K, int R, int M,
+static void consider(ProfileBest &best, int K, int R, int M,
                      const std::vector<int> &parts, ll sigmaChildren) {
     const int b = static_cast<int>(parts.size());
     const ll holes = 1LL * M * b - R;
     const ll delta = M + sigmaChildren - sigma(K, R);
-    const double den = R * std::log2(2.0 * R) +
-                       static_cast<double>(delta) * delta;
+    const double den =
+        R * std::log2(2.0 * R) + static_cast<double>(delta) * delta;
     const double ratio = holes / den;
     if (ratio > best.ratio)
         best = {ratio, K, R, M, b, delta, holes, parts};
 }
 static void evalProfile(const std::vector<int> &parts, int R, int KMAX,
-                        std::vector<Best> &bestByK,
+                        std::vector<ProfileBest> &bestByK,
                         std::vector<ll> &violByK) {
     const int maxPart = parts.front();
     for (int K = 2; K <= KMAX; ++K) {
-        ll sigmaChildren = 0;
-        for (int a : parts)
-            sigmaChildren += sigma(K - 1, a);
+        const ll sigmaChildren = std::accumulate(
+            parts.begin(), parts.end(), 0LL,
+            [K](ll acc, int a) { return acc + sigma(K - 1, a); });
         const ll b = static_cast<ll>(parts.size());
         const double c = R * std::log2(2.0 * R);
         const double d0 = static_cast<double>(sigmaChildren - sigma(K, R));
@@ -83,9 +84,9 @@ static void evalProfile(const std::vector<int> &parts, int R, int KMAX,
         // The ratio (bM-R)/(c+(M+d0)^2) has at most one interior maximum.
         // Its derivative vanishes at x=M+d0=(A+sqrt(A^2+b^2 c))/b.
         const double A = static_cast<double>(b) * d0 + R;
-        const double rootX = (A + std::sqrt(A * A +
-                                             static_cast<double>(b * b) * c)) /
-                             static_cast<double>(b);
+        const double rootX =
+            (A + std::sqrt(A * A + static_cast<double>(b * b) * c)) /
+            static_cast<double>(b);
         const double rootM = rootX - d0;
         std::vector<int> candidates{maxPart, R};
         for (int m : {static_cast<int>(std::floor(rootM)),
@@ -94,7 +95,7 @@ static void evalProfile(const std::vector<int> &parts, int R, int KMAX,
                 candidates.push_back(m);
         double local = -1;
         for (int M : candidates) {
-            Best current;
+            ProfileBest current;
             consider(current, K, R, M, parts, sigmaChildren);
             local = std::max(local, current.ratio);
             if (current.ratio > bestByK[K].ratio)
@@ -104,8 +105,8 @@ static void evalProfile(const std::vector<int> &parts, int R, int KMAX,
             ++violByK[K];
     }
 }
-static void partitions(int remaining, int cap, std::vector<int> &parts,
-                       int R, int KMAX, std::vector<Best> &bestByK,
+static void partitions(int remaining, int cap, std::vector<int> &parts, int R,
+                       int KMAX, std::vector<ProfileBest> &bestByK,
                        std::vector<ll> &violByK, ll &count) {
     if (remaining == 0) {
         ++count;
@@ -114,12 +115,11 @@ static void partitions(int remaining, int cap, std::vector<int> &parts,
     }
     for (int a = std::min(cap, remaining); a >= 1; --a) {
         parts.push_back(a);
-        partitions(remaining - a, a, parts, R, KMAX, bestByK, violByK,
-                   count);
+        partitions(remaining - a, a, parts, R, KMAX, bestByK, violByK, count);
         parts.pop_back();
     }
 }
-static void printBest(const Best &b) {
+static void printProfileBest(const ProfileBest &b) {
     std::printf("K=%d R=%d M=%d b=%d holes=%lld delta=%lld ratio=%.6f parts=",
                 b.K, b.R, b.M, b.b, b.holes, b.delta, b.ratio);
     for (int a : b.parts)
@@ -130,21 +130,21 @@ int main(int argc, char **argv) {
     const int RMAX = argc > 1 ? std::atoi(argv[1]) : 60;
     const int KMAX = argc > 2 ? std::atoi(argv[2]) : 24;
     for (int R = 2; R <= RMAX; ++R) {
-        std::vector<Best> bestByK(KMAX + 1);
+        std::vector<ProfileBest> bestByK(KMAX + 1);
         std::vector<ll> violByK(KMAX + 1, 0);
         ll count = 0;
         std::vector<int> parts;
         partitions(R, R, parts, R, KMAX, bestByK, violByK, count);
-        Best top;
+        ProfileBest top;
         ll violations = 0;
         for (int K = 2; K <= KMAX; ++K) {
             violations += violByK[K];
             if (bestByK[K].ratio > top.ratio)
                 top = bestByK[K];
         }
-        std::printf("R=%d partitions=%lld profiles-with-ratio>1=%lld top ",
-                    R, count, violations);
-        printBest(top);
+        std::printf("R=%d partitions=%lld profiles-with-ratio>1=%lld top ", R,
+                    count, violations);
+        printProfileBest(top);
     }
     return 0;
 }

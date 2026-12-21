@@ -44,7 +44,7 @@ int main(int argc, char **argv) {
                         if (f[j - 1][r - a] >= 0)
                             f[j][r] = std::max(f[j][r],
                                                f[j - 1][r - a] + a * clog(a));
-            for (ll b = 2; b <= R && b <= R; ++b) {
+            for (ll b = 2; b <= R; ++b) {
                 if (P * b < R || f[b][R] < 0)
                     continue;
                 const ll D = P + b - s2;

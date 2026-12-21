@@ -55,10 +55,10 @@ struct LqLocalRow {
     ll R = 0, D = 0, Wq = 0, Lq = 0, maxprod = 0;
     double ex = 0,
            V = 0; // V: max over q of the edge variation sum |T_y xor T_z|
-    ll Vl = 0, Mn = 0,
-       Pl = 0, Bl = 0, Lmax = 0; // Bl: max over q of the 2D-fiber line-hole sum B_q >= L_q
-       // Mn: max over q of min(V, pool envelope |P||O| - R) //
-               // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
+    ll Vl = 0, Mn = 0, Pl = 0, Bl = 0,
+       Lmax = 0; // Bl: max over q of the 2D-fiber line-hole sum B_q >= L_q
+                 // Mn: max over q of min(V, pool envelope |P||O| - R) //
+                 // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
 };
 static LqLocalRow analyze(const std::set<W> &S, int K) {
     LqLocalRow row;
@@ -129,7 +129,8 @@ static LqLocalRow analyze(const std::set<W> &S, int K) {
                 if (!T[kv.first].count(s))
                     ++Lq;
         {
-            // B_q = sum_s sum_{p != q} sum_{lines l of direction p meeting Q_s} (|P cap l| - |Q_s cap l|)
+            // B_q = sum_s sum_{p != q} sum_{lines l of direction p meeting Q_s}
+            // (|P cap l| - |Q_s cap l|)
             std::map<int, std::vector<const W *>> bySym;
             for (const auto &kv : T)
                 for (int s : kv.second)
@@ -201,8 +202,11 @@ static void show(const char *name, int K, const std::set<W> &S) {
         static_cast<double>(r.Mn) /
             (static_cast<double>(r.R) * lg +
              static_cast<double>(r.D) * static_cast<double>(r.D)));
-    std::printf("   B=%lld Lmax=%lld %s  B/(R lg+D^2) %.3f\n", r.Bl, r.Lmax, r.Lmax <= r.Bl ? "L<=B ok" : "L>B VIOLATION",
-                static_cast<double>(r.Bl) / (static_cast<double>(r.R) * lg + static_cast<double>(r.D) * static_cast<double>(r.D)));
+    std::printf("   B=%lld Lmax=%lld %s  B/(R lg+D^2) %.3f\n", r.Bl, r.Lmax,
+                r.Lmax <= r.Bl ? "L<=B ok" : "L>B VIOLATION",
+                static_cast<double>(r.Bl) /
+                    (static_cast<double>(r.R) * lg +
+                     static_cast<double>(r.D) * static_cast<double>(r.D)));
     std::fflush(stdout);
 }
 // line (t symbols in coordinate 0) x cube (d binary coordinates 1..d)
@@ -308,13 +312,16 @@ static void poolFamily(int K) {
                     static_cast<double>(r.Lq) / den);
     }
 }
-// K = 3 hybrid: S_shift = {(x0, x1, s): s in x0..x0+a-1 mod (a+t)} plus N singleton words (x0, x1, fresh u)
+// K = 3 hybrid: S_shift = {(x0, x1, s): s in x0..x0+a-1 mod (a+t)} plus N
+// singleton words (x0, x1, fresh u)
 static std::set<W> hybrid3(int a, int tt, int N) {
     std::set<W> S;
     for (int x0 = 0; x0 < a; ++x0)
         for (int x1 = 0; x1 < a; ++x1)
-            for (int k = 0; k < a; ++k) S.insert(W{1000 + x0, 2000 + x1, 3000 + (x0 + k) % (a + tt)});
-    for (int i = 0; i < N; ++i) S.insert(W{1000 + (i % a), 2000 + ((i / a) % a), 6000 + i});
+            for (int k = 0; k < a; ++k)
+                S.insert(W{1000 + x0, 2000 + x1, 3000 + (x0 + k) % (a + tt)});
+    for (int i = 0; i < N; ++i)
+        S.insert(W{1000 + (i % a), 2000 + ((i / a) % a), 6000 + i});
     return S;
 }
 int main(int argc, char **argv) {

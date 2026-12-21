@@ -203,14 +203,15 @@ static void show(const char *name, int K, const std::set<W> &S) {
         "%-22s K=%2d R=%4lld Delta=%6lld | W/(R+D^2) worst %.3f best %.3f | "
         "W/(R log2(2R)+D^2) %.3f | "
         "L/(R+D^2) worst %.3f (L=%lld) | holes/(Rlog+D^2) %.3f (H=%lld) | "
-        "holes/(Rlog+LR^2) %.3f (LR=%lld) | edge-var/(Rlog+D^2) %.3f (V=%lld) | "
+        "holes/(Rlog+LR^2) %.3f (LR=%lld) | edge-var/(Rlog+D^2) %.3f (V=%lld) "
+        "| "
         "excess %.1f (E/D^2 %.3f, E/D %.2f)\n",
         name, K, r.R, r.D, r.rW2, r.bW2,
         static_cast<double>(r.Wq) /
             (static_cast<double>(r.R) * lg +
              static_cast<double>(r.D) * static_cast<double>(r.D)),
-        r.rL2, r.Lq, r.rHole, r.holes, r.rLRHole, r.lrGap, r.rVar,
-        r.variation, r.ex,
+        r.rL2, r.Lq, r.rHole, r.holes, r.rLRHole, r.lrGap, r.rVar, r.variation,
+        r.ex,
         r.D ? r.ex / (static_cast<double>(r.D) * static_cast<double>(r.D))
             : 0.0,
         r.D ? r.ex / static_cast<double>(r.D) : 0.0);
