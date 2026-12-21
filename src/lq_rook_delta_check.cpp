@@ -65,6 +65,7 @@ static ll rootsum(const std::set<W> &S, int K) {
     }
     return U;
 }
+#include <array>
 #include <random>
 #include <string>
 static ll bdIn(const std::set<std::pair<int, int>> &P,
@@ -368,6 +369,60 @@ int main(int argc, char **argv) {
                 printf("k=%d l=%d c=%d s=%d case-B c = %.3f\n", k, l, c, s, v);
             }
         }
+        return 0;
+    }
+    if (mode3 == "small") {
+        // Heavy planar slice of a0 points (coordinate 2 = 0) in an m x m grid plus t light
+        // points (coordinate 2 = 1..t', any symbols). Swap-climb maximizing the max
+        // case-B c over coordinates. a0 = argv[4], t = argv[5].
+        const int a0 = argc > 4 ? atoi(argv[4]) : 9;
+        const int tt = argc > 5 ? atoi(argv[5]) : 6;
+        const int m = 2 + static_cast<int>(std::ceil(std::sqrt(static_cast<double>(a0 + tt)))) ;
+        auto rp = [&] {
+            return std::pair<int, int>{static_cast<int>(rng() % static_cast<unsigned>(m)),
+                                       static_cast<int>(rng() % static_cast<unsigned>(m))};
+        };
+        auto build = [&](const std::set<std::pair<int, int>> &Q0,
+                         const std::vector<std::array<int, 3>> &Ls) {
+            std::set<W> S;
+            for (const auto &y : Q0)
+                S.insert(W{y.first, y.second, 0});
+            for (const auto &l : Ls)
+                S.insert(W{l[0], l[1], l[2]});
+            return S;
+        };
+        std::set<std::pair<int, int>> Q0;
+        while (static_cast<int>(Q0.size()) < a0)
+            Q0.insert(rp());
+        std::vector<std::array<int, 3>> Ls;
+        for (int i = 0; i < tt; ++i) {
+            const auto y = rp();
+            Ls.push_back({y.first, y.second, 1 + static_cast<int>(rng() % 3)});
+        }
+        double cur = caseBNeed(build(Q0, Ls)), best = cur;
+        for (int it = 0; it < iters; ++it) {
+            auto Q1 = Q0;
+            auto L1 = Ls;
+            if (rng() % 2) {
+                Q1.erase(std::next(Q1.begin(), static_cast<long>(rng() % Q1.size())));
+                while (static_cast<int>(Q1.size()) < a0)
+                    Q1.insert(rp());
+            } else {
+                const auto y = rp();
+                L1[rng() % L1.size()] = {y.first, y.second, 1 + static_cast<int>(rng() % 3)};
+            }
+            const auto S1 = build(Q1, L1);
+            if (static_cast<int>(S1.size()) != a0 + tt)
+                continue;
+            const double v = caseBNeed(S1);
+            if (v >= cur || rng() % 50 == 0) {
+                Q0 = Q1;
+                Ls = L1;
+                cur = v;
+                best = std::max(best, v);
+            }
+        }
+        printf("small a0=%d t=%d: max case-B c = %.3f\n", a0, tt, best);
         return 0;
     }
     if (mode3 == "cbpin") {
