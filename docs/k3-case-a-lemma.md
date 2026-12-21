@@ -146,19 +146,21 @@ other session's note) and remains open.
 
 ## Route 8: rigid sets, arithmetic closure of L <= drop (partial)
 
-Goal: for a rigid case-A coordinate (all delta^(c) = 0) show L <= drop, without E <= 1.
-Facts used: E <= g_3(R) (Theorem H); largest slice M satisfies M + 2R/sqrt(M) <= sigma_3(R) + E
-(from delta^(c) = 0 and the pool form); L <= H_a + H_b (Fact 2), each H a sum over plane
-sections of h(m,d) = floor((sigma_2(m)+d)^2/4) - m (Fact 3, integer form), with sum m = R,
-sum d <= E (Fact 4), m <= M; case A gives drop >= R. `src/rigid_arith.cpp` maximizes H exactly
-by DP over (sum m, sum d) and reports the R where 2 max H > R.
+Goal: for a rigid case-A coordinate (all delta^(c) = 0) show L <= drop, without
+E <= 1. Facts used: E <= g_3(R) (Theorem H); largest slice M satisfies M +
+2R/sqrt(M) <= sigma_3(R) + E (from delta^(c) = 0 and the pool form); L <= H_a +
+H_b (Fact 2), each H a sum over plane sections of h(m,d) =
+floor((sigma_2(m)+d)^2/4) - m (Fact 3, integer form), with sum m = R, sum d <= E
+(Fact 4), m <= M; case A gives drop >= R. `src/rigid_arith.cpp` maximizes H
+exactly by DP over (sum m, sum d) and reports the R where 2 max H > R.
 
-Result: **fails for 280 values of R in [3, 4000], the largest being R = 921; no failure for
-R in [922, 4000].** Beyond 4000 the same bound is about 4.4 R^(2/3) << R/3 (asymptotic
-estimate, not scanned). So L <= drop is proved for rigid case-A coordinates with R >= 922
-(modulo the unscanned tail and Fact 1-4 as already verified); **the residual is rigid sets
-with R <= 921.** The loss is the cap M and the per-section hole bound, which let one big
-section carry all of the defect E; a rigid set also needs the sections of all three
-directions to be consistent, and that is not used. Closing R <= 921 needs that coupling
-(e.g. E = sum_s Delta(Q_s) in each direction as a constraint on the profile) or a finite
+Result: **fails for 280 values of R in [3, 4000], the largest being R = 921; no
+failure for R in [922, 4000].** Beyond 4000 the same bound is about 4.4 R^(2/3)
+<< R/3 (asymptotic estimate, not scanned). So L <= drop is proved for rigid
+case-A coordinates with R >= 922 (modulo the unscanned tail and Fact 1-4 as
+already verified); **the residual is rigid sets with R <= 921.** The loss is the
+cap M and the per-section hole bound, which let one big section carry all of the
+defect E; a rigid set also needs the sections of all three directions to be
+consistent, and that is not used. Closing R <= 921 needs that coupling (e.g. E =
+sum_s Delta(Q_s) in each direction as a constraint on the profile) or a finite
 search over rigid sets, not an inequality on (R, E, M) alone.
