@@ -123,3 +123,33 @@ This is a finite arithmetic scan (a_0 <= 5500) plus the large-regime theorem, no
 
 **Open.** a_0 <= 67 (R < 134), where the exact line structure must replace the crude per-point
 bounds; K >= 4.
+
+## Small regime a_0 <= 67: per-row refinement closes it (numerically)
+
+`src/k3_small_refined.cpp` replaces the per-point bound by a per-slice one. Let Q_0 have pia
+distinct row values and pib distinct column values (pia pib >= a_0, Delta_0 = pia + pib -
+sigma_2(a_0)). A light slice of size a hits at most min(a, pia) occupied rows (each holding
+<= pib points of Q_0, total <= a_0) and at most min(a, pib) occupied columns, so
+  |boundary| <= min( min(min(a,pia) pib, a_0) + min(min(a,pib) pia, a_0) + a p_1 , a_0 + p_1 - a ),
+the last term being the cap |P| - a. The CL-drop of that slice is exactly a (d - ceil log2 a),
+with d = ceil(log2 a_0) fixed by a_0 (case B forces d = ceil(log2 a_0)). Both the boundary
+bound and the drop are additive over slices, and delta >= a_0 + p_1 + sigma_2(a_0) + S -
+sigma_3(a_0 + t) with S = sum sigma_2(a_s), so a DP over partitions (t, S) gives the worst case
+exactly for every (a_0, pia, pib, p_1, t):
+  c = (p_1 + sum(boundary - drop)) / (delta^2 + 2 delta Delta_0), delta >= max(p_1, ...).
+
+Result (all p_1 in 0..64, all pia <= pib with pia pib >= a_0, all case-B t <= 70):
+- a_0 in [2, 12]: max c = 2.000 (a_0 = 6, t = 1, pia = 2, pib = 3).
+- a_0 in [13, 24]: max c = 0.320 (a_0 = 13).
+- a_0 in [25, 67]: max c = 0.225; no row with delta <= 0 and positive numerator anywhere.
+Together with the a_0 >= 68 section, the K = 3 case-B inequality
+  L_q <= drop + 2 (delta^2 + 2 delta Delta_0)
+holds for every case-B coordinate and every a_0 >= 2, hence 2L <= 2 drop + 4 (Delta^2 - sum
+Delta(Q_s)^2): the telescoping step with C' = 4 at every case-B coordinate for K = 3.
+
+Caveats: (i) the proof is a finite arithmetic scan (a_0 <= 5500) plus the large-regime theorem
+(a_0 > 5418), not a closed form; (ii) the per-slice bounds are proved by hand (rows/columns of
+Q_0 have distinct values; cap |P| - a) but the DP-based scan has only been spot-checked on
+random sets (the identities and the crude bound have 0 violations over 20,000 sets); (iii) this is
+K = 3 case B only: case-A coordinates and K >= 4 are not covered; (iv) the arithmetic is not in
+Lean.
