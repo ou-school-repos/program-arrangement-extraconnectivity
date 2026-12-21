@@ -70,13 +70,13 @@ Delta_pair^2 / 2 ], Z = 2 sum_pairs sum_T hole_0(|T|), Delta_pair <= E,
 
 with M_2 the largest 2D section, and case A gives sum_q drop_q >= 4R.
 
-1. **Zero-order slack is 0.** hole*0(m) <= m/3 gives Z <= 2 * 6 * R/3 = 4R,
+1. **Zero-order slack is 0.** hole*0(m) <= m/3 gives Z <= 2 * 6 _ R/3 = 4R,
    exactly the case-A drop (at K = 3 it was 2R against 3R; in general K(K-1)R/3
-   against KR, negative for K >= 5). \_Recovery (by hand):* hole_0(m) <= sqrt(m)
-   - 1/4 <= sigma_2(m)/2 + 1/4 <= (|pi_i T| + |pi_q T|)/2 + 1/4, and the number
+   against KR, negative for K >= 5). \_Recovery (by hand):_ hole_0(m) <= sqrt(m)
+   - 1/4 <= sigma*2(m)/2 + 1/4 <= (|pi_i T| + |pi_q T|)/2 + 1/4, and the number
      of sections of a pair is at most min(P_i, P_q). So sum_T hole_0 <=
-     (5/8)(P_i + P_q), and summing over the 6 pairs Z <= 2 _ (5/8) _ 3U = 3.75 U
-     = 3.75 (sigma_4
+     (5/8)(P_i + P_q), and summing over the 6 pairs Z <= 2 * (5/8) \_ 3U = 3.75
+     U = 3.75 (sigma_4
    - E). This is O(R^(3/4)) and removes the obstruction for large R.
 2. **The defect budget is of order sqrt(R).** g_4(R) = 3(sigma_4(R) - 4R^(3/4))
    is the Theorem H(K) cap on E for rigid sets. `k4_scale 16 2000000` gives max
