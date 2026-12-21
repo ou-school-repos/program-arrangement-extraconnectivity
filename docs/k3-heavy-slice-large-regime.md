@@ -167,34 +167,35 @@ in Lean.
 
 ## Case A: the pool bound cannot work (explicit family)
 
-Case A (all a_s <= 2^(d-1)), K = 3, m = |P|, b slices, pool p = b m - R = sum_s (|P| -
-a_s). Concavity of sqrt on [1, m] gives sqrt(a) >= 1 + (a-1)/(sqrt(m)+1), so
-sum sigma_2(a_s) >= 2b + 2(R-b)/(sqrt(m)+1) and, with delta = m + sum sigma_2(a_s) -
-sigma_3(R),
+Case A (all a_s <= 2^(d-1)), K = 3, m = |P|, b slices, pool p = b m - R = sum_s
+(|P| - a_s). Concavity of sqrt on [1, m] gives sqrt(a) >= 1 + (a-1)/(sqrt(m)+1),
+so sum sigma_2(a_s) >= 2b + 2(R-b)/(sqrt(m)+1) and, with delta = m + sum
+sigma_2(a_s) - sigma_3(R),
 
-  delta + sigma_3(R) >= m + 2R/sqrt(m) + 2p / (sqrt(m)(sqrt(m)+1)).
+delta + sigma_3(R) >= m + 2R/sqrt(m) + 2p / (sqrt(m)(sqrt(m)+1)).
 
-Since m + 2R/sqrt(m) >= 3R^(2/3) ~ sigma_3(R), this only yields p <~ (m/2) delta.
-It is tight for slices that are either all of P or singletons, and it is not
-bounded by drop + c delta^2:
+Since m + 2R/sqrt(m) >= 3R^(2/3) ~ sigma_3(R), this only yields p <~ (m/2)
+delta. It is tight for slices that are either all of P or singletons, and it is
+not bounded by drop + c delta^2:
 
 **Family.** S = [s]^3 (s full s x s slices) plus r singleton slices at distinct
-cells of P = [s]^2. Then delta ~ 2r, pool = r (s^2 - 1), drop ~ s^3 log2 s, while
-the exact boundary of a singleton is only 2(s-1).
+cells of P = [s]^2. Then delta ~ 2r, pool = r (s^2 - 1), drop ~ s^3 log2 s,
+while the exact boundary of a singleton is only 2(s-1).
 
 `src/lq_rook_delta_check.cpp cubeplus s` (closed form, run by the author):
 
-| s | needed c, pool bound | needed c, exact boundary |
-|---|---|---|
-| 8 | 0.107 | 0 |
-| 16 | 0.211 | 0 |
-| 32 | 0.359 | 0 |
-| 64 | 0.606 | 0 |
-| 128 | 1.043 | 0 |
-| 256 | 1.830 | 0 |
+| s   | needed c, pool bound | needed c, exact boundary |
+| --- | -------------------- | ------------------------ |
+| 8   | 0.107                | 0                        |
+| 16  | 0.211                | 0                        |
+| 32  | 0.359                | 0                        |
+| 64  | 0.606                | 0                        |
+| 128 | 1.043                | 0                        |
+| 256 | 1.830                | 0                        |
 
-The pool column grows like s / (16 log2 s) (maximum near r = 2 s log2 s); the exact
-boundary never exceeds the drop here. So **case A needs the per-slice line
+The pool column grows like s / (16 log2 s) (maximum near r = 2 s log2 s); the
+exact boundary never exceeds the drop here. So **case A needs the per-slice line
 structure, as case B did**; the random and climbed searches at R <= 400 that
 suggested c ~ 0.4 for the pool bound only saw sizes too small for this growth.
-Any case-A proof must use r_s + c_s - 2 a_s (or the exact boundary), not b|P| - R.
+Any case-A proof must use r_s + c_s - 2 a_s (or the exact boundary), not b|P| -
+R.
