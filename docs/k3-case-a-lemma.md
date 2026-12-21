@@ -391,3 +391,32 @@ case-A coordinates L <= drop for **all R >= 3 except these seven values**, with 
 proof for R >= 17,576 (Theorem R'), evaluation of the same inequalities below it. What remains is
 to show no rigid set of these sizes realizes those profiles (e.g. R = 5, P_c = 4, slices (4, 1) in
 all three directions), a finite exhaustive search per R, which I have not run.
+
+## Route 11: the seven residual sizes, by hand
+
+**Lemma P (product bound).** Let S ⊂ Z³ and let A_c be the set of occupied c-coordinates. Then S ⊂ A_0 × A_1 × A_2, so R ≤ b_0 b_1 b_2, where b_c = |A_c| is the number of slices of S along c.
+
+This is immediate and holds for any finite set.
+
+**Closure of R ∈ {11, 13, 14, 15, 21, 30}.** The open profiles from Route 10 force the slice counts below. Each count is the number of parts of the unique partitions with that Φ (for R = 14, 21 and 30 every partition with the given Φ has the same number of parts, or more):
+
+| R | Φ | partitions with that Φ | b |
+|---|---|---|---|
+| 11 | 10 | (6,5) | 2 |
+| 13 | 11 / 12 | (7,6) / (6,6,1) | 2 / 3 |
+| 14 | 11 / 13 | (8,6) / (6,6,2), (6,4,4) | 2 / 3 |
+| 15 | 12 / 14 | (8,7) / (6,6,3), (6,5,4) | 2 / 3 |
+| 21 | 14 / 16 | (11,10) / (9,9,3), (9,8,4), (9,6,6) | 2 / 3 |
+| 30 | 16 / 20 / 22 | (15,15) / (11,11,8), (11,10,9) / four parts | 2 / 3 / 4 |
+
+The open triples are R=11: (10,10,10), so b = 2·2·2 = 8 < 11. R=13: (11,11,12), so 2·2·3 = 12 < 13. R=14: (11,11,13), so 12 < 14. R=15: (12,12,14), so 12 < 15. R=21: (14,16,16), so 2·3·3 = 18 < 21. R=30: (16,20,22), so 2·3·4 = 24 < 30. Each violates Lemma P, so no rigid set realizes them. `rigid_classes` now applies Lemma P to every triple and reports 0 open triples for these six sizes (the tool uses the largest part count in each Φ class, which is the sound direction).
+
+**Closure of R = 5.** The only open profile is E = 2, Φ = (6,6,6), with P_c = 4 and slice partition (4,1) in every direction.
+1. A 4-point slice projects injectively into P_c, which has 4 points. The slice is therefore a planar set with σ₂(4) = 4, that is, a 2×2 square.
+2. So S has a 4-point slice in each of the planes x = a, y = b, z = c.
+3. Two of these planes meet in a line. Their 4-point slices give 4 + 4 − 5 = 3 or more points of S on that line.
+4. A 2×2 square has at most 2 points on any line of its plane, and the line meets each plane's slice inside that slice. Contradiction.
+
+So no rigid set realizes this profile either.
+
+**Status.** For rigid case-A coordinates, L ≤ drop now holds for every R ≥ 3, with the same caveats on provenance as before: hand proof for R ≥ 17,576, evaluated inequalities for 129 ≤ R ≤ 17,575, and exact partition enumeration for 3 ≤ R ≤ 128. The residual is no longer any list of exceptions.

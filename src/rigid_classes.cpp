@@ -6,6 +6,7 @@
 // CL(R) - sum CL(a_s). A triple (class Phi_0, Phi_1, Phi_2) is closed if for some q
 // Hmax_a + Hmax_b <= drop_q using the worst Hmax and the least drop in each Phi class (a sound
 // relaxation: the b_c <= min(P_a,P_b) condition and Loomis-Whitney are only applied through P).
+// Also uses R <= b_0 b_1 b_2 (S sits in the product of its occupied coordinate sets).
 // Usage: rigid_classes Rlo Rhi [exact]
 #include <algorithm>
 #include <cmath>
@@ -60,7 +61,8 @@ static void finish(ll phi) {
     ll drop = CLf(R_);
     for (ll a : parts_) drop -= CLf(a);
     Cls &c = cls_[exact_ ? phi * 1000000 + nparts_ : phi];
-    if (!c.any) { c.any = true; c.P = P; c.phi = phi; c.b = static_cast<ll>(parts_.size()); c.maxH.assign(gcap_ + 1, 0); }
+    if (!c.any) { c.any = true; c.P = P; c.phi = phi; c.b = 0; c.maxH.assign(gcap_ + 1, 0); }
+    c.b = std::max(c.b, static_cast<ll>(parts_.size()));
     c.minDrop = std::min(c.minDrop, drop);
     std::vector<ll> f(gcap_ + 1, 0), g(gcap_ + 1);
     for (ll a : parts_) {
@@ -108,6 +110,8 @@ int main(int argc, char **argv) {
             const ll E = 2 * s3_ - (c0.phi + c1.phi + c2.phi);
             if (E < 0 || E > gcap_) continue;
             if (c0.P * c1.P * c2.P < R * R) continue;
+            // S lies in A_x x A_y x A_z (A_c = occupied c-coordinates, |A_c| = number of slices b_c)
+            if (c0.b * c1.b * c2.b < R) continue;
             if (exact_ && (c0.b > std::min(c1.P, c2.P) || c1.b > std::min(c0.P, c2.P) || c2.b > std::min(c0.P, c1.P))) continue;
             ++triples;
             const Cls *cs[3] = {&c0, &c1, &c2};
