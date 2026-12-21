@@ -472,3 +472,13 @@ assert_no_sorry Arrangement.Claims.fiber_cauchy_by_coordinate
 assert_no_sorry Arrangement.ShiftCompression.card_shift
 assert_no_sorry Arrangement.ShiftCompression.card_image_drop_shift_le
 assert_no_sorry Arrangement.ShiftCompression.sum_unique_roots_shift_le
+
+-- K = 2 telescoping and 2D-fiber arithmetic
+assert_no_sorry Arrangement.fiber2d_zero_excess
+assert_no_sorry Arrangement.Claims.fiber2d_zero_excess_claims
+assert_no_sorry Arrangement.K2TelescopeBase.sigma_sq_le
+assert_no_sorry Arrangement.K2TelescopeBase.base_step
+assert_no_sorry Arrangement.sigma2_sq_le_six
+assert_no_sorry Arrangement.k2_telescope_step
+assert_no_sorry Arrangement.k2_telescope_exists
+assert_no_sorry Arrangement.Claims.k2_telescope_exists_claims

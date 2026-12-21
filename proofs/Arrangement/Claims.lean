@@ -35,6 +35,9 @@ import Arrangement.LinearSlackBase
 import Arrangement.LinearSlackCap
 import Arrangement.ShiftCompression
 import Arrangement.SliceBoxFiber
+import Arrangement.Fiber2D
+import Arrangement.K2TelescopeBase
+import Arrangement.K2TelescopeGlue
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
 import Arrangement.KappaTernaryClosed
@@ -1369,6 +1372,32 @@ theorem compression_can_increase_boundary :
       external_neighbors V = 5 ∧ external_neighbors W = 7 := by
   refine ⟨{v42 3 2 (by decide), v42 0 2 (by decide)},
           {v42 3 0 (by decide), v42 0 2 (by decide)}, ?_, ?_⟩ <;> decide
+
+/-! ## K = 2 telescoping and 2D-fiber arithmetic -/
+
+/-- **2D-fiber zero-excess bound.** For a 2D fiber with projection sizes
+`a,b` and `r` points, zero slice excess `a+b = σ₂(r)` forces the line-hole
+count `a*b-r` to be at most `r-b` (equivalently `a*b+b ≤ 2r`). -/
+theorem fiber2d_zero_excess_claims (a b r : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hr : r ≤ a * b) (hbr : b ≤ r) (h1 : r ≤ (a + b) ^ 2 / 4)
+    (h2 : (a + b - 1) ^ 2 / 4 < r) :
+    a * b + b ≤ 2 * r :=
+  Arrangement.fiber2d_zero_excess a b r ha hb hr hbr h1 h2
+
+/-- **All-`R` `K = 2` telescoping base step with `C' = 2`.** For every
+`S ⊆ A(n,2)` of size at least two, some coordinate ordering satisfies the
+telescoping step against the real `σ₂` and the slice `CL` terms. -/
+theorem k2_telescope_exists_claims {n : ℕ} (S : Finset (ArrVertex n 2))
+    (hR : 2 ≤ S.card) :
+    ∃ c o : Fin 2, c ≠ o ∧
+      2 * (Arrangement.lq2 c o S).card ≤
+        2 * (S.card * Nat.clog 2 S.card -
+          ∑ s ∈ S.image (fun v => v.1 c),
+            (S.filter fun v => v.1 c = s).card *
+              Nat.clog 2 (S.filter fun v => v.1 c = s).card)
+        + 2 * ((S.image fun v => v.1 o).card +
+            (S.image fun v => v.1 c).card - sigma 2 S.card) ^ 2 :=
+  Arrangement.k2_telescope_exists S hR
 
 /-! ## Paper-level claims (stated, not asserted)
 
