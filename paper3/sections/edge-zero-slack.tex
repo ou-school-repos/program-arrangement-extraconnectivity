@@ -880,6 +880,26 @@ Let $m\ge4$, $1\le s\le m-3$ and $k\ge2$. Then
 $\lambda_{2m+1+s}(A(k+m,k))=W_s(k)$.
 \end{theorem}
 
+\begin{theorem}\label{thm:third-row-end}
+The same value holds for $s\in\{m-2,m-1\}$ when $k\ge3$:
+$\lambda_{2m+1+s}(A(k+m,k))=W_s(k)$ for $m\ge4$. It fails at $k=2$.
+\end{theorem}
+
+\noindent
+This is machine-checked as \texttt{third\_row\_extra\_edge\_connectivity\_ext}
+(\texttt{ThirdRowFinalExt.lean}). The proof differs from that of
+Theorem~\ref{thm:third-row} in four places. The profile bound $2e(S)\le T(t)$ is extended
+to $|S|=3m$ and $3m+1$ (at $3m$ equality would force $M=I\times J$ with
+$|I|\cdot|J|=3m$ and a row clique, which injectivity rules out; at $3m+1$ with $m=4$ a
+counting argument on the empty cells of the slice-by-line grid suffices), and the slope
+inequality up to $6m$ has the single exception $(m,R,a)=(5,17,5)$, closed by the slice-line
+bound with cap $5$. Slices up to $3m$ keep $3q$ boundary edges. The induction starts at
+$k=3$, because at $k=2$ the true minimum $3m^2-3m$ lies below $W_s(2)=3m^2-3m+2$; the
+middle-slice bound $3m^2-3m$ is used once, at $k'=2$, and the exact value $W_s(2)$ at size $D$.
+For the witness at $k=3$, an off-fiber word has only $3m-1$ outside neighbors, which is less
+than $D$, so we add the $m$ words at distance two obtained by changing a second coordinate of an
+adjacent off-fiber word, giving $km+m-1\ge4m-1>D$.
+
 \noindent
 This is a hand proof. Exact-integer
 C++ programs (\texttt{check\_third\_row}, \texttt{check\_third\_row\_slope},
