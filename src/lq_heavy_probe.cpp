@@ -109,7 +109,7 @@ static ll boundaryIn(const std::set<W> &Pset, const std::set<W> &Q, int k) {
 struct Stat {
     bool hasA = false;
     double needBest = 1e18, needBestA = 1e18;
-    double maxLightRatio = 0;
+    double maxLightRatio = 0, needLast = 0;
     bool heavyOk = true;
 };
 static Stat probe(const std::set<W> &S, int K) {
@@ -147,6 +147,8 @@ static Stat probe(const std::set<W> &S, int K) {
             need = den <= 0 ? 1e9
                             : static_cast<double>(2 * L - base) /
                                   static_cast<double>(den);
+        if (q == K - 1)
+            st.needLast = need;
         st.hasA = st.hasA || A;
         st.needBest = std::min(st.needBest, need);
         if (A)
@@ -162,6 +164,60 @@ int main(int argc, char **argv) {
     const int sym = argc > 2 ? atoi(argv[2]) : 4;
     const int iters = argc > 3 ? atoi(argv[3]) : 3000;
     std::mt19937 rng(argc > 4 ? static_cast<unsigned>(atoi(argv[4])) : 1u);
+    if (argc > 5 && std::string(argv[5]) == "cube") {
+        // P = box [m1]x..x[m_{K-1}] (heavy slice, symbol 0); light symbols
+        // 1..T each carry a few random grid points. Last coordinate = symbol.
+        double wBest = 0, wLast = 0;
+        std::set<W> wBestS, wLastS;
+        for (int it = 0; it < iters; ++it) {
+            std::vector<int> side(static_cast<std::size_t>(K - 1));
+            for (int &s : side)
+                s = 2 + static_cast<int>(rng() % static_cast<unsigned>(sym));
+            std::set<W> S;
+            std::vector<int> idx(static_cast<std::size_t>(K - 1), 0);
+            auto emit = [&](const W &y, int s) {
+                W w = y;
+                w.push_back(s);
+                S.insert(w);
+            };
+            for (;;) {
+                emit(idx, 0);
+                std::size_t c = 0;
+                while (c < idx.size() && ++idx[c] == side[c])
+                    idx[c++] = 0;
+                if (c == idx.size())
+                    break;
+            }
+            const int T = 1 + static_cast<int>(rng() % 6);
+            for (int s = 1; s <= T; ++s) {
+                const int sz = 1 + static_cast<int>(rng() % 4);
+                W base(static_cast<std::size_t>(K - 1));
+                for (std::size_t j = 0; j < base.size(); ++j)
+                    base[j] = static_cast<int>(rng() % static_cast<unsigned>(side[j]));
+                for (int i = 0; i < sz; ++i) {
+                    W y = base;
+                    // spread along one random axis (a line) or random point
+                    const std::size_t ax = rng() % y.size();
+                    y[ax] = static_cast<int>(rng() % static_cast<unsigned>(side[ax]));
+                    emit(y, s);
+                }
+            }
+            if (S.size() > 400)
+                continue;
+            const Stat st = probe(S, K);
+            if (st.needBest > wBest) {
+                wBest = st.needBest;
+                wBestS = S;
+            }
+            if (st.needLast > wLast) {
+                wLast = st.needLast;
+                wLastS = S;
+            }
+        }
+        printf("cube K=%d: worst best-coord C' %.3f (|S|=%zu), worst heavy-coord C' %.3f (|S|=%zu)\n",
+               K, wBest, wBestS.size(), wLast, wLastS.size());
+        return 0;
+    }
     double worst = 0, worstA = 0, worstNoA = 0, lr = 0;
     int nA = 0, nNoA = 0, badHeavy = 0;
     std::set<W> wS;
