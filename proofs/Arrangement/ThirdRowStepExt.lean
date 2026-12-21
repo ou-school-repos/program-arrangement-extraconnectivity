@@ -78,10 +78,10 @@ lemma slice_bdry_ge_ext (m k' : ℕ) (hm : 4 ≤ m) (hk' : 2 ≤ k')
 
 /-! ### The `k = 2` middle bound (used for `s ∈ {m - 2, m - 1}`) -/
 
-/-- **`k = 2` middle bound.**  Sets of at least `3m+3` words (at most half the graph) in
+/-- **`k = 2` middle bound.**  Sets of at least `3m` words (at most half the graph) in
 `A(m+2, 2)` have boundary at least `3m² - 3m`. -/
 theorem window_two_M0 (m : ℕ) (hm : 4 ≤ m)
-    (S : Finset (ArrVertex (2 + m) 2)) (hlo : 3 * m + 3 ≤ S.card)
+    (S : Finset (ArrVertex (2 + m) 2)) (hlo : 3 * m ≤ S.card)
     (hhalf : 2 * S.card ≤ (2 + m) * (m + 1)) :
     (3 * (m : ℤ) ^ 2 - 3 * m) ≤ ((edgeBdry S).card : ℤ) := by
   have hlt : S.card < (2 + m) * (2 + m - 1) := by
@@ -106,7 +106,7 @@ theorem window_two_M0 (m : ℕ) (hm : 4 ≤ m)
     push_cast
     ring
   rw [hprof] at h
-  have hq2' : 3 ≤ q := by
+  have hq2' : 2 ≤ q := by
     rw [hq, Nat.le_div_iff_mul_le (by omega)]
     nlinarith
   have hq2 : 2 * q ≤ m + 2 := by
@@ -122,26 +122,38 @@ theorem window_two_M0 (m : ℕ) (hm : 4 ≤ m)
     push_cast
     ring
   rw [hid] at h
-  have hA : 3 * (m : ℤ) ^ 2 - 3 * m ≤ (q : ℤ) * m * (m + 2 - q) := by
-    have h3 : (3 : ℤ) ≤ q := by exact_mod_cast hq2'
-    have h4 : 2 * (q : ℤ) ≤ m + 2 := by exact_mod_cast hq2
+  by_cases hq3 : 3 ≤ q
+  · have hA : 3 * (m : ℤ) ^ 2 - 3 * m ≤ (q : ℤ) * m * (m + 2 - q) := by
+      have h3 : (3 : ℤ) ≤ q := by exact_mod_cast hq3
+      have h4 : 2 * (q : ℤ) ≤ m + 2 := by exact_mod_cast hq2
+      have h5 : (4 : ℤ) ≤ m := by exact_mod_cast hm
+      nlinarith [mul_nonneg (show (0 : ℤ) ≤ q - 3 by omega) (show (0 : ℤ) ≤ m + 2 - 2 * q by omega),
+        mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m + 2 - 2 * q by omega),
+        sq_nonneg ((m : ℤ) - 4)]
+    have hB : 0 ≤ (t : ℤ) * (2 * m + 3 - 2 * q - t) - 2 * min (t : ℤ) (m + 1 - q) := by
+      have h3 : (3 : ℤ) ≤ q := by exact_mod_cast hq3
+      have h4 : 2 * (q : ℤ) ≤ m + 2 := by exact_mod_cast hq2
+      have h5 : (4 : ℤ) ≤ m := by exact_mod_cast hm
+      have ht0 : (0 : ℤ) ≤ t := by positivity
+      have htm : (t : ℤ) ≤ m := by exact_mod_cast (show t ≤ m by omega)
+      by_cases hc : (t : ℤ) ≤ m - 1
+      · have := min_le_left (t : ℤ) (m + 1 - q)
+        nlinarith [mul_nonneg ht0 (show (0 : ℤ) ≤ 2 * m + 1 - 2 * q - t by omega)]
+      · have htm' : (t : ℤ) = m := by omega
+        have := min_le_right (t : ℤ) (m + 1 - q)
+        rw [htm'] at this ⊢
+        nlinarith [mul_nonneg (show (0 : ℤ) ≤ m - 2 by omega) (show (0 : ℤ) ≤ m + 2 - 2 * q by omega)]
+    linarith
+  · have hq2e : q = 2 := by omega
+    have hmq : (m + 1) * q = 2 * m + 2 := by rw [hq2e]; ring
+    have hq2z : (q : ℤ) = 2 := by exact_mod_cast hq2e
+    have htl : m - 2 ≤ t := by omega
     have h5 : (4 : ℤ) ≤ m := by exact_mod_cast hm
-    nlinarith [mul_nonneg (show (0 : ℤ) ≤ q - 3 by omega) (show (0 : ℤ) ≤ m + 2 - 2 * q by omega),
-      mul_nonneg (show (0 : ℤ) ≤ m - 4 by omega) (show (0 : ℤ) ≤ m + 2 - 2 * q by omega),
-      sq_nonneg ((m : ℤ) - 4)]
-  have hB : 0 ≤ (t : ℤ) * (2 * m + 3 - 2 * q - t) - 2 * min (t : ℤ) (m + 1 - q) := by
-    have h3 : (3 : ℤ) ≤ q := by exact_mod_cast hq2'
-    have h4 : 2 * (q : ℤ) ≤ m + 2 := by exact_mod_cast hq2
-    have h5 : (4 : ℤ) ≤ m := by exact_mod_cast hm
-    have ht0 : (0 : ℤ) ≤ t := by positivity
+    have ht2 : (m : ℤ) - 2 ≤ t := by omega
     have htm : (t : ℤ) ≤ m := by exact_mod_cast (show t ≤ m by omega)
-    by_cases hc : (t : ℤ) ≤ m - 1
-    · have := min_le_left (t : ℤ) (m + 1 - q)
-      nlinarith [mul_nonneg ht0 (show (0 : ℤ) ≤ 2 * m + 1 - 2 * q - t by omega)]
-    · have htm' : (t : ℤ) = m := by omega
-      have := min_le_right (t : ℤ) (m + 1 - q)
-      rw [htm'] at this ⊢
-      nlinarith [mul_nonneg (show (0 : ℤ) ≤ m - 2 by omega) (show (0 : ℤ) ≤ m + 2 - 2 * q by omega)]
-  linarith
+    rw [hq2z] at h
+    have hmin : min (t : ℤ) (m + 1 - 2) ≤ m - 1 := by have := min_le_right (t : ℤ) (m + 1 - 2); linarith
+    have hmin2 : min (t : ℤ) (m + 1 - 2) ≤ t := min_le_left _ _
+    nlinarith [mul_nonneg (show (0 : ℤ) ≤ t - (m - 2) by omega) (show (0 : ℤ) ≤ m - t by omega)]
 
 end Arrangement.ThirdRowStepExt
