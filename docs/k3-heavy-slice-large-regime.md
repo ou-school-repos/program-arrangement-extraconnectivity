@@ -68,21 +68,58 @@ Still open: t >= 2 light slices with overlap, and all of K >= 4.
 
 ## t singleton light slices (distinct points x_1..x_t, symbols 1..t)
 
-S = Q_0 x {0} U {(x_i, i)}, o = #{i : x_i in Q_0}, |P| = a_0 + t - o, Delta(Q_i) = 0.
+S = Q_0 x {0} U {(x_i, i)}, o = #{i : x_i in Q_0}, |P| = a_0 + t - o, Delta(Q_i)
+= 0.
 
-- Exact: delta = |P| + 2t + sigma_2(a_0) - sigma_3(a_0 + t) (same counting as t = 1; 0 mismatches
-  on 20,000 random sets, `src/k3_tsingle_check.cpp`).
-- L <= (t - o) + t u_0 - o + t(t - 1), u_0 = Delta_0 + sigma_2(a_0): the heavy boundary is at most
-  |P| - a_0 = t - o, each singleton sees at most u_0 (minus itself) points of Q_0 on its two
-  lines (distinct-values argument as before) and at most t - 1 other singletons.
-  (0 violations on the same random sets.)
+- Exact: delta = |P| + 2t + sigma_2(a_0) - sigma_3(a_0 + t) (same counting as t
+  = 1; 0 mismatches on 20,000 random sets, `src/k3_tsingle_check.cpp`).
+- L <= (t - o) + t u_0 - o + t(t - 1), u_0 = Delta_0 + sigma_2(a_0): the heavy
+  boundary is at most |P| - a_0 = t - o, each singleton sees at most u_0 (minus
+  itself) points of Q_0 on its two lines (distinct-values argument as before)
+  and at most t - 1 other singletons. (0 violations on the same random sets.)
 - drop = t d, d = ceil(log2(a_0 + t)).
-- Needed constant: c >= max((base - drop)^+ / delta^2, t / (2 delta)), the second term paying
-  t Delta_0 through 2 delta Delta_0. Scan over all a_0 in [2, 5500], all t with a_0 > 2^(d-1),
-  all o in [0, min(t, a_0)]: max c = 1.000 (a_0 = 3), otherwise <= 0.19; no row with
-  delta = 0 and base > drop. Together with the large regime (a_0 > 5418, C' = 8) this covers
-  every a_0, so for singleton light slices at distinct points
-  L <= drop + 4 (delta^2 + 2 delta Delta_0) (C' = 8 from the large regime; 2 from the scan).
+- Needed constant: c >= max((base - drop)^+ / delta^2, t / (2 delta)), the
+  second term paying t Delta_0 through 2 delta Delta_0. Scan over all a_0 in [2,
+  5500], all t with a_0 > 2^(d-1), all o in [0, min(t, a_0)]: max c = 1.000 (a_0
+  = 3), otherwise <= 0.19; no row with delta = 0 and base > drop. Together with
+  the large regime (a_0 > 5418, C' = 8) this covers every a_0, so for singleton
+  light slices at distinct points L <= drop + 4 (delta^2 + 2 delta Delta_0) (C'
+  = 8 from the large regime; 2 from the scan).
 
-Still open: light slices of size >= 2 (their own boundary and Delta(Q_s) > 0), light slices that
-overlap each other, and K >= 4.
+Still open: light slices of size >= 2 (their own boundary and Delta(Q_s) > 0),
+light slices that overlap each other, and K >= 4.
+
+## All light slices, a_0 >= 68 (supersedes the singleton cases above for large a_0)
+
+**Exact identity (any K).** Dropping coordinate p != q, the projection of S is the disjoint union
+over s of pi_p(Q_s) x {s}, so U(S) = |P| + sum_s U(Q_s) and
+delta = Delta(S) - sum_s Delta(Q_s) = |P| + sum_s sigma_{K-1}(a_s) - sigma_K(R).
+(K = 3: 0 mismatches on 20,000 random sets, `src/k3_general_light.cpp`.)
+
+**Setting.** Case B, light slices Q_1..Q_{b-1} of any sizes, anywhere in P, possibly overlapping.
+t = R - a_0 = sum of light sizes, p_1 = |P \ Q_0| <= t, u_0 = |pi_a Q_0| + |pi_b Q_0| = Delta_0 + sigma_2(a_0).
+
+1. |boundary Q_0| <= |P| - a_0 = p_1.
+2. For x in a light slice, its row-mates in Q_0 have distinct column values and its column-mates
+   have distinct row values, so x has <= u_0 neighbors in Q_0, and <= p_1 neighbors in P \ Q_0.
+   Summing over the t light points: L <= p_1 + t (sigma_2(a_0) + Delta_0 + p_1).
+   (0 violations on the random sets.)
+3. drop >= t (each light slice has a_s <= t < 2^(d-1), so ceil(log2 a_s) <= d - 1).
+4. delta >= max(p_1, a_0 + p_1 + sigma_2(a_0) + sigma_2(t) - sigma_3(a_0 + t)), using
+   sum sigma_2(a_s) >= sigma_2(t) (sigma_2 is subadditive) and delta >= |P| - a_0.
+5. Needed constant c = max over p_1 of max((p_1 (t+1) + t sigma_2(a_0) - t)^+ / dlb^2, t / (2 dlb)).
+   The ratio is unimodal in p_1, so the maximum is at p_1 in {0, t, floor p*, ceil p*}; the scan
+   uses exactly those. Scan over a_0 in [2, 5500], all case-B t:
+   - a_0 >= 301: max c = 0.866; no row with dlb <= 0 and positive numerator.
+   - 68 <= a_0 <= 300: c <= 2 (the last row with c > 2 is a_0 = 67).
+   - a_0 <= 67: 255 (a_0, t, p_1) rows need c > 2, up to c = 35 (a_0 = 9, t = 7), and 3 rows
+     (a_0 = 9, t = 6) have dlb <= 0 with positive numerator. The crude bounds in items 2 and 4
+     are too weak there.
+6. a_0 > 5418 is also covered by the large-regime argument at the top of this file.
+
+**Result.** For K = 3, every case-B coordinate with a_0 >= 68 satisfies
+L <= drop + 2 (delta^2 + 2 delta Delta_0), hence 2L <= 2 drop + 4 (Delta^2 - sum Delta(Q_s)^2).
+This is a finite arithmetic scan (a_0 <= 5500) plus the large-regime theorem, not a closed form.
+
+**Open.** a_0 <= 67 (R < 134), where the exact line structure must replace the crude per-point
+bounds; K >= 4.
