@@ -1,0 +1,170 @@
+// K=3 rook-form test including the slice overlap / delta term. For each set S
+// and coordinate q: slices Q_s in P (rook graph), L_q = sum_s |dQ_s|,
+// delta = Delta(S) - sum Delta(Q_s), overlap = R - |P|. Reports the smallest c
+// such that  L_q <= drop + c (delta^2 + 2 delta sum Delta(Q_s))  at the best
+// coordinate (a lower bound of the telescoping budget Delta^2-sum Delta^2), and
+// the pool slack  b|P| - R - L_q.  Usage: lq_rook_delta_check [iters] [seed]
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <numeric>
+#include <set>
+#include <string>
+#include <vector>
+using ll = long long;
+using W = std::vector<int>;
+static const ll CAP = 1LL << 40;
+static ll mul(ll a, ll b) { return (a && b > CAP / a) ? CAP : a * b; }
+static ll ipw(ll b, int e) {
+    ll r = 1;
+    while (e-- > 0)
+        r = mul(r, b);
+    return r;
+}
+static ll chain(int n, ll t) {
+    const int i = static_cast<int>(t % n);
+    return mul(ipw(t / n + 1, i), ipw(t / n, n - i));
+}
+static ll sigma(int n, ll m) {
+    if (m == 0)
+        return 0;
+    if (n == 1)
+        return 1;
+    ll lo = 0, hi = n * (m + 1);
+    while (lo < hi) {
+        ll mid = (lo + hi + 1) / 2;
+        if (chain(n, mid) <= m)
+            lo = mid;
+        else
+            hi = mid - 1;
+    }
+    ll s = lo / n, r = 0;
+    int i = static_cast<int>(lo % n);
+    if (i > 0)
+        r += i * ipw(s + 1, i - 1) * ipw(s, n - i);
+    r += (n - i) * ipw(s + 1, i) * ipw(s, n - i - 1);
+    return r + sigma(n - 1, m - chain(n, lo));
+}
+static ll CL(ll a) {
+    ll l = 0;
+    while ((1LL << l) < a)
+        ++l;
+    return a * l;
+}
+static ll rootsum(const std::set<W> &S, int K) {
+    ll U = 0;
+    for (int p = 0; p < K; ++p) {
+        std::set<W> r;
+        for (W w : S) {
+            w[p] = -1;
+            r.insert(w);
+        }
+        U += static_cast<ll>(r.size());
+    }
+    return U;
+}
+#include <random>
+static ll bdIn(const std::set<std::pair<int, int>> &P,
+               const std::set<std::pair<int, int>> &Q) {
+    std::set<int> rows, cols;
+    for (const auto &y : Q) {
+        rows.insert(y.first);
+        cols.insert(y.second);
+    }
+    ll c = 0;
+    for (const auto &y : P)
+        if (!Q.count(y) && (rows.count(y.first) || cols.count(y.second)))
+            ++c;
+    return c;
+}
+static ll sig2(ll m) { return sigma(2, m); }
+static ll rs2(const std::set<std::pair<int, int>> &Q) {
+    std::set<int> a, b;
+    for (const auto &y : Q) {
+        a.insert(y.first);
+        b.insert(y.second);
+    }
+    return static_cast<ll>(a.size() + b.size());
+}
+struct Out {
+    double need = 1e18;
+    ll slackMin = 1LL << 40;
+};
+static Out evalSet(const std::set<W> &S) {
+    Out o;
+    const ll R = static_cast<ll>(S.size());
+    const ll D = rootsum(S, 3) - sigma(3, R);
+    ll d = 0;
+    while ((1LL << d) < R)
+        ++d;
+    for (int q = 0; q < 3; ++q) {
+        const int a = (q + 1) % 3, b = (q + 2) % 3;
+        std::set<std::pair<int, int>> P;
+        std::map<int, std::set<std::pair<int, int>>> Q;
+        for (const W &w : S) {
+            const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                        w[static_cast<std::size_t>(b)]};
+            P.insert(y);
+            Q[w[static_cast<std::size_t>(q)]].insert(y);
+        }
+        ll L = 0, sumD = 0, drop = 0;
+        for (const auto &kv : Q) {
+            const ll sz = static_cast<ll>(kv.second.size());
+            L += bdIn(P, kv.second);
+            sumD += rs2(kv.second) - sig2(sz);
+            drop -= CL(sz);
+        }
+        drop += CL(R);
+        const ll delta = D - sumD;
+        const ll bud = delta * delta + 2 * delta * sumD;
+        const ll slack = static_cast<ll>(Q.size()) * static_cast<ll>(P.size()) -
+                         R - L;
+        o.slackMin = std::min(o.slackMin, slack);
+        double need = 0;
+        if (L > drop)
+            need = bud <= 0 ? 1e9
+                            : static_cast<double>(L - drop) /
+                                  static_cast<double>(bud);
+        o.need = std::min(o.need, need);
+    }
+    return o;
+}
+int main(int argc, char **argv) {
+    const int iters = argc > 1 ? atoi(argv[1]) : 4000;
+    std::mt19937 rng(argc > 2 ? static_cast<unsigned>(atoi(argv[2])) : 1u);
+    double worst = 0;
+    std::set<W> wS;
+    for (int it = 0; it < iters; ++it) {
+        std::set<W> S;
+        const int sz = 3 + static_cast<int>(rng() % 40);
+        const int sym = 2 + static_cast<int>(rng() % 8);
+        const int mode = static_cast<int>(rng() % 3);
+        for (int i = 0; i < sz; ++i) {
+            W w(3, 0);
+            for (int j = 0; j < 3; ++j)
+                w[static_cast<std::size_t>(j)] =
+                    static_cast<int>(rng() % static_cast<unsigned>(sym));
+            if (mode >= 1) {
+                W c(3, 0);
+                const int ch = 1 + static_cast<int>(rng() % (mode == 1 ? 1 : 2));
+                for (int k = 0; k < ch; ++k)
+                    c[rng() % 3] =
+                        static_cast<int>(rng() % static_cast<unsigned>(sym));
+                w = c;
+            }
+            S.insert(w);
+        }
+        if (S.size() < 3)
+            continue;
+        const Out o = evalSet(S);
+        if (o.need > worst) {
+            worst = o.need;
+            wS = S;
+        }
+    }
+    printf("max over sets of best-coord c in L<=drop+c(d^2+2 d sumD): %.3f (|S|=%zu)\n",
+           worst, wS.size());
+    return 0;
+}
