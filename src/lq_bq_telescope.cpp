@@ -234,13 +234,13 @@ static void climb(int K, int sym, int maxR, unsigned seed, int iters) {
     // The first five words share the second-coordinate symbol; the two
     // singleton slices use fresh symbols. The added coordinates stay fixed so
     // the K=2 projection-line geometry is preserved exactly.
-    if (K >= 3 && sym >= 103 && maxR >= 7) {
+    if (K >= 3 && sym >= 103 + K && maxR >= 7) {
         for (int y = 1; y <= 5; ++y) {
             W w(static_cast<std::size_t>(K));
             w[0] = y;
             w[1] = 100;
             for (int j = 2; j < K; ++j)
-                w[j] = 200 + j;
+                w[j] = 103 + j;
             S.insert(w);
         }
         for (const auto &[x, y] :
@@ -249,7 +249,7 @@ static void climb(int K, int sym, int maxR, unsigned seed, int iters) {
             w[0] = x;
             w[1] = y;
             for (int j = 2; j < K; ++j)
-                w[j] = 200 + j;
+                w[j] = 103 + j;
             S.insert(w);
         }
     } else {
