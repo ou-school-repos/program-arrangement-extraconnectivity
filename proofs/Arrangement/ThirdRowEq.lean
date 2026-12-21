@@ -44,7 +44,7 @@ lemma rowCount_pos {M : Finset (ι × κ)} [DecidableEq ι] {s : ι} (hs : s ∈
   obtain ⟨p, hp, rfl⟩ := mem_image.mp hs
   exact card_pos.mpr ⟨p, mem_filter.mpr ⟨hp, rfl⟩⟩
 
-omit [DecidableEq ι] in
+omit [DecidableEq ι] [DecidableEq κ] in
 lemma colCount_pos {M : Finset (ι × κ)} [DecidableEq κ] {y : κ} (hy : y ∈ M.image Prod.snd) :
     0 < colCount M y := by
   obtain ⟨p, hp, rfl⟩ := mem_image.mp hy

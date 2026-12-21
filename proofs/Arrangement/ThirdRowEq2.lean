@@ -64,7 +64,7 @@ theorem no_equality (m K n : ℕ) (hm : 4 ≤ m) (hn : n = K + m)
     symm
     apply card_image_of_injOn
     intro v hv w hw h
-    simp only [coe_filter, Set.mem_setOf_eq] at hv hw
+    simp only [coe_filter, Set.mem_ofPred_eq] at hv hw
     exact key_injective p v w (hv.2.trans hw.2.symm) h
   have hcol : ∀ y ∈ J, (S.filter fun w => colKey p w = y).card = I.card := by
     intro y hy
@@ -80,7 +80,7 @@ theorem no_equality (m K n : ℕ) (hm : 4 ≤ m) (hn : n = K + m)
     symm
     apply card_image_of_injOn
     intro v hv w hw h
-    simp only [coe_filter, Set.mem_setOf_eq] at hv hw
+    simp only [coe_filter, Set.mem_ofPred_eq] at hv hw
     exact key_injective p v w h (hv.2.trans hw.2.symm)
   have hSIJ : S.card = I.card * J.card := by
     rw [card_eq_sum_card_fiberwise (f := rowKey p) (t := I) fun v hv => (hcov v hv).1]
