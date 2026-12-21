@@ -98,8 +98,8 @@ int main(int argc, char **argv) {
                 if (j >= 1) {
                     add(w(j + 2) >= delta, "b>=2 j>=1", m, s, k);
                     add(2 * w(j + 2) >= w(j + 3), "2W(k-1)>=W(k)", m, s, k);
-                    // b = 0, a = 1: m N' - m >= W(k)
-                    add(m * fall(m + j + 2, j + 2) - m >= w(k), "a=1", m, s, k);
+                    // b = 0, a = 1: the heavy-slice loss is at most 2m.
+                    add(m * fall(m + j + 2, j + 2) - 2 * m >= w(k), "a=1", m, s, k);
                     // |H|<=n'-1: (n'-1)^2 > 2h
                     add((np - 1) * (np - 1) > 2 * h, "H<=n'-1", m, s, k);
                     // two disjoint pairs, each adds (n'-2)_{k'-?}: at least
@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
                     add(m * (h + 1) >= delta, "b=1 H=0 cross", m, s, k);
                     // b = 0, a = 1 and |H|>=2,|L|>=2: six pairs (2x3 grid, c <=
                     // 3)
-                    add(m * nn - m >= w(3), "a=1", m, s, k);
+                    add(m * nn - 2 * m >= w(3), "a=1", m, s, k);
                     add(6 * (m + 1) * m >= w(3), "b=0 six pairs", m, s, k);
                     (void)sigma;
                 }

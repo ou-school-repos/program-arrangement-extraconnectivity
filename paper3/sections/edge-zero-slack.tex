@@ -861,7 +861,7 @@ at most $m$ of them, because $(m-1)(m+2)(m+1)>2(m+1)(2m-3)$, so a light slice ex
 one pair adds $(m+1)m\ge2m$. If $b=1$ with no heavy slice the cross estimate adds
 $mq_t\ge2m(m+1)$; with a heavy slice, two pairs ($j=0$) add $2(m+1)m$ and one pair
 ($j\ge1$) adds at least $(m+2)(m+1)m$. If $b=0$ and one slice is heavy, $|\bdE S|\ge
-mN'-m\ge Y(k)$, as $N'-2(j+2)m-2j-3\ge m^2-m+j^2+j-1$; with two heavy and two light slices,
+mN'-2m\ge Y(k)$, as $N'-2(j+2)m-2j-3\ge m^2-m+j^2+j-1$; with two heavy and two light slices,
 four pairs ($j=0$) add $4(m+1)m\ge Y(3)$ and two pairs ($j\ge1$) add
 $2(m+j+1)(m+1)m\ge Y(j+3)$.
 \end{proof}
@@ -890,8 +890,10 @@ $(m-s)(m-s-3)$ once $s\ge m-2$.
 \begin{proof}[Proof sketch with all case values]
 \emph{Witness.} Two parallel full lines (joined by $m$ edges) plus $s$ words of a third
 parallel line, each in one of the $m-1$ columns common to all three lines. The $i$-th
-extra word has $2+(i-1)$ neighbors in $S$, so $2e=2m(m+2)+\sum_{i\le s}2(i+1)=T_0$. Both
-sides are connected because $|S|<km=\kappa$.
+extra word has $2+(i-1)$ neighbors in $S$, so $2e=2m(m+2)+\sum_{i\le s}2(i+1)=T_0$.
+For $k\ge3$, $S$ is connected and $|S|=2m+2+s\le3m-1<km=\kappa$, so its complement
+is connected. For $k=2$, the row-filled extremizer in $A(m+2,2)$ has the same size,
+boundary, and connected complement by the exact $A(n,2)$ profile construction.
 
 \emph{Profile lemma.} If $|S|=2m+2+t$, $1\le t\le m-3$, then $2e(S)\le T(t)=2m^2+4m+t^2+3t$.
 Induct on $|S|$ with $G=P$ below $2m+2$. Let $A$ be a largest slice (over all coordinates and symbols), $a=|A|$, $b=R-a$, so $2e(S)\le G(a)+G(b)+2b$ since a word outside a slice has at most one neighbor in it. The deficit $G(R)-G(a)-G(b)-2b$ is: $b(2t'+2)$ for $a=2m+2+t'$; a concave quadratic equal to $2(m-1)$ at both ends for $m+2+t\le a\le 2m+1$; a concave quadratic equal to $2(t-1)$ at both ends for $m+2\le a\le m+1+t$; and, for $t+3\le a\le m$, exactly $2(a-t-3)(m-a)+2(m-t-3)\ge0$. For $a=m+1$ it is $-2$: equality needs $A=K_{m+1}$ and every word of $B$ adjacent to $A$, so $B$ embeds in $A(m+1,2)$ and the exact profile of $A(m+1,2)$ (machine-checked as \texttt{A2Profile.weight\_le\_profile}) gives $2e(B)\le m^2-m+t^2+3t+2\le P(b)-2$ for $t\le m-2$.
