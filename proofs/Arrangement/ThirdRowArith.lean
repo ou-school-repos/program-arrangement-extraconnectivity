@@ -68,4 +68,24 @@ theorem deficit_nonneg (m t a : ℤ) (hm : 4 ≤ m) (ht : 1 ≤ t) (htm : t + 3 
     | (have := r4 m t a hm ht (by omega) (by omega); linarith)
     | (have := r5 m t a (by omega) hb; linarith)
 
+/-- `deficit_mid` for the extended range `t ≤ m - 1` (`R ≤ 3m + 1`). -/
+theorem deficit_mid_ext (m t : ℤ) (hm : 4 ≤ m) (ht : 1 ≤ t) (htm : t + 1 ≤ m) :
+    GZ m (2 * m + 2 + t) - GZ m (m + 1) - GZ m (2 * m + 2 + t - (m + 1))
+      - 2 * (2 * m + 2 + t - (m + 1)) = -2 := by
+  unfold GZ
+  split_ifs <;> first | (exfalso; omega) | ring
+
+/-- `deficit_nonneg` for the extended range `t ≤ m - 1` (`R ≤ 3m + 1`). -/
+theorem deficit_nonneg_ext (m t a : ℤ) (hm : 4 ≤ m) (ht : 1 ≤ t) (htm : t + 1 ≤ m)
+    (ha : t + 3 ≤ a) (hb : a ≤ 2 * m + 1 + t) (hne : a ≠ m + 1) :
+    0 ≤ GZ m (2 * m + 2 + t) - GZ m a - GZ m (2 * m + 2 + t - a) - 2 * (2 * m + 2 + t - a) := by
+  unfold GZ
+  split_ifs <;>
+    first
+    | (exfalso; omega)
+    | (have := r1 m t a hm (by omega) ha (by omega); linarith)
+    | (have := r3 m t a hm ht (by omega) (by omega); linarith)
+    | (have := r4 m t a hm ht (by omega) (by omega); linarith)
+    | (have := r5 m t a (by omega) hb; linarith)
+
 end Arrangement.ThirdRowArith
