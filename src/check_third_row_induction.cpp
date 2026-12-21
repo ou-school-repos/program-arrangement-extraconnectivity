@@ -29,7 +29,6 @@ ll g(ll m, ll x) {
     return 2 * m * m + 4 * m + t * t + 3 * t;
 }
 
-
 ll fall(ll n, ll k) {
     ll r = 1;
     for (ll i = 0; i < k; ++i)

@@ -34,7 +34,6 @@ ll f(ll m, ll s, ll x) {
     return g(m, rs) + 3 * m * (x - rs);
 }
 
-
 } // namespace
 
 int main(int argc, char **argv) {
