@@ -232,6 +232,7 @@ assert_no_sorry Arrangement.Claims.collisionMax_two_general
 -- Promoted fracture/attainment/collision/kappa spine
 assert_no_sorry Arrangement.power_of_two_fracture_gap
 assert_no_sorry Arrangement.partition_gap_arith
+assert_no_sorry Arrangement.secondary_fracture_gap
 assert_no_sorry Arrangement.defect_le_Fk
 assert_no_sorry Arrangement.exists_maxDefect_of_le_three_two_pow
 assert_no_sorry Arrangement.defect_eq_E_seq_le_three_two_pow
@@ -246,6 +247,7 @@ assert_no_sorry Arrangement.three_slice_equality_shape
 assert_no_sorry Arrangement.Claims.power_of_two_ladder_unconditional
 assert_no_sorry Arrangement.Claims.power_of_two_fracture_gap_holds
 assert_no_sorry Arrangement.Claims.partition_gap_arithmetic_holds
+assert_no_sorry Arrangement.Claims.secondary_fracture_gap_holds
 assert_no_sorry Arrangement.Claims.defect_le_Fk
 assert_no_sorry Arrangement.Claims.exists_maxDefect_of_le_three_two_pow
 assert_no_sorry Arrangement.Claims.defect_eq_E_seq_le_three_two_pow

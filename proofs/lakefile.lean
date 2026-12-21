@@ -73,6 +73,8 @@ lean_lib «Proofs» where
     `Arrangement.FractureArith,
     `Arrangement.HullSliceRecurrence,
     `Arrangement.FractureGap,
+    `Arrangement.SecondaryFractureArith,
+    `Arrangement.SecondaryFracture,
     `Arrangement.FractureLadder,
     `Arrangement.EseqAttainmentResearch,
     `Arrangement.MaxDefectCollisions,

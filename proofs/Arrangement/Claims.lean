@@ -17,6 +17,7 @@ import Arrangement.FractureDefs
 import Arrangement.FractureArith
 import Arrangement.HullSliceRecurrence
 import Arrangement.FractureGap
+import Arrangement.SecondaryFracture
 import Arrangement.FractureLadder
 import Arrangement.EseqAttainmentResearch
 import Arrangement.MaxDefectCollisions
@@ -1380,7 +1381,7 @@ none of the theorems above depends on them. Statuses:
 | --- | --- | --- |
 | `PowerOfTwoFractureGap` | Thm `fracture` | proved in `FractureGap.lean` (`Arrangement.power_of_two_fracture_gap`) |
 | `PartitionGapArithmetic` | Lem `fracture-arith` | proved in `FractureArith.lean` (`Arrangement.partition_gap_arith`) |
-| `SecondaryFractureGap` | Conj `secondary-gap` | **conjecture** |
+| `SecondaryFractureGap` | Conj `secondary-gap` | proved in `SecondaryFracture.lean` (`Arrangement.secondary_fracture_gap`) |
 | `EDelange` | Thm `delange` (Trollope, Delange) | cited classical result |
 | `ENoLinearRecurrence` | Cor `transcend` | paper-proved; Lean: open |
 | `ETwoRegular` | Prop `mahler` (consequence) | paper-proved; checked `m < 2048`; Lean: open |
@@ -1492,6 +1493,11 @@ theorem power_of_two_fracture_gap_holds : PaperLevel.PowerOfTwoFractureGap :=
 /-- **Power-of-two partition gap.** -/
 theorem partition_gap_arithmetic_holds : PaperLevel.PartitionGapArithmetic :=
   Arrangement.partition_gap_arith
+
+/-- **Secondary fracture gap.** A `(2^d - 1)`-set of defect at least
+`E(2^d - 2) + 2` is a `d`-box with one vertex removed. -/
+theorem secondary_fracture_gap_holds : PaperLevel.SecondaryFractureGap :=
+  Arrangement.secondary_fracture_gap
 
 /-- **Power-of-two ladder, unconditionally.** The fracture gap is discharged
 by `Arrangement.power_of_two_fracture_gap`, so the ladder holds with no

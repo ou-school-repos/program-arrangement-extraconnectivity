@@ -1,5 +1,5 @@
 import Arrangement.FractureArith
-import Arrangement.PuncturedBox
+import Arrangement.CubeClosureArithmetic
 
 /-!
 # Arithmetic for the secondary fracture gap
