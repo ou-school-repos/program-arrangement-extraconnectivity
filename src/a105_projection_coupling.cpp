@@ -49,7 +49,8 @@ int bMin(int degree) {
 
 // Rooted layer lower bound for a set of size `size` in A(9,4).  `inside`
 // distinguishes a root in the set from a root outside it.
-int rootedLayer(int size, int rootDegree, bool inside) {
+int rootedLayer(int size, int rootDegree, bool inside,
+                int t3Cap = std::numeric_limits<int>::max()) {
     const int remaining = inside ? size - 1 - rootDegree : size - rootDegree;
     if (remaining < 0 || remaining >= static_cast<int>(kO3.size()))
         return -1;
@@ -58,6 +59,8 @@ int rootedLayer(int size, int rootDegree, bool inside) {
     int best = std::numeric_limits<int>::max();
     for (int t2 = 0; t2 <= remaining; ++t2) {
         const int t3 = remaining - t2;
+        if (t3 > t3Cap)
+            continue;
         const int shadow = std::max(0, 10 * t2 - choose2(t2) - t3);
         best = std::min(best, firstLayer + std::max(0, bMin(rootDegree) - t2) +
                                   std::max(shadow, kO3[t3]));
@@ -104,21 +107,64 @@ void checkPairState(const State &state) {
         const int eMax =
             state.poolExcess == 0 ? 0 : std::min(state.largest, kDegree);
         for (int e = 0; e <= eMax; ++e) {
-            const int degreeCap = std::max(d, e);
             const int rootBase =
                 rootBound(state.largest, d, e, state.poolExcess > 0);
-            const int absorbed = 2 * degreeCap + state.poolExcess;
-            // The adjacent pair has 34 external neighbors. Its two endpoints
-            // are in P and are not boundary vertices, so the overlap budget
-            // loses two points and the remaining outside-pool boundary is at
-            // least 36 - 2*degreeCap - poolExcess.
-            const int pairResidual = std::max(0, 36 - absorbed);
-            const int value = base + rootBase - state.poolExcess +
-                              state.pairSlices * pairResidual;
-            if (value < best) {
-                best = value;
-                bestInside = d;
-                bestOutside = e;
+            // Enumerate the pair's overlap k with Q0 and the c boundary
+            // vertices it absorbs there. If k>0, choose an endpoint in Q0
+            // as the rooted vertex: all c absorbed boundary vertices are at
+            // distance at most two from it, so at most a-k-c points of Q0
+            // can occur in layer three. The endpoint-degree constraints
+            // below exclude the pair edge from its own boundary count.
+            std::vector<std::pair<int, int>> options;
+            const int minOverlap = 2 - std::min(2, state.poolExcess);
+            for (int k = minOverlap; k <= 2; ++k) {
+                int cMax = 0;
+                if (k == 0) {
+                    cMax = 2 * e;
+                } else if (k == 1) {
+                    cMax = std::max(0, d + e - 1);
+                } else {
+                    cMax = std::max(0, 2 * d - 2);
+                }
+                cMax = std::min(cMax, state.largest - k);
+                for (int c = 0; c <= cMax; ++c) {
+                    int pairRoot = rootBase;
+                    bool feasibleRoot = false;
+                    const int rootMax = k == 0 ? e : d;
+                    for (int r = 0; r <= rootMax; ++r) {
+                        const int otherCap = k == 2 ? d : e;
+                        const int edgeCorrection =
+                            k == 2 ? 2 : (k == 1 ? 1 : 0);
+                        if (c > r + otherCap - edgeCorrection)
+                            continue;
+                        const int cap = state.largest - k - c;
+                        const int rooted =
+                            rootedLayer(state.largest, r, k > 0, cap);
+                        if (rooted < std::numeric_limits<int>::max()) {
+                            pairRoot = std::max(pairRoot, rooted);
+                            feasibleRoot = true;
+                        }
+                    }
+                    if (!feasibleRoot)
+                        continue;
+                    options.emplace_back(
+                        pairRoot, std::max(0, 34 - c - state.poolExcess));
+                }
+            }
+            // A common Q0 boundary lower bound is shared by all pair slices.
+            for (const auto &[root, ignored] : options) {
+                (void)ignored;
+                int bestResidual = std::numeric_limits<int>::max();
+                for (const auto &[pairRoot, pairResidual] : options)
+                    if (pairRoot <= root)
+                        bestResidual = std::min(bestResidual, pairResidual);
+                const int value = base + root - state.poolExcess +
+                                  state.pairSlices * bestResidual;
+                if (value < best) {
+                    best = value;
+                    bestInside = d;
+                    bestOutside = e;
+                }
             }
         }
     }
