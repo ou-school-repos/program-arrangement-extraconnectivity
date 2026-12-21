@@ -1,9 +1,10 @@
 """Symbolic certificates for the third-row proof (docs/2026-12-20-third-row.md).
 
-Substitute m = 3s+u, s = 1+v with u, v >= 0 (this covers every m >= 3 and
-1 <= s <= m/3).  Each listed expression must have only nonnegative coefficients in
-(u, v), which proves it is >= 0 on the whole range.  (The k = 2 base needs only
-m - s >= 3, true for m >= 4, s <= m/3.)
+Range: m >= 4, 1 <= s <= 2m/5, (m, s) != (5, 2).  Three families cover it:
+s = 1, m = 4+u; s = 2, m = 6+u; s = 3+v, 2m = 5s+w (u, v, w >= 0 integers).  Each listed
+expression must have only nonnegative coefficients, which proves it is >= 0 on the
+whole family.  (The k = 2 base needs only m - s >= 3, true on this range; the
+hypothesis (H) fails only at the excluded point (5, 2).)
 usage: third_row_certificates.py
 """
 
@@ -38,21 +39,40 @@ def grid(m, t):
 
 
 def piecewise():
-    """Q and the grid endpoint on 1 <= t <= m/3, split as t = 1, 2, >= 3."""
-    t3 = 3 + V
+    """Q and the grid endpoint on 1 <= t <= 2m/5: t = 1..4, then t >= 5."""
+    t5 = 5 + V
+    m5 = (5 * t5 + W) / 2
     return {
-        "Q, t=1, m>=5": (quartic(5 + W, 1), W),
-        "Q, t=2, m>=7": (quartic(7 + W, 2), W),
-        "Q, t>=3, m=3t+u": (quartic(3 * t3 + U, t3), (V, U)),
-        "grid, t=1, m>=5": (grid(5 + W, 1), W),
-        "grid, t=2, m>=6": (grid(6 + W, 2), W),
-        "grid, t>=3, m=3t+u": (grid(3 * t3 + U, t3), (V, U)),
+        "Q, t=1, m>=5": (quartic(5 + W, 1), (W,)),
+        "Q, t=2, m>=7": (quartic(7 + W, 2), (W,)),
+        "Q, t=3, m>=9": (quartic(9 + W, 3), (W,)),
+        "Q, t=4, m>=11": (quartic(11 + W, 4), (W,)),
+        "Q, t>=5, 2m=5t+w": (quartic(m5, t5), (V, W)),
+        "grid, t=1, m>=5": (grid(5 + W, 1), (W,)),
+        "grid, t=2, m>=6": (grid(6 + W, 2), (W,)),
+        "grid, t=3, m>=8": (grid(8 + W, 3), (W,)),
+        "grid, t=4, m>=10": (grid(10 + W, 4), (W,)),
+        "grid, t>=5, 2m=5t+w": (grid(m5, t5), (V, W)),
     }
 
 
+FAMILIES = {
+    "s=1, m=4+u": (1, 4 + U, (U,)),
+    "s=2, m=6+u": (2, 6 + U, (U,)),
+    "s=3+v, 2m=5s+w": (3 + V, (5 * (3 + V) + W) / 2, (V, W)),
+}
+
+
 def main():
-    s = 1 + V
-    m = 3 * s + U
+    bad = 0
+    for label, (s, m, gens) in FAMILIES.items():
+        print("family", label)
+        bad += check_family(s, m, gens)
+    bad += check_quartic_grid()
+    return bad
+
+
+def check_family(s, m, gens):
     d = 2 * m + 2 + s
     t0 = 2 * m**2 + 4 * m + s**2 + 3 * s
     h = 2 * m + 1 + s
@@ -72,14 +92,21 @@ def main():
         "slope both large": 4 * m**2 + 2 * m + 3 * s * m - s**2 - 3 * s - 12 * m,
         "slope lower end": 3 * m**2 - 4 * m * s + 14 * m - 12 * s - 41,
         "increment slack 3m-2s-4-2": 3 * m - 2 * s - 6,
+        "hypothesis (H)": 2 * m**2 - 4 * s * m - s**2 - 3 * s - 4,
+        "k=2 base m-s-3": m - s - 3,
     }
     bad = 0
     for name, e in exprs.items():
-        poly = Poly(expand(e), V, U)
+        poly = Poly(expand(e), *gens)
         neg = [c for c in poly.coeffs() if c < 0]
         status = "ok" if not neg else "NEGATIVE: " + str(poly.as_expr())
         bad += bool(neg)
         print(f"{name:55s} {status}")
+    return bad
+
+
+def check_quartic_grid():
+    bad = 0
     # Leftover single cases: Q(4,1)<0 and Q(6,2)<0 are covered by the degree-forced
     # rounding argument in the doc (a0 rounds up to a >= m, deficit exactly 0 or > 0),
     # and the grid endpoint at (4,1) by the explicit two-level values 10,18,18,18 <= 20.
@@ -93,7 +120,6 @@ def main():
         grid(4, 1),
     )
     for name, (e, gens) in piecewise().items():
-        gens = gens if isinstance(gens, tuple) else (gens,)
         poly = Poly(expand(e), *gens)
         neg = [c for c in poly.coeffs() if c < 0]
         print(f"{name:55s} {'ok' if not neg else 'NEGATIVE'}")

@@ -876,12 +876,12 @@ Put $D=2m+2+s$, $T_0=2m^2+4m+s^2+3s$, $h=2m+1+s$ and
 $W_s(k)=Dkm-T_0=Y(k)+skm-s(s+3)$.
 
 \begin{theorem}\label{thm:third-row}
-Let $m\ge4$, $1\le s\le m/3$ and $k\ge2$. Then
+Let $m\ge4$, $1\le s\le 2m/5$, $(m,s)\ne(5,2)$ and $k\ge2$. Then
 $\lambda_{2m+1+s}(A(k+m,k))=W_s(k)$.
 \end{theorem}
 
 \noindent
-This is a hand proof; the few small cases ($m=4,5,6$) are explicit arithmetic. Exact-integer
+This is a hand proof; the few small cases are explicit arithmetic. Exact-integer
 C++ programs (\texttt{check\_third\_row}, \texttt{check\_third\_row\_slope},
 \texttt{check\_third\_row\_induction}) also confirm every inequality for $m\le200$. No Lean
 proof exists. The restriction on $s$
@@ -902,7 +902,7 @@ $e(A,B)\le b$ the deficit $G(R)-G(a)-G(b)-2b$ is: $b(2t'+2)$ for $a=2m+2+t'$; a 
 quadratic equal to $2(m-1)$ at both ends for $m+2+t\le a\le 2m+1$; a concave quadratic
 equal to $2(t-1)$ at both ends for $m+2\le a\le m+1+t$; a concave quadratic equal to
 $2(m-t-3)$ at $a=m$ for $a\le m$ and, at the degree-forced end $a_0=1+(G+1)/2R$, equal to a
-quartic $2Q(m,t)/4R^2$ with $Q\ge.48m^4-4.8m^3-31.2m^2-33.6m-13>0$ for $t\le m/3$, $m\ge7$ ($m=4,5,6$ by direct values); and $-2$ for
+quartic $2Q(m,t)/4R^2$ with $Q>0$ by nonnegative-coefficient certificates (for $t=1,\dots,4$ from $m=5,7,9,11$, and $2m\ge5t$ for $t\ge5$; the points $(m,t)=(4,1),(6,2),(8,3),(10,4)$ by the rounding of the degree-forced $a$); and $-2$ for
 $a=m+1$. In the last case equality needs $A=K_{m+1}$, a full line, and every word of $B$
 adjacent to $A$; then $B$ lies in an $(m+1)\times(m+1)$ grid with its diagonal removed,
 whose rows and columns have at most $m$ cells. With largest line $q$ and $r=b-q$,
