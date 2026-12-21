@@ -218,3 +218,26 @@ threshold R > 16,384 with exact g_4); a hand version with the G_4 constants
 would have a larger threshold and has not been worked out.
 ```
 
+
+## Obstruction 3 revisited: the drop factor helps but does not finish
+
+```text
+Obstruction 3 tested bP > 2R, but case A only needs bP - R <= drop_q, and
+drop_q >= R L with L = max(1, d - ceil(log2 P)) (all parts are <= P). The
+chord argument then needs sigma_4 + delta <= F_4^L := P + (3(1+L)R/z +
+3R(z+1))/(z^2+z+1), z = P^(1/3). `k4_scale Rlo Rhi poolL`:
+
+  R in [4, 3000]:          fails at 33 sizes (worst -1.57 at R = 213)
+  R in [3001, 40000]:      no failure (min margin 6.33 at R = 3741)
+  R in [1e5, 1e5+1000]:    no failure
+  R in [1e6, 1e6+200]:     fails at all 201 sizes (min -30.2)
+  R in [3e6, 3e6+50]:      fails at all 51 sizes (min -104.7)
+  samples at 1e7, 3e7, 1e8: no failure
+
+So the failures come in windows (where L drops by one before the partial-layer
+slack (4/9) sqrt(R) is spent), and asymptotically the gain 3(L-1) R^(1/4) ~
+(3/4) R^(1/4) log2 R loses to (4/9) sqrt(R). The chord of 3a^(2/3) cannot carry
+the K = 4 pool route on its own; the exact DP (`pooldp`) still passes
+everywhere it was run, so the missing input is a lower bound for
+sum_s sigma_3(a_s) that sees the partial layers of sigma_3.
+```

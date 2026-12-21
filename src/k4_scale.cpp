@@ -14,7 +14,9 @@
 // Mode "g4": checks Lemma G_4, sigma_4(R) - 4R^(3/4) <= (4/9)k^2 + 7k + 39
 // (k = floor(R^(1/4))), and reports the largest value of the left side minus
 // (4/9)k^2 (the size of the O(k) term actually used).
-// Usage: k4_scale Rlo Rhi [pool|pooldp|avg|g4]
+// Mode "poolL": as "pool" but the target is bP - R <= drop LB = R max(1, d -
+// ceil log2 P) instead of bP <= 2R.
+// Usage: k4_scale Rlo Rhi [pool|poolL|pooldp|avg|g4]
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -181,7 +183,8 @@ int main(int argc, char **argv) {
                     Rlo, Rhi, bad, worst, worstR);
         return 0;
     }
-    if (argc > 3 && std::string(argv[3]) == "pool") {
+    if (argc > 3 && (std::string(argv[3]) == "pool" || std::string(argv[3]) == "poolL")) {
+        const bool useL = std::string(argv[3]) == "poolL";
         ll neg = 0, firstNeg = 0;
         double worst = 1e300;
         ll worstR = 0;
@@ -189,10 +192,20 @@ int main(int argc, char **argv) {
             const ll s4 = sigma(4, R);
             const double r = static_cast<double>(R);
             double mn = 1e300;
+            ll d = 0;
+            while ((1LL << d) < R)
+                ++d;
             for (ll P = 1; P <= s4; ++P) {
                 const double z = std::cbrt(static_cast<double>(P));
+                // with the drop factor: need bP <= (1 + Lf) R, Lf = max(1, d -
+                // ceil log2 P); mode "pool" alone uses Lf = 1
+                ll lp = 0;
+                while ((1LL << lp) < P)
+                    ++lp;
+                const double Lf = useL ? static_cast<double>(std::max(1LL, d - lp)) : 1.0;
                 const double F = static_cast<double>(P) +
-                                 (6 * r / z + 3 * r * (z + 1)) / (z * z + z + 1);
+                                 (3 * (1 + Lf) * r / z + 3 * r * (z + 1)) /
+                                     (z * z + z + 1);
                 mn = std::min(mn, F - static_cast<double>(s4));
             }
             if (mn < 0) {
