@@ -228,6 +228,46 @@ static double poolNeed(const std::set<W> &S, ll &dmin) {
     }
     return worst;
 }
+// Case-A coordinates with 0 <= delta <= dmax: returns max (pool - drop); sets bd to its delta,
+// bp to its pool. Returns -1e9 when no such coordinate exists.
+static double stabVal(const std::set<W> &S, ll dmax, ll &bd, ll &bp) {
+    const ll R = static_cast<ll>(S.size());
+    const ll D = rootsum(S, 3) - sigma(3, R);
+    ll d = 0;
+    while ((1LL << d) < R)
+        ++d;
+    double best = -1e9;
+    for (int q = 0; q < 3; ++q) {
+        const int a = (q + 1) % 3, b = (q + 2) % 3;
+        std::set<std::pair<int, int>> P;
+        std::map<int, std::set<std::pair<int, int>>> Q;
+        for (const W &w : S) {
+            const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                        w[static_cast<std::size_t>(b)]};
+            P.insert(y);
+            Q[w[static_cast<std::size_t>(q)]].insert(y);
+        }
+        ll pool = 0, sumD = 0, drop = CL(R), big = 0;
+        for (const auto &kv : Q) {
+            const ll sz = static_cast<ll>(kv.second.size());
+            pool += static_cast<ll>(P.size()) - sz;
+            sumD += rs2(kv.second) - sig2(sz);
+            drop -= CL(sz);
+            big = std::max(big, sz);
+        }
+        if (d == 0 || big > (1LL << (d - 1)))
+            continue;
+        const ll delta = D - sumD;
+        if (delta < 0 || delta > dmax)
+            continue;
+        if (static_cast<double>(pool - drop) > best) {
+            best = static_cast<double>(pool - drop);
+            bd = delta;
+            bp = pool;
+        }
+    }
+    return best;
+}
 static double caseBNeed(const std::set<W> &S) { return caseNeed(S, true); }
 int main(int argc, char **argv) {
     const int iters = argc > 1 ? atoi(argv[1]) : 4000;
@@ -811,6 +851,48 @@ int main(int argc, char **argv) {
         printf("sets %ld; case-A coordinates with delta=0: %ld; pool>drop "
                "among them: %ld\n",
                sets, zeros, viol);
+        return 0;
+    }
+    if (mode3 == "stab") {
+        // Stability test: climb to maximize pool - drop over sets with a case-A coordinate of
+        // delta <= dmax, started near a cube [s]^3. Usage: rd iters seed stab dmax s restarts
+        const ll dmax = argc > 4 ? atoll(argv[4]) : 2;
+        const int s0 = argc > 5 ? atoi(argv[5]) : 4;
+        const int restarts = argc > 6 ? atoi(argv[6]) : 10;
+        double best = -1e9;
+        for (int rs = 0; rs < restarts; ++rs) {
+            const int s = std::max(2, s0 - static_cast<int>(rng() % 2));
+            std::set<W> S;
+            for (int x = 0; x < s; ++x)
+                for (int y = 0; y < s; ++y)
+                    for (int z = 0; z < s; ++z)
+                        S.insert(W{x, y, z});
+            ll bd = 0, bp = 0;
+            double cur = stabVal(S, dmax, bd, bp);
+            for (int it = 0; it < iters; ++it) {
+                auto T = S;
+                const int mv = static_cast<int>(rng() % 3);
+                const W w{static_cast<int>(rng() % static_cast<unsigned>(s + 1)),
+                          static_cast<int>(rng() % static_cast<unsigned>(s + 1)),
+                          static_cast<int>(rng() % static_cast<unsigned>(s + 1))};
+                if (mv != 1 && T.size() > 8)
+                    T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+                if (mv != 0 && T.size() < 300)
+                    T.insert(w);
+                ll d2 = 0, p2 = 0;
+                const double v = stabVal(T, dmax, d2, p2);
+                if (v > -1e8 && (v >= cur || cur < -1e8 || rng() % 40 == 0)) {
+                    S = T;
+                    cur = v;
+                    if (v > best) {
+                        best = v;
+                        printf("restart %d it %d R=%zu delta=%lld pool=%lld pool-drop=%.0f\n", rs,
+                               it, S.size(), d2, p2, v);
+                    }
+                }
+            }
+        }
+        printf("dmax=%lld: best pool-drop = %.0f\n", dmax, best);
         return 0;
     }
     if (mode3 == "casea") {
