@@ -53,7 +53,10 @@ struct Row {
            rL2 = 0; // worst over q of W/(R+D^2), W/(R+D), L/(R+D^2)
     double bW2 = 1e18, bL2 = 1e18; // best over q
     ll R = 0, D = 0, Wq = 0, Lq = 0, maxprod = 0;
-    double ex = 0; // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
+    double ex = 0,
+           V = 0;      // V: max over q of the edge variation sum |T_y xor T_z|
+    ll Vl = 0, Mn = 0; // Mn: max over q of min(V, pool envelope |P||O| - R) //
+                       // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
 };
 static Row analyze(const std::set<W> &S, int K) {
     Row row;
@@ -89,6 +92,7 @@ static Row analyze(const std::set<W> &S, int K) {
             }
         ll Wq = 0, maxprod = 0;
         double exq = 0;
+        ll Vq = 0;
         const double lg = std::log2(2.0 * static_cast<double>(row.R));
         std::map<W, std::set<int>> reach; // x -> symbols seen on neighbors
         for (const auto &kv : T) {
@@ -99,6 +103,15 @@ static Row analyze(const std::set<W> &S, int K) {
                 for (const W *z : bucket[p][key])
                     if (*z != kv.first) {
                         ++deg;
+                        {
+                            const auto &A = kv.second;
+                            const auto &B = T[*z];
+                            ll common = 0;
+                            for (int s : A)
+                                common += B.count(s) ? 1 : 0;
+                            Vq += static_cast<ll>(A.size() + B.size()) -
+                                  2 * common;
+                        }
                         reach[kv.first].insert(T[*z].begin(), T[*z].end());
                     }
             }
@@ -114,6 +127,14 @@ static Row analyze(const std::set<W> &S, int K) {
                 if (!T[kv.first].count(s))
                     ++Lq;
         row.ex = std::max(row.ex, exq);
+        if (Vq / 2 > row.Vl)
+            row.Vl = Vq / 2;
+        {
+            std::set<int> syms;
+            for (const auto &kv : T) syms.insert(kv.second.begin(), kv.second.end());
+            const ll pool = static_cast<ll>(T.size()) * static_cast<ll>(syms.size()) - row.R;
+            row.Mn = std::max(row.Mn, std::min(Vq / 2, pool));
+        }
         const double w2 = static_cast<double>(Wq) / d2,
                      l2 = static_cast<double>(Lq) / d2;
         if (w2 > row.rW2) {
@@ -137,15 +158,19 @@ static void show(const char *name, int K, const std::set<W> &S) {
     std::printf(
         "%-22s K=%2d R=%4lld Delta=%6lld | W/(R+D^2) worst %.3f best %.3f | "
         "W/(R log2(2R)+D^2) %.3f | "
-        "L/(R+D^2) worst %.3f (L=%lld) | excess %.1f (E/D^2 %.3f, E/D %.2f)\n",
+        "L/(R+D^2) worst %.3f (L=%lld) | excess %.1f | V=%lld V/(R lg+D^2) "
+        "%.3f | min(V,pool)/(R lg+D^2) %.3f\n",
         name, K, r.R, r.D, r.rW2, r.bW2,
         static_cast<double>(r.Wq) /
             (static_cast<double>(r.R) * lg +
              static_cast<double>(r.D) * static_cast<double>(r.D)),
-        r.rL2, r.Lq, r.ex,
-        r.D ? r.ex / (static_cast<double>(r.D) * static_cast<double>(r.D))
-            : 0.0,
-        r.D ? r.ex / static_cast<double>(r.D) : 0.0);
+        r.rL2, r.Lq, r.ex, r.Vl,
+        static_cast<double>(r.Vl) /
+            (static_cast<double>(r.R) * lg +
+             static_cast<double>(r.D) * static_cast<double>(r.D)),
+        static_cast<double>(r.Mn) /
+            (static_cast<double>(r.R) * lg +
+             static_cast<double>(r.D) * static_cast<double>(r.D)));
     std::fflush(stdout);
 }
 // line (t symbols in coordinate 0) x cube (d binary coordinates 1..d)
@@ -180,7 +205,8 @@ static std::set<W> cubeStar(int K, int d, int D) {
     }
     return S;
 }
-// full product of two disjoint symbol blocks of size a in coordinates 0 and 1 (Delta = 0)
+// full product of two disjoint symbol blocks of size a in coordinates 0 and 1
+// (Delta = 0)
 static std::set<W> product2(int K, int a) {
     std::set<W> S;
     for (int i = 0; i < a; ++i)
@@ -188,9 +214,31 @@ static std::set<W> product2(int K, int a) {
             W w(K);
             w[0] = 1000 + i;
             w[1] = 2000 + j;
-            for (int p = 2; p < K; ++p) w[p] = 2 * p;
+            for (int p = 2; p < K; ++p)
+                w[p] = 2 * p;
             S.insert(w);
         }
+    return S;
+}
+// random subset of an a x b (x c) grid with block symbols, ambient K
+// coordinates (rest constant)
+static std::set<W> randGrid(int K, int a, int b, int c, double dens,
+                            std::mt19937 &rng) {
+    std::set<W> S;
+    std::uniform_real_distribution<> u(0, 1);
+    for (int i = 0; i < a; ++i)
+        for (int j = 0; j < b; ++j)
+            for (int l = 0; l < c; ++l)
+                if (u(rng) < dens) {
+                    W w(K);
+                    for (int p = 0; p < K; ++p)
+                        w[p] = 2 * p;
+                    w[0] = 1000 + i;
+                    w[1] = 2000 + j;
+                    if (K > 2)
+                        w[2] = 3000 + l;
+                    S.insert(w);
+                }
     return S;
 }
 int main(int argc, char **argv) {
@@ -217,6 +265,24 @@ int main(int argc, char **argv) {
             std::snprintf(nm, sizeof nm, "cube%d + star%d", d, D);
             show(nm, K, cubeStar(K, d, D));
         }
+    for (int K2 : {2, 3})
+        for (int trial = 0; trial < 6; ++trial) {
+            const int a = 4 + static_cast<int>(rng() % 12),
+                      b = 4 + static_cast<int>(rng() % 12);
+            const int c = K2 == 3 ? 3 + static_cast<int>(rng() % 5) : 1;
+            auto S = randGrid(K2, a, b, c,
+                              0.3 + 0.1 * static_cast<double>(rng() % 7), rng);
+            if (S.size() < 2)
+                continue;
+            char nm[40];
+            std::snprintf(nm, sizeof nm, "grid%dx%dx%d K=%d", a, b, c, K2);
+            show(nm, K2, S);
+        }
+    for (int a : {10, 20, 40, 80, 160}) {
+        char nm[40];
+        std::snprintf(nm, sizeof nm, "biggrid %dx%d K=2", a, a);
+        show(nm, 2, randGrid(2, a, a, 1, 0.5, rng));
+    }
     // random unions of cube/star/line pieces on shared coordinates
     for (int trial = 0; trial < 12; ++trial) {
         std::set<W> S = cubeStar(K, 2 + static_cast<int>(rng() % 3),
