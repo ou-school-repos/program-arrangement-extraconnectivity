@@ -187,6 +187,45 @@ static double caseNeed(const std::set<W> &S, bool wantB) {
     }
     return worst;
 }
+// Max over case-A coordinates of (pool - drop)^+ / delta^2 where pool = sum_s(|P| - a_s);
+// 1e9 if delta <= 0 with pool > drop. dmin tracks the smallest delta seen (case-A coords).
+static double poolNeed(const std::set<W> &S, ll &dmin) {
+    const ll R = static_cast<ll>(S.size());
+    const ll D = rootsum(S, 3) - sigma(3, R);
+    ll d = 0;
+    while ((1LL << d) < R)
+        ++d;
+    double worst = 0;
+    for (int q = 0; q < 3; ++q) {
+        const int a = (q + 1) % 3, b = (q + 2) % 3;
+        std::set<std::pair<int, int>> P;
+        std::map<int, ll> cnt;
+        std::map<int, std::set<std::pair<int, int>>> Q;
+        for (const W &w : S) {
+            const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                        w[static_cast<std::size_t>(b)]};
+            P.insert(y);
+            Q[w[static_cast<std::size_t>(q)]].insert(y);
+        }
+        ll pool = 0, sumD = 0, drop = CL(R), big = 0;
+        for (const auto &kv : Q) {
+            const ll sz = static_cast<ll>(kv.second.size());
+            pool += static_cast<ll>(P.size()) - sz;
+            sumD += rs2(kv.second) - sig2(sz);
+            drop -= CL(sz);
+            big = std::max(big, sz);
+        }
+        if (d == 0 || big > (1LL << (d - 1)))
+            continue;
+        const ll delta = D - sumD;
+        dmin = std::min(dmin, delta);
+        if (pool > drop)
+            worst = std::max(worst, delta <= 0 ? 1e9
+                                               : static_cast<double>(pool - drop) /
+                                                     static_cast<double>(delta * delta));
+    }
+    return worst;
+}
 static double caseBNeed(const std::set<W> &S) { return caseNeed(S, true); }
 int main(int argc, char **argv) {
     const int iters = argc > 1 ? atoi(argv[1]) : 4000;
@@ -632,6 +671,55 @@ int main(int argc, char **argv) {
             printf("%s: max c vs delta^2 = %.3f ; vs delta^2+2 delta sumD = "
                    "%.3f\n",
                    nm[r], mx[r][0], mx[r][1]);
+        return 0;
+    }
+    if (mode3 == "capool") {
+        // Climb on sets near full products (small delta) maximizing the pool-form need
+        // (pool - drop)/delta^2 at case-A coordinates. Usage: rd iters seed capool m restarts
+        const int m = argc > 4 ? atoi(argv[4]) : 4;
+        const int restarts = argc > 5 ? atoi(argv[5]) : 20;
+        double best = 0;
+        ll gdmin = 1LL << 40;
+        for (int rs = 0; rs < restarts; ++rs) {
+            const int ma = 1 + static_cast<int>(rng() % static_cast<unsigned>(m)),
+                      mb = 1 + static_cast<int>(rng() % static_cast<unsigned>(m)),
+                      mc = 1 + static_cast<int>(rng() % static_cast<unsigned>(m));
+            std::set<W> S;
+            for (int x = 0; x < ma; ++x)
+                for (int y = 0; y < mb; ++y)
+                    for (int z = 0; z < mc; ++z)
+                        if (rng() % 10 != 0)
+                            S.insert(W{x, y, z});
+            ll dm = 1LL << 40;
+            double cur = S.size() >= 3 ? poolNeed(S, dm) : 0;
+            gdmin = std::min(gdmin, dm);
+            for (int it = 0; it < iters; ++it) {
+                auto T = S;
+                const int mv = static_cast<int>(rng() % 3);
+                const W w{static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
+                          static_cast<int>(rng() % static_cast<unsigned>(m + 1)),
+                          static_cast<int>(rng() % static_cast<unsigned>(m + 1))};
+                if (mv != 1 && T.size() > 4)
+                    T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+                if (mv != 0 && T.size() < 300)
+                    T.insert(w);
+                if (T.size() < 4)
+                    continue;
+                ll d2 = 1LL << 40;
+                const double v = poolNeed(T, d2);
+                gdmin = std::min(gdmin, d2);
+                if (v >= cur || rng() % 50 == 0) {
+                    S = T;
+                    cur = v;
+                    if (v > best) {
+                        best = v;
+                        printf("restart %d it %d |S|=%zu pool-form c = %.3f\n", rs, it,
+                               S.size(), v);
+                    }
+                }
+            }
+        }
+        printf("best pool-form c = %.3f ; smallest case-A delta seen = %lld\n", best, gdmin);
         return 0;
     }
     if (mode3 == "casea") {
