@@ -48,18 +48,19 @@ static ll sigma(int n, ll m) {
     r += (n - i) * ipw(s + 1, i) * ipw(s, n - i - 1);
     return r + sigma(n - 1, m - chain(n, lo));
 }
-struct Row {
+struct LqLocalRow {
     double rW2 = 0, rW1 = 0,
            rL2 = 0; // worst over q of W/(R+D^2), W/(R+D), L/(R+D^2)
     double bW2 = 1e18, bL2 = 1e18; // best over q
     ll R = 0, D = 0, Wq = 0, Lq = 0, maxprod = 0;
     double ex = 0,
-           V = 0;      // V: max over q of the edge variation sum |T_y xor T_z|
-    ll Vl = 0, Mn = 0; // Mn: max over q of min(V, pool envelope |P||O| - R) //
-                       // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
+           V = 0; // V: max over q of the edge variation sum |T_y xor T_z|
+    ll Vl = 0, Mn = 0,
+       Pl = 0; // Mn: max over q of min(V, pool envelope |P||O| - R) //
+               // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
 };
-static Row analyze(const std::set<W> &S, int K) {
-    Row row;
+static LqLocalRow analyze(const std::set<W> &S, int K) {
+    LqLocalRow row;
     row.R = static_cast<ll>(S.size());
     ll U = 0;
     for (int p = 0; p < K; ++p) {
@@ -134,8 +135,11 @@ static Row analyze(const std::set<W> &S, int K) {
             std::for_each(T.begin(), T.end(), [&syms](const auto &kv) {
                 syms.insert(kv.second.begin(), kv.second.end());
             });
-            const ll pool = static_cast<ll>(T.size()) * static_cast<ll>(syms.size()) - row.R;
+            const ll pool =
+                static_cast<ll>(T.size()) * static_cast<ll>(syms.size()) -
+                row.R;
             row.Mn = std::max(row.Mn, std::min(Vq / 2, pool));
+            row.Pl = std::max(row.Pl, pool);
         }
         const double w2 = static_cast<double>(Wq) / d2,
                      l2 = static_cast<double>(Lq) / d2;
@@ -155,7 +159,7 @@ static Row analyze(const std::set<W> &S, int K) {
     return row;
 }
 static void show(const char *name, int K, const std::set<W> &S) {
-    const Row r = analyze(S, K);
+    const LqLocalRow r = analyze(S, K);
     const double lg = std::log2(2.0 * static_cast<double>(r.R));
     std::printf(
         "%-22s K=%2d R=%4lld Delta=%6lld | W/(R+D^2) worst %.3f best %.3f | "
@@ -243,7 +247,37 @@ static std::set<W> randGrid(int K, int a, int b, int c, double dens,
                 }
     return S;
 }
+// cube of size 2^j above one symbol (coordinate 0) plus N singleton slices: the point
+// (x_i, fresh symbol i) sits over cube word x_i, so P = the cube and there are N+1 slices.
+static std::set<W> cubeSingles(int K, int j, int N) {
+    std::set<W> S;
+    for (int x = 0; x < (1 << j); ++x) {
+        W w(K);
+        w[0] = 1000;
+        for (int p = 1; p < K; ++p) w[p] = 2 * p + ((p <= j ? (x >> (p - 1)) : 0) & 1);
+        S.insert(w);
+        if (x < N) {
+            w[0] = 2000 + x;
+            S.insert(w);
+        }
+    }
+    return S;
+}
+// prints pool and L_q for cubeSingles; shows the pool envelope alone is not O(R log R + D^2)
+static void poolFamily(int K) {
+    for (int j : {4, 6, 8, 10}) {
+        const int m = 1 << j;
+        const int N = static_cast<int>(std::sqrt(static_cast<double>(m)));
+        const LqLocalRow r = analyze(cubeSingles(K, j, N), K);
+        const double lg = std::log2(2.0 * static_cast<double>(r.R));
+        const double den = static_cast<double>(r.R) * lg + static_cast<double>(r.D) * static_cast<double>(r.D);
+        std::printf("cubeSingles j=%d m=%d N=%d R=%lld Delta=%lld  L=%lld  V=%lld  pool=%lld  pool/(R lg+D^2)=%.2f  L/(..)=%.3f\n",
+                    j, m, N, r.R, r.D, r.Lq, r.Vl, r.Pl, static_cast<double>(r.Pl) / den,
+                    static_cast<double>(r.Lq) / den);
+    }
+}
 int main(int argc, char **argv) {
+    poolFamily(24);
     const int K = 24; // every family below fits in 24 coordinates
     std::mt19937 rng(argc > 1 ? static_cast<unsigned>(std::atoi(argv[1])) : 1u);
     for (int a : {2, 4, 8, 16}) {
@@ -280,7 +314,8 @@ int main(int argc, char **argv) {
             std::snprintf(nm, sizeof nm, "grid%dx%dx%d K=%d", a, b, c, K2);
             show(nm, K2, S);
         }
-    // dense grid + m extra words with fresh symbols in both grid coordinates (large V and large pool)
+    // dense grid + m extra words with fresh symbols in both grid coordinates
+    // (large V and large pool)
     {
         double worst = 0;
         int wa = 0, wm = 0;
@@ -294,9 +329,12 @@ int main(int argc, char **argv) {
                         w[1] = 60000 + e;
                         S.insert(w);
                     }
-                    const Row r = analyze(S, 2);
-                    const double lg2 = std::log2(2.0 * static_cast<double>(r.R));
-                    const double den = static_cast<double>(r.R) * lg2 + static_cast<double>(r.D) * static_cast<double>(r.D);
+                    const LqLocalRow r = analyze(S, 2);
+                    const double lg2 =
+                        std::log2(2.0 * static_cast<double>(r.R));
+                    const double den =
+                        static_cast<double>(r.R) * lg2 +
+                        static_cast<double>(r.D) * static_cast<double>(r.D);
                     const double ratio = static_cast<double>(r.Mn) / den;
                     if (ratio > worst) {
                         worst = ratio;
@@ -305,7 +343,9 @@ int main(int argc, char **argv) {
                     }
                 }
             }
-        std::printf("mixed grid+fresh K=2: worst min(V,pool)/(R lg+D^2) %.3f at a=%d m=%d\n", worst, wa, wm);
+        std::printf("mixed grid+fresh K=2: worst min(V,pool)/(R lg+D^2) %.3f "
+                    "at a=%d m=%d\n",
+                    worst, wa, wm);
     }
     for (int a : {10, 20, 40, 80, 160}) {
         char nm[40];
