@@ -1,5 +1,6 @@
 import Arrangement.EdgeSmallProfile
 import Arrangement.RootedLayerGraph
+import Arrangement.RootedLayerShadow3
 
 set_option autoImplicit false
 
@@ -206,5 +207,52 @@ theorem outside_root_layer_one_line_mates (r : ArrVertex 9 4)
       intro x hx
       obtain ⟨p, _, hxp⟩ := Finset.mem_biUnion.mp hx
       exact hBsub p hxp
+
+/-- **Layer-three boundary Bonferroni bound.**  For any `Q` and root `w` in
+`A(9,4)`, if `t₂` points of `Q` lie at Hamming distance two from `w` and `t₃`
+at distance three, then the layer-three external boundary of `Q` has at least
+`10 t₂ - C(t₂,2) - t₃` points.  This is the boundary form of `shadow3`. -/
+theorem boundary_layer3_ge (w : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4)) :
+    (let L2 := Finset.univ.filter fun y : ArrVertex 9 4 => dd w y = 2
+     let L3 := Finset.univ.filter fun z : ArrVertex 9 4 => dd w z = 3
+     10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 - (Q ∩ L3).card
+       ≤ (edgeBoundary Q ∩ L3).card) := by
+  classical
+  let L2 : Finset (ArrVertex 9 4) :=
+    Finset.univ.filter fun y => dd w y = 2
+  let L3 : Finset (ArrVertex 9 4) :=
+    Finset.univ.filter fun z => dd w z = 3
+  let Y : Finset (ArrVertex 9 4) := Q ∩ L2
+  let U : Finset (ArrVertex 9 4) := Y.biUnion (N3 w)
+  have hY : ∀ y ∈ Y, dd w y = 2 := by
+    intro y hy
+    exact (Finset.mem_filter.mp (Finset.mem_inter.mp hy).2).2
+  have hshadow := shadow3 w Y hY
+  have hUsub : U ⊆ (Q ∩ L3) ∪ (edgeBoundary Q ∩ L3) := by
+    intro z hz
+    obtain ⟨y, hy, hzy⟩ := Finset.mem_biUnion.mp hz
+    have hyQ : y ∈ Q := (Finset.mem_inter.mp hy).1
+    have hzN3 : z ∈ N3 w y := hzy
+    have hzN3' := (Finset.mem_filter.mp hzN3).2
+    have hddz : dd w z = 3 := hzN3'.2
+    have hzL3 : z ∈ L3 := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hddz⟩
+    by_cases hzQ : z ∈ Q
+    · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hzQ, hzL3⟩)
+    · have hzAdj : arr_adjacent y z := hzN3'.1
+      have hzb : z ∈ edgeBoundary Q := by
+        rw [edgeBoundary, Finset.mem_filter]
+        exact ⟨Finset.mem_univ _, hzQ, y, hyQ, hzAdj⟩
+      exact Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨hzb, hzL3⟩)
+  have hUcard : U.card ≤ (Q ∩ L3).card + (edgeBoundary Q ∩ L3).card := by
+    calc
+      U.card ≤ ((Q ∩ L3) ∪ (edgeBoundary Q ∩ L3)).card :=
+        Finset.card_le_card hUsub
+      _ ≤ (Q ∩ L3).card + (edgeBoundary Q ∩ L3).card :=
+        Finset.card_union_le _ _
+  have h10 : Y.card * 10 ≤ U.card + Y.card.choose 2 := by
+    simpa using hshadow
+  change 10 * Y.card - Y.card.choose 2 - (Q ∩ L3).card
+      ≤ (edgeBoundary Q ∩ L3).card
+  omega
 
 end Arrangement.A105Outside
