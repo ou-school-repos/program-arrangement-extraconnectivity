@@ -2,8 +2,8 @@
 
 The defect framework proves the universal upper bound
 $D(V')\le \Eseq(|V'|)$.  The following theorem sharpens it at powers of two;
-the matching statement immediately below powers of two is stated as a
-conjecture.  They concern root defect, not the
+the matching statement immediately below powers of two is proved as
+Theorem~\ref{thm:secondary-gap}.  These statements concern root defect, not the
 number of internal arrangement-graph edges; arrangement lines are cliques,
 so a triangle can have three internal edges while having defect $2$.
 
@@ -19,6 +19,13 @@ unconditionally in Lean in \texttt{FractureGap.lean} as
 \texttt{power\_\allowbreak of\_\allowbreak two\_\allowbreak ladder\_\allowbreak unconditional}. Its arithmetic input,
 Lemma~\ref{lem:fracture-arith}, is proved for all $d$ in equivalent additive
 form as \texttt{partition\_gap\_arith} in \texttt{FractureArith.lean}. The
+secondary fracture gap, Theorem~\ref{thm:secondary-gap}, is also proved
+unconditionally in Lean: its arithmetic part is
+\texttt{SecondaryFractureArith.lean}, and the full geometric statement
+\texttt{secondary\_\allowbreak fracture\_\allowbreak gap} is in
+\texttt{SecondaryFracture.lean} and exported as
+\texttt{secondary\_\allowbreak fracture\_\allowbreak gap\_\allowbreak holds}.
+The
 defect-fiber inequality used below follows from the proved exact
 slice-defect recurrence in Lean. Lemma~\ref{lem:box-rigidity} is used only in
 the expository proof below; the Lean proof closes the two-slice case directly
@@ -94,7 +101,7 @@ $\{7,8,9,10,12\}$ in the tested connected-subset search. Theorem
 enumeration remains only a cross-check of the theorem and of the equality
 orbit.
 
-\begin{conjecture}[Secondary fracture gap]\label{conj:secondary-gap}
+\begin{theorem}[Secondary fracture gap]\label{thm:secondary-gap}
 Let $d\ge3$ and $|S|=2^d-1$.  If
 
 \[
@@ -102,21 +109,21 @@ D(S)\ge \Eseq(2^d-2)+2,
 \]
 
 then $S$ is a $d$-box with one vertex removed.  Consequently, the values
-$\Eseq(2^d-2)+2,\ldots,\Eseq(2^d-1)-1$ would be impossible.
-\end{conjecture}
+$\Eseq(2^d-2)+2,\ldots,\Eseq(2^d-1)-1$ are impossible.
+\end{theorem}
 
 \begin{remark}
-Slicing in a coordinate and applying the multiway partition bound reduces the
-problem to the split $(2^{d-1},2^{d-1}-1)$.  The larger projected slice is
-forced to be a $(d-1)$-box by Theorem~\ref{thm:fracture}.  The complement
-identity for $\Eseq$, however, gives only a numerical upper bound for the
-smaller slice; it does not by itself show that every near-maximal smaller slice
-is a box with one vertex removed.  Closing this step requires an
-equality/induction lemma for the smaller slice.
+The proof inducts on $d$, with an inner induction on the ambient dimension
+for the single-slice cases.  Slicing in a coordinate and applying the
+secondary partition-gap arithmetic forces the split
+$(2^{d-1},2^{d-1}-1)$; the larger projected slice is then forced to be a
+$(d-1)$-box by Theorem~\ref{thm:fracture}.  The smaller slice is controlled by
+the induction hypothesis and the box-intersection bound, and the two slices
+lift to a $d$-box with one vertex removed.
 \end{remark}
 
 \begin{conjecture}[Partial defect classification]\label{thm:classification}
-Beyond the power-of-two gap theorem and the secondary-gap conjecture, a
+Beyond the power-of-two gap theorem and the secondary-gap theorem, a
 classification of achievable defect values may
 consist of a low-defect interval together with isolated dense values. Any
 general version must account for clique lines, embedding parameters, and the
@@ -125,8 +132,9 @@ distinction between defect and internal edge count.
 
 The topological funnel discussion in Section~\ref{sec:funnel} should therefore
 be read as a program of conjectures and finite diagnostics except for the
-power-of-two fracture theorem. The proven statements used by the paper include
+power-of-two fracture theorem and the secondary fracture gap theorem. The
+proven statements used by the paper include
 the defect upper bound, the exact boundary identities, the power-of-two
-fracture gap and equality theorem, and the conditional restricted-boundary
-composition; the near-full secondary gap remains conjectural.
-Continuity and the remaining equality classification stay open.
+fracture gap and equality theorem, the secondary fracture gap theorem, and
+the conditional restricted-boundary
+composition. Continuity and the remaining equality classification stay open.
