@@ -155,13 +155,15 @@ lemma adj_row_or_col (p : Fin K) {v w : ArrVertex n K} (h : arr_adjacent v w) :
     rw [Finset.card_pair (Ne.symm r.2)] at this
     omega
 
-/-- **Inner edges of a set whose slices are all small.**  If the `p`-slices and the `q`-slices of
-`S` (`p ≠ q`) all have at most `a` words, then `a (2e(S) + 2|S|) ≤ a² |S| + |S|²`, i.e.
-`2e(S) ≤ |S| (a - 2 + |S| / a)`. -/
-theorem inner2_le_slice_line (S : Finset (ArrVertex n K)) (a : ℕ) (p q : Fin K) (hpq : p ≠ q)
+/-- **Incidence data of a set with small slices.**  There is an incidence set `M` with
+`|M| = |S|`, all row and column counts at most `a`, and `2e(S) + 2|S|` at most the sum over `M`
+of row count plus column count. -/
+theorem incidence_data (S : Finset (ArrVertex n K)) (a : ℕ) (p q : Fin K) (hpq : p ≠ q)
     (hp : ∀ s : Fin n, (S.filter fun w => w.val p = s).card ≤ a)
     (hq : ∀ s : Fin n, (S.filter fun w => w.val q = s).card ≤ a) :
-    a * (inner2 S + 2 * S.card) ≤ a ^ 2 * S.card + S.card * S.card := by
+    ∃ M : Finset (Fin n × ({r : Fin K // r ≠ p} → Fin n)), M.card = S.card ∧
+      (∀ s, rowCount M s ≤ a) ∧ (∀ y, colCount M y ≤ a) ∧
+      inner2 S + 2 * S.card ≤ ∑ x ∈ M, (rowCount M x.1 + colCount M x.2) := by
   let M : Finset (Fin n × ({r : Fin K // r ≠ p} → Fin n)) :=
     S.image fun v => (rowKey p v, colKey p v)
   have hinj : Set.InjOn (fun v : ArrVertex n K => (rowKey p v, colKey p v)) S := by
@@ -200,7 +202,6 @@ theorem inner2_le_slice_line (S : Finset (ArrVertex n K)) (a : ℕ) (p q : Fin K
         Finset.filter_eq_empty_iff.mpr fun w hw h => hy w hw h
       rw [this]
       simp
-  have hZ := slice_line_square_bound M a hr hc
   have hsum : ∑ x ∈ M, (rowCount M x.1 + colCount M x.2) =
       ∑ v ∈ S, ((S.filter fun w => rowKey p w = rowKey p v).card +
         (S.filter fun w => colKey p w = colKey p v).card) := by
@@ -236,7 +237,20 @@ theorem inner2_le_slice_line (S : Finset (ArrVertex n K)) (a : ℕ) (p q : Fin K
         = ∑ v ∈ S, ((nbrs v ∩ S).card + 2) := by
           rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]; ring
       _ ≤ _ := Finset.sum_le_sum key
-  rw [hsum, hMcard] at hZ
+  refine ⟨M, hMcard, hr, hc, ?_⟩
+  rw [hsum]
+  exact hin
+
+/-- **Inner edges of a set whose slices are all small.**  If the `p`-slices and the `q`-slices of
+`S` (`p ≠ q`) all have at most `a` words, then `a (2e(S) + 2|S|) ≤ a² |S| + |S|²`, i.e.
+`2e(S) ≤ |S| (a - 2 + |S| / a)`. -/
+theorem inner2_le_slice_line (S : Finset (ArrVertex n K)) (a : ℕ) (p q : Fin K) (hpq : p ≠ q)
+    (hp : ∀ s : Fin n, (S.filter fun w => w.val p = s).card ≤ a)
+    (hq : ∀ s : Fin n, (S.filter fun w => w.val q = s).card ≤ a) :
+    a * (inner2 S + 2 * S.card) ≤ a ^ 2 * S.card + S.card * S.card := by
+  obtain ⟨M, hMcard, hr, hc, hin⟩ := incidence_data S a p q hpq hp hq
+  have hZ := slice_line_square_bound M a hr hc
+  rw [hMcard] at hZ
   have := Nat.mul_le_mul_left a hin
   omega
 
