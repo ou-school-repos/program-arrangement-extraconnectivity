@@ -1,0 +1,219 @@
+// K>=3 heavy-slice lemma probe. For each set S and coordinate q with
+// d = ceil(log2 R): case A = all slices <= 2^(d-1) (CL-drop >= R); case B =
+// some slice > 2^(d-1). Reports, over random and heavy-biased sets, the worst
+// C' needed at the BEST coordinate (min over q) split by whether a case-A
+// coordinate exists, plus max L_light/drop_light in case B.
+// Usage: lq_heavy_probe K SYM ITERS SEED
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <numeric>
+#include <random>
+#include <set>
+#include <string>
+#include <vector>
+using ll = long long;
+using W = std::vector<int>;
+static const ll CAP = 1LL << 40;
+static ll mul(ll a, ll b) { return (a && b > CAP / a) ? CAP : a * b; }
+static ll ipw(ll b, int e) {
+    ll r = 1;
+    while (e-- > 0)
+        r = mul(r, b);
+    return r;
+}
+static ll chain(int n, ll t) {
+    const int i = static_cast<int>(t % n);
+    return mul(ipw(t / n + 1, i), ipw(t / n, n - i));
+}
+static ll sigma(int n, ll m) {
+    if (m == 0)
+        return 0;
+    if (n == 1)
+        return 1;
+    ll lo = 0, hi = n * (m + 1);
+    while (lo < hi) {
+        ll mid = (lo + hi + 1) / 2;
+        if (chain(n, mid) <= m)
+            lo = mid;
+        else
+            hi = mid - 1;
+    }
+    ll s = lo / n, r = 0;
+    int i = static_cast<int>(lo % n);
+    if (i > 0)
+        r += i * ipw(s + 1, i - 1) * ipw(s, n - i);
+    r += (n - i) * ipw(s + 1, i) * ipw(s, n - i - 1);
+    return r + sigma(n - 1, m - chain(n, lo));
+}
+static ll CL(ll a) {
+    ll l = 0;
+    while ((1LL << l) < a)
+        ++l;
+    return a * l;
+}
+static ll rootsum(const std::set<W> &S, int K) {
+    ll U = 0;
+    for (int p = 0; p < K; ++p) {
+        std::set<W> r;
+        for (W w : S) {
+            w[p] = -1;
+            r.insert(w);
+        }
+        U += static_cast<ll>(r.size());
+    }
+    return U;
+}
+static std::vector<std::set<W>> sliceSets(const std::set<W> &S, int q,
+                                          std::set<W> &Pset) {
+    std::map<int, std::set<W>> m;
+    for (const W &w : S) {
+        W x = w;
+        const int s = x[q];
+        x.erase(x.begin() + q);
+        m[s].insert(x);
+        Pset.insert(x);
+    }
+    std::vector<std::set<W>> out;
+    for (auto &kv : m)
+        out.push_back(kv.second);
+    return out;
+}
+static ll boundaryIn(const std::set<W> &Pset, const std::set<W> &Q, int k) {
+    ll c = 0;
+    for (const W &y : Pset) {
+        if (Q.count(y))
+            continue;
+        bool adj = false;
+        for (int p = 0; p < k && !adj; ++p) {
+            W z = y;
+            for (const W &x : Q) {
+                z = x;
+                bool ok = true;
+                for (int j = 0; j < k; ++j)
+                    if (j != p && x[j] != y[j])
+                        ok = false;
+                if (ok) {
+                    adj = true;
+                    break;
+                }
+            }
+        }
+        if (adj)
+            ++c;
+    }
+    return c;
+}
+struct Stat {
+    bool hasA = false;
+    double needBest = 1e18, needBestA = 1e18;
+    double maxLightRatio = 0;
+    bool heavyOk = true;
+};
+static Stat probe(const std::set<W> &S, int K) {
+    Stat st;
+    const ll R = static_cast<ll>(S.size());
+    const ll D = rootsum(S, K) - sigma(K, R);
+    ll d = 0;
+    while ((1LL << d) < R)
+        ++d;
+    for (int q = 0; q < K; ++q) {
+        std::set<W> Pset;
+        auto sl = sliceSets(S, q, Pset);
+        ll mx = 0, sumCL = 0, sumD2 = 0, L = 0, drop_light = 0, Llight = 0;
+        for (const auto &Q : sl)
+            mx = std::max(mx, static_cast<ll>(Q.size()));
+        for (const auto &Q : sl) {
+            const ll a = static_cast<ll>(Q.size());
+            const ll dq = rootsum(Q, K - 1) - sigma(K - 1, a);
+            sumCL += CL(a);
+            sumD2 += dq * dq;
+            const ll bd = boundaryIn(Pset, Q, K - 1);
+            L += bd;
+            if (a == mx && (1LL << (d - 1)) < a) {
+                if (bd > static_cast<ll>(Pset.size()) - a)
+                    st.heavyOk = false;
+            } else {
+                Llight += bd;
+                drop_light += CL(a) == 0 ? 0 : a * (d - (CL(a) / a));
+            }
+        }
+        const bool A = mx <= (1LL << (d - 1));
+        const ll base = 2 * (CL(R) - sumCL), den = D * D - sumD2;
+        double need = 0;
+        if (2 * L > base)
+            need = den <= 0 ? 1e9
+                            : static_cast<double>(2 * L - base) /
+                                  static_cast<double>(den);
+        st.hasA = st.hasA || A;
+        st.needBest = std::min(st.needBest, need);
+        if (A)
+            st.needBestA = std::min(st.needBestA, need);
+        if (!A && drop_light > 0)
+            st.maxLightRatio = std::max(
+                st.maxLightRatio, static_cast<double>(Llight) / drop_light);
+    }
+    return st;
+}
+int main(int argc, char **argv) {
+    const int K = argc > 1 ? atoi(argv[1]) : 3;
+    const int sym = argc > 2 ? atoi(argv[2]) : 4;
+    const int iters = argc > 3 ? atoi(argv[3]) : 3000;
+    std::mt19937 rng(argc > 4 ? static_cast<unsigned>(atoi(argv[4])) : 1u);
+    double worst = 0, worstA = 0, worstNoA = 0, lr = 0;
+    int nA = 0, nNoA = 0, badHeavy = 0;
+    std::set<W> wS;
+    for (int it = 0; it < iters; ++it) {
+        std::set<W> S;
+        const int sz = 3 + static_cast<int>(rng() % 40);
+        const int mode = static_cast<int>(rng() % 4);
+        // mode 1: heavy box in coordinate 0 (first symbol), extras random.
+        for (int i = 0; i < sz; ++i) {
+            W w(static_cast<std::size_t>(K));
+            for (int j = 0; j < K; ++j)
+                w[static_cast<std::size_t>(j)] =
+                    static_cast<int>(rng() % static_cast<unsigned>(sym));
+            if (mode == 1 && i < sz * 2 / 3)
+                w[0] = 0;
+            if (mode == 2 && i < sz / 2)
+                w[1] = 0, w[0] = static_cast<int>(rng() % 2);
+            if (mode == 3) {
+                // star-like: mostly agree with center 0, change 1-2 coords
+                for (int j = 0; j < K; ++j)
+                    w[static_cast<std::size_t>(j)] = 0;
+                const int ch = 1 + static_cast<int>(rng() % 2);
+                for (int c = 0; c < ch; ++c)
+                    w[rng() % static_cast<unsigned>(K)] =
+                        static_cast<int>(rng() % static_cast<unsigned>(sym));
+            }
+            S.insert(w);
+        }
+        if (S.size() < 2)
+            continue;
+        const Stat st = probe(S, K);
+        if (!st.heavyOk)
+            ++badHeavy;
+        if (st.hasA) {
+            ++nA;
+            worstA = std::max(worstA, st.needBestA);
+        } else {
+            ++nNoA;
+            if (st.needBest > worstNoA) {
+                worstNoA = st.needBest;
+                wS = S;
+            }
+        }
+        worst = std::max(worst, st.needBest);
+        lr = std::max(lr, st.maxLightRatio);
+    }
+    printf("K=%d sym=%d: sets with case-A coord %d, without %d\n", K, sym, nA,
+           nNoA);
+    printf("worst best-coord C' overall %.3f | A-coord %.3f | no-A %.3f\n",
+           worst, worstA, worstNoA);
+    printf("heavy bound L_heavy<=|P|-a0 violations %d; max Llight/droplight %.3f\n",
+           badHeavy, lr);
+    printf("worst no-A set size %zu\n", wS.size());
+    return 0;
+}
