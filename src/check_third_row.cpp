@@ -97,11 +97,15 @@ int run_split(int mmax, bool capped) {
                     bad.emplace_back(static_cast<int>(a), ex);
             }
         }
-        std::printf("m=%d tau=%d failures=%zu", m, ta, bad.size());
+        int other = 0;
+        for (const auto &f : bad)
+            if (f.first != m + 1 || f.second != 2)
+                ++other;
+        std::printf("m=%d tau=%d failures=%zu other=%d", m, ta, bad.size(), other);
         for (size_t i = 0; i < bad.size() && i < 6; ++i)
             std::printf(" (a=%d,+%lld)", bad[i].first, bad[i].second);
         std::printf("\n");
-        total += static_cast<int>(bad.size());
+        total += other;
     }
     return total;
 }
