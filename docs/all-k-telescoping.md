@@ -31,8 +31,14 @@ KNOWN INPUTS.
      Proof: stack I_{a_1}, ..., I_{a_b} as slices. Projecting along the
      stacking direction gives I_{max a_s}, of size <= P. []
 (I4) X(S) = sum_s X(Q_s) + L_q (`cross_collisions_slice_recurrence`, any K).
+     The Lean statement slices along the last coordinate; permuting coordinates
+     is an automorphism of A(n, K) preserving X, U and sigma_K, so any q may be
+     used. Its boundary-in-pool count is at most the Hamming-graph L_q here,
+     and only that upper bound is used.
 (I5) If q is light, drop_q >= R: CL(a_s) <= a_s (d-1).
 (I6) Theorem H(K): sum_c delta_c >= E - g, g = (K-1)(sigma_K - K R^((K-1)/K)).
+     Proved for K >= 3 in k3-case-a-lemma.md. For K = 2, sigma_1 = 1 gives
+     delta_c = P_c + b_c - sigma_2 = E for both c, so it holds trivially.
 ```
 
 ## 1. The merging lemma
