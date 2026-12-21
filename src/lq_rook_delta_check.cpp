@@ -134,7 +134,7 @@ static Out evalSet(const std::set<W> &S) {
 }
 // Max over case-B coordinates of the c in L <= drop + c(delta^2+2 delta sumD);
 // 1e9 if some case-B coordinate has L > drop with zero budget; -1 if no case B.
-static double caseBNeed(const std::set<W> &S) {
+static double caseNeed(const std::set<W> &S, bool wantB) {
     const ll R = static_cast<ll>(S.size());
     const ll D = rootsum(S, 3) - sigma(3, R);
     ll d = 0;
@@ -159,7 +159,7 @@ static double caseBNeed(const std::set<W> &S) {
             drop -= CL(sz);
             mx = std::max(mx, sz);
         }
-        if (mx <= (1LL << (d - 1)))
+        if ((mx <= (1LL << (d - 1))) == wantB)
             continue;
         worst = std::max(worst, 0.0);
         const ll delta = D - sumD;
@@ -172,6 +172,7 @@ static double caseBNeed(const std::set<W> &S) {
     }
     return worst;
 }
+static double caseBNeed(const std::set<W> &S) { return caseNeed(S, true); }
 int main(int argc, char **argv) {
     const int iters = argc > 1 ? atoi(argv[1]) : 4000;
     std::mt19937 rng(argc > 2 ? static_cast<unsigned>(atoi(argv[2])) : 1u);
@@ -423,6 +424,62 @@ int main(int argc, char **argv) {
             }
         }
         printf("small a0=%d t=%d: max case-B c = %.3f\n", a0, tt, best);
+        return 0;
+    }
+    if (mode3 == "casea") {
+        // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are random subsets of a
+        // box [m1]x[m2] (coordinate 2 = slice index 0..b-1). Per-coordinate max c.
+        double worst = -1;
+        std::set<W> wS;
+        for (int it = 0; it < iters; ++it) {
+            const int m1 = 2 + static_cast<int>(rng() % 6), m2 = 2 + static_cast<int>(rng() % 6);
+            const int b = 2 + static_cast<int>(rng() % 6);
+            std::set<W> S;
+            const double dens = 0.2 + 0.8 * static_cast<double>(rng() % 100) / 100.0;
+            for (int s = 0; s < b; ++s) {
+                const double dd = (rng() % 3 == 0) ? 1.0 : dens;
+                for (int x = 0; x < m1; ++x)
+                    for (int y = 0; y < m2; ++y)
+                        if (static_cast<double>(rng() % 1000) / 1000.0 < dd)
+                            S.insert(W{x, y, s});
+            }
+            if (S.size() < 3 || S.size() > 150)
+                continue;
+            const double v = caseNeed(S, false);
+            if (v > worst) {
+                worst = v;
+                wS = S;
+            }
+        }
+        printf("case-A coordinates: max c = %.3f (|S|=%zu)\n", worst, wS.size());
+        return 0;
+    }
+    if (mode3 == "capin") {
+        const int N = argc > 4 ? atoi(argv[4]) : 16;
+        auto rw = [&] {
+            W w(3, 0);
+            for (int k = 0; k < 3; ++k)
+                w[static_cast<std::size_t>(k)] = static_cast<int>(rng() % 4);
+            return w;
+        };
+        std::set<W> S;
+        while (static_cast<int>(S.size()) < N)
+            S.insert(rw());
+        double cur = caseNeed(S, false), best = cur;
+        for (int it = 0; it < iters; ++it) {
+            auto T = S;
+            T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+            T.insert(rw());
+            if (static_cast<int>(T.size()) != N)
+                continue;
+            const double v = caseNeed(T, false);
+            if (v >= cur || rng() % 40 == 0) {
+                S = T;
+                cur = v;
+                best = std::max(best, v);
+            }
+        }
+        printf("capin N=%d: max case-A c = %.3f\n", N, best);
         return 0;
     }
     if (mode3 == "cbpin") {
