@@ -1,5 +1,9 @@
 # K = 3: the complete telescoping theorem (assembly)
 
+**See also** `docs/all-k-telescoping.md`: a scan-free hand proof for every K, but
+with a very large constant. The case-B scan below is needed only for the constant
+60 at K = 3.
+
 **Theorem K3.** For every finite S ⊂ A(n, 3) with |S| = R >= 1,
 
 2 X(S) <= 2 CL(R) + 60 Delta(S)^2, CL(R) = R ceil(log2 R).

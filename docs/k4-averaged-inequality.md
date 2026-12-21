@@ -1,5 +1,9 @@
 # K = 4: Facts 1-4, the slice cap, and where the averaged inequality stops
 
+**Superseded (existence of a constant).** `docs/all-k-telescoping.md` proves the
+telescoping theorem for every K by merging slices, which bypasses obstructions 2
+and 3 below. This file remains relevant for good constants at K = 4.
+
 Companion to `docs/k3-case-a-lemma.md` (K = 3, closed by hand in Routes 14-15).
 Setting: S ⊂ Z^4, |S| = R, coordinates 0..3. For a coordinate q, P = P_q =
 pi_{-q}(S) ⊂ Z^3, Q_s ⊂ P the slice at q = s, a_s = |Q_s|, b_q the number of
