@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace Arrangement.ZeroSlack
 
 open Arrangement Arrangement.ExtraConnectivity Arrangement.StarCut Arrangement.FullLine
-  Arrangement.LinearSlack Finset
+  Arrangement.Cascade Arrangement.LinearSlack Finset
 open scoped Classical
 
 noncomputable section
