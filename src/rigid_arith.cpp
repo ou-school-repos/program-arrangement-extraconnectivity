@@ -60,25 +60,29 @@ static double mstar(ll R, ll E) {
     }
     return lo;
 }
-static std::vector<ll> g_emax;  // optional per-R cap from rigid_profile (arg 3)
+static std::vector<ll> g_emax; // optional per-R cap from rigid_profile (arg 3)
 int main(int argc, char **argv) {
     if (argc > 3) {
         g_emax.assign(100000, 1LL << 40);
         FILE *f = std::fopen(argv[3], "r");
         long R0, E0;
-        while (f && std::fscanf(f, "%ld %ld", &R0, &E0) == 2) g_emax[static_cast<std::size_t>(R0)] = E0;
-        if (f) std::fclose(f);
+        while (f && std::fscanf(f, "%ld %ld", &R0, &E0) == 2)
+            g_emax[static_cast<std::size_t>(R0)] = E0;
+        if (f)
+            std::fclose(f);
     }
-    // Usage: rigid_arith N [blk]. Blocks of width blk: per-block slice cap from the rigid inequality
-    // M + 2R/sqrt(M) <= sigma_3(R) (no E term; delta^(c)=0 exactly), E <= floor(g3(R)). Case A drop lower bound
-    // R*(ceil log2 R - ceil log2 M) (at least R).
+    // Usage: rigid_arith N [blk]. Blocks of width blk: per-block slice cap from
+    // the rigid inequality M + 2R/sqrt(M) <= sigma_3(R) (no E term; delta^(c)=0
+    // exactly), E <= floor(g3(R)). Case A drop lower bound R*(ceil log2 R -
+    // ceil log2 M) (at least R).
     const ll N = argc > 1 ? atoll(argv[1]) : 1000;
     const ll blk = argc > 2 ? atoll(argv[2]) : 100;
     ll fails = 0, last = 0;
     for (ll hi = blk; hi < N + blk; hi += blk) {
         const ll top = std::min(hi, N), lo = hi - blk + 1;
         ll Eg = 0;
-        for (ll R = 3; R <= top; ++R) Eg = std::max<ll>(Eg, static_cast<ll>(std::floor(g3(R) + 1e-9)));
+        for (ll R = 3; R <= top; ++R)
+            Eg = std::max<ll>(Eg, static_cast<ll>(std::floor(g3(R) + 1e-9)));
         const ll Mc = static_cast<ll>(std::floor(mstar(top, 0))) + 1;
         const ll NEG = -(1LL << 40);
         std::vector<std::vector<ll>> f(top + 1, std::vector<ll>(Eg + 1, NEG));
@@ -89,26 +93,39 @@ int main(int argc, char **argv) {
                 for (ll m = 1; m <= std::min(r, Mc); ++m) {
                     const ll s2 = sigma(2, m);
                     for (ll d = 0; d <= e; ++d) {
-                        if (f[r - m][e - d] == NEG) continue;
-                        best = std::max(best, f[r - m][e - d] + (s2 + d) * (s2 + d) / 4 - m);
+                        if (f[r - m][e - d] == NEG)
+                            continue;
+                        best = std::max(best, f[r - m][e - d] +
+                                                  (s2 + d) * (s2 + d) / 4 - m);
                     }
                 }
                 f[r][e] = best;
             }
         for (ll R = std::max<ll>(3, lo); R <= top; ++R) {
             ll E = static_cast<ll>(std::floor(g3(R) + 1e-9));
-            if (!g_emax.empty()) E = std::min(E, g_emax[static_cast<std::size_t>(R)]);
+            if (!g_emax.empty())
+                E = std::min(E, g_emax[static_cast<std::size_t>(R)]);
             ll mx = 0;
-            for (ll e = 0; e <= std::min(E, Eg); ++e) mx = std::max(mx, f[R][e]);
-            // drop >= R (ceil log2 R - ceil log2 M): sum_s CL(a_s) <= R ceil(log2 M) since a_s <= M
+            for (ll e = 0; e <= std::min(E, Eg); ++e)
+                mx = std::max(mx, f[R][e]);
+            // drop >= R (ceil log2 R - ceil log2 M): sum_s CL(a_s) <= R
+            // ceil(log2 M) since a_s <= M
             const ll Mr = static_cast<ll>(std::floor(mstar(R, 0) + 1e-9));
             ll lr = 0, lm = 0;
-            while ((1LL << lr) < R) ++lr;
-            while ((1LL << lm) < Mr) ++lm;
+            while ((1LL << lr) < R)
+                ++lr;
+            while ((1LL << lm) < Mr)
+                ++lm;
             const ll dropLB = R * std::max<ll>(lr - lm, 1);
-            if (2 * mx > dropLB) { ++fails; last = R; if (R > 3) std::printf("fail R=%lld E<=%lld 2H=%lld\n", R, E, 2 * mx); }
+            if (2 * mx > dropLB) {
+                ++fails;
+                last = R;
+                if (R > 3)
+                    std::printf("fail R=%lld E<=%lld 2H=%lld\n", R, E, 2 * mx);
+            }
         }
     }
-    std::printf("R in [3,%lld]: %lld fail 2H<=R; largest failing R=%lld\n", N, fails, last);
+    std::printf("R in [3,%lld]: %lld fail 2H<=R; largest failing R=%lld\n", N,
+                fails, last);
     return 0;
 }

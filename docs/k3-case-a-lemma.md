@@ -215,117 +215,137 @@ open.
 
 ### Lemma G (sharp bound on g_3, by hand) and Theorem R'
 
-**Lemma G.** For every R >= 1, with w = R^(1/3): sigma_3(R) - 3 w^2 <= w/2 + 14/3, hence
-g_3(R) = 2(sigma_3(R) - 3w^2) <= w + 10 (more precisely <= k + 9.34, k = floor(w)).
+**Lemma G.** For every R >= 1, with w = R^(1/3): sigma_3(R) - 3 w^2 <= w/2 +
+14/3, hence g_3(R) = 2(sigma_3(R) - 3w^2) <= w + 10 (more precisely <= k + 9.34,
+k = floor(w)).
 
-*Proof.* Let k = floor(w) >= 1, D = (k+1)^3 - k^3 = 3k^2 + 3k + 1, rho = R - k^3 in [0, D).
+_Proof._ Let k = floor(w) >= 1, D = (k+1)^3 - k^3 = 3k^2 + 3k + 1, rho = R - k^3
+in [0, D).
 
-*Construction.* Take a box B (sides a, b, c) and a face x*y of it. Put r <= xy extra points
-in a p*q rectangle on a new layer over that face, with p + q = ceil(2 sqrt r), p <= x,
-q <= y. The projection along the layer's normal gains nothing, the other two gain p and
-q, so sigma_3(|B| + r) <= U(B) + ceil(2 sqrt r) <= U(B) + 2 sqrt r + 1. This fits in the
-three stages of the chain of boxes:
- - Stage 1: B = k*k*k, U = 3k^2, face k*k, r <= k^2, rho = r.
- - Stage 2: B = k*k*(k+1), U = 3k^2 + 2k, face k*(k+1), r <= k^2 + k, rho = k^2 + r.
- - Stage 3: B = k*(k+1)*(k+1), U = 3k^2 + 4k + 1, face (k+1)*(k+1), r <= (k+1)^2,
-   rho = 2k^2 + k + r.
-(p, q <= side: 2 sqrt r <= 2k, 2k + 1, 2k + 2 respectively, and p, q = floor, ceil of
-ceil(2 sqrt r)/2 fit in k*k, k*(k+1), (k+1)*(k+1).) Every R in [k^3, (k+1)^3) is in one stage.
+_Construction._ Take a box B (sides a, b, c) and a face x*y of it. Put r <= xy
+extra points in a p*q rectangle on a new layer over that face, with p + q =
+ceil(2 sqrt r), p <= x, q <= y. The projection along the layer's normal gains
+nothing, the other two gain p and q, so sigma_3(|B| + r) <= U(B) + ceil(2 sqrt
+r) <= U(B) + 2 sqrt r + 1. This fits in the three stages of the chain of boxes:
 
-*Lower bound on w.* Let eps = rho/D in [0,1). Then (k+eps)^3 <= k^3 + eps(3k^2 + 3k + 1) =
-k^3 + rho = w^3 (since 3k eps^2 <= 3k eps and eps^3 <= eps), so w >= k + eps and
-3w^2 >= 3k^2 + 6k rho/D.
+- Stage 1: B = k*k*k, U = 3k^2, face k\*k, r <= k^2, rho = r.
+- Stage 2: B = k*k*(k+1), U = 3k^2 + 2k, face k\*(k+1), r <= k^2 + k, rho =
+  k^2 + r.
+- Stage 3: B = k*(k+1)*(k+1), U = 3k^2 + 4k + 1, face (k+1)*(k+1), r <= (k+1)^2,
+  rho = 2k^2 + k + r. (p, q <= side: 2 sqrt r <= 2k, 2k + 1, 2k + 2
+  respectively, and p, q = floor, ceil of ceil(2 sqrt r)/2 fit in k*k, k*(k+1),
+  (k+1)*(k+1).) Every R in [k^3, (k+1)^3) is in one stage.
 
-*Estimate.* For the maximum use 2y - (6k/D) y^2 <= D/(6k) = k/2 + 1/2 + 1/(6k) (y = sqrt r).
-Identities: 6k^3/D = 2k - 2 + (4k+2)/D and 6k^2/D = 2 - (6k+2)/D.
- - Stage 1: U + 2 sqrt r - 3w^2 <= 2 sqrt r - 6k r/D <= k/2 + 1/2 + 1/(6k).
- - Stage 2: <= 2k + 2 sqrt r - 6k(k^2 + r)/D = 2 - (4k+2)/D + 2 sqrt r - 6kr/D
-   <= 2 + k/2 + 1/2 + 1/(6k).
- - Stage 3: <= 4k + 1 + 2 sqrt r - 6k(2k^2 + k + r)/D = 3 - (2k+2)/D + 2 sqrt r - 6kr/D
-   <= 3 + k/2 + 1/2 + 1/(6k).
-In all stages sigma_3(R) - 3w^2 <= (k/2 + 7/2 + 1/(6k)) + 1 <= k/2 + 14/3 + ... : precisely
-<= k/2 + 4.5 + 1/6 = k/2 + 14/3 (k >= 1), and k <= w. QED.
+_Lower bound on w._ Let eps = rho/D in [0,1). Then (k+eps)^3 <= k^3 + eps(3k^2 +
+3k + 1) = k^3 + rho = w^3 (since 3k eps^2 <= 3k eps and eps^3 <= eps), so w >=
+k + eps and 3w^2 >= 3k^2 + 6k rho/D.
+
+_Estimate._ For the maximum use 2y - (6k/D) y^2 <= D/(6k) = k/2 + 1/2 + 1/(6k)
+(y = sqrt r). Identities: 6k^3/D = 2k - 2 + (4k+2)/D and 6k^2/D = 2 - (6k+2)/D.
+
+- Stage 1: U + 2 sqrt r - 3w^2 <= 2 sqrt r - 6k r/D <= k/2 + 1/2 + 1/(6k).
+- Stage 2: <= 2k + 2 sqrt r - 6k(k^2 + r)/D = 2 - (4k+2)/D + 2 sqrt r - 6kr/D <=
+  2 + k/2 + 1/2 + 1/(6k).
+- Stage 3: <= 4k + 1 + 2 sqrt r - 6k(2k^2 + k + r)/D = 3 - (2k+2)/D + 2 sqrt r -
+  6kr/D <= 3 + k/2 + 1/2 + 1/(6k). In all stages sigma_3(R) - 3w^2 <= (k/2 +
+  7/2 + 1/(6k)) + 1 <= k/2 + 14/3 + ... : precisely <= k/2 + 4.5 + 1/6 = k/2 +
+  14/3 (k >= 1), and k <= w. QED.
 
 **Theorem R'.** Theorem R holds for R >= 26^3 = 17,576 (instead of 506^3).
 
-*Proof.* Redo steps 2, 3, 6 with Lemma G. u = w >= 26. Step 2: E <= g_3 <= u + 10.
-Step 3: delta^(c) = 0 gives M + 2R/sqrt(M) <= sigma_3(R) <= 3u^2 + u/2 + 14/3 (Lemma G),
-i.e. g(t) := t + 2 t^(-1/2) - 3 <= (u/2 + 14/3)/u^2 <= 0.2 at u >= 26 (t = M/u^2; g is
-increasing on [1, inf), g(1.75) = 0.2619 > 0.2), so t < 1.75, sqrt(M) < 1.33 u. Step 6:
-X = E^2/2 + 4 sqrt(M) E + 3E/2 <= (u+10)^2/2 + 5.32 u (u+10) + 1.5(u+10)
-= 5.82 u^2 + 63.7 u + 65 <= u^3/3 for u >= 26 (u = 26: 3,934 + 1,656 + 65 = 5,655 <= 5,858.7;
-the difference grows). Hence L <= 2R/3 + X <= R <= drop. QED.
+_Proof._ Redo steps 2, 3, 6 with Lemma G. u = w >= 26. Step 2: E <= g_3 <=
+u + 10. Step 3: delta^(c) = 0 gives M + 2R/sqrt(M) <= sigma_3(R) <= 3u^2 + u/2 +
+14/3 (Lemma G), i.e. g(t) := t + 2 t^(-1/2) - 3 <= (u/2 + 14/3)/u^2 <= 0.2 at
+u >= 26 (t = M/u^2; g is increasing on [1, inf), g(1.75) = 0.2619 > 0.2), so t <
+1.75, sqrt(M) < 1.33 u. Step 6: X = E^2/2 + 4 sqrt(M) E + 3E/2 <= (u+10)^2/2 +
+5.32 u (u+10) + 1.5(u+10) = 5.82 u^2 + 63.7 u + 65 <= u^3/3 for u >= 26 (u = 26:
+3,934 + 1,656 + 65 = 5,655 <= 5,858.7; the difference grows). Hence L <= 2R/3 +
+X <= R <= drop. QED.
 
-Status now: the large-R part is **proved by hand for R >= 17,576**. The `rigid_arith` DP
-closes [922, 6000]; the interval [6001, 17,575] is closed by no written argument and
-(except the unproved-with-slack `rigid_tail` blocks) no scan; R <= 921 is open. (The
-statement g_3 <= 1.1 u + 2 itself follows from Lemma G only for u >= 60; for smaller u I
-have only the scan up to R = 3000. Theorem R' does not need it.)
+Status now: the large-R part is **proved by hand for R >= 17,576**. The
+`rigid_arith` DP closes [922, 6000]; the interval [6001, 17,575] is closed by no
+written argument and (except the unproved-with-slack `rigid_tail` blocks) no
+scan; R <= 921 is open. (The statement g_3 <= 1.1 u + 2 itself follows from
+Lemma G only for u >= 60; for smaller u I have only the scan up to R = 3000.
+Theorem R' does not need it.)
 
 ### Proofs of the facts Theorem R uses, and the corrected hole table
 
-**Fact 1 (exact).** Dropping coordinate q, P = pi_q S (a set of pairs (a,b)), Q_s the slice at
-q = s. A pair y = (a,b) lies in the boundary of Q_s in the Hamming graph G[P] iff y in P \ Q_s
-and y shares its row or its column with a point of Q_s, i.e. (a,s) in pi_as S or (b,s) in
-pi_bs S. So L = |(W_1 u W_2) \ S| with W_1 = {(a,b,s): (a,b) in P, (a,s) in pi_as S},
-W_2 likewise with (b,s) in pi_bs S (identify (y,s) with (a,b,s); y in Q_s iff (a,b,s) in S).
+**Fact 1 (exact).** Dropping coordinate q, P = pi_q S (a set of pairs (a,b)),
+Q_s the slice at q = s. A pair y = (a,b) lies in the boundary of Q_s in the
+Hamming graph G[P] iff y in P \ Q_s and y shares its row or its column with a
+point of Q_s, i.e. (a,s) in pi_as S or (b,s) in pi_bs S. So L = |(W_1 u W_2) \
+S| with W_1 = {(a,b,s): (a,b) in P, (a,s) in pi_as S}, W_2 likewise with (b,s)
+in pi_bs S (identify (y,s) with (a,b,s); y in Q_s iff (a,b,s) in S).
 
-**Fact 2 (L <= H_a + H_b).** Fix a. The a-section S^a = {(b,s): (a,b,s) in S}. In W_1 with
-this a, (a,b) in P iff b in pi_b S^a, and (a,s) in pi_as S iff s in pi_s S^a: both depend only
-on S^a. So the a-fiber of W_1 is pi_b S^a x pi_s S^a, and |W_1 \ S| = sum_a (|pi_b S^a| |pi_s S^a|
-- |S^a|) = sum_a hole(S^a) =: H_a. Likewise |W_2 \ S| = sum_b hole(S_b) =: H_b. Union bound.
+**Fact 2 (L <= H_a + H_b).** Fix a. The a-section S^a = {(b,s): (a,b,s) in S}.
+In W_1 with this a, (a,b) in P iff b in pi_b S^a, and (a,s) in pi_as S iff s in
+pi_s S^a: both depend only on S^a. So the a-fiber of W_1 is pi_b S^a x pi_s S^a,
+and |W_1 \ S| = sum_a (|pi_b S^a| |pi_s S^a|
 
-**Fact 3 (hole).** For planar T, |T| = m, d = |pi_1 T| + |pi_2 T| - sigma_2(m) (>= 0 because
-|pi_1||pi_2| >= m gives |pi_1| + |pi_2| >= ceil(2 sqrt m) = sigma_2(m)):
-hole(T) = |pi_1||pi_2| - m <= floor((sigma_2(m) + d)^2 / 4) - m by AM-GM.
+- |S^a|) = sum_a hole(S^a) =: H_a. Likewise |W_2 \ S| = sum_b hole(S_b) =: H_b.
+  Union bound.
 
-**Fact 4 (sum of plane defects).** sum_b (|pi_a S_b| + |pi_s S_b|) = |pi_ab S| + |pi_bs S|
-(each point of pi_ab S lies in exactly one section b, same for pi_bs), which is U(S) -
-|pi_as S| = U - P_b. And sum_b sigma_2(|S_b|) = sum_s sigma_2(a_s^(b)) (the sections S_b are the
-slices along b). Hence sum_b Delta(S_b) = U - (P_b + sum_s sigma_2(a_s^(b))) = U - (delta^(b) +
-sigma_3(R)) = E - delta^(b). Rigid: = E. Same for a.
+**Fact 3 (hole).** For planar T, |T| = m, d = |pi_1 T| + |pi_2 T| - sigma_2(m)
+(>= 0 because |pi_1||pi_2| >= m gives |pi_1| + |pi_2| >= ceil(2 sqrt m) =
+sigma_2(m)): hole(T) = |pi_1||pi_2| - m <= floor((sigma_2(m) + d)^2 / 4) - m by
+AM-GM.
 
-**Corrected table (step 4 of Theorem R).** hole_0(m) = floor(ceil(2 sqrt m)^2/4) - m for
-m = 1..12 is 0,0,1,0,1,0,2,1,0,2,1,0, and hole_0(m) <= m/3 holds for all m <= 10 by this
-table (equality at m = 3), and for m >= 11 analytically: hole_0 <= sqrt(m) + 1/4 <= m/3 iff
-sqrt(m) >= (3 + sqrt 12)/2 = 3.23, true from m = 11. (The table printed earlier in the
-Theorem R text was wrong; this one was computed.)
+**Fact 4 (sum of plane defects).** sum_b (|pi_a S_b| + |pi_s S_b|) = |pi_ab S| +
+|pi_bs S| (each point of pi_ab S lies in exactly one section b, same for pi_bs),
+which is U(S) - |pi_as S| = U - P_b. And sum_b sigma_2(|S_b|) = sum_s
+sigma_2(a_s^(b)) (the sections S_b are the slices along b). Hence sum_b
+Delta(S_b) = U - (P_b + sum_s sigma_2(a_s^(b))) = U - (delta^(b) + sigma_3(R)) =
+E - delta^(b). Rigid: = E. Same for a.
+
+**Corrected table (step 4 of Theorem R).** hole_0(m) = floor(ceil(2 sqrt
+m)^2/4) - m for m = 1..12 is 0,0,1,0,1,0,2,1,0,2,1,0, and hole_0(m) <= m/3 holds
+for all m <= 10 by this table (equality at m = 3), and for m >= 11 analytically:
+hole_0 <= sqrt(m) + 1/4 <= m/3 iff sqrt(m) >= (3 + sqrt 12)/2 = 3.23, true from
+m = 11. (The table printed earlier in the Theorem R text was wrong; this one was
+computed.)
 
 ### Sharper drop and slice cap: the residual shrinks to R <= 128
 
-Two sharpenings, both from the rigid facts: (i) delta^(c) = 0 gives M + 2R/sqrt(M) <= sigma_3(R)
-without the E term (so M <= M*(R) from sigma_3 alone); (ii) in case A,
-drop = CL(R) - sum CL(a_s) >= R (ceil log2 R - ceil log2 M) because every a_s <= M, which is at
-least R and is 2R-3R for R of a few hundred. `rigid_arith N blk` (rewritten) uses both, with
-per-block slice cap and exact floor(g_3(R)).
+Two sharpenings, both from the rigid facts: (i) delta^(c) = 0 gives M +
+2R/sqrt(M) <= sigma_3(R) without the E term (so M <= M\*(R) from sigma_3 alone);
+(ii) in case A, drop = CL(R) - sum CL(a_s) >= R (ceil log2 R - ceil log2 M)
+because every a_s <= M, which is at least R and is 2R-3R for R of a few hundred.
+`rigid_arith N blk` (rewritten) uses both, with per-block slice cap and exact
+floor(g_3(R)).
 
-- `rigid_arith 1000 50`: 2 max H <= drop lower bound for **every R in [129, 1000]**; the
-  failing R are all <= 128 (57 values below 200, listed by the tool).
-- Earlier (weaker) runs close [922, 6000] and `rigid_tail 4000 17600 0` (one block per R, no
-  sampling) closes [4707, 17600]; Theorem R' covers R >= 17,576. These are explicit finite
-  evaluations of the inequalities of Theorem R, not a hand proof, with the caveat that the
-  slice cap of a block is taken at its top endpoint (monotone in R, not written out) and
-  floating point is used for g_3, M*.
+- `rigid_arith 1000 50`: 2 max H <= drop lower bound for **every R in [129,
+  1000]**; the failing R are all <= 128 (57 values below 200, listed by the
+  tool).
+- Earlier (weaker) runs close [922, 6000] and `rigid_tail 4000 17600 0` (one
+  block per R, no sampling) closes [4707, 17600]; Theorem R' covers R >= 17,576.
+  These are explicit finite evaluations of the inequalities of Theorem R, not a
+  hand proof, with the caveat that the slice cap of a block is taken at its top
+  endpoint (monotone in R, not written out) and floating point is used for g_3,
+  M\*.
 
-**Status.** For rigid case-A coordinates, L <= drop holds for every R >= 129 (R >= 17,576 by
-hand, [129, 17,575] by evaluation of the same inequalities). Open: rigid sets with R <= 128,
-for the R listed by `rigid_arith 200 5`. The number of failing R falls fast with the sharpened
-drop, and the failures are cases where Theorem H allows E up to 6 while every rigid set
-found has E <= 1.
+**Status.** For rigid case-A coordinates, L <= drop holds for every R >= 129
+(R >= 17,576 by hand, [129, 17,575] by evaluation of the same inequalities).
+Open: rigid sets with R <= 128, for the R listed by `rigid_arith 200 5`. The
+number of failing R falls fast with the sharpened drop, and the failures are
+cases where Theorem H allows E up to 6 while every rigid set found has E <= 1.
 
 ### Exact profile constraint for R <= 128 (result: small gain, residual stays)
 
-Rigid means P_c = sigma_3(R) - sum_s sigma_2(a_s^(c)) in each direction. `src/rigid_profile.cpp`
-computes, for each R, every P for which a partition of R into b parts <= P with sum sigma_2 =
-sigma_3(R) - P exists; then E_max(R) = max (P_0+P_1+P_2 - sigma_3) over triples with b_c <= min of
-the other two P (the b_c distinct c-values lie in both other projections), R^2 <= P_0P_1P_2
-(Loomis-Whitney) and E <= floor(g_3) (Theorem H). Feeding E_max into `rigid_arith 200 5 emax.txt`:
-E_max < floor(g_3) only at 34 values of R <= 128 (e.g. R = 7, 25, 26, 35, 45-47, 77-79, 96-99,
-121-123 get E = 0), and the failing set shrinks from 57 to **51 values of R <= 128**
-(5, 6, 9, 10, 11, 13, 14, 15, 19-24, 29-32, 37-44, 49-59, 103-114, 117, 128). The profile
-constraint does not cap E at 1 because, e.g., R = 21 admits P in {6,7,8,9,11,12} with E up to 11
-before Theorem H cuts it to 4. So pure arithmetic on (R, E, M, P_c, b_c) cannot close these R; what
-the DP loses is that it lets one plane section hold all of E independently in the two
-directions. A proof for these R needs structure the profile ignores: how the plane sections of
-two directions intersect (Fact 2 counts W_1 and W_2 separately; their union minus S is smaller),
-or a classification of rigid sets of size <= 128.
+Rigid means P_c = sigma_3(R) - sum_s sigma_2(a_s^(c)) in each direction.
+`src/rigid_profile.cpp` computes, for each R, every P for which a partition of R
+into b parts <= P with sum sigma_2 = sigma_3(R) - P exists; then E_max(R) = max
+(P_0+P_1+P_2 - sigma_3) over triples with b_c <= min of the other two P (the b_c
+distinct c-values lie in both other projections), R^2 <= P_0P_1P_2
+(Loomis-Whitney) and E <= floor(g_3) (Theorem H). Feeding E_max into
+`rigid_arith 200 5 emax.txt`: E_max < floor(g_3) only at 34 values of R <= 128
+(e.g. R = 7, 25, 26, 35, 45-47, 77-79, 96-99, 121-123 get E = 0), and the
+failing set shrinks from 57 to **51 values of R <= 128** (5, 6, 9, 10, 11, 13,
+14, 15, 19-24, 29-32, 37-44, 49-59, 103-114, 117, 128). The profile constraint
+does not cap E at 1 because, e.g., R = 21 admits P in {6,7,8,9,11,12} with E up
+to 11 before Theorem H cuts it to 4. So pure arithmetic on (R, E, M, P_c, b_c)
+cannot close these R; what the DP loses is that it lets one plane section hold
+all of E independently in the two directions. A proof for these R needs
+structure the profile ignores: how the plane sections of two directions
+intersect (Fact 2 counts W_1 and W_2 separately; their union minus S is
+smaller), or a classification of rigid sets of size <= 128.
