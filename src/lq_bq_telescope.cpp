@@ -219,56 +219,83 @@ static std::set<W> deleteCode(const std::set<W> &S, int mode) {
     }
     return out;
 }
-// hill-climb: maximize the C' needed at the best coordinate (the step may pick q), over sets in [sym]^K
+// hill-climb: maximize the C' needed at the best coordinate (the step may pick
+// q), over sets in [sym]^K
 static void climb(int K, int sym, int maxR, unsigned seed, int iters) {
-  std::mt19937 rng(seed);
-  auto rw = [&] {
-    W w(static_cast<std::size_t>(K));
-    for (int &c : w)
-      c = static_cast<int>(rng() % static_cast<unsigned>(sym));
-    return w;
-  };
-  std::set<W> S;
-  for (int i = 0; i < 6; ++i)
-    S.insert(rw());
-  auto score = [&](const std::set<W> &T) {
-    return T.size() < 2 ? 0.0 : analyze(T, K).cL_best;
-  };
-  double cur = score(S), best = cur;
-  std::set<W> bestS = S;
-  for (int it = 0; it < iters; ++it) {
-    auto T = S;
-    const unsigned r = rng() % 3;
-    auto at = [&] { return std::next(T.begin(), static_cast<long>(rng() % T.size())); };
-    if (r == 0 || T.size() < 3)
-      T.insert(rw());
-    else if (r == 1)
-      T.erase(at());
-    else {
-      T.erase(at());
-      T.insert(rw());
+    std::mt19937 rng(seed);
+    auto rw = [&] {
+        W w(static_cast<std::size_t>(K));
+        for (int &c : w)
+            c = static_cast<int>(rng() % static_cast<unsigned>(sym));
+        return w;
+    };
+    std::set<W> S;
+    // Seed the search with the known K=2 obstruction, embedded in K>=3.
+    // The first five words share the second-coordinate symbol; the two
+    // singleton slices use fresh symbols. The added coordinates stay fixed so
+    // the K=2 projection-line geometry is preserved exactly.
+    if (K >= 3 && sym >= 103 && maxR >= 7) {
+        for (int y = 1; y <= 5; ++y) {
+            W w(static_cast<std::size_t>(K));
+            w[0] = y;
+            w[1] = 100;
+            for (int j = 2; j < K; ++j)
+                w[j] = 200 + j;
+            S.insert(w);
+        }
+        for (const auto &[x, y] :
+             std::vector<std::pair<int, int>>{{6, 101}, {1, 102}}) {
+            W w(static_cast<std::size_t>(K));
+            w[0] = x;
+            w[1] = y;
+            for (int j = 2; j < K; ++j)
+                w[j] = 200 + j;
+            S.insert(w);
+        }
+    } else {
+        for (int i = 0; i < 6; ++i)
+            S.insert(rw());
     }
-    if (static_cast<int>(T.size()) > maxR)
-      continue;
-    const double v = score(T);
-    if (v >= cur || rng() % 50 == 0) {
-      S = T;
-      cur = v;
-      if (v > best) {
-        best = v;
-        bestS = T;
-      }
+    auto score = [&](const std::set<W> &T) {
+        return T.size() < 2 ? 0.0 : analyze(T, K).cL_best;
+    };
+    double cur = score(S), best = cur;
+    std::set<W> bestS = S;
+    for (int it = 0; it < iters; ++it) {
+        auto T = S;
+        const unsigned r = rng() % 3;
+        auto at = [&] {
+            return std::next(T.begin(), static_cast<long>(rng() % T.size()));
+        };
+        if (r == 0 || T.size() < 3)
+            T.insert(rw());
+        else if (r == 1)
+            T.erase(at());
+        else {
+            T.erase(at());
+            T.insert(rw());
+        }
+        if (static_cast<int>(T.size()) > maxR)
+            continue;
+        const double v = score(T);
+        if (v >= cur || rng() % 50 == 0) {
+            S = T;
+            cur = v;
+            if (v > best) {
+                best = v;
+                bestS = T;
+            }
+        }
     }
-  }
-  show("climb best", K, bestS);
+    show("climb best", K, bestS);
 }
 int main(int argc, char **argv) {
-  if (argc > 4 && std::string(argv[1]) == "climb") {
-    climb(std::atoi(argv[2]), std::atoi(argv[3]), std::atoi(argv[4]),
-          argc > 5 ? static_cast<unsigned>(std::atoi(argv[5])) : 1u,
-          argc > 6 ? std::atoi(argv[6]) : 20000);
-    return 0;
-  }
+    if (argc > 4 && std::string(argv[1]) == "climb") {
+        climb(std::atoi(argv[2]), std::atoi(argv[3]), std::atoi(argv[4]),
+              argc > 5 ? static_cast<unsigned>(std::atoi(argv[5])) : 1u,
+              argc > 6 ? std::atoi(argv[6]) : 20000);
+        return 0;
+    }
     std::mt19937 rng(argc > 1 ? static_cast<unsigned>(std::atoi(argv[1])) : 1u);
     const std::vector<std::vector<int>> boxes = {
         {2, 2, 2},          {2, 2, 2, 2},
