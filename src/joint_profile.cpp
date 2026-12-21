@@ -91,10 +91,16 @@ int main(int argc, char** argv) {
     }
     std::printf("A(%d,%d): V=%d identity violations=%ld\n", n, k, V, bad);
     // Per-coordinate convexity bound on 2e given (R, U): coordinate p has u_p occupied lines of
-    // capacity c = n-k+1, so sum s^2 <= (R-u_p+1)^2 + u_p - 1 (one full line, rest singletons)
-    // once u_p >= ceil(R/c); maximize over u_0+...+u_{k-1} = U by dynamic programming.
+    // capacity c = n-k+1 (line sizes at most c); maximize over u_0+...+u_{k-1} = U by dynamic
+    // programming.
     const int c = n - k + 1;
-    auto f = [&](int R, int u) { return (R - u + 1) * (R - u + 1) + u - 1 - R; };
+    // u lines of sizes in [1, c] summing to R: sum s(s-1) <= q c (c-1) + r (r+1) with
+    // q = floor((R-u)/(c-1)), r = (R-u) mod (c-1)  (and 0 when c = 1).
+    auto f = [&](int R, int u) -> int {
+        if (c == 1) return 0;
+        const int ex = R - u, q = ex / (c - 1), r = ex % (c - 1);
+        return q * c * (c - 1) + r * (r + 1);
+    };
     std::printf("R U maxE minB maxX bound2e gap(bound2e-2maxE)\n");
     for (const auto& kv : best) {
         const int R = kv.first.first, U = kv.first.second;
