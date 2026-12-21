@@ -900,12 +900,13 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "cubeplus") {
-        // Closed form for S = [s]^3 plus r singleton slices at distinct cells of P = [s]^2
-        // (cells taken row-major), slice coordinate q = third. Exact delta, drop, pool and
-        // boundary L (a singleton at (x,y) has (s-1)+(s-1) neighbors in the full square, plus
-        // none among other singletons' cells beyond P itself). Reports, per r, the needed c in
-        // X <= drop + c delta^2 for X = pool |P|-a and X = exact L; prints the max over r.
-        // Usage: rd 0 0 cubeplus s
+        // Closed form for S = [s]^3 plus r singleton slices at distinct cells
+        // of P = [s]^2 (cells taken row-major), slice coordinate q = third.
+        // Exact delta, drop, pool and boundary L (a singleton at (x,y) has
+        // (s-1)+(s-1) neighbors in the full square, plus none among other
+        // singletons' cells beyond P itself). Reports, per r, the needed c in
+        // X <= drop + c delta^2 for X = pool |P|-a and X = exact L; prints the
+        // max over r. Usage: rd 0 0 cubeplus s
         const ll s = argc > 4 ? atoll(argv[4]) : 16;
         double bestPool = 0, bestL = 0;
         ll rPool = 0, rL = 0;
@@ -917,14 +918,17 @@ int main(int argc, char **argv) {
             const ll m = s * s;
             if (m > (1LL << (d - 1)))
                 continue;
-            const ll delta = m + s * sigma(2, m) + r * sigma(2, 1) - sigma(3, R);
+            const ll delta =
+                m + s * sigma(2, m) + r * sigma(2, 1) - sigma(3, R);
             ll drop = CL(R) - s * CL(m);
             const ll pool = r * (m - 1);
-            // exact boundary of a singleton at any cell of the full square: 2(s-1)
+            // exact boundary of a singleton at any cell of the full square:
+            // 2(s-1)
             const ll L = r * 2 * (s - 1);
             if (delta <= 0)
                 continue;
-            const double dd = static_cast<double>(delta) * static_cast<double>(delta);
+            const double dd =
+                static_cast<double>(delta) * static_cast<double>(delta);
             const double cp = static_cast<double>(pool - drop) / dd;
             const double cl = static_cast<double>(L - drop) / dd;
             if (cp > bestPool) {
@@ -936,7 +940,8 @@ int main(int argc, char **argv) {
                 rL = r;
             }
         }
-        printf("s=%lld: max c for pool bound = %.3f (r=%lld); for exact boundary = %.3f (r=%lld)\n",
+        printf("s=%lld: max c for pool bound = %.3f (r=%lld); for exact "
+               "boundary = %.3f (r=%lld)\n",
                s, bestPool, rPool, bestL, rL);
         return 0;
     }
