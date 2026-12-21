@@ -130,7 +130,7 @@ lemma slope_split_ext (m s R a : ℤ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (hsm : s
         have hR17 : R ≠ 17 := fun h => hex ⟨rfl, rfl, h, rfl⟩
         have : 18 ≤ R := by omega
         have : R ≤ 21 := by omega
-        interval_cases R <;> norm_num [GZ] 
+        interval_cases R <;> norm_num [GZ]
       · have hb' := slope_base_ext m s a (2 * m + 3 + s - a) hm hs hsm (by ring) ha (by omega)
           (fun h => hx h)
         have hstep := GZ_mono_step_ext m s (2 * m + 3 + s - a) (R - a) hm hsm (by omega) (by omega)
