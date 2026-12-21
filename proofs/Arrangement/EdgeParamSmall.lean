@@ -564,4 +564,69 @@ lemma twoLines_all_small_slices {m k' : ℕ} (hm : 4 ≤ m) (hk' : 2 ≤ k')
     · have hlarge : 3 * m + 1 ≤ S.card := by omega
       exact twoLines_all_slices_small_2m1 hm hk' S hlarge hsmall
 
+/-- Two slices of `m` words hold `m + 2` words: the counting fact behind the
+`r = m + 1` light bound. -/
+private lemma m_add_two_le (k m : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
+    m + 2 ≤ (k - 1) * m + k * m := by
+  have h3 : 3 ≤ 2 * (k - 1) + 1 := by omega
+  calc m + 2 ≤ 3 * m := by omega
+    _ ≤ (2 * (k - 1) + 1) * m := Nat.mul_le_mul_right _ h3
+    _ = (k - 1) * m + k * m := by
+      have h2 : 2 * (k - 1) + 1 = (k - 1) + k := by omega
+      rw [h2, Nat.add_mul]
+
+/-- At `r = m + 1` the window target is two below the first two-line value:
+`Z_(m+1)(k) = Y(k) - 2`. -/
+lemma targetZ_two_m_add_one (k m : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
+    targetZ (m + 1) k m + 2 = twoLinesValue k m := by
+  have h1 := m_add_two_le k m hm hk
+  have hC : (m + 1) * (m + 2) ≤ (m + 1) * (k - 1) * m + (m + 1) * k * m := by
+    calc (m + 1) * (m + 2) ≤ (m + 1) * ((k - 1) * m + k * m) :=
+          Nat.mul_le_mul_left _ h1
+      _ = (m + 1) * (k - 1) * m + (m + 1) * k * m := by ring
+  have hZ : ((targetZ (m + 1) k m : ℕ) : ℤ) =
+      ((m + 1 : ℕ) : ℤ) * ((k : ℤ) - 1) * (m : ℤ) +
+        ((m + 1 : ℕ) : ℤ) * (k : ℤ) * (m : ℤ) -
+        ((m + 1 : ℕ) : ℤ) * ((m : ℤ) + 2) := by
+    unfold targetZ
+    push_cast [Nat.cast_sub hC, Nat.cast_sub (by omega : 1 ≤ k)]
+    ring
+  have hY : (twoLinesValue k m : ℤ) =
+      2 * ((k : ℤ) - 1) * (m : ℤ) ^ 2 + (2 * (k : ℤ) - 4) * (m : ℤ) := by
+    unfold twoLinesValue
+    push_cast [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_sub (by omega : 4 ≤ 2 * k)]
+    ring
+  have hgoal : ((targetZ (m + 1) k m + 2 : ℕ) : ℤ) = (twoLinesValue k m : ℤ) := by
+    push_cast
+    rw [hZ, hY]
+    push_cast
+    ring
+  exact_mod_cast hgoal
+
+/-- At `r = m + 1` one more coordinate adds the two-line increment `2m(m+1)`. -/
+lemma targetZ_two_m_add_one_succ (k m : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
+    targetZ (m + 1) (k + 1) m = targetZ (m + 1) k m + 2 * m * (m + 1) := by
+  have hC0 : (m + 1) * (m + 2) ≤ (m + 1) * (k - 1) * m + (m + 1) * k * m := by
+    calc (m + 1) * (m + 2) ≤ (m + 1) * ((k - 1) * m + k * m) :=
+          Nat.mul_le_mul_left _ (m_add_two_le k m hm hk)
+      _ = (m + 1) * (k - 1) * m + (m + 1) * k * m := by ring
+  have hC1 : (m + 1) * (m + 2) ≤
+      (m + 1) * (k + 1 - 1) * m + (m + 1) * (k + 1) * m := by
+    calc (m + 1) * (m + 2) ≤
+          (m + 1) * (((k + 1) - 1) * m + (k + 1) * m) :=
+          Nat.mul_le_mul_left _ (m_add_two_le (k + 1) m hm (by omega))
+      _ = (m + 1) * (k + 1 - 1) * m + (m + 1) * (k + 1) * m := by ring
+  have h0 : targetZ (m + 1) k m + (m + 1) * (m + 2) =
+      (m + 1) * (k - 1) * m + (m + 1) * k * m := Nat.sub_add_cancel hC0
+  have h1 : targetZ (m + 1) (k + 1) m + (m + 1) * (m + 2) =
+      (m + 1) * (k + 1 - 1) * m + (m + 1) * (k + 1) * m := Nat.sub_add_cancel hC1
+  have hX : (m + 1) * (k + 1 - 1) * m + (m + 1) * (k + 1) * m =
+      (m + 1) * (k - 1) * m + (m + 1) * k * m + 2 * m * (m + 1) := by
+    rw [Nat.succ_sub_one]
+    have hkk : k + 1 = (k - 1) + 2 := by omega
+    conv_lhs => rw [hkk]
+    ring
+  rw [hX, ← h0, Nat.add_right_comm] at h1
+  exact Nat.add_right_cancel h1
+
 end Arrangement.EdgeConnectivity
