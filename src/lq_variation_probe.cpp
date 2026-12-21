@@ -53,9 +53,11 @@ struct Row {
            rL2 = 0; // worst over q of W/(R+D^2), W/(R+D), L/(R+D^2)
     double rVar = 0;
     double rHole = 0;
+    double rLRHole = 0;
     double bW2 = 1e18, bL2 = 1e18; // best over q
     ll R = 0, D = 0, Wq = 0, Lq = 0, maxprod = 0, variation = 0;
     ll holes = 0;
+    ll lrGap = 0;
     double ex = 0; // max over q of sum_y |T_y| (deg(y) - log2(2R))_+
 };
 static Row analyze(const std::set<W> &S, int K) {
@@ -83,9 +85,13 @@ static Row analyze(const std::set<W> &S, int K) {
             T[x].insert(s);
         }
         std::set<int> allSymbols;
+        std::map<int, ll> symbolCounts;
         std::for_each(T.begin(), T.end(), [&allSymbols](const auto &kv) {
             allSymbols.insert(kv.second.begin(), kv.second.end());
         });
+        for (const auto &kv : T)
+            for (int s : kv.second)
+                ++symbolCounts[s];
         const ll holes =
             static_cast<ll>(T.size()) * static_cast<ll>(allSymbols.size()) -
             row.R;
@@ -97,6 +103,21 @@ static Row analyze(const std::set<W> &S, int K) {
         if (holeRatio > row.rHole) {
             row.rHole = holeRatio;
             row.holes = holes;
+        }
+        ll maxFiber = 0, childSigma = 0;
+        for (const auto &[_, count] : symbolCounts) {
+            maxFiber = std::max(maxFiber, count);
+            childSigma += sigma(K - 1, count);
+        }
+        const ll lrGap = maxFiber + childSigma - sigma(K, row.R);
+        const double lrHoleRatio =
+            static_cast<double>(holes) /
+            (static_cast<double>(row.R) *
+                 std::log2(2.0 * static_cast<double>(row.R)) +
+             static_cast<double>(lrGap) * static_cast<double>(lrGap));
+        if (lrHoleRatio > row.rLRHole) {
+            row.rLRHole = lrHoleRatio;
+            row.lrGap = lrGap;
         }
         ll variation = 0;
         for (auto it = T.begin(); it != T.end(); ++it) {
@@ -182,13 +203,14 @@ static void show(const char *name, int K, const std::set<W> &S) {
         "%-22s K=%2d R=%4lld Delta=%6lld | W/(R+D^2) worst %.3f best %.3f | "
         "W/(R log2(2R)+D^2) %.3f | "
         "L/(R+D^2) worst %.3f (L=%lld) | holes/(Rlog+D^2) %.3f (H=%lld) | "
-        "edge-var/(Rlog+D^2) %.3f (V=%lld) | "
+        "holes/(Rlog+LR^2) %.3f (LR=%lld) | edge-var/(Rlog+D^2) %.3f (V=%lld) | "
         "excess %.1f (E/D^2 %.3f, E/D %.2f)\n",
         name, K, r.R, r.D, r.rW2, r.bW2,
         static_cast<double>(r.Wq) /
             (static_cast<double>(r.R) * lg +
              static_cast<double>(r.D) * static_cast<double>(r.D)),
-        r.rL2, r.Lq, r.rHole, r.holes, r.rVar, r.variation, r.ex,
+        r.rL2, r.Lq, r.rHole, r.holes, r.rLRHole, r.lrGap, r.rVar,
+        r.variation, r.ex,
         r.D ? r.ex / (static_cast<double>(r.D) * static_cast<double>(r.D))
             : 0.0,
         r.D ? r.ex / static_cast<double>(r.D) : 0.0);
