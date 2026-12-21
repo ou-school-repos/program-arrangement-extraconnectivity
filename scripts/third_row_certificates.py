@@ -8,7 +8,32 @@ usage: third_row_certificates.py
 """
 from sympy import Poly, expand, symbols
 
-U, V = symbols("u v", nonnegative=True)
+U, V, W = symbols("u v w", nonnegative=True)
+
+
+def quartic(m, t):
+    """Q(m,t): 4R^2 D_C(a0) = 2Q for the degree-forced end of regime C."""
+    return (4 * m**4 - 4 * m**3 * t - 12 * m**2 * t**2 - 12 * m**2 * t - 24 * m**2
+            + 2 * m * t**3 + 6 * m * t**2 - 18 * m * t - 32 * m + t**4 + 6 * t**3
+            + 9 * t**2 - 4 * t - 13)
+
+
+def grid(m, t):
+    """2(2m-t)(m-2t) - 2m - 2t - 20, the q = (b+1)/3 endpoint of the grid bound."""
+    return 2 * (2 * m - t) * (m - 2 * t) - 2 * m - 2 * t - 20
+
+
+def piecewise():
+    """Q and the grid endpoint on 1 <= t <= m/3, split as t = 1, 2, >= 3."""
+    t3 = 3 + V
+    return {
+        "Q, t=1, m>=5": (quartic(5 + W, 1), W),
+        "Q, t=2, m>=7": (quartic(7 + W, 2), W),
+        "Q, t>=3, m=3t+u": (quartic(3 * t3 + U, t3), (V, U)),
+        "grid, t=1, m>=5": (grid(5 + W, 1), W),
+        "grid, t=2, m>=6": (grid(6 + W, 2), W),
+        "grid, t>=3, m=3t+u": (grid(3 * t3 + U, t3), (V, U)),
+    }
 
 
 def main():
@@ -41,6 +66,12 @@ def main():
         status = "ok" if not neg else "NEGATIVE: " + str(poly.as_expr())
         bad += bool(neg)
         print(f"{name:55s} {status}")
+    for name, (e, gens) in piecewise().items():
+        gens = gens if isinstance(gens, tuple) else (gens,)
+        poly = Poly(expand(e), *gens)
+        neg = [c for c in poly.coeffs() if c < 0]
+        print(f"{name:55s} {'ok' if not neg else 'NEGATIVE'}")
+        bad += bool(neg)
     return bad
 
 
