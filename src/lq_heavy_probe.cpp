@@ -429,6 +429,49 @@ int main(int argc, char **argv) {
             printf("  %-20s max %.3f viol %lld\n", nm[c], f.mx[c], f.viol[c]);
         return 0;
     }
+    if (argc > 6 && std::string(argv[5]) == "pinclimb") {
+        // Size-pinned hill-climb (swap moves only) from a star of N points, over
+        // sets with no case-A coordinate. N = argv[6].
+        const int N = atoi(argv[6]);
+        auto rw = [&] {
+            W w(static_cast<std::size_t>(K), 0);
+            const int ch = 1 + static_cast<int>(rng() % 2);
+            for (int c = 0; c < ch; ++c)
+                w[rng() % static_cast<unsigned>(K)] =
+                    static_cast<int>(rng() % static_cast<unsigned>(sym));
+            return w;
+        };
+        std::set<W> S;
+        S.insert(W(static_cast<std::size_t>(K), 0));
+        for (int i = 0; static_cast<int>(S.size()) < N; ++i) {
+            W w(static_cast<std::size_t>(K), 0);
+            w[static_cast<std::size_t>(i % K)] = 1 + i / K;
+            S.insert(w);
+        }
+        double cur = probe(S, K).hasA ? -1 : probe(S, K).needBest, best = cur;
+        std::set<W> bestS = S;
+        for (int it = 0; it < iters; ++it) {
+            auto T = S;
+            T.erase(std::next(T.begin(), static_cast<long>(rng() % T.size())));
+            T.insert(rw());
+            if (static_cast<int>(T.size()) != N)
+                continue;
+            const Stat st = probe(T, K);
+            if (st.hasA)
+                continue;
+            if (st.needBest >= cur || rng() % 40 == 0) {
+                S = T;
+                cur = st.needBest;
+                if (cur > best) {
+                    best = cur;
+                    bestS = T;
+                }
+            }
+        }
+        printf("pinclimb K=%d N=%d: start %.3f best no-case-A C' = %.3f\n", K,
+               N, best < 0 ? -1.0 : best, best);
+        return 0;
+    }
     if (argc > 5 && std::string(argv[5]) == "climb") {
         // Hill-climb the best-coordinate C' restricted to sets with NO case-A
         // coordinate (every coordinate has a slice > 2^(d-1)). Seeded by a
