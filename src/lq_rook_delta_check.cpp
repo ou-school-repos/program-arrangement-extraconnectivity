@@ -453,7 +453,8 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "cafam") {
-        // Structured case-A families: Latin squares, cube + even half, boxes, box unions, lines.
+        // Structured case-A families: Latin squares, cube + even half, boxes,
+        // box unions, lines.
         double worst = -1;
         for (int it = 0; it < iters; ++it) {
             std::set<W> S;
@@ -478,7 +479,8 @@ int main(int argc, char **argv) {
                             if ((x + y + z) % 2 == 0)
                                 S.insert(W{x + o, y + o, z + o + c});
             } else if (fam == 2) {
-                const int a = 1 + static_cast<int>(rng() % 5), b = 1 + static_cast<int>(rng() % 5),
+                const int a = 1 + static_cast<int>(rng() % 5),
+                          b = 1 + static_cast<int>(rng() % 5),
                           c = 1 + static_cast<int>(rng() % 5);
                 for (int x = 0; x < a; ++x)
                     for (int y = 0; y < b; ++y)
@@ -487,9 +489,11 @@ int main(int argc, char **argv) {
                                 S.insert(W{x, y, z});
             } else if (fam == 3) {
                 for (int u = 0; u < 2; ++u) {
-                    const int a = 1 + static_cast<int>(rng() % 4), b = 1 + static_cast<int>(rng() % 4),
+                    const int a = 1 + static_cast<int>(rng() % 4),
+                              b = 1 + static_cast<int>(rng() % 4),
                               c = 1 + static_cast<int>(rng() % 4);
-                    const int ox = static_cast<int>(rng() % 3), oy = static_cast<int>(rng() % 3),
+                    const int ox = static_cast<int>(rng() % 3),
+                              oy = static_cast<int>(rng() % 3),
                               oz = static_cast<int>(rng() % 3);
                     for (int x = 0; x < a; ++x)
                         for (int y = 0; y < b; ++y)
@@ -503,7 +507,8 @@ int main(int argc, char **argv) {
                     S.insert(W{x, 0, 0});
                 const int c = 1 + static_cast<int>(rng() % 8);
                 for (int j = 1; j <= c; ++j)
-                    S.insert(W{static_cast<int>(rng() % l), static_cast<int>(rng() % 3), j});
+                    S.insert(W{static_cast<int>(rng() % l),
+                               static_cast<int>(rng() % 3), j});
             } else {
                 // two lines in different directions plus a diagonal
                 for (int x = 0; x < m + 3; ++x) {
@@ -517,27 +522,51 @@ int main(int argc, char **argv) {
             const double v = caseNeed(S, false);
             if (v > worst) {
                 worst = v;
-                printf("fam=%d m=%d |S|=%zu case-A c = %.3f\n", fam, m, S.size(), v);
+                printf("fam=%d m=%d |S|=%zu case-A c = %.3f\n", fam, m,
+                       S.size(), v);
             }
         }
         return 0;
     }
     if (mode3 == "cachain") {
-        // Relaxation chain at case-A coordinates: for each relaxation of L_q (exact boundary,
-        // line-pool r+c-2a, pool |P|-a) report the max over sets of (L-drop)^+/budget for
-        // budget = delta^2 and delta^2+2 delta sumD. Usage: rd iters seed cachain
+        // Relaxation chain at case-A coordinates: for each relaxation of L_q
+        // (exact boundary, line-pool r+c-2a, pool |P|-a) report the max over
+        // sets of (L-drop)^+/budget for budget = delta^2 and delta^2+2 delta
+        // sumD. Usage: rd iters seed cachain
+        const bool cube = argc > 4 && std::string(argv[4]) == "cube";
         double mx[3][2] = {{0, 0}, {0, 0}, {0, 0}};
+        char worstDesc[96] = "";
         long cnt = 0;
         for (int it = 0; it < iters; ++it) {
-            const int gm = 3 + static_cast<int>(rng() % 5);
-            const int N = 6 + static_cast<int>(rng() % 70);
             std::set<W> S;
-            for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
-                S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
-                           static_cast<int>(rng() % static_cast<unsigned>(gm)),
-                           static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            char desc[96] = "";
+            if (cube) {
+                // cube-like: every slice a dense random subset of one full m1 x
+                // m2 box
+                const int m1 = 2 + static_cast<int>(rng() % 9),
+                          m2 = 2 + static_cast<int>(rng() % 9);
+                const int bb = 2 + static_cast<int>(rng() % 9);
+                const int dens = 25 * (1 + static_cast<int>(rng() % 4));
+                for (int s = 0; s < bb; ++s)
+                    for (int x = 0; x < m1; ++x)
+                        for (int y = 0; y < m2; ++y)
+                            if (dens == 100 ||
+                                static_cast<int>(rng() % 100) < dens)
+                                S.insert(W{x, y, s});
+                std::snprintf(desc, sizeof desc, "box %dx%d b=%d dens=%d%%", m1,
+                              m2, bb, dens);
+            } else {
+                const int gm = 3 + static_cast<int>(rng() % 5);
+                const int N = 6 + static_cast<int>(rng() % 70);
+                for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N;
+                     ++i)
+                    S.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            }
             const ll R = static_cast<ll>(S.size());
-            if (R < 3)
+            if (R < 3 || R > 400)
                 continue;
             const ll D = rootsum(S, 3) - sigma(3, R);
             ll d = 0;
@@ -577,20 +606,32 @@ int main(int argc, char **argv) {
                     continue;
                 ++cnt;
                 const ll delta = D - sumD;
-                const ll bud[2] = {delta * delta, delta * delta + 2 * delta * sumD};
+                const ll bud[2] = {delta * delta,
+                                   delta * delta + 2 * delta * sumD};
                 const ll Ls[3] = {Lx, Ll, Lp};
                 for (int r = 0; r < 3; ++r)
                     for (int u = 0; u < 2; ++u)
-                        if (Ls[r] > drop && bud[u] > 0)
-                            mx[r][u] = std::max(mx[r][u], static_cast<double>(Ls[r] - drop) /
-                                                              static_cast<double>(bud[u]));
+                        if (Ls[r] > drop && bud[u] > 0) {
+                            const double v = static_cast<double>(Ls[r] - drop) /
+                                             static_cast<double>(bud[u]);
+                            if (v > mx[r][u]) {
+                                mx[r][u] = v;
+                                if (r == 2 && u == 0)
+                                    std::snprintf(worstDesc, sizeof worstDesc,
+                                                  "%s |S|=%lld", desc, R);
+                            }
+                        }
             }
         }
-        const char *nm[3] = {"exact boundary", "line-pool    ", "pool |P|-a   "};
-        printf("case-A coordinates tested: %ld\n", cnt);
+        const char *nm[3] = {"exact boundary", "line-pool    ",
+                             "pool |P|-a   "};
+        printf(
+            "case-A coordinates tested: %ld; worst pool-vs-delta^2 set: %s\n",
+            cnt, worstDesc);
         for (int r = 0; r < 3; ++r)
-            printf("%s: max c vs delta^2 = %.3f ; vs delta^2+2 delta sumD = %.3f\n", nm[r],
-                   mx[r][0], mx[r][1]);
+            printf("%s: max c vs delta^2 = %.3f ; vs delta^2+2 delta sumD = "
+                   "%.3f\n",
+                   nm[r], mx[r][0], mx[r][1]);
         return 0;
     }
     if (mode3 == "casea") {
@@ -631,7 +672,8 @@ int main(int argc, char **argv) {
         auto rw = [&] {
             W w(3, 0);
             for (int k = 0; k < 3; ++k)
-                w[static_cast<std::size_t>(k)] = static_cast<int>(rng() % static_cast<unsigned>(gm));
+                w[static_cast<std::size_t>(k)] =
+                    static_cast<int>(rng() % static_cast<unsigned>(gm));
             return w;
         };
         std::set<W> S;
