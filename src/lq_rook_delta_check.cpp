@@ -8,8 +8,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <iterator>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <set>
@@ -201,7 +201,6 @@ static double poolNeed(const std::set<W> &S, ll &dmin) {
     for (int q = 0; q < 3; ++q) {
         const int a = (q + 1) % 3, b = (q + 2) % 3;
         std::set<std::pair<int, int>> P;
-        std::map<int, ll> cnt;
         std::map<int, std::set<std::pair<int, int>>> Q;
         for (const W &w : S) {
             const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
@@ -733,9 +732,10 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (mode3 == "dzero") {
-        // Enumerate every subset of [g]^3 with <= maxsz points; at each case-A coordinate with
-        // delta = |P| + sum sigma2(a_s) - sigma3(R) = 0, record the slice profile and whether
-        // pool = b|P| - R exceeds drop. Usage: rd 0 0 dzero maxsz g
+        // Enumerate every subset of [g]^3 with <= maxsz points; at each case-A
+        // coordinate with delta = |P| + sum sigma2(a_s) - sigma3(R) = 0, record
+        // the slice profile and whether pool = b|P| - R exceeds drop. Usage: rd
+        // 0 0 dzero maxsz g
         const int maxsz = argc > 4 ? atoi(argv[4]) : 8;
         const int g = argc > 5 ? atoi(argv[5]) : 3;
         const int cells = g * g * g;
@@ -744,8 +744,9 @@ int main(int argc, char **argv) {
         std::vector<int> cur;
         auto eval = [&]() {
             std::set<W> S;
-            for (int c : cur)
-                S.insert(W{c / (g * g), (c / g) % g, c % g});
+            std::transform(
+                cur.begin(), cur.end(), std::inserter(S, S.end()),
+                [g](int c) { return W{c / (g * g), (c / g) % g, c % g}; });
             const ll R = static_cast<ll>(S.size());
             if (R < 3)
                 return;
@@ -779,14 +780,17 @@ int main(int argc, char **argv) {
                     continue;
                 ++zeros;
                 std::sort(sz.begin(), sz.end());
-                const ll pool = static_cast<ll>(sz.size()) * static_cast<ll>(P.size()) - R;
+                const ll pool =
+                    static_cast<ll>(sz.size()) * static_cast<ll>(P.size()) - R;
                 if (pool > drop)
                     ++viol;
-                std::string key = "R=" + std::to_string(R) + " |P|=" + std::to_string(P.size()) +
+                std::string key = "R=" + std::to_string(R) +
+                                  " |P|=" + std::to_string(P.size()) +
                                   " slices=";
                 for (ll s : sz)
                     key += std::to_string(s) + ",";
-                key += " pool=" + std::to_string(pool) + " drop=" + std::to_string(drop) +
+                key += " pool=" + std::to_string(pool) +
+                       " drop=" + std::to_string(drop) +
                        (pool > drop ? " VIOLATES" : "");
                 ++prof[key];
             }
@@ -804,7 +808,8 @@ int main(int argc, char **argv) {
         rec(0);
         for (const auto &kv : prof)
             printf("%6ld x  %s\n", kv.second, kv.first.c_str());
-        printf("sets %ld; case-A coordinates with delta=0: %ld; pool>drop among them: %ld\n",
+        printf("sets %ld; case-A coordinates with delta=0: %ld; pool>drop "
+               "among them: %ld\n",
                sets, zeros, viol);
         return 0;
     }
