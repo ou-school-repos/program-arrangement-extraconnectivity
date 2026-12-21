@@ -338,6 +338,36 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
+    if (argc > 5 && std::string(argv[5]) == "family" && K == 3) {
+        // Heavy slice (middle coord 0): a row z=0 with l points x=0..l-1 plus s
+        // isolated singletons (x=100+i, z=100+i). Light slices (middle coord
+        // 1..c): m_i consecutive row points starting at offset o_i.
+        double worst = 0;
+        for (int l = sym; l <= sym; ++l)
+            for (int s = iters; s <= iters + 22; ++s)
+                for (int c = 1; c <= 4; ++c)
+                    for (int it = 0; it < 60; ++it) {
+                        std::set<W> S;
+                        for (int x = 0; x < l; ++x)
+                            S.insert(W{x, 0, 0});
+                        for (int i = 0; i < s; ++i)
+                            S.insert(W{100 + i, 0, 100 + i});
+                        for (int j = 1; j <= c; ++j) {
+                            const int m = 1 + static_cast<int>(rng() % 3);
+                            const int o = static_cast<int>(rng() % l);
+                            for (int i = 0; i < m && o + i < l; ++i)
+                                S.insert(W{o + i, j, 0});
+                        }
+                        Fit f;
+                        fitRows(S, K, f);
+                        if (f.viol[2] > 0 || f.mx[2] > worst) {
+                            worst = f.viol[2] > 0 ? 1e9 : f.mx[2];
+                            printf("l=%d s=%d c=%d |S|=%zu ratio %.3f\n", l, s, c,
+                                   S.size(), worst);
+                        }
+                    }
+        return 0;
+    }
     if (argc > 5 && std::string(argv[5]) == "fit") {
         Fit f;
         for (int it = 0; it < iters; ++it) {
