@@ -1049,6 +1049,60 @@ int main(int argc, char **argv) {
                m1, m4, m2, m3);
         return 0;
     }
+    if (mode3 == "compress") {
+        // Does down-compression (push each axis-parallel line's points to the smallest values)
+        // raise the case-A need c = (L-drop)^+/delta^2 (exact boundary)? If the worst sets are
+        // down-sets, a proof can restrict to staircases. Usage: rd iters seed compress
+        g_useLP = false;
+        g_noD = true;
+        auto compressAll = [&](std::set<W> S) {
+            for (int rep = 0; rep < 4; ++rep)
+                for (int c = 0; c < 3; ++c) {
+                    std::map<std::pair<int, int>, int> cnt;
+                    std::set<W> T;
+                    for (const W &w : S) {
+                        const std::pair<int, int> key{w[static_cast<std::size_t>((c + 1) % 3)],
+                                                      w[static_cast<std::size_t>((c + 2) % 3)]};
+                        W u(3, 0);
+                        u[static_cast<std::size_t>((c + 1) % 3)] = key.first;
+                        u[static_cast<std::size_t>((c + 2) % 3)] = key.second;
+                        u[static_cast<std::size_t>(c)] = cnt[key]++;
+                        T.insert(u);
+                    }
+                    S = T;
+                }
+            return S;
+        };
+        long n = 0, up = 0, down = 0;
+        double mo = 0, mc = 0, maxRise = 0;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int gm = 3 + static_cast<int>(rng() % 6);
+            const int N = 6 + static_cast<int>(rng() % 90);
+            for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N; ++i)
+                S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                           static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                           static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            if (S.size() < 4)
+                continue;
+            const double a = caseNeed(S, false);
+            const double b = caseNeed(compressAll(S), false);
+            if (a < 0 || a > 1e8 || b > 1e8)
+                continue;
+            ++n;
+            mo = std::max(mo, a);
+            mc = std::max(mc, b);
+            if (b > a + 1e-12) {
+                ++up;
+                maxRise = std::max(maxRise, b - a);
+            } else if (b < a - 1e-12)
+                ++down;
+        }
+        printf("sets %ld: compression raised c in %ld, lowered in %ld; max c original %.3f, "
+               "compressed %.3f, largest rise %.3f\n",
+               n, up, down, mo, mc, maxRise);
+        return 0;
+    }
     if (mode3 == "casea") {
         // Case-A coordinates (all slices <= 2^(d-1)); cube-like P: slices are
         // random subsets of a box [m1]x[m2] (coordinate 2 = slice index
