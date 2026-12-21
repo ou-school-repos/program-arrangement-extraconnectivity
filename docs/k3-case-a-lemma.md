@@ -349,3 +349,19 @@ all of E independently in the two directions. A proof for these R needs
 structure the profile ignores: how the plane sections of two directions
 intersect (Fact 2 counts W_1 and W_2 separately; their union minus S is
 smaller), or a classification of rigid sets of size <= 128.
+
+### Route 9: the overlap term (result: identity proved and checked; no usable lower bound)
+
+By Fact 1, L = |W_1 \ S| + |W_2 \ S| - |(W_1 n W_2) \ S| = H_a + H_b - O with
+O = #{(a,b,s) not in S : (a,b) in P, (a,s) in pi_as S, (b,s) in pi_bs S} (the triples whose three
+pair-projections all lie in the projections of S: the Loomis-Whitney completion of S, minus S;
+note (a,b) in P is the third). A bound O >= theta (H_a + H_b) would give L <= (1 - theta)(H_a + H_b)
+and shrink the DP's 2H. `src/overlap_identity.cpp` checks the identity: 0 violations in 45,000
+random sets in [4]^3, [6]^3, [8]^3. Over the same sets O/(H_a + H_b) is at most 1/2 (an upper
+bound, which is the wrong direction: it says L >= (H_a + H_b)/2) and I have no lower bound: a
+hole of a section S^a lies in W_2 only if (b,s) is also covered by some other a' in the
+projection pi_bs S, and nothing forces that (two far-apart pieces have O = 0). So the overlap
+bound alone cannot lower the DP; any gain must use rigidity (delta^(c) = 0), i.e. a statement
+that rigid sets have their holes covered, which is the Lemma-S-type structure again. This route
+therefore reduces to the same open point: show E <= 1, or a classification, for rigid sets of
+size <= 128 (51 values of R).
