@@ -304,4 +304,28 @@ theorem inner2_le_FZ (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 �
     (by exact_mod_cast hAlt)
   linarith
 
+/-- **Boundary between the window and `6m`.**  For `K = k + 3 ≥ 3` and `R_s ≤ |S| ≤ 6m`,
+`|∂S| ≥ W_s(K) + (K-3) m (|S| - R_s) ≥ W_s(K)`. -/
+theorem bdry_ge_W_slope (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m)
+    (S : Finset (ArrVertex (m + (k + 1 + 2)) (k + 1 + 2)))
+    (hlo : 2 * m + 2 + s ≤ S.card) (hhi : S.card ≤ 6 * m) :
+    W m s (k + 3) + ((k : ℤ) * m) * (S.card - (2 * m + 2 + s)) ≤ ((edgeBdry S).card : ℤ) := by
+  have h1 := card_edgeBdry_add_inner S
+  rw [Nat.add_sub_cancel] at h1
+  have h1n : (edgeBdry S).card + inner2 S = S.card * ((k + 1 + 2) * m) := h1
+  have h2 := inner2_le_FZ m s (k + 1) hm hs hsm S.card hhi S rfl
+  have h1z : ((edgeBdry S).card : ℤ) + inner2 S = S.card * ((k + 1 + 2) * m) := by
+    exact_mod_cast h1n
+  have hT := GZ_p3 m (2 * m + 2 + s) (by omega)
+  have hF : FZ m s S.card = 2 * m ^ 2 + 4 * m + s ^ 2 + 3 * s +
+      3 * m * ((S.card : ℤ) - (2 * m + 2 + s)) := by
+    by_cases h : (S.card : ℤ) ≤ 2 * m + 2 + s
+    · have : (S.card : ℤ) = 2 * m + 2 + s := by omega
+      rw [FZ_le m s _ h, this, hT]; ring
+    · rw [FZ_gt m s _ (by omega), hT]; ring
+  rw [hF] at h2
+  unfold W
+  push_cast at h1z ⊢
+  nlinarith
+
 end Arrangement.ThirdRowSlope
