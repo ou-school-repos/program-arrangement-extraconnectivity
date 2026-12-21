@@ -274,6 +274,14 @@ connectivity, and near-equality in stability.
       For the star graph ($m=1$) the values through $h=5$ are
       known~\cite{li2025transpositiontrees}.
       Corollary~\ref{cor:a2-extra} treats $k=2$.
+      Three sub-questions are open. (a)~The third-row formula
+      $W_s(k)$ for $m-2\le s\le m-1$: annealing for $k=3,4$ and
+      $6\le m\le11$ finds no better set, but at $k=2$ the formula fails once
+      $s\ge m-2$ (three full lines), so any proof must separate $k=2$.
+      (b)~The $q$-th row, sizes $q(m+1)+t$ with $q\ge3$: the profile lemma and
+      the slope lemma are not extended past $3m-1$ words in the profile
+      and $6m$ in the slope. (c)~A Lean proof of the third-row $k$-induction
+      (see the table below for what is already checked).
 \item Lower the slack threshold of Theorem~\ref{thm:restricted}
       toward $m=h$. At $k=3$ no slack beyond $m\ge h$ is needed
       (Theorem~\ref{thm:zero-slack-all-h}). For $k\ge4$ Theorem~\ref{thm:all-h}
@@ -316,6 +324,10 @@ Fourth post-clique connectivity & \texttt{EdgeFourthWindow} \\
 Linear-slope edge bound (to $3m$ words) & \texttt{EdgeLinearSlope} \\
 Unified post-clique connectivity, $1\le r\le m$ & \texttt{EdgeParamWindow} \\
 Collision--defect bound & \texttt{SliceCodim2}, \texttt{LevRudnevSlopeLinear} \\
+Third row: profile lemma, shifted slope lemma, $k=2$ base,
+  all-small-slices case (parts of Theorem~\ref{thm:third-row}; the heavy-slice
+  $k$-induction is not yet in Lean) &
+  \texttt{ThirdRowProfile}, \texttt{ThirdRowSlope}, \texttt{ThirdRowWindow} \\
 \bottomrule
 \end{tabular}
 \end{center}
