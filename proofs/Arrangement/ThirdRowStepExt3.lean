@@ -173,7 +173,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
   have hbZ : ((edgeBdry S).card : ℤ) = ((inSliceBdry S).card : ℤ) + (crossSliceBdry S).card := by
     exact_mod_cast hsplit
   have hMsumZ : (M.card : ℤ) * (Wn - e) ≤ ∑ s' ∈ M, ((edgeBdry (sliceAt0 S s')).card : ℤ) := by
-    calc (M.card : ℤ) * (Wn - e) = ∑ _s' ∈ M, (Wn - e) := by simp
+    calc (M.card : ℤ) * (Wn - e) = ∑ _s' ∈ M, (Wn - e) := by simp; ring
       _ ≤ _ := sum_le_sum inM
   have hMinZ : (M.card : ℤ) * (Wn - e) ≤ ((inSliceBdry S).card : ℤ) := by
     rw [hin]
@@ -245,7 +245,15 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
         have hm1 : (0 : ℤ) ≤ (m - 1) * (q a - (2 * m + 2 + s)) :=
           mul_nonneg (by have : (4 : ℤ) ≤ m := by exact_mod_cast hm
                          linarith) (by linarith)
-        nlinarith
+        have h1e := ar1e m s j e hm hs hsm he'
+        have hm4 : (4 : ℤ) ≤ m := by exact_mod_cast hm
+        have hD0 : (0 : ℤ) ≤ 2 * m + 2 + s := by positivity
+        have he0 : (0 : ℤ) ≤ e := Int.natCast_nonneg _
+        have hkey : (2 * m + 2 + s : ℤ) + 2 * e ≤ Wn := by
+          have : (4 : ℤ) * (2 * m + 2 + s) ≤ m * (2 * m + 2 + s) := by nlinarith
+          have he2 : (e : ℤ) ≤ 2 := by rcases he' with h | ⟨_, h⟩ <;> subst h <;> norm_num
+          nlinarith
+        linarith
       · obtain ⟨h0, hh0⟩ := card_pos.mp (Nat.pos_of_ne_zero hH0)
         have hHc : H.card ≤ m := by
           by_contra hc
@@ -266,7 +274,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
           have hh : 2 * S.card ≤ (m + 3) * N := by
             have e : n' + 1 = m + 3 := by omega
             rw [← e]; exact hhalf
-          exact ar8e m s S.card N hm hs hsm hN3 hX hh
+          exact ar8e m s j e hm hs hsm he' S.card N hN3 hX hh
         obtain ⟨l0, hl0⟩ := card_pos.mp (show 0 < L.card by omega)
         have h := box {h0} {l0} (by simpa using hh0) (by simpa using hl0) (by simp) (by simp)
         rw [card_singleton, card_singleton] at h
@@ -279,7 +287,9 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
         have hFlZ : ((m : ℤ) + 1) * m ≤ m * D1 := by exact_mod_cast hFl
         push_cast at hZ
         linarith
-    · have := ar2e m s j e hm hs hsm he' hjpos (by rcases he' with h | ⟨h1, _⟩; exact h; omega)
+    · have he0 : e = 0 := by rcases he' with h | ⟨h1, _⟩ <;> [exact h; omega]
+      have := ar2e m s j e hm hs hsm he' hjpos he0
+      have he0z : (e : ℤ) = 0 := by exact_mod_cast he0
       linarith
   have hM2' : M.card ≤ 1 := by omega
   by_cases hM1 : M.card = 1
@@ -316,7 +326,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
         mul_nonneg (Int.natCast_nonneg _) (by linarith)
       by_cases hqD : q s0 = 2 * m + 2 + s
       · have hfull : Wn ≤ ((edgeBdry (sliceAt0 S s0)).card : ℤ) :=
-          ihD _ hqD (by rw [hqD]; omega)
+          ihD _ hqD (by have h' : (sliceAt0 S s0).card = 2 * m + 2 + s := hqD; omega)
         have hqDz : (q s0 : ℤ) = 2 * m + 2 + s := by exact_mod_cast hqD
         nlinarith
       · have hq1 : (2 * m + 2 + s + 1 : ℤ) ≤ q s0 := by
@@ -375,7 +385,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
         exact_mod_cast hbH
       push_cast [Nat.cast_sub hqN0] at this; exact this
     have hqsZ : (N : ℤ) ≤ q s0 + (2 * m + 1 + s) := by exact_mod_cast hqs
-    have h6 := ar6e m s j hm hs hsm N hNlow
+    have h6 := ar6e m s j e hm hs hsm he' N hNlow
     have hm3 : (0 : ℤ) ≤ (m - 3) * (q s0 - ((N : ℤ) - (2 * m + 1 + s))) :=
       mul_nonneg (by have : (4 : ℤ) ≤ m := by exact_mod_cast hm
                      linarith) (by linarith)
@@ -387,7 +397,7 @@ theorem third_window_step_ext (m s k' : ℕ) (hm : 4 ≤ m) (hs : m ≤ s + 2) (
     have h := box A' B' hA' hB' h3A h3B
     rw [hMe, sum_empty, zero_add] at h
     have h6F : 6 * (m * D1) ≤ A'.card * B'.card * (m * D1) := Nat.mul_le_mul_right _ hAB
-    have h7 := ar7e m s j hm hs hsm (m * D1) hFlow
+    have h7 := ar7e m s j e hm hs hsm he' (m * D1) hFlow
     have h6FZ : (6 : ℤ) * ((m * D1 : ℕ) : ℤ) ≤ (A'.card * B'.card * (m * D1) : ℕ) := by
       exact_mod_cast h6F
     have hZ : ((A'.card * B'.card * (m * D1) : ℕ) : ℤ) ≤ (edgeBdry S).card := by exact_mod_cast h
