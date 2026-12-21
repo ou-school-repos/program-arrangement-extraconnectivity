@@ -16,6 +16,7 @@
 #include <numeric>
 #include <random>
 #include <set>
+#include <string>
 #include <vector>
 using ll = long long;
 using W = std::vector<int>;
@@ -218,7 +219,56 @@ static std::set<W> deleteCode(const std::set<W> &S, int mode) {
     }
     return out;
 }
+// hill-climb: maximize the C' needed at the best coordinate (the step may pick q), over sets in [sym]^K
+static void climb(int K, int sym, int maxR, unsigned seed, int iters) {
+  std::mt19937 rng(seed);
+  auto rw = [&] {
+    W w(static_cast<std::size_t>(K));
+    for (int &c : w)
+      c = static_cast<int>(rng() % static_cast<unsigned>(sym));
+    return w;
+  };
+  std::set<W> S;
+  for (int i = 0; i < 6; ++i)
+    S.insert(rw());
+  auto score = [&](const std::set<W> &T) {
+    return T.size() < 2 ? 0.0 : analyze(T, K).cL_best;
+  };
+  double cur = score(S), best = cur;
+  std::set<W> bestS = S;
+  for (int it = 0; it < iters; ++it) {
+    auto T = S;
+    const unsigned r = rng() % 3;
+    auto at = [&] { return std::next(T.begin(), static_cast<long>(rng() % T.size())); };
+    if (r == 0 || T.size() < 3)
+      T.insert(rw());
+    else if (r == 1)
+      T.erase(at());
+    else {
+      T.erase(at());
+      T.insert(rw());
+    }
+    if (static_cast<int>(T.size()) > maxR)
+      continue;
+    const double v = score(T);
+    if (v >= cur || rng() % 50 == 0) {
+      S = T;
+      cur = v;
+      if (v > best) {
+        best = v;
+        bestS = T;
+      }
+    }
+  }
+  show("climb best", K, bestS);
+}
 int main(int argc, char **argv) {
+  if (argc > 4 && std::string(argv[1]) == "climb") {
+    climb(std::atoi(argv[2]), std::atoi(argv[3]), std::atoi(argv[4]),
+          argc > 5 ? static_cast<unsigned>(std::atoi(argv[5])) : 1u,
+          argc > 6 ? std::atoi(argv[6]) : 20000);
+    return 0;
+  }
     std::mt19937 rng(argc > 1 ? static_cast<unsigned>(std::atoi(argv[1])) : 1u);
     const std::vector<std::vector<int>> boxes = {
         {2, 2, 2},          {2, 2, 2, 2},
@@ -287,9 +337,11 @@ int main(int argc, char **argv) {
         std::snprintf(nm, sizeof nm, "disjoint pairs R=%d", R);
         show(nm, 2, S);
     }
-    {   // slice profile (5,1,1) over |P| = 6 (found by k2_base_arith): C' = 10/9 > 1
+    { // slice profile (5,1,1) over |P| = 6 (found by k2_base_arith): C' = 10/9
+      // > 1
         std::set<W> S;
-        for (int y = 1; y <= 5; ++y) S.insert(W{y, 100});
+        for (int y = 1; y <= 5; ++y)
+            S.insert(W{y, 100});
         S.insert(W{6, 101});
         S.insert(W{1, 102});
         show("profile (5,1,1) over P=6", 2, S);
