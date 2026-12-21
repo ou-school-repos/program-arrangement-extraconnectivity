@@ -54,16 +54,51 @@ int rootedLayer(int size, int rootDegree, bool inside,
     const int remaining = inside ? size - 1 - rootDegree : size - rootDegree;
     if (remaining < 0 || remaining >= static_cast<int>(kO3.size()))
         return -1;
-    const int firstLayer =
-        inside ? kDegree - rootDegree : (rootDegree > 0 ? 1 : 0);
     int best = std::numeric_limits<int>::max();
-    for (int t2 = 0; t2 <= remaining; ++t2) {
-        const int t3 = remaining - t2;
-        if (t3 > t3Cap)
-            continue;
-        const int shadow = std::max(0, 10 * t2 - choose2(t2) - t3);
-        best = std::min(best, firstLayer + std::max(0, bMin(rootDegree) - t2) +
-                                  std::max(shadow, kO3[t3]));
+    if (inside) {
+        const int firstLayer = kDegree - rootDegree;
+        for (int t2 = 0; t2 <= remaining; ++t2) {
+            const int t3 = remaining - t2;
+            if (t3 > t3Cap)
+                continue;
+            const int shadow = std::max(0, 10 * t2 - choose2(t2) - t3);
+            best =
+                std::min(best, firstLayer + std::max(0, bMin(rootDegree) - t2) +
+                                   std::max(shadow, kO3[t3]));
+        }
+    } else {
+        // An outside root has four K6 coordinate lines in its first layer.
+        // If d_p of its Q0-neighbours lie on line p, the other 5-d_p points
+        // on each occupied line also contribute to the boundary of Q0.
+        for (int d0 = 0; d0 <= 5; ++d0)
+            for (int d1 = 0; d1 <= 5; ++d1)
+                for (int d2 = 0; d2 <= 5; ++d2)
+                    for (int d3 = 0; d3 <= 5; ++d3) {
+                        const int rows[4] = {d0, d1, d2, d3};
+                        if (d0 + d1 + d2 + d3 != rootDegree)
+                            continue;
+                        int lineMates = 0;
+                        int rowPairs = 0;
+                        for (int row : rows) {
+                            rowPairs += choose2(row);
+                            if (row > 0)
+                                lineMates += 5 - row;
+                        }
+                        const int layerTwo = 15 * rootDegree -
+                                             choose2(rootDegree) + rowPairs +
+                                             balancedPairs(5, rootDegree);
+                        for (int t2 = 0; t2 <= remaining; ++t2) {
+                            const int t3 = remaining - t2;
+                            if (t3 > t3Cap)
+                                continue;
+                            const int shadow =
+                                std::max(0, 10 * t2 - choose2(t2) - t3);
+                            best =
+                                std::min(best, 1 + lineMates +
+                                                   std::max(0, layerTwo - t2) +
+                                                   std::max(shadow, kO3[t3]));
+                        }
+                    }
     }
     return best;
 }
@@ -118,37 +153,61 @@ void checkPairState(const State &state) {
             std::vector<std::pair<int, int>> options;
             const int minOverlap = 2 - std::min(2, state.poolExcess);
             for (int k = minOverlap; k <= 2; ++k) {
-                int cMax = 0;
-                if (k == 0) {
-                    cMax = 2 * e;
-                } else if (k == 1) {
-                    cMax = std::max(0, d + e - 1);
-                } else {
-                    cMax = std::max(0, 2 * d - 2);
-                }
-                cMax = std::min(cMax, state.largest - k);
-                for (int c = 0; c <= cMax; ++c) {
-                    int pairRoot = rootBase;
-                    bool feasibleRoot = false;
-                    const int rootMax = k == 0 ? e : d;
-                    for (int r = 0; r <= rootMax; ++r) {
-                        const int otherCap = k == 2 ? d : e;
-                        const int edgeCorrection =
-                            k == 2 ? 2 : (k == 1 ? 1 : 0);
-                        if (c > r + otherCap - edgeCorrection)
-                            continue;
-                        const int cap = state.largest - k - c;
-                        const int rooted =
-                            rootedLayer(state.largest, r, k > 0, cap);
-                        if (rooted < std::numeric_limits<int>::max()) {
-                            pairRoot = std::max(pairRoot, rooted);
-                            feasibleRoot = true;
-                        }
+                // Do not infer adjacency from the fact that both words lie in
+                // one slice.  The distance-three cap below is valid only in
+                // the adjacent branch: then every absorbed Q0-boundary vertex
+                // is within distance two of an endpoint in Q0.
+                for (bool adjacent : {false, true}) {
+                    int cMax = 0;
+                    if (k == 0) {
+                        cMax = 2 * e;
+                    } else if (k == 1) {
+                        cMax = std::max(0, d + e - (adjacent ? 1 : 0));
+                    } else {
+                        cMax = std::max(0, 2 * d - (adjacent ? 2 : 0));
                     }
-                    if (!feasibleRoot)
-                        continue;
-                    options.emplace_back(
-                        pairRoot, std::max(0, 34 - c - state.poolExcess));
+                    cMax = std::min(cMax, state.largest - k);
+                    for (int c = 0; c <= cMax; ++c) {
+                        int pairRoot = rootBase;
+                        bool feasibleRoot = !adjacent;
+                        if (adjacent) {
+                            // The actual endpoint degree is unknown.  Every
+                            // feasible degree gives a lower bound, so retain
+                            // the weakest one (not the strongest one).
+                            int weakestRoot = std::numeric_limits<int>::max();
+                            const int rootMax = k == 0 ? e : d;
+                            for (int r = 0; r <= rootMax; ++r) {
+                                const int otherCap = k == 2 ? d : e;
+                                const int edgeCorrection =
+                                    k == 2 ? 2 : (k == 1 ? 1 : 0);
+                                if (c > r + otherCap - edgeCorrection)
+                                    continue;
+                                const int cap =
+                                    k > 0 ? state.largest - k - c
+                                          : std::numeric_limits<int>::max();
+                                const int rooted =
+                                    rootedLayer(state.largest, r, k > 0, cap);
+                                if (rooted < weakestRoot)
+                                    weakestRoot = rooted;
+                            }
+                            feasibleRoot =
+                                weakestRoot < std::numeric_limits<int>::max();
+                            if (feasibleRoot)
+                                pairRoot = std::max(pairRoot, weakestRoot);
+                        }
+                        if (!feasibleRoot)
+                            continue;
+                        const int pairResidual =
+                            adjacent ? std::max({0, 34 - c - state.poolExcess,
+                                                 36 - pool,
+                                                 36 - 2 * std::max(d, e) -
+                                                     state.poolExcess})
+                                     : std::max({0, 38 - c - state.poolExcess,
+                                                 38 - pool,
+                                                 38 - 2 * std::max(d, e) -
+                                                     state.poolExcess});
+                        options.emplace_back(pairRoot, pairResidual);
+                    }
                 }
             }
             // A common Q0 boundary lower bound is shared by all pair slices.
