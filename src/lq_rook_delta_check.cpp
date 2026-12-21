@@ -166,6 +166,51 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
+    if (mode3 == "delta") {
+        // delta vs |P|-max a_s (known lower bound) and vs overlap R-|P|.
+        ll minGap = 1LL << 40, maxOvAtZero = -1, rows = 0, zeroDelta = 0;
+        double maxOvPerD = 0;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int sz = 3 + static_cast<int>(rng() % 60);
+            const int sym = 2 + static_cast<int>(rng() % 5);
+            for (int i = 0; i < sz; ++i)
+                S.insert(W{static_cast<int>(rng() % static_cast<unsigned>(sym)),
+                           static_cast<int>(rng() % static_cast<unsigned>(sym)),
+                           static_cast<int>(rng() % static_cast<unsigned>(sym))});
+            const ll R = static_cast<ll>(S.size());
+            const ll D = rootsum(S, 3) - sigma(3, R);
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                ll sumD = 0, mx = 0;
+                for (const auto &kv : Q) {
+                    sumD += rs2(kv.second) - sig2(static_cast<ll>(kv.second.size()));
+                    mx = std::max(mx, static_cast<ll>(kv.second.size()));
+                }
+                const ll delta = D - sumD, ov = R - static_cast<ll>(P.size());
+                ++rows;
+                minGap = std::min(minGap, delta - (static_cast<ll>(P.size()) - mx));
+                if (delta == 0) {
+                    ++zeroDelta;
+                    maxOvAtZero = std::max(maxOvAtZero, ov);
+                }
+                if (delta > 0)
+                    maxOvPerD = std::max(maxOvPerD, static_cast<double>(ov) /
+                                                        static_cast<double>(delta));
+            }
+        }
+        printf("rows %lld; min(delta-(|P|-max a)) = %lld (must be >=0); rows with delta=0: %lld, max overlap there %lld; max overlap/delta (delta>0) %.2f\n",
+               rows, minGap, zeroDelta, maxOvAtZero, maxOvPerD);
+        return 0;
+    }
     if (mode3 == "pin") {
         // swap-only climb at fixed size N (argv[4]) maximizing the best-coord c
         const int N = argc > 4 ? atoi(argv[4]) : 16;
