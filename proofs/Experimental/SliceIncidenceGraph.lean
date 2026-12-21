@@ -1,4 +1,4 @@
-import Arrangement.A105FrequencyCoupled
+import Experimental.A105FrequencyCoupled
 import Arrangement.RootedLayerGraph
 import Arrangement.SliceArithmeticResearch
 import Mathlib.Tactic

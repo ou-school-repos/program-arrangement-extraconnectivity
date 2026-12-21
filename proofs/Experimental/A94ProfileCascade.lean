@@ -1,4 +1,4 @@
-import Arrangement.SliceCascade
+import Experimental.SliceCascade
 
 /-!
 # A profile consequence of the `A(9,4)` fault cascade

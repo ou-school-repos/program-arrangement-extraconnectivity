@@ -1,4 +1,4 @@
-import Arrangement.A105ProfileClosureResearch
+import Experimental.A105ProfileClosureResearch
 import Mathlib.Tactic
 
 namespace Arrangement

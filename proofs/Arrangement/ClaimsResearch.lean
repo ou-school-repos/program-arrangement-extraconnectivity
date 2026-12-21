@@ -5,8 +5,14 @@ import Arrangement.CubeEdgeIsoperimetryResearch
 import Arrangement.BinaryBoxResearch
 import Arrangement.CollisionSplitResearch
 import Arrangement.ProductShellabilityResearch
-import Arrangement.A83ProfileResearch
-import Arrangement.A105ResidualBridgeResearch
+import Experimental.A83ProfileResearch
+import Experimental.A105ResidualBridgeResearch
+import Experimental.SliceCascade
+import Experimental.A94ProfileCascade
+import Experimental.A105BootstrapWalk
+import Experimental.A105SymbolExclusion
+import Experimental.A105FrequencyCoupled
+import Experimental.A105WindowBootstrap
 import Arrangement.SliceEnvelopeResearch
 import Arrangement.SliceProfileBridgeResearch
 import Arrangement.HullSliceRecurrence
@@ -396,5 +402,55 @@ theorem three_slice_equality_shape {x y z : ℕ}
       E_seq x + E_seq y + E_seq z + (x + y + z)) :
     ∃ j : ℕ, 0 < j ∧ y = 2 ^ (j - 1) ∧ z = 2 ^ (j - 1) :=
   Arrangement.three_slice_equality_shape hx hxy hyz heq
+
+/-- **Unconditional cascade remainder bound for `A(10,5)`.** -/
+theorem a105_cascade_remainder_cap :
+    ∀ F : Finset (ArrVertex 10 5), F.card ≤ 297 →
+      ∃ z ∈ Finset.univ \ F,
+        (Arrangement.Cascade.remSet F z).card ≤ 60 :=
+  Arrangement.Cascade.a105_cascade_remainder_cap
+
+/-- The cascade reduces the `A(10,5)` lower bound to the certified profile
+window `[26,60]`. -/
+theorem kappa25_A105_ge_298_of_profile_window
+    (hprof : ∀ r : ℕ, 26 ≤ r → r ≤ 60 → 298 ≤ boundary_profile r 10 5) :
+    (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
+  Arrangement.Cascade.kappa25_A105_ge_298_of_profile_window hprof
+
+/-- **The `A(10,5)` profile is at least `298` on `[33,60]`**, by three rungs of
+plain slice recursion. -/
+theorem a105_profile_ge_298_of_33_le {r : ℕ} (h1 : 33 ≤ r) (h2 : r ≤ 60) :
+    298 ≤ boundary_profile r 10 5 :=
+  Arrangement.Bootstrap.profile_105_window h1 h2
+
+/-- **`κ₂₅(A(10,5)) ≥ 298` is reduced to the profile window `[26,32]`.** -/
+theorem kappa25_A105_ge_298_of_window_26_32
+    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 32 → 298 ≤ boundary_profile r 10 5) :
+    (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
+  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_32 h
+
+/-- **`κ₂₅(A(10,5)) ≥ 298` is reduced to the profile window `[26,29]`**
+(symbol-exclusion bound for `r = 30, 31, 32`). -/
+theorem kappa25_A105_ge_298_of_window_26_29
+    (h : ∀ r : ℕ, 26 ≤ r → r ≤ 29 → 298 ≤ boundary_profile r 10 5) :
+    (298 : ℕ∞) ≤ ExtraConnectivity.kappa 25 10 5 :=
+  Arrangement.Bootstrap.kappa25_A105_ge_298_of_window_26_29 h
+
+/-- **Certified `A(9,4)` profile lower bound** on volumes 22 through 1512. -/
+theorem boundary_profile_A94_ge_107_of_range {r : ℕ}
+    (hrlo : 22 ≤ r) (hrhi : r ≤ 1512) :
+    107 ≤ boundary_profile r 9 4 :=
+  Arrangement.Cascade.boundary_profile_A94_ge_107_of_range hrlo hrhi
+
+/-- Exact algebraic reduction of the `A(10,5)` plain slice recursion to two
+branches, exposing its piecewise-linear dependence on the projection pool. -/
+theorem a105_plain_bound_two_branch {R P : ℕ} {l : List ℕ} (φ : ℕ → ℕ)
+    (hlen : l.length = 10) (hsum : l.sum = R)
+    (hpool : ∀ a ∈ l, a ≤ P) (hRP : R ≤ 6 * P) :
+    plainBoundListFull 9 4 R P l φ =
+      max (6 * P - R +
+        (l.map (fun a => max 0 ((if a = 0 then 0 else φ a) + a - P))).sum)
+        ((l.map fun a => if a = 0 then 0 else φ a).sum) :=
+  Arrangement.plainBoundListFull_eq_two_branch φ hlen hsum hpool hRP
 
 end Arrangement.ClaimsResearch

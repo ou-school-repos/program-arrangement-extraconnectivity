@@ -46,6 +46,19 @@ Therefore the sampled proposal is equivalent to `2 H <= 5 E + 1`. Individual
 nonnegativity of the section defects and coordinate deficits does not prove this
 upper bound on `H`.
 
+An equivalent form uses
+`T = sum_(all coordinate plane sections U) sigma_2(|U|)`. Each global
+two-coordinate projection is counted in two section-projection families, so
+`H = 2 E + 2 sigma_3(R) - T`. Thus the proposed bound is exactly
+
+```text
+2 T >= 4 sigma_3(R) - E - 1.
+```
+
+Exact checks reported on boxes up to `2 × 3 × 3` attain a largest value
+`2H - 5E = 1`, at `R = 15`; the `2 × 2 × 2`, `2 × 2 × 3`, and `2 × 2 × 4` checks
+have maximum zero. These checks remain finite evidence.
+
 ## Uniform-in-K constant-error statement is false
 
 There are no constants `C, C'` independent of `K` such that

@@ -1,7 +1,7 @@
 import Arrangement.A72NeighborhoodResearch
 import Arrangement.SliceAbsorptionResearch
 import Arrangement.A94StateUniquenessResearch
-import Arrangement.A105SliceClosureResearch
+import Experimental.A105SliceClosureResearch
 import Mathlib.Tactic
 import Mathlib.Data.Fintype.Fin
 

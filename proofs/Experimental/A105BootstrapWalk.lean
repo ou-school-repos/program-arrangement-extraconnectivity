@@ -1,6 +1,6 @@
-import Arrangement.A105ProfileClosureResearch
+import Experimental.A105ProfileClosureResearch
 import Arrangement.SliceEnvelopeResearch
-import Arrangement.SliceCascade
+import Experimental.SliceCascade
 
 /-!
 # Bootstrap of the `A(10,5)` profile window: `[26,60]` shrinks to `[26,32]`

@@ -3,6 +3,7 @@ import Arrangement.HullK2All
 import Arrangement.LinearSlackCap
 import Arrangement.RestrictedCliqueCut
 import Arrangement.RestrictedKappa
+import Arrangement.SliceLift
 
 /-!
 # Zero slack for restricted connectivity at `k = 3`, `h = m`
@@ -18,7 +19,7 @@ set_option autoImplicit false
 namespace Arrangement.ZeroSlack
 
 open Arrangement Arrangement.ExtraConnectivity Arrangement.StarCut Arrangement.FullLine
-  Arrangement.Cascade Arrangement.LinearSlack Finset
+  Arrangement.LinearSlack Finset
 open scoped Classical
 
 noncomputable section

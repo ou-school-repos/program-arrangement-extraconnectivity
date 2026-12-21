@@ -1,8 +1,8 @@
 import Arrangement.BaseConnectivity
 import Arrangement.LinearSlackArith
 import Arrangement.LinearSlackBase
-import Arrangement.SliceCascade
 import Arrangement.KappaSizeCap
+import Arrangement.SliceLift
 
 /-!
 # Linear-slack vertex size cap, all `k ≥ 2`
@@ -18,7 +18,7 @@ can be of the first kind, so `A` is small in every slice.
 
 namespace Arrangement.LinearSlack
 
-open Arrangement Arrangement.Cascade Arrangement.ExtraConnectivity Finset
+open Arrangement Arrangement.ExtraConnectivity Finset
 
 /-- The external boundary as a set. -/
 def nbr {n k : ℕ} (A : Finset (ArrVertex n k)) : Finset (ArrVertex n k) :=

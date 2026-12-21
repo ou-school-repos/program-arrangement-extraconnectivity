@@ -44,7 +44,7 @@ private lemma rooted_distance_triangle (u v w : ArrVertex 9 4) :
 the pair lies in rooted distance layer three. -/
 theorem external_pair_not_layer3_from_endpoint
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
-    {w : ArrVertex 9 4} (hw : w ∈ externalBoundaryPair u v) : dd u w ≠ 3 := by
+    {w : ArrVertex 9 4} (hw : w ∈ externalBoundaryPair u v) : ¬ 3 ≤ dd u w := by
   have hw' := (mem_filter.mp hw).2
   rcases hw'.2 with ⟨x, hx, hxw⟩
   simp only [mem_insert, mem_singleton] at hx
@@ -163,6 +163,170 @@ private lemma common_nbrs_adjacent_le_four
   rw [hlineAfter] at hsubCard
   omega
 
+private lemma common_nbrs_distance_two_le_two
+    (u v : ArrVertex 9 4)
+    (huv : dd u v = 2) :
+    (nbrs u ∩ nbrs v).card ≤ 2 := by
+  classical
+  let D : Finset (Fin 4) := univ.filter fun p => u.val p ≠ v.val p
+  obtain ⟨p, q, hpq, hD⟩ : ∃ p q : Fin 4, p ≠ q ∧ D = {p, q} := by
+    have hcard : D.card = 2 := by simpa [D, dd] using huv
+    obtain ⟨p, hp⟩ := Finset.card_eq_two.mp hcard
+    rcases hp with ⟨q, hpq, hD⟩
+    exact ⟨p, q, hpq, by simpa [D] using hD⟩
+  have hpDiff : u.val p ≠ v.val p := by
+    have hpMem : p ∈ D := by rw [hD]; simp
+    exact (mem_filter.mp hpMem).2
+  have hqDiff : u.val q ≠ v.val q := by
+    have hqMem : q ∈ D := by rw [hD]; simp [hpq]
+    exact (mem_filter.mp hqMem).2
+  let C := nbrs u ∩ nbrs v
+  let Cp := C.filter fun w => u.val p ≠ w.val p
+  let Cq := C.filter fun w => u.val q ≠ w.val q
+  have hCsubset : C ⊆ Cp ∪ Cq := by
+    intro w hw
+    have hwu : arr_adjacent u w := EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).1
+    have hwv : arr_adjacent w v :=
+      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).2)
+    by_cases hwp : u.val p ≠ w.val p
+    · exact mem_union_left _ (mem_filter.mpr ⟨hw, hwp⟩)
+    · by_cases hwq : u.val q ≠ w.val q
+      · exact mem_union_right _ (mem_filter.mpr ⟨hw, hwq⟩)
+      · have hUp : u.val p = w.val p := by
+          by_contra h; exact hwp h
+        have hUq : u.val q = w.val q := by
+          by_contra h; exact hwq h
+        have hwpv : w.val p ≠ v.val p := hUp.symm ▸ hpDiff
+        have hwqv : w.val q ≠ v.val q := hUq.symm ▸ hqDiff
+        have htwo : ({p, q} : Finset (Fin 4)) ⊆
+            univ.filter fun r => w.val r ≠ v.val r := by
+          intro r hr
+          simp only [mem_insert, mem_singleton] at hr
+          rcases hr with rfl | rfl
+          · exact mem_filter.mpr ⟨mem_univ _, hwpv⟩
+          · exact mem_filter.mpr ⟨mem_univ _, hwqv⟩
+        have hcard := card_le_card htwo
+        simp only [card_insert_of_notMem, mem_singleton, hpq, not_false_eq_true,
+          card_singleton] at hcard
+        rw [← hwv] at hcard
+        simp [arr_adjacent] at hwv
+  have hCp : Cp.card ≤ 1 := by
+    refine card_le_one.mpr fun x hx y hy => ?_
+    have hxC := (mem_filter.mp hx).1
+    have hyC := (mem_filter.mp hy).1
+    have hxv : arr_adjacent x v :=
+      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hxC).2)
+    have hyv : arr_adjacent y v :=
+      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hyC).2)
+    have hxq : x.val q = v.val q := by
+      have hxuq := agree_of_adj_of_ne (EdgeSmall.mem_nbrs.mp (mem_inter.mp hxC).1)
+        p (mem_filter.mp hx).2 q (Ne.symm hpq)
+      have hxdiff : x.val q ≠ v.val q := by
+        intro heq
+        have hsame : x.val q = u.val q := hxuq
+        exact hqDiff (hsame.trans heq)
+      have hxdiffSet : q ∈ univ.filter fun r => x.val r ≠ v.val r := by
+        simp [hxdiff]
+      obtain ⟨r, hr⟩ := Finset.card_eq_one.mp hxv
+      rw [hr] at hxdiffSet
+      have hrq : r = q := (mem_singleton.mp hxdiffSet).symm
+      have hxp : x.val p = v.val p := by
+        by_contra hne
+        have hpdiff : p ∈ univ.filter fun r => x.val r ≠ v.val r := by
+          simp [hne]
+        rw [hr] at hpdiff
+        exact hpq ((mem_singleton.mp hpdiff).symm.trans hrq)
+      exact hxp
+    have hyp : y.val p = v.val p := by
+      have hyuq := agree_of_adj_of_ne (EdgeSmall.mem_nbrs.mp (mem_inter.mp hyC).1)
+        p (mem_filter.mp hy).2 q (Ne.symm hpq)
+      have hydiff : y.val q ≠ v.val q := by
+        intro heq
+        have hsame : y.val q = u.val q := hyuq
+        exact hqDiff (hsame.trans heq)
+      have hydiffSet : q ∈ univ.filter fun r => y.val r ≠ v.val r := by
+        simp [hydiff]
+      obtain ⟨r, hr⟩ := Finset.card_eq_one.mp hyv
+      rw [hr] at hydiffSet
+      have hrq : r = q := (mem_singleton.mp hydiffSet).symm
+      by_contra hne
+      have hpdiff : p ∈ univ.filter fun r => y.val r ≠ v.val r := by
+        simp [hne]
+      rw [hr] at hpdiff
+      exact hpq ((mem_singleton.mp hpdiff).symm.trans hrq)
+    have hagree : ∀ r : Fin 4, x.val r = y.val r := by
+      intro r
+      by_cases hrp : r = p
+      · subst r; exact hxv.trans hyp.symm
+      · have hxr := agree_of_adj_of_ne
+          (EdgeSmall.mem_nbrs.mp (mem_inter.mp hxC).1) p
+          (mem_filter.mp hx).2 r hrp
+        have hyr := agree_of_adj_of_ne
+          (EdgeSmall.mem_nbrs.mp (mem_inter.mp hyC).1) p
+          (mem_filter.mp hy).2 r hrp
+        exact hxr.trans hyr.symm
+    exact Subtype.ext (funext hagree)
+  have hCq : Cq.card ≤ 1 := by
+    refine card_le_one.mpr fun x hx y hy => ?_
+    have hxC := (mem_filter.mp hx).1
+    have hyC := (mem_filter.mp hy).1
+    have hxv : arr_adjacent x v :=
+      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hxC).2)
+    have hyv : arr_adjacent y v :=
+      arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hyC).2)
+    have hxq : x.val q = v.val q := by
+      have hxuq := agree_of_adj_of_ne (EdgeSmall.mem_nbrs.mp (mem_inter.mp hxC).1)
+        q (mem_filter.mp hx).2 p hpq
+      have hxdiff : x.val p ≠ v.val p := by
+        intro heq
+        have hsame : x.val p = u.val p := hxuq
+        exact hpDiff (hsame.trans heq)
+      have hxdiffSet : p ∈ univ.filter fun r => x.val r ≠ v.val r := by
+        simp [hxdiff]
+      obtain ⟨r, hr⟩ := Finset.card_eq_one.mp hxv
+      rw [hr] at hxdiffSet
+      have hrp : r = p := (mem_singleton.mp hxdiffSet).symm
+      have hxq' : x.val q = v.val q := by
+        by_contra hne
+        have hqdiff : q ∈ univ.filter fun r => x.val r ≠ v.val r := by
+          simp [hne]
+        rw [hr] at hqdiff
+        exact hpq ((mem_singleton.mp hqdiff).symm.trans hrp)
+      exact hxq'
+    have hyq : y.val q = v.val q := by
+      have hyuq := agree_of_adj_of_ne (EdgeSmall.mem_nbrs.mp (mem_inter.mp hyC).1)
+        q (mem_filter.mp hy).2 p hpq
+      have hydiff : y.val p ≠ v.val p := by
+        intro heq
+        have hsame : y.val p = u.val p := hyuq
+        exact hpDiff (hsame.trans heq)
+      have hydiffSet : p ∈ univ.filter fun r => y.val r ≠ v.val r := by
+        simp [hydiff]
+      obtain ⟨r, hr⟩ := Finset.card_eq_one.mp hyv
+      rw [hr] at hydiffSet
+      have hrp : r = p := (mem_singleton.mp hydiffSet).symm
+      by_contra hne
+      have hqdiff : q ∈ univ.filter fun r => y.val r ≠ v.val r := by
+        simp [hne]
+      rw [hr] at hqdiff
+      exact hpq ((mem_singleton.mp hqdiff).symm.trans hrp)
+    have hagree : ∀ r : Fin 4, x.val r = y.val r := by
+      intro r
+      by_cases hrq : r = q
+      · subst r; exact hxq.trans hyq.symm
+      · have hxr := agree_of_adj_of_ne
+          (EdgeSmall.mem_nbrs.mp (mem_inter.mp hxC).1) q
+          (mem_filter.mp hx).2 r hrq
+        have hyr := agree_of_adj_of_ne
+          (EdgeSmall.mem_nbrs.mp (mem_inter.mp hyC).1) q
+          (mem_filter.mp hy).2 r hrq
+        exact hxr.trans hyr.symm
+    exact Subtype.ext (funext hagree)
+  calc
+    C.card ≤ (Cp ∪ Cq).card := card_le_card hCsubset
+    _ ≤ Cp.card + Cq.card := card_union_le _ _
+    _ ≤ 2 := by omega
+
 theorem external_neighbors_adjacent_pair_ge_34
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v) :
     34 ≤ external_neighbors ({u, v} : Finset (ArrVertex 9 4)) := by
@@ -209,6 +373,70 @@ theorem external_neighbors_adjacent_pair_ge_34
   have hSCard : S.card = 2 := by simp [S, huNeV]
   rw [hboundary, hset, card_sdiff_of_subset hSsub]
   omega
+
+/-- A distinct nonadjacent pair in `A(9,4)` has at least 38 external
+neighbors. At distance two, the pair has at most two common neighbors; at
+larger distance it has none. -/
+theorem external_neighbors_nonadjacent_pair_ge_38
+    (u v : ArrVertex 9 4) (hDistance : 2 ≤ dd u v) :
+    38 ≤ external_neighbors ({u, v} : Finset (ArrVertex 9 4)) := by
+  classical
+  let A := nbrs u
+  let B := nbrs v
+  let S : Finset (ArrVertex 9 4) := {u, v}
+  have hnotadj : ¬ arr_adjacent u v := by
+    intro h
+    change dd u v = 1 at h
+    omega
+  have hinter : (A ∩ B).card ≤ 2 := by
+    by_cases hd : dd u v = 2
+    · exact common_nbrs_distance_two_le_two u v hd
+    · have hempty : A ∩ B = ∅ := by
+        apply Finset.eq_empty_iff_forall_not_mem.mpr
+        intro w hw
+        have hwu : arr_adjacent u w := EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).1
+        have hwv : arr_adjacent w v :=
+          arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).2)
+        have htri := rooted_distance_triangle u v w
+        change dd u w = 1 at hwu
+        change dd w v = 1 at hwv
+        omega
+      simp [hempty]
+  have hset : externalBoundaryPair u v = A ∪ B := by
+    ext w
+    constructor
+    · intro hw
+      have hw' := (mem_filter.mp hw).2
+      rcases hw'.2 with ⟨x, hx, hxw⟩
+      simp only [mem_insert, mem_singleton] at hx
+      rcases hx with rfl | rfl
+      · exact mem_union_left _ (EdgeSmall.mem_nbrs.mpr hxw)
+      · exact mem_union_right _ (EdgeSmall.mem_nbrs.mpr hxw)
+    · intro hw
+      rcases mem_union.mp hw with hwA | hwB
+      · have hnotS : w ∉ S := by
+          intro hS
+          simp only [S, mem_insert, mem_singleton] at hS
+          rcases hS with rfl | rfl
+          · exact arr_adjacent_irrefl u (EdgeSmall.mem_nbrs.mp hwA)
+          · exact hnotadj (EdgeSmall.mem_nbrs.mp hwA)
+        exact mem_filter.mpr ⟨mem_univ _, hnotS, u, by simp [S],
+          EdgeSmall.mem_nbrs.mp hwA⟩
+      · have hnotS : w ∉ S := by
+          intro hS
+          simp only [S, mem_insert, mem_singleton] at hS
+          rcases hS with rfl | rfl
+          · exact hnotadj (arr_adjacent_symm (EdgeSmall.mem_nbrs.mp hwB))
+          · exact arr_adjacent_irrefl v (EdgeSmall.mem_nbrs.mp hwB)
+        exact mem_filter.mpr ⟨mem_univ _, hnotS, v, by simp [S],
+          EdgeSmall.mem_nbrs.mp hwB⟩
+  have hA : A.card = 20 := by simp [A, card_nbrs]
+  have hB : B.card = 20 := by simp [B, card_nbrs]
+  have hunion := Finset.card_union_add_card_inter A B
+  have hCard : 38 ≤ (A ∪ B).card := by omega
+  have hboundary : external_neighbors S = (externalBoundaryPair u v).card := rfl
+  rw [hboundary, hset]
+  exact hCard
 
 /-- At least `36 - |P|` of an adjacent pair's external neighbors remain
 outside a pool containing both endpoints. The pair endpoints themselves are
@@ -535,22 +763,20 @@ theorem external_pair_outside_pool_ge_of_split_degree_caps
   change 36 - T ≤ (B \ P).card
   omega
 
-/-- Root-consistent layer-three cap. If a pair endpoint `u` is in `Q`, then
-the layer-three vertices of `Q` avoid both the pair endpoints in `Q` and every
-pair-boundary vertex absorbed by `Q`. Thus their count is at most
-`|Q| - k - c`, where `k` is the pair's overlap with `Q` and `c` is the
-absorbed boundary count. -/
+/-- Vertices of `Q` at distance at least three from `u` avoid both pair
+endpoints and every pair-boundary vertex absorbed by `Q`. This counts both
+distance-three and distance-four vertices in `A(9,4)` and does not require
+`u ∈ Q`. -/
 theorem pair_root_layer3_cap
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
     (Q : Finset (ArrVertex 9 4)) (k c : ℕ)
-    (hRootInQ : u ∈ Q)
     (hPairCard : (({u, v} : Finset (ArrVertex 9 4)) ∩ Q).card = k)
     (hBoundaryCard : ((externalBoundaryPair u v) ∩ Q).card = c) :
-    1 ≤ k ∧ (Q.filter fun w => dd u w = 3).card ≤ Q.card - (k + c) := by
+    (Q.filter fun w => 3 ≤ dd u w).card ≤ Q.card - (k + c) := by
   classical
   let H := ({u, v} : Finset (ArrVertex 9 4)) ∩ Q
   let C := externalBoundaryPair u v ∩ Q
-  let L := Q.filter fun w => dd u w = 3
+  let L := Q.filter fun w => 3 ≤ dd u w
   have hHC : Disjoint H C := by
     rw [disjoint_left]
     intro w hwH hwC
@@ -596,15 +822,8 @@ theorem pair_root_layer3_cap
     rw [← hAllCard]
     exact card_le_card hSub
   rw [hPairCard, hBoundaryCard] at hCard
-  have hk : 1 ≤ k := by
-    have huH : u ∈ H := mem_inter.mpr ⟨by simp, hRootInQ⟩
-    have hpos : 0 < H.card := card_pos.mpr ⟨u, huH⟩
-    rw [hPairCard] at hpos
-    omega
-  constructor
-  · exact hk
-  · change L.card ≤ Q.card - (k + c)
-    exact Nat.le_sub_of_add_le (by omega)
+  change L.card ≤ Q.card - (k + c)
+  exact Nat.le_sub_of_add_le (by omega)
 
 
 end Arrangement.A105

@@ -1,4 +1,4 @@
-import Arrangement.A105SymbolExclusion
+import Experimental.A105SymbolExclusion
 
 /-!
 # Joint pool-frequency bound

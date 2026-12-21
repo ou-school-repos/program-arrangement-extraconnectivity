@@ -121,16 +121,10 @@ lean_lib «Proofs» where
     `Arrangement.GeneralKappa,
     `Arrangement.GeneralKappaUpper,
     `Arrangement.StarPhaseTransition,
-    `Arrangement.SliceCascade,
-    `Arrangement.A94ProfileCascade,
-    `Arrangement.A105WindowBootstrap,
-    `Arrangement.A105BootstrapWalk,
-    `Arrangement.A105SymbolExclusion,
-    `Arrangement.A105FrequencyCoupled,
     `Arrangement.RootedLayerGraph,
-    `Arrangement.SliceIncidenceGraph,
     `Arrangement.RootedLayerShadow3,
     `Arrangement.A105OutsideRootLayer,
+    `Arrangement.SliceLift,
     `Arrangement.A105PairBoundary,
     `Arrangement.RootedLayerO3,
     `Arrangement.StarNoFourCycle,
@@ -193,13 +187,28 @@ lean_lib «Proofs» where
     `Arrangement.ThirdRowWitnessExt,
     `Arrangement.ThirdRowFinalExt,
     `Arrangement.Claims,
-    `Arrangement.ProofAudit,
   ]
 
-/-- Research modules. Most are outside the `Proofs` capstone dependency chain,
-    but some (e.g. `Arrangement.CrossCollisionsResearch`) are imported
-    transitively by `Proofs` roots and are therefore also built by the default
-    target. Build the remaining modules with `lake build Research`. -/
+/-! Finite A(10,5) profile-cascade experiments stay out of the default
+`Proofs` target. Build this lane explicitly with `lake build Experimental`. -/
+lean_lib Experimental where
+  srcDir := "."
+  roots := #[
+    `Experimental.A105WindowBootstrap,
+    `Experimental.A105SliceClosureResearch,
+    `Experimental.A83ProfileResearch,
+    `Experimental.A105ProfileClosureResearch,
+    `Experimental.A105ResidualBridgeResearch,
+    `Experimental.SliceCascade,
+    `Experimental.A94ProfileCascade,
+    `Experimental.A105BootstrapWalk,
+    `Experimental.A105SymbolExclusion,
+    `Experimental.A105FrequencyCoupled,
+    `Experimental.SliceIncidenceGraph,
+  ]
+
+/-! Remaining research modules. Build with `lake build Research`; several
+roots also depend on the isolated `Experimental` finite-profile lane. -/
 lean_lib «Research» where
   srcDir := "."
   roots := #[
@@ -226,11 +235,7 @@ lean_lib «Research» where
     `Arrangement.CubeEdgeIsoperimetryResearch,
     `Arrangement.BinaryBoxResearch,
     `Arrangement.BoxShadowResearch,
-    `Arrangement.A105SliceClosureResearch,
     `Arrangement.A72NeighborhoodResearch,
-    `Arrangement.A83ProfileResearch,
-    `Arrangement.A105ProfileClosureResearch,
-    `Arrangement.A105ResidualBridgeResearch,
     `Arrangement.A105SizeCap,
     `Arrangement.A94StateUniquenessResearch,
     `Arrangement.RootedLayerArithmeticResearch,
