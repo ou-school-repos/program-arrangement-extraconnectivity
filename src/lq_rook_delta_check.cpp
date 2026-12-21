@@ -1384,9 +1384,13 @@ int main(int argc, char **argv) {
                 // (iii): E - delta^(c) = sum Delta(S_v), with delta^(c) =
                 // |pi_hat_c S| + sum sigma2 - sigma3
                 std::set<std::pair<int, int>> pc;
-                for (const W &w : S)
-                    pc.insert({w[static_cast<std::size_t>((c + 1) % 3)],
-                               w[static_cast<std::size_t>((c + 2) % 3)]});
+                std::transform(
+                    S.begin(), S.end(), std::inserter(pc, pc.end()),
+                    [c](const W &w) {
+                        return std::pair<int, int>{
+                            w[static_cast<std::size_t>((c + 1) % 3)],
+                            w[static_cast<std::size_t>((c + 2) % 3)]};
+                    });
                 const ll deltaC =
                     static_cast<ll>(pc.size()) + PS[c] - sigma(3, R);
                 if (E - deltaC != PD[c])
@@ -1436,6 +1440,269 @@ int main(int argc, char **argv) {
         printf("delta^(q)=0 coords: %ld, of which max(Da,Db)>0: %ld; max "
                "max(Da,Db)/delta^(q) = %.3f\n",
                dq0, dq0pos, maxDaRatio);
+        return 0;
+    }
+    if (mode3 == "avgq") {
+        // Route 7: coordinate averaging. For each set compare sum_q L_q with
+        // sum_q drop_q + c sum_q B_q (B_q = E^2 - sum_s Delta(Q_s)^2, all three
+        // coordinates, case A or B). Usage: rd iters seed avgq
+        double worst = 0, worstB = 0;
+        long n = 0, zeroBad = 0;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int fam = static_cast<int>(rng() % 3);
+            if (fam == 0) {
+                const int gm = 3 + static_cast<int>(rng() % 5);
+                const int N = 6 + static_cast<int>(rng() % 70);
+                for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N;
+                     ++i)
+                    S.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            } else if (fam == 1) {
+                const int mm1 = 2 + static_cast<int>(rng() % 9),
+                          mm2 = 2 + static_cast<int>(rng() % 9);
+                const int bb = 2 + static_cast<int>(rng() % 9);
+                const int dens = 25 * (1 + static_cast<int>(rng() % 4));
+                for (int s = 0; s < bb; ++s)
+                    for (int x = 0; x < mm1; ++x)
+                        for (int y = 0; y < mm2; ++y)
+                            if (dens == 100 ||
+                                static_cast<int>(rng() % 100) < dens)
+                                S.insert(W{x, y, s});
+            } else {
+                const int cs = 2 + static_cast<int>(rng() % 5);
+                for (int x = 0; x < cs; ++x)
+                    for (int y = 0; y < cs; ++y)
+                        for (int z = 0; z < cs; ++z)
+                            S.insert(W{x, y, z});
+                const int r =
+                    static_cast<int>(rng() % static_cast<unsigned>(2 * cs + 1));
+                for (int j = 0; j < r; ++j)
+                    S.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(cs)),
+                          static_cast<int>(rng() % static_cast<unsigned>(cs)),
+                          cs + j});
+            }
+            const ll R = static_cast<ll>(S.size());
+            if (R < 4 || R > 400)
+                continue;
+            const ll E = rootsum(S, 3) - sigma(3, R);
+            ll sumL = 0, sumDrop = 0, sumB = 0;
+            for (int q = 0; q < 3; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                ll L = 0, SD = 0, SD2 = 0, drop = CL(R);
+                for (const auto &kv : Q) {
+                    const ll sz = static_cast<ll>(kv.second.size());
+                    L += bdIn(P, kv.second);
+                    const ll dd = rs2(kv.second) - sig2(sz);
+                    SD += dd;
+                    SD2 += dd * dd;
+                    drop -= CL(sz);
+                }
+                (void)SD;
+                sumL += L;
+                sumDrop += drop;
+                sumB += E * E - SD2;
+            }
+            ++n;
+            if (sumL > sumDrop) {
+                if (sumB <= 0)
+                    ++zeroBad;
+                else
+                    worst =
+                        std::max(worst, static_cast<double>(sumL - sumDrop) /
+                                            static_cast<double>(sumB));
+            }
+            worstB = std::max(worstB, 0.0);
+        }
+        printf("sets %ld; sum L > sum drop with sum B <= 0: %ld; max "
+               "(sumL-sumDrop)+/sumB = %.3f\n",
+               n, zeroBad, worst);
+        return 0;
+    }
+    if (mode3 == "dall") {
+        // Enumerate subsets of [g]^3 (<= maxsz points) with delta^(c) = 0 for
+        // all three coordinates c; print (R, E = Delta(S), sum L, sum drop)
+        // profiles and count those with E > 0. Usage: rd 0 0 dall maxsz g
+        const int maxsz = argc > 4 ? atoi(argv[4]) : 8;
+        const int g = argc > 5 ? atoi(argv[5]) : 3;
+        const int cells = g * g * g;
+        std::map<std::string, long> prof;
+        long sets = 0, allz = 0, posE = 0;
+        std::vector<int> cur;
+        auto eval = [&]() {
+            std::set<W> S;
+            std::transform(cur.begin(), cur.end(), std::inserter(S, S.end()),
+                           [g](int c) {
+                               return W{c / (g * g), (c / g) % g, c % g};
+                           });
+            const ll R = static_cast<ll>(S.size());
+            if (R < 3)
+                return;
+            ++sets;
+            const ll E = rootsum(S, 3) - sigma(3, R);
+            ll sumL = 0, sumDrop = 0;
+            bool all0 = true;
+            for (int q = 0; q < 3 && all0; ++q) {
+                const int a = (q + 1) % 3, b = (q + 2) % 3;
+                std::set<std::pair<int, int>> P;
+                std::map<int, std::set<std::pair<int, int>>> Q;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{w[static_cast<std::size_t>(a)],
+                                                w[static_cast<std::size_t>(b)]};
+                    P.insert(y);
+                    Q[w[static_cast<std::size_t>(q)]].insert(y);
+                }
+                ll sS = 0, drop = CL(R), L = 0;
+                for (const auto &kv : Q) {
+                    const ll sz = static_cast<ll>(kv.second.size());
+                    sS += sig2(sz);
+                    drop -= CL(sz);
+                    L += bdIn(P, kv.second);
+                }
+                if (static_cast<ll>(P.size()) + sS - sigma(3, R) != 0)
+                    all0 = false;
+                sumL += L;
+                sumDrop += drop;
+            }
+            if (!all0)
+                return;
+            ++allz;
+            if (E > 0)
+                ++posE;
+            std::string key = "R=" + std::to_string(R) +
+                              " E=" + std::to_string(E) +
+                              " sumL=" + std::to_string(sumL) +
+                              " sumDrop=" + std::to_string(sumDrop) +
+                              (sumL > sumDrop ? " VIOLATES" : "");
+            ++prof[key];
+        };
+        std::function<void(int)> rec = [&](int from) {
+            eval();
+            if (static_cast<int>(cur.size()) == maxsz)
+                return;
+            for (int c = from; c < cells; ++c) {
+                cur.push_back(c);
+                rec(c + 1);
+                cur.pop_back();
+            }
+        };
+        rec(0);
+        for (const auto &kv : prof)
+            printf("%6ld x  %s\n", kv.second, kv.first.c_str());
+        printf("sets %ld; all three delta=0: %ld; of which E>0: %ld\n", sets,
+               allz, posE);
+        return 0;
+    }
+    if (mode3 == "lemS") {
+        // Lemma S test: E = Delta(S) <= C sum_c delta^(c) + C'. Reports max
+        // E/(sum delta^(c)) (sum > 0), max E when the sum is 0, and the largest
+        // E - 2 sum delta seen.
+        double maxRatio = 0;
+        ll maxE0 = 0, maxExcess = -(1LL << 40), bestR = 1LL << 40;
+        long n = 0;
+        for (int it = 0; it < iters; ++it) {
+            std::set<W> S;
+            const int fam = static_cast<int>(rng() % 5);
+            if (fam == 0) {
+                const int gm = 3 + static_cast<int>(rng() % 5);
+                const int N = 6 + static_cast<int>(rng() % 70);
+                for (int i = 0; i < 6 * N && static_cast<int>(S.size()) < N;
+                     ++i)
+                    S.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm)),
+                          static_cast<int>(rng() % static_cast<unsigned>(gm))});
+            } else if (fam == 1) {
+                const int a = 1 + static_cast<int>(rng() % 6),
+                          b = 1 + static_cast<int>(rng() % 6),
+                          c = 1 + static_cast<int>(rng() % 6);
+                for (int x = 0; x < a; ++x)
+                    for (int y = 0; y < b; ++y)
+                        for (int z = 0; z < c; ++z)
+                            if (rng() % 10 != 0)
+                                S.insert(W{x, y, z});
+            } else if (fam == 2) {
+                const int cs = 2 + static_cast<int>(rng() % 5);
+                for (int x = 0; x < cs; ++x)
+                    for (int y = 0; y < cs; ++y)
+                        for (int z = 0; z < cs; ++z)
+                            S.insert(W{x, y, z});
+                const int r =
+                    static_cast<int>(rng() % static_cast<unsigned>(3 * cs + 1));
+                for (int j = 0; j < r; ++j)
+                    S.insert(W{
+                        static_cast<int>(rng() % static_cast<unsigned>(cs + 1)),
+                        static_cast<int>(rng() % static_cast<unsigned>(cs + 1)),
+                        static_cast<int>(rng() %
+                                         static_cast<unsigned>(cs + 1))});
+            } else if (fam == 3) {
+                const int m = 2 + static_cast<int>(rng() % 7);
+                const int sh =
+                    static_cast<int>(rng() % static_cast<unsigned>(m));
+                for (int x = 0; x < m; ++x)
+                    for (int y = 0; y < m; ++y)
+                        S.insert(W{x, y, (x + y + sh) % m});
+            } else {
+                const int l = 2 + static_cast<int>(rng() % 12);
+                for (int x = 0; x < l; ++x)
+                    S.insert(W{x, 0, 0});
+                const int c = 1 + static_cast<int>(rng() % 8);
+                for (int j = 1; j <= c; ++j)
+                    S.insert(
+                        W{static_cast<int>(rng() % static_cast<unsigned>(l)),
+                          static_cast<int>(rng() % 3), j});
+            }
+            const ll R = static_cast<ll>(S.size());
+            if (R < 3 || R > 400)
+                continue;
+            const ll E = rootsum(S, 3) - sigma(3, R);
+            ll sumDelta = 0;
+            for (int c = 0; c < 3; ++c) {
+                std::map<int, std::set<std::pair<int, int>>> pl;
+                std::set<std::pair<int, int>> pc;
+                for (const W &w : S) {
+                    const std::pair<int, int> y{
+                        w[static_cast<std::size_t>((c + 1) % 3)],
+                        w[static_cast<std::size_t>((c + 2) % 3)]};
+                    pl[w[static_cast<std::size_t>(c)]].insert(y);
+                    pc.insert(y);
+                }
+                const ll ss = std::accumulate(
+                    pl.begin(), pl.end(), 0LL, [](ll acc, const auto &kv) {
+                        return acc + sig2(static_cast<ll>(kv.second.size()));
+                    });
+                sumDelta += static_cast<ll>(pc.size()) + ss - sigma(3, R);
+            }
+            ++n;
+            if (E - 2 * sumDelta >= 1 && static_cast<ll>(S.size()) < bestR) {
+                bestR = static_cast<ll>(S.size());
+                printf("tight example R=%lld E=%lld sum delta=%lld:", R, E, sumDelta);
+                for (const W &w : S)
+                    printf(" (%d,%d,%d)", w[0], w[1], w[2]);
+                printf("\n");
+            }
+            maxExcess = std::max(maxExcess, E - 2 * sumDelta);
+            if (sumDelta > 0)
+                maxRatio =
+                    std::max(maxRatio, static_cast<double>(E) /
+                                           static_cast<double>(sumDelta));
+            else
+                maxE0 = std::max(maxE0, E);
+        }
+        printf("sets %ld; max E/(sum delta) = %.3f; max E when sum delta = 0: "
+               "%lld; max (E - 2 sum delta) = %lld\n",
+               n, maxRatio, maxE0, maxExcess);
         return 0;
     }
     if (mode3 == "casea") {
