@@ -167,39 +167,97 @@ search over rigid sets, not an inequality on (R, E, M) alone.
 
 ### Route 8, formal part: Theorem R (rigid, large R)
 
-**Theorem R.** Let S ⊂ Z^3, |S| = R ≥ 506^3 = 129,554,216, all three coordinates case A and
-rigid (delta^(c) = 0 for c = 0,1,2). Then for every q, L_q <= R <= drop_q.
+**Theorem R.** Let S ⊂ Z^3, |S| = R ≥ 506^3 = 129,554,216, all three coordinates
+case A and rigid (delta^(c) = 0 for c = 0,1,2). Then for every q, L_q <= R <=
+drop_q.
 
-*Proof.* Put u = R^(1/3) >= 506.
-1. **sigma_3(R) <= 3u^2 + 6u + 3.** With a = ceil(u) <= u + 1, any R points of [a]^3 have
-   U <= 3a^2 <= 3(u+1)^2.
-2. **E <= 12u + 6.** Theorem H and sum_c delta^(c) = 0 give E <= g_3(R) = 2(sigma_3(R) -
-   3R^(2/3)) <= 2(6u + 3) by step 1 (Loomis-Whitney gives sigma_3 >= 3R^(2/3); the upper
-   bound is step 1).
-3. **Largest slice M < 4u^2.** delta^(c) = 0 means P_c + sum_s sigma_2(a_s) = sigma_3(R).
-   P_c >= M (slices lie in P) and sigma_2(a) >= 2 sqrt(a) >= 2a/sqrt(M) for a <= M, so
-   M + 2R/sqrt(M) <= sigma_3(R) <= 3u^2 + 6u + 3. Write M = t u^2: the left side is u^2(t +
-   2 t^(-1/2)), increasing for t >= 1, and at t = 4 it is 5u^2 > 3u^2 + 6u + 3 once u >= 4.
-   So t < 4, sqrt(M) < 2u. (Plane sections of S are slices, so every section has m <= M.)
-4. **Hole bounds.** For a planar set T with |T| = m, defect d = Delta(T) = |pi_1 T| + |pi_2 T|
-   - sigma_2(m), hole(T) <= (sigma_2(m) + d)^2/4 - m (AM-GM). With sigma_2(m) = ceil(2 sqrt m)
-   <= 2 sqrt(m) + 1: hole <= sqrt(m) + 1/4 + sigma_2(m) d/2 + d^2/4. For d = 0, hole <= sqrt(m)
-   + 1/4 <= m/3 when m >= 11, and the cases m <= 10 are the table hole_0(m) = 0,0,0,0,0,0,0,
-   1,0,0... checked by hand/`closure` (3 hole_0(m) <= m for all m <= 200,000).
-5. **L <= H_a + H_b** (Fact 2), H_b = sum of hole over plane sections, and the plane defects
-   sum to E (Fact 4, using delta^(b) = 0). At most E sections have d >= 1. So per direction
-   H <= R/3 + E^2/4 + 2 sqrt(M) E + (3/4)E, hence
-   L <= 2R/3 + E^2/2 + 4 sqrt(M) E + (3/2)E.
-6. **Arithmetic.** By steps 2, 3: E^2/2 + 4 sqrt(M) E + 3E/2 < 72u^2 + 72u + 18 + 96u^2 + 48u
-   + 18u + 9 = 168u^2 + 138u + 27 <= u^3/3 = R/3, because u^3 - 504u^2 - 414u - 81 > 0 for
-   u >= 506 (506^3 = 129,554,216 > 504*506^2 + 414*506 + 81 = 129,052,... + 209,484 + 81).
-   Hence L <= R. Case A gives drop >= R. QED.
+_Proof._ Put u = R^(1/3) >= 506.
 
-Honest accounting: this is the **only formally proved** range, R >= 129,554,216. The rest
-of the rigid residual (R <= 129,554,215) rests on computation, not on a written proof:
-`rigid_arith` (exact DP, R <= 6000: closes all R in [922, 6000]) and `rigid_tail` (block
-bound with the same formulas; closes [4710, 2*10^7]; E taken as a floor of sampled g_3 with
-slack, not a proof). The gap between 2*10^7 and 1.3*10^8 is also not covered by a proof.
-The factor-10 loss is the crude constant 12 in step 2 (true max is about 1.1 u); proving
-g_3(R) <= 1.1 u + 2 from the chain structure of sigma_3 would lower the threshold to about
-R ~ 4000 and make the range proof-complete down to 922. Rigid sets with R <= 921 remain open.
+1. **sigma_3(R) <= 3u^2 + 6u + 3.** With a = ceil(u) <= u + 1, any R points of
+   [a]^3 have U <= 3a^2 <= 3(u+1)^2.
+2. **E <= 12u + 6.** Theorem H and sum_c delta^(c) = 0 give E <= g_3(R) =
+   2(sigma_3(R) - 3R^(2/3)) <= 2(6u + 3) by step 1 (Loomis-Whitney gives
+   sigma_3 >= 3R^(2/3); the upper bound is step 1).
+3. **Largest slice M < 4u^2.** delta^(c) = 0 means P_c + sum_s sigma_2(a_s) =
+   sigma_3(R). P_c >= M (slices lie in P) and sigma_2(a) >= 2 sqrt(a) >=
+   2a/sqrt(M) for a <= M, so M + 2R/sqrt(M) <= sigma_3(R) <= 3u^2 + 6u + 3.
+   Write M = t u^2: the left side is u^2(t + 2 t^(-1/2)), increasing for t >= 1,
+   and at t = 4 it is 5u^2 > 3u^2 + 6u + 3 once u >= 4. So t < 4, sqrt(M) < 2u.
+   (Plane sections of S are slices, so every section has m <= M.)
+4. **Hole bounds.** For a planar set T with |T| = m, defect d = Delta(T) = |pi_1
+   T| + |pi_2 T|
+   - sigma_2(m), hole(T) <= (sigma_2(m) + d)^2/4 - m (AM-GM). With sigma_2(m) =
+     ceil(2 sqrt m) <= 2 sqrt(m) + 1: hole <= sqrt(m) + 1/4 + sigma_2(m) d/2 +
+     d^2/4. For d = 0, hole <= sqrt(m)
+   * 1/4 <= m/3 when m >= 11, and the cases m <= 10 are the table hole_0(m) =
+     0,0,0,0,0,0,0, 1,0,0... checked by hand/`closure` (3 hole_0(m) <= m for all
+     m <= 200,000).
+5. **L <= H_a + H_b** (Fact 2), H_b = sum of hole over plane sections, and the
+   plane defects sum to E (Fact 4, using delta^(b) = 0). At most E sections have
+   d >= 1. So per direction H <= R/3 + E^2/4 + 2 sqrt(M) E + (3/4)E, hence L <=
+   2R/3 + E^2/2 + 4 sqrt(M) E + (3/2)E.
+6. **Arithmetic.** By steps 2, 3: E^2/2 + 4 sqrt(M) E + 3E/2 < 72u^2 + 72u +
+   18 + 96u^2 + 48u
+   - 18u + 9 = 168u^2 + 138u + 27 <= u^3/3 = R/3, because u^3 - 504u^2 - 414u -
+     81 > 0 for u >= 506 (506^3 = 129,554,216 > 504*506^2 + 414*506 + 81 =
+     129,052,... + 209,484 + 81). Hence L <= R. Case A gives drop >= R. QED.
+
+Honest accounting: this is the **only formally proved** range, R >= 129,554,216.
+The rest of the rigid residual (R <= 129,554,215) rests on computation, not on a
+written proof: `rigid_arith` (exact DP, R <= 6000: closes all R in [922, 6000])
+and `rigid_tail` (block bound with the same formulas; closes [4710, 2*10^7]; E
+taken as a floor of sampled g_3 with slack, not a proof). The gap between 2*10^7
+and 1.3*10^8 is also not covered by a proof. The factor-10 loss is the crude
+constant 12 in step 2 (true max is about 1.1 u); proving g_3(R) <= 1.1 u + 2
+from the chain structure of sigma_3 would lower the threshold to about R ~ 4000
+and make the range proof-complete down to 922. Rigid sets with R <= 921 remain
+open.
+
+### Lemma G (sharp bound on g_3, by hand) and Theorem R'
+
+**Lemma G.** For every R >= 1, with w = R^(1/3): sigma_3(R) - 3 w^2 <= w/2 + 14/3, hence
+g_3(R) = 2(sigma_3(R) - 3w^2) <= w + 10 (more precisely <= k + 9.34, k = floor(w)).
+
+*Proof.* Let k = floor(w) >= 1, D = (k+1)^3 - k^3 = 3k^2 + 3k + 1, rho = R - k^3 in [0, D).
+
+*Construction.* Take a box B (sides a, b, c) and a face x*y of it. Put r <= xy extra points
+in a p*q rectangle on a new layer over that face, with p + q = ceil(2 sqrt r), p <= x,
+q <= y. The projection along the layer's normal gains nothing, the other two gain p and
+q, so sigma_3(|B| + r) <= U(B) + ceil(2 sqrt r) <= U(B) + 2 sqrt r + 1. This fits in the
+three stages of the chain of boxes:
+ - Stage 1: B = k*k*k, U = 3k^2, face k*k, r <= k^2, rho = r.
+ - Stage 2: B = k*k*(k+1), U = 3k^2 + 2k, face k*(k+1), r <= k^2 + k, rho = k^2 + r.
+ - Stage 3: B = k*(k+1)*(k+1), U = 3k^2 + 4k + 1, face (k+1)*(k+1), r <= (k+1)^2,
+   rho = 2k^2 + k + r.
+(p, q <= side: 2 sqrt r <= 2k, 2k + 1, 2k + 2 respectively, and p, q = floor, ceil of
+ceil(2 sqrt r)/2 fit in k*k, k*(k+1), (k+1)*(k+1).) Every R in [k^3, (k+1)^3) is in one stage.
+
+*Lower bound on w.* Let eps = rho/D in [0,1). Then (k+eps)^3 <= k^3 + eps(3k^2 + 3k + 1) =
+k^3 + rho = w^3 (since 3k eps^2 <= 3k eps and eps^3 <= eps), so w >= k + eps and
+3w^2 >= 3k^2 + 6k rho/D.
+
+*Estimate.* For the maximum use 2y - (6k/D) y^2 <= D/(6k) = k/2 + 1/2 + 1/(6k) (y = sqrt r).
+Identities: 6k^3/D = 2k - 2 + (4k+2)/D and 6k^2/D = 2 - (6k+2)/D.
+ - Stage 1: U + 2 sqrt r - 3w^2 <= 2 sqrt r - 6k r/D <= k/2 + 1/2 + 1/(6k).
+ - Stage 2: <= 2k + 2 sqrt r - 6k(k^2 + r)/D = 2 - (4k+2)/D + 2 sqrt r - 6kr/D
+   <= 2 + k/2 + 1/2 + 1/(6k).
+ - Stage 3: <= 4k + 1 + 2 sqrt r - 6k(2k^2 + k + r)/D = 3 - (2k+2)/D + 2 sqrt r - 6kr/D
+   <= 3 + k/2 + 1/2 + 1/(6k).
+In all stages sigma_3(R) - 3w^2 <= (k/2 + 7/2 + 1/(6k)) + 1 <= k/2 + 14/3 + ... : precisely
+<= k/2 + 4.5 + 1/6 = k/2 + 14/3 (k >= 1), and k <= w. QED.
+
+**Theorem R'.** Theorem R holds for R >= 26^3 = 17,576 (instead of 506^3).
+
+*Proof.* Redo steps 2, 3, 6 with Lemma G. u = w >= 26. Step 2: E <= g_3 <= u + 10.
+Step 3: delta^(c) = 0 gives M + 2R/sqrt(M) <= sigma_3(R) <= 3u^2 + u/2 + 14/3 (Lemma G),
+i.e. g(t) := t + 2 t^(-1/2) - 3 <= (u/2 + 14/3)/u^2 <= 0.2 at u >= 26 (t = M/u^2; g is
+increasing on [1, inf), g(1.75) = 0.2619 > 0.2), so t < 1.75, sqrt(M) < 1.33 u. Step 6:
+X = E^2/2 + 4 sqrt(M) E + 3E/2 <= (u+10)^2/2 + 5.32 u (u+10) + 1.5(u+10)
+= 5.82 u^2 + 63.7 u + 65 <= u^3/3 for u >= 26 (u = 26: 3,934 + 1,656 + 65 = 5,655 <= 5,858.7;
+the difference grows). Hence L <= 2R/3 + X <= R <= drop. QED.
+
+Status now: the large-R part is **proved by hand for R >= 17,576**. The `rigid_arith` DP
+closes [922, 6000]; the interval [6001, 17,575] is closed by no written argument and
+(except the unproved-with-slack `rigid_tail` blocks) no scan; R <= 921 is open. (The
+statement g_3 <= 1.1 u + 2 itself follows from Lemma G only for u >= 60; for smaller u I
+have only the scan up to R = 3000. Theorem R' does not need it.)
