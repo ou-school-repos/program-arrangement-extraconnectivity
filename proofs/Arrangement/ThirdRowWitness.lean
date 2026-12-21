@@ -52,11 +52,11 @@ def iota (m k : ℕ) (hk : 2 ≤ k) (w : ArrVertex (m + 2) 2) : ArrVertex (k + m
 
 lemma iota_val_lt (m k : ℕ) (hk : 2 ≤ k) (w : ArrVertex (m + 2) 2) (r : Fin k) (h : r.val < 2) :
     (iota m k hk w).val r = phi m k hk (w.val ⟨r.val, h⟩) := by
-  dsimp only [iota]; rw [dif_pos h]
+  dsimp only [iota]; rw [dite_eq_left h]
 
 lemma iota_val_ge (m k : ℕ) (hk : 2 ≤ k) (w : ArrVertex (m + 2) 2) (r : Fin k) (h : ¬ r.val < 2) :
     ((iota m k hk w).val r).val = r.val := by
-  dsimp only [iota]; rw [dif_neg h]
+  dsimp only [iota]; rw [dite_eq_right h]
 
 lemma iota_inj (m k : ℕ) (hk : 2 ≤ k) : Function.Injective (iota m k hk) := by
   intro a b h
@@ -114,13 +114,14 @@ lemma inner2_iota (m k : ℕ) (hk : 2 ≤ k) (S : Finset (ArrVertex (m + 2) 2)) 
 
 open Arrangement.ThirdRowWindow in
 /-- The `k = 2` extremal set: two full rows and `s` cells. -/
-lemma base_set (m s : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
-    ∃ S : Finset (ArrVertex (m + 2) 2), S.card = 2 * m + 2 + s ∧
+lemma base_set (m s n : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) (hnm : n = m + 2) :
+    ∃ S : Finset (ArrVertex n 2), S.card = 2 * m + 2 + s ∧
       ((edgeBdry S).card : ℤ) = W m s 2 ∧
       (∀ x ∈ S, ∀ y ∈ S,
         ReflTransGen (fun a b => arr_adjacent a b ∧ a ∈ S ∧ b ∈ S) x y) ∧
       (∀ x ∈ univ \ S, ∀ y ∈ univ \ S,
         ReflTransGen (fun a b => arr_adjacent a b ∧ a ∈ univ \ S ∧ b ∈ univ \ S) x y) := by
+  subst hnm
   have hn : 3 ≤ m + 2 := by omega
   have hlt : 2 * m + 2 + s < (m + 2) * (m + 2 - 1) := by
     rw [show m + 2 - 1 = m + 1 by omega]; nlinarith
@@ -138,7 +139,7 @@ lemma base_set (m s : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤ m) :
   rw [min_eq_left (by omega)] at h
   unfold W
   push_cast at h ⊢
-  rw [h]; push_cast; ring
+  rw [h]; ring
 
 /-- The fiber of words with the standard tail. -/
 def InF (m k : ℕ) (z : ArrVertex (k + m) k) : Prop := ∀ r : Fin k, 2 ≤ r.val → (z.val r).val = r.val
@@ -206,7 +207,7 @@ theorem witness_ge3 (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤
       (∀ x ∉ S, ∃ T : Finset (ArrVertex (k + m) k), 2 * m + 2 + s ≤ T.card ∧ Disjoint T S ∧
         ∀ y ∈ T, ReflTransGen (fun a b => arr_adjacent a b ∧ a ∉ S ∧ b ∉ S) x y) := by
   have hk2 : 2 ≤ k := by omega
-  obtain ⟨S2, hc2, hb2, hin2, -⟩ := base_set m s hm hs hsm
+  obtain ⟨S2, hc2, hb2, hin2, -⟩ := base_set m s (m + 2) hm hs hsm rfl
   set ι : ArrVertex (m + 2) 2 ↪ ArrVertex (k + m) k := ⟨iota m k hk2, iota_inj m k hk2⟩ with hι
   set S := S2.map ι with hS
   have hSF : ∀ v ∈ S, InF m k v := by
@@ -229,15 +230,13 @@ theorem witness_ge3 (m s k : ℕ) (hm : 4 ≤ m) (hs : 1 ≤ s) (hsm : s + 3 ≤
     unfold W
     unfold W at hb2
     push_cast at hb2
-    linear_combination e1z - e2z + hb2
+    nlinarith [e1z, e2z, hb2]
   · intro x hx y hy
     obtain ⟨a, ha, rfl⟩ := mem_map.mp hx
     obtain ⟨b, hb, rfl⟩ := mem_map.mp hy
-    exact ReflTransGen.lift (p := fun u v => arr_adjacent u v ∧ u ∈ S ∧ v ∈ S)
-      (iota m k hk2)
-      (fun c d (hcd : arr_adjacent c d ∧ c ∈ S2 ∧ d ∈ S2) =>
-        ⟨(adj_iota m k hk2 c d).mpr hcd.1, mem_map_of_mem ι hcd.2.1,
-        mem_map_of_mem ι hcd.2.2⟩) a b (hin2 a ha b hb)
+    exact (hin2 a ha b hb).mono fun c d hcd =>
+      ⟨(adj_iota m k hk2 c d).mpr hcd.1, mem_map_of_mem ι hcd.2.1,
+        mem_map_of_mem ι hcd.2.2⟩
   · intro x hx
     obtain ⟨z, hxz, hzF⟩ : ∃ z : ArrVertex (k + m) k, ¬ InF m k z ∧
         ReflTransGen (fun a b => arr_adjacent a b ∧ a ∉ S ∧ b ∉ S) x z := by
