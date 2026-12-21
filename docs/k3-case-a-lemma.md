@@ -164,3 +164,42 @@ defect E; a rigid set also needs the sections of all three directions to be
 consistent, and that is not used. Closing R <= 921 needs that coupling (e.g. E =
 sum_s Delta(Q_s) in each direction as a constraint on the profile) or a finite
 search over rigid sets, not an inequality on (R, E, M) alone.
+
+### Route 8, formal part: Theorem R (rigid, large R)
+
+**Theorem R.** Let S ⊂ Z^3, |S| = R ≥ 506^3 = 129,554,216, all three coordinates case A and
+rigid (delta^(c) = 0 for c = 0,1,2). Then for every q, L_q <= R <= drop_q.
+
+*Proof.* Put u = R^(1/3) >= 506.
+1. **sigma_3(R) <= 3u^2 + 6u + 3.** With a = ceil(u) <= u + 1, any R points of [a]^3 have
+   U <= 3a^2 <= 3(u+1)^2.
+2. **E <= 12u + 6.** Theorem H and sum_c delta^(c) = 0 give E <= g_3(R) = 2(sigma_3(R) -
+   3R^(2/3)) <= 2(6u + 3) by step 1 (Loomis-Whitney gives sigma_3 >= 3R^(2/3); the upper
+   bound is step 1).
+3. **Largest slice M < 4u^2.** delta^(c) = 0 means P_c + sum_s sigma_2(a_s) = sigma_3(R).
+   P_c >= M (slices lie in P) and sigma_2(a) >= 2 sqrt(a) >= 2a/sqrt(M) for a <= M, so
+   M + 2R/sqrt(M) <= sigma_3(R) <= 3u^2 + 6u + 3. Write M = t u^2: the left side is u^2(t +
+   2 t^(-1/2)), increasing for t >= 1, and at t = 4 it is 5u^2 > 3u^2 + 6u + 3 once u >= 4.
+   So t < 4, sqrt(M) < 2u. (Plane sections of S are slices, so every section has m <= M.)
+4. **Hole bounds.** For a planar set T with |T| = m, defect d = Delta(T) = |pi_1 T| + |pi_2 T|
+   - sigma_2(m), hole(T) <= (sigma_2(m) + d)^2/4 - m (AM-GM). With sigma_2(m) = ceil(2 sqrt m)
+   <= 2 sqrt(m) + 1: hole <= sqrt(m) + 1/4 + sigma_2(m) d/2 + d^2/4. For d = 0, hole <= sqrt(m)
+   + 1/4 <= m/3 when m >= 11, and the cases m <= 10 are the table hole_0(m) = 0,0,0,0,0,0,0,
+   1,0,0... checked by hand/`closure` (3 hole_0(m) <= m for all m <= 200,000).
+5. **L <= H_a + H_b** (Fact 2), H_b = sum of hole over plane sections, and the plane defects
+   sum to E (Fact 4, using delta^(b) = 0). At most E sections have d >= 1. So per direction
+   H <= R/3 + E^2/4 + 2 sqrt(M) E + (3/4)E, hence
+   L <= 2R/3 + E^2/2 + 4 sqrt(M) E + (3/2)E.
+6. **Arithmetic.** By steps 2, 3: E^2/2 + 4 sqrt(M) E + 3E/2 < 72u^2 + 72u + 18 + 96u^2 + 48u
+   + 18u + 9 = 168u^2 + 138u + 27 <= u^3/3 = R/3, because u^3 - 504u^2 - 414u - 81 > 0 for
+   u >= 506 (506^3 = 129,554,216 > 504*506^2 + 414*506 + 81 = 129,052,... + 209,484 + 81).
+   Hence L <= R. Case A gives drop >= R. QED.
+
+Honest accounting: this is the **only formally proved** range, R >= 129,554,216. The rest
+of the rigid residual (R <= 129,554,215) rests on computation, not on a written proof:
+`rigid_arith` (exact DP, R <= 6000: closes all R in [922, 6000]) and `rigid_tail` (block
+bound with the same formulas; closes [4710, 2*10^7]; E taken as a floor of sampled g_3 with
+slack, not a proof). The gap between 2*10^7 and 1.3*10^8 is also not covered by a proof.
+The factor-10 loss is the crude constant 12 in step 2 (true max is about 1.1 u); proving
+g_3(R) <= 1.1 u + 2 from the chain structure of sigma_3 would lower the threshold to about
+R ~ 4000 and make the range proof-complete down to 922. Rigid sets with R <= 921 remain open.
