@@ -168,9 +168,9 @@ lemma mp3 (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : 6 ≤ a + b) : 3 ≤ 
 
 lemma mp6 (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hab : 7 ≤ a + b) : 6 ≤ min a 3 * min b 3 := by
   rcases Nat.lt_or_ge a 3 with h | h
-  · interval_cases a; simp only [min_def]; split_ifs; omega
+  · interval_cases a; simp only [min_def]; split_ifs <;> omega
   · rcases Nat.lt_or_ge b 3 with h' | h'
-    · interval_cases b; simp only [min_def]; split_ifs; omega
+    · interval_cases b; simp only [min_def]; split_ifs <;> omega
     · rw [min_eq_right h, min_eq_right h']; norm_num
 
 lemma box_exists {α : Type*} (H L : Finset α) (c : ℕ) (hH : 1 ≤ H.card) (hL : 1 ≤ L.card)
