@@ -2,6 +2,7 @@ import Arrangement.EventualProfile
 import Arrangement.A105FrequencyCoupled
 import Arrangement.RootedLayerGraph
 import Arrangement.RootedLayerShadow3
+import Arrangement.A105OutsideRootLayer
 import Arrangement.RootedLayerO3
 import Arrangement.StarNoFourCycle
 import Arrangement.SquareCollisions
@@ -94,6 +95,8 @@ assert_no_sorry Arrangement.A43.kappa_zero_A43
 assert_no_sorry Arrangement.A105.hamming_boundary_isGExtraCut
 assert_no_sorry Arrangement.A105.kappa_le_hamming_cut
 assert_no_sorry Arrangement.A105.kappa_eq_298_A10_5_of_profile_lower
+assert_no_sorry Arrangement.A105Outside.outside_root_layer_one_line_mates
+assert_no_sorry Arrangement.A105Outside.boundary_layer3_ge
 
 -- Claims.lean digest
 assert_no_sorry Arrangement.Claims.E_superadditive

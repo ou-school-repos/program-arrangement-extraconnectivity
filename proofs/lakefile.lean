@@ -130,6 +130,7 @@ lean_lib «Proofs» where
     `Arrangement.RootedLayerGraph,
     `Arrangement.SliceIncidenceGraph,
     `Arrangement.RootedLayerShadow3,
+    `Arrangement.A105OutsideRootLayer,
     `Arrangement.RootedLayerO3,
     `Arrangement.StarNoFourCycle,
     `Arrangement.SquareCollisions,
