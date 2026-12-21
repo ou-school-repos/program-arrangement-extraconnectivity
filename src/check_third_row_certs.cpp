@@ -1,5 +1,5 @@
 // Symbolic nonnegative-coefficient certificates for the third-row proof
-// (docs/2026-12-20-third-row.md) on the range 43 m >= 100 s, s >= 1, m >= 4.
+// (docs/2026-12-20-third-row.md) on the range 4 m >= 9 s, s >= 1, m >= 4.
 //
 // A polynomial in (u) or (v, w) with only nonnegative coefficients is >= 0 on
 // the whole family.  For each fixed s < S0 (and t < S0 for Q and the grid
@@ -10,6 +10,7 @@
 // exit 1 on failure)
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <numeric>
 #include <utility>
@@ -142,8 +143,20 @@ long long hval(long long m, long long s) {
     return 2 * m * m - 4 * s * m - s * s - 3 * s - 4;
 }
 
-int main() {
-    const int S0 = 9;
+// Skipped (m,t) with (H): the degree-forced a (2a-2 >= ceil((G+1)/R), a >= t+1)
+// keeps the regime-C deficit 2(-a^2+am+at+3a-mt-2m-t-3) >= 0 on [a, m].
+bool rounding_ok(long long m, long long t) {
+    long long R = 2 * m + 2 + t, G = 2 * m * m + 4 * m + t * t + 3 * t;
+    long long deg = (G + 1 + R - 1) / R, a0 = (deg + 2 + 1) / 2;
+    for (long long a = std::max(a0, t + 1); a <= m; a++)
+        if (2 * (-a * a + a * m + a * t + 3 * a - m * t - 2 * m - t - 3) < 0) return false;
+    return true;
+}
+
+int main(int argc, char **argv) {
+    // usage: check_third_row_certs [A B S0]  range A*m >= B*s (default 4 9 30)
+    const long long A = argc > 3 ? atoll(argv[1]) : 4, B = argc > 3 ? atoll(argv[2]) : 9;
+    const int S0 = argc > 3 ? atoi(argv[3]) : 30;
     int bad = 0;
     P u = var(0), v = var(0), w = var(1);
     for (int pass = 0; pass < 2; pass++) {
@@ -153,7 +166,7 @@ int main() {
                              : std::vector<P>{quartic(m, s), grid(m, s)};
         };
         for (long long s = 1; s < S0; s++) {
-            long long lo = (100 * s + 42) / 43, m0 = lo;
+            long long lo = (B * s + A - 1) / A, m0 = lo;
             while (!ok(fn(P(m0) + u, P(s))))
                 m0++;
             std::printf("%s s=%lld m0=%lld skipped:", name, s, m0);
@@ -161,19 +174,23 @@ int main() {
                 std::printf(" (%lld,%lld,H%s)", m, s,
                             hval(m, s) < 0 ? " false" : " ok");
             std::printf("\n");
+            if (pass == 1)
+                for (long long m = std::max(4LL, lo); m < m0; m++)
+                    if (hval(m, s) >= 0 && !rounding_ok(m, s))
+                        std::printf("  ROUNDING FAILS at (%lld,%lld)\n", m, s), bad++;
         }
-        P s = P(S0) + v, m = frac(1, 43, 100 * s + w);
+        P s = P(S0) + v, m = frac(1, A, B * s + w);
         bool good = ok(fn(m, s));
         std::printf("%s s>=%d: %s\n", name, S0, good ? "ok" : "NEGATIVE");
         bad += !good;
     }
     std::printf("H-false points in range (the excluded (m,s)):");
     for (long long s1 = 1; s1 < S0; s1++)
-        for (long long m1 = std::max(4LL, (100 * s1 + 42) / 43); m1 < 100; m1++)
+        for (long long m1 = std::max(4LL, (B * s1 + A - 1) / A); m1 < 600; m1++)
             if (hval(m1, s1) < 0)
                 std::printf(" (%lld,%lld)", m1, s1);
     std::printf("\n");
-    P s = P(S0) + v, m = frac(1, 43, 100 * s + w);
+    P s = P(S0) + v, m = frac(1, A, B * s + w);
     bool hh = nonneg(hyp(m, s));
     std::printf("(H) at s>=%d family: %s\n", S0, hh ? "ok" : "NEGATIVE");
     bad += !hh;
