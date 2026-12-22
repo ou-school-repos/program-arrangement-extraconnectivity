@@ -30,6 +30,19 @@ $\Delta=\Delta(S)\ge1$,
 \]
 \end{theorem}
 
+\begin{theorem}[Large deficits]\label{thm:largedef}
+Let $S$ be as in Theorem~\ref{thm:uniform} with $R\ge2$, and put
+$d=\lceil\log_2R\rceil$ and $a=2d+1$. If $\Delta^*=\Delta^*(S)\ge16a$ (the starred
+deficit, defined below), then
+\[
+  X(S)\le Rd(128d+65)+\frac{48R\Delta^*}{\log_2(\Delta^*/a)} .
+\]
+If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
+\[
+  X(S)\le R\,(24\log_2\Delta+42)+\frac{289R\Delta}{d} .
+\]
+\end{theorem}
+
 \begin{corollary}[Dimension-uniform slope]\label{cor:uniform-slope}
 \begin{enumerate}
 \item[(a)] If $1\le R\le3\cdot2^{K-1}$, then $\mu^*(K,R)\le54R$.
@@ -40,8 +53,18 @@ $\Delta=\Delta(S)\ge1$,
    \ge\frac{(R-1)^2}{R\min(K,\frac12\log_2R)} .
  \]
  For $R\ge4$ the right side is at least $R/(2\min(K,\frac12\log_2R))$.
+\item[(d)] Let $2\le R\le3\cdot2^{K-1}$ and $d=\lceil\log_2R\rceil$. At every
+ defect $D'<\operatorname{cube}(K,R)$ with
+ $\Delta'=\operatorname{cube}(K,R)-D'\ge d^2$, the maximum collision count is at
+ most $C_{\max}(K,R)+334R\Delta'/d$.
 \end{enumerate}
 \end{corollary}
+
+In the range of part (d), $\frac12\log_2R\le K$, so part (c) gives
+$\mu^*(K,R)\ge R/\log_2R$ for $R\ge4$. The slope condition therefore holds with a
+coefficient of this order at every deficit $\Delta'\ge\lceil\log_2R\rceil^2$. Whether
+$\mu^*(K,R)=O(R/\log_2R)$ in this range depends only on the deficits below
+$\lceil\log_2R\rceil^2$ (Problem~\ref{prob:p2-uniform-slope}).
 
 The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)<R$
 (Theorem~\ref{thm:cmax}). The first inequality in part (c) is
@@ -288,6 +311,144 @@ let $\theta$ be its fractional part. Summing over $j$ gives at most
 where the first inequality holds because the expression is convex in $\theta$ and
 equals $\lambda+8$ at $\theta=0$ and $\theta=1$. Finally
 $4.6(5.2\log_2\Delta+8)+\frac23\le24\log_2\Delta+42$.
+\end{proof}
+
+\paragraph{Large deficits.}
+Write $\mathrm{pc}(i)$ for the number of ones in the binary expansion of $i$, so
+that $E(m)=\sum_{i<m}\mathrm{pc}(i)$.
+
+\begin{lemma}[Stacking]\label{lem:u-stack}
+For integers $x_0\ge x_1\ge\dots\ge x_N\ge1$,
+\[
+  E\Bigl(\sum_ix_i\Bigr)\ge\sum_iE(x_i)+\sum_i\mathrm{pc}(i)\,x_i
+  \ge\sum_iE(x_i)+E(N+1).
+\]
+In particular $\delta_q^*\ge E(b_q)-b_q+1$ for every $q$.
+\end{lemma}
+\begin{proof}
+In a hypercube take the points $(i,v)$, where $0\le i\le N$ is written in binary in
+some coordinates and $v$ runs over the first $x_i$ points of the binary order in
+others. These $x_i$ points span $E(x_i)$ edges. Each $i$ is joined to the
+$\mathrm{pc}(i)$ indices $i'<i$ obtained by clearing one bit of $i$. As
+$x_{i'}\ge x_i$ and initial segments are nested, $(i,v)$ is adjacent to $(i',v)$
+for every $v$ of layer $i$. This proves the first inequality. The second
+follows from $x_i\ge1$. For $\delta_q^*$, order the slices decreasingly; as
+$P_q\ge x_0$,
+\[
+  \delta_q^*\ge x_0-R+\sum_i\mathrm{pc}(i)\,x_i=\sum_{i\ge1}(\mathrm{pc}(i)-1)\,x_i
+  \ge\sum_{i=1}^{b_q-1}(\mathrm{pc}(i)-1)=E(b_q)-b_q+1 .\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Sharp degree bound]\label{lem:u-degree2}
+Let $P$ be a finite set of $p\ge2$ points, $d=\lceil\log_2p\rceil$ and $a=2d+1$.
+If $z\in P$ has degree $g$ in $G[P]$, then
+\[
+  \Delta^*(P)\ge\tfrac12g\log_2(g/a)-1.21g-0.21a,
+  \qquad\text{hence}\qquad
+  g\le64a+\frac{8\Delta^*(P)}{\log_2(2+\Delta^*(P)/a)} .
+\]
+\end{lemma}
+\begin{proof}
+Use the notation of the proof of Lemma~\ref{lem:u-degree}. Let $b_i$ be the
+number of slices of $A_{i-1}$ along $c_i$, and let $n_i=|A_i|$. The line through
+$z$ in direction $c_i$ has at most $b_i$ points, so $g\le\sum_i(b_i-1)$; also
+$\sum_i\delta_i^*\le\Delta^*(P)$. Call step $i$ a drop if
+$\lceil\log_2n_i\rceil<\lceil\log_2n_{i-1}\rceil$. There are at most $d$ drops.
+The other steps form at most $d+1$ runs of consecutive steps along which
+$\lceil\log_2n_i\rceil=m+1$ is constant. On such a run write $n_i=2^m+r_i$, with
+$1\le r_i\le2^m$.
+
+In a step of a run, the projection of $A_{i-1}$ along $c_i$ has at least $n_i$
+points, so \eqref{eq:u-F2} gives
+\[
+  \delta_i^*\ge n_i-n_{i-1}+E(n_{i-1})-E(n_i)-\sum_sE(y_{i,s})
+  =E(r_{i-1})-E(r_i)-\sum_sE(y_{i,s}),
+\]
+where the $y_{i,s}$ are the sizes of the other $b_i-1$ slices. Along a run from $r$
+to $r'$ that cuts off $N$ slices in total, the sum telescopes. Lemma~\ref{lem:u-stack},
+applied to $r'$ and the sizes cut off, which add up to $r$, gives
+$\sum\delta_i^*\ge E(r)-E(r')-\sum E(y_{i,s})\ge E(N+1)$. A drop has
+$\delta_i^*\ge E(b_i)-b_i+1$, also by Lemma~\ref{lem:u-stack}.
+
+So there are at most $a$ groups (runs and drops), with counts $m_G$ ($N$ for a run,
+$b_i-1$ for a drop), such that $g'=\sum_Gm_G\ge g$ and
+$\Delta^*(P)\ge\sum_G(E(m_G+1)-m_G)$. By \eqref{eq:u-F3},
+$E(m+1)-m\ge\frac12m\log_2m-1.21m-0.21$. Since $x\log_2x$ is convex,
+\[
+  \Delta^*(P)\ge\psi(g')-0.21a,\qquad\psi(x)=\tfrac12x\log_2(x/a)-1.21x .
+\]
+If $g<2a$, the claimed lower bound is negative. Otherwise $\psi$ increases on
+$[2a,\infty)$, so $\psi(g')\ge\psi(g)$.
+
+For the upper bound on $g$, let $g\ge64a$. Then $\log_2(g/a)\ge6$ and
+$0.21a\le0.0033g$, so $\Delta^*(P)\ge\frac14g\log_2(g/a)$. With $u=g/a\ge64$ and
+$v=4\Delta^*(P)/a\ge384$ this says $u\log_2u\le v$. If $u>w=2v/\log_2v$, then
+$u\log_2u>w\log_2w=(2v/\log_2v)(1+\log_2v-\log_2\log_2v)\ge v$, because
+$x+2\ge2\log_2x$ for $x>0$. Hence $g\le8\Delta^*(P)/\log_2(4\Delta^*(P)/a)$. Finally
+$\log_2(4x)\ge\log_2(2+x)$ for $x=\Delta^*(P)/a\ge96$.
+\end{proof}
+
+\begin{proposition}[Heavy paths]\label{prop:u-heavy}
+For all $K$ and $S$ with $R\ge2$, with $d$ and $a$ as in
+Theorem~\ref{thm:largedef} and $h(x)=x/\log_2(2+x/a)$,
+\[
+  X(S)\le Rd(128d+65)+8R\sum_{j=0}^{d-1}h\bigl(2^{-j}\Delta^*(S)\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Let $T\subseteq S$ with $|T|\ge2$. Slice it along some $q$ with at least two
+slices, let $T'$ be a largest slice, and put $y=|T|-|T'|$. In \eqref{eq:u-rec},
+$\bd_{G[P]}T'\subseteq P\setminus T'$ has at most $y$ points. For every other slice,
+$|\bd_{G[P]}Q_s|\le a_s\max\deg G[P]$. Since $|P|\le|T|\le R$,
+Lemma~\ref{lem:u-degree2} and (ii) give $\max\deg G[P]\le G(\Delta^*(T))$ with
+$G(x)=64a+8h(x)$; here $h$ increases in $x$ and in $a$. Hence
+\[
+  X(T)\le X(T')+\sum_{Q_s\ne T'}X(Q_s)+y\bigl(1+G(\Delta^*(T))\bigr).
+\]
+Start from a root $\rho$, the first being $S$. Apply this to $\rho$, then to its
+largest slice, and so on until one point is left. This is the heavy path of
+$\rho$, and every slice not followed becomes a new root. Along the path the values
+of $y$ add up to $|\rho|-1$. Moreover $\Delta^*$ does not increase along the path,
+by the decomposition of $\Delta^*$ and $\Delta^*\ge0$. Hence
+\[
+  X(S)\le\sum_\rho(|\rho|-1)\bigl(1+G(\Delta^*(\rho))\bigr).
+\]
+A new root has at most half the points of the node it is cut from. So the roots
+of generation $j$ are disjoint sets of at most $R/2^j$ points, and only
+$j\le d-1$ contributes. Their starred deficits add up to at most $\Delta^*(S)$.
+The terms $1+64a$ contribute at most $dR(1+64a)=Rd(128d+65)$.
+
+For the terms $8h$, note that $h$ is concave with $h(0)=0$. Writing $x=D/a$, the
+sign of the second derivative of $x/\ln(2+x)$ is that of $2x-(4+x)\ln(2+x)<0$.
+Within generation $j$, take the weights $|\rho|$, with $W=\sum|\rho|\le R$. By
+Jensen's inequality and $\sum|\rho|\Delta^*(\rho)\le R2^{-j}\Delta^*(S)$,
+\[
+  \sum|\rho|\,h(\Delta^*(\rho))\le W\,h\bigl(R2^{-j}\Delta^*(S)/W\bigr)
+  \le R\,h\bigl(2^{-j}\Delta^*(S)\bigr),
+\]
+because $w\,h(c/w)$ increases with $w$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:largedef}]
+Write $E=\Delta^*(S)\ge16a$. In Proposition~\ref{prop:u-heavy}, the terms with
+$2^j\le\sqrt{E/a}$ have $\log_2(2+E/(2^ja))\ge\frac12\log_2(E/a)$, and they sum to
+at most $4E/\log_2(E/a)$. The other terms have $E/2^j<\sqrt{aE}$ and
+$h(x)\le x$. They sum to less than $2\sqrt{aE}\le2E/\log_2(E/a)$, because
+$x\ge(\log_2x)^2$ for $x\ge16$. This proves the first bound.
+
+For the second bound, note that $\Delta=\Delta^*$ in this range.
+\begin{itemize}
+\item If $\Delta\le R/d$, use Theorem~\ref{thm:logfree} and
+ $12\Delta^2\le12R\Delta/d$.
+\item If $\Delta>R/d$ and $d\le17$, then (i) gives
+ $X(S)\le R^2<dR\Delta\le289R\Delta/d$.
+\item Let $\Delta>R/d$ and $d\ge18$. Then $R>2^{d-1}\ge d^4$, so
+ $\Delta>d^3\ge16a$, and $\log_2(\Delta/a)>d-1-\log_2(d(2d+1))\ge d/3$. The first
+ bound gives $X(S)\le132Rd^2+144R\Delta/d$. Moreover
+ $Rd^2<(R\Delta/d)\,d^4/R\le0.81R\Delta/d$, since $d^4\le0.81\cdot2^{d-1}$ for
+ $d\ge18$.\qedhere
+\end{itemize}
 \end{proof}
 
 For $R\le3\cdot2^{K-1}$, Theorem~\ref{thm:uniform} follows from
@@ -618,9 +779,17 @@ definition of $\mu^*$ at defect $0$ gives
 Here $C_{\max}(K,R)\le R-1$ by Theorem~\ref{thm:cmax}, and
 $\operatorname{cube}(K,R)\le\min(KR,E(R))\le R\min(K,\frac12\log_2R)$ by
 \eqref{eq:u-F3}. Finally $2(R-1)^2\ge R^2$ for $R\ge4$.
+
+(d) A set $S$ with $D(S)=D'$ has $\Delta(S)=\Delta'$. As $(24\log_2x+42)/x$
+decreases and $\Delta'\ge d^2$, Theorem~\ref{thm:largedef} gives
+$X(S)\le R\Delta'(48\log_2d+42)/d^2+289R\Delta'/d\le334R\Delta'/d$, since
+$48\log_2d+42\le45d$ for $d\ge1$. Finally use $C_{\max}(K,R)\ge0$.
 \end{proof}
 
 The main steps of the hand proofs were also tested on exhaustive small families and on
-random sets (\texttt{src/uniform\_slope.cpp}) without a failure.
+random sets (\texttt{src/uniform\_slope.cpp}) without a failure; for
+Theorem~\ref{thm:largedef} this covers the inequalities of the runs and drops in the
+proof of Lemma~\ref{lem:u-degree2}, both bounds of that lemma, the heavy-slice step in
+the proof of Proposition~\ref{prop:u-heavy}, and both bounds of the theorem.
 Theorem~\ref{thm:logfree-all} was not tested separately. The tests are not used in the
 proofs.

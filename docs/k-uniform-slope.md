@@ -23,7 +23,10 @@ COROLLARY 3 (slope mu*(K, R) of Paper 2).
 SHARPENED: `paper2/sections/06a-uniform-slope.tex` also proves C_max(K, R) < R
 for all K, R >= 1 (Lean: `RigidCollisionTight.lean`) and mu\*(K, R) <= 21300 R
 for all K and R (by hand), so the logarithm in (b) is gone.
-`src/rigid_recursion.cpp` has numerical checks.
+`src/rigid_recursion.cpp` has numerical checks. Section 6 below proves the
+conjectured order R / log2 R for R <= 3 \* 2^(K-1) at every deficit Delta >=
+ceil(log2 R)^2 (paper: Theorem `thm:largedef`, Corollary
+`cor:uniform-slope`(d)).
 
 This replaces the K-dependent constant of `all-k-telescoping.md`. It uses that
 file's Lemmas 1 and 2 and inputs (I1)-(I4), but not Propositions R, L, S,
@@ -273,6 +276,70 @@ X <= mu Delta for all such sets then mu*(K, R) <= ceil(mu), as C_max >= 0.
     D_max <= min(K R, f(R)) <= R min(K, log2(R)/2). []
 ```
 
+## 6. Large deficits: the order R / log2 R
+
+Hand proof; paper2 `06a-uniform-slope.tex` has the same text with details. pc(i)
+= number of ones of i, so f(m) = sum\_{i<m} pc(i).
+
+```text
+LEMMA 11 (stacking). For x_0 >= x_1 >= ... >= x_N >= 1,
+  f(sum x_i) >= sum f(x_i) + sum_i pc(i) x_i >= sum f(x_i) + f(N + 1).
+So delta*_q >= f(b_q) - b_q + 1.
+Proof. Layer i (index i in binary in extra coordinates) holds the first x_i
+points of the binary order. Layer i is matched to the pc(i) layers i' < i that
+clear one bit of i, by x_i edges (initial segments are nested). For delta*:
+P_q >= x_0, so delta*_q >= sum_{i>=1} (pc(i) - 1) x_i >= f(b) - b + 1. []
+
+LEMMA 12 (sharp degree). p = |P| >= 2, d = ceil(log2 p), a = 2d + 1, z of
+degree g in G[P]. Then
+  D*(P) >= (g/2) log2(g/a) - 1.21 g - 0.21 a,
+  g <= 64 a + 8 D*(P) / log2(2 + D*(P)/a).
+Proof. Slice as in Lemma 4; b_i slices at step i, n_i = |A_i|, g <= sum(b_i-1).
+A step is a drop if ceil(log2 n) falls: at most d drops, so at most d + 1 runs
+of steps inside one scale n = 2^m + r, 1 <= r <= 2^m. In a run, P' >= n_i and
+(F2) give delta*_i >= f(r_{i-1}) - f(r_i) - sum_s f(y_{i,s}); the sum over the
+run telescopes, and Lemma 11 (parts r_end and the N pieces cut off) gives
+>= f(N + 1). A drop has delta*_i >= f(b_i) - b_i + 1 (Lemma 11). So at most a
+groups with counts m_G, sum >= g, and D* >= sum (f(m_G + 1) - m_G); use (F3)
+and convexity of x log x. For g >= 64 a: D* >= (g/4) log2(g/a), then invert
+u log2 u <= v as u <= 2v / log2 v. []
+
+PROPOSITION 13 (heavy paths). All K, S, R >= 2, h(x) = x / log2(2 + x/a):
+  X(S) <= R d (128 d + 65) + 8 R sum_{j=0}^{d-1} h(D*(S) / 2^j).
+Proof. Slice T along any q with >= 2 slices, T' a largest slice,
+y = |T| - |T'|. The boundary of T' in G[P] has <= y points, any other slice
+Q_s has <= a_s maxdeg G[P]; Lemma 12 and (C) bound maxdeg by
+64 a + 8 h(D*(T)). Follow the largest slice (heavy path) to one point; the
+other slices start new paths (roots). Along a path y sums to |root| - 1 and D*
+does not grow. Roots of generation j are disjoint, have <= R/2^j points, and
+their D* sum to <= D*(S). h is concave (sign of h'' = sign of
+2x - (4 + x) ln(2 + x) < 0, x = D/a), so Jensen with weights |root| gives
+<= R h(D*(S)/2^j) per generation. []
+
+THEOREM 14. If D* = D*(S) >= 16 a:
+  X(S) <= R d (128 d + 65) + 48 R D* / log2(D*/a).
+If R <= 3 * 2^(K-1) and Delta >= 1:
+  X(S) <= R (24 log2 Delta + 42) + 289 R Delta / d.
+Proof. Split the sum of Proposition 13 at 2^j = sqrt(D*/a): 4 D*/log2(D*/a)
+plus 2 sqrt(a D*) <= 2 D*/log2(D*/a). Second bound: Delta = D* here. If
+Delta <= R/d use Theorem 2. If Delta > R/d and d <= 17, X <= R^2 < d R Delta.
+If d >= 18 then R > 2^(d-1) >= d^4, Delta > d^3 >= 16 a,
+log2(Delta/a) >= d/3, and R d^2 <= 0.81 R Delta / d. []
+
+COROLLARY 15. For 2 <= R <= 3 * 2^(K-1): every defect D' with
+Delta' = Dmax - D' >= d^2 has collision count <= C_max + 334 R Delta' / d.
+(48 log2 d + 42 <= 45 d.) Here mu* >= R / log2 R (R >= 4), so the order
+R / log2 R holds at all deficits Delta' >= ceil(log2 R)^2.
+```
+
+**Open: small deficits.** The order of mu\* for R <= 3 \* 2^(K-1) is decided by
+Delta < ceil(log2 R)^2. There one needs C_max + O(R Delta / log R), so C_max =
+Xi(K, R) (of order R) must be kept. Xi changes by 1 + bl(R) - 2 pc(R) or K - 1 -
+2 pc(R - 2^K) per step, at most log2 R (checked up to K = 20), so adding one
+point to an extremal set gives no counterexample. The natural target is a
+stability bound X(S) <= Xi(K, R) + Delta polylog(R). The proof of X <= Xi uses
+zero-deficit structure (at most three slices), so it does not extend directly.
+
 ## Numerical checks
 
 `uniform_slope` found no failures on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3
@@ -284,6 +351,12 @@ Section 4 has its own modes, also without failures:
   thinned boxes, two boxes, spikes in several directions). Lemma 7 was checked
   on the sets and their projections, 14,799 times with a >= 10^k (k = 2, 3),
   Lemma 9 for k = 2, ..., 7, and Proposition 10 on 48,519 slices.
+- Section 6 (U9-U12 in every `box` and `rand` run, and `stack 40`): the run and
+  drop inequalities in the proof of Lemma 12, both bounds of Lemma 12, the
+  heavy-slice step of Proposition 13, and both bounds of Theorem 14. No failures
+  on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3, 4x2x2 and 20,000 random sets with
+  K <= 20; `stack 40` checks Lemma 11 on 215,307 partitions. With all constants
+  set to 1, X / (R d + R D\* / log2(2 + D\*/d)) was at most 0.85.
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 
@@ -303,7 +376,8 @@ term, not a small slip in a constant.
   which is needed only for deficits below log2 R.
 - **Logarithm.** Removed for all R in Paper 2 (see the note at the top).
 - **Still open.** The sharper candidate O(R / min(K, log2 R)). By Corollary 3(c)
-  it would be best possible up to a constant factor.
+  it would be best possible up to a constant factor. For R <= 3 \* 2^(K-1) it
+  holds at all deficits >= ceil(log2 R)^2 (section 6); small deficits remain.
 - **C_max.** C_max(K, R) < R for all K and R (`collisionMax_top_lt`), and at
   most the face of the largest closed box <= R. For R <= 3 \* 2^(K-1), 2R/3 is
   better.

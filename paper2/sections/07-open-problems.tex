@@ -5,7 +5,7 @@ The results above leave four active problems. They are not peripheral
 directions: each asks for a specific strengthening of the proved theory, and
 each has a concrete formal or computational starting point.
 
-\begin{problem}[Sharp dimension-uniform slope stability]
+\begin{problem}[Sharp dimension-uniform slope stability]\label{prob:p2-uniform-slope}
 Corollary~\ref{cor:uniform-slope} proves
 \[
   \frac{R}{2\min(K,\frac12\log_2R)}\le\mu^*(K,R)\le21300R
@@ -17,7 +17,16 @@ with $54R$ in place of $21300R$ for $R\le3\cdot2^{K-1}$. Three questions remain.
 \[
   \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right)
 \]
-with a constant independent of $K$.
+with a constant independent of $K$. For $R\le3\cdot2^{K-1}$ the slope condition
+already holds with a coefficient $334R/\lceil\log_2R\rceil$ at every deficit
+$\Delta\ge\lceil\log_2R\rceil^2$ (Corollary~\ref{cor:uniform-slope}(d)). What remains
+there is a stability statement for small deficits: is the maximum collision count at
+deficit $\Delta<\lceil\log_2R\rceil^2$ at most $C_{\max}(K,R)+O(R\Delta/\log R)$? An
+upper bound on $X$ alone cannot give this, since $C_{\max}(K,R)$ can be of order $R$. In
+this range $C_{\max}(K,R)=\Xi(K,R)$ (Section~\ref{sec:p2-fracture}), and from $R$
+to $R+1$ the value of $\Xi$ changes by $1+\operatorname{bl}(R)-2\operatorname{pc}(R)$ or
+$K-1-2\operatorname{pc}(R-2^K)$, at most $\log_2R$ in absolute value. So adding one point to an extremal
+set does not give a counterexample.
 
 \emph{(ii)} Find $C_{\max}(K,R)$ for $R>3\cdot2^{K-1}$. Theorem~\ref{thm:cmax} gives
 $C_{\max}(K,R)\le\tau_K(R)<R$, and we do not know

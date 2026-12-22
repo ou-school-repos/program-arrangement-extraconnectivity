@@ -16,7 +16,22 @@
 //   (U6) D*(P) <= D*(S), Delta(P) <= Delta(S) for the projections P;
 //   (U7) X <= 37 CL(R) + 12 D*^2, and X <= R^2;
 //   (U8) 3 X <= 2 R if D* = 0, else X <= R (24 log2 D* + 42) + 12 D*^2;
-// and reports the largest X / (CL(R) + Delta^2).
+//   (U9) for each z, slicing along the directions of its long lines: every
+//        run of steps inside one dyadic scale has sum delta* >= f(N + 1) (N
+//        pieces cut off), every drop step has delta* >= f(b) - b + 1, and the
+//        sum of all delta* is <= D*;
+//   (U10) every degree g in G[S] satisfies
+//        D* >= (g/2) log2(g/(2d+1)) - 1.21 g - 0.21 (2d+1) and
+//        g <= 64 (2d+1) + 8 D* / log2(2 + D*/(2d+1)), d = ceil(log2 R);
+//   (U11) X(S) <= sum_s X(Q_s) + y (1 + maxdeg G[P]) for every q, with y = R
+//        minus the largest slice;
+//   (U12) X <= R d (128 d + 65) + 48 R D* / log2(D*/(2d+1)) if D* >=
+//        16 (2d+1), and X <= R (24 log2 Delta + 42) + 289 R Delta / d if
+//        R <= 3*2^(K-1) and Delta >= 1;
+// and reports the largest X / (CL(R) + Delta^2), and the largest
+// X / (R d + R D* / log2(2 + D*/d)) (heavy-path shape with constants 1).
+// Mode "stack N": f(sum x) >= sum f(x_i) + sum_i popcount(i) x_i for every
+// partition x_0 >= x_1 >= ... of every n <= N.
 // Mode "cut N" (arithmetic inside Lemma 7), "sec4 K n seed" (random sets with
 // R > 2^K, K >= 3: anisotropic boxes, slabs, spikes, two boxes); see check4.
 #include <algorithm>
@@ -70,8 +85,8 @@ static int clog(ll a) {
         ++d;
     return d;
 }
-static ll fails[9], nsets, nstuck;
-static double worst = 0;
+static ll fails[13], nsets, nstuck;
+static double worst = 0, worstH = 0;
 static ll worstR = 0, worstD = 0;
 static Pt drop(const Pt &v, int c) {
     Pt w = v;
@@ -87,6 +102,91 @@ static ll usum(const std::set<Pt> &S, int K) {
         U += static_cast<ll>(p.size());
     }
     return U;
+}
+// X(S) = sum over w outside S of (directions with a neighbor in S) - 1.
+static ll xof(const std::set<Pt> &S, int K) {
+    std::vector<std::set<Pt>> line(K);
+    std::vector<std::set<int>> val(K);
+    for (int c = 0; c < K; ++c)
+        for (const Pt &v : S) {
+            line[c].insert(drop(v, c));
+            val[c].insert(v[c]);
+        }
+    std::map<Pt, int> cnt;
+    for (int c = 0; c < K; ++c)
+        for (const Pt &r : line[c])
+            for (int y : val[c]) { // only used values can give two directions
+                Pt w(r);
+                w.insert(w.begin() + c, y);
+                if (!S.count(w))
+                    ++cnt[w];
+            }
+    const ll X = std::accumulate(
+        cnt.begin(), cnt.end(), 0LL,
+        [](ll acc, const auto &kv) { return acc + kv.second - 1; });
+    return X;
+}
+static std::set<Pt> project(const std::set<Pt> &S, int c) {
+    std::set<Pt> P;
+    std::transform(S.begin(), S.end(), std::inserter(P, P.end()),
+                   [c](const Pt &v) { return drop(v, c); });
+    return P;
+}
+static ll degree(const std::set<Pt> &S, int K, const Pt &z) {
+    ll g = 0;
+    for (const Pt &v : S) {
+        int diff = 0;
+        for (int c = 0; c < K && diff < 2; ++c)
+            diff += v[c] != z[c];
+        g += diff == 1;
+    }
+    return g;
+}
+static ll maxdeg(const std::set<Pt> &S, int K) {
+    return std::accumulate(S.begin(), S.end(), 0LL, [&](ll acc, const Pt &z) {
+        return std::max(acc, degree(S, K, z));
+    });
+}
+// (U9) for the point z of S; returns the number of failed inequalities.
+static ll chain(const std::set<Pt> &S, int K, const Pt &z, ll Ds) {
+    ll bad = 0, total = 0, runDelta = 0, runN = 0;
+    std::set<Pt> A = S;
+    for (int c = 0; c < K; ++c) {
+        int len = 0;
+        for (const Pt &v : S) {
+            int diff = 0;
+            for (int j = 0; j < K; ++j)
+                diff += j != c && v[j] != z[j];
+            len += diff == 0;
+        }
+        if (len < 2)
+            continue;
+        std::map<int, ll> sz;
+        for (const Pt &v : A)
+            ++sz[v[c]];
+        const ll n0 = static_cast<ll>(A.size()), b = static_cast<ll>(sz.size());
+        const ll ds = std::accumulate(
+            sz.begin(), sz.end(),
+            static_cast<ll>(project(A, c).size()) - n0 + f[n0],
+            [](ll acc, const auto &kv) { return acc - f[kv.second]; });
+        total += ds;
+        std::set<Pt> B;
+        std::copy_if(A.begin(), A.end(), std::inserter(B, B.end()),
+                     [&](const Pt &v) { return v[c] == z[c]; });
+        const ll n1 = static_cast<ll>(B.size());
+        if (clog(n1) < clog(n0)) { // drop step closes the current run
+            bad += runDelta < f[runN + 1];
+            runDelta = runN = 0;
+            bad += ds < f[b] - b + 1;
+        } else {
+            runDelta += ds;
+            runN += b - 1;
+        }
+        A.swap(B);
+    }
+    bad += runDelta < f[runN + 1];
+    bad += total > Ds;
+    return bad;
 }
 static void check(const std::set<Pt> &S, int K) {
     const ll R = static_cast<ll>(S.size());
@@ -175,6 +275,46 @@ static void check(const std::set<Pt> &S, int K) {
                     ? 3 * X > 2 * R
                     : static_cast<double>(X) >
                           r * (24 * std::log2(es) + 42) + 12 * es * es + eps;
+    // (U9), (U10)
+    const int d = clog(R);
+    const double a = 2.0 * d + 1, dsd = static_cast<double>(Ds);
+    for (const Pt &v : S) {
+        fails[9] += chain(S, K, v, Ds);
+        const double g = static_cast<double>(degree(S, K, v));
+        if (g > 0)
+            fails[10] +=
+                dsd < 0.5 * g * std::log2(g / a) - 1.21 * g - 0.21 * a - eps;
+        fails[10] += g > 64 * a + 8 * dsd / std::log2(2 + dsd / a) + eps;
+    }
+    // (U11)
+    for (int q = 0; q < K && K >= 2; ++q) {
+        if (sl[q].size() < 2)
+            continue;
+        std::map<int, std::set<Pt>> Q;
+        for (const Pt &v : S)
+            Q[v[q]].insert(v);
+        ll sumX = 0, top = 0;
+        for (const auto &kv : Q) {
+            sumX += xof(kv.second, K);
+            top = std::max(top, static_cast<ll>(kv.second.size()));
+        }
+        fails[11] += X > sumX + (R - top) * (1 + maxdeg(project(S, q), K - 1));
+    }
+    // (U12)
+    if (Ds >= 16 * (2 * d + 1))
+        fails[12] +=
+            static_cast<double>(X) >
+            r * d * (128.0 * d + 65) + 48 * r * dsd / std::log2(dsd / a) + eps;
+    if (R <= 3 * (1LL << (K - 1)) && D >= 1)
+        fails[12] += static_cast<double>(X) >
+                     r * (24 * std::log2(static_cast<double>(D)) + 42) +
+                         289.0 * r * static_cast<double>(D) / d + eps;
+    if (Ds >= 1) {
+        const double h =
+            static_cast<double>(X) /
+            (r * d + r * dsd / std::log2(2 + dsd / std::max(1, d)));
+        worstH = std::max(worstH, h);
+    }
     const double ratio =
         static_cast<double>(X) / static_cast<double>(cl + D * D);
     if (ratio > worst) {
@@ -388,6 +528,36 @@ int main(int argc, char **argv) {
         printf("arith N=%d: %lld failures\n", N, bad);
         return bad != 0;
     }
+    if (mode == "stack") { // all partitions of n <= N, parts decreasing
+        const int N = argc > 2 ? atoi(argv[2]) : 40;
+        build(1, N);
+        ll bad = 0, cases = 0;
+        std::vector<int> x;
+        // rec(rest, cap): extend x by parts <= cap summing to rest
+        auto rec = [&](auto &&self, int rest, int cap) -> void {
+            if (rest == 0) {
+                ll lhs = 0, n = 0;
+                for (size_t i = 0; i < x.size(); ++i) {
+                    lhs +=
+                        f[x[i]] + __builtin_popcount(static_cast<unsigned>(i)) *
+                                      static_cast<ll>(x[i]);
+                    n += x[i];
+                }
+                ++cases;
+                bad += f[n] < lhs;
+                return;
+            }
+            for (int p = std::min(rest, cap); p >= 1; --p) {
+                x.push_back(p);
+                self(self, rest - p, p);
+                x.pop_back();
+            }
+        };
+        for (int n = 1; n <= N; ++n)
+            rec(rec, n, n);
+        printf("stack N=%d: %lld partitions, %lld failures\n", N, cases, bad);
+        return bad != 0;
+    }
     if (mode == "cut")
         return cut(argc > 2 ? atoi(argv[2]) : 2000000);
     if (mode == "sec4") {
@@ -492,8 +662,11 @@ int main(int argc, char **argv) {
     }
     printf("sets %lld (stuck %lld): failures U1 %lld U2 %lld U3 %lld U4 %lld "
            "U5 %lld U6 %lld "
-           "U7 %lld U8 %lld; max X/(CL+Delta^2) = %.4f (R=%lld, Delta=%lld)\n",
+           "U7 %lld U8 %lld U9 %lld U10 %lld U11 %lld U12 %lld; max "
+           "X/(CL+Delta^2) = %.4f (R=%lld, Delta=%lld); max heavy-shape ratio "
+           "%.4f\n",
            nsets, nstuck, fails[1], fails[2], fails[3], fails[4], fails[5],
-           fails[6], fails[7], fails[8], worst, worstR, worstD);
+           fails[6], fails[7], fails[8], fails[9], fails[10], fails[11],
+           fails[12], worst, worstR, worstD, worstH);
     return 0;
 }
