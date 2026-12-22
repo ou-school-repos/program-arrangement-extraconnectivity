@@ -6,6 +6,9 @@ open Finset Classical
 
 noncomputable section
 
+/-- The defect of the empty set is `0`. This is a local restatement of
+`defect_empty` from `FractureGap`, which this file does not import; the prime
+distinguishes the two. -/
 lemma defect_empty' {n k : ℕ} :
     Claims.PaperLevel.defect (∅ : Finset (ArrVertex n k)) = 0 := by
   unfold Claims.PaperLevel.defect
