@@ -45,6 +45,7 @@ import Arrangement.KUniformSlope
 import Arrangement.KUniformTheorem6
 import Arrangement.KUniformTree
 import Arrangement.KUniformSection4
+import Arrangement.KUniformSection4Gain
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1884,6 +1885,19 @@ theorem uniform_collision_bound_le_two_pow {n K : ℕ} (hK : 1 ≤ K)
       16920 * (S.card * Nat.clog 2 S.card +
         (sum_unique_roots S - sigma K S.card) ^ 2) :=
   Arrangement.uniform_collision_bound_le_two_pow hK S hband2
+
+/-- **Lemma 1 (gain)** for the true projection sum `σ`: adding an optimal
+`a'`-set increases `σ_d` by at least `σ_d(a')/d`. -/
+theorem sigma_gain {d a a' : ℕ} (hd : 1 ≤ d) (ha' : 1 ≤ a') (ha : a' ≤ a) :
+    sigma d a' + d * sigma d (a + a') ≤ d * (sigma d a + sigma d a') :=
+  Arrangement.sigma_gain hd ha' ha
+
+/-- **Loomis--Whitney** for arrangement sets. -/
+theorem loomis_whitney_arr {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n K)) (hS : S.Nonempty) :
+    (K : ℝ) * (S.card : ℝ) ^ (((K : ℝ) - 1) / (K : ℝ)) ≤
+      (sum_unique_roots S : ℝ) :=
+  Arrangement.loomis_whitney_arr hK S hS
 
 /-- **`K = 2` base of Corollary 3(b).**  `μ*(2,R) ≤ 21300 R`. -/
 theorem slopeThreshold_two_le_21300 {R : ℕ} (hR : 1 ≤ R) :
