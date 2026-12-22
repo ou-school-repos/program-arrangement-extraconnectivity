@@ -3,9 +3,8 @@
 Math is fenced as text so the formatter cannot change signs. Numerical checks:
 `src/uniform_slope.cpp` (not used in the proof). The proof is by hand; in Lean,
 Theorem 6, Theorem 2, Corollary 3(a), Proposition 10, and the `K = 2` and
-`R <= 2^K` base branches of Theorem 1 are formalized
-(`KUniformTheorem6.lean`, `KUniformTree.lean`, `KUniformSection4.lean`,
-`KUniformSection4Large.lean`).
+`R <= 2^K` base branches of Theorem 1 are formalized (`KUniformTheorem6.lean`,
+`KUniformTree.lean`, `KUniformSection4.lean`, `KUniformSection4Large.lean`).
 
 ```text
 THEOREM 1. For every K >= 1, n, and S in A(n, K) with |S| = R >= 1,
@@ -485,12 +484,12 @@ Section 4 has its own modes, also without failures:
 - Window 1 <= Delta < K log2 K above the ternary range: `window K 200 400 K`
   (local search from cube-order boxes) gave max (X - X0) K / (R Delta) of 1.15,
   1.18, 1.05 for K = 3, 4, 5, where X0 is the largest X found at Delta = 0. For
-  K = 6 it reached no set in the window. Exact C_max from `cmax_exact table` (K
+  K = 6 it reached no set in the window. Exact C*max from `cmax_exact table` (K
   = 3, R <= 85; K = 4, R <= 64; K = 5, R <= 51): C_max K / R <= 1.27. So at
   these sizes C_max(K, R) is itself of order R / K. In the ternary range the
   same table gives max C_max / R = 0.45 (K = 4) and 0.48 (K = 5), so C_max K / R
   grows with K there. Optimal sets above the ternary range are a closed box I
-  plus a shell x <= I / s with sigma_K(I + x) = sigma_K(I) + sigma_(K-1)(x), and
+  plus a shell x <= I / s with sigma_K(I + x) = sigma_K(I) + sigma*(K-1)(x), and
   the shell can carry C_max(K - 1, x). This suggests C_max(K, R) of order R for
   large K. Then the window needs a genuine stability theorem, X - C_max <= C R
   Delta / K, the analogue of Theorem 20 for the box-plus-shell structure.
@@ -534,6 +533,6 @@ term, not a small slip in a constant.
   Loomis--Whitney for arrangements, Lemma 1 (gain) for the true `sigma`,
   ordinary-deficit compression, Lemma 2 (true-deficit merging), Lemma 7
   (including the cutting claim), Lemma 8 (true-deficit slice count), Lemma 9
-  (long lines), and Proposition 10 (large slice boundary). The remaining
-  `R > 2^K` induction assembly and the final `mu*(K,R) <= 21300 R` bound remain
-  by hand.
+  (long lines), Proposition 10 (large slice boundary), the `R > 2^K` induction
+  assembly of Theorem 1 (`KUniformSection4Assembly.lean`), `thm:logfree-all`,
+  and the final `mu*(K,R) <= 21300 R` bound (`KUniformSection4LogFreeAll.lean`).
