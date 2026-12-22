@@ -111,3 +111,51 @@ of `Q`. The C++ `rootedLayer` routine minimizes these expressions over the layer
 counts; those count inequalities and their Lean lower-bound theorem are not
 present yet. Until that theorem exists, the five rows are not proved by the
 current Lean pair-boundary lemmas alone.
+
+## Inside-root layer bound
+
+The inside-root inequality used by the rooted estimate has a direct proof from
+the existing shadow lemmas. Let `u ∈ Q ⊆ A(9,4)`, and put
+
+```text
+r  = |nbrs(u) ∩ Q|
+t2 = |Q ∩ L2(u)|
+t3 = |Q ∩ L3(u)|,
+```
+
+where `Li(u) = {z : dd(u,z)=i}`. Then
+
+```text
+|edgeBoundary(Q)| >= (20-r)
+  + max(0, BMin(4,5,r)-t2)
+  + max(0, 10*t2-choose(t2,2)-t3).
+```
+
+**Layer 1.** The vertex `u` has `4·5=20` neighbors. Exactly `r` of them are in
+`Q`; each of the other `20-r` is outside `Q` and adjacent to `u ∈ Q`, hence lies
+in `edgeBoundary(Q) ∩ L1(u)`.
+
+**Layer 2.** Each neighbor of `u` in `Q` is obtained by changing one coordinate
+to a symbol unused by `u`. These neighbors correspond bijectively to a set `D`
+of `r` cells in `RootedLayerGraph`. Its second-layer shadow `U2(u,D)` lies in
+`L2(u)`, and `BMin_le_shadow` gives `BMin(4,5,r) ≤ |U2(u,D)|`. At most `t2`
+points of this shadow lie in `Q`. Every point of `U2(u,D) \ Q` is adjacent to a
+point of `Q`, so
+
+```text
+|edgeBoundary(Q) ∩ L2(u)| >= max(0, BMin(4,5,r)-t2).
+```
+
+**Layer 3.** Apply `boundary_layer3_ge` with root `u` and `Y = Q ∩ L2(u)`. Its
+shadow has at least `10*t2-choose(t2,2)` points in `L3(u)`. At most `t3` of them
+lie in `Q`; every other shadow point is an external boundary point. Therefore
+
+```text
+|edgeBoundary(Q) ∩ L3(u)| >= max(0, 10*t2-choose(t2,2)-t3).
+```
+
+The three counted sets lie in distinct Hamming-distance layers, so their
+cardinalities add. This proves the displayed bound. It supplies the inside-root
+part of the large-slice estimate; the separate implication `t3 ≤ 1` under the
+assumed global boundary cap and the final five-state assembly are still required
+to close the five cases.
