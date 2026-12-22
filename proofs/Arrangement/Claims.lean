@@ -41,6 +41,7 @@ import Arrangement.K2TelescopeGlue
 import Arrangement.K3TheoremH
 import Arrangement.AllKRigidBound
 import Arrangement.KUniformDeficit
+import Arrangement.KUniformSlope
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1739,6 +1740,44 @@ theorem activeSlices_card_le_starDeltaLast {n K : ℕ}
     (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
     (Arrangement.activeSlices S).card ≤ 3 + 4 * Arrangement.starDeltaLast S :=
   Arrangement.activeSlices_card_le_starDeltaLast S hS
+
+/-- Rotation invariance of the starred deficit. -/
+theorem starDefect_rotToLast {n K : ℕ} (q : Fin (K + 1))
+    (S : Finset (ArrVertex n (K + 1))) :
+    Arrangement.starDefect (Arrangement.rotToLast q S) =
+      Arrangement.starDefect S :=
+  Arrangement.starDefect_rotToLast q S
+
+/-- If a positive slice stays in the same `clog₂` band and is strictly smaller,
+then the starred slice delta is at least one (Lemma 4, non-drop step). -/
+theorem starDeltaLast_ge_one_of_same_clog {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (s : Fin n)
+    (hpos : 0 < (sliceAt S s).card)
+    (hlt : (sliceAt S s).card < S.card)
+    (hclog : Nat.clog 2 (sliceAt S s).card = Nat.clog 2 S.card) :
+    1 ≤ Arrangement.starDeltaLast S :=
+  Arrangement.starDeltaLast_ge_one_of_same_clog S s hpos hlt hclog
+
+/-- The pool part of a slice boundary is bounded by the slice size times the
+maximum degree of the projection pool. -/
+theorem sliceBoundary_inter_pool_card_le {n K : ℕ}
+    (s : Fin n) (Q : Finset (ArrVertex n K)) (P : Finset (ArrVertex n K))
+    (hQ : Q ⊆ P) :
+    (Arrangement.sliceBoundary s Q ∩ P).card ≤
+      Q.card * Arrangement.maxDegree P :=
+  Arrangement.sliceBoundary_inter_pool_card_le s Q P hQ
+
+/-- **Proposition 5, conditional on the pool degree bound.** -/
+theorem sliceBoundary_sum_le_of_maxDegree_le {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card)
+    (hM : Arrangement.maxDegree (Arrangement.projectionPool S) ≤
+      2 * Nat.clog 2 S.card + 6 * Arrangement.starDefect S) :
+    (∑ s : Fin n,
+        (Arrangement.sliceBoundary s (Arrangement.sliceAt S s) ∩
+          Arrangement.projectionPool S).card) ≤
+      S.card + (1 + 2 * Nat.clog 2 S.card + 6 * Arrangement.starDefect S) *
+        Arrangement.starDeltaLast S :=
+  Arrangement.sliceBoundary_sum_le_of_maxDegree_le S hS hM
 
 /-! ### Collisions at maximum defect -/
 
