@@ -1,4 +1,5 @@
 import Arrangement.KUniformDeficit
+import Arrangement.KUniformCompression
 import Arrangement.FractureArith
 
 /-!
@@ -723,30 +724,28 @@ theorem maxDegree_le_clog_starDefect {n K : ℕ} (P : Finset (ArrVertex n K)) :
             omega
           rwa [hrotdeg] at hmain
 
-/-- The pool degree bound in terms of the ambient starred deficit, assuming the
-projection-compression inequality `D*(P) ≤ D*(S)`. -/
+/-- The pool degree bound in terms of the ambient starred deficit. -/
 theorem maxDegree_projectionPool_le_clog {n K : ℕ}
-    (S : Finset (ArrVertex n (K + 1)))
-    (hcomp : starDefect (projectionPool S) ≤ starDefect S) :
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
     maxDegree (projectionPool S) ≤
       2 * Nat.clog 2 S.card + 6 * starDefect S := by
   have hdeg := maxDegree_le_clog_starDefect (projectionPool S)
   have hcard := card_pool_le S
   have hclog := Nat.clog_mono_right 2 hcard
+  have hcomp := starDefect_projectionPool_le S hS
   omega
 
-/-- **Proposition 5.** With the compression inequality as input, the total
-last-coordinate slice boundary satisfies
+/-- **Proposition 5** (unconditional). The total last-coordinate slice
+boundary satisfies
 `L ≤ R + (1 + 2 clog₂ R + 6 D*(S)) δ*`. -/
 theorem sliceBoundary_sum_le {n K : ℕ}
-    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card)
-    (hcomp : starDefect (projectionPool S) ≤ starDefect S) :
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
     (∑ s : Fin n,
         (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) ≤
       S.card + (1 + 2 * Nat.clog 2 S.card + 6 * starDefect S) *
         starDeltaLast S :=
   sliceBoundary_sum_le_of_maxDegree_le S hS
-    (maxDegree_projectionPool_le_clog S hcomp)
+    (maxDegree_projectionPool_le_clog S hS)
 
 
 end

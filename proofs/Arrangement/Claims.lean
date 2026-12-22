@@ -1785,27 +1785,29 @@ theorem maxDegree_le_clog_starDefect {n K : ℕ} (P : Finset (ArrVertex n K)) :
     Arrangement.maxDegree P ≤ 2 * Nat.clog 2 P.card + 6 * Arrangement.starDefect P :=
   Arrangement.maxDegree_le_clog_starDefect P
 
-/-- **Lemma 4 for the projection pool**, assuming `D*(π(S)) ≤ D*(S)`. -/
+/-- **Projection compression**: `D*(π(S)) ≤ D*(S)`. -/
+theorem starDefect_projectionPool_le {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
+    Arrangement.starDefect (Arrangement.projectionPool S) ≤
+      Arrangement.starDefect S :=
+  Arrangement.starDefect_projectionPool_le S hS
+
+/-- **Lemma 4 for the projection pool**. -/
 theorem maxDegree_projectionPool_le_clog {n K : ℕ}
-    (S : Finset (ArrVertex n (K + 1)))
-    (hcomp : Arrangement.starDefect (Arrangement.projectionPool S) ≤
-      Arrangement.starDefect S) :
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
     Arrangement.maxDegree (Arrangement.projectionPool S) ≤
       2 * Nat.clog 2 S.card + 6 * Arrangement.starDefect S :=
-  Arrangement.maxDegree_projectionPool_le_clog S hcomp
+  Arrangement.maxDegree_projectionPool_le_clog S hS
 
-/-- **Proposition 5**, conditional on the compression inequality
-`D*(π(S)) ≤ D*(S)`. -/
+/-- **Proposition 5** (unconditional). -/
 theorem sliceBoundary_sum_le {n K : ℕ}
-    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card)
-    (hcomp : Arrangement.starDefect (Arrangement.projectionPool S) ≤
-      Arrangement.starDefect S) :
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
     (∑ s : Fin n,
         (Arrangement.sliceBoundary s (Arrangement.sliceAt S s) ∩
           Arrangement.projectionPool S).card) ≤
       S.card + (1 + 2 * Nat.clog 2 S.card + 6 * Arrangement.starDefect S) *
         Arrangement.starDeltaLast S :=
-  Arrangement.sliceBoundary_sum_le S hS hcomp
+  Arrangement.sliceBoundary_sum_le S hS
 
 /-! ### Collisions at maximum defect -/
 
