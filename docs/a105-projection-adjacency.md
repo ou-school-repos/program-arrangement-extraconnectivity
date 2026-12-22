@@ -80,3 +80,34 @@ theorem tying the chosen in-slice/outside-pool root degrees to the absorbed
 boundary count, followed by a small `decide` check of the table. The C++ sweep
 is a proof plan and arithmetic audit; it is not itself a theorem about every
 actual slice configuration.
+
+The current Lean files now provide the pair-side interfaces needed for that
+assembly:
+
+- `Arrangement.A105.pair_boundary_absorption_le` bounds the number `c` of
+  pair-boundary vertices in a pool by the two endpoint degrees into the pool,
+  minus the number of pair endpoints in the pool.
+- `Arrangement.A105.external_pair_outside_pool_ge_of_split_degree_caps` converts
+  degree caps on the main slice and exceptional pool into an outside
+  pair-boundary lower bound. Its adjacent-pair constant is `36`; the
+  non-adjacent branch is handled by `external_neighbors_nonadjacent_pair_ge_38`.
+- `Arrangement.A105.pair_root_layer3_cap` says that, when an endpoint is in `Q`,
+  at most `|Q| - k - c` points of `Q` can be at distance at least three from
+  that endpoint. This counts distance-four points as well as distance-three
+  points, so applying it to the `L₃` term requires a separate subset argument.
+- `Arrangement.BMin_le_shadow`,
+  `Arrangement.A105Outside.outside_root_layer_one_line_mates`, and
+  `Arrangement.A105Outside.boundary_layer3_ge` supply the structural rooted
+  ingredients.
+
+The remaining missing statement is a Lean lower bound for the boundary of a
+size-`a` subset of `A(9,4)` in terms of a root's degree `r` into that subset.
+For an inside root, the intended proof splits its boundary into the first layer
+(`20-r` points), the uncovered part of its `L₂` shadow (bounded using
+`BMin 4 5 r`), and the `L₃` boundary (bounded by `boundary_layer3_ge`). For an
+outside root, the first-layer contribution is the line-mate sum and the
+second-layer contribution is the corresponding shadow after subtracting points
+of `Q`. The C++ `rootedLayer` routine minimizes these expressions over the layer
+counts; those count inequalities and their Lean lower-bound theorem are not
+present yet. Until that theorem exists, the five rows are not proved by the
+current Lean pair-boundary lemmas alone.
