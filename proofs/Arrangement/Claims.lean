@@ -50,6 +50,8 @@ import Arrangement.KUniformSection4Merge
 import Arrangement.KUniformSection4Cut
 import Arrangement.KUniformSection4Long
 import Arrangement.KUniformSection4Large
+import Arrangement.KUniformSection4Assembly
+import Arrangement.KUniformSection4LogFreeAll
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1890,6 +1892,15 @@ theorem uniform_collision_bound_le_two_pow {n K : ℕ} (hK : 1 ≤ K)
         (sum_unique_roots S - sigma K S.card) ^ 2) :=
   Arrangement.uniform_collision_bound_le_two_pow hK S hband2
 
+/-- **Theorem 1 (dimension-uniform collision bound).** For all `K ≥ 1`,
+`n`, and `S ⊆ A(n,K)`, `X(S) ≤ 16920 (CL(|S|) + Δ(S)^2)`. -/
+theorem uniform_collision_bound_all {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n K)) :
+    cross_collisions S ≤
+      16920 * (S.card * Nat.clog 2 S.card +
+        (sum_unique_roots S - sigma K S.card) ^ 2) :=
+  Arrangement.uniform_collision_bound_all hK S
+
 /-- **Lemma 1 (gain)** for the true projection sum `σ`: adding an optimal
 `a'`-set increases `σ_d` by at least `σ_d(a')/d`. -/
 theorem sigma_gain {d a a' : ℕ} (hd : 1 ≤ d) (ha' : 1 ≤ a') (ha : a' ≤ a) :
@@ -1976,6 +1987,24 @@ theorem large_slice_bound {n K : ℕ} (hK : 2 ≤ K)
         4224 * ((deltaDef S : ℝ) ^ 2 -
           ∑ s : Fin n, (deltaDef (sliceAt S s) : ℝ) ^ 2) :=
   Arrangement.large_slice_bound hK S hR hy
+
+/-- **No logarithm at any volume.** For all `K ≥ 1`, `n`, and `S ⊆ A(n,K)`
+with ordinary deficit `Δ(S) ≥ 1`,
+`X(S) ≤ |S|(11000 log₂ Δ(S) + 17000) + 4224 Δ(S)²`. -/
+theorem logfree_all {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n K))
+    (hDelta : 1 ≤ sum_unique_roots S - sigma K S.card) :
+    (cross_collisions S : ℝ) ≤
+      (S.card : ℝ) * (11000 * Real.logb 2
+        ((sum_unique_roots S - sigma K S.card : ℕ) : ℝ) + 17000) +
+      4224 * (((sum_unique_roots S - sigma K S.card : ℕ) : ℝ)) ^ 2 :=
+  Arrangement.logfree_all hK S hDelta
+
+/-- **Corollary 3(b): final dimension-uniform slope bound.**
+For all `K,R ≥ 1`, `μ*(K,R) ≤ 21300 R`. -/
+theorem slopeThreshold_le_21300 {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    slopeThreshold K R ≤ 21300 * R :=
+  Arrangement.slopeThreshold_le_21300 hK hR
 
 /-- **`K = 2` base of Corollary 3(b).**  `μ*(2,R) ≤ 21300 R`. -/
 theorem slopeThreshold_two_le_21300 {R : ℕ} (hR : 1 ≤ R) :
