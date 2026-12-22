@@ -1001,4 +1001,3 @@ theorem longLines_le {n k R : ℕ} (hk : 2 ≤ k)
 end
 
 end Arrangement
-

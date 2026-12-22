@@ -420,8 +420,8 @@ paths are needed.
 **Corollary 26** (paper: Corollary `cor:uniform-slope`(g)). For K >= 2 and R >
 3 \* 2^(K-1), every S with Delta >= K log2 K has X <= 207000 R Delta / K.
 
-**Remark 27 (a sharp form of the box bound; not used above).** For all k, a >= 1,
-sigma_k(a) <= (3/2) k a^((k-1)/k). An earlier attempt at Lemma 23 estimated
+**Remark 27 (a sharp form of the box bound; not used above).** For all k, a >=
+1, sigma_k(a) <= (3/2) k a^((k-1)/k). An earlier attempt at Lemma 23 estimated
 sigma_k(a) by k (a^(1/k) + 1)^(k-1), which loses a factor exponential in k when
 a^(1/k) < k. Lemma 23 avoids any upper estimate, but this one has no such loss.
 
@@ -479,8 +479,8 @@ Section 4 has its own modes, also without failures:
   `thm:logfree-all`) on the same sets. The stated constants make this trivial at
   these sizes; with constants 1 the ratio X / (R(log2 Delta + 1) + Delta^2) was
   at most 1.
-- `arith 200000` also checks Remark 27 for k <= 12 and a <= 200,000: no failures,
-  largest ratio 1.1547 at k = 2, a = 3.
+- `arith 200000` also checks Remark 27 for k <= 12 and a <= 200,000: no
+  failures, largest ratio 1.1547 at k = 2, a = 3.
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 
