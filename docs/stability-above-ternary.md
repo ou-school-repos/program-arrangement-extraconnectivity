@@ -185,11 +185,28 @@ C_max + C R / K: along R = 58 \* 2^j its error doubles with R.
 
 ## 6. What is left
 
-1. **A proof of the coupling.** Make "large X(P) forces P to miss large closed
-   subsets" quantitative: a bound on X(P) + y_P(x) in terms of |P| and x only,
-   of the size of C_max(K, |P| + x). The data at a = 20 suggest one.
+1. **The coupling, correctly stated.** A bound on X(P) + y_P(x) by sizes alone
+   is empty: X(P) + y_P(T) is X of the two-slice set P x {0} + T x {1}, which
+   has Delta = 0 when (|P|, x) is tight, so it is at most C_max(K, |P| + x) by
+   definition. It is also too weak with three slices: at a = 20,
+   max_P [X(P) + y_P(18)] = 5 + 2 = 7, so the pairwise bound gives 6 + 7 = 13 at
+   R = 58, not 12, and that error doubles along 58 \* 2^j. Any proof must keep P
+   (the whole sum X(P) + sum_i y_P(T_i)) as its state. For the slope window this
+   is avoidable: compare S with a Delta = 0 set S' near it and bound
+   X(S) - X(S'), leaving C_max unevaluated.
 2. **A proof that the line count depends only on sizes** when Delta(P) =
    Delta(Q) = 0, and then a tight-partition inequality like Proposition
    `prop:u-tight`.
 3. **Deficits 1 <= Delta < K log2 K** for R > 3 \* 2^(K-1) + 2^(K/2) / K. There
    Lemma 28 controls slices whose shape is not known.
+
+**A sizes-only test of the stability route.** `partition_slack K RMIN RMAX`
+takes partitions of R into at most 4 parts. For each one it computes the slack
+sum sigma_{K-1}(a_i) + max a_i - sigma_K(R) and the number of point moves to
+the nearest tight partition. Small slack does **not** force nearby sizes.
+At K = 5, R = 100, slack 4 occurs 24 moves from every tight partition
+(R / K^2 = 4). There 25 + 25 + 25 + 25 has slack 5 and is 23 moves away.
+For K = 6, 7, 8, slack at most 2K occurs 10 to 16 moves away, against
+R / K^2 of 4 to 6. One slicing therefore cannot carry the stability step.
+Any proof has to use the fact that all K slice partitions of a set with Delta >= 1
+have slack at most Delta at once.
