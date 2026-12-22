@@ -386,5 +386,7 @@ term, not a small slip in a constant.
   better.
 - **Lean.** Formalized: Lemma 1's dominated cases, Theorem 6, the ternary-range
   theorem (Theorem 2), Corollary 3(a), the range in (S2), the C_max bound above,
-  (I1), (I2), (I4), and the `K = 2` and `R <= 2^K` base branches of Theorem 1.
-  The `R > 2^K` induction (Lemmas 7--9 and Proposition 10) remains by hand.
+  (I1), (I2), (I4), the `K = 2` and `R <= 2^K` base branches of Theorem 1,
+  Loomis--Whitney for arrangements, and Lemma 1 (gain) for the true `sigma`.
+  The `R > 2^K` induction (Lemma 2 merging, Lemmas 7--9, Proposition 10)
+  remains by hand.
