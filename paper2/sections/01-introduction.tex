@@ -51,8 +51,8 @@ fiber identity for mixed boxes, exposing the axis dependence of collision
 maximization. Fifth, we prove $\mu^*(K,R)=\Theta_K(R)$, give an exact
 linear-slack profile formula, and prove bounds on the slope with constants
 independent of $K$: $\mu^*(K,R)=O(R)$ and $C_{\max}(K,R)<R$, against a lower
-bound for $\mu^*$ of order $R/\min(K,\log R)$; for $R\le3\cdot2^{K-1}$ the
-upper bound reaches this order at all deficits of at least $\lceil\log_2R\rceil^2$
+bound for $\mu^*$ of order $R/\min(K,\log R)$; for $4\le R\le3\cdot2^{K-1}$ we show
+that $\mu^*(K,R)$ has order $R/\log R$, uniformly in $K$
 (Section~\ref{sec:p2-uniform}). Sixth, we transfer Harper's Hamming-graph
 isoperimetric profile to $A(n,K)$ for fixed $K$ and growing $R$, under a
 condition keeping the complement larger than order $n^{K-1}$. Seventh, for
@@ -80,8 +80,9 @@ component-size window stated in Section~\ref{sec:p2-frontiers}.
 
 All theorem statements called machine-checked below have corresponding
 declarations in the Lean \texttt{Proofs} library and entries in the theorem
-ledger. In Section~\ref{sec:p2-uniform} the bound $C_{\max}(K,R)<R$ is
-machine-checked, while the dimension-uniform upper bounds on $\mu^*$ are proved by
-hand.
+ledger. In Section~\ref{sec:p2-uniform} the bound $C_{\max}(K,R)<R$, the lower bound
+for $\mu^*$ in terms of the cube-order defect, and $\mu^*(K,R)\le54R$ for $R\le3\cdot2^{K-1}$ are
+machine-checked. The bound $\mu^*(K,R)\le21300R$ for all $R$ and the order $R/\log R$ for
+$R\le3\cdot2^{K-1}$ are proved by hand.
 The exact hypotheses, especially the slack thresholds, are part of each
 statement and are not suppressed by the asymptotic discussion.

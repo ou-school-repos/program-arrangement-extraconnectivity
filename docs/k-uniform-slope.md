@@ -29,7 +29,9 @@ for all K and R (by hand), so the logarithm in (b) is gone.
 `src/rigid_recursion.cpp` has numerical checks. Section 6 below proves the
 conjectured order R / log2 R for R <= 3 \* 2^(K-1) at every deficit Delta >=
 ceil(log2 R)^2 (paper: Theorem `thm:largedef`, Corollary
-`cor:uniform-slope`(d)).
+`cor:uniform-slope`(d)). Section 7 treats the smaller deficits, so mu\* has order
+R / log R for 4 <= R <= 3 \* 2^(K-1), uniformly in K (paper: Theorem
+`thm:smalldef`, Corollary `cor:uniform-slope`(e)).
 
 This replaces the K-dependent constant of `all-k-telescoping.md`. It uses that
 file's Lemmas 1 and 2 and inputs (I1)-(I4), but not Propositions R, L, S,
@@ -335,13 +337,43 @@ Delta' = Dmax - D' >= d^2 has collision count <= C_max + 334 R Delta' / d.
 R / log2 R holds at all deficits Delta' >= ceil(log2 R)^2.
 ```
 
-**Open: small deficits.** The order of mu\* for R <= 3 \* 2^(K-1) is decided by
-Delta < ceil(log2 R)^2. There one needs C_max + O(R Delta / log R), so C_max =
-Xi(K, R) (of order R) must be kept. Xi changes by 1 + bl(R) - 2 pc(R) or K - 1 -
-2 pc(R - 2^K) per step, at most log2 R (checked up to K = 20), so adding one
-point to an extremal set gives no counterexample. The natural target is a
-stability bound X(S) <= Xi(K, R) + Delta polylog(R). The proof of X <= Xi uses
-zero-deficit structure (at most three slices), so it does not extend directly.
+## 7. Small deficits: the order R / log R in the ternary range
+
+Full proof: `paper2/sections/06a-uniform-slope.tex`, paragraph "Small deficits".
+By hand, not in Lean.
+
+```text
+For n = 2^r + b, 0 <= b <= 2^r: xi(n) = r b - 2 f(b), and
+XI(k, n) = xi(n) - max(0, n - 2^k). XI(K, R) = Xi(K, R) = C_max(K, R) for
+R <= 3 * 2^(K-1). G(x, y) = f(x+y) - f(x) - f(y) - min(x, y) >= 0.
+d = ceil(log2 R), D* = D*(S).
+
+LEMMA 16 (two parts). y <= x, 2^s <= x < 2^(s+1), u = x - 2^s.
+  (a) y <= 2^s: G >= min(u, y) if u + y <= 2^s, and
+      G >= min(2^(s+1) - x, 2^s - y) if u + y >= 2^s.
+  (b) v = max(0, 2^s - y) <= 2^(s-1):
+      XI(k-1, x) + XI(k-1, y) + x - y <= XI(k, x+y) + 2 G(x, y) + v.
+LEMMA 17 (parts). Slice sizes x0 >= x1 >= ..., t = delta*_q: P_q <= x0 + t,
+  sum_{i>=3} x_i <= 2t, G(x0, x1) <= t; if x2 > t then x0 - x1 <= t and
+  x0 + x1 is within 2t of a power of two.
+LEMMA 18 (slice in its projection). For Q in P and any r >= 0, with
+  W_r(P) = sum_v max(0, deg v - r):
+  X(Q) + |bd Q in P| <= X(P) + W_r(P) + r|Q| - 2 f(|Q|) + 2 D*(Q).
+LEMMA 19 (near powers of two). |P| = 2^r + h:
+  X(P) + W_r(P) <= 4200 d (d + D*) (|h| + 6 D*(P)).
+THEOREM 20. All K, S, R >= 2:  X(S) <= XI(K, R) + 74000 d (d + D*) D*.
+COROLLARY 21. 2 <= R <= 3 * 2^(K-1):  mu*(K, R) <= 1350 R / ceil(log2 R).
+```
+
+Idea. Slice along q with y_q >= R/8 (possible unless D* >= 0.29 R). If D* is
+small against n, Lemmas 16 and 17 leave three shapes. Two slices in the same
+dyadic scale: recurse, and Lemma 16(b) makes the XI terms telescope up to O(d t).
+Largest slice within t of a power of two: Q_0 and P are near-cubes, so Lemma 19
+bounds them and Lemma 18 gives xi(n) for the second slice. Three slices, the two
+largest near 2^(j-1): the same, and the smaller degree j - 1 gives the term
+-(n - 2^K). Lemma 19 is proved by the same slicing, where the sum of |h| over the
+pieces grows by at most 5t per step. Corollary 21 uses 54 R for d <= 25, Theorem
+20 for d >= 26 and D* < d^2, and Corollary 15 for D* >= d^2.
 
 ## Numerical checks
 
@@ -360,6 +392,15 @@ Section 4 has its own modes, also without failures:
   on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3, 4x2x2 and 20,000 random sets with
   K <= 20; `stack 40` checks Lemma 11 on 215,307 partitions. With all constants
   set to 1, X / (R d + R D\* / log2(2 + D\*/d)) was at most 0.85.
+- Section 7 (U14-U16 in every `box` and `rand` run, `stable N`, `small`): Lemma 16
+  for all y <= x <= 2000, Lemma 17 on 540,634 partitions, Lemmas 18 and 19 and
+  Theorem 20 on the sets above, and Theorem 20 on 115,900 sets from a local search
+  for large (X - XI)/D\* at small D\* (K = 4, 6, 8, 9; R <= 400). No failures.
+  X - XI <= D\*(d + D\*) held in every case, with equality for some sets. The
+  largest (X - XI) d / (D\* R) in that search fell from 2.4 at d = 3 to 0.07 at
+  d = 9.
+- U13 checks X <= R(11000 log2 Delta + 17000) + 4224 Delta^2 (paper: Theorem
+  `thm:logfree-all`) on the same sets; with constants 1 the ratio was at most 1.
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 
@@ -379,8 +420,8 @@ term, not a small slip in a constant.
   which is needed only for deficits below log2 R.
 - **Logarithm.** Removed for all R in Paper 2 (see the note at the top).
 - **Still open.** The sharper candidate O(R / min(K, log2 R)). By Corollary 3(c)
-  it would be best possible up to a constant factor. For R <= 3 \* 2^(K-1) it
-  holds at all deficits >= ceil(log2 R)^2 (section 6); small deficits remain.
+  it would be best possible up to a constant factor. For R <= 3 \* 2^(K-1) it is
+  proved (sections 6 and 7); larger R remains.
 - **C_max.** C_max(K, R) < R for all K and R (`collisionMax_top_lt`), and at
   most the face of the largest closed box <= R. For R <= 3 \* 2^(K-1), 2R/3 is
   better.

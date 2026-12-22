@@ -45,6 +45,8 @@ If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
 \]
 \end{theorem}
 
+Theorem~\ref{thm:smalldef} below bounds $X(S)-C_{\max}(K,R)$ at small deficits.
+
 \begin{corollary}[Dimension-uniform slope]\label{cor:uniform-slope}
 \begin{enumerate}
 \item[(a)] If $1\le R\le3\cdot2^{K-1}$, then $\mu^*(K,R)\le54R$.
@@ -59,14 +61,17 @@ If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
  defect $D'<\operatorname{cube}(K,R)$ with
  $\Delta'=\operatorname{cube}(K,R)-D'\ge d^2$, the maximum collision count is at
  most $C_{\max}(K,R)+334R\Delta'/d$.
+\item[(e)] If $2\le R\le3\cdot2^{K-1}$, then
+ $\mu^*(K,R)\le1350R/\lceil\log_2R\rceil$.
 \end{enumerate}
 \end{corollary}
 
-In the range of part (d), $\frac12\log_2R\le K$, so part (c) gives
-$\mu^*(K,R)\ge R/\log_2R$ for $R\ge4$. The slope condition therefore holds with a
-coefficient of this order at every deficit $\Delta'\ge\lceil\log_2R\rceil^2$. Whether
-$\mu^*(K,R)=O(R/\log_2R)$ in this range depends only on the deficits below
-$\lceil\log_2R\rceil^2$ (Problem~\ref{prob:p2-uniform-slope}).
+In the range of part (e), $\frac12\log_2R\le K$, so part (c) gives
+$\mu^*(K,R)\ge R/\log_2R$ for $R\ge4$. Hence $\mu^*(K,R)$ has order $R/\log R$ for
+$4\le R\le3\cdot2^{K-1}$, with constants independent of $K$. Large deficits are covered
+by Theorem~\ref{thm:largedef}; small ones need Theorem~\ref{thm:smalldef}, which
+compares $X(S)$ with $C_{\max}(K,R)$ and not only with $R$. For larger $R$ the order is
+open (Problem~\ref{prob:p2-uniform-slope}).
 
 The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)<R$
 (Theorem~\ref{thm:cmax}). The first inequality in part (c) is
@@ -405,7 +410,7 @@ Let $T\subseteq S$ with $|T|\ge2$. Slice it along some $q$ with at least two
 slices, let $T'$ be a largest slice, and put $y=|T|-|T'|$. In \eqref{eq:u-rec},
 $\bd_{G[P]}T'\subseteq P\setminus T'$ has at most $y$ points. For every other slice,
 $|\bd_{G[P]}Q_s|\le a_s\max\deg G[P]$. Since $|P|\le|T|\le R$,
-Lemma~\ref{lem:u-degree2} and (ii) give $\max\deg G[P]\le G(\Delta^*(T))$ with
+Lemma~\ref{lem:u-degree2} (trivially if $|P|=1$) and (ii) give $\max\deg G[P]\le G(\Delta^*(T))$ with
 $G(x)=64a+8h(x)$; here $h$ increases in $x$ and in $a$. Hence
 \[
   X(T)\le X(T')+\sum_{Q_s\ne T'}X(Q_s)+y\bigl(1+G(\Delta^*(T))\bigr).
@@ -453,6 +458,255 @@ For the second bound, note that $\Delta=\Delta^*$ in this range.
  $Rd^2<(R\Delta/d)\,d^4/R\le0.81R\Delta/d$, since $d^4\le0.81\cdot2^{d-1}$ for
  $d\ge18$.\qedhere
 \end{itemize}
+\end{proof}
+
+\paragraph{Small deficits.}
+We compare $X(S)$ with the maximum collision count. For $n=2^r+b$ with
+$0\le b\le2^r$ put
+\[
+  \xi(n)=rb-2E(b),\qquad \Xi^+(k,n)=\xi(n)-\max(0,n-2^k).
+\]
+Both choices of $r$ give $\xi(2^r)=0$. By \eqref{eq:u-F2},
+$C_{\rm const}(n)-E(n)=\xi(n)$, so $\Xi^+(K,R)=\Xi(K,R)$ for
+$R\le3\cdot2^{K-1}$. Let $\beta(n)=r2^r+(r+2)b$. This is the maximum over $r\ge0$ of
+the affine functions $(r+2)n-2^{r+1}$, and \eqref{eq:u-F2} gives
+\begin{equation}\label{eq:u-beta}
+  \xi(n)=\beta(n)-2E(n),\qquad
+  |\xi(n+1)-\xi(n)|=|1+\operatorname{bl}(n)-2\,\mathrm{pc}(n)|
+  \le\lceil\log_2(n+1)\rceil .
+\end{equation}
+Write $G(x,y)=E(x+y)-E(x)-E(y)-\min(x,y)\ge0$.
+
+\begin{lemma}[Two parts]\label{lem:u-two}
+Let $1\le y\le x$, $2^s\le x<2^{s+1}$ and $u=x-2^s$.
+\begin{enumerate}
+\item[(a)] If $y\le2^s$, then $G(x,y)\ge\min(u,y)$ when $u+y\le2^s$, and
+ $G(x,y)\ge\min(2^{s+1}-x,\,2^s-y)$ when $u+y\ge2^s$.
+\item[(b)] If $v=\max(0,2^s-y)\le2^{s-1}$, then for every $k\ge1$
+\[
+  \Xi^+(k-1,x)+\Xi^+(k-1,y)+x-y\le\Xi^+(k,x+y)+2G(x,y)+v .
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $u+y\le2^s$, then \eqref{eq:u-F2} for $x$ and $x+y$ gives
+$G(x,y)=E(u+y)-E(u)-E(y)$, and \eqref{eq:u-F1} applies. If $u+y\ge2^s$, let
+$w=2^s-u$, $v=2^s-y$ and $z=u+y-2^s=2^s-w-v$. By \eqref{eq:u-F2} for
+$x+y=2^{s+1}+z$ and for $x$,
+$G(x,y)=E(2^s)+E(z)-E(u)-E(y)$. The complement identity
+$E(2^s-m)=E(2^s)-sm+E(m)$, which follows by counting edges at the last $m$ points
+of a cube, turns this into $E(w+v)-E(w)-E(v)\ge\min(w,v)$, and $w=2^{s+1}-x$.
+
+(b) We have $\beta(x)=(s+2)x-2^{s+1}$. If $y\ge2^s$, the same formula holds for $y$;
+if $2^{s-1}\le y<2^s$, then $\beta(y)=(s+1)y-2^s=(s+2)y-2^{s+1}+v$. Also
+$\beta(x+y)\ge(s+3)(x+y)-2^{s+2}$. Hence $\beta(x+y)-\beta(x)-\beta(y)\ge x+y-v$. As
+$E(x+y)-E(x)-E(y)=y+G(x,y)$, \eqref{eq:u-beta} gives
+$\xi(x)+\xi(y)+x-y\le\xi(x+y)+2G(x,y)+v$. Finally
+$\max(0,x-2^{k-1})+\max(0,y-2^{k-1})\ge\max(0,x+y-2^k)$.
+\end{proof}
+
+\begin{lemma}[Partitions with small excess]\label{lem:u-parts}
+Let $x_0\ge x_1\ge\cdots$ be the slice sizes of $S$ along $q$, with zeros appended, and
+let $t=\delta_q^*$. Then $P_q\le x_0+t$, $\sum_{i\ge3}x_i\le2t$ and $G(x_0,x_1)\le t$. If
+$x_2>t$, then $x_0-x_1\le t$, and there is $j$ with $|x_0+x_1-2^j|\le2t$ and
+$|x_0-2^{j-1}|,|x_1-2^{j-1}|\le\frac32t$.
+\end{lemma}
+\begin{proof}
+Write $t=(P_q-x_0)+t'$, where $t'\ge0$ is the left side of \eqref{eq:u-partstar} with
+$N=x_0$. By Lemma~\ref{lem:u-stack},
+$t'\ge\sum_{i\ge1}(\mathrm{pc}(i)-1)x_i$. The coefficient is $0$ only if $i$ is a power
+of two; for such $i\ge4$ we have $x_i\le x_{i-1}$, and $i-1$ has coefficient at least
+$1$. So $\sum_{i\ge3}x_i\le2t'$. By \eqref{eq:u-F1}, dropping a smallest
+part of at least two does not increase the excess; drop all $x_i$ with $i\ge3$ in this
+way. The excess of $x_0,x_1,x_2$ can be written in two ways:
+\begin{gather*}
+  G(x_0,x_1)+G(x_0+x_1,x_2),\\
+  G(x_1,x_2)+G(x_0,x_1+x_2)+\min(x_0,x_1+x_2)-x_1 .
+\end{gather*}
+All terms are nonnegative, so $G(x_0,x_1)\le t$. If $x_2>t$, the second form gives
+$x_1+x_2>x_0$ and $x_0-x_1\le t$. Let $A=x_0+x_1$ and $2^s\le A<2^{s+1}$. Then
+$x_2\le A/2<2^s$, and $G(A,x_2)\le t<x_2$. By Lemma~\ref{lem:u-two}(a), $A-2^s\le t$, or
+$2^{s+1}-A\le t$, or $2^s-x_2\le t$; in the last case $A\ge2x_2\ge2^{s+1}-2t$. The
+bounds for $x_0$ and $x_1$ follow from $x_0-x_1\le t$.
+\end{proof}
+
+In the rest of this paragraph $R\ge2$, $d=\lceil\log_2R\rceil$, $\Delta^*=\Delta^*(S)$ and
+$g=2d+6\Delta^*$. All sets below arise from $S$ by slicing and projecting. By (ii) and
+Lemma~\ref{lem:u-degree} they have starred deficit at most $\Delta^*$ and degrees at most
+$g$. For a set $P$ of words and $r\ge0$ let
+\[
+  W_r(P)=\sum_{v\in P}\max\bigl(0,\deg_{G[P]}(v)-r\bigr).
+\]
+
+\begin{lemma}[A slice inside its projection]\label{lem:u-inside}
+Let $Q\subseteq P$ and $r\ge0$. Then
+\[
+  X(Q)+|\bd_{G[P]}Q|\le X(P)+W_r(P)+r|Q|-2E(|Q|)+2\Delta^*(Q).
+\]
+\end{lemma}
+\begin{proof}
+For $w\notin Q$ let $m_Q(w)$ be the number of directions in which $w$ has a neighbor
+in $Q$. The words $w\notin P$ contribute at most $X(P)$ to $X(Q)$, since
+$m_Q(w)\le m_P(w)$. A word $w\in P\setminus Q$ with $m_Q(w)\ge1$ contributes
+$m_Q(w)-1$ to $X(Q)$ and $1$ to the boundary. Let $\ell$ run over the lines of $P$ that
+meet $Q$. Then
+\[
+  \sum_{w\in P\setminus Q}m_Q(w)=\sum_\ell|\ell\setminus Q|
+  \le\sum_\ell|\ell\cap Q|\,(|\ell|-1)-2\sum_\ell(|\ell\cap Q|-1),
+\]
+because $i(l-1)-2(i-1)-(l-i)=(i-1)(l-2)\ge0$ for $1\le i\le l$, $l\ge2$, and both sides
+are $0$ for $l=1$. The first sum on the right is $\sum_{v\in Q}\deg_{G[P]}(v)\le
+r|Q|+W_r(P)$, and the second is $D(Q)=E(|Q|)-\Delta^*(Q)$.
+\end{proof}
+
+\begin{lemma}[Near powers of two]\label{lem:u-cube}
+Let $P$ be a set as above with $|P|=2^r+h\le R$, $r\ge0$. Then
+\[
+  X(P)+W_r(P)\le4200\,d(d+\Delta^*)\bigl(|h|+6\Delta^*(P)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Build a tree whose nodes are sets $T$ with an exponent $r$; write $n=|T|$ and
+$h=n-2^r$. The root is $P$. If $n=1$ and $h=0$, then $X(T)=W_r(T)=0$. Call $T$ a leaf if
+this holds or if $|h|+\Delta^*(T)\ge n/100$. By Proposition~\ref{prop:u-star}, a leaf of the second kind
+satisfies
+\[
+  X(T)+W_r(T)\le37nd+12\Delta^*(T)^2+ng\le(3900d+612\Delta^*)(|h|+\Delta^*(T)).
+\]
+Any other node has $n\ge2$ and $\Delta^*(T)<n/100$. By Lemma~\ref{lem:u-stuck} there is a
+direction $q$ with $y_q\ge n/8$. Slice along it, let $t=\delta_q^*<n/100$, and use
+Lemma~\ref{lem:u-parts} with its notation. The children of $T$ are the two largest slices,
+with exponent $r-1$. Let $z$ be the number of points in all other slices. Let $h_0,h_1$
+be the values of $h$ for the children. We claim that
+\begin{equation}\label{eq:u-hsum}
+  |h_0|+|h_1|\le|h|+5t,\qquad z\le|h|+3t .
+\end{equation}
+
+\emph{Case $x_2\le t$.} Then $z\le3t$ and $x_1\ge n/8-3t\ge0.095n>t$. Let
+$2^s\le x_0<2^{s+1}$. If $x_1\le2^s$, Lemma~\ref{lem:u-two}(a) and $G(x_0,x_1)\le t$ leave
+three cases.
+\begin{itemize}
+\item $x_0-2^s\le t$. Then $1.09\cdot2^s<2^r<2.12\cdot2^s$, so $r=s+1$. Here
+ $0\le h_0\le t$ and $h_0+h_1=h-z$, so $|h_0|+|h_1|\le|h|+z+2t$.
+\item $2^{s+1}-x_0\le t$. Then $1.08\cdot2^{s+1}<2^r<1.57\cdot2^{s+1}$, which is
+ impossible.
+\item $2^s-x_1\le t$. Then $1.96\cdot2^s<2^r<3.13\cdot2^s$, so $r=s+1$. Here $h_0\ge0$,
+ $-t\le h_1\le0$ and $h_0+h_1=h-z$, so $|h_0|+|h_1|\le|h|+2t$.
+\end{itemize}
+If $x_1>2^s$, then $r\in\{s+1,s+2\}$. In both cases $h_0$ and $h_1$ do not have opposite
+signs, so $|h_0|+|h_1|=|h-z|\le|h|+3t$.
+
+\emph{Case $x_2>t$.} Take $j$ from Lemma~\ref{lem:u-parts}. As $x_2\le x_1$,
+$0.97\cdot2^j<2^r<1.6\cdot2^j$, so $r=j$. Hence $|h_0|+|h_1|\le3t$, and
+$z=h-(x_0+x_1-2^j)\le|h|+2t$. This proves \eqref{eq:u-hsum}.
+
+Next we bound the cost of the step. The two children have
+$|\bd Q_0|+|\bd Q_1|\le2P_q-x_0-x_1\le2t+x_0-x_1\le2t+|h_0|+|h_1|$. For the other slices use
+$X(Q_s)+|\bd Q_s|\le37a_sd+12\Delta^*\Delta^*(Q_s)+a_sg$. A point of a child has at most
+one neighbor in the other child along its $q$-line. Each of the $z$ points in the other
+slices is on a $q$-line with at most two points of the children, and has degree at
+most $g$. So
+$W_r(T)\le W_{r-1}(Q_0)+W_{r-1}(Q_1)+2z+zg$. By \eqref{eq:u-rec} and \eqref{eq:u-hsum},
+$X(T)+W_r(T)$ exceeds the sum of this quantity over the children by at most
+\[
+  |h|+7t+z(37d+2g+2)+12\Delta^*\sum\Delta^*(Q_s)
+  \le(|h|+3t)(46d+12\Delta^*)+12\Delta^*\sum\Delta^*(Q_s),
+\]
+where the sum is over the slices that are not children.
+
+By \eqref{eq:u-hsum} the values $|h|$ over the leaves, or over the nodes at one
+depth, sum to at most $|h(P)|+5\Delta^*(P)$, because the values $t$ sum to at most
+$\Delta^*(P)$. Children have at most $\frac78n$ points, so there are at most $5.2d$ depths
+with inner nodes. The inner nodes cost at most
+$6.2d\,(46d+12\Delta^*)(|h(P)|+6\Delta^*(P))$ in total. The leaves and the discarded
+slices are disjoint and cost at most
+$(3900d+612\Delta^*)(|h(P)|+6\Delta^*(P))$. The sum of the two coefficients is at most
+$4200d(d+\Delta^*)$.
+\end{proof}
+
+\begin{theorem}[Stability of the collision maximum]\label{thm:smalldef}
+For all $K\ge1$, all $n\ge K$ and every $S\subseteq V(A(n,K))$ with $|S|=R\ge2$,
+\[
+  X(S)\le\Xi^+(K,R)+74000\,d(d+\Delta^*)\Delta^*,\qquad
+  d=\lceil\log_2R\rceil,\ \Delta^*=\Delta^*(S).
+\]
+In particular, if $R\le3\cdot2^{K-1}$, then
+$X(S)\le C_{\max}(K,R)+74000\,d(d+\Delta(S))\,\Delta(S)$.
+\end{theorem}
+\begin{proof}
+Build a tree from $S$. Let $T$ be a node in dimension $k$, with $n$ points. It
+is a leaf if $k=1$, $n=1$ or $\Delta^*(T)\ge n/200$. If $n=1$, then
+$X(T)=0=\Xi^+(k,1)$. If $k=1$ and $n\le3$, then $X(T)=0=\Xi^+(1,n)$; if $k=1$ and
+$n\ge4$, then $\Delta^*(T)=E(n)-n+1\ge n/200$. If $\Delta^*(T)\ge n/200$,
+Proposition~\ref{prop:u-star} and $\Xi^+(k,n)\ge-n$ give
+\[
+  X(T)-\Xi^+(k,n)\le37nd+12\Delta^*(T)^2+n\le(7600d+12\Delta^*)\Delta^*(T).
+\]
+For any other node choose $q$ with $y_q\ge n/8$ by Lemma~\ref{lem:u-stuck}, put
+$t=\delta_q^*<n/200$, and use the notation of Lemma~\ref{lem:u-parts}. As before,
+$z$ denotes the number of points outside the two or three slices considered in each case, and
+those $z$ points lie in slices that cost at most
+$z(39d+6\Delta^*)+12\Delta^*\sum\Delta^*(Q_s)$ in \eqref{eq:u-rec}.
+
+\emph{Balanced case: $x_2\le t$ and $2^s\le x_0<2^{s+1}$, $x_1\ge2^s-t$.} Here $z\le3t$ and
+$2^s>x_0/2>0.24n$, so $t<2^{s-1}$. The two largest slices are the children of $T$. By
+\eqref{eq:u-rec},
+\[
+  X(T)\le X(Q_0)+X(Q_1)+x_0-x_1+2(P_q-x_0)+z(39d+6\Delta^*)
+  +12\Delta^*\sum\Delta^*(Q_s).
+\]
+By Lemma~\ref{lem:u-two}(b) with $v\le t$, and since $\Xi^+(k,\cdot)$ decreases by at
+most $dz$ from $x_0+x_1$ to $n$,
+\[
+  X(T)-\Xi^+(k,n)\le\sum_{i=0,1}\bigl(X(Q_i)-\Xi^+(k-1,x_i)\bigr)
+  +(123d+18\Delta^*)t+12\Delta^*\sum\Delta^*(Q_s).
+\]
+Here we used $(P_q-x_0)+G(x_0,x_1)\le t$, which is what the proof of
+Lemma~\ref{lem:u-parts} shows.
+
+\emph{Unbalanced case: $x_2\le t$ and $x_1<2^s-t$.} As $x_1\ge n/8-3t>t$ and
+$G(x_0,x_1)\le t$, Lemma~\ref{lem:u-two}(a) gives $m\in\{s,s+1\}$ with
+$|x_0-2^m|\le t$; also $x_1\le2^m$. In this case $T$ is a leaf. Let $P=\pi_q(T)$, so
+$\bigl||P|-2^m\bigr|\le2t$. Apply Lemma~\ref{lem:u-inside} to $Q_1\subseteq P$ with
+$r=m$, and Lemma~\ref{lem:u-cube} to $Q_0$ and $P$. With $|\bd Q_0|\le P_q-x_0\le t$,
+\begin{align*}
+  X(T)\le{}&mx_1-2E(x_1)+4200d(d+\Delta^*)\cdot15\Delta^*(T)+t+2\Delta^*(T)\\
+  &+3t(39d+6\Delta^*)+12\Delta^*\Delta^*(T).
+\end{align*}
+The first two terms equal $\xi(2^m+x_1)$, and $|n-(2^m+x_1)|\le4t$, so they are at
+most $\xi(n)+4dt$. We show below that $m\le k-1$. Then $2^m+x_1\le2^k$, so
+$\max(0,n-2^k)\le4t$. Altogether $X(T)\le\Xi^+(k,n)+74000d(d+\Delta^*)\Delta^*(T)$.
+
+\emph{Three slices: $x_2>t$.} Again $T$ is a leaf. Take $j$ from
+Lemma~\ref{lem:u-parts}; now $z\le2t$. The sizes $x_0$, $x_1$ and $|P|$ differ from
+$2^{j-1}$ by at most $\frac32t$, $\frac32t$ and $\frac52t$, and
+$|\bd Q_0|+|\bd Q_1|\le2(P_q-x_0)+x_0-x_1\le3t$. Apply Lemma~\ref{lem:u-inside} to
+$Q_2\subseteq P$ with $r=j-1$, and Lemma~\ref{lem:u-cube} to $Q_0$, $Q_1$ and $P$. The
+main term is $(j-1)x_2-2E(x_2)=\xi(2^j+x_2)-x_2$, as $x_2\le2^{j-1}+t\le2^j$. Now
+$|n-(2^j+x_2)|\le4t$, and $j-1\le k-1$ (shown below), so $\max(0,n-2^k)\le x_2+4t$. Hence
+$\xi(2^j+x_2)-x_2\le\Xi^+(k,n)+4dt+4t$. The terms from Lemma~\ref{lem:u-cube} are at
+most $4200d(d+\Delta^*)\cdot17.5\Delta^*(T)$, and again
+$X(T)\le\Xi^+(k,n)+74000d(d+\Delta^*)\Delta^*(T)$.
+
+\emph{The exponents.} Let $a=|Q_0|=2^m(1+\varepsilon)$, with $m=j-1$ in the last case, and
+$\kappa=k-1\ge1$. In both cases $a\ge0.33n$, so $|\varepsilon|\le0.024$ and
+$\Delta^*(Q_0)\le0.016a$. Suppose $m\ge\kappa+1$. By Loomis--Whitney
+$D(Q_0)\le\kappa a(1-a^{-1/\kappa})$. By \eqref{eq:u-F2} for $\varepsilon\ge0$, the
+complement identity for $\varepsilon<0$, and \eqref{eq:u-F3},
+$E(a)\ge\frac12a\log_2a-0.07a$. With $\lambda=\log_2a\ge\kappa+0.96$ we get
+\[
+  \Delta^*(Q_0)/a\ge\tfrac12\lambda-\kappa+\kappa2^{-\lambda/\kappa}-0.07 .
+\]
+The right side increases with $\lambda\ge\kappa$, since $\ln2\cdot2^{-\lambda/\kappa}
+<\frac12$. At $\lambda=\kappa+0.96$ it equals
+$0.48-\frac\kappa2(1-2^{-0.96/\kappa})-0.07\ge0.48(1-\ln2)-0.07>0.07$, a
+contradiction. So $m\le k-1$.
+
+Finally, sum over the tree. The leaves, the discarded slices and the values $t$ at the
+inner nodes use disjoint parts of the decomposition of $\Delta^*$, and each of them
+costs at most $74000d(d+\Delta^*)$ times its part. For the last statement,
+$\Delta(S)=\Delta^*(S)$ and $\Xi^+(K,R)=\Xi(K,R)=C_{\max}(K,R)$ if
+$R\le3\cdot2^{K-1}$.
 \end{proof}
 
 For $R\le3\cdot2^{K-1}$, Theorem~\ref{thm:uniform} follows from
@@ -788,6 +1042,12 @@ $\operatorname{cube}(K,R)\le\min(KR,E(R))\le R\min(K,\frac12\log_2R)$ by
 decreases and $\Delta'\ge d^2$, Theorem~\ref{thm:largedef} gives
 $X(S)\le R\Delta'(48\log_2d+42)/d^2+289R\Delta'/d\le334R\Delta'/d$, since
 $48\log_2d+42\le45d$ for $d\ge1$. Finally use $C_{\max}(K,R)\ge0$.
+
+(e) If $d\le25$, use $54R\le1350R/d$ and part (a). Let $d\ge26$ and $\Delta=\Delta(S)\ge1$.
+If $\Delta\ge d^2$, use part (d). If $\Delta<d^2$, Theorem~\ref{thm:smalldef} gives
+$X(S)\le C_{\max}(K,R)+74000d^2(d+1)\Delta$. Since $R>2^{d-1}$ and
+$74000d^3(d+1)\le1050\cdot2^{d-1}$ for $d\ge26$, the last term is at most
+$1050R\Delta/d$.
 \end{proof}
 
 The main steps of the hand proofs were also tested on exhaustive small families and on
@@ -795,5 +1055,9 @@ random sets (\texttt{src/uniform\_slope.cpp}) without a failure; for
 Theorem~\ref{thm:largedef} this covers the inequalities of the runs and drops in the
 proof of Lemma~\ref{lem:u-degree2}, both bounds of that lemma, the heavy-slice step in
 the proof of Proposition~\ref{prop:u-heavy}, and both bounds of the theorem.
-Theorem~\ref{thm:logfree-all} was not tested separately. The tests are not used in the
-proofs.
+For Theorem~\ref{thm:smalldef} it covers Lemmas~\ref{lem:u-two}
+and~\ref{lem:u-parts}, the bounds of Lemmas~\ref{lem:u-inside} and~\ref{lem:u-cube}, and
+the theorem; in these tests $X(S)-\Xi^+(K,R)\le\Delta^*(d+\Delta^*)$ always held. The bound
+of Theorem~\ref{thm:logfree-all} was tested as well. The constants are generous, so
+these tests would show a wrong form of a bound but not a small slip in a constant. The
+tests are not used in the proofs.

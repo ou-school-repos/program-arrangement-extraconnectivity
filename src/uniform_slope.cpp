@@ -28,10 +28,20 @@
 //   (U12) X <= R d (128 d + 65) + 48 R D* / log2(D*/(2d+1)) if D* >=
 //        16 (2d+1), and X <= R (24 log2 Delta + 42) + 289 R Delta / d if
 //        R <= 3*2^(K-1) and Delta >= 1;
+//   (U13) X <= R (11000 log2 Delta + 17000) + 4224 Delta^2 if Delta >= 1;
+//   (U14) X <= XI(K, R) + 74000 d (d + D*) D*, where for R = 2^r + b,
+//        0 <= b <= 2^r, xi(R) = r b - 2 f(b) and XI = xi(R) - max(0, R - 2^K);
+//   (U15) for every slice Q of S with projection P and every r <= K:
+//        X(Q) + |bd Q in G[P]| <= X(P) + W_r(P) + r |Q| - 2 D(Q),
+//        W_r(P) = sum over v in P of max(0, deg(v) - r);
+//   (U16) X + W_r <= 4200 d (d + D*) (|h| + 6 D*) where R = 2^r + h;
 // and reports the largest X / (CL(R) + Delta^2), and the largest
 // X / (R d + R D* / log2(2 + D*/d)) (heavy-path shape with constants 1).
 // Mode "stack N": f(sum x) >= sum f(x_i) + sum_i popcount(i) x_i for every
 // partition x_0 >= x_1 >= ... of every n <= N.
+// Mode "stable N": the partition lemmas behind (U14); see stable().
+// Mode "small K rmax n seed": local search for sets with small D* >= 1 and
+// large (X - XI)/D*, started from edited binary segments; see small().
 // Mode "cut N" (arithmetic inside Lemma 7), "sec4 K n seed" (random sets with
 // R > 2^K, K >= 3: anisotropic boxes, slabs, spikes, two boxes); see check4.
 #include <algorithm>
@@ -85,9 +95,21 @@ static int clog(ll a) {
         ++d;
     return d;
 }
-static ll fails[13], nsets, nstuck;
+static ll fails[17], nsets, nstuck;
 static double worst = 0, worstH = 0;
+// largest left side / right side of (U13), (U14), (U16) with all constants 1
+static double unit13 = 0, unit14 = 0, unit16 = 0;
 static ll worstR = 0, worstD = 0;
+static ll xi(ll n) { // n >= 1
+    int r = 0;
+    while ((2LL << r) <= n)
+        ++r;
+    const ll b = n - (1LL << r);
+    return r * b - 2 * f[b];
+}
+static ll Xi(int K, ll n) {
+    return xi(n) - std::max(0LL, n - (K < 40 ? 1LL << K : n));
+}
 static Pt drop(const Pt &v, int c) {
     Pt w = v;
     w.erase(w.begin() + c);
@@ -116,8 +138,9 @@ static ll xof(const std::set<Pt> &S, int K) {
     for (int c = 0; c < K; ++c)
         for (const Pt &r : line[c])
             for (int y : val[c]) { // only used values can give two directions
-                Pt w(r);
-                w.insert(w.begin() + c, y);
+                Pt w(static_cast<size_t>(K));
+                for (int j = 0; j < K; ++j)
+                    w[j] = j == c ? y : r[j < c ? j : j - 1];
                 if (!S.count(w))
                     ++cnt[w];
             }
@@ -141,6 +164,11 @@ static ll degree(const std::set<Pt> &S, int K, const Pt &z) {
         g += diff == 1;
     }
     return g;
+}
+static ll wsum(const std::set<Pt> &S, int K, int r) {
+    return std::accumulate(S.begin(), S.end(), 0LL, [&](ll acc, const Pt &z) {
+        return acc + std::max(0LL, degree(S, K, z) - r);
+    });
 }
 static ll maxdeg(const std::set<Pt> &S, int K) {
     return std::accumulate(S.begin(), S.end(), 0LL, [&](ll acc, const Pt &z) {
@@ -314,6 +342,48 @@ static void check(const std::set<Pt> &S, int K) {
             static_cast<double>(X) /
             (r * d + r * dsd / std::log2(2 + dsd / std::max(1, d)));
         worstH = std::max(worstH, h);
+    }
+    // (U13), (U14), (U16)
+    if (D >= 1) {
+        const double lg = std::log2(static_cast<double>(D)),
+                     sq = static_cast<double>(D * D);
+        fails[13] +=
+            static_cast<double>(X) > r * (11000 * lg + 17000) + 4224 * sq;
+        unit13 = std::max(unit13, static_cast<double>(X) / (r * (lg + 1) + sq));
+    }
+    const ll poly = d * (d + Ds), gap = X - Xi(K, R);
+    fails[14] += gap > 74000 * poly * Ds;
+    if (Ds >= 1)
+        unit14 = std::max(unit14, static_cast<double>(gap) /
+                                      static_cast<double>((d + Ds) * Ds));
+    for (int e = d - 1; e <= d; ++e) {
+        const ll lhs = X + wsum(S, K, e),
+                 rhs = std::abs(R - (1LL << e)) + 6 * Ds;
+        fails[16] += lhs > 4200 * poly * rhs;
+        if (rhs > 0)
+            unit16 = std::max(unit16, static_cast<double>(lhs) /
+                                          static_cast<double>(d * rhs));
+    }
+    // (U15)
+    for (int q = 0; q < K && K >= 2; ++q) {
+        std::map<int, std::set<Pt>> Q;
+        for (const Pt &v : S)
+            Q[v[q]].insert(drop(v, q));
+        const std::set<Pt> P = project(S, q);
+        const ll XP = xof(P, K - 1);
+        std::vector<ll> W(static_cast<size_t>(K) + 1);
+        for (int e = 0; e <= K; ++e)
+            W[e] = wsum(P, K - 1, e);
+        for (const auto &kv : Q) {
+            const ll n = static_cast<ll>(kv.second.size()),
+                     DQ = (K - 1) * n - usum(kv.second, K - 1);
+            const ll bd = std::count_if(P.begin(), P.end(), [&](const Pt &w) {
+                return !kv.second.count(w) && degree(kv.second, K - 1, w) > 0;
+            });
+            const ll lhs = xof(kv.second, K - 1) + bd;
+            for (int e = 0; e <= K; ++e)
+                fails[15] += lhs > XP + W[e] + e * n - 2 * DQ;
+        }
     }
     const double ratio =
         static_cast<double>(X) / static_cast<double>(cl + D * D);
@@ -507,6 +577,149 @@ static int cut(int N) {
            bad, cases, bad7, cases7);
     return bad + bad7 != 0;
 }
+// Partition lemmas behind (U14). G(a, b) = f(a+b) - f(a) - f(b) - min(a, b).
+//  (P1) b <= 2^r <= a < 2^(r+1), u = a - 2^r: G >= min(u, b) if u + b <= 2^r,
+//       G >= min(2^(r+1) - a, 2^r - b) if u + b >= 2^r;
+//  (P2) b <= a, 2^r <= a < 2^(r+1), v = max(0, 2^r - b) <= 2^(r-1):
+//       xi(a) + xi(b) + a - b <= xi(a+b) + 2 G + v;
+//  (P3) |xi(n+1) - xi(n)| < max(1, ceil(log2(n+1)));
+//  (P4) parts x0 >= x1 >= ... of n <= 45, t = x0 - n + f(n) - sum f(x_i):
+//       sum_{i>=3} x_i <= 2 t, G(x0, x1) <= t, and if x2 > t then
+//       x0 - x1 <= t and x0 + x1 is within 2 t of a power of 2.
+static int stable(int N) {
+    build(1, 2 * N + 2);
+    ll bad[5] = {0, 0, 0, 0, 0}, cases = 0, parts = 0;
+    auto G = [](ll a, ll b) { return f[a + b] - f[a] - f[b] - std::min(a, b); };
+    for (ll a = 1; a <= N; ++a) {
+        ll p = 1;
+        while (2 * p <= a)
+            p *= 2;
+        bad[3] += std::abs(xi(a + 1) - xi(a)) >= std::max(1, clog(a + 1));
+        for (ll b = 1; b <= a; ++b) {
+            const ll g = G(a, b), u = a - p, v = std::max(0LL, p - b);
+            ++cases;
+            if (b <= p) {
+                bad[1] += u + b <= p && g < std::min(u, b);
+                bad[1] += u + b >= p && g < std::min(2 * p - a, p - b);
+            }
+            if (2 * v <= p)
+                bad[2] += xi(a) + xi(b) + a - b > xi(a + b) + 2 * g + v;
+        }
+    }
+    std::vector<ll> x;
+    auto rec = [&](auto &&self, ll rest, ll cap) -> void {
+        if (rest == 0) {
+            const ll n = std::accumulate(x.begin(), x.end(), 0LL);
+            const ll t = std::accumulate(x.begin(), x.end(), x[0] - n + f[n],
+                                         [](ll c, ll y) { return c - f[y]; });
+            const ll tail =
+                x.size() > 3 ? std::accumulate(x.begin() + 3, x.end(), 0LL) : 0;
+            ++parts;
+            bad[4] += t < 0 || tail > 2 * t;
+            bad[4] += x.size() > 1 && G(x[0], x[1]) > t;
+            if (x.size() > 2 && x[2] > t) {
+                const ll A = x[0] + x[1];
+                ll p = 1;
+                while (2 * p <= A)
+                    p *= 2;
+                bad[4] += x[0] - x[1] > t || std::min(A - p, 2 * p - A) > 2 * t;
+            }
+            return;
+        }
+        for (ll y = std::min(rest, cap); y >= 1; --y) {
+            x.push_back(y);
+            self(self, rest - y, y);
+            x.pop_back();
+        }
+    };
+    for (ll n = 1; n <= 45; ++n)
+        rec(rec, n, n);
+    printf("stable N=%d: %lld pairs, %lld partitions; failures P1 %lld P2 %lld "
+           "P3 %lld P4 %lld\n",
+           N, cases, parts, bad[1], bad[2], bad[3], bad[4]);
+    return bad[1] + bad[2] + bad[3] + bad[4] != 0;
+}
+// Hill climbing on (X - XI) / D* with 1 <= D* < d^2, points moved one at a
+// time. Prints, per scale d, the largest (X - XI)/(D* R/d) and
+// (X - XI)/(D* (d + D*)).
+static int small(int K, int rmax, int n, unsigned seed) {
+    std::mt19937 g(seed);
+    auto rnd = [&](int m) {
+        return static_cast<int>(g() % static_cast<unsigned>(m));
+    };
+    build(K, 2 * rmax);
+    struct Best {
+        double slope = -1e9, poly = -1e9;
+        ll R = 0, D = 0, gap = 0;
+    };
+    std::map<int, Best> best;
+    ll bad = 0, seen = 0;
+    auto score = [&](const std::set<Pt> &S) {
+        const ll R = static_cast<ll>(S.size());
+        const int d = clog(R);
+        const ll Ds = f[R] - (K * R - usum(S, K)), gap = xof(S, K) - Xi(K, R);
+        ++seen;
+        bad += Ds == 0 ? gap > 0 : gap > 74000 * d * (d + Ds) * Ds;
+        if (Ds < 1 || Ds >= d * d)
+            return -1e9;
+        const double q = static_cast<double>(gap) / static_cast<double>(Ds),
+                     sl = q * d / static_cast<double>(R);
+        Best &b = best[d];
+        b.poly = std::max(b.poly, q / static_cast<double>(d + Ds));
+        if (sl > b.slope) {
+            b.slope = sl;
+            b.R = R;
+            b.D = Ds;
+            b.gap = gap;
+        }
+        return q;
+    };
+    for (int it = 0; it < n; ++it) {
+        const int R = 4 + rnd(rmax - 3), base = std::min(K, clog(R));
+        std::set<Pt> S;
+        for (int i = 0; i < R; ++i) { // binary segment, third layer on top
+            Pt v(K, 0);
+            for (int c = 0; c < base; ++c)
+                v[c] = i >> c & 1;
+            if (i >> base)
+                v[base - 1] = 1 + (i >> base);
+            S.insert(v);
+        }
+        auto edit = [&](std::set<Pt> &T) {
+            auto a = T.begin(), b = T.begin();
+            std::advance(a, rnd(static_cast<int>(T.size())));
+            std::advance(b, rnd(static_cast<int>(T.size())));
+            Pt v = *b;
+            const int k = 1 + rnd(3);
+            for (int j = 0; j < k; ++j)
+                v[rnd(K)] = rnd(4);
+            if (T.count(v))
+                return;
+            T.erase(a);
+            T.insert(v);
+        };
+        const int start = rnd(6);
+        for (int j = 0; j < start; ++j)
+            edit(S);
+        double cur = score(S);
+        for (int step = 0; step < 60; ++step) {
+            std::set<Pt> T = S;
+            edit(T);
+            const double c = score(T);
+            if (c >= cur || rnd(20) == 0) {
+                S.swap(T);
+                cur = c;
+            }
+        }
+    }
+    printf("small K=%d: %lld sets, %lld failures of (U14)\n", K, seen, bad);
+    for (const auto &kv : best)
+        printf("  d=%2d: max gap/(D* R/d) = %.3f (R=%lld D*=%lld gap=%lld), "
+               "max gap/(D*(d+D*)) = %.3f\n",
+               kv.first, kv.second.slope, kv.second.R, kv.second.D,
+               kv.second.gap, kv.second.poly);
+    return bad != 0;
+}
 int main(int argc, char **argv) {
     const std::string mode = argc > 1 ? argv[1] : "arith";
     if (mode == "arith") {
@@ -558,6 +771,11 @@ int main(int argc, char **argv) {
         printf("stack N=%d: %lld partitions, %lld failures\n", N, cases, bad);
         return bad != 0;
     }
+    if (mode == "stable")
+        return stable(argc > 2 ? atoi(argv[2]) : 3000);
+    if (mode == "small")
+        return small(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]),
+                     static_cast<unsigned>(atoi(argv[5])));
     if (mode == "cut")
         return cut(argc > 2 ? atoi(argv[2]) : 2000000);
     if (mode == "sec4") {
@@ -668,5 +886,8 @@ int main(int argc, char **argv) {
            nsets, nstuck, fails[1], fails[2], fails[3], fails[4], fails[5],
            fails[6], fails[7], fails[8], fails[9], fails[10], fails[11],
            fails[12], worst, worstR, worstD, worstH);
-    return 0;
+    printf("  U13 %lld U14 %lld U15 %lld U16 %lld; with constants 1: U13 %.3f, "
+           "(X-XI)/(D*(d+D*)) %.3f, (X+W)/(d(|h|+6D*)) %.3f\n",
+           fails[13], fails[14], fails[15], fails[16], unit13, unit14, unit16);
+    return std::accumulate(std::begin(fails), std::end(fails), 0LL) != 0;
 }
