@@ -14,10 +14,14 @@
 // R / K^2.
 //
 // usage: partition_slack K RMIN RMAX [SMAX]
+//        partition_slack moves K a_1 a_2 ...  (slack and moves to the nearest
+//        tight partition, any number of parts)
 #include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <numeric>
 #include <deque>
 #include <unordered_map>
 #include <vector>
@@ -64,9 +68,87 @@ Part norm(Part p) {
     std::sort(p.begin(), p.end(), [](int x, int y) { return x > y; });
     return p;
 }
+// Moves from the partition v to the nearest tight partition, with any number
+// of parts: half the L1 distance of the sorted vectors (zero padded), as one
+// move takes a point from one part to another. Dynamic program over the first
+// |v| parts of w by (remaining sum, cap, L1 so far) of the least value of
+// w_1 + sum sigma_{K-1}(w_i); the parts of w beyond |v| face zeros, cost their
+// sum, and contribute their least sigma sum G[rem][cap].
+int movesToTight(int K, std::vector<int> v) {
+    std::sort(v.begin(), v.end(), [](int x, int y) { return x > y; });
+    const int R = std::accumulate(v.begin(), v.end(), 0);
+    const long long target = sg[K][R], INF = 1LL << 50;
+    std::vector<std::vector<long long>> G(R + 1,
+                                          std::vector<long long>(R + 1, INF));
+    for (int c = 0; c <= R; ++c)
+        G[0][c] = 0;
+    for (int r = 1; r <= R; ++r)
+        for (int c = 1; c <= R; ++c)
+            for (int t = 1; t <= std::min(r, c); ++t)
+                G[r][c] = std::min(G[r][c], sg[K - 1][t] + G[r - t][t]);
+    const int CM = 2 * R + 1; // L1 so far
+    auto idx = [&](int r, int c, int l) {
+        return ((size_t)r * (R + 1) + c) * CM + l;
+    };
+    std::vector<long long> cur((size_t)(R + 1) * (R + 1) * CM, INF), nxt;
+    cur[idx(R, R, 0)] = 0;
+    for (size_t i = 0; i < v.size(); ++i) {
+        nxt.assign(cur.size(), INF);
+        for (int r = 0; r <= R; ++r)
+            for (int c = 0; c <= R; ++c)
+                for (int l = 0; l < CM; ++l) {
+                    const long long b = cur[idx(r, c, l)];
+                    if (b >= INF)
+                        continue;
+                    for (int w = 0; w <= std::min(r, c); ++w) {
+                        if (w == 0 && r > 0 && i == 0)
+                            continue;
+                        const int nl = l + std::abs(w - v[i]);
+                        if (nl >= CM)
+                            continue;
+                        long long val = b;
+                        if (w > 0)
+                            val += sg[K - 1][w] + (i == 0 ? w : 0);
+                        // after a zero part every later part is zero
+                        const int nc = w == 0 ? 0 : w;
+                        long long &t = nxt[idx(r - w, nc, nl)];
+                        t = std::min(t, val);
+                    }
+                }
+        cur.swap(nxt);
+    }
+    int best = 1 << 30;
+    for (int r = 0; r <= R; ++r)
+        for (int c = 0; c <= R; ++c)
+            for (int l = 0; l < CM; ++l) {
+                const long long b = cur[idx(r, c, l)];
+                if (b >= INF || G[r][c] >= INF)
+                    continue;
+                if (b + G[r][c] == target)
+                    best = std::min(best, (l + r) / 2);
+            }
+    return best;
+}
 } // namespace
 
 int main(int argc, char **argv) {
+    if (argc > 3 && !strcmp(argv[1], "moves")) { // moves K a_1 a_2 ...
+        const int K = atoi(argv[2]);
+        std::vector<int> v;
+        int R = 0;
+        for (int i = 3; i < argc; ++i) {
+            v.push_back(atoi(argv[i]));
+            R += v.back();
+        }
+        build(K, R);
+        const long long sl = std::accumulate(
+            v.begin(), v.end(),
+            *std::max_element(v.begin(), v.end()) - sg[K][R],
+            [K](long long acc, int x) { return acc + sg[K - 1][x]; });
+        printf("K=%d R=%d slack=%lld moves to tight (any parts)=%d\n", K, R,
+               sl, movesToTight(K, v));
+        return 0;
+    }
     if (argc < 4)
         return fprintf(stderr, "usage: partition_slack K RMIN RMAX [SMAX]\n"),
                1;
@@ -88,11 +170,10 @@ int main(int argc, char **argv) {
         dist.reserve(all.size() * 2);
         std::deque<Part> q;
         auto slack = [&](const Part &p) {
-            long long v = p[0] - sg[K][R];
-            for (int x : p)
-                if (x)
-                    v += sg[K - 1][x];
-            return v;
+            // sg[.][0] = 0, so empty parts add nothing
+            return std::accumulate(
+                p.begin(), p.end(), (long long)p[0] - sg[K][R],
+                [K](long long acc, int x) { return acc + sg[K - 1][x]; });
         };
         for (const Part &p : all)
             if (slack(p) == 0) {

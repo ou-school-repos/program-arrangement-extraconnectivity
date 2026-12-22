@@ -594,17 +594,19 @@ static const Low &lowSets(int K, int R) {
             // partitions of R - a1 into parts <= a1 with sum F >= base - 2
             vector<vector<int>> parts;
             vector<int> cur;
+            vector<vector<long>> maxF(R + 1, vector<long>(R + 1, 0));
+            for (int l = 1; l <= R; l++)
+                for (int c = 1; c <= R; c++) {
+                    maxF[l][c] = -1000000;
+                    for (int t = 1; t <= std::min(l, c); t++)
+                        maxF[l][c] =
+                            std::max(maxF[l][c], F[k][t] + maxF[l - t][t]);
+                }
             std::function<void(int, int, long)> gen = [&](int left, int cap,
                                                           long got) {
-                long best = got; // upper bound on what remains
-                {
-                    int l = left;
-                    while (l > 0) {
-                        const int t = std::min(cap, l);
-                        best += F[k][t];
-                        l -= t;
-                    }
-                }
+                // exact maximum of sum F over partitions of left into parts
+                // <= cap (greedy filling is not an upper bound)
+                const long best = got + maxF[left][cap];
                 if (best < base - 2)
                     return;
                 if (left == 0) {
