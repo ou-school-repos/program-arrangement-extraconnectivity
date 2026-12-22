@@ -16,6 +16,8 @@ COROLLARY 3 (slope mu*(K, R) of Paper 2).
   (a) R <= 3 * 2^(K-1):  mu*(K, R) <= 54 R.
   (b) all K, R:  mu*(K, R) <= 2C R ceil(log2 R), and every deficit
       Delta >= log2 R satisfies X <= 3C R Delta.
+  (c) K, R >= 2:  mu*(K, R) >= (R - 1 - ceil(log2 R)) / min(K, log2(R)/2),
+      which is >= R / (2 min(K, log2(R)/2)) for R >= 10.
 ```
 
 This replaces the K-dependent constant of `all-k-telescoping.md`. It uses that
@@ -96,7 +98,8 @@ So in this case (R >= 2) X <= R^2 <= 12 D\*(S)^2, and X <= 64 Delta(S)^2 if R >=
 ```text
 LEMMA 2 (merging, starred). For each q there is a set D of slices with
 sum_{s in D} a_s <= delta*_q and b' P_q < 2R, b' = b_q - |D|.
-Proof. As Lemma 2 of all-k-telescoping.md, with (S4) for (I3): by (F1) a merge
+Proof. (K = 1: all parts and P_q are 1, D is empty.) As Lemma 2 of
+all-k-telescoping.md, with (S4) for (I3): by (F1) a merge
 whose smaller part is x increases sum f by at least x. []
 
 LEMMA 3. b_q <= 3 + 4 delta*_q.
@@ -258,7 +261,11 @@ X <= mu Delta for all such sets then mu*(K, R) <= ceil(mu), as C_max >= 0.
     Delta > R, X/Delta <= R^2/Delta < R.
 (b) All R >= 2 (R = 1 has only Delta = 0). If Delta <= R, X/Delta <= C (CL(R) + R) <= 2C CL(R)
     (R >= 2). If Delta > R, X/Delta < R. If Delta >= log2 R then
-    CL(R) <= 2 R Delta, so X/Delta <= 3C R for Delta <= R. []
+    CL(R) <= 2 R Delta, so X/Delta <= 3C R for Delta <= R.
+(c) R words, pairwise different in both coordinates 1 and 2 (disjoint symbols)
+    and constant elsewhere: defect 0, X = R^2 - R. At defect 0 the definition
+    gives R^2 - R <= C_max + mu* D_max, with C_max <= CL(R) and
+    D_max <= min(K R, f(R)) <= R min(K, log2(R)/2). []
 ```
 
 ## Numerical checks
@@ -292,7 +299,8 @@ term, not a small slip in a constant.
 - **Still open.** (i) The logarithm for R > 3 \* 2^(K-1). The argument of
   section 3 would remove it given C_max(K, R) = O(R) with a constant independent
   of K; that is known only for R <= 3 \* 2^(K-1). (ii) The sharper candidate O(R
-  / min(K, log2 R)), and matching lower bounds uniform in K.
+  / min(K, log2 R)). By Corollary 3(c) it would be best possible up to a constant
+  factor.
 - **C_max.** At Delta = 0, Proposition R of `all-k-telescoping.md` gives
   C_max(K, R) <= R ceil(log2 R) for all K and R with constant 1 (now in Lean:
   `collisionMax_top_le_clog`, `AllKRigidBound.lean`). This is new only for R >
