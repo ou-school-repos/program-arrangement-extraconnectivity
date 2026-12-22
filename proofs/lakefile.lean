@@ -89,6 +89,7 @@ lean_lib «Proofs» where
     `Arrangement.CollisionBoundClosed,
     `Arrangement.AllKRigidBound,
     `Arrangement.KUniformDeficit,
+    `Arrangement.RigidCollisionTight,
     `Arrangement.KappaRangeClosed,
     `Arrangement.KappaTernaryClosed,
     `Arrangement.DefectRecursionBound,

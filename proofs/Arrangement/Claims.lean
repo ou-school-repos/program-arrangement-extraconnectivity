@@ -41,6 +41,7 @@ import Arrangement.K2TelescopeGlue
 import Arrangement.K3TheoremH
 import Arrangement.AllKRigidBound
 import Arrangement.KUniformDeficit
+import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
 import Arrangement.KappaTernaryClosed
@@ -135,6 +136,8 @@ Last reviewed: 2026-12-17.
 | `C_constant R` | internal collision constant of the Hamming ball |
 | `sigma K R` | `σ_K(R)`: Lev–Rudnev minimal coordinate-projection sum |
 | `cube K R` | `K·R − σ_K(R)`, the cube-order defect |
+| `tau K R` | `τ_K(R)`: `0` at closed boxes, else (next face) `− x + τ_{K−1}(x)` with `x` the excess over the largest closed box `≤ R` |
+| `fsz K (chainIdx K R)` | `(s+1)^i·s^(K−1−i)`: face of the largest closed box `(s+1)^i·s^(K−i) ≤ R` |
 | `G t` | `⌊t²/4⌋`, the largest product `a·b` with `a+b=t` |
 | `sStar R` | least `s` with `4R ≤ s²` |
 | `boxSigma n s i` | projection sum of the closed box `(s+1)^i·s^(n-i)` |
@@ -1736,6 +1739,43 @@ theorem activeSlices_card_le_starDeltaLast {n K : ℕ}
     (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
     (Arrangement.activeSlices S).card ≤ 3 + 4 * Arrangement.starDeltaLast S :=
   Arrangement.activeSlices_card_le_starDeltaLast S hS
+
+/-! ### Collisions at maximum defect -/
+
+/-- **Collisions of a set with minimum projection sum.** If `∑_p |π_p(S)| = σ_K(|S|)`,
+then `X(S) ≤ τ_K(|S|)`, in every dimension and at every volume. -/
+theorem rigid_cross_collisions_le_tau {n K : ℕ} (hK : 1 ≤ K) (S : Finset (ArrVertex n K))
+    (hS : sum_unique_roots S = sigma K S.card) :
+    cross_collisions S ≤ Arrangement.tau K S.card :=
+  Arrangement.rigid_cross_collisions_le_tau K hK S hS
+
+/-- `C_max(K,R) ≤ τ_K(R)`: the largest collision count at maximum defect. -/
+theorem collisionMax_top_le_tau {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    collisionMax K R (maxRealizedDefect K R) ≤ Arrangement.tau K R :=
+  Arrangement.collisionMax_top_le_tau hK hR
+
+/-- **`C_max(K,R) < R`** for all `K, R ≥ 1`. -/
+theorem collisionMax_top_lt {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    collisionMax K R (maxRealizedDefect K R) < R :=
+  Arrangement.collisionMax_top_lt hK hR
+
+/-- **Face form.** In dimension `K = n + 2`, `C_max(K,R)` is smaller than the face of the
+largest closed box not exceeding `R`. -/
+theorem collisionMax_top_lt_face {n R : ℕ} (hR : 1 ≤ R) :
+    collisionMax (n + 2) R (maxRealizedDefect (n + 2) R) <
+      fsz (n + 2) (chainIdx (n + 2) R) :=
+  Arrangement.collisionMax_top_lt_face hR
+
+/-- **Slope lower bound at every volume:** `(R-1)² ≤ μ*(K,R) (K R - σ_K(R))`. -/
+theorem sq_le_slopeThreshold_mul_cube {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
+    (R - 1) ^ 2 ≤ slopeThreshold K R * cube K R :=
+  Arrangement.sq_le_slopeThreshold_mul_cube hK hR
+
+/-- **Linear slope lower bound for `R ≥ 4`:** `R ≤ 2 K μ*(K,R)`. This removes the volume
+condition of `slope_linear_lower_bound`. -/
+theorem slope_linear_lower_bound_all {K R : ℕ} (hK : 2 ≤ K) (hR : 4 ≤ R) :
+    R ≤ 2 * K * slopeThreshold K R :=
+  Arrangement.slope_linear_lower_bound_all hK hR
 
 /-- **Exact profile at slack linear in `R`.** -/
 theorem exact_profile_linear_slack {n K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
