@@ -748,8 +748,13 @@ static int window(int K, int rmax, int n, unsigned seed) {
     auto rnd = [&](int m) {
         return static_cast<int>(g() % static_cast<unsigned>(m));
     };
-    build(K, 2 * rmax);
     const ll lo = 3LL << (K - 1);
+    if (K < 2 || rmax <= lo) { // else R below is drawn from an empty range
+        fprintf(stderr, "window needs K >= 2 and rmax > 3 * 2^(K-1) = %lld\n",
+                lo);
+        return 2;
+    }
+    build(K, 2 * rmax);
     const double top = K * std::log2(static_cast<double>(K));
     std::map<ll, ll> x0;                // R -> best X at Delta = 0
     std::map<std::pair<ll, ll>, ll> xd; // (R, Delta) -> best X
