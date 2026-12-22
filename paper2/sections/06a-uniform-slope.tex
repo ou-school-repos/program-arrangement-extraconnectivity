@@ -1195,6 +1195,126 @@ $K^2\le4.5\cdot2^{K/2}$ for every integer $K\ge2$, we have $K^2\le3.7\sqrt R$. H
 $R^{3/2}\le3.7R^2/K^2\le3.7R\Delta(S)/K$, and Theorem~\ref{thm:u-above} gives the bound.
 \end{proof}
 
+\paragraph{Degrees, and the boundary count at maximum defect.}
+The next results prepare a comparison with $C_{\max}(K,R)$ in the window
+$1\le\Delta(S)<K\log_2K$, $R>3\cdot2^{K-1}$. They are not used above.
+
+\begin{lemma}[Upper bound for $\sig_k$]\label{lem:u-sharpbox}
+$\sig_k(a)\le\frac32k\,a^{(k-1)/k}$ for all $k,a\ge1$.
+\end{lemma}
+\begin{proof}
+Let $k\ge2$ and let $\varrho(a)$ be the quotient of $\sig_k(a)$ by $k\,a^{(k-1)/k}$.
+If $a\le2^k$, put $z=\frac1k\log_2a\in[0,1]$. By $\sig_k(a)=ka-E(a)$ and
+\eqref{eq:u-F3}, $\varrho(a)\le2^z(1-\frac z2)+0.4152/k\le1.062+0.208$.
+
+Let $a\ge2^k$, and let $I=(s+1)^is^{k-i}\le a$ be the largest closed size, so $s\ge2$
+and $a\le I'=I(s+1)/s$. At a closed size, with $t=i/k$,
+\[
+  \varrho(I)=\Bigl(1-\frac t{s+1}\Bigr)\Bigl(1+\frac1s\Bigr)^t
+  \le\Bigl(1-\frac t{s+1}\Bigr)\Bigl(1+\frac ts\Bigr)
+  =1+\frac{t(1-t)}{s(s+1)}\le1+\frac1{4s(s+1)} .
+\]
+As $\sig_k$ is nondecreasing, $\varrho(a)\le\varrho(I')(I'/a)^{(k-1)/k}$. For $s\ge3$ this is
+at most $\frac{49}{48}\cdot\frac43$. Let $s=2$ and $a=(1+v)I$. If
+$v\ge\frac1{24}$, it is at most $\frac{25}{24}\max(1,\frac{3/2}{1+v})\le\frac32$. If
+$v<\frac1{24}$, then $\sig_k(a)=\sig_k(I)+\sig_{k-1}(vI)\le\sig_k(I)+kvI$ by
+\eqref{eq:u-shell}, so $\varrho(a)\le\frac{25}{24}+vI^{1/k}\le\frac{25}{24}+\frac3{24}$.
+\end{proof}
+
+\begin{lemma}[Degree against $\Delta$]\label{lem:u-truedegree}
+Let $P\subset\N_0^k$ have $p\ge1$ points, $k\ge1$. Every degree in $G[P]$ is at most
+$110\,k\,p^{1/k}+276\,\Delta(P)$.
+\end{lemma}
+\begin{proof}
+Let $z\in P$ and $\Delta=\Delta(P)$. Put $A_k=P$. For $j=k,\dots,2$ the set
+$A_j\subset\N_0^j$ contains $z$ (with some coordinates deleted). Cut $A_j$ along a direction in which its projection is
+\emph{smallest}, and let $A_{j-1}$ be the slice containing $z$. Every
+direction is used once, the last one for $A_1$. Let $N_j=|A_j|$ and
+$u_j=N_j^{1/j}$. All $\Delta(A_j)\le\Delta$, and the excesses $\delta$ of the cuts sum to at
+most $\Delta$. A slice injects into the projection, and the smallest projection is at
+most the average, so Lemma~\ref{lem:u-sharpbox} gives
+\[
+  N_{j-1}\le\frac{\sig_j(N_j)+\Delta(A_j)}j\le\tfrac32N_j^{1-1/j}+\frac\Delta j .
+\]
+Call the cut of $A_j$ \emph{regular} if $\Delta/j\le\frac12N_j^{1-1/j}$. Then
+$N_{j-1}\le2N_j^{1-1/j}$, that is, $u_{j-1}\le2^{1/(j-1)}u_j$. Otherwise
+$N_{j-1}<4\Delta/j$, that is, $u_{j-1}<v_{j-1}$ with $v_i=(4\Delta/(i+1))^{1/i}$.
+
+We bound $\sum u_j$. Given $j$, let $i\ge j$ be the least index such that $i=k$ or the
+cut of $A_{i+1}$ is not regular. Since $\sum_{l=j}^{i-1}\frac1l\le1+\ln(i/j)$ and
+$\ln2<0.7$,
+\[
+  u_j\le2(i/j)^{0.7}u_i,\qquad u_k=p^{1/k},\qquad u_i<v_i\ (i<k).
+\]
+If $i=k$ or $v_i\le2$, then $u_j\le4(k/j)^{0.7}p^{1/k}$. As
+$\sum_{j\le i}(i/j)^{0.7}\le\frac{10}3i$, these $j$ contribute at most
+$\frac{40}3k\,p^{1/k}$. If $v_i>2$, then
+$v_i=v_i^i\,v_i^{-(i-1)}\le\frac{4\Delta}{i+1}2^{-(i-1)}$, so all such $j$ together contribute at
+most
+\[
+  \sum_{i\ge1}\tfrac{20}3\,i\,\frac{4\Delta}{i+1}2^{-(i-1)}
+  =\tfrac{80}3(4-4\ln2)\Delta<33\Delta .
+\]
+
+The line through $z$ in the direction in which $A_j$ is cut lies in $A_j$. For $j\ge2$
+it has at most $3+8u_j+8\delta$ points by Lemma~\ref{lem:u-truelines}, and for $j=1$ it
+has $u_1$ points. So the degree of $z$ is at most
+$2k+8\sum_ju_j+8\Delta\le(2+\frac{320}3)k\,p^{1/k}+272\Delta$.
+\end{proof}
+
+Both terms are needed up to constants: the box $[s]^k$ has degree $k(s-1)$, and a line of
+$p$ points in $\N_0^2$ has degree $p-1$ and $\Delta<p$.
+
+\begin{lemma}[Line count]\label{lem:u-linecount}
+Let $Q\subseteq P$ be nonempty sets of words of length $k$, and let $h_c$ be the number of values
+of coordinate $c$ on $P$. Then
+\[
+  X(Q)+|\bd_{G[P]}Q|\le\sum_ch_c\,|\pi_c(Q)|-k|Q| .
+\]
+If $S=(B\times T)\cup(Q\times\{t\})$, where $B$ is a box with sides $d_c$ (and disjoint
+symbol classes for the coordinates), $\varnothing\ne Q\subseteq B$, $T\neq\varnothing$ and $t\notin T$, then
+$X(S)=\sum_cd_c|\pi_c(Q)|-k|Q|$.
+\end{lemma}
+\begin{proof}
+Let $m(w)$ be the number of directions in which $w\notin Q$ has a neighbor in $Q$. If
+$m(w)\ge2$, every entry of $w$ occurs in $Q$ at that coordinate. So the words counted by $X(Q)$ or by the boundary lie in the set
+$H$ of words whose entries all occur in $P$. A word of $P\setminus Q$ with $m(w)\ge1$ contributes
+$m(w)$ to the left side and any other word at most $m(w)$. In direction $c$ the
+lines of $H$ that meet $Q$ contain at most $h_c|\pi_c(Q)|$ words, and $|Q|$ of them belong
+to $Q$. Sum over $c$.
+
+In the second statement a word outside $S$ with an entry outside $B$ or outside
+$T\cup\{t\}$ is reached in at most one direction. The other words outside $S$ are $(p,t)$ with
+$p\in B\setminus Q$. Such a word is reached in the last direction and in $m(p)$ others,
+and $\sum_{p\in B\setminus Q}m(p)=\sum_c(d_c|\pi_c(Q)|-|Q|)$.
+\end{proof}
+
+\begin{proposition}[$\tau_K$ is not attained]\label{prop:u-notsharp}
+For $K\ge2$ and $R=3\cdot2^{K-1}+1$ we have $\tau_K(R)=3\cdot2^{K-2}-1$, but
+\[
+  C_{\max}(K,R)\le K-3+74000(K+1)(K+2).
+\]
+So $\tau_K(R)-C_{\max}(K,R)\ge(\frac12-o(1))R$ as $K\to\infty$.
+\end{proposition}
+\begin{proof}
+Let $I=3\cdot2^{K-1}$, a closed size with $s=2$ and face $I/2$. Then
+$\tau_K(I+1)=I/2-1+\tau_{K-1}(1)=I/2-1$. Let $|S|=R$ and $\Delta(S)=0$. As
+$\sig_K(I)=KI-E(I)$, \eqref{eq:u-shell} gives $\sig_K(R)=KI-E(I)+K-1$, while
+$E(R)=E(I)+\mathrm{pc}(I)=E(I)+2$. Hence $\Delta^*(S)=E(R)-KR+\sig_K(R)=1$. Here
+$\lceil\log_2R\rceil=K+1$, and Theorem~\ref{thm:smalldef} gives
+$X(S)\le\Xi^+(K,R)+74000(K+1)(K+2)$. With $b=2^{K-1}+1$,
+\[
+  \Xi^+(K,R)=Kb-2E(b)-b=(K-1)b-(K-1)2^{K-1}-2=K-3. \qedhere
+\]
+\end{proof}
+
+The loss in $\tau_K$ comes from the bound $|\bd Q_s|\le P_q-a_s$ for small slices.
+Replacing it by $\min(P_q-a_s,\,ga_s)$, where $g$ bounds the degrees, is not enough either.
+In the ternary range take $R=2^K+x$, $x=2^{K-j}$ with $2^{j-1}\le K-1<2^j$, sliced as
+$2^{K-1},2^{K-1},x$. As $g\ge K-1$ for the cube $P$, this count allows
+$2^{K-1}-x$ for the last slice, but $C_{\max}(K,R)=\Xi(K,R)=(j-1)x=O(R\log K/K)$.
+Lemma~\ref{lem:u-linecount} gives the right count here.
+
 The main steps of the hand proofs were also tested on exhaustive small families and on
 random sets (\texttt{src/uniform\_slope.cpp}) without a failure; for
 Theorem~\ref{thm:largedef} this covers the inequalities of the runs and drops in the
@@ -1208,5 +1328,6 @@ hold almost trivially, so there only the measured ratios are informative: in all
 $X(S)-\Xi^+(K,R)\le\Delta^*(d+\Delta^*)$ and
 $X(P)+W_r(P)\le2d(|h|+6\Delta^*(P))$. For Lemma~\ref{lem:u-blocks} the gain of a block
 and the final bound were tested on lists of slice sizes, and Lemma~\ref{lem:u-long2}
-on random sets with $k\le7$; Theorem~\ref{thm:u-above} itself was not tested. The tests
-are not used in the proofs.
+on random sets with $k\le7$; Theorem~\ref{thm:u-above} itself was not tested. For
+Lemma~\ref{lem:u-truedegree} the chain of sections and the bound were tested on random
+sets with $k\le7$. The tests are not used in the proofs.

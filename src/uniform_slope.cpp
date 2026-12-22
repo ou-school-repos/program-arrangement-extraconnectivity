@@ -51,6 +51,7 @@
 // x_1 >= ..., with excess t = x_0 + sum sigma_k(x_i) - sigma_{k+1}(R); reports
 // max over t >= 1 of dist / t, where dist is the l1 distance (sorted, padded)
 // to the nearest partition with t = 0.
+// Mode "degree k n seed": the degree lemma (Lemma 28) and its chain of sections.
 // Mode "frec Kmax Rmax Dmax [g]": the recursive bound F(K, R, Delta) >= X(S). By
 // (eq:u-rec) and |bd Q_s| <= P - a_s, F(1, R, D) = 0 and F(K, R, D) is the max
 // over P, parts a_s <= P and deficits D_s of sum (F(K-1, a_s, D_s) + P - a_s),
@@ -944,15 +945,15 @@ static int frec(int Kmax, int Rmax, int Dmax, int gmul) {
                 if (G[R][D] != NEG)
                     G[R][D] = std::min(G[R][D], static_cast<ll>(R) * R);
         F.swap(G);
-        double worst = 0;
+        double worstQ = 0;
         int wR = 0, wD = 0;
         for (int R = (3 << (K - 1)) + 1; R <= Rmax; ++R)
             for (int D = 1; D <= Dmax; ++D)
                 if (F[R][D] != NEG) {
                     const double q = static_cast<double>(F[R][D] - F[R][0]) *
                                      K / (static_cast<double>(R) * D);
-                    if (q > worst) {
-                        worst = q;
+                    if (q > worstQ) {
+                        worstQ = q;
                         wR = R;
                         wD = D;
                     }
@@ -962,7 +963,7 @@ static int frec(int Kmax, int Rmax, int Dmax, int gmul) {
             printf(" %lld", F[R][0]);
         printf("\n  above ternary: max (F(R,D)-F(R,0)) K/(R D) = %.3f at R=%d "
                "D=%d (F=%lld, F0=%lld)\n",
-               worst, wR, wD, wR ? F[wR][wD] : 0, wR ? F[wR][0] : 0);
+               worstQ, wR, wD, wR ? F[wR][wD] : 0, wR ? F[wR][0] : 0);
     }
     return 0;
 }
@@ -1041,6 +1042,84 @@ static int blocks(int N, int n, unsigned seed) {
            unit[0], unit[1], unit[2], unit[3], unit[4]);
     return badA + badB + neg != 0;
 }
+// The degree lemma. Along the chain of sections through z that always cuts the
+// direction with the smallest projection: (a) |A_{j-1}| <= 1.5 |A_j|^(1-1/j) +
+// Delta(P)/j; (b) deg(z) <= 110 k p^(1/k) + 276 Delta(P); (c) the sum of the
+// |A_j|^(1/j) is <= 13.4 k p^(1/k) + 34 Delta(P).
+static int degmode(int k, int n, unsigned seed) {
+    build(k, 20000);
+    std::mt19937 g(seed);
+    ll bad[3] = {}, pts = 0;
+    double unit = 0, unitS = 0;
+    for (int it = 0; it < n; ++it) {
+        std::set<Pt> P = random4(k, g);
+        if (it % 3 == 0) { // add a long line through a point of the set
+            Pt v = *P.begin();
+            const int c = static_cast<int>(g() % static_cast<unsigned>(k));
+            const int len = 1 + static_cast<int>(g() % 60);
+            for (int i = 0; i < len; ++i) {
+                v[c] = i;
+                P.insert(v);
+            }
+        }
+        const double p = static_cast<double>(P.size());
+        const double D =
+            static_cast<double>(usum(P, k) - sg[k][static_cast<int>(P.size())]);
+        const double box = k * std::pow(p, 1.0 / k);
+        // the point of largest degree and four random ones
+        std::vector<Pt> zs;
+        ll top = -1;
+        for (const Pt &z : P) {
+            const ll d = degree(P, k, z);
+            if (d > top) {
+                top = d;
+                zs.assign(1, z);
+            }
+        }
+        const std::vector<Pt> all(P.begin(), P.end());
+        for (int i = 0; i < 4; ++i)
+            zs.push_back(all[g() % all.size()]);
+        for (const Pt &z : zs) {
+            ++pts;
+            const double dg = static_cast<double>(degree(P, k, z));
+            bad[1] += dg > 110 * box + 276 * D;
+            unit = std::max(unit, dg / (box + D));
+            std::set<Pt> A = P;
+            std::vector<int> free(k);
+            for (int c = 0; c < k; ++c)
+                free[c] = c;
+            double sum = 0;
+            for (int j = k; j >= 1; --j) {
+                const double a = static_cast<double>(A.size());
+                sum += std::pow(a, 1.0 / j);
+                int bc = 0;
+                size_t bp = static_cast<size_t>(-1);
+                for (int i = 0; i < j; ++i) {
+                    const size_t q = project(A, free[i]).size();
+                    if (q < bp) {
+                        bp = q;
+                        bc = i;
+                    }
+                }
+                const int c = free[bc];
+                std::set<Pt> B;
+                for (const Pt &v : A)
+                    if (v[c] == z[c])
+                        B.insert(v);
+                free.erase(free.begin() + bc);
+                bad[0] += static_cast<double>(B.size()) >
+                          1.5 * std::pow(a, 1 - 1.0 / j) + D / j + 1e-9;
+                A.swap(B);
+            }
+            bad[2] += sum > 13.4 * box + 34 * D;
+            unitS = std::max(unitS, sum / (box + D));
+        }
+    }
+    printf("degree k=%d: %lld points; failures: chain %lld, degree %lld, sum "
+           "%lld; with constants 1: degree %.3f, sum %.3f\n",
+           k, pts, bad[0], bad[1], bad[2], unit, unitS);
+    return bad[0] + bad[1] + bad[2] != 0;
+}
 int main(int argc, char **argv) {
     const std::string mode = argc > 1 ? argv[1] : "arith";
     if (mode == "arith") {
@@ -1116,6 +1195,9 @@ int main(int argc, char **argv) {
     if (mode == "window")
         return window(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]),
                       static_cast<unsigned>(atoi(argv[5])));
+    if (mode == "degree")
+        return degmode(atoi(argv[2]), atoi(argv[3]),
+                       static_cast<unsigned>(atoi(argv[4])));
     if (mode == "pstab")
         return pstab(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     if (mode == "frec")

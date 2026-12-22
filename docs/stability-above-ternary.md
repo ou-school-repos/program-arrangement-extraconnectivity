@@ -8,7 +8,8 @@ X(S) <= C_max(K, R) + C R Delta / K.
 ```
 
 For larger deficits this is Corollary `cor:uniform-slope`(g). All checks below are
-modes of `src/uniform_slope.cpp`; nothing here is proved yet.
+modes of `src/uniform_slope.cpp` or `src/cmax_family.cpp`. Section 3 is proved
+(Paper 2, end of the subsection on the uniform slope); the theorem itself is open.
 
 ## 1. The ternary-range route does not lift
 
@@ -69,22 +70,69 @@ is short, so those rows are weak.
   boundary is charged P - a_s instead of at most a_s times a degree.
 - With a cap of order K the ratio stays bounded and falls with K at these sizes.
 
-## 3. What has to be proved
+## 3. What is proved
 
-1. **Degree lemma.** If Delta(S) < K log2 K and R > 3 \* 2^(K-1), every point of
-   P = pi_q(S) has degree O(K s + Delta) in G[P], where s is the side of the
-   largest closed box (s = 2 for R < 3^K). Lemma `lem:u-degree` is the starred
-   analogue, and Lemma `lem:u-truelines` gives O(K R^(2/K) + Delta) per point.
-2. **Recursion estimate.** F_g(K, R, D) - F_g(K, R, 0) <= C R D / K for that g,
-   proved by hand from the recursion. The table supports it, but only for K <= 8.
-3. **Base comparison.** F_g(K, R, 0) <= C_max(K, R) + C R / K. This is the
-   serious gap. With `cmax_exact` (K = 3, R <= 85; K = 4, R <= 64; K = 5, R <=
-   51), F(K, R, 0) - C_max(K, R) reaches 12, 20 and 18 without a cap, and 4, 8,
-   5 with the cap K. Without a cap, tau_K(R) = C_max(K, R) for only 37 of 73,
-   15 of 40 and 0 of 3 values of R. So even at D = 0 the recursion loses a
-   constant fraction of R against C_max. Step 3 needs either a sharper boundary
-   count for optimal sets, or constructions showing C_max(K, R) >= F_g(K, R, 0)
-   - C R / K.
+**Lemma 28 (degree lemma;** paper `lem:u-truedegree`**).** For every P in N^k
+with p points, every degree in G[P] is at most 110 k p^(1/k) + 276 Delta(P).
 
-Step 3 is where the real difficulty sits. It is the same question as Problem
-`prob:p2-uniform-slope`(ii): is tau_K(R), or a sharpened version of it, attained?
+Proof idea. Follow the sections of P through z, always cutting the direction
+with the smallest projection. That projection is at most the average U / j, so
+by Remark 27 the section sizes satisfy N\_(j-1) <= 1.5 N_j^(1-1/j) + Delta / j.
+If the second term is small, u_j = N_j^(1/j) grows by at most 2^(1/(j-1)), so by
+at most 2 (k/j)^0.7 in total. Since 0.7 < 1, sum u_j = O(k p^(1/k)). If the second
+term is large, u\_(j-1) <= (4 Delta / j)^(1/(j-1)), and these terms sum to
+O(Delta). Lemma `lem:u-truelines` turns u_j into a line length.
+
+Check: `uniform_slope degree k 300 seed`, k = 2..7, 1500 points each, no
+failures. With both constants 1 the ratio is at most 1.0.
+
+**Lemma 29 (line count;** paper `lem:u-linecount`**).** For Q in P, X(Q) + |dQ| <=
+sum_c h_c |pi_c(Q)| - k |Q|, with h_c the number of values of coordinate c on P.
+Equality for a slice Q attached to a box with sides h_c.
+
+**Proposition 30 (tau is not attained;** paper `prop:u-notsharp`**).** At R = 3 \*
+2^(K-1) + 1, tau_K(R) = 3 \* 2^(K-2) - 1, but C_max(K, R) = O(K^2). Such S have
+starred deficit 1, so Theorem `thm:smalldef` applies.
+
+**The old step 3 cannot work.** It asked for F_g(K, R, 0) <= C_max + C R / K. In
+the ternary range, R = 2^K + x with x about 2^K / K has C_max = O(R log K / K),
+while any g >= K - 1 gives F_g >= 2^(K-1) - x. A degree bound charges each
+point of a slice the full degree. The true boundary is smaller by the edges
+inside the slice.
+
+## 4. The base case with the line count
+
+`cmax_family KMAX RMAX [K]` computes two quantities.
+
+- fam: the best X over boxes with a slice attached (recursively) and products
+  [t] x Q, all with Delta = 0. Six exact values from `cmax_exact` are put in by
+  hand, because there the base is [t] x (a non-box). Example R = 20: [2] x ([3]^2
+  minus a corner) plus a [2]^2 slice. fam is a lower bound for C_max.
+- sharp: the recursion with boundary term min(P - a, line count). The line count is
+  maximized over the family only, with the sides of the smallest closed box of
+  size >= P. So this is **not** a proved upper bound.
+
+Against the exact C_max (all R from 1):
+
+| K | R up to | max tau - C_max | max sharp - C_max | sharp = C_max |
+| - | - | - | - | - |
+| 3 | 60 | 9 | 0 | 60 of 60 |
+| 4 | 58 | 20 | 2 | 52 of 58 |
+| 5 | 51 | 18 | 1 | 49 of 51 |
+
+sharp is never below C_max there. For larger R only fam is available. Above the
+ternary range, max (sharp - fam) K / R is 0.03, 0.14, 0.23, 0.28, 0.34 for K =
+3..7 (R <= 700 for K <= 6, R <= 500 for K = 7). It grows with K, and max (sharp -
+fam) / R stays near 0.05. So the data do not show an O(R / K) gap. They cannot
+tell whether sharp is too large or fam too small.
+
+## 5. What is left
+
+1. **A proved sharp recursion at Delta = 0.** Bound h_c and the projections
+   |pi_c(Q)| for Q in P with Delta(P) = Delta(Q) = 0, so that the line count
+   becomes a function of the sizes. Then prove a tight-partition inequality
+   like Proposition `prop:u-tight` for it.
+2. **Matching sets.** Bases [t] x A with a slice Q in A, A not a box. This is what
+   the seeds above stand for.
+3. **Deficits 1 <= Delta < K log2 K.** The recursion with the line count, where
+   Lemma 28 controls slices whose shape is not known.
