@@ -83,8 +83,8 @@ sigma_K is subadditive (disjoint translates), so
 sigma_K(R) <= n K 2^(K-1) + K r <= 3KR/4. []
 ```
 
-So in this case X <= R^2 <= 12 D*(S)^2, and X <= 64 Delta(S)^2 if R >= 2^K.
-In every other case some q has y_q >= R/8, so b_q >= 2 and drop_q >= R/8.
+So in this case X <= R^2 <= 12 D\*(S)^2, and X <= 64 Delta(S)^2 if R >= 2^K. In
+every other case some q has y_q >= R/8, so b_q >= 2 and drop_q >= R/8.
 
 ## 2. The K-free argument (starred deficit)
 
@@ -257,10 +257,10 @@ X <= mu Delta for all such sets then mu*(K, R) <= ceil(mu), as C_max >= 0.
 
 ## Numerical checks
 
-`uniform_slope` found no failures on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3 and
-4x2x2 and about 19,000 random sets with K <= 20. This tests sections 0-3. It barely
-tests section 4: few random sets have R > 2^K for large K, none reaches a >= 10^k
-in Lemma 7, and Proposition 10 has no check of its own.
+`uniform_slope` found no failures on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3
+and 4x2x2 and about 19,000 random sets with K <= 20. This tests sections 0-3. It
+barely tests section 4: few random sets have R > 2^K for large K, none reaches
+a >= 10^k in Lemma 7, and Proposition 10 has no check of its own.
 
 ## What this settles and what it does not
 
@@ -269,14 +269,14 @@ in Lemma 7, and Proposition 10 has no check of its own.
   `paper2/sections/07-open-problems.tex`. The constant there (4/3 for 2X) is
   still only a conjecture; C = 16920 was not optimized.
 - **Slope.** For R <= 2^K the upper bound mu\* = O(R) holds with a constant
-  independent of K. For R > 2^K it is proved with an extra log R, which is needed
-  only for deficits below log2 R.
+  independent of K. For R > 2^K it is proved with an extra log R, which is
+  needed only for deficits below log2 R.
 - **Still open.** (i) The logarithm for R > 2^K. The argument of section 3 would
   remove it given C_max(K, R) = O(R) with a constant independent of K; that is
-  known only for R <= 3 \* 2^(K-1). (ii) The sharper candidate
-  O(R / min(K, log2 R)), and matching lower bounds uniform in K.
+  known only for R <= 3 \* 2^(K-1). (ii) The sharper candidate O(R / min(K, log2
+  R)), and matching lower bounds uniform in K.
 - **C_max.** At Delta = 0, Proposition R of `all-k-telescoping.md` gives
-  C_max(K, R) <= R ceil(log2 R) for all K and R with constant 1. This is new only
-  for R > 3 \* 2^(K-1); below that the known 2R/3 is better.
+  C_max(K, R) <= R ceil(log2 R) for all K and R with constant 1. This is new
+  only for R > 3 \* 2^(K-1); below that the known 2R/3 is better.
 - **Lean.** Nothing here is formalized except the ternary-range theorem quoted
   in section 3 and (I1), (I2), (I4).
