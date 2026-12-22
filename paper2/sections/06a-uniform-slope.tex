@@ -485,28 +485,28 @@ Let $m=|T|$. By \eqref{eq:u-rec} and \eqref{eq:u-part}, $\delta_c=0$ for every $
 the largest slice along $c$ has exactly $|\pi_c(T)|$ points. So $\pi_c(T)$ is the
 projection of one slice $Q^c$.
 
-Suppose that $c\ne c'$ are thin, with slices $A$ and $A'$. Let $A''=A'\setminus A$.
-Then $A\ne Q^c$. If $A''$ were empty, take $z\in A'\subseteq A$. The point of $Q^c$
+Suppose that $c\ne c'$ are thin, with slices $C$ and $C'$. Let $C''=C'\setminus C$.
+Then $C\ne Q^c$. If $C''$ were empty, take $z\in C'\subseteq C$. The point of $Q^c$
 with the same projection along $c$ as $z$ has the same $c'$-entry as $z$, so it lies
-in $A'\subseteq A$; but $A$ and $Q^c$ are disjoint. So $A''\ne\varnothing$.
+in $C'\subseteq C$; but $C$ and $Q^c$ are disjoint. So $C''\ne\varnothing$.
 
-Removing $A$ from $T$ does not change $\pi_c(T)$ and removes a slice, so $U$ drops by
-$U(A)\ge\sig_{k-1}(|A|)$. Removing the slice $A''$ of $T\setminus A$ along $c'$ lowers
-$U$ by at least $\sig_{k-1}(|A''|)$. With $m_0=m-|A|-|A''|$ and the first claim of
+Removing $C$ from $T$ does not change $\pi_c(T)$ and removes a slice, so $U$ drops by
+$U(C)\ge\sig_{k-1}(|C|)$. Removing the slice $C''$ of $T\setminus C$ along $c'$ lowers
+$U$ by at least $\sig_{k-1}(|C''|)$. With $m_0=m-|C|-|C''|$ and the first claim of
 Lemma~\ref{lem:u-merge},
 \begin{equation}\label{eq:u-thin}
-  \sig_k(m)=U(T)\ge\sig_k(m_0)+\sig_{k-1}(|A|)+\sig_{k-1}(|A''|)
-  >\sig_k(m_0)+\sig_{k-1}(|A|+|A''|).
+  \sig_k(m)=U(T)\ge\sig_k(m_0)+\sig_{k-1}(|C|)+\sig_{k-1}(|C''|)
+  >\sig_k(m_0)+\sig_{k-1}(|C|+|C''|).
 \end{equation}
 
 By Lemma~\ref{lem:u-proj}, $|\pi_c(T)|$ and $|\pi_{c'}(T)|$ are at most
-$\frac{24}k\sig_k(m)$, so $|A|+|A''|\le\frac1{2k}\sig_k(m)$. They are also at most $m$,
+$\frac{24}k\sig_k(m)$, so $|C|+|C''|\le\frac1{2k}\sig_k(m)$. They are also at most $m$,
 so $m_0\ge m/2$, and $\sig_k(m)\le2\sig_k(m_0)$ because $\sig_k$ is monotone and
-subadditive. Hence $|A|+|A''|\le\sig_k(m_0)/k$. An optimal set of $m_0$ points
-therefore has a projection of size $N\ge|A|+|A''|$, along $d$ say. As above, its
+subadditive. Hence $|C|+|C''|\le\sig_k(m_0)/k$. An optimal set of $m_0$ points
+therefore has a projection of size $N\ge|C|+|C''|$, along $d$ say. As above, its
 largest slice along $d$ has $N$ points. Replace its slices by nested optimal sets and
-add an optimal set of $|A|+|A''|\le N$ points as a new slice. This gives
-$\sig_k(m)\le\sig_k(m_0)+\sig_{k-1}(|A|+|A''|)$, which contradicts
+add an optimal set of $|C|+|C''|\le N$ points as a new slice. This gives
+$\sig_k(m)\le\sig_k(m_0)+\sig_{k-1}(|C|+|C''|)$, which contradicts
 \eqref{eq:u-thin}.
 \end{proof}
 
@@ -601,8 +601,9 @@ $\operatorname{cube}(K,R)\le\min(KR,E(R))\le R\min(K,\frac12\log_2R)$ by
 \eqref{eq:u-F3}. Finally $R-1-\lceil\log_2R\rceil\ge R/2$ for $R\ge10$.
 \end{proof}
 
-The inequalities in this subsection, including the intermediate lemmas, were also
-tested on exhaustive small families and on random sets
-(\texttt{src/uniform\_slope.cpp}, \texttt{src/rigid\_recursion.cpp}) without a
-failure. The tests are not used in the
+The main steps of these proofs were also tested on exhaustive small families and on
+random sets (\texttt{src/uniform\_slope.cpp}, \texttt{src/rigid\_recursion.cpp}) without
+a failure. For Lemma~\ref{lem:u-thin} the test covers the exchange step, since the
+threshold $1/96$ is not reached in small boxes. Theorems~\ref{thm:cmax}
+and~\ref{thm:logfree-all} were not tested separately. The tests are not used in the
 proofs.
