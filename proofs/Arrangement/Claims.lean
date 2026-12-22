@@ -40,6 +40,7 @@ import Arrangement.K2TelescopeBase
 import Arrangement.K2TelescopeGlue
 import Arrangement.K3TheoremH
 import Arrangement.AllKRigidBound
+import Arrangement.KUniformDeficit
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
 import Arrangement.KappaTernaryClosed
@@ -1708,6 +1709,33 @@ theorem collisionMax_top_le_clog {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
 theorem collisionMax_cube_le_clog {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     collisionMax K R (cube K R) ≤ R * Nat.clog 2 R :=
   Arrangement.collisionMax_cube_le_clog hK hR
+
+/-- **Starred defect slice decomposition.** For last-coordinate slices,
+`D*(S) = starDeltaLast S + Σ_s D*(Q_s)`, where
+`starDeltaLast S = (|P| - M) + (E(|S|) - ((|S| - M) + Σ_s E(|Q_s|)))`. -/
+theorem starDefect_last_decomposition {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) :
+    Arrangement.starDefect S = Arrangement.starDeltaLast S +
+      ∑ s : Fin n, Arrangement.starDefect (sliceAt S s) :=
+  Arrangement.starDefect_last_decomposition S
+
+/-- **Starred slice merging (`Lemma 2`).** There is a set `D` of active slices
+with total size at most `starDeltaLast S` and `b' P < 2|S|`, where `b'` is the
+number of active slices not in `D`. -/
+theorem starMergeLast {n K : ℕ} (S : Finset (ArrVertex n (K + 1)))
+    (hS : 1 ≤ S.card) :
+    ∃ D ⊆ Arrangement.activeSlices S,
+      (∑ s ∈ D, (sliceAt S s).card) ≤ Arrangement.starDeltaLast S ∧
+      ((Arrangement.activeSlices S).card - D.card) * (projectionPool S).card <
+        2 * S.card :=
+  Arrangement.starMergeLast S hS
+
+/-- **Starred slice count bound (`Lemma 3`).** Every active slice count is at
+most `3 + 4 starDeltaLast S`, uniformly in the dimension. -/
+theorem activeSlices_card_le_starDeltaLast {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
+    (Arrangement.activeSlices S).card ≤ 3 + 4 * Arrangement.starDeltaLast S :=
+  Arrangement.activeSlices_card_le_starDeltaLast S hS
 
 /-- **Exact profile at slack linear in `R`.** -/
 theorem exact_profile_linear_slack {n K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
