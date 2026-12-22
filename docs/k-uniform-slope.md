@@ -386,19 +386,40 @@ X / Delta <= R (11000 log2 Delta + 17000) / Delta + 4224 Delta. The first term
 decreases in Delta and is at most 39000 R / K at Delta = K log2 K, because log2
 Delta <= 2 log2 K there. The second is at most 4224 R / K.
 
-Two windows remain.
+Theorem 25 removes the second gap, R / K < Delta < K R. Constants are not
+optimized.
 
-- **1 <= Delta < K log2 K.** This needs a comparison with C_max(K, R) itself.
-  Nothing run so far bears on it. Products T x [v]^a of optimal shapes with one
-  point added cannot show a gap: by Theorem `thm:cmax`, v^a X(T) <= tau_K(R),
-  and tau_K(R + 1) >= tau_K(R) - (K - 1).
-- **R / K < Delta < K R.** The heavy-path proof of Theorem 14 would carry over
-  given a degree bound deg <= A + C Delta(P) / K for the projections that occur,
-  with A <= c R / (K^2 log2 R): the paths cost about A R log2 R in total. The
-  difficulty is that the dimension of the pieces falls along each heavy path, so
-  bounding by their own deficits does not give 1/K. Embedding each piece's
-  projection into pi_q(S) gives 1/K, but with the global deficit. Used in every
-  generation, this costs a factor log R.
+**Lemma 23** (paper: `lem:u-blocks`). Let A in N^k have a points, k >= 2, and let
+1 <= p <= k - 1. Then b_q <= 2 \* 2^p + 32 \* 4^p a^(1/k) / p + 20 delta_q / p.
+
+Proof idea. Merge blocks of 2^p slices along a binary tree. If every slice has
+at least y points, a block gains at least (p 2^p / 4) y^((k-2)/(k-1)). Let N =
+|pi_q(A)|. Blocks of slices of size <= N / 2^p stay within the cap N, so the
+gain is at most delta_q. Blocks of larger slices need the cap 2^p N. Comparing
+the partition inequality at the caps N and 2^p N cancels sigma_k(a), so no
+estimate of sigma_k(a) from above is needed.
+
+**Lemma 24** (paper: `lem:u-long2`). For k >= 4, R >= 2^k and P in N^k with |P| <=
+R, the longest lines satisfy sum_c (T_c - 1) <= 600 sqrt(R) + 2560 Delta(P) / k.
+This is the proof of Lemma 9 with Lemma 23 and p = max(1, floor(k / 32)).
+
+**Theorem 25** (paper: `thm:u-above`). For R > 3 \* 2^(K-1), X(S) <= 10^4 R^(3/2) +
+170000 R Delta / K.
+
+Proof idea. Cut recursively along coordinates with y_q >= |Q| / 8, so pieces at
+depth j have at most (7/8)^j R points. Stop at depth K/2, when |Q| <= 3 \*
+2^(d-1), or when every coordinate has a dominant slice. Until depth K/2 the
+dimension is at least K/2, so Lemma 24 gives the factor 1/K. After that,
+(7/8)^(K/2) <= 5.6 / K pays for it, with the bound 21300 R of Paper 2. No heavy
+paths are needed.
+
+**Corollary 26** (paper: Corollary `cor:uniform-slope`(g)). For K >= 2 and R > 3 \*
+2^(K-1), every S with Delta >= K log2 K has X <= 207000 R Delta / K.
+
+One window remains: **1 <= Delta < K log2 K.** It needs a comparison with
+C_max(K, R) itself. Nothing run so far bears on it. Products T x [v]^a of optimal
+shapes with one point added cannot show a gap: by Theorem `thm:cmax`, v^a X(T) <=
+tau_K(R), and tau_K(R + 1) >= tau_K(R) - (K - 1).
 
 ## Numerical checks
 
@@ -434,6 +455,14 @@ Section 4 has its own modes, also without failures:
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 
+- Section 8: `blocks 200000 200000 1` checks Lemma 23 on 1,594,653 pairs of a
+  list of slice sizes and a value p, k <= 16 (equal sizes, singletons with one large slice, sizes just
+  above N / 2^p, geometric, random) and the gain of a block on 928,754. No
+  failures; the gain was at least twice the bound, and with
+  constants 1 the ratio of b to the count bound was at most 1.24. `sec4 K 1000 7` for K = 5, ..., 8
+  checks Lemma 24 on 25,144 projections; with constants 1 the ratio was at most
+  2.09. Theorem 25 was not tested.
+
 These tests are weak because the constants are generous: the left side of
 Proposition 10 was at most 10^-4 of the right. With both constants replaced by 1
 the largest ratio was 0.277. So they would expose a wrong exponent or a missing
@@ -451,7 +480,8 @@ term, not a small slip in a constant.
 - **Logarithm.** Removed for all R in Paper 2 (see the note at the top).
 - **Still open.** The sharper candidate O(R / min(K, log2 R)). By Corollary 3(c)
   it would be best possible up to a constant factor. For R <= 3 \* 2^(K-1) it is
-  proved (sections 6 and 7); larger R remains.
+  proved (sections 6 and 7). For larger R it is proved for Delta >= K log2 K
+  (section 8); smaller deficits remain.
 - **C_max.** C_max(K, R) < R for all K and R (`collisionMax_top_lt`), and at
   most the face of the largest closed box <= R. For R <= 3 \* 2^(K-1), 2R/3 is
   better.

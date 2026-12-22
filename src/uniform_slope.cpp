@@ -44,6 +44,8 @@
 // large (X - XI)/D*, started from edited binary segments; see small().
 // Mode "cut N" (arithmetic inside Lemma 7), "sec4 K n seed" (random sets with
 // R > 2^K, K >= 3: anisotropic boxes, slabs, spikes, two boxes); see check4.
+// Mode "blocks N n seed": block merging and the slice count b <= 2 2^p +
+// 32 4^p a^(1/k) / p + 20 delta / p on slice sizes; see blocks().
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -394,10 +396,11 @@ static void check(const std::set<Pt> &S, int K) {
     }
 }
 // ---- Section 4 (R > 2^K) ----
-static ll f4[4], n4[4]; // failures and cases: Lemma 7 (a >= 10^k), 7 (all),
-                        // Lemma 9, Proposition 10
-static double w4[4];    // largest left side / right side
+static ll f4[5], n4[5]; // failures and cases: Lemma 7 (a >= 10^k), 7 (all),
+                        // Lemma 9, Proposition 10, Lemma 24 (k >= 4)
+static double w4[5];    // largest left side / right side
 static double unit10;   // largest L_q / (R + E^2 - sum E_s^2)
+static double unit24;   // largest Lambda / (sqrt(R) + Delta(P) / k)
 static void rec4(int i, double lhs, double rhs) {
     ++n4[i];
     f4[i] += lhs > rhs + 1e-6;
@@ -460,6 +463,12 @@ static void check4(const std::set<Pt> &S, int K) {
         lemma7(gp, k);
         rec4(2, static_cast<double>(gp.lam),
              44 * (std::sqrt(r) + static_cast<double>(gp.U - sg[k][gp.a])));
+        if (k >= 4) {
+            const double dp = static_cast<double>(gp.U - sg[k][gp.a]) / k,
+                         lam = static_cast<double>(gp.lam);
+            rec4(4, lam, 600 * std::sqrt(r) + 2560 * dp);
+            unit24 = std::max(unit24, lam / (std::sqrt(r) + dp));
+        }
         const size_t top =
             std::max_element(sl.begin(), sl.end(),
                              [](const auto &x, const auto &y) {
@@ -720,6 +729,78 @@ static int small(int K, int rmax, int n, unsigned seed) {
                kv.second.gap, kv.second.poly);
     return bad != 0;
 }
+// Slice sizes x_1, ..., x_b <= P in dimension k, sum a, with excess
+// delta = P + sum sigma_{k-1}(x_i) - sigma_k(a). (a) merging 2^p parts, each
+// >= y, along a binary tree gains >= (p 2^p / 4) y^((k-2)/(k-1)); (b) the slice
+// count for every p <= k - 1. Families: equal sizes, singletons with one large
+// slice, sizes just above P / 2^p, geometric sizes, random.
+static int blocks(int N, int n, unsigned seed) {
+    const int K = 16;
+    build(K, N);
+    std::mt19937 g(seed);
+    auto rnd = [&](int m) {
+        return static_cast<int>(g() % static_cast<unsigned>(m));
+    };
+    ll badA = 0, badB = 0, neg = 0, nA = 0, nB = 0;
+    double low = 1e18, unit[5] = {};
+    for (int it = 0; it < n; ++it) {
+        const int k = 2 + rnd(K - 1), fam = it % 5;
+        const int P = 1 + rnd(1 << (1 + rnd(clog(N) - 1)));
+        const int want = 1 + rnd(1 << (1 + rnd(clog(N) - 1))),
+                  y = std::max(1, P >> rnd(k));
+        std::vector<int> x;
+        ll a = 0;
+        for (int i = 0; i < want; ++i) {
+            int v = 1;
+            if (fam == 0)
+                v = y;
+            else if (fam == 1)
+                v = i == 0 ? P : 1;
+            else if (fam == 2)
+                v = std::min(P, y + 1);
+            else if (fam == 3)
+                v = std::max(1, P >> (i % (clog(P) + 1)));
+            else
+                v = 1 + rnd(P);
+            if (a + v > N)
+                break;
+            x.push_back(v);
+            a += v;
+        }
+        if (x.empty())
+            continue;
+        ll d = P - sg[k][a];
+        d = std::accumulate(x.begin(), x.end(), d);
+        neg += d < 0;
+        const double root = std::pow(static_cast<double>(a), 1.0 / k),
+                     b = static_cast<double>(x.size());
+        for (int p = 1; p < k; ++p) {
+            const double e = std::pow(2.0, p), dp = static_cast<double>(d) / p;
+            ++nB;
+            badB += b > 2 * e + 32 * e * e * root / p + 20 * dp + 1e-6;
+            unit[fam] = std::max(unit[fam], b / (e + e * e * root / p + dp));
+            if ((1LL << p) > static_cast<ll>(x.size()))
+                continue;
+            const auto last = x.begin() + (1LL << p);
+            const int m = *std::min_element(x.begin(), last);
+            const ll sum = std::accumulate(x.begin(), last, 0LL);
+            ll gain = -sg[k - 1][sum];
+            gain = std::accumulate(x.begin(), last, gain);
+            const double rhs =
+                p * e / 4 *
+                std::pow(static_cast<double>(m), (k - 2.0) / (k - 1.0));
+            ++nA;
+            badA += static_cast<double>(gain) < rhs - 1e-6;
+            low = std::min(low, static_cast<double>(gain) / rhs);
+        }
+    }
+    printf("blocks N=%d: gain %lld cases, %lld failures, min lhs/rhs %.3f; "
+           "count %lld cases, %lld failures; negative excess %lld\n",
+           N, nA, badA, low, nB, badB, neg);
+    printf("  count with constants 1, by family: %.3f %.3f %.3f %.3f %.3f\n",
+           unit[0], unit[1], unit[2], unit[3], unit[4]);
+    return badA + badB + neg != 0;
+}
 int main(int argc, char **argv) {
     const std::string mode = argc > 1 ? argv[1] : "arith";
     if (mode == "arith") {
@@ -778,22 +859,26 @@ int main(int argc, char **argv) {
                      static_cast<unsigned>(atoi(argv[5])));
     if (mode == "cut")
         return cut(argc > 2 ? atoi(argv[2]) : 2000000);
+    if (mode == "blocks")
+        return blocks(atoi(argv[2]), atoi(argv[3]),
+                      static_cast<unsigned>(atoi(argv[4])));
     if (mode == "sec4") {
         const int K = atoi(argv[2]), n = atoi(argv[3]);
         std::mt19937 g(static_cast<unsigned>(atoi(argv[4])));
         build(K, 20000);
         for (int it = 0; it < n; ++it)
             check4(random4(K, g), K);
-        const char *name[4] = {"Lemma 7 (a >= 10^k)", "Lemma 7 (all)",
-                               "Lemma 9", "Prop 10"};
+        const char *name[5] = {"Lemma 7 (a >= 10^k)", "Lemma 7 (all)",
+                               "Lemma 9", "Prop 10", "Lemma 24"};
         printf("sec4 K=%d: %lld sets with R > 2^K\n", K, nsets);
         ll bad = 0;
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < 5; ++i) {
             printf("  %-20s %lld cases, %lld failures, max lhs/rhs %.4f\n",
                    name[i], n4[i], f4[i], w4[i]);
             bad += f4[i];
         }
         printf("  Prop 10 with both constants 1: max lhs/rhs %.4f\n", unit10);
+        printf("  Lemma 24 with both constants 1: max lhs/rhs %.4f\n", unit24);
         return bad != 0;
     }
     if (mode == "box") {

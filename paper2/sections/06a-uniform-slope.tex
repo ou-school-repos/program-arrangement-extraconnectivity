@@ -45,6 +45,13 @@ If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
 \]
 \end{theorem}
 
+\begin{theorem}[Above the ternary range]\label{thm:u-above}
+Let $S$ be as in Theorem~\ref{thm:uniform} with $R>3\cdot2^{K-1}$. Then
+\[
+  X(S)\le10^4R^{3/2}+\frac{170000\,R\,\Delta(S)}K .
+\]
+\end{theorem}
+
 Theorem~\ref{thm:smalldef} below bounds $X(S)-C_{\max}(K,R)$ at small deficits.
 
 \begin{corollary}[Dimension-uniform slope]\label{cor:uniform-slope}
@@ -65,6 +72,8 @@ Theorem~\ref{thm:smalldef} below bounds $X(S)-C_{\max}(K,R)$ at small deficits.
  $\mu^*(K,R)\le1350R/\lceil\log_2R\rceil$.
 \item[(f)] Let $K\ge2$ and $R\ge1$. Every $S$ with $K\log_2K\le\Delta(S)\le R/K$ or
  $\Delta(S)\ge KR$ satisfies $X(S)\le43224\,R\,\Delta(S)/K$.
+\item[(g)] Let $K\ge2$ and $R>3\cdot2^{K-1}$. Every $S$ with
+ $\Delta(S)\ge K\log_2K$ satisfies $X(S)\le207000\,R\,\Delta(S)/K$.
 \end{enumerate}
 \end{corollary}
 
@@ -74,8 +83,8 @@ $4\le R\le3\cdot2^{K-1}$, with constants independent of $K$. Large deficits are 
 by Theorem~\ref{thm:largedef}; small ones need Theorem~\ref{thm:smalldef}, which
 compares $X(S)$ with $C_{\max}(K,R)$ and not only with $R$. For larger $R$ the order is
 open (Problem~\ref{prob:p2-uniform-slope}). There $\log_2R>K$, so the expected order
-is $R/K$, and part (f) proves the bound $X(S)\le CR\Delta(S)/K$ outside the two windows
-$1\le\Delta(S)<K\log_2K$ and $R/K<\Delta(S)<KR$.
+is $R/K$, and part (g) proves the bound $X(S)\le CR\Delta(S)/K$ except in the window
+$1\le\Delta(S)<K\log_2K$.
 
 The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)<R$
 (Theorem~\ref{thm:cmax}). The first inequality in part (c) is
@@ -1063,8 +1072,127 @@ $(11000\log_2x+17000)/x$ decreases for $x\ge1$ and $\log_2K\ge1$,
 Theorem~\ref{thm:logfree-all} gives
 \[
   \frac{X(S)}\Delta\le\frac{R(22000\log_2K+17000)}{K\log_2K}+4224\Delta
-  \le\frac{39000R}K+\frac{4224R}K .\qedhere
+  \le\frac{39000R}K+\frac{4224R}K .
 \]
+Part (g) is proved at the end of this subsection.
+\end{proof}
+
+\paragraph{Above the ternary range.}
+For $R>3\cdot2^{K-1}$ we now prove Theorem~\ref{thm:u-above}. The first step is a
+form of Lemma~\ref{lem:u-truelines} in which $\delta_q$ is divided by a number of
+merging rounds.
+
+\begin{lemma}[Slice count by blocks]\label{lem:u-blocks}
+Let $k\ge2$, let $1\le\rho\le k-1$ be an integer, and let $A\subset\N_0^k$ have
+$a\ge1$ points. For each $q$,
+\[
+  b_q\le2\cdot2^\rho+\frac{32\cdot4^\rho}{\rho}\,a^{1/k}+\frac{20}{\rho}\,\delta_q .
+\]
+\end{lemma}
+\begin{proof}
+Take $2^\rho$ parts, each with at least $y\ge1$ points, and merge them along a
+complete binary tree. At level $j=1,\dots,\rho$ there are $2^{\rho-j}$ merges, and
+both parts have at least $2^{j-1}y$ points. By Lemma~\ref{lem:u-merge} and
+Loomis--Whitney each merge lowers $\sum\sig_{k-1}$ by at least
+\[
+  (2^{j-1}y)^{(k-2)/(k-1)}\ge2^{j-2}Y,\qquad Y=y^{(k-2)/(k-1)}\ge1,
+\]
+since $j-1\le k-1$. So the block gains at least $\frac14\rho2^\rho Y$.
+
+Let $N=|\pi_q(A)|$, so that all slices have at most $N$ points. Let $m$ slices have at
+most $N/2^\rho$ points and $n$ slices have more.
+
+Merge $\lfloor m/2^\rho\rfloor$ disjoint blocks of small slices, with $y=1$. All parts
+stay at most $N$, so \eqref{eq:u-part} bounds the total gain by $\delta_q$. Hence
+$(m/2^\rho-1)\cdot\frac14\rho2^\rho\le\delta_q$, that is, $m\le2^\rho+4\delta_q/\rho$.
+
+If $n\ge2^\rho$, start again from the original slices and merge
+$\lfloor n/2^\rho\rfloor\ge n/2^{\rho+1}$ disjoint blocks of large slices, with
+$y=\max(1,N/2^\rho)$. All parts are at most $2^\rho N$. Since \eqref{eq:u-part} holds
+with $2^\rho N$ in place of $N$, the total gain is at most $\delta_q+2^\rho N$. So
+$\delta_q\ge\frac18\rho nY-2^\rho N$. If $\frac18\rho nY\ge2\cdot2^\rho N$, then
+$\delta_q\ge\rho n/16$. Otherwise $n<16\cdot2^\rho N/(\rho Y)$. Here $N\le2^\rho y$ and
+$y/Y=y^{1/(k-1)}\le N^{1/(k-1)}$, so $n<(16\cdot4^\rho/\rho)N^{1/(k-1)}$. Together with
+$N<2^\rho a/n$ this gives
+\[
+  n^k<\Bigl(\frac{16\cdot4^\rho}\rho\Bigr)^{k-1}2^\rho a,\qquad\text{so}\qquad
+  n<\frac{16\cdot4^\rho}\rho\,2^{\rho/k}a^{1/k}\le\frac{32\cdot4^\rho}\rho\,a^{1/k}.
+\]
+In every case $n\le2^\rho+16\delta_q/\rho+(32\cdot4^\rho/\rho)a^{1/k}$. Add the bound on
+$m$.
+\end{proof}
+
+\begin{lemma}[Long lines, large dimension]\label{lem:u-long2}
+Let $k\ge4$ and $R\ge2^k$, let $P\subset\N_0^k$ be nonempty with $|P|\le R$, and let
+$T_c$ be the largest number of points of $P$ on a line in direction $c$. Then
+\[
+  \sum_c(T_c-1)\le600\sqrt R+\frac{2560}k\,\Delta(P).
+\]
+\end{lemma}
+\begin{proof}
+Cover the directions by two sets $H$ of at most $\lceil k/2\rceil$ directions and cut
+as in the proof of Lemma~\ref{lem:u-long}. A longest line in direction $c\in H$ is then
+a line of a piece that is cut along $c$ and has dimension
+$k'\ge\lfloor k/2\rfloor+1\ge3$, and the terms $\delta$ used for different $c\in H$ are
+distinct terms of one decomposition of $\Delta(P)$. Apply Lemma~\ref{lem:u-blocks} to
+these pieces with $\rho=\max(1,\lfloor k/32\rfloor)\le k'-1$. Then $1/\rho\le64/k$ and
+$4^\rho\le4\cdot2^{k/16}$. As $k'>k/2$,
+\[
+  \sum_c(T_c-1)\le34k\,4^\rho R^{2/k}+\frac{40}\rho\Delta(P) .
+\]
+For $k\ge4$ we have $R^{2/k-1/2}\le2^{2-k/2}$. If $k<32$, then $\rho=1$ and the first
+term is at most $136k\,2^{2-k/2}\sqrt R\le544\sqrt R$. If $k\ge32$, it is at most
+$544k\,2^{-7k/16}\sqrt R<2\sqrt R$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:u-above}]
+By Theorem~\ref{thm:cmax} and Corollary~\ref{cor:uniform-slope}(b),
+$X(Q)\le|Q|+21300|Q|\Delta(Q)$ for every set $Q$, in every dimension. This proves the
+theorem for $K\le7$. Let $K\ge8$. Starting from $S$, cut recursively. A piece $Q$ at
+depth $j$ has dimension $d=K-j$. Do not cut it if one of the following holds.
+\begin{enumerate}
+\item[(1)] $j\ge K/2$.
+\item[(2)] $|Q|\le3\cdot2^{d-1}$.
+\item[(3)] Every coordinate of $Q$ has a slice with more than $\frac78|Q|$ points.
+\end{enumerate}
+Otherwise cut $Q$ along a coordinate $q$ with $y_q(Q)\ge|Q|/8$. Then every piece at
+depth $j$ has at most $(7/8)^jR$ points. The pieces at a fixed depth are disjoint, and
+so are the uncut pieces. By \eqref{eq:u-rec} the deficits of the pieces at a fixed
+depth sum to at most $\Delta=\Delta(S)$, and so do those of the uncut pieces. Moreover
+$X(S)$ is at most the sum of $X(Q)$ over the uncut pieces plus the sum of $L_q(Q)$ over
+the cut ones.
+
+\emph{Cut pieces.} Let $k=d-1$ and $P=\pi_q(Q)$. Since $d>K/2$, we have $k\ge4$ and
+$k\ge(K-1)/2\ge7K/16$. Every point of $P$ has at most $\Lambda=\sum_c(T_c-1)$ neighbors
+in $G[P]$. The boundary of the largest slice has at most $|P|-\max_sa_s\le y_q$ points,
+and that of any other slice has at most $a_s\Lambda$. So $L_q\le y_q(1+\Lambda)$. Now
+$|P|\le|Q|$, $|Q|>2^k$ and $\Delta(P)\le\Delta(Q)$ by (ii), so Lemma~\ref{lem:u-long2}
+gives
+\[
+  L_q(Q)\le601|Q|^{3/2}+\frac{5852}K|Q|\Delta(Q).
+\]
+At depth $j$ these sum to at most
+$601(7/8)^{j/2}R^{3/2}+5852(7/8)^jR\Delta/K$, and over all depths to at most
+$9400R^{3/2}+46816R\Delta/K$.
+
+\emph{Uncut pieces.} We show
+$X(Q)\le|Q|+117400R\Delta(Q)/K$. In case (1), $|Q|\le(7/8)^{K/2}R$, and
+$x(7/8)^{x/2}\le5.511$ for $x>0$, so $21300|Q|\le117400R/K$. In case (2) we may assume
+$|Q|\ge2$. By Theorem~\ref{thm:cmax} and Corollary~\ref{cor:uniform-slope}(e),
+$X(Q)\le|Q|+1350|Q|\Delta(Q)/\lceil\log_2|Q|\rceil$. The function $x/\log_2x$ is at most
+$2$ on $[2,4]$ and increases after that, so
+$|Q|/\log_2|Q|\le R/\log_2R\le R/K$, since $R>3\cdot2^{K-1}>2^K$. In case (3), when (2)
+fails, $|Q|\ge2^d$ and Lemma~\ref{lem:u-stuck} gives
+$\Delta(Q)\ge d|Q|/8$. If (1) fails as well, this is at least $K|Q|/16$, and
+$X(Q)\le|Q|^2\le16|Q|\Delta(Q)/K$ by (i).
+
+Summing, $X(S)\le R+9400R^{3/2}+(46816+117400)R\Delta/K$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:uniform-slope}(g)]
+If $\Delta(S)\le R/K$, use part (f). Let $\Delta(S)>R/K$. Since $R>3\cdot2^{K-1}$ and
+$K^2\le4.5\cdot2^{K/2}$ for every integer $K\ge2$, we have $K^2\le3.7\sqrt R$. Hence
+$R^{3/2}\le3.7R^2/K^2\le3.7R\Delta(S)/K$, and Theorem~\ref{thm:u-above} gives the bound.
 \end{proof}
 
 The main steps of the hand proofs were also tested on exhaustive small families and on
@@ -1078,4 +1206,7 @@ sizes tested (at most a few hundred points) the bounds of Lemma~\ref{lem:u-cube}
 Theorem~\ref{thm:logfree-all} and Theorem~\ref{thm:smalldef} with their stated constants
 hold almost trivially, so there only the measured ratios are informative: in all tests
 $X(S)-\Xi^+(K,R)\le\Delta^*(d+\Delta^*)$ and
-$X(P)+W_r(P)\le2d(|h|+6\Delta^*(P))$. The tests are not used in the proofs.
+$X(P)+W_r(P)\le2d(|h|+6\Delta^*(P))$. For Lemma~\ref{lem:u-blocks} the gain of a block
+and the final bound were tested on lists of slice sizes, and Lemma~\ref{lem:u-long2}
+on random sets with $k\le7$; Theorem~\ref{thm:u-above} itself was not tested. The tests
+are not used in the proofs.
