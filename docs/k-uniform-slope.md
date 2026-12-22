@@ -486,8 +486,13 @@ Section 4 has its own modes, also without failures:
   1.18, 1.05 for K = 3, 4, 5, where X0 is the largest X found at Delta = 0. For
   K = 6 it reached no set in the window. Exact C_max from `cmax_exact table` (K
   = 3, R <= 85; K = 4, R <= 64; K = 5, R <= 51): C_max K / R <= 1.27. So at
-  these sizes C_max(K, R) is itself of order R / K; whether that persists for
-  large K is the first question for the window.
+  these sizes C_max(K, R) is itself of order R / K. In the ternary range the
+  same table gives max C_max / R = 0.45 (K = 4) and 0.48 (K = 5), so C_max K / R
+  grows with K there. Optimal sets above the ternary range are a closed box I
+  plus a shell x <= I / s with sigma_K(I + x) = sigma_K(I) + sigma_(K-1)(x), and
+  the shell can carry C_max(K - 1, x). This suggests C_max(K, R) of order R for
+  large K. Then the window needs a genuine stability theorem, X - C_max <= C R
+  Delta / K, the analogue of Theorem 20 for the box-plus-shell structure.
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 
