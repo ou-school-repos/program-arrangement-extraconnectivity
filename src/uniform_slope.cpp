@@ -770,7 +770,8 @@ static int blocks(int N, int n, unsigned seed) {
         if (x.empty())
             continue;
         ll d = P - sg[k][a];
-        d = std::accumulate(x.begin(), x.end(), d);
+        d = std::accumulate(x.begin(), x.end(), d,
+                            [k](ll acc, int v) { return acc + sg[k - 1][v]; });
         neg += d < 0;
         const double root = std::pow(static_cast<double>(a), 1.0 / k),
                      b = static_cast<double>(x.size());
@@ -785,7 +786,9 @@ static int blocks(int N, int n, unsigned seed) {
             const int m = *std::min_element(x.begin(), last);
             const ll sum = std::accumulate(x.begin(), last, 0LL);
             ll gain = -sg[k - 1][sum];
-            gain = std::accumulate(x.begin(), last, gain);
+            gain = std::accumulate(
+                x.begin(), last, gain,
+                [k](ll acc, int v) { return acc + sg[k - 1][v]; });
             const double rhs =
                 p * e / 4 *
                 std::pow(static_cast<double>(m), (k - 2.0) / (k - 1.0));
