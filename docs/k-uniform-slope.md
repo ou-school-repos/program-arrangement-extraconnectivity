@@ -16,14 +16,14 @@ COROLLARY 3 (slope mu*(K, R) of Paper 2).
   (a) R <= 3 * 2^(K-1):  mu*(K, R) <= 54 R.
   (b) all K, R:  mu*(K, R) <= 2C R ceil(log2 R), and every deficit
       Delta >= log2 R satisfies X <= 3C R Delta.
-  (c) K, R >= 2:  mu*(K, R) >= (R - 1 - ceil(log2 R)) / min(K, log2(R)/2),
-      which is >= R / (2 min(K, log2(R)/2)) for R >= 10.
+  (c) K, R >= 2:  mu*(K, R) >= (R - 1)^2 / (R min(K, log2(R)/2)),
+      which is >= R / (2 min(K, log2(R)/2)) for R >= 4.
 ```
 
-SHARPENED: `paper2/sections/06a-uniform-slope.tex` now also proves
-C_max(K, R) <= 432 R and mu\*(K, R) <= 21700 R for all K and R, so the logarithm in
-(b) is gone. The new steps (entropy identity along a slicing tree, one thin direction
-at most) are written only there; their checks are in `src/rigid_recursion.cpp`.
+SHARPENED: `paper2/sections/06a-uniform-slope.tex` also proves C_max(K, R) < R for
+all K, R >= 1 (Lean: `RigidCollisionTight.lean`) and mu\*(K, R) <= 21300 R for all
+K and R (by hand), so the logarithm in (b) is gone. `src/rigid_recursion.cpp` has
+numerical checks.
 
 This replaces the K-dependent constant of `all-k-telescoping.md`. It uses that
 file's Lemmas 1 and 2 and inputs (I1)-(I4), but not Propositions R, L, S,
@@ -269,7 +269,7 @@ X <= mu Delta for all such sets then mu*(K, R) <= ceil(mu), as C_max >= 0.
     CL(R) <= 2 R Delta, so X/Delta <= 3C R for Delta <= R.
 (c) R words, pairwise different in both coordinates 1 and 2 (disjoint symbols)
     and constant elsewhere: defect 0, X = R^2 - R. At defect 0 the definition
-    gives R^2 - R <= C_max + mu* D_max, with C_max <= CL(R) and
+    gives R^2 - R <= C_max + mu* D_max, with C_max <= R - 1 and
     D_max <= min(K R, f(R)) <= R min(K, log2(R)/2). []
 ```
 
@@ -304,9 +304,7 @@ term, not a small slip in a constant.
 - **Logarithm.** Removed for all R in Paper 2 (see the note at the top).
 - **Still open.** The sharper candidate O(R / min(K, log2 R)). By Corollary 3(c)
   it would be best possible up to a constant factor.
-- **C_max.** At Delta = 0, Proposition R of `all-k-telescoping.md` gives
-  C_max(K, R) <= R ceil(log2 R) for all K and R with constant 1 (now in Lean:
-  `collisionMax_top_le_clog`, `AllKRigidBound.lean`). This is new only for R >
-  3 \* 2^(K-1); below that the known 2R/3 is better.
+- **C_max.** C_max(K, R) < R for all K and R (`collisionMax_top_lt`), and at most
+  the face of the largest closed box <= R. For R <= 3 \* 2^(K-1), 2R/3 is better.
 - **Lean.** Nothing here is formalized except the ternary-range theorem quoted
   in section 3, the range in (S2), the C_max bound above, and (I1), (I2), (I4).

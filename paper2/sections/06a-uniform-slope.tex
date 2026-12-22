@@ -1,8 +1,9 @@
 \subsection{A slope bound with constants independent of the dimension}
 \label{sec:p2-uniform}
 
-The following results remove the factor $K(K-1)$. Their proofs are by hand and
-are given in full; they have not been formalized. The inputs that are
+The following results remove the factor $K(K-1)$. Their proofs are given in full. The
+bound $C_{\max}(K,R)<R$ (Theorem~\ref{thm:cmax}) is machine-checked; the bounds on
+$\mu^*$ are proved by hand and have not been formalized. The inputs that are
 machine-checked are named where they are used. Put
 $\mathrm{CL}(R)=R\lceil\log_2R\rceil$ and $C_0=16920$.
 
@@ -25,25 +26,26 @@ If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
 For all $K$, $n$ and $S$ as in Theorem~\ref{thm:uniform} with
 $\Delta=\Delta(S)\ge1$,
 \[
-  X(S)\le R\,(11000\log_2\Delta+17400)+4224\Delta^2 .
+  X(S)\le R\,(11000\log_2\Delta+17000)+4224\Delta^2 .
 \]
 \end{theorem}
 
 \begin{corollary}[Dimension-uniform slope]\label{cor:uniform-slope}
 \begin{enumerate}
 \item[(a)] If $1\le R\le3\cdot2^{K-1}$, then $\mu^*(K,R)\le54R$.
-\item[(b)] For all $K,R\ge1$, $\mu^*(K,R)\le21700R$.
+\item[(b)] For all $K,R\ge1$, $\mu^*(K,R)\le21300R$.
 \item[(c)] For all $K\ge2$ and $R\ge2$,
  \[
-   \mu^*(K,R)\ge\frac{R-1-\lceil\log_2R\rceil}{\min(K,\frac12\log_2R)} .
+   \mu^*(K,R)\ge\frac{(R-1)^2}{\operatorname{cube}(K,R)}
+   \ge\frac{(R-1)^2}{R\min(K,\frac12\log_2R)} .
  \]
- For $R\ge10$ the right side is at least $R/(2\min(K,\frac12\log_2R))$.
+ For $R\ge4$ the right side is at least $R/(2\min(K,\frac12\log_2R))$.
 \end{enumerate}
 \end{corollary}
 
-The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)\le432R$
-(Theorem~\ref{thm:cmax}), so $C_{\max}(K,R)$ is linear in $R$ uniformly in $K$. Part (c) uses the machine-checked bound
-$C_{\max}(K,R)\le R\lceil\log_2R\rceil$.
+The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)<R$
+(Theorem~\ref{thm:cmax}). The first inequality in part (c) is
+machine-checked (\texttt{sq\_le\_slopeThreshold\_mul\_cube}).
 
 \paragraph{Conventions.}
 We work with finite subsets of $\N_0^K$. There $U$, $D=K|S|-U$, $\Delta$ and
@@ -425,136 +427,153 @@ slices give the claim.
 \end{proof}
 
 \paragraph{A linear bound at maximum defect.}
-The remaining results remove the logarithm at every volume. The point is that
-along a slicing of a maximum-defect set the collision losses have a bounded sum.
-For $s\ge1$ let
-\[
-  B=\frac1{s(s+1)\ln(1+1/s)},\qquad A=\frac1s+B\ln s .
-\]
-So $A-B\ln b=1/b$ for $b=s$ and $b=s+1$. Since $\ln(1+1/s)\le1/s$, we have
-$B\ge1/(s+1)$.
-
-\begin{lemma}[Upper estimate for $\sig_K$]\label{lem:u-upper}
-Let $R\ge2$, and let $V=(s+1)^is^{K-i}$, $s\ge1$, $1\le i\le K$, be the smallest
-number of this form with $V\ge R$. Then
-\[
-  \sig_K(R)\le AKR-BR\ln V+V/s .
-\]
-\end{lemma}
-\begin{proof}
-Let $\beta_1\ge\dots\ge\beta_K$ be the side lengths $s+1$ ($i$ times) and $s$
-($K-i$ times). Stacking nested optimal sets gives
-$\sig_k(m)\le\max_ja_j+\sum_j\sig_{k-1}(a_j)$ for every partition of $m$. Split $R$ as
-evenly as possible into at most $\beta_1$ parts, each part into at most $\beta_2$
-parts, and so on. A part of size $m\ge1$ that is split into at most $\beta$ parts
-costs $\lceil m/\beta\rceil\le m/\beta+1-1/\beta$; in the last step
-$m\le\beta_K$ and the cost is $\sig_1(m)=1=\lceil m/\beta_K\rceil$. With
-$V_j=\beta_1\cdots\beta_j$ there are at most $V_j$ parts after $j$ steps, so
-\[
-  \sig_K(R)\le R\sum_j\frac1{\beta_j}
-   +\sum_{j=0}^{K-1}V_j\Bigl(1-\frac1{\beta_{j+1}}\Bigr).
-\]
-For $j\ge1$, $V_j/\beta_{j+1}\ge V_{j-1}$ since $\beta_j\ge\beta_{j+1}$. So the last sum
-is at most $V_{K-1}=V/\beta_K\le V/s$. Finally
-$\sum_j1/\beta_j=\sum_j(A-B\ln\beta_j)=AK-B\ln V$.
-\end{proof}
-
-\begin{lemma}\label{lem:u-coercive}
-Let $x_1,\dots,x_b\in(0,1]$ with $\max x_i=1$, and put $X=\sum x_i$ and
-$H=\sum x_i\ln(1/x_i)$. Then
-\[
-  1-AX+BX\ln X+BH\ge\tfrac12BH .
-\]
-\end{lemma}
-\begin{proof}
-The function $h(X)=1-AX+BX\ln X$ is convex and vanishes at $s$ and $s+1$. So we may
-assume $X=s+\theta$ with $0<\theta<1$. As $h''(X)=B/X\le B/s$ on $[s,s+1]$,
-$h(X)\ge-B\theta(1-\theta)/(2s)$. The function $x\ln(1/x)$ is concave on $[0,1]$, so
-its sum over points of $[0,1]^b$ with coordinate sum $s+\theta$ is least at a vertex
-of that polytope, where $s$ entries are $1$, one is $\theta$ and the others are
-$0$. Hence $H\ge\theta\ln(1/\theta)\ge\theta(1-\theta)$, and $h(X)\ge-BH/(2s)$.
-\end{proof}
-
-\begin{lemma}[At most one thin direction]\label{lem:u-thin}
-Let $k\ge2$ and let $T\subset\N_0^k$ be nonempty with $\Delta(T)=0$. Call a direction
-$c$ \emph{thin} if some slice of $T$ along $c$ has fewer than $|\pi_c(T)|/96$ points.
-Then at most one direction is thin.
-\end{lemma}
-\begin{proof}
-Let $m=|T|$. By \eqref{eq:u-rec} and \eqref{eq:u-part}, $\delta_c=0$ for every $c$, and
-the largest slice along $c$ has exactly $|\pi_c(T)|$ points. So $\pi_c(T)$ is the
-projection of one slice $Q^c$.
-
-Suppose that $c\ne c'$ are thin, with slices $C$ and $C'$. Let $C''=C'\setminus C$.
-Then $C\ne Q^c$. If $C''$ were empty, take $z\in C'\subseteq C$. The point of $Q^c$
-with the same projection along $c$ as $z$ has the same $c'$-entry as $z$, so it lies
-in $C'\subseteq C$; but $C$ and $Q^c$ are disjoint. So $C''\ne\varnothing$.
-
-Removing $C$ from $T$ does not change $\pi_c(T)$ and removes a slice, so $U$ drops by
-$U(C)\ge\sig_{k-1}(|C|)$. Removing the slice $C''$ of $T\setminus C$ along $c'$ lowers
-$U$ by at least $\sig_{k-1}(|C''|)$. With $m_0=m-|C|-|C''|$ and the first claim of
-Lemma~\ref{lem:u-merge},
-\begin{equation}\label{eq:u-thin}
-  \sig_k(m)=U(T)\ge\sig_k(m_0)+\sig_{k-1}(|C|)+\sig_{k-1}(|C''|)
-  >\sig_k(m_0)+\sig_{k-1}(|C|+|C''|).
+We now bound $X(S)$ when $\Delta(S)=0$. Everything in this paragraph is
+machine-checked (\texttt{RigidCollisionTight.lean}). A \emph{closed size} in
+dimension $k$ is a number $I=(s+1)^is^{k-i}$ with $s\ge1$ and $0\le i<k$. Its
+\emph{face} is $I/s$, and $I+I/s$ is the next closed size. The face of a closed size
+in dimension $k\ge2$ is a closed size in dimension $k-1$, and faces increase with
+$I$. The function $\sig_k$ satisfies \cite{lev2018projections}
+\begin{equation}\label{eq:u-shell}
+  \sig_k(I+x)=\sig_k(I)+\sig_{k-1}(x)\qquad(0\le x\le I/s).
 \end{equation}
+Define $\tau_1=0$, and for $k\ge2$ and $R=I+x$, where $I$ is the largest closed size
+with $I\le R$, put
+\[
+  \tau_k(R)=\begin{cases}0,&x=0,\\ I/s-x+\tau_{k-1}(x),&x>0.\end{cases}
+\]
+The second line also gives the right value, $0$, for $x=I/s$. We call an inequality
+between values of $\sig$ \emph{tight} if equality holds.
 
-By Lemma~\ref{lem:u-proj}, $|\pi_c(T)|$ and $|\pi_{c'}(T)|$ are at most
-$\frac{24}k\sig_k(m)$, so $|C|+|C''|\le\frac1{2k}\sig_k(m)$. They are also at most $m$,
-so $m_0\ge m/2$, and $\sig_k(m)\le2\sig_k(m_0)$ because $\sig_k$ is monotone and
-subadditive. Hence $|C|+|C''|\le\sig_k(m_0)/k$. An optimal set of $m_0$ points
-therefore has a projection of size $N\ge|C|+|C''|$, along $d$ say. As above, its
-largest slice along $d$ has $N$ points. Replace its slices by nested optimal sets and
-add an optimal set of $|C|+|C''|\le N$ points as a new slice. This gives
-$\sig_k(m)\le\sig_k(m_0)+\sig_{k-1}(|C|+|C''|)$, which contradicts
-\eqref{eq:u-thin}.
+\begin{lemma}[Folding]\label{lem:u-fold}
+Let $I$ be a closed size in dimension $k$, let $m_1,m_2\le I$ and $l=m_1+m_2-I\ge1$.
+Then $\sig_k(l)+\sig_k(I)\le\sig_k(m_1)+\sig_k(m_2)$. If this is tight, then
+$\tau_k(m_1)+\tau_k(m_2)\le\tau_k(l)$.
+\end{lemma}
+\begin{proof}
+The inequality is \cite[Lemma~2.3]{lev2018projections}; we follow its proof and keep
+track of $\tau$. For $k=1$ there is nothing to show. Let $k\ge2$ and
+$m_1\le m_2<I$, so $m_1\ge2$. Write $m_2=I_2+r$ with $I_2$ closed, face $F_2$ and
+$0\le r<F_2$, and $m_1=I_1+p$ with $I_1$ closed, face $F_1$ and $1\le p\le F_1$. Then
+$F_1\le F_2$. Move $\min(p,F_2-r)$ points from $m_1$ to $m_2$.
+
+If $p+r\le F_2$, the new sizes are $I_1$ and $I_2+r+p$. By \eqref{eq:u-shell} and strict
+subadditivity of $\sig_{k-1}$ the sum of $\sig_k$ drops, unless $r=0$. If $r=0$ it is
+unchanged, and $\tau$ changes from $F_1-p+\tau_{k-1}(p)$ to
+$F_2-p+\tau_{k-1}(p)$. If $p+r>F_2$, the new sizes are $I_1+(p+r-F_2)$ and $I_2+F_2$. By
+induction on $k$, applied to $p$, $r$ and the closed size $F_2$, the sum of $\sig_k$ does
+not grow. If it is unchanged, then
+$\tau_{k-1}(p)+\tau_{k-1}(r)\le\tau_{k-1}(p+r-F_2)$, so
+\[
+  \tau_k(m_1)+\tau_k(m_2)=F_1+F_2-p-r+\tau_{k-1}(p)+\tau_{k-1}(r)
+\]
+is at most the new value $F_1-(p+r-F_2)+\tau_{k-1}(p+r-F_2)$. Repeat until the larger
+size is $I$; then the smaller one is $l$, and $\tau_k(I)=0$.
+\end{proof}
+
+\begin{lemma}[Attaching a slice]\label{lem:u-attach}
+Let $k\ge2$, let $R\ge1$, let $N$ be the face of the largest closed size
+$I\le R$ in dimension $k$, and let $1\le y\le N$. Then
+$\sig_k(R+y)\le\sig_k(R)+\sig_{k-1}(y)$. If this is tight, then
+$\tau_k(R+y)\ge\tau_k(R)+\tau_{k-1}(y)+N-y$.
+\end{lemma}
+\begin{proof}
+Let $R=I+x$, $0\le x<N$. If $x=0$, use \eqref{eq:u-shell} and the definition of
+$\tau$. If $x>0$ and $x+y\le N$, the inequality is strict. Let $x+y>N$ and
+$w=x+y-N$. The next closed size is $I+N$, and its face $N'$ is at least $N\ge w$. So
+$\sig_k(R+y)=\sig_k(I)+\sig_{k-1}(N)+\sig_{k-1}(w)$, and the inequality follows from
+Lemma~\ref{lem:u-fold}. If it is tight, then
+\[
+  \tau_k(R+y)=N'-w+\tau_{k-1}(w)\ge N-(x+y-N)+\tau_{k-1}(x)+\tau_{k-1}(y)
+  =\tau_k(R)+N-y+\tau_{k-1}(y). \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Tight partitions]\label{prop:u-tight}
+Let $K\ge2$, let $a_1,\dots,a_b\ge1$ have sum $R$ and maximum $a$, and suppose that
+$\sig_K(R)=a+\sum_i\sig_{K-1}(a_i)$. Then
+\[
+  \sum_i\bigl(\tau_{K-1}(a_i)+a-a_i\bigr)\le\tau_K(R).
+\]
+\end{proposition}
+\begin{proof}
+For $K=2$ the hypothesis is $\sig_2(R)=a+b$, and the claim is $ab-R\le\tau_2(R)$. If
+$R$ is closed, then $ab\le R$; otherwise $R+\tau_2(R)$ is the next closed size, and it
+is the largest product of two integers with sum $\sig_2(R)$.
+
+Let $K=k+1\ge3$. Induct on $K$, then on $a$, then on $b$. If $a=1$, the left side is
+$0$. Let $a\ge2$. Take the closed size $I$ in dimension $k$ with $I<a\le I+f$, where
+$f=I/s$ is its face. If two parts $x,y$ are less than $I$, then $x+y>I$, since
+otherwise merging them would contradict \eqref{eq:u-part} by strict subadditivity.
+Replace them by $I$ and $x+y-I$. By \eqref{eq:u-part} and Lemma~\ref{lem:u-fold} the
+partition stays tight, and the left side does not decrease. So we may assume that at
+most one part, called $y$, is less than $I$. Note that in dimension $K$ the numbers
+$sI$ and $(s+1)I$ are closed, with faces $I$ and $(s+1)f$.
+
+\emph{Case $b\ge s+2$.} Remove $y$, or any part other than one copy of $a$ if there is
+no part less than $I$; call the removed part $y$ in either case. The other parts are at
+least $I$, so their sum $R'$ is at least $(s+1)I$, and the face $N$ belonging to $R'$ is at
+least $(s+1)f=I+f\ge a\ge y$. By \eqref{eq:u-part} for the other parts and
+Lemma~\ref{lem:u-attach}, both are tight. By induction on $b$, and since $N\ge a$,
+\[
+  \sum_i\bigl(\tau_k(a_i)+a-a_i\bigr)\le\tau_K(R')+\tau_k(y)+N-y\le\tau_K(R).
+\]
+
+\emph{Case $b\le s+1$.} Let $M$ be the number of parts that are at least $I$, let
+$r_i\ge0$ be their excesses over $I$, and let $D=\sum r_i$, so $1\le D\le Mf$. We use the
+following claim.
+
+\emph{Claim.} Let $D\ge1$, and let either $1\le M\le s$ and $D\le I$, or $M=s+1$ and
+$D\le(s+1)f$. Then $\sig_K(MI+D)\le I+M\sig_k(I)+\sig_k(D)$, and if this is tight, then
+$\tau_K(MI+D)\ge Mf-D+\tau_k(D)$. For $M\in\{s,s+1\}$ both follow from
+\eqref{eq:u-shell}, applied at $sI$ and $(s+1)I$. For $M<s$ apply \eqref{eq:u-part} and the
+induction hypothesis for the maximum $I<a$ to the partition of $MI+D$ into $M$ parts $I$ and
+one part $D$. This gives $\tau_K(MI+D)\ge I-D+\tau_k(D)$, and $I=sf\ge Mf$.
+
+Suppose first that no part is less than $I$. By \eqref{eq:u-shell},
+$\sum\sig_k(a_i)=M\sig_k(I)+\sum\sig_{k-1}(r_i)$. By \eqref{eq:u-part} in dimension $k$,
+$\sig_k(D)\le(a-I)+\sum\sig_{k-1}(r_i)$. With the claim, both are tight. Let $p$ be the
+number of positive $r_i$. By induction on $K$,
+$\sum\tau_{k-1}(r_i)+p(a-I)-D\le\tau_k(D)$. Hence
+\begin{equation}\label{eq:u-top}
+  \sum\tau_k(a_i)=pf-D+\sum\tau_{k-1}(r_i)\le\tau_k(D)+p\bigl(f-(a-I)\bigr)
+  \le\tau_k(D)+M\bigl(f-(a-I)\bigr).
+\end{equation}
+Since $Ma-R=M(a-I)-D$, the left side of the proposition is at most
+$\tau_k(D)+Mf-D\le\tau_K(R)$.
+
+Suppose now that $y<I$ is a part. Then $M=b-1\le s$ and $D\le Mf\le I$. If
+$D+y\le I$, then the claim for $MI+(D+y)$ and strict subadditivity contradict tightness.
+So $w=D+y-I\ge1$, and $R=(M+1)I+w$ with $w<I\le(s+1)f$. The claim for $M+1$ and $w$,
+Lemma~\ref{lem:u-fold} for $D$ and $y$, and \eqref{eq:u-part} for the $r_i$ are all
+tight. By \eqref{eq:u-top}, which holds as before, and $a-I\le f$, the left side of the
+proposition is at most
+\[
+  \tau_k(D)+\tau_k(y)+(M+1)f+I-D-y\le\tau_k(w)+(M+1)f-w\le\tau_K(R). \qedhere
+\]
 \end{proof}
 
 \begin{theorem}[Linear collision maximum]\label{thm:cmax}
-If $S\subseteq V(A(n,K))$, $|S|=R\ge1$ and $\Delta(S)=0$, then $X(S)\le432R$. Hence
-$C_{\max}(K,R)\le432R$ for all $K,R\ge1$.
+If $S\subseteq V(A(n,K))$, $|S|=R\ge1$ and $\Delta(S)=0$, then $X(S)\le\tau_K(R)<R$. So
+$C_{\max}(K,R)<R$ for all $K,R\ge1$. If $K\ge2$ and $I=(s+1)^is^{K-i}$, $0\le i<K$, is the
+largest such number with $I\le R$, then
+$C_{\max}(K,R)<I/s=(s+1)^is^{K-1-i}$.
 \end{theorem}
 \begin{proof}
-If $R\le3\cdot2^{K-1}$, then $3X(S)\le2R$. Let $R>3\cdot2^{K-1}$ and take $V$ and $s$
-from Lemma~\ref{lem:u-upper}. Then $s\ge2$ and $V\le R(s+1)/s$.
+For $K=1$, $X(S)=0$. For $K\ge2$ slice $S$ along any coordinate. By \eqref{eq:u-rec} and
+\eqref{eq:u-part}, every slice has $\Delta=0$, the projection has
+$M=\max a_s$ points, and $\sig_K(R)=M+\sum\sig_{K-1}(a_s)$. So
+$L_q\le\sum(M-a_s)$, and \eqref{eq:u-rec}, induction on $K$ and
+Proposition~\ref{prop:u-tight} give $X(S)\le\tau_K(R)$.
 
-Build a tree from $S$ by slicing every node along one coordinate until all $K$
-coordinates have been used. All nodes have $\Delta=0$ by \eqref{eq:u-rec}. A node $T$ in
-dimension $k\ge2$ is sliced along a direction that is not thin and has at least two
-slices, if there is one. Otherwise, by Lemma~\ref{lem:u-thin}, at most one direction has
-two or more slices, so $T$ lies on a line and $X(T)=0$; then slice $T$ and its
-descendants in any order. Call the nodes of the first kind \emph{active}.
-
-Let $T$ be a node with $m$ points and slices of sizes $a_1,\dots,a_b$, and let
-$M=\max a_j$. Since $\Delta(T)=0$, the projection along the chosen direction has $M$
-points. Let $\ell_T=\sum_j(M-a_j)$, so $L(T)\le\ell_T$, and let
-\[
-  g_T=M-Am+B\Bigl(m\ln m-\sum_ja_j\ln a_j\Bigr).
-\]
-With $x_j=a_j/M$ this is $M$ times the left side of Lemma~\ref{lem:u-coercive}. So
-$g_T\ge0$ for every node. If $T$ is active, then $x_j\ge\frac1{96}$, so
-$x_j\ln(1/x_j)\ge x_j(1-x_j)\ge\frac1{96}(1-x_j)$ and
-\[
-  g_T\ge\frac B{192}\,\ell_T\ge\frac{\ell_T}{192(s+1)} .
-\]
-Now sum over all nodes. The values $M$ sum to $U(S)=\sig_K(R)$. Each of the $K$ levels
-of the tree partitions $S$, so the values $m$ sum to $KR$. The logarithmic terms
-telescope to $R\ln R$, because the last slices are single points. By
-Lemma~\ref{lem:u-upper},
-\[
-  \sum_Tg_T=\sig_K(R)-AKR+BR\ln R\le\frac Vs-BR\ln\frac VR\le\frac Vs .
-\]
-By \eqref{eq:u-rec} applied to the active nodes,
-\[
-  X(S)\le\sum_{T\text{ active}}\ell_T\le192(s+1)\frac Vs
-  \le192\Bigl(\frac{s+1}s\Bigr)^2R\le432R. \qedhere
-\]
+If $x=R-I>0$, then by induction $\tau_{K-1}(x)\le x-1$, so
+$\tau_K(R)\le I/s-1$. If $x=0$, then $\tau_K(R)=0$. In both cases $\tau_K(R)<I/s\le R$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:logfree-all}]
 Build a tree as in the proof of Theorem~\ref{thm:logfree}, now with $\Delta$. Let $T$ be
 a node with $t$ points in dimension $k$, and write $y_q(T)$ as before. The leaves are:
-nodes with $\Delta(T)=0$, where $X(T)\le432t$; nodes with $k\le2$ and $\Delta(T)\ge1$,
+nodes with $\Delta(T)=0$, where $X(T)\le t$ by
+Theorem~\ref{thm:cmax}; nodes with $k\le2$ and $\Delta(T)\ge1$,
 where $X(T)\le t+2\Delta(T)^2$ by the proof of Theorem~\ref{thm:uniform}; and nodes with
 $\Delta(T)\ge1$ and $y_q(T)<t/8$ for every $q$, where $X(T)\le64\Delta(T)^2$ by
 Lemma~\ref{lem:u-stuck} (if $t\le2^k$, then $\Delta(T)=\Delta^*(T)$). Any other node is
@@ -568,10 +587,10 @@ $\Delta^*(T)=\Delta(T)$, $\Delta^*(T')\ge\Delta(T')$ and
 $\delta^*_q\Delta^*(T)\le\Delta^*(T)^2-\sum\Delta^*(T')^2$.
 
 The quadratic terms telescope to at most $4224\Delta^2$, and the linear terms of the
-leaves sum to at most $432R$. Every inner node has $\Delta(T)\ge1$, and each child has at
+leaves sum to at most $R$. Every inner node has $\Delta(T)\ge1$, and each child has at
 most $\frac78t$ points, so the sizes of the inner nodes sum to at most
 $R(5.2\log_2\Delta+8)$ as in the proof of Theorem~\ref{thm:logfree}. The total is at most
-$R(2115(5.2\log_2\Delta+8)+432)+4224\Delta^2$.
+$R(2115(5.2\log_2\Delta+8)+1)+4224\Delta^2$.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:uniform-slope}]
@@ -585,8 +604,8 @@ $X(S)/\Delta\le R(24\log_2\Delta+42)/\Delta+12\Delta\le42R+12R$, because
 $(24\log_2x+42)/x$ is decreasing for $x\ge1$.
 
 (b) By Theorem~\ref{thm:logfree-all},
-$X(S)/\Delta\le R(11000\log_2\Delta+17400)/\Delta+4224\Delta\le17400R+4224R$,
-because $(11000\log_2x+17400)/x$ is decreasing for $x\ge1$.
+$X(S)/\Delta\le R(11000\log_2\Delta+17000)/\Delta+4224\Delta\le17000R+4224R$,
+because $(11000\log_2x+17000)/x$ is decreasing for $x\ge1$.
 
 (c) Let $S$ consist of $R$ words that pairwise differ in both of the first two
 coordinates, with disjoint sets of symbols there, and agree in all others. Then
@@ -596,14 +615,12 @@ definition of $\mu^*$ at defect $0$ gives
 \[
   R^2-R\le C_{\max}(K,R)+\mu^*(K,R)\operatorname{cube}(K,R).
 \]
-Here $C_{\max}(K,R)\le R\lceil\log_2R\rceil$, and
+Here $C_{\max}(K,R)\le R-1$ by Theorem~\ref{thm:cmax}, and
 $\operatorname{cube}(K,R)\le\min(KR,E(R))\le R\min(K,\frac12\log_2R)$ by
-\eqref{eq:u-F3}. Finally $R-1-\lceil\log_2R\rceil\ge R/2$ for $R\ge10$.
+\eqref{eq:u-F3}. Finally $2(R-1)^2\ge R^2$ for $R\ge4$.
 \end{proof}
 
-The main steps of these proofs were also tested on exhaustive small families and on
-random sets (\texttt{src/uniform\_slope.cpp}, \texttt{src/rigid\_recursion.cpp}) without
-a failure. For Lemma~\ref{lem:u-thin} the test covers the exchange step, since the
-threshold $1/96$ is not reached in small boxes. Theorems~\ref{thm:cmax}
-and~\ref{thm:logfree-all} were not tested separately. The tests are not used in the
+The main steps of the hand proofs were also tested on exhaustive small families and on
+random sets (\texttt{src/uniform\_slope.cpp}) without a failure.
+Theorem~\ref{thm:logfree-all} was not tested separately. The tests are not used in the
 proofs.

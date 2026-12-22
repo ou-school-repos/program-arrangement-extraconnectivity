@@ -50,7 +50,7 @@ all-$g$ leading-coefficient theorem. Fourth, we prove an exact weighted
 fiber identity for mixed boxes, exposing the axis dependence of collision
 maximization. Fifth, we prove $\mu^*(K,R)=\Theta_K(R)$, give an exact
 linear-slack profile formula, and prove bounds on the slope with constants
-independent of $K$: $\mu^*(K,R)=O(R)$ and $C_{\max}(K,R)=O(R)$, against a lower
+independent of $K$: $\mu^*(K,R)=O(R)$ and $C_{\max}(K,R)<R$, against a lower
 bound for $\mu^*$ of order $R/\min(K,\log R)$ (Section~\ref{sec:p2-uniform}). Sixth, we transfer Harper's Hamming-graph
 isoperimetric profile to $A(n,K)$ for fixed $K$ and growing $R$, under a
 condition keeping the complement larger than order $n^{K-1}$. Seventh, for
@@ -78,7 +78,7 @@ component-size window stated in Section~\ref{sec:p2-frontiers}.
 
 All theorem statements called machine-checked below have corresponding
 declarations in the Lean \texttt{Proofs} library and entries in the theorem
-ledger. The dimension-uniform bounds of Section~\ref{sec:p2-uniform} are proved by
-hand and are not machine-checked.
+ledger. In Section~\ref{sec:p2-uniform} the bound $C_{\max}(K,R)<R$ is
+machine-checked, while the dimension-uniform bounds on $\mu^*$ are proved by hand.
 The exact hypotheses, especially the slack thresholds, are part of each
 statement and are not suppressed by the asymptotic discussion.

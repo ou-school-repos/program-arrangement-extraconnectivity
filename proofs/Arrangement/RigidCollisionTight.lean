@@ -1040,6 +1040,35 @@ theorem collisionMax_top_lt_face {n R : ℕ} (hR : 1 ≤ R) :
       fsz (n + 2) (chainIdx (n + 2) R) :=
   lt_of_le_of_lt (collisionMax_top_le_tau (by omega) hR) (tau_lt_face hR)
 
+/-- **Slope lower bound at every volume**, with no restriction on `R`. -/
+theorem sq_le_slopeThreshold_mul_cube {K R : ℕ} (hK : 2 ≤ K) (hR : 1 ≤ R) :
+    (R - 1) ^ 2 ≤ slopeThreshold K R * cube K R := by
+  have h := charging_le_top_add_slopeThreshold_mul (k := K) (R := R) hK
+  have hC := collisionMax_top_lt (K := K) (R := R) (by omega) hR
+  rw [maxRealizedDefect_eq_cube (by omega) hR] at h hC
+  obtain ⟨r, rfl⟩ : ∃ r, R = r + 1 := ⟨R - 1, by omega⟩
+  have e1 : (r + 1) * (r + 1) = r ^ 2 + 2 * r + 1 := by ring
+  have e2 : (r + 1) ^ 2 = r ^ 2 + 2 * r + 1 := by ring
+  have e3 : (r + 1) * r = r ^ 2 + r := by ring
+  have e4 : r * (r + 1) = r ^ 2 + r := by ring
+  simp only [Nat.add_sub_cancel] at h ⊢
+  omega
+
+/-- `R ≤ 2 K μ*(K, R)` for all `K ≥ 2` and `R ≥ 4`. -/
+theorem slope_linear_lower_bound_all {K R : ℕ} (hK : 2 ≤ K) (hR : 4 ≤ R) :
+    R ≤ 2 * K * slopeThreshold K R := by
+  have h := sq_le_slopeThreshold_mul_cube (K := K) (R := R) hK (by omega)
+  have hc : cube K R ≤ K * R := Nat.sub_le _ _
+  have h2 := h.trans (Nat.mul_le_mul_left (slopeThreshold K R) hc)
+  have h3 : R * R ≤ 2 * (R - 1) ^ 2 := by
+    obtain ⟨r, rfl⟩ : ∃ r, R = r + 4 := ⟨R - 4, by omega⟩
+    rw [show r + 4 - 1 = r + 3 by omega]
+    nlinarith
+  have h4 : R * R ≤ R * (2 * K * slopeThreshold K R) := by
+    have e : R * (2 * K * slopeThreshold K R) = 2 * (slopeThreshold K R * (K * R)) := by ring
+    omega
+  exact Nat.le_of_mul_le_mul_left h4 (by omega)
+
 end Sets
 
 end Arrangement

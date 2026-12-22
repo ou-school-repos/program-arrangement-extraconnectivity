@@ -8,10 +8,10 @@ each has a concrete formal or computational starting point.
 \begin{problem}[Sharp dimension-uniform slope stability]
 Corollary~\ref{cor:uniform-slope} proves
 \[
-  \frac{R}{2\min(K,\frac12\log_2R)}\le\mu^*(K,R)\le21700R
-  \qquad(K\ge2,\ R\ge10),
+  \frac{R}{2\min(K,\frac12\log_2R)}\le\mu^*(K,R)\le21300R
+  \qquad(K\ge2,\ R\ge4),
 \]
-with $54R$ in place of $21700R$ for $R\le3\cdot2^{K-1}$. Three questions remain.
+with $54R$ in place of $21300R$ for $R\le3\cdot2^{K-1}$. Three questions remain.
 
 \emph{(i)} Which side is right? The lower bound suggests
 \[
@@ -19,11 +19,9 @@ with $54R$ in place of $21700R$ for $R\le3\cdot2^{K-1}$. Three questions remain.
 \]
 with a constant independent of $K$.
 
-\emph{(ii)} Find the best constant in $C_{\max}(K,R)\le CR$.
-Theorem~\ref{thm:cmax} has $C=432$, and $C=\frac23$ holds for
-$R\le3\cdot2^{K-1}$. The recursion over slicings of maximum-defect sets, evaluated in
-\texttt{src/rigid\_recursion.cpp}, gives $C_{\max}(K,R)<R$ for all $K\le9$ and
-$R\le800$. Is this true in general?
+\emph{(ii)} Find $C_{\max}(K,R)$ for $R>3\cdot2^{K-1}$. Theorem~\ref{thm:cmax} gives
+$C_{\max}(K,R)\le\tau_K(R)<R$, but $\tau_K(R)$ is not sharp: for $K=4$ and $R=9$ it is
+$7$, while $3C_{\max}\le2R$ gives at most $6$.
 
 \emph{(iii)} Find the best constant in
 $X\le C(R\lceil\log_2R\rceil+\Delta^2)$. Theorem~\ref{thm:uniform} has
