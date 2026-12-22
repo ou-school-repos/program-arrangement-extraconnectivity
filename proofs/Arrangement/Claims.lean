@@ -1831,6 +1831,23 @@ theorem dominated_delta_lower {n K : ℕ} (hK : 1 ≤ K)
     K * S.card ≤ 8 * (sum_unique_roots S - sigma K S.card) :=
   Arrangement.dominated_delta_lower hK S hdom hRpow
 
+/-- **Theorem 6 (K-free collision bound).** For every finite set `S`,
+`X(S) ≤ 37 |S| ceil(log₂ |S|) + 12 Δ*(S)^2`. -/
+theorem cross_collisions_le_star {n K : ℕ}
+    (S : Finset (ArrVertex n K)) :
+    (cross_collisions S : ℝ) ≤
+      37 * ((S.card * Nat.clog 2 S.card : ℕ) : ℝ) +
+        12 * ((Arrangement.starDefect S : ℕ) : ℝ) ^ 2 :=
+  Arrangement.cross_collisions_le_star S
+
+/-- Scaled integer form of Theorem 6. -/
+theorem five_mul_cross_collisions_le_star {n K : ℕ}
+    (S : Finset (ArrVertex n K)) :
+    5 * cross_collisions S ≤
+      185 * (S.card * Nat.clog 2 S.card) +
+        60 * (Arrangement.starDefect S) ^ 2 :=
+  Arrangement.five_mul_cross_collisions_le_star S
+
 /-! ### Collisions at maximum defect -/
 
 /-- **Collisions of a set with minimum projection sum.** If `∑_p |π_p(S)| = σ_K(|S|)`,

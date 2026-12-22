@@ -1,18 +1,12 @@
 import Arrangement.KUniformSlope
 import Arrangement.EseqRealBounds
+import Arrangement.FractureGap
+import Arrangement.KappaTernaryClosed
 
 namespace Arrangement
 open Finset Classical
 
 noncomputable section
-
-/-- The defect of the empty set is `0`. This is a local restatement of
-`defect_empty` from `FractureGap`, which this file does not import; the prime
-distinguishes the two. -/
-lemma defect_empty' {n k : ℕ} :
-    Claims.PaperLevel.defect (∅ : Finset (ArrVertex n k)) = 0 := by
-  unfold Claims.PaperLevel.defect
-  simp
 
 lemma sliceAt_filter_last_ne {n K : ℕ} (T : Finset (ArrVertex n (K + 1)))
     (s0 s : Fin n) (hs : s ≠ s0) :
@@ -145,7 +139,7 @@ lemma defect_filter_last_le {n K : ℕ} (T : Finset (ArrVertex n (K + 1)))
       (Finset.mem_univ s0)
     rw [← hsplit]
     rw [sliceAt_filter_last_eq_empty]
-    rw [defect_empty', zero_add]
+    rw [defect_empty, zero_add]
     apply Finset.sum_congr rfl
     intro s hs
     have hne : s ≠ s0 := (Finset.mem_erase.mp hs).1
@@ -461,6 +455,652 @@ theorem dominated_delta_lower {n K : ℕ} (hK : 1 ≤ K)
     nlinarith
   rw [Nat.mul_sub_left_distrib]
   omega
+
+/-! ## Auxiliary lemmas for Theorem 6 -/
+
+lemma exists_mem_eq_foldr_max : ∀ (l : List ℕ), l ≠ [] →
+    ∃ x ∈ l, x = l.foldr max 0
+  | [], h => (h rfl).elim
+  | [a], _ => ⟨a, by simp, by simp⟩
+  | a :: b :: t, _ => by
+      obtain ⟨x, hx, hxeq⟩ := exists_mem_eq_foldr_max (b :: t) (by simp)
+      have hfold : (a :: b :: t).foldr max 0 = max a ((b :: t).foldr max 0) := rfl
+      rw [hfold]
+      by_cases h : a ≤ x
+      · refine ⟨x, by simp [hx], ?_⟩
+        rw [← hxeq]
+        exact (max_eq_right h).symm
+      · refine ⟨a, by simp, ?_⟩
+        have hlt : x ≤ a := le_of_not_ge h
+        rw [← hxeq]
+        exact (max_eq_left hlt).symm
+
+lemma exists_sliceAt_card_eq_maxSliceSize {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hn : 0 < n) :
+    ∃ s : Fin n, (sliceAt S s).card = maxSliceSize S := by
+  have hne : (List.finRange n).map (fun s => (sliceAt S s).card) ≠ [] := by
+    intro hempty
+    have hr : List.finRange n = [] := List.map_eq_nil_iff.mp hempty
+    have : n = 0 := by simpa using congrArg List.length hr
+    omega
+  obtain ⟨x, hx, hxeq⟩ := exists_mem_eq_foldr_max _ hne
+  obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hx
+  refine ⟨s, ?_⟩
+  dsimp [maxSliceSize]
+  exact hxeq
+
+lemma starDefect_restrictFinset {m k : ℕ} (s : Fin (m + 1))
+    (Q : Finset (ArrVertex (m + 1) k)) (hQ : ∀ q ∈ Q, Avoids s q) :
+    starDefect (restrictFinset s Q hQ) = starDefect Q := by
+  unfold starDefect Claims.PaperLevel.defect
+  rw [card_restrictFinset, mdc_sum_unique_roots_restrictFinset]
+
+private lemma ten_mul_add_five_le {n : ℕ} (hn : 4 ≤ n) :
+    10 * n + 5 ≤ 9 * 2 ^ (n - 1) := by
+  induction n, hn using Nat.le_induction with
+  | base => norm_num
+  | succ n hn ih =>
+      have hpow : 2 ^ (n + 1 - 1) = 2 * 2 ^ (n - 1) := by
+        have hsub : n + 1 - 1 = (n - 1) + 1 := by omega
+        rw [hsub, pow_succ]
+        ring
+      rw [hpow]
+      have hge : 10 ≤ 9 * 2 ^ (n - 1) := by omega
+      omega
+
+private lemma five_mul_sq_le_nine_pow_ge4 (d : ℕ) (hd4 : 4 ≤ d) :
+    5 * d ^ 2 ≤ 9 * (2 ^ (d - 1) + 1) := by
+  induction d, hd4 using Nat.le_induction with
+  | base => norm_num
+  | succ d hd4 ih =>
+      have ha := ten_mul_add_five_le hd4
+      have hpow : 2 ^ (d + 1 - 1) = 2 * 2 ^ (d - 1) := by
+        have hsub : d + 1 - 1 = (d - 1) + 1 := by omega
+        rw [hsub, pow_succ]
+        ring
+      rw [hpow]
+      have hsq : 5 * (d + 1) ^ 2 = 5 * d ^ 2 + (10 * d + 5) := by ring
+      rw [hsq]
+      calc 5 * d ^ 2 + (10 * d + 5)
+          ≤ 9 * (2 ^ (d - 1) + 1) + 9 * 2 ^ (d - 1) :=
+              Nat.add_le_add ih ha
+        _ = 9 * (2 * 2 ^ (d - 1) + 1) := by ring
+
+private lemma five_mul_sq_le_nine_pow (d : ℕ) (hd1 : 1 ≤ d) :
+    5 * d ^ 2 ≤ 9 * (2 ^ (d - 1) + 1) := by
+  by_cases h4 : d ≤ 4
+  · interval_cases d <;> norm_num
+  · exact five_mul_sq_le_nine_pow_ge4 d (by omega)
+
+/-- The elementary bound `5 * (clog₂ R)^2 ≤ 9 R` for `R ≥ 1`. -/
+lemma five_mul_clog_sq_le_nine_mul {R : ℕ} (hR : 1 ≤ R) :
+    5 * (Nat.clog 2 R) ^ 2 ≤ 9 * R := by
+  set d := Nat.clog 2 R with hd
+  by_cases hd0 : d = 0
+  · simp [hd0]
+  · have hd1 : 1 ≤ d := by omega
+    have hlow : 2 ^ (d - 1) < R := by
+      have h := Nat.pow_lt_of_lt_clog (b := 2) (x := R) (y := d - 1)
+        (by omega : d - 1 < Nat.clog 2 R)
+      simpa [hd] using h
+    have hRge : 2 ^ (d - 1) + 1 ≤ R := by omega
+    have hmain := five_mul_sq_le_nine_pow d hd1
+    calc 5 * d ^ 2 ≤ 9 * (2 ^ (d - 1) + 1) := hmain
+      _ ≤ 9 * R := Nat.mul_le_mul_left 9 hRge
+
+/-- If the largest slice has at most `7R/8` points and `R ≥ 2`, then the
+`CL`-drop of slicing is at least `R/8`. -/
+lemma clog_drop_ge_of_maxSlice {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hR2 : 2 ≤ S.card)
+    (hM : 8 * maxSliceSize S ≤ 7 * S.card) :
+    S.card ≤ 8 * (S.card * Nat.clog 2 S.card -
+      ∑ s : Fin n,
+        (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card) := by
+  classical
+  set R := S.card with hR
+  set d := Nat.clog 2 R with hd
+  have hdpos : 1 ≤ d := Nat.clog_pos (by norm_num) hR2
+  have hRpow : R ≤ 2 ^ d := Nat.le_pow_clog (by norm_num) R
+  have hpow : 2 ^ d = 2 * 2 ^ (d - 1) := by
+    conv_lhs => rw [show d = (d - 1) + 1 by omega]
+    rw [pow_succ]
+    ring
+  set h := 2 ^ (d - 1) with hh
+  have hRh : R ≤ 2 * h := by omega
+  have hsum_card : ∑ s : Fin n, (sliceAt S s).card = R := by
+    dsimp [R]
+    exact sum_card_sliceAt S
+  have hcard_le_R : ∀ s : Fin n, (sliceAt S s).card ≤ R := by
+    intro s
+    rw [← hsum_card]
+    exact Finset.single_le_sum (f := fun t : Fin n => (sliceAt S t).card)
+      (fun t _ => Nat.zero_le _) (Finset.mem_univ s)
+  have hsum_le_CL : ∑ s : Fin n,
+      (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤ R * d := by
+    have hterm : ∀ s : Fin n,
+        (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤
+          (sliceAt S s).card * d := by
+      intro s
+      apply Nat.mul_le_mul_left
+      exact Nat.clog_mono_right 2 (hcard_le_R s)
+    calc ∑ s : Fin n, (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card
+        ≤ ∑ s : Fin n, (sliceAt S s).card * d := Finset.sum_le_sum (fun s _ => hterm s)
+      _ = (∑ s : Fin n, (sliceAt S s).card) * d := by rw [Finset.sum_mul]
+      _ = R * d := by rw [hsum_card]
+  have hRd : R * d = R * (d - 1) + R := by
+    conv_lhs => rw [show d = (d - 1) + 1 by omega]
+    rw [Nat.mul_add, mul_one]
+  have hfinal : R + 8 * (∑ s : Fin n,
+      (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card) ≤ 8 * (R * d) := by
+    by_cases hlight : ∀ s : Fin n, (sliceAt S s).card ≤ h
+    · have hterm : ∀ s : Fin n,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤
+            (sliceAt S s).card * (d - 1) := by
+        intro s
+        apply Nat.mul_le_mul_left
+        apply Nat.clog_le_of_le_pow
+        exact hlight s
+      have hsum_le : ∑ s : Fin n,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤ R * (d - 1) := by
+        calc ∑ s : Fin n, (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card
+            ≤ ∑ s : Fin n, (sliceAt S s).card * (d - 1) :=
+                Finset.sum_le_sum (fun s _ => hterm s)
+          _ = (∑ s : Fin n, (sliceAt S s).card) * (d - 1) := by rw [Finset.sum_mul]
+          _ = R * (d - 1) := by rw [hsum_card]
+      have h1 : R + 8 * (∑ s : Fin n,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card) ≤
+          R + 8 * (R * (d - 1)) :=
+        Nat.add_le_add_left (Nat.mul_le_mul_left 8 hsum_le) R
+      have h2 : R + 8 * (R * (d - 1)) ≤ 8 * (R * d) := by
+        rw [hRd, Nat.mul_add]
+        omega
+      exact h1.trans h2
+    · push_neg at hlight
+      obtain ⟨s0, hs0⟩ := hlight
+      have hother_le : ∀ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+          (sliceAt S s).card ≤ h := by
+        intro s hs
+        by_contra hgt
+        have hsplit := Finset.add_sum_erase (s := (Finset.univ : Finset (Fin n)))
+          (f := fun s => (sliceAt S s).card) (Finset.mem_univ s0)
+        have htot : (sliceAt S s0).card +
+            ∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0, (sliceAt S s).card = R := by
+          rw [hsplit, hsum_card]
+        have hsingle : (sliceAt S s).card ≤
+            ∑ t ∈ (Finset.univ : Finset (Fin n)).erase s0, (sliceAt S t).card :=
+          Finset.single_le_sum (f := fun t : Fin n => (sliceAt S t).card)
+            (fun t _ => Nat.zero_le _) hs
+        omega
+      have hterm_other : ∀ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤
+            (sliceAt S s).card * (d - 1) := by
+        intro s hs
+        apply Nat.mul_le_mul_left
+        apply Nat.clog_le_of_le_pow
+        exact hother_le s hs
+      have hsum_other : ∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤
+          (∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0, (sliceAt S s).card) * (d - 1) := by
+        calc ∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+              (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card
+            ≤ ∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+                (sliceAt S s).card * (d - 1) :=
+                  Finset.sum_le_sum (fun s hs => hterm_other s hs)
+          _ = (∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+                (sliceAt S s).card) * (d - 1) := by rw [Finset.sum_mul]
+      have hsum_other_card : (∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+          (sliceAt S s).card) = R - (sliceAt S s0).card := by
+        have hsplit := Finset.add_sum_erase (s := (Finset.univ : Finset (Fin n)))
+          (f := fun s => (sliceAt S s).card) (Finset.mem_univ s0)
+        have htot : (sliceAt S s0).card +
+            ∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0, (sliceAt S s).card = R := by
+          rw [hsplit, hsum_card]
+        omega
+      have hs0_clog_le : Nat.clog 2 (sliceAt S s0).card ≤ d :=
+        Nat.clog_mono_right 2 (hcard_le_R s0)
+      have hs0_term_le : (sliceAt S s0).card * Nat.clog 2 (sliceAt S s0).card ≤
+          (sliceAt S s0).card * d := Nat.mul_le_mul_left _ hs0_clog_le
+      have hsum_split : ∑ s : Fin n,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card =
+          (sliceAt S s0).card * Nat.clog 2 (sliceAt S s0).card +
+          ∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+            (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card := by
+        have hsplit := Finset.add_sum_erase
+          (s := (Finset.univ : Finset (Fin n)))
+          (f := fun s => (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card)
+          (Finset.mem_univ s0)
+        rw [← hsplit]
+      have hsum_le : ∑ s : Fin n,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤
+          R * (d - 1) + (sliceAt S s0).card := by
+        rw [hsum_split]
+        have hother := hsum_other
+        rw [hsum_other_card] at hother
+        calc (sliceAt S s0).card * Nat.clog 2 (sliceAt S s0).card +
+              ∑ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
+                (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card
+            ≤ (sliceAt S s0).card * d +
+                (R - (sliceAt S s0).card) * (d - 1) :=
+              Nat.add_le_add hs0_term_le hother
+          _ = R * (d - 1) + (sliceAt S s0).card := by
+              have hle : (sliceAt S s0).card ≤ R := hcard_le_R s0
+              cases' Nat.le.dest hle with k hk
+              rw [show R - (sliceAt S s0).card = k by omega]
+              rw [show R = (sliceAt S s0).card + k by omega]
+              have hd' : d = (d - 1) + 1 := by omega
+              have hmul : (sliceAt S s0).card * d =
+                  (sliceAt S s0).card * (d - 1) + (sliceAt S s0).card := by
+                calc (sliceAt S s0).card * d
+                    = (sliceAt S s0).card * ((d - 1) + 1) := by
+                        exact congrArg (fun x => (sliceAt S s0).card * x) hd'
+                  _ = (sliceAt S s0).card * (d - 1) +
+                        (sliceAt S s0).card * 1 := by rw [Nat.mul_add]
+                  _ = (sliceAt S s0).card * (d - 1) +
+                        (sliceAt S s0).card := by rw [Nat.mul_one]
+              rw [hmul]
+              ring
+      have ha0_le_max : (sliceAt S s0).card ≤ maxSliceSize S := slice_card_le_max S s0
+      have h8a0 : 8 * (sliceAt S s0).card ≤ 7 * R := by
+        dsimp [R]
+        omega
+      have h1 : R + 8 * (∑ s : Fin n,
+          (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card) ≤
+          R + 8 * (R * (d - 1) + (sliceAt S s0).card) :=
+        Nat.add_le_add_left (Nat.mul_le_mul_left 8 hsum_le) R
+      have h2 : R + 8 * (R * (d - 1) + (sliceAt S s0).card) ≤ 8 * (R * d) := by
+        have hdist : 8 * (R * (d - 1) + (sliceAt S s0).card) =
+            8 * (R * (d - 1)) + 8 * (sliceAt S s0).card := by ring
+        rw [hdist, hRd, Nat.mul_add]
+        omega
+      exact h1.trans h2
+  have hsum_le_prod : (∑ s : Fin n,
+      (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card) ≤ R * d := hsum_le_CL
+  rw [Nat.mul_sub_left_distrib]
+  omega
+
+/-- Scaled numerical form of Proposition 5: `5 L ≤ 23 R + 45 δ* Δ*`. -/
+lemma sliceBoundary_sum_le_scaled {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
+    5 * (∑ s : Fin n,
+        (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) ≤
+      23 * S.card + 45 * starDeltaLast S * starDefect S := by
+  classical
+  set L := ∑ s : Fin n,
+    (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card with hLdef
+  set R := S.card with hRdef
+  set t := starDeltaLast S with htdef
+  set E := starDefect S with hEdef
+  set d := Nat.clog 2 R with hddef
+  have hL := sliceBoundary_sum_le S hS
+  have htE : t ≤ E := starDeltaLast_le_starDefect S
+  by_cases ht0 : t = 0
+  · have hLle : L ≤ R := by
+      dsimp [L, R, t] at *
+      rw [ht0] at hL
+      simpa using hL
+    have h5 : 5 * L ≤ 5 * R := Nat.mul_le_mul_left 5 hLle
+    have hRle : 5 * R ≤ 23 * R + 45 * t * E := by omega
+    exact h5.trans hRle
+  · have htpos : 1 ≤ t := by omega
+    have hE1 : 1 ≤ E := le_trans htpos htE
+    have hL5 : 5 * L ≤ 5 * (R + (1 + 2 * d + 6 * E) * t) :=
+      Nat.mul_le_mul_left 5 hL
+    have htr : t ≤ t * E := by
+      calc t = t * 1 := by rw [mul_one]
+        _ ≤ t * E := Nat.mul_le_mul_left t hE1
+    have hmid : 5 * (R + (1 + 2 * d + 6 * E) * t) ≤
+        23 * R + 45 * t * E := by
+      by_cases hdE : d ≤ E
+      · have hdt : d * t ≤ t * E := by
+          calc d * t = t * d := Nat.mul_comm d t
+            _ ≤ t * E := Nat.mul_le_mul_left t hdE
+        nlinarith [hL5, htr, hdt]
+      · have hEd : E ≤ d := by omega
+        have htd : t ≤ d := le_trans htE hEd
+        have hdt_le : d * t ≤ d * d := Nat.mul_le_mul_left d htd
+        have hd2 := five_mul_clog_sq_le_nine_mul (R := R) (by omega : 1 ≤ R)
+        nlinarith [hL5, htr, hdt_le, hd2]
+    exact hL5.trans hmid
+
+/-- If one coordinate is not dominated by a single symbol, then the maximum
+slice in that coordinate has size at most `7R/8`. -/
+lemma maxSliceSize_rotToLast_of_not_dominated {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (q : Fin (K + 1)) (hn : 0 < n)
+    (h : ∀ s : Fin n, S.card ≤
+      8 * (S.filter (fun v => ¬ v.1 q = s)).card) :
+    8 * maxSliceSize (rotToLast q S) ≤ 7 * S.card := by
+  classical
+  obtain ⟨s0, hs0⟩ := exists_sliceAt_card_eq_maxSliceSize (rotToLast q S) hn
+  rw [← hs0, card_sliceAt_rotToLast]
+  have hpart := Finset.card_filter_add_card_filter_not
+    (s := S) (p := fun v => v.1 q = s0)
+  have hne := h s0
+  nlinarith [hpart, hne]
+
+/-- `clog` weighted sum of the slice sizes is at most the weighted sum for the
+whole set. -/
+lemma sum_slice_clog_le {n K : ℕ} (S : Finset (ArrVertex n (K + 1))) :
+    (∑ s : Fin n,
+        (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card) ≤
+      S.card * Nat.clog 2 S.card := by
+  classical
+  have hcard_le : ∀ s : Fin n, (sliceAt S s).card ≤ S.card := by
+    intro s
+    rw [← sum_card_sliceAt S]
+    exact Finset.single_le_sum (f := fun t : Fin n => (sliceAt S t).card)
+      (fun t _ => Nat.zero_le _) (Finset.mem_univ s)
+  have hterm : ∀ s : Fin n,
+      (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card ≤
+        (sliceAt S s).card * Nat.clog 2 S.card :=
+    fun s => Nat.mul_le_mul_left _ (Nat.clog_mono_right 2 (hcard_le s))
+  calc (∑ s : Fin n,
+        (sliceAt S s).card * Nat.clog 2 (sliceAt S s).card)
+      ≤ ∑ s : Fin n, (sliceAt S s).card * Nat.clog 2 S.card :=
+          Finset.sum_le_sum (fun s _ => hterm s)
+    _ = (∑ s : Fin n, (sliceAt S s).card) * Nat.clog 2 S.card := by
+          rw [Finset.sum_mul]
+    _ = S.card * Nat.clog 2 S.card := by rw [sum_card_sliceAt]
+
+/-- The squared starred deficits of the slices sum to at most the square of the
+starred deficit of the whole set. -/
+lemma sum_slice_starDefect_sq_le {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) :
+    (∑ s : Fin n, (starDefect (sliceAt S s)) ^ 2) ≤ (starDefect S) ^ 2 := by
+  classical
+  set t := starDeltaLast S
+  set A := ∑ s : Fin n, starDefect (sliceAt S s)
+  set E := starDefect S
+  have hdecomp : E = t + A := starDefect_last_decomposition S
+  have hA_le : A ≤ E := by omega
+  have hsq : (∑ s : Fin n, (starDefect (sliceAt S s)) ^ 2) ≤ A ^ 2 :=
+    Finset.sum_sq_le_sq_sum_of_nonneg
+      (s := (Finset.univ : Finset (Fin n)))
+      (f := fun s => starDefect (sliceAt S s)) (fun _ _ => Nat.zero_le _)
+  have hAsq : A ^ 2 ≤ E ^ 2 := by
+    nlinarith
+  exact hsq.trans hAsq
+
+/-- Quadratic telescoping inequality for starred deficits. -/
+lemma starDefect_quadratic_telescope {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) :
+    45 * (starDeltaLast S * starDefect S) ≤
+      60 * (starDefect S ^ 2 -
+        ∑ s : Fin n, (starDefect (sliceAt S s)) ^ 2) := by
+  classical
+  set t := starDeltaLast S
+  set A := ∑ s : Fin n, starDefect (sliceAt S s)
+  set E := starDefect S
+  set SQ := ∑ s : Fin n, (starDefect (sliceAt S s)) ^ 2
+  have hdecomp : E = t + A := starDefect_last_decomposition S
+  have hsq : SQ ≤ A ^ 2 :=
+    Finset.sum_sq_le_sq_sum_of_nonneg
+      (s := (Finset.univ : Finset (Fin n)))
+      (f := fun s => starDefect (sliceAt S s)) (fun _ _ => Nat.zero_le _)
+  have hcore : t * E + A ^ 2 ≤ E ^ 2 := by
+    rw [hdecomp]
+    nlinarith
+  have hcomb : t * E + SQ ≤ E ^ 2 := by omega
+  have hsub : t * E ≤ E ^ 2 - SQ := by omega
+  have h45 : 45 * (t * E) ≤ 45 * (E ^ 2 - SQ) := Nat.mul_le_mul_left 45 hsub
+  have h60 : 45 * (E ^ 2 - SQ) ≤ 60 * (E ^ 2 - SQ) := by
+    have := Nat.mul_le_mul_right (E ^ 2 - SQ) (by norm_num : 45 ≤ 60)
+    simpa [Nat.mul_comm] using this
+  exact h45.trans h60
+
+private lemma combine_scaled {A L R SC SQ RD TE EE : ℕ}
+    (h1 : 5 * A ≤ 185 * SC + 60 * SQ)
+    (h2 : 5 * L ≤ 23 * R + 45 * TE)
+    (h3 : 23 * R + 185 * SC ≤ 185 * RD)
+    (h4 : 45 * TE + 60 * SQ ≤ 60 * EE) :
+    5 * (A + L) ≤ 185 * RD + 60 * EE := by
+  omega
+/-- **Theorem 6 (scaled integer form).** For every finite `S`,
+`5 X(S) ≤ 185 |S| ceil(log₂ |S|) + 60 Δ*(S)^2`. -/
+theorem cross_collisions_le_star_aux :
+    ∀ R : ℕ, ∀ {n K : ℕ} (S : Finset (ArrVertex n K)),
+      S.card = R →
+      5 * cross_collisions S ≤
+        185 * (S.card * Nat.clog 2 S.card) + 60 * (starDefect S) ^ 2 := by
+  intro R
+  induction R using Nat.strong_induction_on with
+  | ind R ih =>
+      intro n K S hScard
+      by_cases hR1 : R ≤ 1
+      · have hle := cross_collision_bound_factor_one S
+        have hzero : S.card * S.card - S.card = 0 := by
+          rw [hScard]
+          have : R = 0 ∨ R = 1 := by omega
+          rcases this with rfl | rfl <;> simp
+        have hX0 : cross_collisions S = 0 := by omega
+        rw [hX0]
+        exact Nat.zero_le _
+      · have hR2 : 2 ≤ R := by omega
+        by_cases hdom : ∀ q : Fin K, ∃ s : Fin n,
+            8 * (S.filter (fun v => ¬ v.1 q = s)).card < R
+        · have hdomS : ∀ q : Fin K, ∃ s : Fin n,
+              8 * (S.filter (fun v => ¬ v.1 q = s)).card < S.card := by
+            intro q
+            obtain ⟨s, hs⟩ := hdom q
+            exact ⟨s, by omega⟩
+          have hstar_real := dominated_starDefect_lower S (by omega : 2 ≤ S.card) hdomS
+          have hstar_re : (29 : ℝ) * (S.card : ℝ) ≤
+              100 * (starDefect S : ℝ) := by nlinarith
+          have hstar_int : 29 * S.card ≤ 100 * starDefect S := by
+            exact_mod_cast hstar_re
+          have hXle := cross_collision_bound_factor_one S
+          have hXsq : cross_collisions S ≤ S.card * S.card :=
+            le_trans hXle (Nat.sub_le _ _)
+          have h5X := Nat.mul_le_mul_left 5 hXsq
+          have hsq29 := Nat.mul_le_mul hstar_int hstar_int
+          have h5le60 : 5 * (S.card * S.card) ≤ 60 * (starDefect S) ^ 2 := by
+            nlinarith [hsq29]
+          exact h5X.trans (h5le60.trans (Nat.le_add_left _ _))
+        · push_neg at hdom
+          obtain ⟨q, hq⟩ := hdom
+          have hq' : ∀ s : Fin n, S.card ≤
+              8 * (S.filter (fun v => ¬ v.1 q = s)).card := by
+            intro s
+            have hs := hq s
+            rw [hScard]
+            simpa [Ne] using hs
+          have hKpos : 0 < K := by
+            have := q.isLt
+            omega
+          obtain ⟨K', hK'⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
+          subst K
+          let S' : Finset (ArrVertex n (K' + 1)) := rotToLast q S
+          have hS'_card : S'.card = S.card := by
+            dsimp [S']
+            simp [rotToLast]
+          have hstarS' : starDefect S' = starDefect S := by
+            dsimp [S']
+            exact starDefect_rotToLast q S
+          have hXrot : cross_collisions S' = cross_collisions S := by
+            dsimp [S']
+            exact cross_collisions_rotToLast q S
+          have hn_pos : 0 < n := by
+            by_contra hn
+            have hn0 : n = 0 := by omega
+            subst n
+            have hSempty : S = ∅ := by
+              apply Finset.eq_empty_iff_forall_notMem.mpr
+              intro v hv
+              exact Fin.elim0 (v.1 (Fin.last K'))
+            have : S.card = 0 := by rw [hSempty]; simp
+            omega
+          have hMrot : 8 * maxSliceSize S' ≤ 7 * S.card := by
+            dsimp [S']
+            exact maxSliceSize_rotToLast_of_not_dominated S q hn_pos hq'
+          obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+          have hS'_cardm : S'.card = R := by rw [hS'_card, hScard]
+          have hMrot' : 8 * maxSliceSize S' ≤ 7 * S'.card := by
+            rw [hS'_card]
+            exact hMrot
+          have hneS' : S'.Nonempty :=
+            Finset.card_pos.mp (by omega : 0 < S'.card)
+          obtain ⟨v0, hv0⟩ := hneS'
+          have hKm : K' ≤ m := by
+            have hc := Fintype.card_le_of_injective v0.1 v0.2
+            simpa using hc
+          let Q : Fin (m + 1) → Finset (ArrVertex m K') := fun s =>
+            restrictFinset s (sliceAt S' s) (fun _ hx => sliceAt_avoids S' s hx)
+          have hQcard : ∀ s : Fin (m + 1),
+              (Q s).card = (sliceAt S' s).card := fun s =>
+            card_restrictFinset s (sliceAt S' s) (fun _ hx => sliceAt_avoids S' s hx)
+          have hQstar : ∀ s : Fin (m + 1),
+              starDefect (Q s) = starDefect (sliceAt S' s) := fun s =>
+            starDefect_restrictFinset s (sliceAt S' s) (fun _ hx => sliceAt_avoids S' s hx)
+          have hQcross : ∀ s : Fin (m + 1),
+              cross_collisions (Q s) = cross_collisions (sliceAt S' s) := fun s =>
+            cross_collisions_restrictFinset s (sliceAt S' s)
+              (fun _ hx => sliceAt_avoids S' s hx) hKm
+          have hslice_lt : ∀ s : Fin (m + 1),
+              (sliceAt S' s).card < R := by
+            intro s
+            have hle := slice_card_le_max S' s
+            have h8 : 8 * (sliceAt S' s).card ≤ 7 * R := by
+              calc 8 * (sliceAt S' s).card
+                  ≤ 8 * maxSliceSize S' := Nat.mul_le_mul_left 8 hle
+                _ ≤ 7 * S'.card := hMrot'
+                _ = 7 * R := by rw [hS'_cardm]
+            omega
+          have hQlt : ∀ s : Fin (m + 1), (Q s).card < R := by
+            intro s
+            rw [hQcard s]
+            exact hslice_lt s
+          have hterm : ∀ s : Fin (m + 1),
+              5 * cross_collisions (Q s) ≤
+                185 * ((Q s).card * Nat.clog 2 (Q s).card) +
+                60 * (starDefect (Q s)) ^ 2 := by
+            intro s
+            exact ih (Q s).card (hQlt s) (Q s) rfl
+          have hsumX : 5 * (∑ s : Fin (m + 1), cross_collisions (Q s)) ≤
+              185 * (∑ s : Fin (m + 1),
+                (Q s).card * Nat.clog 2 (Q s).card) +
+              60 * (∑ s : Fin (m + 1), (starDefect (Q s)) ^ 2) := by
+            have h := Finset.sum_le_sum
+              (s := (Finset.univ : Finset (Fin (m + 1))))
+              (fun s _ => hterm s)
+            rw [Finset.sum_add_distrib] at h
+            have hLsum : (∑ s : Fin (m + 1), 5 * cross_collisions (Q s)) =
+                5 * (∑ s : Fin (m + 1), cross_collisions (Q s)) :=
+              (Finset.mul_sum (s := (Finset.univ : Finset (Fin (m + 1))))
+                (f := fun s => cross_collisions (Q s)) 5).symm
+            have hAsum : (∑ s : Fin (m + 1),
+                185 * ((Q s).card * Nat.clog 2 (Q s).card)) =
+                185 * (∑ s : Fin (m + 1),
+                  (Q s).card * Nat.clog 2 (Q s).card) :=
+              (Finset.mul_sum (s := (Finset.univ : Finset (Fin (m + 1))))
+                (f := fun s => (Q s).card * Nat.clog 2 (Q s).card) 185).symm
+            have hBsum : (∑ s : Fin (m + 1), 60 * (starDefect (Q s)) ^ 2) =
+                60 * (∑ s : Fin (m + 1), (starDefect (Q s)) ^ 2) :=
+              (Finset.mul_sum (s := (Finset.univ : Finset (Fin (m + 1))))
+                (f := fun s => (starDefect (Q s)) ^ 2) 60).symm
+            rw [hLsum, hAsum, hBsum] at h
+            exact h
+          have hsumX' : 5 * (∑ s : Fin (m + 1), cross_collisions (Q s)) ≤
+              185 * (∑ s : Fin (m + 1),
+                (sliceAt S' s).card * Nat.clog 2 (sliceAt S' s).card) +
+              60 * (∑ s : Fin (m + 1),
+                (starDefect (sliceAt S' s)) ^ 2) := by
+            have hcard_sum : (∑ s : Fin (m + 1),
+                (Q s).card * Nat.clog 2 (Q s).card) =
+                ∑ s : Fin (m + 1),
+                  (sliceAt S' s).card * Nat.clog 2 (sliceAt S' s).card := by
+              apply Finset.sum_congr rfl
+              intro s _
+              rw [hQcard s]
+            have hstar_sum : (∑ s : Fin (m + 1), (starDefect (Q s)) ^ 2) =
+                ∑ s : Fin (m + 1), (starDefect (sliceAt S' s)) ^ 2 := by
+              apply Finset.sum_congr rfl
+              intro s _
+              rw [hQstar s]
+            rwa [hcard_sum, hstar_sum] at hsumX
+          let SC : ℕ := ∑ s : Fin (m + 1),
+            (sliceAt S' s).card * Nat.clog 2 (sliceAt S' s).card
+          let SQ : ℕ := ∑ s : Fin (m + 1),
+            (starDefect (sliceAt S' s)) ^ 2
+          have h1 : 5 * (∑ s : Fin (m + 1), cross_collisions (Q s)) ≤
+              185 * SC + 60 * SQ := hsumX'
+          let RD : ℕ := S'.card * Nat.clog 2 S'.card
+          have hSC_le : SC ≤ RD := sum_slice_clog_le S'
+          have hLscaled := sliceBoundary_sum_le_scaled S' (by omega : 1 ≤ S'.card)
+          have h2 : 5 * (∑ s : Fin (m + 1),
+              (sliceBoundary s (sliceAt S' s) ∩ projectionPool S').card) ≤
+              23 * S'.card +
+                45 * (starDeltaLast S' * starDefect S') := by
+            simpa [mul_assoc] using hLscaled
+          have hdrop := clog_drop_ge_of_maxSlice S' (by omega : 2 ≤ S'.card) hMrot'
+          have hdrop_expand : S'.card + 8 * SC ≤ 8 * RD := by
+            have hsub : 8 * (RD - SC) = 8 * RD - 8 * SC :=
+              Nat.mul_sub_left_distrib 8 RD SC
+            have hrd : S'.card ≤ 8 * (RD - SC) := by
+              simpa [RD, SC] using hdrop
+            rw [hsub] at hrd
+            omega
+          have hdrop23 : 23 * S'.card + 184 * SC ≤ 184 * RD := by
+            calc 23 * S'.card + 184 * SC
+                = 23 * (S'.card + 8 * SC) := by ring
+              _ ≤ 23 * (8 * RD) := Nat.mul_le_mul_left 23 hdrop_expand
+              _ = 184 * RD := by ring
+          have h3 : 23 * S'.card + 185 * SC ≤ 185 * RD := by
+            calc 23 * S'.card + 185 * SC
+                = (23 * S'.card + 184 * SC) + SC := by ring
+              _ ≤ 184 * RD + RD := Nat.add_le_add hdrop23 hSC_le
+              _ = 185 * RD := by ring
+          have hSQ_le : SQ ≤ (starDefect S') ^ 2 := sum_slice_starDefect_sq_le S'
+          have hquad := starDefect_quadratic_telescope S'
+          have hquad' : 45 * (starDeltaLast S' * starDefect S') ≤
+              60 * ((starDefect S') ^ 2 - SQ) := by
+            simpa [SQ] using hquad
+          have h4 : 45 * (starDeltaLast S' * starDefect S') + 60 * SQ ≤
+              60 * ((starDefect S') ^ 2) := by
+            have hsub : 60 * ((starDefect S') ^ 2 - SQ) =
+                60 * ((starDefect S') ^ 2) - 60 * SQ :=
+              Nat.mul_sub_left_distrib 60 ((starDefect S') ^ 2) SQ
+            rw [hsub] at hquad'
+            omega
+          have hcomb := combine_scaled
+            (A := ∑ s : Fin (m + 1), cross_collisions (Q s))
+            (L := ∑ s : Fin (m + 1),
+              (sliceBoundary s (sliceAt S' s) ∩ projectionPool S').card)
+            (R := S'.card) (SC := SC) (SQ := SQ) (RD := RD)
+            (TE := starDeltaLast S' * starDefect S')
+            (EE := (starDefect S') ^ 2)
+            h1 h2 h3 h4
+          have hrec := cross_collisions_slice_recurrence S'
+          rw [← hXrot, hrec]
+          have hcomb' : 5 * ((∑ s : Fin (m + 1), cross_collisions (Q s)) +
+              (∑ s : Fin (m + 1),
+                (sliceBoundary s (sliceAt S' s) ∩ projectionPool S').card)) ≤
+              185 * (S'.card * Nat.clog 2 S'.card) +
+                60 * (starDefect S') ^ 2 := by
+            simpa [RD] using hcomb
+          have hgoal := hcomb'.trans (le_of_eq (by
+            rw [hS'_cardm, hstarS']))
+          -- `hgoal` should have the desired RHS; adjust S'.card to S.card
+          simpa [Q, hScard] using hgoal
+
+/-- **Theorem 6 (real form).** For every finite set `S`,
+`X(S) ≤ 37 |S| ceil(log₂ |S|) + 12 Δ*(S)^2`. -/
+theorem cross_collisions_le_star {n K : ℕ}
+    (S : Finset (ArrVertex n K)) :
+    (cross_collisions S : ℝ) ≤
+      37 * ((S.card * Nat.clog 2 S.card : ℕ) : ℝ) +
+        12 * ((starDefect S : ℕ) : ℝ) ^ 2 := by
+  have h := cross_collisions_le_star_aux S.card S rfl
+  have hreal : (5 : ℝ) * (cross_collisions S : ℝ) ≤
+      185 * ((S.card * Nat.clog 2 S.card : ℕ) : ℝ) +
+        60 * ((starDefect S : ℕ) : ℝ) ^ 2 := by
+    exact_mod_cast h
+  nlinarith
+
+/-- Scaled integer form of Theorem 6. -/
+theorem five_mul_cross_collisions_le_star {n K : ℕ}
+    (S : Finset (ArrVertex n K)) :
+    5 * cross_collisions S ≤
+      185 * (S.card * Nat.clog 2 S.card) + 60 * (starDefect S) ^ 2 :=
+  cross_collisions_le_star_aux S.card S rfl
 
 end
 
