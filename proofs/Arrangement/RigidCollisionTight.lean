@@ -988,7 +988,7 @@ theorem rigid_cross_collisions_le_tau :
           have hrec := cross_collisions_slice_recurrence S
           have hs0T : s0 ∈ Finset.univ.filter (fun s : Fin (m + 1) => 0 < (sliceAt S s).card) := by
             simpa using hpos0
-          have hTpos : ∀ s ∈ Finset.univ.filter (fun s : Fin (m + 1) => 0 < (sliceAt S s).card),
+          have hposT : ∀ s ∈ Finset.univ.filter (fun s : Fin (m + 1) => 0 < (sliceAt S s).card),
               0 < (sliceAt S s).card := fun s hs => (Finset.mem_filter.mp hs).2
           generalize Finset.univ.filter (fun s : Fin (m + 1) => 0 < (sliceAt S s).card) = T at *
           have key := tauTight_all (K + 1) (by omega) (sliceAt S s0).card
@@ -997,7 +997,7 @@ theorem rigid_cross_collisions_le_tau :
             (by
               intro x hx
               obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hx
-              exact ⟨hTpos s (Finset.mem_toList.mp hs), hmax s⟩)
+              exact ⟨hposT s (Finset.mem_toList.mp hs), hmax s⟩)
           simp only [Nat.add_sub_cancel, List.map_map, List.length_map, Finset.length_toList] at key
           have c1 := Finset.sum_map_toList T (fun s => (sliceAt S s).card)
           have c2 := Finset.sum_map_toList T (sigma K ∘ fun s => (sliceAt S s).card)

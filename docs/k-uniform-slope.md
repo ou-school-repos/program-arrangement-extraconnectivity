@@ -20,10 +20,10 @@ COROLLARY 3 (slope mu*(K, R) of Paper 2).
       which is >= R / (2 min(K, log2(R)/2)) for R >= 4.
 ```
 
-SHARPENED: `paper2/sections/06a-uniform-slope.tex` also proves C_max(K, R) < R for
-all K, R >= 1 (Lean: `RigidCollisionTight.lean`) and mu\*(K, R) <= 21300 R for all
-K and R (by hand), so the logarithm in (b) is gone. `src/rigid_recursion.cpp` has
-numerical checks.
+SHARPENED: `paper2/sections/06a-uniform-slope.tex` also proves C_max(K, R) < R
+for all K, R >= 1 (Lean: `RigidCollisionTight.lean`) and mu\*(K, R) <= 21300 R
+for all K and R (by hand), so the logarithm in (b) is gone.
+`src/rigid_recursion.cpp` has numerical checks.
 
 This replaces the K-dependent constant of `all-k-telescoping.md`. It uses that
 file's Lemmas 1 and 2 and inputs (I1)-(I4), but not Propositions R, L, S,
@@ -304,7 +304,8 @@ term, not a small slip in a constant.
 - **Logarithm.** Removed for all R in Paper 2 (see the note at the top).
 - **Still open.** The sharper candidate O(R / min(K, log2 R)). By Corollary 3(c)
   it would be best possible up to a constant factor.
-- **C_max.** C_max(K, R) < R for all K and R (`collisionMax_top_lt`), and at most
-  the face of the largest closed box <= R. For R <= 3 \* 2^(K-1), 2R/3 is better.
+- **C_max.** C_max(K, R) < R for all K and R (`collisionMax_top_lt`), and at
+  most the face of the largest closed box <= R. For R <= 3 \* 2^(K-1), 2R/3 is
+  better.
 - **Lean.** Nothing here is formalized except the ternary-range theorem quoted
   in section 3, the range in (S2), the C_max bound above, and (I1), (I2), (I4).

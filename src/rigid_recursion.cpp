@@ -8,8 +8,9 @@
 // Usage: rigid_recursion N Kmax. Prints max W_K(R)/R overall and by range, the
 // maximizer and an optimal split. (N4) below tests the closed formula for W_K,
 // the function tau_K of paper2, Section 6, and RigidCollisionTight.lean. (N1)-
-// (N3) test steps of an earlier entropy argument for C_max(K, R) = O(R): with V = (s+1)^i s^(K-i) the least
-// such box >= R, B = 1/(s(s+1) ln(1+1/s)), A = 1/s + B ln s,
+// (N3) test steps of an earlier entropy argument for C_max(K, R) = O(R): with V
+// = (s+1)^i s^(K-i) the least such box >= R, B = 1/(s(s+1) ln(1+1/s)), A = 1/s
+// + B ln s,
 //   (N1) sigma_K(R) <= A K R - B R ln V + V/s;
 //   (N2) for parts x_i in (0, 1] with maximum 1 and X = sum x_i,
 //        1 - A X + B X ln X + B sum x_i ln(1/x_i) >= (B/2) sum x_i ln(1/x_i).
