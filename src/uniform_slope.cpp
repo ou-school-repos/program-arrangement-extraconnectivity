@@ -47,6 +47,16 @@
 // Mode "window K rmax n seed": local search above the ternary range for the
 // window 1 <= Delta < K log2 K; reports max (X - X0(R)) K / (R Delta), where
 // X0(R) is the largest X found at Delta = 0 (a lower bound for C_max(K, R)).
+// Mode "pstab k Rlo Rhi": every partition of R in (Rlo, Rhi] into parts x_0 >=
+// x_1 >= ..., with excess t = x_0 + sum sigma_k(x_i) - sigma_{k+1}(R); reports
+// max over t >= 1 of dist / t, where dist is the l1 distance (sorted, padded)
+// to the nearest partition with t = 0.
+// Mode "frec Kmax Rmax Dmax [g]": the recursive bound F(K, R, Delta) >= X(S). By
+// (eq:u-rec) and |bd Q_s| <= P - a_s, F(1, R, D) = 0 and F(K, R, D) is the max
+// over P, parts a_s <= P and deficits D_s of sum (F(K-1, a_s, D_s) + P - a_s),
+// subject to P + sum (sigma_{K-1}(a_s) + D_s) = sigma_K(R) + D. Reports, above
+// the ternary range, max (F(K,R,D) - F(K,R,0)) K / (R D) over 1 <= D <= Dmax.
+// With g > 0 the boundary term is min(P - a_s, g K a_s) (degree cap, heuristic).
 // Mode "blocks N n seed": block merging and the slice count b <= 2 2^p +
 // 32 4^p a^(1/k) / p + 20 delta / p on slice sizes; see blocks().
 #include <algorithm>
@@ -803,7 +813,7 @@ static int window(int K, int rmax, int n, unsigned seed) {
             }
         }
     }
-    double worst = -1e9;
+    double worstQ = -1e9;
     ll wR = 0, wD = 0, wX = 0;
     for (const auto &kv : xd) {
         const ll R = kv.first.first, D = kv.first.second;
@@ -811,8 +821,8 @@ static int window(int K, int rmax, int n, unsigned seed) {
             continue;
         const double q = static_cast<double>(kv.second - x0[R]) * K /
                          (static_cast<double>(R) * static_cast<double>(D));
-        if (q > worst) {
-            worst = q;
+        if (q > worstQ) {
+            worstQ = q;
             wR = R;
             wD = D;
             wX = kv.second;
@@ -820,7 +830,140 @@ static int window(int K, int rmax, int n, unsigned seed) {
     }
     printf("window K=%d R in (%lld, %d]: %zu (R, Delta) cells, max (X - X0) K "
            "/ (R Delta) = %.3f at R=%lld Delta=%lld X=%lld X0=%lld\n",
-           K, lo, rmax, xd.size(), worst, wR, wD, wX, wR ? x0[wR] : 0);
+           K, lo, rmax, xd.size(), worstQ, wR, wD, wX, wR ? x0[wR] : 0);
+    return 0;
+}
+static int pstab(int k, int lo, int hi) {
+    build(k + 1, hi + 1);
+    double worstQ = 0;
+    ll wR = 0, wt = 0, wd = 0, cases = 0;
+    std::vector<int> x;
+    std::vector<std::vector<int>> opt, all;
+    std::vector<ll> ex;
+    for (int R = lo + 1; R <= hi; ++R) {
+        all.clear();
+        ex.clear();
+        opt.clear();
+        auto rec = [&](auto &&self, int rest, int cap, ll acc) -> void {
+            if (rest == 0) {
+                const ll t = x[0] + acc - sg[k + 1][R];
+                all.push_back(x);
+                ex.push_back(t);
+                if (t == 0)
+                    opt.push_back(x);
+                return;
+            }
+            for (int v = std::min(rest, cap); v >= 1; --v) {
+                x.push_back(v);
+                self(self, rest - v, v, acc + sg[k][v]);
+                x.pop_back();
+            }
+        };
+        rec(rec, R, R, 0);
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (ex[i] < 1)
+                continue;
+            ++cases;
+            ll best = 1LL << 60;
+            for (const auto &y : opt) {
+                ll dd = 0;
+                const size_t m = std::max(y.size(), all[i].size());
+                for (size_t j = 0; j < m; ++j)
+                    dd += std::abs((j < y.size() ? y[j] : 0) -
+                                   (j < all[i].size() ? all[i][j] : 0));
+                best = std::min(best, dd);
+            }
+            const double q = static_cast<double>(best) / ex[i];
+            if (q > worstQ) {
+                worstQ = q;
+                wR = R;
+                wt = ex[i];
+                wd = best;
+            }
+        }
+    }
+    printf("pstab k=%d R in (%d, %d]: %lld partitions with t >= 1, max dist/t "
+           "= %.3f (R=%lld t=%lld dist=%lld)\n",
+           k, lo, hi, cases, worstQ, wR, wt, wd);
+    return 0;
+}
+static int frec(int Kmax, int Rmax, int Dmax, int gmul) {
+    build(Kmax, Rmax + 1);
+    const ll NEG = -(1LL << 50);
+    // F[R][D] for the previous dimension; dimension 1: X = 0
+    std::vector<std::vector<ll>> F(Rmax + 1, std::vector<ll>(Dmax + 1, 0));
+    for (int K = 2; K <= Kmax; ++K) {
+        // boundary of a slice of a points in G[P]: at most P - a, and at most
+        // a times a degree cap gmul * K when gmul > 0 (a heuristic cap)
+        auto bdry = [&](ll P, ll a) {
+            return gmul > 0 ? std::min(P - a, a * gmul * K) : P - a;
+        };
+        std::vector<std::vector<ll>> G(Rmax + 1,
+                                       std::vector<ll>(Dmax + 1, NEG));
+        std::vector<ll> m(Rmax + 1); // min sum sigma_{K-1} with parts <= P
+        for (int P = 1; P <= Rmax; ++P) {
+            // knapsack: H[r][c], c = sum(sigma(a) + D_a) - m(r)
+            std::fill(m.begin(), m.end(), 1LL << 50);
+            m[0] = 0;
+            for (int rr = 1; rr <= Rmax; ++rr)
+                for (int a = 1; a <= std::min(P, rr); ++a)
+                    m[rr] = std::min(m[rr], m[rr - a] + sg[K - 1][a]);
+            std::vector<std::vector<ll>> H(Rmax + 1,
+                                           std::vector<ll>(Dmax + 1, NEG));
+            H[0][0] = 0;
+            for (int rr = 1; rr <= Rmax; ++rr)
+                for (int a = 1; a <= std::min(P, rr); ++a)
+                    for (int c0 = 0; c0 <= Dmax; ++c0) {
+                        const ll h0 = H[rr - a][c0];
+                        if (h0 == NEG)
+                            continue;
+                        const ll base =
+                            m[rr - a] + c0 + sg[K - 1][a] - m[rr];
+                        for (int da = 0; base + da <= Dmax; ++da) {
+                            const ll v = F[a][da];
+                            if (v == NEG)
+                                continue;
+                            ll &h = H[rr][base + da];
+                            h = std::max(h, h0 + v + bdry(P, a));
+                        }
+                    }
+            for (int R = P; R <= Rmax; ++R) {
+                const ll t0 = P + m[R] - sg[K][R]; // >= 0 by (eq:u-part)
+                if (t0 < 0) {
+                    printf("negative excess K=%d R=%d P=%d\n", K, R, P);
+                    return 1;
+                }
+                for (int c = 0; c + t0 <= Dmax; ++c)
+                    if (H[R][c] != NEG)
+                        G[R][c + t0] = std::max(G[R][c + t0], H[R][c]);
+            }
+        }
+        // cap by X <= R^2
+        for (int R = 1; R <= Rmax; ++R)
+            for (int D = 0; D <= Dmax; ++D)
+                if (G[R][D] != NEG)
+                    G[R][D] = std::min(G[R][D], static_cast<ll>(R) * R);
+        F.swap(G);
+        double worst = 0;
+        int wR = 0, wD = 0;
+        for (int R = (3 << (K - 1)) + 1; R <= Rmax; ++R)
+            for (int D = 1; D <= Dmax; ++D)
+                if (F[R][D] != NEG) {
+                    const double q = static_cast<double>(F[R][D] - F[R][0]) *
+                                     K / (static_cast<double>(R) * D);
+                    if (q > worst) {
+                        worst = q;
+                        wR = R;
+                        wD = D;
+                    }
+                }
+        printf("K=%d: F(K,R,0) for R=1..min(Rmax,40):", K);
+        for (int R = 1; R <= std::min(Rmax, 40); ++R)
+            printf(" %lld", F[R][0]);
+        printf("\n  above ternary: max (F(R,D)-F(R,0)) K/(R D) = %.3f at R=%d "
+               "D=%d (F=%lld, F0=%lld)\n",
+               worst, wR, wD, wR ? F[wR][wD] : 0, wR ? F[wR][0] : 0);
+    }
     return 0;
 }
 // Slice sizes x_1, ..., x_b <= P in dimension k, sum a, with excess
@@ -973,6 +1116,11 @@ int main(int argc, char **argv) {
     if (mode == "window")
         return window(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]),
                       static_cast<unsigned>(atoi(argv[5])));
+    if (mode == "pstab")
+        return pstab(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
+    if (mode == "frec")
+        return frec(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]),
+                    argc > 5 ? atoi(argv[5]) : 0);
     if (mode == "blocks")
         return blocks(atoi(argv[2]), atoi(argv[3]),
                       static_cast<unsigned>(atoi(argv[4])));
