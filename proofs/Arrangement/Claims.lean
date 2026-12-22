@@ -42,6 +42,7 @@ import Arrangement.K3TheoremH
 import Arrangement.AllKRigidBound
 import Arrangement.KUniformDeficit
 import Arrangement.KUniformSlope
+import Arrangement.KUniformTheorem6
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1808,6 +1809,27 @@ theorem sliceBoundary_sum_le {n K : ℕ}
       S.card + (1 + 2 * Nat.clog 2 S.card + 6 * Arrangement.starDefect S) *
         Arrangement.starDeltaLast S :=
   Arrangement.sliceBoundary_sum_le S hS
+
+/-- **Lemma 1(a), dominated case**: if in every coordinate all but at most
+`|S|/8` points share one symbol, then the starred deficit is at least
+`29|S|/100`. -/
+theorem dominated_starDefect_lower {n K : ℕ}
+    (S : Finset (ArrVertex n K)) (hcard : 2 ≤ S.card)
+    (hdom : ∀ c : Fin K, ∃ s : Fin n,
+      8 * (S.filter (fun v => ¬ v.1 c = s)).card < S.card) :
+    (29 : ℝ) / 100 * (S.card : ℝ) ≤ (Arrangement.starDefect S : ℝ) :=
+  Arrangement.dominated_starDefect_lower S hcard hdom
+
+/-- **Lemma 1(b), dominated case**: under the same coordinate-dominance
+hypothesis, every view sees more than `7|S|/8` distinct roots, hence the
+excess over the minimum is at least `K|S|/8`. -/
+theorem dominated_delta_lower {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n K))
+    (hdom : ∀ c : Fin K, ∃ s : Fin n,
+      8 * (S.filter (fun v => ¬ v.1 c = s)).card < S.card)
+    (hRpow : 2 ^ K ≤ S.card) :
+    K * S.card ≤ 8 * (sum_unique_roots S - sigma K S.card) :=
+  Arrangement.dominated_delta_lower hK S hdom hRpow
 
 /-! ### Collisions at maximum defect -/
 

@@ -91,6 +91,7 @@ lean_lib «Proofs» where
     `Arrangement.KUniformDeficit,
     `Arrangement.KUniformCompression,
     `Arrangement.EseqRealBounds,
+    `Arrangement.KUniformTheorem6,
     `Arrangement.RigidCollisionTight,
     `Arrangement.KUniformSlope,
     `Arrangement.KappaRangeClosed,

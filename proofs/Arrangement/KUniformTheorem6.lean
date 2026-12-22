@@ -443,7 +443,13 @@ theorem dominated_delta_lower {n K : ℕ} (hK : 1 ≤ K)
     have h := hroots c
     omega
   have hsumK : K * (7 * S.card + 1) ≤ 8 * sum_unique_roots S := by
-    simpa [Finset.sum_const, mul_comm, mul_left_comm, mul_assoc] using hsumle
+    calc K * (7 * S.card + 1)
+        = (Finset.univ : Finset (Fin K)).sum (fun _ => 7 * S.card + 1) := by
+          simp [Finset.sum_const]
+      _ ≤ (Finset.univ : Finset (Fin K)).sum
+            (fun c => 8 * unique_roots c S) := hsumle
+      _ = 8 * sum_unique_roots S := by
+          rw [sum_unique_roots_eq_sum, Finset.mul_sum]
   have hsig := sigma_le_three_quarters hK hRpow
   have hUge : sigma K S.card ≤ sum_unique_roots S :=
     sigma_le_sum_unique_roots S
