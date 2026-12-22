@@ -7,26 +7,27 @@ for R > 3 \* 2^(K-1) and 1 <= Delta < K log2 K,
 X(S) <= C_max(K, R) + C R Delta / K.
 ```
 
-For larger deficits this is Corollary `cor:uniform-slope`(g). All checks below are
-modes of `src/uniform_slope.cpp` or `src/cmax_family.cpp`. Section 3 is proved
-(Paper 2, end of the subsection on the uniform slope); the theorem itself is open.
+For larger deficits this is Corollary `cor:uniform-slope`(g). All checks below
+are modes of `src/uniform_slope.cpp` or `src/cmax_family.cpp`. Section 3 is
+proved (Paper 2, end of the subsection on the uniform slope); the theorem itself
+is open.
 
 ## 1. The ternary-range route does not lift
 
 Theorem `thm:smalldef` rests on Lemma `lem:u-parts`: a slicing with small excess
-has its two largest slices near a power of two, so a near-optimal set is close to
-an optimal one slice by slice. Above the ternary range this fails.
+has its two largest slices near a power of two, so a near-optimal set is close
+to an optimal one slice by slice. Above the ternary range this fails.
 
-`pstab k Rlo Rhi` enumerates all partitions of R into parts x_0 >= x_1 >= ...
-with excess t = x_0 + sum sigma_k(x_i) - sigma_(k+1)(R) and measures the l1
+`pstab k Rlo Rhi` enumerates all partitions of R into parts x*0 >= x_1 >= ...
+with excess t = x_0 + sum sigma_k(x_i) - sigma*(k+1)(R) and measures the l1
 distance to the nearest partition with t = 0.
 
-| k | R | max dist / t | example |
-| - | - | - | - |
-| 1 | 7..45 | 24 | R = 36, t = 1 |
-| 2 | 13..45 | 24 | R = 38, t = 1 |
-| 3 | 25..45 | 24 | R = 39, t = 1 |
-| 4 | 49..56 | 8 | R = 54, t = 6 |
+| k   | R      | max dist / t | example       |
+| --- | ------ | ------------ | ------------- |
+| 1   | 7..45  | 24           | R = 36, t = 1 |
+| 2   | 13..45 | 24           | R = 38, t = 1 |
+| 3   | 25..45 | 24           | R = 39, t = 1 |
+| 4   | 49..56 | 8            | R = 54, t = 6 |
 
 For K = 4 and R = 39 the optimal partitions are (21,18), (20,19), (18,18,3),
 (15,12,12), (14,13,12), (13,13,13) and (12,12,12,3). Excess 1 allows
@@ -42,25 +43,25 @@ By (eq:u-rec) and the fact that the boundary of Q_s in G[P] lies in P \ Q_s,
 X(S) <= sum_s X(Q_s) + sum_s min(P - a_s, a_s g),   Delta = delta_q + sum_s Delta(Q_s),
 ```
 
-where g bounds the degrees of G[P]. Define F_g(1, R, D) = 0, and let F_g(K, R, D)
-be the maximum over P, parts a_s <= P and D_s >= 0 with
-P + sum (sigma_(K-1)(a_s) + D_s) = sigma_K(R) + D of the sum of
-F_g(K-1, a_s, D_s) + min(P - a_s, a_s g), capped at R^2. Then X(S) <= F_g(K, R,
-Delta(S)). For D = 0 and g = infinity this is the recursion behind
-tau_K(R) (Proposition `prop:u-tight`).
+where g bounds the degrees of G[P]. Define F*g(1, R, D) = 0, and let F_g(K, R,
+D) be the maximum over P, parts a_s <= P and D_s >= 0 with P + sum
+(sigma*(K-1)(a_s) + D_s) = sigma_K(R) + D of the sum of F_g(K-1, a_s, D_s) +
+min(P - a_s, a_s g), capped at R^2. Then X(S) <= F_g(K, R, Delta(S)). For D = 0
+and g = infinity this is the recursion behind tau_K(R) (Proposition
+`prop:u-tight`).
 
 `frec Kmax Rmax Dmax [g]` computes F by a knapsack over the parts, with the
 degree cap g = (argument) \* K. Results for R > 3 \* 2^(K-1), R <= 420, D <= 4:
 
-| K | no cap | cap K | cap 2K | cap 4K |
-| - | - | - | - | - |
-| 2 | 1.43 | 0.94 | 1.14 | 1.14 |
-| 3 | 1.35 | 0.81 | 1.29 | 1.35 |
-| 4 | 1.93 | 0.57 | 1.19 | 1.85 |
-| 5 | 2.40 | 0.54 | 0.96 | 1.96 |
-| 6 | 2.98 | 0.39 | 0.74 | 1.46 |
-| 7 | 3.48 | 0.23 | 0.48 | 1.01 |
-| 8 | 3.98 | 0.16 | 0.28 | 0.65 |
+| K   | no cap | cap K | cap 2K | cap 4K |
+| --- | ------ | ----- | ------ | ------ |
+| 2   | 1.43   | 0.94  | 1.14   | 1.14   |
+| 3   | 1.35   | 0.81  | 1.29   | 1.35   |
+| 4   | 1.93   | 0.57  | 1.19   | 1.85   |
+| 5   | 2.40   | 0.54  | 0.96   | 1.96   |
+| 6   | 2.98   | 0.39  | 0.74   | 1.46   |
+| 7   | 3.48   | 0.23  | 0.48   | 1.01   |
+| 8   | 3.98   | 0.16  | 0.28   | 0.65   |
 
 The entries are max (F(K,R,D) - F(K,R,0)) K / (R D). For K = 7, 8 the range of R
 is short, so those rows are weak.
@@ -79,26 +80,32 @@ Proof idea. Follow the sections of P through z, always cutting the direction
 with the smallest projection. That projection is at most the average U / j, so
 by Remark 27 the section sizes satisfy N\_(j-1) <= 1.5 N_j^(1-1/j) + Delta / j.
 If the second term is small, u_j = N_j^(1/j) grows by at most 2^(1/(j-1)), so by
-at most 2 (k/j)^0.7 in total. Since 0.7 < 1, sum u_j = O(k p^(1/k)). If the second
-term is large, u\_(j-1) <= (4 Delta / j)^(1/(j-1)), and these terms sum to
-O(Delta). Lemma `lem:u-truelines` turns u_j into a line length.
+at most 2 (k/j)^0.7 in total. Since 0.7 < 1, sum u_j = O(k p^(1/k)). If the
+second term is large, u\_(j-1) <= (4 Delta / j)^(1/(j-1)), and these terms sum
+to O(Delta). Lemma `lem:u-truelines` turns u_j into a line length.
 
 Check: `uniform_slope degree k 300 seed`, k = 2..7, 1500 points each, no
 failures. With both constants 1 the ratio is at most 1.0.
 
-**Lemma 29 (line count;** paper `lem:u-linecount`**).** For Q in P, X(Q) + |dQ| <=
-sum_c h_c |pi_c(Q)| - k |Q|, with h_c the number of values of coordinate c on P.
-Equality for a slice Q attached to a box with sides h_c.
+**Lemma 29 (line count;** paper `lem:u-linecount`**).** For Q in P, X(Q) + |dQ|
+<= sum_c h_c |pi_c(Q)| - k |Q|, with h_c the number of values of coordinate c on
+P. Equality for a slice Q attached to a box with sides h_c.
 
-**Proposition 30 (tau is not attained;** paper `prop:u-notsharp`**).** At R = 3 \*
-2^(K-1) + 1, tau_K(R) = 3 \* 2^(K-2) - 1, but C_max(K, R) = O(K^2). Such S have
-starred deficit 1, so Theorem `thm:smalldef` applies.
+**Proposition 30 (just above the ternary range;** paper `prop:u-justabove`**).**
+Let R = 3 \* 2^(K-1) + x, 1 <= x <= 2^(K-1). Then Delta\* = Delta + x exactly, so
+Theorem `thm:smalldef` gives X <= (K-3) x - 2 E(x) + 74000 (K+1)(K+1+Delta+x)
+(Delta+x). For x <= 2^(K/2) / K and Delta >= 1 this gives X <= 430000 R Delta /
+K. **The window is closed for these R**, and mu\* has order R / K there.
 
-**The old step 3 cannot work.** It asked for F_g(K, R, 0) <= C_max + C R / K. In
-the ternary range, R = 2^K + x with x about 2^K / K has C_max = O(R log K / K),
-while any g >= K - 1 gives F_g >= 2^(K-1) - x. A degree bound charges each
-point of a slice the full degree. The true boundary is smaller by the edges
-inside the slice.
+**Corollary 31 (tau is not attained;** paper `prop:u-notsharp`**).** At x = 1,
+tau_K(R) = 3 \* 2^(K-2) - 1, but C_max(K, R) = O(K^2).
+
+**The old step 3 fails in the ternary range.** It asked for F_g(K, R, 0) <= C_max +
+C R / K. For R = 2^K + x with x about 2^K / K, C_max = O(R log K / K), while any
+g >= K - 1 gives F_g >= 2^(K-1) - x. A degree bound charges each point of a
+slice the full degree. The true boundary is smaller by the edges inside the
+slice. Above the ternary range the capped form is not refuted; only the uncapped
+one is (Corollary 31).
 
 ## 4. The base case with the line count
 
@@ -106,33 +113,33 @@ inside the slice.
 
 - fam: the best X over boxes with a slice attached (recursively) and products
   [t] x Q, all with Delta = 0. Six exact values from `cmax_exact` are put in by
-  hand, because there the base is [t] x (a non-box). Example R = 20: [2] x ([3]^2
-  minus a corner) plus a [2]^2 slice. fam is a lower bound for C_max.
-- sharp: the recursion with boundary term min(P - a, line count). The line count is
-  maximized over the family only, with the sides of the smallest closed box of
-  size >= P. So this is **not** a proved upper bound.
+  hand, because there the base is [t] x (a non-box). Example R = 20: [2] x
+  ([3]^2 minus a corner) plus a [2]^2 slice. fam is a lower bound for C_max.
+- sharp: the recursion with boundary term min(P - a, line count). The line count
+  is maximized over the family only, with the sides of the smallest closed box
+  of size >= P. So this is **not** a proved upper bound.
 
 Against the exact C_max (all R from 1):
 
-| K | R up to | max tau - C_max | max sharp - C_max | sharp = C_max |
-| - | - | - | - | - |
-| 3 | 60 | 9 | 0 | 60 of 60 |
-| 4 | 58 | 20 | 2 | 52 of 58 |
-| 5 | 51 | 18 | 1 | 49 of 51 |
+| K   | R up to | max tau - C_max | max sharp - C_max | sharp = C_max |
+| --- | ------- | --------------- | ----------------- | ------------- |
+| 3   | 60      | 9               | 0                 | 60 of 60      |
+| 4   | 58      | 20              | 2                 | 52 of 58      |
+| 5   | 51      | 18              | 1                 | 49 of 51      |
 
 sharp is never below C_max there. For larger R only fam is available. Above the
 ternary range, max (sharp - fam) K / R is 0.03, 0.14, 0.23, 0.28, 0.34 for K =
-3..7 (R <= 700 for K <= 6, R <= 500 for K = 7). It grows with K, and max (sharp -
-fam) / R stays near 0.05. So the data do not show an O(R / K) gap. They cannot
-tell whether sharp is too large or fam too small.
+3..7 (R <= 700 for K <= 6, R <= 500 for K = 7). It grows with K, and max
+(sharp - fam) / R stays near 0.05. So the data do not show an O(R / K) gap. They
+cannot tell whether sharp is too large or fam too small.
 
 ## 5. What is left
 
 1. **A proved sharp recursion at Delta = 0.** Bound h_c and the projections
    |pi_c(Q)| for Q in P with Delta(P) = Delta(Q) = 0, so that the line count
-   becomes a function of the sizes. Then prove a tight-partition inequality
-   like Proposition `prop:u-tight` for it.
-2. **Matching sets.** Bases [t] x A with a slice Q in A, A not a box. This is what
-   the seeds above stand for.
+   becomes a function of the sizes. Then prove a tight-partition inequality like
+   Proposition `prop:u-tight` for it.
+2. **Matching sets.** Bases [t] x A with a slice Q in A, A not a box. This is
+   what the seeds above stand for.
 3. **Deficits 1 <= Delta < K log2 K.** The recursion with the line count, where
    Lemma 28 controls slices whose shape is not known.

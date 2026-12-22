@@ -25,14 +25,16 @@ is larger than $\Delta$ in this range. A proof through $\Delta$ must treat const
 coordinates with care: they contribute to $\Delta$ when $R>3\cdot2^{K-1}$, although slicing along
 them removes no collisions. Here $\log_2R>K$, so the target is $X(S)\le CR\Delta(S)/K$, and
 Corollary~\ref{cor:uniform-slope}(g) proves it unless $1\le\Delta(S)<K\log_2K$. That
-window needs a comparison with $C_{\max}(K,R)$ itself. For $R\le3\cdot2^{K-1}$, how large must the error in
+window is closed for $R\le3\cdot2^{K-1}+2^{K/2}/K$
+(Proposition~\ref{prop:u-justabove}); for larger $R$ it needs a comparison with
+$C_{\max}(K,R)$ itself. For $R\le3\cdot2^{K-1}$, how large must the error in
 Theorem~\ref{thm:smalldef} be? In all our tests
 $X(S)\le C_{\max}(K,R)+\Delta(\lceil\log_2R\rceil+\Delta)$.
 
 \emph{(ii)} Find $C_{\max}(K,R)$ for $R>3\cdot2^{K-1}$. Theorem~\ref{thm:cmax} gives
 $C_{\max}(K,R)\le\tau_K(R)<R$, but $\tau_K(R)$ is not attained in general: at
 $R=3\cdot2^{K-1}+1$ it exceeds $C_{\max}(K,R)$ by $(\frac12-o(1))R$
-(Proposition~\ref{prop:u-notsharp}). Does the slicing recursion with the line count of
+(Corollary~\ref{prop:u-notsharp}). Does the slicing recursion with the line count of
 Lemma~\ref{lem:u-linecount} for the boundary determine $C_{\max}(K,R)$ up to $O(R/K)$? A
 heuristic form of it (\texttt{src/cmax\_family.cpp}) was never below the exact value and
 at most $2$ above it for $K=3$, $R\le60$; $K=4$, $R\le58$; $K=5$, $R\le51$.

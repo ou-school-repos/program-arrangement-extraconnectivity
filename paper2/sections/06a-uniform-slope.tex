@@ -1197,7 +1197,8 @@ $R^{3/2}\le3.7R^2/K^2\le3.7R\Delta(S)/K$, and Theorem~\ref{thm:u-above} gives th
 
 \paragraph{Degrees, and the boundary count at maximum defect.}
 The next results prepare a comparison with $C_{\max}(K,R)$ in the window
-$1\le\Delta(S)<K\log_2K$, $R>3\cdot2^{K-1}$. They are not used above.
+$1\le\Delta(S)<K\log_2K$, $R>3\cdot2^{K-1}$, and close that window for $R$ just above
+$3\cdot2^{K-1}$. They are not used above.
 
 \begin{lemma}[Upper bound for $\sig_k$]\label{lem:u-sharpbox}
 $\sig_k(a)\le\frac32k\,a^{(k-1)/k}$ for all $k,a\ge1$.
@@ -1289,28 +1290,52 @@ $p\in B\setminus Q$. Such a word is reached in the last direction and in $m(p)$ 
 and $\sum_{p\in B\setminus Q}m(p)=\sum_c(d_c|\pi_c(Q)|-|Q|)$.
 \end{proof}
 
-\begin{proposition}[$\tau_K$ is not attained]\label{prop:u-notsharp}
-For $K\ge2$ and $R=3\cdot2^{K-1}+1$ we have $\tau_K(R)=3\cdot2^{K-2}-1$, but
+\begin{proposition}[Just above the ternary range]\label{prop:u-justabove}
+Let $K\ge2$, $R=3\cdot2^{K-1}+x$ with $1\le x\le2^{K-1}$, and $|S|=R$. Then
+$\Delta^*(S)=\Delta(S)+x$ and
 \[
-  C_{\max}(K,R)\le K-3+74000(K+1)(K+2).
+  X(S)\le(K-3)x-2E(x)+74000(K+1)\bigl(K+1+\Delta(S)+x\bigr)\bigl(\Delta(S)+x\bigr).
 \]
-So $\tau_K(R)-C_{\max}(K,R)\ge(\frac12-o(1))R$ as $K\to\infty$.
+If $x\le2^{K/2}/K$ and $\Delta(S)\ge1$, then $X(S)\le430000\,R\,\Delta(S)/K$. Hence
+$\mu^*(K,R)$ has order $R/K$ for $3\cdot2^{K-1}<R\le3\cdot2^{K-1}+2^{K/2}/K$, with
+constants independent of $K$.
 \end{proposition}
 \begin{proof}
-Let $I=3\cdot2^{K-1}$, a closed size with $s=2$ and face $I/2$. Then
-$\tau_K(I+1)=I/2-1+\tau_{K-1}(1)=I/2-1$. Let $|S|=R$ and $\Delta(S)=0$. As
-$\sig_K(I)=KI-E(I)$, \eqref{eq:u-shell} gives $\sig_K(R)=KI-E(I)+K-1$, while
-$E(R)=E(I)+\mathrm{pc}(I)=E(I)+2$. Hence $\Delta^*(S)=E(R)-KR+\sig_K(R)=1$. Here
-$\lceil\log_2R\rceil=K+1$, and Theorem~\ref{thm:smalldef} gives
-$X(S)\le\Xi^+(K,R)+74000(K+1)(K+2)$. With $b=2^{K-1}+1$,
+Let $I=3\cdot2^{K-1}$, a closed size with $s=2$ and face $I/2$. As
+$\sig_K(I)=KI-E(I)$ and $\sig_{K-1}(x)=(K-1)x-E(x)$, \eqref{eq:u-shell} gives
+$\sig_K(R)=KI-E(I)+(K-1)x-E(x)$. Two uses of \eqref{eq:u-F2} give
+$E(R)=E(I)+E(x)+2x$. So $\Delta^*(S)-\Delta(S)=E(R)-KR+\sig_K(R)=x$. With $b=2^{K-1}+x$,
 \[
-  \Xi^+(K,R)=Kb-2E(b)-b=(K-1)b-(K-1)2^{K-1}-2=K-3. \qedhere
+  \Xi^+(K,R)=Kb-2E(b)-b=(K-3)x-2E(x),
 \]
+and $\lceil\log_2R\rceil=K+1$. Theorem~\ref{thm:smalldef} gives the first bound.
+
+Let $x\le2^{K/2}/K$ and $\Delta=\Delta(S)\ge1$. For $K\le20$ use
+Corollary~\ref{cor:uniform-slope}(b), in the form $X(S)\le21300R\Delta$ in which it is proved. For
+$\Delta\ge K\log_2K$ use part (g). Otherwise $K\ge21$, and with $A=K(2+\log_2K)$ the
+first bound is at most $\Delta\bigl(Kx+148000K(A+x)(1+x)\bigr)$. Now
+\[
+  \frac{K^2(A+x)(1+x)}{2^K}\le1+(A+1)K2^{-K/2}+AK^22^{-K},
+\]
+which decreases for $K\ge21$ and is less than $3.1$ at $K=21$, and $K^2x/2^K\le K2^{-K/2}<0.02$. Since
+$R>\frac32 2^K$, we get $X(S)\le(0.02+148000\cdot3.1)\frac{2R\Delta}{3K}<430000R\Delta/K$.
+For the last statement, every integer $\mu\ge430000R/K$ satisfies $X(S)\le\mu\Delta(S)$
+whenever $\Delta(S)\ge1$; the lower bound is part (c).
+\end{proof}
+
+\begin{corollary}[$\tau_K$ is not attained]\label{prop:u-notsharp}
+For $K\ge2$ and $R=3\cdot2^{K-1}+1$ we have $\tau_K(R)=3\cdot2^{K-2}-1$, but
+$C_{\max}(K,R)\le K-3+74000(K+1)(K+2)$. So
+$\tau_K(R)-C_{\max}(K,R)\ge(\frac12-o(1))R$ as $K\to\infty$.
+\end{corollary}
+\begin{proof}
+The face of $3\cdot2^{K-1}$ is $3\cdot2^{K-2}$, and $\tau_{K-1}(1)=0$. Take $x=1$ and
+$\Delta(S)=0$ in Proposition~\ref{prop:u-justabove}.
 \end{proof}
 
 The loss in $\tau_K$ comes from the bound $|\bd Q_s|\le P_q-a_s$ for small slices.
-Replacing it by $\min(P_q-a_s,\,ga_s)$, where $g$ bounds the degrees, is not enough either.
-In the ternary range take $R=2^K+x$, $x=2^{K-j}$ with $2^{j-1}\le K-1<2^j$, sliced as
+Replacing it by $\min(P_q-a_s,\,ga_s)$, where $g$ bounds the degrees, is not enough in
+the ternary range. Take $R=2^K+x$, $x=2^{K-j}$ with $2^{j-1}\le K-1<2^j$, sliced as
 $2^{K-1},2^{K-1},x$. As $g\ge K-1$ for the cube $P$, this count allows
 $2^{K-1}-x$ for the last slice, but $C_{\max}(K,R)=\Xi(K,R)=(j-1)x=O(R\log K/K)$.
 Lemma~\ref{lem:u-linecount} gives the right count here.
