@@ -1,4 +1,5 @@
 import Experimental.A105ProfileClosureResearch
+import Experimental.A105PairPoolBridge
 import Arrangement.A105PairBoundary
 import Arrangement.A105OutsideRootLayer
 import Mathlib.Tactic
@@ -7,16 +8,6 @@ namespace Arrangement
 open Finset
 noncomputable section
 open Classical
-
-/-- Pool accounting cancels the number of pair endpoints already in the
-large slice. The hypotheses encode that the pair boundary avoids both pair
-endpoints, so at most `x - (2-k)` of its points in the pool lie in `X`. -/
-lemma pair_pool_excess_cancel (a x k cP cQ : ℕ)
-    (hk : k ≤ 2)
-    (hcPlower : a + x - 3 ≤ cP)
-    (hcPupper : cP ≤ cQ + x - (2 - k)) :
-    a - 1 ≤ cQ + k := by
-  omega
 
 /-- The pair-root cap also bounds the exact distance-three layer.  The source
 cap counts all points at distance at least three, so this subset step is the
@@ -34,63 +25,182 @@ theorem pair_root_exact_layer3_cap
   exact (card_le_card hsub).trans
     (Arrangement.A105.pair_root_layer3_cap u v huv Q k c hPairCard hBoundaryCard)
 
-/-- If a pair lies in the large slice and its outside-pool boundary is within
-one of the universal floor `36-|P|`, then at most one point of that slice can
-lie at distance at least three from the pair root. -/
-theorem pair_root_layer3_cap_of_pool_budget
-    (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
-    (Q P X : Finset (ArrVertex 9 4)) (a x e : ℕ)
-    (hQcard : Q.card = a) (hPcard : P.card = a + x) (hXcard : X.card = x)
-    (hP36 : P.card ≤ 36)
-    (hPsub : P ⊆ Q ∪ X)
-    (hPair : ({u, v} : Finset (ArrVertex 9 4)) ⊆ Q)
-    (hPairBoundaryFloor : 34 ≤ (Arrangement.A105.externalBoundaryPair u v).card)
-    (hOutsideBudget :
-      (Arrangement.A105.externalBoundaryPair u v \ P).card ≤ 36 - P.card + e)
-    (he : e ≤ 1) :
-    (Q.filter fun w => 3 ≤ Arrangement.dd u w).card ≤ 1 := by
+private lemma outside_root_scalar_floor (r : ℕ) (hr : 9 ≤ r) (hr18 : r ≤ 18) :
+    153 ≤ 1 + max 0 (Arrangement.BMin 4 5 r - (18 - r)) +
+      max 0 (10 * (18 - r) - Nat.choose (18 - r) 2) := by
+  interval_cases r <;> norm_num [Arrangement.BMin, Arrangement.balPairSum]
+
+/-- Outside-root version of the three-layer estimate for the residual
+`18`-point slices. If the pair cap leaves no points at distance at least
+three, the remaining `18-r` points all lie in layer two, and the singleton
+root plus the `L₂` and `L₃` bounds give at least `153` boundary points. -/
+theorem rooted_outside_boundary_bound_from_layer2
+    (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4))
+    (huQ : u ∉ Q) (hQcard : Q.card = 18)
+    (hr : 9 ≤ (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card)
+    (htail : (Q.filter fun z => 3 ≤ Arrangement.dd u z).card = 0)
+    (hL2bound : max 0 (Arrangement.BMin 4 5
+        (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card -
+        (Q.filter fun z => Arrangement.dd u z = 2).card) ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩
+        Finset.univ.filter fun z => Arrangement.dd u z = 2).card) :
+    153 ≤ (Arrangement.A105Outside.edgeBoundary Q).card := by
   classical
-  let B := Arrangement.A105.externalBoundaryPair u v
-  let cQ := (B ∩ Q).card
-  let cP := (B ∩ P).card
-  have huNeV : u ≠ v := by
-    intro h
-    subst v
-    exact arr_adjacent_irrefl u huv
-  have hPairCard : (({u, v} : Finset (ArrVertex 9 4)) ∩ Q).card = 2 := by
-    have hEq : ({u, v} : Finset (ArrVertex 9 4)) ∩ Q = {u, v} :=
-      Finset.inter_eq_left.mpr hPair
-    rw [hEq]
-    simp [huNeV]
-  have hAbsSub : B ∩ P ⊆ (B ∩ Q) ∪ X := by
+  let N := Arrangement.EdgeConnectivity.nbrs u ∩ Q
+  let L2 := Finset.univ.filter fun z : ArrVertex 9 4 => Arrangement.dd u z = 2
+  let Y := Q ∩ L2
+  let r := N.card
+  have hr18 : r ≤ 18 := by
+    dsimp [r, N]
+    exact card_le_card inter_subset_right |>.trans_eq hQcard
+  have hQsplit : Q = N ∪ Y := by
+    ext z
+    constructor
+    · intro hzQ
+      by_cases hzN : z ∈ Arrangement.EdgeConnectivity.nbrs u
+      · exact mem_union_left _ (mem_inter.mpr ⟨hzN, hzQ⟩)
+      · have hne : z ≠ u := by
+          intro heq
+          subst z
+          exact huQ hzQ
+        have hdistpos : 0 < Arrangement.dd u z := by
+          by_contra hnotpos
+          have hzero : Arrangement.dd u z = 0 := by omega
+          have hcard :
+              (Finset.univ.filter fun i : Fin 4 => u.val i ≠ z.val i).card = 0 := by
+            simpa [Arrangement.dd] using hzero
+          have heq : u = z := by
+            apply Subtype.ext
+            funext i
+            by_contra hneval
+            have hmem : i ∈ Finset.univ.filter
+                (fun j : Fin 4 => u.val j ≠ z.val j) :=
+              Finset.mem_filter.mpr ⟨Finset.mem_univ _, hneval⟩
+            have hpos : 0 <
+                (Finset.univ.filter fun j : Fin 4 => u.val j ≠ z.val j).card :=
+              Finset.card_pos.mpr ⟨i, hmem⟩
+            omega
+          exact hne heq.symm
+        have hnotone : Arrangement.dd u z ≠ 1 := by
+          intro hd
+          have hadj : arr_adjacent u z := by simpa [Arrangement.dd, arr_adjacent] using hd
+          exact hzN (Arrangement.EdgeSmall.mem_nbrs.mpr hadj)
+        have hlt3 : Arrangement.dd u z < 3 := by
+          by_contra hge
+          have : z ∈ Q.filter fun w => 3 ≤ Arrangement.dd u w :=
+            mem_filter.mpr ⟨hzQ, by omega⟩
+          have hpos := Finset.card_pos.mpr ⟨z, this⟩
+          rw [htail] at hpos
+          omega
+        have htwo : Arrangement.dd u z = 2 := by omega
+        exact mem_union_right _ (mem_inter.mpr
+          ⟨hzQ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, htwo⟩⟩)
+    · intro hz
+      rcases mem_union.mp hz with hzN | hzY
+      · exact (mem_inter.mp hzN).2
+      · exact (mem_inter.mp hzY).1
+  have hdisj : Disjoint N Y := by
+    rw [Finset.disjoint_left]
+    intro z hzN hzY
+    have hone : Arrangement.dd u z = 1 := by
+      have hadj := Arrangement.EdgeSmall.mem_nbrs.mp (mem_inter.mp hzN).1
+      unfold Arrangement.dd Arrangement.arr_adjacent at hadj ⊢
+      exact hadj
+    have htwo := (Finset.mem_filter.mp (mem_inter.mp hzY).2).2
+    omega
+  have hYcard : Y.card = 18 - r := by
+    have hcard := Finset.card_union_of_disjoint hdisj
+    rw [← hQsplit, hQcard] at hcard
+    dsimp [r, N] at hcard ⊢
+    omega
+  have huBoundary : u ∈ Arrangement.A105Outside.edgeBoundary Q := by
+    obtain ⟨z, hz⟩ := Finset.card_pos.mp (show N.card > 0 by omega)
+    have hzQ : z ∈ Q := (mem_inter.mp hz).2
+    have huz : arr_adjacent u z := Arrangement.EdgeSmall.mem_nbrs.mp (mem_inter.mp hz).1
+    rw [Arrangement.A105Outside.edgeBoundary, Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, huQ, z, hzQ, Arrangement.arr_adjacent_symm huz⟩
+  have hL2 : max 0 (Arrangement.BMin 4 5 r - Y.card) ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L2).card := by
+    simpa [N, Y, r, L2] using hL2bound
+  let L3 := Finset.univ.filter fun z : ArrVertex 9 4 => Arrangement.dd u z = 3
+  have hL3raw := Arrangement.A105Outside.boundary_layer3_ge u Q
+  change 10 * Y.card - Nat.choose Y.card 2 - (Q ∩ L3).card ≤
+    (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card at hL3raw
+  have hQ3 : (Q ∩ L3).card = 0 := by
+    have hsub : Q ∩ L3 ⊆ Q.filter fun z => 3 ≤ Arrangement.dd u z := by
+      intro z hz
+      exact mem_filter.mpr ⟨(mem_inter.mp hz).1, by
+        have hh := (Finset.mem_filter.mp (mem_inter.mp hz).2).2
+        omega⟩
+    have := card_le_card hsub
+    rw [htail] at this
+    exact Nat.eq_zero_of_le_zero this
+  rw [hQ3, Nat.sub_zero] at hL3raw
+  have hL3 : max 0 (10 * Y.card - Nat.choose Y.card 2) ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card :=
+    max_le (Nat.zero_le _) hL3raw
+  have huL3 : u ∉ L2 ∪ L3 := by
+    simp [L2, L3, Arrangement.dd]
+  have hdisj0 : Disjoint ({u} : Finset (ArrVertex 9 4)) (Arrangement.A105Outside.edgeBoundary Q ∩ L2) := by
+    rw [Finset.disjoint_left]
+    intro z hz0 hz2
+    have hzu : z = u := by simpa using hz0
+    have htwo := (Finset.mem_filter.mp (mem_inter.mp hz2).2).2
+    subst z
+    simp [Arrangement.dd] at htwo
+  have hdisj03 : Disjoint ({u} : Finset (ArrVertex 9 4))
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L3) := by
+    rw [Finset.disjoint_left]
+    intro z hz0 hz3
+    have hzu : z = u := by simpa using hz0
+    have hthree := (Finset.mem_filter.mp (mem_inter.mp hz3).2).2
+    subst z
+    simp [Arrangement.dd] at hthree
+  have hdisj23 : Disjoint (Arrangement.A105Outside.edgeBoundary Q ∩ L2)
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L3) := by
+    rw [Finset.disjoint_left]
+    intro z hz2 hz3
+    have htwo := (Finset.mem_filter.mp (mem_inter.mp hz2).2).2
+    have hthree := (Finset.mem_filter.mp (mem_inter.mp hz3).2).2
+    omega
+  have hsubset : ({u} : Finset (ArrVertex 9 4)) ∪
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L2) ∪
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L3) ⊆
+        Arrangement.A105Outside.edgeBoundary Q := by
     intro z hz
-    have hzB := (mem_inter.mp hz).1
-    have hzP := (mem_inter.mp hz).2
-    rcases Finset.mem_union.mp (hPsub hzP) with hzQ | hzX
-    · exact Finset.mem_union_left _ (mem_inter.mpr ⟨hzB, hzQ⟩)
-    · exact Finset.mem_union_right _ hzX
-  have hcPle : cP ≤ cQ + x := by
-    calc
-      cP = (B ∩ P).card := rfl
-      _ ≤ ((B ∩ Q) ∪ X).card := card_le_card hAbsSub
-      _ ≤ (B ∩ Q).card + X.card := Finset.card_union_le _ _
-      _ = cQ + x := by rw [hXcard]; rfl
-  have hsplit : B.card = (B \ P).card + cP := by
-    dsimp [cP, B]
-    exact (Finset.card_sdiff_add_card_inter
-      (Arrangement.A105.externalBoundaryPair u v) P).symm
-  have hOutsideBudget' : (B \ P).card ≤ 36 - P.card + e := by
-    simpa [B] using hOutsideBudget
-  have hcPlower : P.card - 3 ≤ cP := by
-    rw [hsplit] at hPairBoundaryFloor
-    omega
-  have hcQlower : a - 3 ≤ cQ := by
-    rw [hPcard, hXcard] at hcPle
-    omega
-  have hBoundaryCard : (B ∩ Q).card = cQ := rfl
-  have hcap := Arrangement.A105.pair_root_layer3_cap u v huv Q 2 cQ
-    hPairCard hBoundaryCard
-  rw [hQcard] at hcap
+    rcases mem_union.mp hz with hz0 | hz23
+    · have : z = u := by simpa using hz0
+      subst z
+      exact huBoundary
+    · rcases mem_union.mp hz23 with hz2 | hz3
+      · exact (mem_inter.mp hz2).1
+      · exact (mem_inter.mp hz3).1
+  have hdisj023 : Disjoint
+      (({u} : Finset (ArrVertex 9 4)) ∪
+        (Arrangement.A105Outside.edgeBoundary Q ∩ L2))
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L3) := by
+    rw [Finset.disjoint_left]
+    intro z hz hz3
+    rcases mem_union.mp hz with hz0 | hz2
+    · exact (Finset.disjoint_left.mp hdisj03) hz0 hz3
+    · exact (Finset.disjoint_left.mp hdisj23) hz2 hz3
+  have hsumcard : (({u} : Finset (ArrVertex 9 4)) ∪
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L2) ∪
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L3)).card =
+      1 + (Arrangement.A105Outside.edgeBoundary Q ∩ L2).card +
+        (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card := by
+    rw [Finset.card_union_of_disjoint hdisj023,
+      Finset.card_union_of_disjoint hdisj0]
+    simp
+  have hsumle : 1 + max 0 (Arrangement.BMin 4 5 r - Y.card) +
+      max 0 (10 * Y.card - Nat.choose Y.card 2) ≤
+      (Arrangement.A105Outside.edgeBoundary Q).card := by
+    have hcardle := card_le_card hsubset
+    have hsumLower := Nat.add_le_add (Nat.add_le_add_left hL2 1) hL3
+    rw [← hsumcard] at hsumLower
+    exact hsumLower.trans hcardle
+  rw [hYcard] at hsumle
+  have hscalar := outside_root_scalar_floor r hr hr18
   omega
 
 /-- If at most `x` pair slices use exceptional pool points and at most one
@@ -379,6 +489,17 @@ theorem rooted_layer2_boundary_floor_of_degree
         Finset.univ.filter (fun z : ArrVertex 9 4 => Arrangement.dd u z = 2)).card := by
   obtain ⟨D, hDcard, hCellInQ⟩ := root_neighbor_cells u Q
   simpa [hDcard] using rooted_layer2_boundary_floor u Q D hCellInQ
+
+/-- The outside-root three-layer estimate with its second-layer input supplied
+by the rooted shadow theorem above. -/
+theorem rooted_outside_boundary_bound
+    (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4))
+    (huQ : u ∉ Q) (hQcard : Q.card = 18)
+    (hr : 9 ≤ (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card)
+    (htail : (Q.filter fun z => 3 ≤ Arrangement.dd u z).card = 0) :
+    153 ≤ (Arrangement.A105Outside.edgeBoundary Q).card := by
+  apply rooted_outside_boundary_bound_from_layer2 u Q huQ hQcard hr htail
+  simpa using rooted_layer2_boundary_floor_of_degree u Q
 
 /-- The root's unused neighbors give the exact first-layer contribution. -/
 theorem rooted_layer1_boundary_floor
