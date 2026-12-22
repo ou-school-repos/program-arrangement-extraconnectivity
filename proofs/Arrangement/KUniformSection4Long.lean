@@ -349,14 +349,22 @@ lemma card_sliceAt_le_card {n K : ℕ} (S : Finset (ArrVertex n (K + 1)))
     (s : Fin n) : (sliceAt S s).card ≤ S.card :=
   (card_sliceAt_le_pool S s).trans (card_pool_le S)
 
-lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
+/-- Auxiliary long-lines estimate with a general one-direction line bound
+`T_c - 1 ≤ A + B a^(1/k) + C δ_c`. -/
+lemma longLines_aux_gen (k0 : ℕ) (hk0 : 2 ≤ k0) (A B C : ℝ)
+    (hB : 0 ≤ B) (hC : 0 ≤ C)
+    (hbound : ∀ {n K : ℕ} (P : Finset (ArrVertex n (K + 1))), 1 ≤ K →
+      1 ≤ P.card → ∀ c : Fin (K + 1),
+      ((lineMax P c - 1 : ℕ) : ℝ) ≤
+        A + B * (P.card : ℝ) ^ (1 / ((K + 1 : ℕ) : ℝ)) +
+          C * (deltaLast (rotToLast c P) : ℝ)) :
     ∀ (h : ℕ) {n k : ℕ} (P : Finset (ArrVertex n k)) (R : ℕ)
       (H : Finset (Fin k)),
       H.card = h → 2 ≤ k → 1 ≤ P.card → P.card ≤ R →
       k0 ≤ k - h + 1 →
       ((∑ c ∈ H, (lineMax P c - 1 : ℕ)) : ℝ) ≤
-        (h : ℝ) * (2 + 8 * (R : ℝ) ^ (1 / (k0 : ℝ))) +
-          8 * (deltaDef P : ℝ) := by
+        (h : ℝ) * (A + B * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+          C * (deltaDef P : ℝ) := by
   intro h
   induction h using Nat.strong_induction_on with
   | ind h ih =>
@@ -365,9 +373,8 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
     · subst hH0
       have hh0 : h = 0 := by simp at hHcard ⊢; omega
       subst hh0
-      simp only [Finset.sum_empty, Nat.cast_zero]
-      have hdelta0 : (0 : ℝ) ≤ (deltaDef P : ℝ) := by positivity
-      linarith [mul_nonneg (show (0 : ℝ) ≤ 1 by norm_num) (by positivity : (0 : ℝ) ≤ 0)]
+      simp only [Finset.sum_empty, Nat.cast_zero, zero_mul, zero_add]
+      exact mul_nonneg hC (by positivity)
     · have hHne : H.Nonempty := Finset.nonempty_iff_ne_empty.mpr hH0
       have hpos : 0 < h := by
         rw [← hHcard]
@@ -402,9 +409,9 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
         obtain ⟨v, hv, hvd⟩ := Finset.mem_image.mp hrmem
         exact ⟨v, Finset.mem_filter.mpr ⟨hv, hvd⟩⟩
       have hc0_bound : ((lineMax P c0 - 1 : ℕ) : ℝ) ≤
-          2 + 8 * (R : ℝ) ^ (1 / (k0 : ℝ)) +
-            8 * (deltaLast (rotToLast c0 P) : ℝ) := by
-        have hbase := lineMax_le_slices_bound (n := n) (K := K) hK1 P hP1 c0
+          A + B * (R : ℝ) ^ (1 / (k0 : ℝ)) +
+            C * (deltaLast (rotToLast c0 P) : ℝ) := by
+        have hbase := hbound (K := K) P hK1 hP1 c0
         have hexp_le : (P.card : ℝ) ^ (1 / ((K + 1 : ℕ) : ℝ)) ≤
             (R : ℝ) ^ (1 / (k0 : ℝ)) := by
           have hcardR : (P.card : ℝ) ≤ (R : ℝ) := by exact_mod_cast hPR
@@ -422,7 +429,8 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
               (R : ℝ) ^ (1 / (k0 : ℝ)) :=
             Real.rpow_le_rpow_of_exponent_le hR1R hexp2
           exact hstep1.trans hstep2
-        linarith
+        have hBmul := mul_le_mul_of_nonneg_left hexp_le hB
+        linarith [hbase, hBmul]
       let e : Fin (K + 1) ≃ Fin (K + 1) := Equiv.swap (Fin.last K) c0
       let rotP := rotToLast c0 P
       let Hrest := H.erase c0
@@ -506,8 +514,8 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
         rw [hsymc]
       have hslice_bounds : ∀ s : Fin n,
           ((∑ j ∈ Hs s, (lineMax (sliceAt rotP s) j - 1 : ℕ)) : ℝ) ≤
-            ((Hs s).card : ℝ) * (2 + 8 * (R : ℝ) ^ (1 / (k0 : ℝ))) +
-              8 * (deltaDef (sliceAt rotP s) : ℝ) := by
+            ((Hs s).card : ℝ) * (A + B * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+              C * (deltaDef (sliceAt rotP s) : ℝ) := by
         intro s
         by_cases hs0 : Hs s = ∅
         · have hsum0 : (∑ j ∈ Hs s, (lineMax (sliceAt rotP s) j - 1 : ℕ)) = 0 := by
@@ -519,8 +527,8 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
           have hdelta : (0 : ℝ) ≤ (deltaDef (sliceAt rotP s) : ℝ) := by positivity
           have hcard0 : ((Hs s).card : ℝ) = 0 := by rw [hs0]; simp
           rw [hcard0]
-          simp only [zero_mul]
-          linarith
+          simp only [zero_mul, zero_add]
+          exact mul_nonneg hC hdelta
         · have hsne : (Hs s).Nonempty := Finset.nonempty_iff_ne_empty.mpr hs0
           have hcard_lt : (Hs s).card < h := by
             have hle : (Hs s).card ≤ (Hrest.filter (fun c => sym c = s)).card :=
@@ -588,8 +596,8 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
       -- sum slice bounds
       have hsum_slice : ((∑ s : Fin n,
             ∑ j ∈ Hs s, (lineMax (sliceAt rotP s) j - 1 : ℕ)) : ℝ) ≤
-          ((h - 1 : ℕ) : ℝ) * (2 + 8 * (R : ℝ) ^ (1 / (k0 : ℝ))) +
-            8 * (∑ s : Fin n, deltaDef (sliceAt rotP s) : ℕ) := by
+          ((h - 1 : ℕ) : ℝ) * (A + B * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+            C * (∑ s : Fin n, deltaDef (sliceAt rotP s) : ℕ) := by
         have hreal := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin n))) (fun s _ => hslice_bounds s)
         rw [Finset.sum_add_distrib] at hreal
         have hsumcard : (∑ s : Fin n, ((Hs s).card : ℝ)) = ((h - 1 : ℕ) : ℝ) := by
@@ -620,14 +628,14 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
         dsimp [rotP]
         linarith
       have hrest_bound : ((∑ c ∈ Hrest, (lineMax P c - 1 : ℕ)) : ℝ) ≤
-          ((h - 1 : ℕ) : ℝ) * (2 + 8 * (R : ℝ) ^ (1 / (k0 : ℝ))) +
-            8 * ((deltaDef P : ℝ) - (deltaLast (rotToLast c0 P) : ℝ)) := by
+          ((h - 1 : ℕ) : ℝ) * (A + B * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+            C * ((deltaDef P : ℝ) - (deltaLast (rotToLast c0 P) : ℝ)) := by
         have hnat := hnat_rest
         have hnatR : ((∑ c ∈ Hrest, (lineMax P c - 1 : ℕ)) : ℝ) ≤
             ((∑ s : Fin n, ∑ j ∈ Hs s, (lineMax (sliceAt rotP s) j - 1 : ℕ)) : ℝ) := by
           exact_mod_cast hnat
-        have h8 := mul_le_mul_of_nonneg_left hcast_delta (by norm_num : (0 : ℝ) ≤ 8)
-        linarith [hsum_slice, hnatR, h8]
+        have hCmul := mul_le_mul_of_nonneg_left hcast_delta hC
+        linarith [hsum_slice, hnatR, hCmul]
       -- add the `c0` term
       have hsplit : (∑ c ∈ H, (lineMax P c - 1 : ℕ)) =
           (lineMax P c0 - 1 : ℕ) + ∑ c ∈ Hrest, (lineMax P c - 1 : ℕ) := by
@@ -641,9 +649,38 @@ lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
         have hh1 : 1 ≤ h := by omega
         have := Nat.sub_add_cancel hh1
         exact_mod_cast (by omega : h = (h - 1) + 1)
-      rw [hsplitR, hhR]
-      have hdelta0 : 0 ≤ (deltaDef P : ℝ) := by positivity
-      linarith [hc0_bound, hrest_bound, hdelta0]
+      rw [hsplitR]
+      have hsum_bounds := add_le_add hc0_bound hrest_bound
+      calc ((lineMax P c0 - 1 : ℕ) : ℝ) +
+            ((∑ c ∈ Hrest, (lineMax P c - 1 : ℕ)) : ℝ)
+          ≤ (A + B * (R : ℝ) ^ (1 / (k0 : ℝ)) +
+                C * (deltaLast (rotToLast c0 P) : ℝ)) +
+              (((h - 1 : ℕ) : ℝ) * (A + B * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+                C * ((deltaDef P : ℝ) - (deltaLast (rotToLast c0 P) : ℝ))) := hsum_bounds
+        _ = (((h - 1 : ℕ) : ℝ) + 1) *
+              (A + B * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+                C * (deltaDef P : ℝ) := by ring
+        _ = (h : ℝ) * (A + B * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+                C * (deltaDef P : ℝ) := by rw [hhR]
+
+lemma lineMax_sub_one_le_slices_bound {n K : ℕ} (hK : 1 ≤ K)
+    (P : Finset (ArrVertex n (K + 1))) (hP : 1 ≤ P.card) (c : Fin (K + 1)) :
+    ((lineMax P c - 1 : ℕ) : ℝ) ≤
+      2 + 8 * (P.card : ℝ) ^ (1 / ((K + 1 : ℕ) : ℝ)) +
+        8 * (deltaLast (rotToLast c P) : ℝ) :=
+  lineMax_le_slices_bound (n := n) (K := K) hK P hP c
+
+/-- Auxiliary long-lines estimate with Lemma 8's fixed constants. -/
+lemma longLines_aux (k0 : ℕ) (hk0 : 2 ≤ k0) :
+    ∀ (h : ℕ) {n k : ℕ} (P : Finset (ArrVertex n k)) (R : ℕ)
+      (H : Finset (Fin k)),
+      H.card = h → 2 ≤ k → 1 ≤ P.card → P.card ≤ R →
+      k0 ≤ k - h + 1 →
+      ((∑ c ∈ H, (lineMax P c - 1 : ℕ)) : ℝ) ≤
+        (h : ℝ) * (2 + 8 * (R : ℝ) ^ (1 / (k0 : ℝ))) +
+          8 * (deltaDef P : ℝ) :=
+  longLines_aux_gen k0 hk0 2 8 8 (by norm_num) (by norm_num)
+    (fun P hK hP c => lineMax_sub_one_le_slices_bound hK P hP c)
 
 lemma nat_sq_le_two_pow (k : ℕ) (hk : 5 ≤ k) : k ^ 2 ≤ 2 ^ (k + 1) := by
   induction k, hk using Nat.le_induction with
