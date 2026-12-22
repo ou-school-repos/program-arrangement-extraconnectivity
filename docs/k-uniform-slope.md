@@ -520,6 +520,6 @@ term, not a small slip in a constant.
   (I1), (I2), (I4), the `K = 2` and `R <= 2^K` base branches of Theorem 1,
   Loomis--Whitney for arrangements, Lemma 1 (gain) for the true `sigma`,
   ordinary-deficit compression, Lemma 2 (true-deficit merging), Lemma 7
-  (including the cutting claim), and Lemma 8 (true-deficit slice count). The
-  remaining `R > 2^K` induction (Lemma 9, Proposition 10, and the final
+  (including the cutting claim), Lemma 8 (true-deficit slice count), and Lemma 9
+  (long lines). The remaining `R > 2^K` induction (Proposition 10 and the final
   `mu*(K,R) <= 21300 R` assembly) remains by hand.

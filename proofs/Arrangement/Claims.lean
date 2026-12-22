@@ -48,6 +48,7 @@ import Arrangement.KUniformSection4
 import Arrangement.KUniformSection4Gain
 import Arrangement.KUniformSection4Merge
 import Arrangement.KUniformSection4Cut
+import Arrangement.KUniformSection4Long
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1951,6 +1952,14 @@ theorem max_unique_roots_le {n k : ℕ} (hk : 2 ≤ k)
     (Q : Finset (ArrVertex n k)) (hQ : 1 ≤ Q.card) (c : Fin k) :
     k * unique_roots c Q ≤ 24 * sigma k Q.card + 2 * k * Arrangement.deltaDef Q :=
   Arrangement.max_unique_roots_le hk Q hQ c
+
+/-- **Lemma 9 (long lines).** -/
+theorem longLines_le {n k R : ℕ} (hk : 2 ≤ k)
+    (P : Finset (ArrVertex n k)) (hP : 1 ≤ P.card) (hPR : P.card ≤ R)
+    (hR : 2 ^ (k + 1) < R) :
+    ((∑ c : Fin k, (Arrangement.lineMax P c - 1 : ℕ)) : ℝ) ≤
+      44 * ((R : ℝ) ^ (1 / (2 : ℝ)) + (Arrangement.deltaDef P : ℝ)) :=
+  Arrangement.longLines_le hk P hP hPR hR
 
 /-- **`K = 2` base of Corollary 3(b).**  `μ*(2,R) ≤ 21300 R`. -/
 theorem slopeThreshold_two_le_21300 {R : ℕ} (hR : 1 ≤ R) :

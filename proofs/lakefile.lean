@@ -98,6 +98,7 @@ lean_lib «Proofs» where
     `Arrangement.KUniformSection4Gain,
     `Arrangement.KUniformSection4Merge,
     `Arrangement.KUniformSection4Cut,
+    `Arrangement.KUniformSection4Long,
     `Arrangement.RigidCollisionTight,
     `Arrangement.KUniformSlope,
     `Arrangement.KappaRangeClosed,
