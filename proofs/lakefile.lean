@@ -87,6 +87,7 @@ lean_lib «Proofs» where
     `Arrangement.MixedBoxFiberExact,
     `Arrangement.MixedBoxErase,
     `Arrangement.CollisionBoundClosed,
+    `Arrangement.AllKRigidBound,
     `Arrangement.KappaRangeClosed,
     `Arrangement.KappaTernaryClosed,
     `Arrangement.DefectRecursionBound,

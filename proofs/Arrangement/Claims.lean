@@ -39,6 +39,7 @@ import Arrangement.Fiber2D
 import Arrangement.K2TelescopeBase
 import Arrangement.K2TelescopeGlue
 import Arrangement.K3TheoremH
+import Arrangement.AllKRigidBound
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
 import Arrangement.KappaTernaryClosed
@@ -1685,6 +1686,28 @@ theorem slope_linear_lower_bound {K R : ℕ} (hK : 2 ≤ K) (hR : (K * 2 ^ K) ^ 
 theorem collisionMax_top_le_linear {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
     collisionMax K R (maxRealizedDefect K R) ≤ 2 * (K * K - K) * R :=
   Arrangement.collisionMax_top_le_linear hK hR
+
+/-- **Dimension-free rigid collision bound.** If `S ⊆ A(n,D)` has zero defect
+over the real `σ_D` (`Σ_c |π_c S| = σ_D(|S|)`), then
+`X(S) ≤ |S| ⌈log₂ |S|⌉`, with no dependence on `D`. -/
+theorem rigid_cross_collisions_le_clog (D : ℕ) (hD : 1 ≤ D)
+    {n : ℕ} (S : Finset (ArrVertex n D))
+    (hU : sum_unique_roots S = sigma D S.card) :
+    cross_collisions S ≤ S.card * Nat.clog 2 S.card :=
+  Arrangement.rigid_cross_collisions_le_clog D hD S hU
+
+/-- **Dimension-free top collision bound at maximum defect.** For all
+`K, R ≥ 1`, the maximum cross-collision count among maximum-defect `R`-sets
+(the `Δ = 0` regime) is at most `R ⌈log₂ R⌉`. This improves the fixed-`K`
+linear bound `collisionMax_top_le_linear` by removing the `K(K-1)` factor. -/
+theorem collisionMax_top_le_clog {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    collisionMax K R (maxRealizedDefect K R) ≤ R * Nat.clog 2 R :=
+  Arrangement.collisionMax_top_le_clog hK hR
+
+/-- Cube-defect form of `collisionMax_top_le_clog`. -/
+theorem collisionMax_cube_le_clog {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R) :
+    collisionMax K R (cube K R) ≤ R * Nat.clog 2 R :=
+  Arrangement.collisionMax_cube_le_clog hK hR
 
 /-- **Exact profile at slack linear in `R`.** -/
 theorem exact_profile_linear_slack {n K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
