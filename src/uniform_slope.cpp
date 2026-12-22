@@ -3,8 +3,8 @@
 // D*(S) = f(R) - e(S), Delta(S) = U(S) - sigma_K(R).
 // Mode "arith N": f(a) >= a log2(a)/2 - 0.2076 a and f(a) <= a log2(a)/2 (a <=
 // N);
-//   K R - f(R) <= sigma_K(R), equality for R <= 2^K; sigma_K(R) <= 3 K R / 4
-//   for R >= 2^K; ceil(log2 R)^2 <= 1.8 R.
+//   K R - f(R) <= sigma_K(R), equality iff R <= 3*2^(K-1); sigma_K(R) <= 3 K R
+//   / 4 for R >= 2^K; ceil(log2 R)^2 <= 1.8 R.
 // Mode "box d1 d2 ...": every nonempty subset; "rand K n seed": random sets.
 // For each set:
 //   (U1) every degree in G[S] <= 2 ceil(log2 R) + 6 D*;
@@ -17,6 +17,8 @@
 //   (U7) X <= 37 CL(R) + 12 D*^2, and X <= R^2;
 //   (U8) 3 X <= 2 R if D* = 0, else X <= R (24 log2 D* + 42) + 12 D*^2;
 // and reports the largest X / (CL(R) + Delta^2).
+// Mode "cut N" (arithmetic inside Lemma 7), "sec4 K n seed" (random sets with
+// R > 2^K, K >= 3: anisotropic boxes, slabs, spikes, two boxes); see check4.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -181,6 +183,190 @@ static void check(const std::set<Pt> &S, int K) {
         worstD = D;
     }
 }
+// ---- Section 4 (R > 2^K) ----
+static ll f4[4], n4[4]; // failures and cases: Lemma 7 (a >= 10^k), 7 (all),
+                        // Lemma 9, Proposition 10
+static double w4[4];    // largest left side / right side
+static double unit10;   // largest L_q / (R + E^2 - sum E_s^2)
+static void rec4(int i, double lhs, double rhs) {
+    ++n4[i];
+    f4[i] += lhs > rhs + 1e-6;
+    w4[i] = std::max(w4[i], lhs / rhs);
+}
+struct Geo { // lines and projections of a set in dimension k
+    ll a = 0, U = 0, M = 0, lam = 0;
+    std::vector<std::vector<std::vector<int>>> lines; // [c][line] -> point ids
+    std::vector<std::vector<int>> on;                 // [c][point] -> line
+    Geo(const std::vector<Pt> &Q, int k) : a(static_cast<ll>(Q.size())) {
+        lines.resize(k);
+        on.assign(k, std::vector<int>(Q.size()));
+        for (int c = 0; c < k; ++c) {
+            std::map<Pt, int> id;
+            size_t top = 0;
+            for (size_t i = 0; i < Q.size(); ++i) {
+                const auto it =
+                    id.emplace(drop(Q[i], c), static_cast<int>(id.size()))
+                        .first;
+                if (it->second == static_cast<int>(lines[c].size()))
+                    lines[c].emplace_back();
+                lines[c][it->second].push_back(static_cast<int>(i));
+                on[c][i] = it->second;
+                top = std::max(top, lines[c][it->second].size());
+            }
+            const ll P = static_cast<ll>(id.size());
+            U += P;
+            M = std::max(M, P);
+            lam += static_cast<ll>(top) - 1;
+        }
+    }
+};
+static void lemma7(const Geo &g, int k) {
+    const double rhs = 24.0 * static_cast<double>(sg[k][g.a]) / k +
+                       2.0 * static_cast<double>(g.U - sg[k][g.a]);
+    rec4(1, static_cast<double>(g.M), rhs);
+    if (g.a >= ipw(10, k))
+        rec4(0, static_cast<double>(g.M), rhs);
+}
+static void check4(const std::set<Pt> &S, int K) {
+    const std::vector<Pt> V(S.begin(), S.end());
+    const ll R = static_cast<ll>(V.size());
+    if (K < 3 || R <= (1LL << K))
+        return;
+    ++nsets;
+    const int k = K - 1;
+    const Geo g(V, K);
+    const double E = static_cast<double>(g.U - sg[K][R]),
+                 r = static_cast<double>(R);
+    lemma7(g, K);
+    for (int q = 0; q < K; ++q) {
+        std::set<Pt> pr;
+        std::map<int, std::vector<Pt>> sl;
+        for (const Pt &v : V) {
+            pr.insert(drop(v, q));
+            sl[v[q]].push_back(drop(v, q));
+        }
+        const std::vector<Pt> P(pr.begin(), pr.end());
+        const Geo gp(P, k);
+        lemma7(gp, k);
+        rec4(2, static_cast<double>(gp.lam),
+             44 * (std::sqrt(r) + static_cast<double>(gp.U - sg[k][gp.a])));
+        const size_t top =
+            std::max_element(sl.begin(), sl.end(),
+                             [](const auto &x, const auto &y) {
+                                 return x.second.size() < y.second.size();
+                             })
+                ->second.size();
+        if (8 * (R - static_cast<ll>(top)) < R)
+            continue;
+        // L_q: points of P outside Q_s on a common line of P with Q_s
+        double L = 0, sq = 0;
+        std::vector<int> seen(P.size(), -1);
+        int stamp = 0;
+        for (const auto &kv : sl) {
+            const double Es = static_cast<double>(Geo(kv.second, k).U -
+                                                  sg[k][kv.second.size()]);
+            sq += Es * Es;
+            std::vector<int> ids(kv.second.size());
+            std::transform(kv.second.begin(), kv.second.end(), ids.begin(),
+                           [&P](const Pt &v) {
+                               return static_cast<int>(
+                                   std::lower_bound(P.begin(), P.end(), v) -
+                                   P.begin());
+                           });
+            for (int i : ids)
+                seen[i] = stamp;
+            for (int c = 0; c < k; ++c) {
+                std::set<int> ls;
+                std::transform(ids.begin(), ids.end(),
+                               std::inserter(ls, ls.end()),
+                               [&gp, c](int i) { return gp.on[c][i]; });
+                for (int l : ls)
+                    for (int x : gp.lines[c][l])
+                        if (seen[x] != stamp) {
+                            seen[x] = stamp;
+                            ++L;
+                        }
+            }
+            ++stamp;
+        }
+        rec4(3, L, 2115 * r + 4224 * (E * E - sq));
+        unit10 = std::max(unit10, L / (r + E * E - sq));
+    }
+}
+static std::set<Pt> random4(int K, std::mt19937 &g) {
+    auto rnd = [&](int m) {
+        return static_cast<int>(g() % static_cast<unsigned>(m));
+    };
+    std::set<Pt> S;
+    const int cap = 200 << rnd(5), boxes = 1 + (rnd(3) == 0);
+    for (int b = 0; b < boxes; ++b) {
+        Pt dim(K, 1), p(K, 0);
+        ll V = 1;
+        const bool flat = rnd(3) == 0; // one or two directions grow faster
+        const int fast = rnd(K);
+        for (int t = 0; t < 400; ++t) {
+            const int c = flat && rnd(3) > 0 ? fast : rnd(K);
+            if (V / dim[c] * (dim[c] + 1) > cap)
+                continue;
+            V = V / dim[c] * (dim[c] + 1);
+            ++dim[c];
+        }
+        const int keep = rnd(3) == 0 ? 30 + rnd(70) : 100;
+        for (;;) {
+            if (rnd(100) < keep) {
+                Pt v = p;
+                std::transform(v.begin(), v.end(), v.begin(),
+                               [b](int x) { return x + 100000 * b; });
+                S.insert(v);
+            }
+            int c = 0;
+            while (c < K && ++p[c] == dim[c])
+                p[c++] = 0;
+            if (c == K)
+                break;
+        }
+    }
+    const int spikes = rnd(K + 1), len = 1 + rnd(1 << rnd(9));
+    for (int s = 0; s < spikes; ++s) { // long lines, one per direction
+        Pt v(K, 0);
+        if (rnd(2))
+            v[(s + 1) % K] = 1;
+        for (int j = 0; j < len; ++j) {
+            v[s] = 1000 + j;
+            S.insert(v);
+        }
+    }
+    return S;
+}
+// Cutting claim: for 10^j <= A <= N some A1 + A2 = A, both <= 0.63 A, has
+// sigma_j(A1) + sigma_j(A2) - sigma_j(A) <= 1.24 A / A^(1/j). Then Lemma 7 for
+// a slice partition into parts M, ..., M, rest (a <= N, a >= 10^k).
+static int cut(int N) {
+    build(6, N);
+    ll bad = 0, cases = 0, bad7 = 0, cases7 = 0;
+    for (int j = 1; j <= 6; ++j)
+        for (ll A = ipw(10, j); A <= N; A += 1 + A / 5000) {
+            const double rhs =
+                1.24 * std::pow(static_cast<double>(A), 1 - 1.0 / j) + 1e-6;
+            bool ok = false;
+            for (ll x = (A + 1) / 2; !ok && 100 * x <= 63 * A; x += 1 + A / 500)
+                ok = static_cast<double>(sg[j][x] + sg[j][A - x] - sg[j][A]) <=
+                     rhs;
+            ++cases;
+            bad += !ok;
+        }
+    for (int k = 2; k <= 6; ++k)
+        for (ll a = ipw(10, k); a <= N; a += 1 + a / 2000)
+            for (ll M = std::max(1LL, sg[k][a] / k); M <= a; M += 1 + M / 20) {
+                const ll D = std::max(0LL, M + a / M * sg[k - 1][M] +
+                                               sg[k - 1][a % M] - sg[k][a]);
+                ++cases7;
+                bad7 += k * M > 24 * sg[k][a] + 2 * k * D;
+            }
+    printf("cut N=%d: claim %lld/%lld failures, Lemma 7 profile %lld/%lld\n", N,
+           bad, cases, bad7, cases7);
+    return bad + bad7 != 0;
+}
 int main(int argc, char **argv) {
     const std::string mode = argc > 1 ? argv[1] : "arith";
     if (mode == "arith") {
@@ -194,11 +380,32 @@ int main(int argc, char **argv) {
             bad += static_cast<double>(clog(a)) * clog(a) > 1.8 * a + 1e-9;
             for (ll k = 1; k <= 12; ++k) {
                 const ll low = k * a - f[a];
-                bad += sg[k][a] < low || (a <= (1LL << k) && sg[k][a] != low);
+                bad += sg[k][a] < low ||
+                       (a <= 3 * (1LL << (k - 1))) != (sg[k][a] == low);
                 bad += a >= (1LL << k) && 4 * sg[k][a] > 3 * k * a;
             }
         }
         printf("arith N=%d: %lld failures\n", N, bad);
+        return bad != 0;
+    }
+    if (mode == "cut")
+        return cut(argc > 2 ? atoi(argv[2]) : 2000000);
+    if (mode == "sec4") {
+        const int K = atoi(argv[2]), n = atoi(argv[3]);
+        std::mt19937 g(static_cast<unsigned>(atoi(argv[4])));
+        build(K, 20000);
+        for (int it = 0; it < n; ++it)
+            check4(random4(K, g), K);
+        const char *name[4] = {"Lemma 7 (a >= 10^k)", "Lemma 7 (all)",
+                               "Lemma 9", "Prop 10"};
+        printf("sec4 K=%d: %lld sets with R > 2^K\n", K, nsets);
+        ll bad = 0;
+        for (int i = 0; i < 4; ++i) {
+            printf("  %-20s %lld cases, %lld failures, max lhs/rhs %.4f\n",
+                   name[i], n4[i], f4[i], w4[i]);
+            bad += f4[i];
+        }
+        printf("  Prop 10 with both constants 1: max lhs/rhs %.4f\n", unit10);
         return bad != 0;
     }
     if (mode == "box") {
@@ -259,7 +466,7 @@ int main(int argc, char **argv) {
                 if (c == K)
                     break;
             }
-            const int extra = rnd(3) == 0 ? rnd(60) : rnd(8), kind = rnd(4),
+            const int extra = rnd(3) == 0 ? rnd(60) : rnd(8), kind = rnd(5),
                       c0 = rnd(K);
             for (int j = 0; j < extra; ++j) {
                 Pt v(K, 0);

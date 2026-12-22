@@ -13,4 +13,5 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error paper2.tex
 
 The draft states proved results with their hypotheses and keeps the active
 frontiers explicit. Computational tables are labeled as evidence, not proof.
-Lean declaration names and the audit file are listed in the manuscript.
+Lean declaration names and the axiom check are listed in the manuscript. The
+dimension-uniform slope bounds (`sections/06a-uniform-slope.tex`) are hand proofs.

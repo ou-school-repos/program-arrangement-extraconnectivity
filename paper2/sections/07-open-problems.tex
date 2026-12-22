@@ -5,32 +5,39 @@ The results above leave four active problems. They are not peripheral
 directions: each asks for a specific strengthening of the proved theory, and
 each has a concrete formal or computational starting point.
 
-\begin{problem}[Dimension-uniform slope stability]
+\begin{problem}[Sharp dimension-uniform slope stability]
 For each fixed dimension $K$, the paper proves
-$\mu^*(K,R)=\Theta_K(R)$. Can the constants be made independent of $K$?
-The diagonal lower scale suggests the sharper candidate
+$\mu^*(K,R)=\Theta_K(R)$. Corollary~\ref{cor:uniform-slope} gives upper bounds
+with constants independent of $K$: $\mu^*(K,R)\le54R$ for
+$R\le3\cdot2^{K-1}$, and $\mu^*(K,R)=O(R\log R)$ for all $K$ and $R$. Three
+questions remain.
+
+\emph{(i)} Remove the logarithm for $R>3\cdot2^{K-1}$. It is needed only for
+deficits below $\log_2R$. The slicing-tree argument for
+Theorem~\ref{thm:logfree}, with Proposition~\ref{prop:u-large} in the large
+range, would do this given $C_{\max}(K,R)=O(R)$ with a constant independent of
+$K$. At present this is known only for $R\le3\cdot2^{K-1}$; above that range we
+have $C_{\max}(K,R)\le R\lceil\log_2R\rceil$.
+
+\emph{(ii)} Find the true order of $\mu^*(K,R)$ uniformly in $K$. The diagonal
+lower scale suggests the sharper candidate
 \[
-  \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right).
+  \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right),
 \]
-The current proof sums a two-coordinate overlap estimate over coordinate
-pairs. This loses dimension factors because it counts roots independently
-without accounting for agreement on their shared $K-2$ coordinates.
-The constant in such a bound cannot be $1$: the three points $(0,1)$,
-$(2,3)$, $(4,5)$ of $A(6,2)$ have $X=6$ and $\Delta=2$, so
-$2X=12>3\log_2 4+4$. A candidate consistent with exhaustive small cases and
-local searches is $2X\le\frac43\bigl(R\lceil\log_2R\rceil+\Delta^2\bigr)$.
-These are search observations, not certified extremal bounds. Such a bound
-would give a dimension-uniform $O(R\log R)$ estimate. A one-slice
-telescoping route through the potential $\mathrm{CL}(R)=R\lceil\log_2R\rceil$
-was also tested: single-star sets with $R=K+1$ are symmetric across all
-coordinates, so their best-coordinate and averaged step ratios coincide. They
-refute the candidates $\mathrm{STEP}_{LG}\le2$, $\mathrm{STEP}_{BL}\le2$,
-and $\mathrm{STEP}_{CL}\le4/3$ (the $K=32,R=33$ star gives ratios
-$9.590$, $10.333$, and $31/19$), while the $C=2$ one-slice candidate for
-$\mathrm{CL}$ is not crossed on the tested range. This is evidence against
-those step inequalities, not a proof of a replacement step bound. Up to the
-ternary band no logarithm is needed: every set with defect $E(R)$,
-$R\le3\cdot2^{K-1}$, has $3X\le2R$.
+and no matching lower bound uniform in $K$ is known.
+
+\emph{(iii)} Find the best constant in
+$X\le C(R\lceil\log_2R\rceil+\Delta^2)$. Theorem~\ref{thm:uniform} has
+$C=16920$, which was not optimized. For $2X$ the constant cannot be $1$: the
+three points $(0,1)$, $(2,3)$, $(4,5)$ of $A(6,2)$ have $X=6$ and $\Delta=2$, so
+$2X=12>3\lceil\log_23\rceil+4=10$. A candidate consistent with exhaustive small
+cases and local searches is
+$2X\le\frac43\bigl(R\lceil\log_2R\rceil+\Delta^2\bigr)$. This is a search
+observation, not a certified extremal bound. It cannot be proved by slicing
+along one coordinate at a time with the same constant in each step: the
+single star with $K=32$, $R=33$ looks the same in every coordinate, and its
+step ratio for $2X$ and the potential $R\lceil\log_2R\rceil$ is
+$31/19>\frac43$.
 \end{problem}
 
 \paragraph{A proved semi-cube plateau theorem.}
@@ -344,7 +351,7 @@ still fail the plain-plus-symbol-exclusion bound on that window
 this window is needed for the cascade reduction.
 \end{problem}
 
-These problems meet at the slicing framework. A dimension-uniform bound on
-slice overlap would sharpen slope stability, while finite-alphabet
+These problems meet at the slicing framework. A linear bound on
+$C_{\max}(K,R)$ uniform in $K$ would sharpen slope stability, while finite-alphabet
 slice-resilience estimates address the injectivity obstruction absent from
 the frozen grid model.

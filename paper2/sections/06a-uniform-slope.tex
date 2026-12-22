@@ -1,0 +1,432 @@
+\subsection{A slope bound with constants independent of the dimension}
+\label{sec:p2-uniform}
+
+The following results remove the factor $K(K-1)$. Their proofs are by hand and
+are given in full; they have not been formalized. The inputs that are
+machine-checked are named where they are used. Put
+$\mathrm{CL}(R)=R\lceil\log_2R\rceil$ and $C_0=16920$.
+
+\begin{theorem}[Dimension-uniform collision bound]\label{thm:uniform}
+For all $K\ge1$, all $n\ge K$ and every nonempty $S\subseteq V(A(n,K))$ with
+$|S|=R$,
+\[
+  X(S)\le C_0\bigl(\mathrm{CL}(R)+\Delta(S)^2\bigr).
+\]
+\end{theorem}
+
+\begin{theorem}[No logarithm through the ternary band]\label{thm:logfree}
+If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
+\[
+  X(S)\le R\,(24\log_2\Delta+42)+12\Delta^2 .
+\]
+\end{theorem}
+
+\begin{corollary}[Dimension-uniform slope]\label{cor:uniform-slope}
+\begin{enumerate}
+\item[(a)] If $1\le R\le3\cdot2^{K-1}$, then $\mu^*(K,R)\le54R$.
+\item[(b)] For all $K,R\ge1$, $\mu^*(K,R)\le2C_0\,R\lceil\log_2R\rceil$.
+ Moreover $X(S)\le3C_0\,R\,\Delta(S)$ whenever
+ $\Delta(S)\ge\max(1,\log_2R)$.
+\end{enumerate}
+\end{corollary}
+
+The constants are not optimized.
+
+\paragraph{Conventions.}
+We work with finite subsets of $\N_0^K$. There $U$, $D=K|S|-U$, $\Delta$ and
+the slices are defined as before, and $\sig_K(|T|)\le U(T)$ holds for every
+finite $T\subset\N_0^K$. Injectivity of words matters only for $X$, which we
+apply only to subsets of $A(n,K)$ and to their slices. A slice of
+$S\subseteq V(A(n,K))$ along a coordinate is a subset of a copy of
+$A(n-1,K-1)$.
+
+Fix a coordinate $q$. Let $Q_s$ be the nonempty slices of $S$ along $q$, viewed
+in $\N_0^{K-1}$, let $a_s=|Q_s|$, let $b_q$ be the number of slices, let
+$P=\pi_q(S)$ and $P_q=|P|$, and put $y_q=R-\max_sa_s$. Write $G[P]$ for the
+graph on $P$ joining points that differ in exactly one coordinate, and
+\[
+  \delta_q=P_q+\sum_s\sig_{K-1}(a_s)-\sig_K(R),\qquad
+  L_q=\sum_s|\bd_{G[P]}Q_s| .
+\]
+A word outside $S$ whose $q$-th entry is $s$ gains one unit of multiplicity from
+direction $q$ only if its projection lies in $P$; if it is also reached in
+another direction, that projection lies in $\bd_{G[P]}Q_s$. Hence
+\begin{equation}\label{eq:u-rec}
+  X(S)\le\sum_sX(Q_s)+L_q,\qquad
+  \Delta(S)=\delta_q+\sum_s\Delta(Q_s).
+\end{equation}
+The projection partition inequality has the following form, obtained by stacking
+nested optimal sets:
+\begin{equation}\label{eq:u-part}
+  \text{if }x_1+\dots+x_b=R\text{ and all }x_i\le N,\text{ then }
+  N+\sum_i\sig_{K-1}(x_i)\ge\sig_K(R).
+\end{equation}
+In particular $0\le\delta_q\le\Delta(S)$. We also use the Loomis--Whitney
+inequality in the form $\sig_k(a)\ge k\,a^{(k-1)/k}$.
+
+\paragraph{The starred deficit.}
+Recall that $E(m)$ is the largest number of edges spanned by $m$ points of a
+hypercube. We use
+\begin{gather}
+  E(x+y)\ge E(x)+E(y)+\min(x,y),\label{eq:u-F1}\\
+  E(2^m+r)=m2^{m-1}+E(r)+r\qquad(0\le r\le2^m),\label{eq:u-F2}\\
+  \tfrac12a\log_2a-c_0a\le E(a)\le\tfrac12a\log_2a,\qquad
+  c_0=1-\tfrac12\log_23<0.2076.\label{eq:u-F3}
+\end{gather}
+The upper bound in \eqref{eq:u-F3} is standard. For the lower bound induct with
+\eqref{eq:u-F2}, $a=2^m+r$, $0\le r<2^m$. With $\pi=r/a$ and $H$ the binary
+entropy, the step reduces to $\frac12H(\pi)-(1-c_0)\pi\le c_0$. The maximum of
+the left side over $\pi$ is $\frac12\log_2(1+2^{-2(1-c_0)})
+=\frac12\log_2\frac43=c_0$, since $4^{c_0}=\frac43$.
+
+Define
+\begin{align*}
+  \Delta^*(S)&=E(R)-D(S)=E(R)-KR+U(S),\\
+  \delta_q^*&=\Delta^*(S)-\sum_s\Delta^*(Q_s)=P_q-R+E(R)-\sum_sE(a_s).
+\end{align*}
+Unlike $\Delta$, this quantity does not change when constant coordinates are
+added. The universal inequality $D(S)\le E(R)$ of
+Section~\ref{sec:p2-fracture} gives $\Delta^*(S)\ge0$ and
+$\sig_K(R)\ge KR-E(R)$, so $\Delta(S)\le\Delta^*(S)$. By the exact
+ceiling-attainment range, equality holds for $R\le3\cdot2^{K-1}$. The analogue
+of \eqref{eq:u-part} is
+\begin{equation}\label{eq:u-partstar}
+  N-R+E(R)-\sum_iE(x_i)\ge0\qquad(\textstyle\sum_ix_i=R,\ x_i\le N),
+\end{equation}
+which follows by stacking nested optimal cube sets. So $\delta_q^*\ge0$.
+
+\paragraph{Three elementary facts.}
+\emph{(i)} $X(S)\le R^2$. If $w\notin S$ is reached in the set $D(w)$ of
+directions, it contributes $|D(w)|-1\le\binom{|D(w)|}2$. Choosing one neighbor
+per direction gives pairs of points of $S$ at distance two, and such a pair has
+only two common neighbors.
+
+\emph{(ii)} $\Delta(\pi_q(S))\le\Delta(S)$ and
+$\Delta^*(\pi_q(S))\le\Delta^*(S)$. Push every line of $S$ in direction $q$ down
+to an initial segment. The result $S'\subset\N_0^K$ need not consist of
+injective words, but the statement concerns only $U$. The projection along $q$ is
+unchanged and no other projection grows, so $U(S')\le U(S)$. The bottom slice of
+$S'$ is $\pi_q(S)$, and all terms in the decompositions of $\Delta(S')$ and
+$\Delta^*(S')$ are nonnegative.
+
+\emph{(iii)} Let $\mathrm{drop}_q=\mathrm{CL}(R)-\sum_s\mathrm{CL}(a_s)$. If
+$R\ge2$ and $y_q\ge R/8$, then $\mathrm{drop}_q\ge R/8$. Put
+$d=\lceil\log_2R\rceil$. If all $a_s\le2^{d-1}$, then $\mathrm{drop}_q\ge R$.
+Otherwise one slice has more than $R/2$ points, the others have fewer than
+$R/2\le2^{d-1}$, and $\mathrm{drop}_q\ge y_q$.
+
+\begin{lemma}[One dominant slice in every coordinate]\label{lem:u-stuck}
+Suppose $R\ge2$ and $y_q<R/8$ for every $q$. Then $\Delta^*(S)\ge0.29R$. If also
+$R\ge2^K$, then $\Delta(S)\ge KR/8$.
+\end{lemma}
+\begin{proof}
+Some $b_q\ge2$, so $y_q\ge1$ and $R>8$. Call the most frequent value of each
+coordinate $0$. Let $S_i$ be the set of points of $S$ whose first $i$ entries are
+$0$, let $W_i=S_{i-1}\setminus S_i$ and $w_i=|W_i|$. Then $w_i\le y_i<R/8$,
+$\sum w_i\le R$ and $|S_K|\le1$. A line of $S_{i-1}$ meeting both $S_i$ and $W_i$
+has direction $i$, and there are at most $w_i$ such lines, so
+$D(S_{i-1})\le D(S_i)+D(W_i)+w_i$. By \eqref{eq:u-F3} and $\log_2R>3$,
+\[
+  D(S)\le\sum_i\bigl(\tfrac12w_i\log_2w_i+w_i\bigr)
+  \le\tfrac12R(\log_2R-3)+R=\tfrac12R\log_2R-\tfrac12R .
+\]
+Hence $\Delta^*(S)\ge(\frac12-c_0)R$.
+
+For the second claim, $P_q\ge\max_sa_s>7R/8$ for every $q$, so $U(S)>7KR/8$. Write
+$R=n2^K+r$ with $n\ge1$ and $0\le r<2^K$. Placing optimal sets with disjoint
+coordinate values side by side shows that $\sig_K$ is subadditive, so
+$\sig_K(R)\le nK2^{K-1}+Kr\le\frac34KR$.
+\end{proof}
+
+By (i), in the situation of Lemma~\ref{lem:u-stuck} we have
+$X(S)\le12\Delta^*(S)^2$, and $X(S)\le64\Delta(S)^2$ if $R\ge2^K$.
+
+\begin{lemma}[Merging]\label{lem:u-merge}
+Let $K\ge2$. For $1\le x\le y$,
+$\sig_{K-1}(x)+\sig_{K-1}(y)-\sig_{K-1}(x+y)\ge\sig_{K-1}(x)/(K-1)$.
+Moreover, for each $q$:
+\begin{enumerate}
+\item[(a)] there is a set $\mathcal D$ of slices with
+ $\sum_{s\in\mathcal D}\sig_{K-1}(a_s)\le(K-1)\delta_q$ such that
+ $b'=b_q-|\mathcal D|$ satisfies $b'P_q<2R$;
+\item[(b)] the same holds with
+ $\sum_{s\in\mathcal D}a_s\le\delta_q^*$ in place of the bound in (a).
+\end{enumerate}
+In both cases there is a partition of $R$ into $b'$ parts, all at most $P_q$ and
+any two with sum larger than $P_q$, for which the left side of
+\eqref{eq:u-part}, respectively \eqref{eq:u-partstar}, with $N=P_q$, exceeds its
+lower bound by at most $\delta_q-|\mathcal D|$, respectively
+$\delta_q^*-|\mathcal D|$.
+\end{lemma}
+\begin{proof}
+For the first claim take nested optimal sets $I_x\subseteq I_y$ and a direction
+$c$ for which $|\pi_c(I_x)|$ is largest. Put a translate of $I_x$ along $c$ next
+to $I_y$, disjoint from it. The projection of the union along $c$ is that of
+$I_y$, and each other projection has at most the sum of the two sizes.
+
+Start with the parts $a_s$. While two parts have sum at most $P_q$, replace them by
+their sum, keep the slice representing the larger one, and put the slice
+representing the smaller one in $\mathcal D$. A slice is never larger than the part
+it represents. The excess in \eqref{eq:u-part} starts at $\delta_q$, stays
+nonnegative, and drops at each merge by at least $\sig_{K-1}(x)/(K-1)$, where $x$
+is the smaller part, and by at least $1$ because it is an integer. The excess in
+\eqref{eq:u-partstar} drops by at least $x\ge1$ by \eqref{eq:u-F1}. This proves the
+bounds on $\mathcal D$ and the last claim. If $b'=1$, then $P_q=R$ and $b'P_q=R$.
+If $b'\ge2$, summing over all pairs of parts gives
+$(b'-1)R>P_q\,b'(b'-1)/2$.
+\end{proof}
+
+\begin{lemma}\label{lem:u-lines}
+$b_q\le3+4\delta_q^*$ for every $q$.
+\end{lemma}
+\begin{proof}
+Take the $b'$ parts from Lemma~\ref{lem:u-merge}(b), $x_1\ge x_2\ge\cdots$, and let
+$h\le\delta_q^*-|\mathcal D|$ be their excess in \eqref{eq:u-partstar}. Split them
+into $g=\lfloor b'/4\rfloor$ consecutive groups of four and at most three others.
+Joining the first part of a group with the second, the third with the fourth, and
+then the two pairs gains at least $x+y+2z$ by \eqref{eq:u-F1}, where $x,y,z$ are its
+second, third and fourth parts. This is at least $4$. Joining a later group or a
+remaining part to everything before it gains at least its size. If $g\ge1$, then
+\[
+  E(R)-\sum_iE(x_i)\ge(R-x_1)+1+4(g-1),
+\]
+and $P_q\ge x_1$ gives $h\ge1+4(g-1)$. Since $b'\le4g+3$, we get $b'\le3+4h$,
+also when $g=0$. Add $|\mathcal D|$.
+\end{proof}
+
+\begin{lemma}[Degree against deficit]\label{lem:u-degree}
+Let $P$ be a finite set of $p\ge1$ points. Every degree in $G[P]$ is at most
+$2\lceil\log_2p\rceil+6\Delta^*(P)$.
+\end{lemma}
+\begin{proof}
+Fix $z\in P$, and let $c_1,c_2,\dots$ be the directions in which the line through
+$z$ contains another point of $P$. Let $A_0=P$ and let $A_i$ be the slice of
+$A_{i-1}$ along $c_i$ that contains $z$. The line through $z$ in direction $c_i$
+lies in $A_{i-1}$. Let $\delta_i^*$ be the starred term for slicing $A_{i-1}$
+along $c_i$; then $\sum_i\delta_i^*\le\Delta^*(P)$. By Lemma~\ref{lem:u-lines} the
+line contributes at most $2+4\delta_i^*$ to the degree. The number
+$\lceil\log_2|A_i|\rceil$ decreases at most $\lceil\log_2p\rceil$ times. If it does
+not decrease at step $i$, write $|A_{i-1}|=2^m+r$ and $|A_i|=2^m+x$ with
+$1\le x<r\le2^m$, and put $y=r-x$. The other slices have $\sum E\le E(y)$, so
+\eqref{eq:u-F2} and \eqref{eq:u-F1} give
+\[
+  \delta_i^*\ge|A_i|-|A_{i-1}|+E(|A_{i-1}|)-E(|A_i|)-E(y)
+  =E(r)-E(x)-E(y)\ge\min(x,y)\ge1,
+\]
+and $2+4\delta_i^*\le6\delta_i^*$.
+\end{proof}
+
+\begin{proposition}\label{prop:u-star}
+$L_q\le4.6R+9\,\delta_q^*\Delta^*(S)$ for every $q$. Consequently, for all $K$ and
+$S$,
+\[
+  X(S)\le37\,\mathrm{CL}(R)+12\,\Delta^*(S)^2 .
+\]
+\end{proposition}
+\begin{proof}
+Let $t=\delta_q^*$, $\Delta^*=\Delta^*(S)$, $d=\lceil\log_2R\rceil$, and take
+$\mathcal D$ from Lemma~\ref{lem:u-merge}(b). For $s\notin\mathcal D$ use
+$|\bd Q_s|\le P_q-a_s$; for $s\in\mathcal D$ use $a_s$ times the largest degree of
+$G[P]$. By Lemma~\ref{lem:u-degree} and (ii),
+\[
+  L_q\le b'P_q-R+\sum_{s\in\mathcal D}a_s+t(2d+6\Delta^*)
+  <R+t(1+2d+6\Delta^*).
+\]
+If $t=0$ we are done. Otherwise $1\le t\le\Delta^*$. If $\Delta^*\ge d$, then
+$2td\le2t\Delta^*$. If $\Delta^*<d$, then $2td\le2d^2\le3.6R$ (the worst case is
+$R=5$).
+
+For the second claim induct on $R$; the case $R=1$ is clear. If $y_q<R/8$ for every
+$q$, use Lemma~\ref{lem:u-stuck}. Otherwise take $q$ with $y_q\ge R/8$. By (iii),
+$4.6R\le37\,\mathrm{drop}_q$. Since $\sum_s\Delta^*(Q_s)=\Delta^*-t$, we have
+$\Delta^{*2}-\sum_s\Delta^*(Q_s)^2\ge t\Delta^*$. Apply \eqref{eq:u-rec} and the
+bounds for the slices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:logfree}]
+Here $\Delta=\Delta^*(S)$. If $\Delta^*(T)=0$, then $3X(T)\le2|T|$: adding constant
+coordinates with new symbols changes neither $D(T)$ nor $X(T)$, because a word
+that uses another symbol in such a coordinate is reached in at most one
+direction; so we may assume $|T|\le3\cdot2^{K'-1}$ in the new dimension $K'$ and
+use the machine-checked inequality \texttt{three\_mul\_cross\_collisions\_le}.
+
+Build a tree from $S$. A node $T$ is a leaf if $\Delta^*(T)=0$ or $y_q(T)<|T|/8$
+for every $q$. Any other node is sliced along some $q$ with $y_q(T)\ge|T|/8$, so
+its children have at most $\frac78|T|$ points. By \eqref{eq:u-rec}, $X(S)$ is at most
+the sum of $L(T)$ over inner nodes plus the sum of $X(T)$ over leaves.
+
+By Proposition~\ref{prop:u-star}, $L(T)\le4.6|T|+9(\Delta^*(T)^2-\sum\Delta^*(T')^2)$,
+summed over the children $T'$ of $T$. A leaf with $\Delta^*(T)>0$ has $|T|\ge2$, so
+$X(T)\le12\Delta^*(T)^2$ by Lemma~\ref{lem:u-stuck}. All quadratic terms together
+telescope to at most $12\Delta^2$. The leaves with $\Delta^*(T)=0$ are disjoint and
+contribute at most $\frac23R$.
+
+At depth $j$ the inner nodes are disjoint, each has $\Delta^*\ge1$, and their
+starred deficits sum to at most $\Delta$. So there are at most $\Delta$ of them, with
+total size at most $R\min(1,\Delta(\frac78)^j)$. Let $\lambda=\log_{8/7}\Delta$ and
+let $\theta$ be its fractional part. Summing over $j$ gives at most
+\[
+  R\bigl(\lambda+1-\theta+8(\tfrac78)^{1-\theta}\bigr)\le R(\lambda+8)
+  \le R(5.2\log_2\Delta+8),
+\]
+where the first inequality holds because the expression is convex in $\theta$ and
+equals $\lambda+8$ at $\theta=0$ and $\theta=1$. Finally
+$4.6(5.2\log_2\Delta+8)+\frac23\le24\log_2\Delta+42$.
+\end{proof}
+
+For $R\le3\cdot2^{K-1}$, Theorem~\ref{thm:uniform} follows from
+Proposition~\ref{prop:u-star}. For larger $R$ the deficits $\Delta$ and $\Delta^*$
+differ, and we bound projections and lines through $\Delta$ itself.
+
+\begin{lemma}[Largest projection]\label{lem:u-proj}
+Let $k\ge2$, let $Q\subset\N_0^k$ have $a\ge1$ points, and let
+$M=\max_c|\pi_c(Q)|$. Then $M\le\frac{24}k\sig_k(a)+2\Delta(Q)$.
+\end{lemma}
+\begin{proof}
+Let $u=a^{1/k}$ and $g=a/u$, so $\sig_k(a)\ge kg$. If $u<10$, then $M\le a<10g$. Let
+$u\ge10$, let $p=\lceil g\rceil\le2g$, and let $\lambda=M/g$. We may assume
+$\lambda\ge24$.
+
+\emph{Cutting claim.} An optimal set of $A>p$ points in $\N_0^{k-1}$ can be cut into
+two sets of at most $0.63A$ points each, increasing $U$ by at most $1.24A/u$. Let
+$B=(s+1)^is^{k-1-i}$, $0\le i<k-1$, be the largest such product with $B\le A$.
+Then $A<B(s+1)/s$ and $s+1>A^{1/(k-1)}\ge u\ge10$, so $s\ge10$. By monotonicity of
+$\sig_{k-1}$, the smallest projection of the set, say along $c$, has size at most
+\[
+  \frac{\sig_{k-1}(A)}{k-1}\le\frac{B(s+1)}{s^2}\le\frac{A(s+1)}{s^2}
+  \le\frac{1.24A}{u},
+\]
+because $((s+1)/s)^2\le1.21$. Every layer orthogonal to $c$ has at most that many
+points, hence at most $0.124A$. So some hyperplane orthogonal to $c$ leaves at most
+$0.63A$ points on each side. Cutting there affects only the projection along $c$,
+and adds at most its size.
+
+Slice $Q$ along a direction with projection of size $M$. The slice sizes $a_s$ are at
+most $M$, and $\Delta(Q)\ge M+\sum_s\sig_{k-1}(a_s)-\sig_k(a)$. Represent each $a_s$
+by an optimal set and cut repeatedly, replacing the pieces by optimal sets, until all
+have at most $p$ points. One round costs at most $1.24a/u=1.24g$, and at most
+$1+\log\lambda/\log(1/0.63)\le1+1.51\log_2\lambda$ rounds are needed. The final
+pieces satisfy \eqref{eq:u-part} with $N=p$, so
+\[
+  \Delta(Q)\ge M-p-1.24g(1+1.51\log_2\lambda)
+  \ge g(\lambda-3.24-1.88\log_2\lambda)\ge\tfrac12\lambda g=\tfrac12M,
+\]
+the last step because $\lambda\ge24$.
+\end{proof}
+
+\begin{lemma}\label{lem:u-truelines}
+Let $k\ge2$ and let $A\subset\N_0^k$ have $a\ge1$ points. For each $q$, the number
+of slices satisfies $b_q\le3+8a^{1/k}+8\delta_q$.
+\end{lemma}
+\begin{proof}
+Let $N=|\pi_q(A)|$, and take the $b'$ parts from Lemma~\ref{lem:u-merge}(a), with
+excess $h\le\delta_q-|\mathcal D|$. Assume $b'\ge4$. Pair up the parts and merge each
+pair. The new parts are at most $2N$, so \eqref{eq:u-part} with $2N$ in place of $N$
+shows that $h$ is at least the total gain minus $N$. All parts but one exceed $N/2$,
+so at least $(b'-3)/2$ pairs have both parts larger than $N/2$. By
+Lemma~\ref{lem:u-merge} and Loomis--Whitney each such pair gains at least
+$(N/2)^{(k-2)/(k-1)}=N/(2w)$ with $w=(N/2)^{1/(k-1)}$. So
+$h\ge(b'-3)N/(4w)-N$.
+
+If $b'-3\ge8w$, then $h\ge(b'-3)N/(8w)\ge(b'-3)/8$, since $w\le N$. If $b'-3<8w$,
+then summing over pairs of parts gives
+\[
+  a>\tfrac12b'N=b'w^{k-1}\ge8\Bigl(\frac{b'-3}8\Bigr)^k,
+\]
+so $b'\le3+8a^{1/k}$. Add $|\mathcal D|$.
+\end{proof}
+
+\begin{lemma}[Long lines]\label{lem:u-long}
+Let $k=K-1\ge2$, $R>2^K$, let $P\subset\N_0^k$ be nonempty with $|P|\le R$, and let
+$T_c$ be the largest number of points of $P$ on a line in direction $c$. Then
+$\Lambda:=\sum_c(T_c-1)\le44\bigl(\sqrt R+\Delta(P)\bigr)$.
+\end{lemma}
+\begin{proof}
+Fix a longest line $\ell_c$ in each direction, and let $H$ be a set of directions.
+Slice $P$ along the first direction $c\in H$. Every other chosen line lies in one
+slice. Continue inside the slices that contain chosen lines, cutting each piece at
+most once and using each direction of $H$ once. Then $\ell_c$ is a line of a piece of
+dimension $k'\ge k-|H|+1$ that is cut along $c$, so
+$|\ell_c|\le3+8R^{1/k'}+8\delta$ by Lemma~\ref{lem:u-truelines}, and the terms
+$\delta$ used for different $c$ are distinct terms of one decomposition of
+$\Delta(P)$. Hence, if $k'\ge k_0\ge2$ throughout,
+\[
+  \sum_{c\in H}(T_c-1)\le|H|(2+8R^{1/k_0})+8\Delta(P).
+\]
+For $k\le4$ take $H=\{c\}$ for each $c$; then
+$\Lambda\le k(2+8R^{1/k})+8k\Delta(P)\le44\sqrt R+32\Delta(P)$. For $k\ge5$ use two
+sets $H$ of at most $\lceil k/2\rceil$ directions. Then
+$k'\ge\lfloor k/2\rfloor+1>k/2$ and
+\[
+  \Lambda\le k(2+8R^{2/k})+16\Delta(P)\le10kR^{2/k}+16\Delta(P),
+\]
+where $kR^{2/k-1/2}\le k2^{2-k/2}<3.6$ because $R\ge2^k$.
+\end{proof}
+
+\begin{proposition}\label{prop:u-large}
+Let $K\ge3$, $R>2^K$ and $y_q\ge R/8$. Then
+\[
+  L_q\le2115R+4224\Bigl(\Delta(S)^2-\sum_s\Delta(Q_s)^2\Bigr).
+\]
+\end{proposition}
+\begin{proof}
+Put $k=K-1$, $\Delta=\Delta(S)$ and $\Delta_s=\Delta(Q_s)$, and take $\mathcal D$ from
+Lemma~\ref{lem:u-merge}(a). As in Proposition~\ref{prop:u-star},
+$L_q<R+\sum_{s\in\mathcal D}(a_s+|\bd Q_s|)$. Let $s_0$ be a slice with $\Delta_{s_0}$
+largest, and let $e_1$ be the sum of the other $\Delta_s$. If $s_0\in\mathcal D$, its
+term is at most $P_q\le R$. The other $a_s$ sum to at most $R$. The boundary of $Q_s$
+in $G[P]$ lies on the lines of $P$ that meet $Q_s$, so
+\[
+  |\bd Q_s|\le\sum_c|\pi_c(Q_s)|(T_c-1)\le M(Q_s)\,\Lambda .
+\]
+By Lemma~\ref{lem:u-proj}, the sum of $M(Q_s)$ over
+$s\in\mathcal D\setminus\{s_0\}$ is at most $24(\delta_q+e_1)$. By
+Lemma~\ref{lem:u-long} and (ii), $\Lambda\le44(\sqrt R+\Delta)$. So
+\[
+  L_q\le3R+1056(\sqrt R+\Delta)(\delta_q+e_1).
+\]
+Here $\delta_q+e_1\le\Delta$. If $\Delta<\sqrt R$, the product
+$(\sqrt R+\Delta)(\delta_q+e_1)$ is at most $2R$. If $\Delta\ge\sqrt R$, it is at most
+$2\Delta(\delta_q+e_1)$. Since $\Delta_s\le\Delta/2$ for $s\ne s_0$,
+\[
+  \Delta^2-\sum_s\Delta_s^2=\delta_q\Delta+\sum_s\Delta_s(\Delta-\Delta_s)
+  \ge\delta_q\Delta+\tfrac12e_1\Delta,
+\]
+so $2\Delta(\delta_q+e_1)\le4(\Delta^2-\sum_s\Delta_s^2)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+Induct on $K$. For $K=1$ or $R=1$, $X(S)=0$. For $K=2$, $X(S)\le b_1b_2-R$ and
+$b_1+b_2=\sig_2(R)+\Delta\le2\sqrt R+1+\Delta$, so
+$X(S)\le\sqrt R(1+\Delta)+\frac14(1+\Delta)^2$. For $\Delta=0$ and $R\ge2$ this is at
+most $\mathrm{CL}(R)$, and for $\Delta\ge1$ it is at most
+$2\sqrt R\,\Delta+\Delta^2\le R+2\Delta^2$.
+
+Let $K\ge3$ and $R\ge2$. If $R\le2^K$, use Proposition~\ref{prop:u-star}, where
+$\Delta^*(S)=\Delta(S)$. Let $R>2^K$. If $y_q<R/8$ for every $q$, then
+$X(S)\le64\Delta^2$ by Lemma~\ref{lem:u-stuck}. Otherwise choose $q$ with
+$y_q\ge R/8$. By (iii), $2115R\le C_0\,\mathrm{drop}_q$, so
+Proposition~\ref{prop:u-large}, \eqref{eq:u-rec} and the induction hypothesis for the
+slices give the claim.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:uniform-slope}]
+For $R=1$ the only deficit is $0$ and $\mu^*=0$. Let $R\ge2$. If an integer $\mu$
+satisfies $X(S)\le\mu\Delta(S)$ for every $S$ with $|S|=R$ and $\Delta(S)\ge1$, then
+$\mu^*(K,R)\le\mu$, since $C_{\max}(K,R)\ge0$. If $\Delta=\Delta(S)>R$, then
+$X(S)/\Delta\le R^2/\Delta<R$ by (i). So let $1\le\Delta\le R$.
+
+(a) By Theorem~\ref{thm:logfree},
+$X(S)/\Delta\le R(24\log_2\Delta+42)/\Delta+12\Delta\le42R+12R$, because
+$(24\log_2x+42)/x$ is decreasing for $x\ge1$.
+
+(b) By Theorem~\ref{thm:uniform},
+$X(S)/\Delta\le C_0(\mathrm{CL}(R)+R)\le2C_0\,\mathrm{CL}(R)$. If
+$\Delta\ge\log_2R$, then $\mathrm{CL}(R)\le R(\log_2R+1)\le2R\Delta$, so
+$X(S)\le C_0(2R\Delta+\Delta^2)\le3C_0R\Delta$.
+\end{proof}
+
+The inequalities in this subsection, including the intermediate lemmas, were also
+tested on exhaustive small families and on random sets
+(\texttt{src/uniform\_slope.cpp}) without a failure. The tests are not used in the
+proofs.

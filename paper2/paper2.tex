@@ -91,9 +91,11 @@ projection theorem and its partition inequality, obtaining the exact maximum
 root defect at every volume. We also determine the maximum-defect collision
 count through the binary and ternary ranges, prove exact large-slack
 $\kappa_g$ formulas there, and establish linear slope stability for each
-fixed dimension. An exact weighted fiber identity explains why mixed boxes
+fixed dimension. A separate argument bounds the slope with constants independent
+of the dimension: linearly in the volume through the ternary range, and with one
+additional logarithm at every volume. An exact weighted fiber identity explains why mixed boxes
 produce orientation effects beyond the ternary range. The paper closes with
-several active boundaries of the theory: a dimension-uniform slope estimate,
+several active boundaries of the theory: the sharp dimension-uniform slope,
 global collision optimization beyond the ternary range, and finite-alphabet
 lower bounds including $A(10,5)$. For fixed $K$, Harper's Hamming-graph
 profile also gives the asymptotic boundary of $A(n,K)$ when the set size grows
@@ -109,6 +111,7 @@ volume up to $64$ and all sufficiently large alphabets.
 \input{sections/04-extra-connectivity}
 \input{sections/05-mixed-boxes}
 \input{sections/06-slope}
+\input{sections/06a-uniform-slope}
 \input{sections/06b-large-alphabet}
 \input{sections/06c-three-coordinates}
 \input{sections/07-open-problems}
@@ -116,8 +119,9 @@ volume up to $64$ and all sufficiently large alphabets.
 % -- Lean 4 section --------------------------------------------------------
 \section*{Lean 4 proofs}
 The formal statements are maintained in the theorem ledger
-\texttt{proofs/\allowbreak Arrangement/\allowbreak Claims.lean}; checked declarations are audited by
-\texttt{proofs/\allowbreak Arrangement/\allowbreak ProofAudit.lean}. The corresponding Lean modules
+\texttt{proofs/\allowbreak Arrangement/\allowbreak Claims.lean}; the script
+\texttt{scripts/\allowbreak axiom\_sweep.sh} reports any theorem there that depends on
+axioms other than the three standard ones. The corresponding Lean modules
 are identified in each section. Computations cited below are reproducible
 checks and are not used as substitutes for the stated proofs.
 

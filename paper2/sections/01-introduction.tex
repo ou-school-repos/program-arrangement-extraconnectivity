@@ -48,8 +48,10 @@ constructions attain the universal defect ceiling. Third, we turn those
 profile results into exact large-slack extra-connectivity formulas and an
 all-$g$ leading-coefficient theorem. Fourth, we prove an exact weighted
 fiber identity for mixed boxes, exposing the axis dependence of collision
-maximization. Fifth, we prove $\mu^*(K,R)=\Theta_K(R)$ and give an exact
-linear-slack profile formula. Sixth, we transfer Harper's Hamming-graph
+maximization. Fifth, we prove $\mu^*(K,R)=\Theta_K(R)$, give an exact
+linear-slack profile formula, and prove upper bounds on the slope with constants
+independent of $K$: $\mu^*(K,R)\le54R$ for $R\le3\cdot2^{K-1}$ and
+$\mu^*(K,R)=O(R\log R)$ in general (Section~\ref{sec:p2-uniform}). Sixth, we transfer Harper's Hamming-graph
 isoperimetric profile to $A(n,K)$ for fixed $K$ and growing $R$, under a
 condition keeping the complement larger than order $n^{K-1}$. Seventh, for
 $K=3$ we determine $\Phi_{n,3}(R)$ for all $R\le64$ and all $n\ge n_0(R)$,
@@ -75,6 +77,8 @@ spectral tail to reduce the $A(10,5)$ extra-connectivity problem to the
 component-size window stated in Section~\ref{sec:p2-frontiers}.
 
 All theorem statements called machine-checked below have corresponding
-declarations in the Lean `Proofs` library and entries in the audit ledger.
+declarations in the Lean \texttt{Proofs} library and entries in the theorem
+ledger. The dimension-uniform bounds of Section~\ref{sec:p2-uniform} are proved by
+hand and are not machine-checked.
 The exact hypotheses, especially the slack thresholds, are part of each
 statement and are not suppressed by the asymptotic discussion.

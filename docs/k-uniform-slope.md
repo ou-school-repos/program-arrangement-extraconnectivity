@@ -8,12 +8,12 @@ THEOREM 1. For every K >= 1, n, and S in A(n, K) with |S| = R >= 1,
 
     X(S) <= C ( CL(R) + Delta(S)^2 ),   CL(R) = R ceil(log2 R),  C = 16920.
 
-THEOREM 2. If moreover R <= 2^K and Delta = Delta(S) >= 1, then
+THEOREM 2. If moreover R <= 3 * 2^(K-1) and Delta = Delta(S) >= 1, then
 
     X(S) <= R (24 log2 Delta + 42) + 12 Delta^2.
 
 COROLLARY 3 (slope mu*(K, R) of Paper 2).
-  (a) R <= 2^K:  mu*(K, R) <= 54 R.
+  (a) R <= 3 * 2^(K-1):  mu*(K, R) <= 54 R.
   (b) all K, R:  mu*(K, R) <= 2C R ceil(log2 R), and every deficit
       Delta >= log2 R satisfies X <= 3C R Delta.
 ```
@@ -45,8 +45,9 @@ e(S) = sum over all lines l of S, in all directions, of (|l| - 1) = K R - U(S).
 STARRED DEFICIT  D*(S) = f(R) - e(S).
 (S1) D*(S) >= 0. Add constant coordinates until 2^K >= R; e is unchanged and
      sigma_K(R) = K R - f(R) there.
-(S2) So sigma_K(R) >= K R - f(R) always, with equality for R <= 2^K. Hence
-     Delta(S) <= D*(S), with equality for R <= 2^K.
+(S2) So sigma_K(R) >= K R - f(R) always, with equality exactly for
+     R <= 3 * 2^(K-1) (Lean, `sigma_add_E_seq_eq_iff`). Hence
+     Delta(S) <= D*(S), with equality in that range.
 (S3) delta*_q := D*(S) - sum_s D*(Q_s) = P_q - R + f(R) - sum_s f(a_s).
 (S4) If parts x_1 + ... + x_b = R are all <= N, then
      N - R + f(R) - sum f(x_i) >= 0 (stack nested optimal sets). So delta*_q >= 0.
@@ -59,6 +60,9 @@ STARRED DEFICIT  D*(S) = f(R) - e(S).
 (C)  Let S^c push every q-line down to an initial segment. P_q is unchanged and
      no other projection grows, so U(S^c) <= U(S). The bottom slice of S^c is
      P. By (I2) and (S3) for S^c: Delta(P) <= Delta(S), D*(P) <= D*(S).
+     Here S^c is a subset of N^K; its words need not be injective. That is
+     enough: sigma_K(|T|) <= U(T), (I2), (S1) and (S3) hold for every finite
+     T in N^K, and X is never applied to S^c.
 
 (DR) If y_q >= R/8 then drop_q >= R/8. If all a_s <= 2^(d-1), drop_q >= R.
      Otherwise the largest slice has more than R/2 points, the others have at
@@ -68,9 +72,10 @@ STARRED DEFICIT  D*(S) = f(R) - e(S).
 ## 1. Sets dominated by one slice in every coordinate
 
 ```text
-LEMMA 1. Suppose y_q < R/8 for every q. Then
+LEMMA 1. Suppose R >= 2 and y_q < R/8 for every q. Then
   (a) D*(S) >= 0.29 R;     (b) if R >= 2^K, Delta(S) >= K R / 8.
-Proof. (a) Call the most popular value of each coordinate 0. Let
+Proof. Some b_q >= 2, so y_q >= 1 and R > 8; hence log2 R - 3 > 0.
+(a) Call the most popular value of each coordinate 0. Let
 S_i = {z in S : z_1 = ... = z_i = 0}, W_i = S_{i-1} \ S_i, w_i = |W_i|. Then
 w_i <= y_i < R/8, sum w_i <= R, |S_K| <= 1. A line of S_{i-1} meeting both S_i
 and W_i has direction i, and there are at most w_i of them, so
@@ -83,8 +88,8 @@ sigma_K is subadditive (disjoint translates), so
 sigma_K(R) <= n K 2^(K-1) + K r <= 3KR/4. []
 ```
 
-So in this case X <= R^2 <= 12 D\*(S)^2, and X <= 64 Delta(S)^2 if R >= 2^K. In
-every other case some q has y_q >= R/8, so b_q >= 2 and drop_q >= R/8.
+So in this case (R >= 2) X <= R^2 <= 12 D\*(S)^2, and X <= 64 Delta(S)^2 if R >=
+2^K. In every other case some q has y_q >= R/8, so b_q >= 2 and drop_q >= R/8.
 
 ## 2. The K-free argument (starred deficit)
 
@@ -128,14 +133,14 @@ If t = 0 this is L_q < R. If t >= 1 then 1 <= t <= E*. If E* >= d, then
 2td <= 2tE*. If E* < d, then 2td <= 2d^2 <= 3.6 R. []
 
 THEOREM 6. For every K and S: X(S) <= 37 CL(R) + 12 D*(S)^2.
-Proof. Induction on R. If every y_q < R/8 use Lemma 1(a). Otherwise take q with
+Proof. Induction on R; R = 1 gives X = 0. Let R >= 2. If every y_q < R/8 use Lemma 1(a). Otherwise take q with
 y_q >= R/8; then 4.6 R <= 37 drop_q, and
 D*(S)^2 - sum_s D*(Q_s)^2 >= delta*_q E*. Sum the bounds for the slices. []
 ```
 
-Theorem 6 has no K in it. For R ≤ 2^K it is Theorem 1.
+Theorem 6 has no K in it. For R ≤ 3·2^(K-1) it is Theorem 1.
 
-## 3. Removing the logarithm when R <= 2^K (Theorem 2)
+## 3. Removing the logarithm when R <= 3 \* 2^(K-1) (Theorem 2)
 
 ```text
 Known (Lean, `three_mul_cross_collisions_le`): if e(S) = f(R) and
@@ -156,7 +161,8 @@ points. Then X(S) <= sum over inner nodes of L + sum over leaves of X.
   most R min(1, E* (7/8)^j). Let theta be the fractional part of log_{8/7} E*.
   Summing over j gives R (log_{8/7} E* + 1 - theta + 8 (7/8)^(1-theta)), which by
   convexity in theta is at most R (log_{8/7} E* + 8) <= R (5.2 log2 E* + 8).
-Total: R (24 log2 E* + 42) + 12 E*^2. For R <= 2^K, D* = Delta. []
+Total: R (24 log2 E* + 42) + 12 E*^2. For R <= 3 * 2^(K-1), D* = Delta. (A leaf
+with one point has D* = 0, so Lemma 1 is used only for |T| >= 2.) []
 ```
 
 ## 4. R > 2^K
@@ -247,10 +253,10 @@ Proposition 10 with 2115 R <= 16920 drop_q, and the theorem for the slices. QED
 ```text
 Let d be a feasible defect below the maximum and Delta = D_max - d >= 1. If
 X <= mu Delta for all such sets then mu*(K, R) <= ceil(mu), as C_max >= 0.
-(a) R <= 2^K. If Delta <= R, X/Delta <= R (24 log2 Delta + 42)/Delta + 12 Delta
+(a) R <= 3 * 2^(K-1). If Delta <= R, X/Delta <= R (24 log2 Delta + 42)/Delta + 12 Delta
     <= 42 R + 12 R, since (24 log2 x + 42)/x <= 42 for integers x >= 1. If
     Delta > R, X/Delta <= R^2/Delta < R.
-(b) R > 2^K. If Delta <= R, X/Delta <= C (CL(R) + R) <= 2C CL(R)
+(b) All R >= 2 (R = 1 has only Delta = 0). If Delta <= R, X/Delta <= C (CL(R) + R) <= 2C CL(R)
     (R >= 2). If Delta > R, X/Delta < R. If Delta >= log2 R then
     CL(R) <= 2 R Delta, so X/Delta <= 3C R for Delta <= R. []
 ```
@@ -258,9 +264,21 @@ X <= mu Delta for all such sets then mu*(K, R) <= ceil(mu), as C_max >= 0.
 ## Numerical checks
 
 `uniform_slope` found no failures on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3
-and 4x2x2 and about 19,000 random sets with K <= 20. This tests sections 0-3. It
-barely tests section 4: few random sets have R > 2^K for large K, none reaches
-a >= 10^k in Lemma 7, and Proposition 10 has no check of its own.
+and 4x2x2 and about 19,000 random sets with K <= 20. This tests sections 0-3.
+
+Section 4 has its own modes, also without failures:
+
+- `sec4 K n seed`: 12,439 random sets with 3 <= K <= 8 and R > 2^K (long boxes,
+  thinned boxes, two boxes, spikes in several directions). Lemma 7 was checked
+  on the sets and their projections, 14,799 times with a >= 10^k (k = 2, 3), Lemma
+  9 for k = 2, ..., 7, and Proposition 10 on 48,519 slices.
+- `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
+  to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
+
+These tests are weak because the constants are generous: the left side of
+Proposition 10 was at most 10^-4 of the right. With both constants replaced by 1
+the largest ratio was 0.277. So they would expose a wrong exponent or a missing
+term, not a small slip in a constant.
 
 ## What this settles and what it does not
 
@@ -268,15 +286,16 @@ a >= 10^k in Lemma 7, and Proposition 10 has no check of its own.
   estimate asked for in the first problem of
   `paper2/sections/07-open-problems.tex`. The constant there (4/3 for 2X) is
   still only a conjecture; C = 16920 was not optimized.
-- **Slope.** For R <= 2^K the upper bound mu\* = O(R) holds with a constant
-  independent of K. For R > 2^K it is proved with an extra log R, which is
-  needed only for deficits below log2 R.
-- **Still open.** (i) The logarithm for R > 2^K. The argument of section 3 would
-  remove it given C_max(K, R) = O(R) with a constant independent of K; that is
-  known only for R <= 3 \* 2^(K-1). (ii) The sharper candidate O(R / min(K, log2
-  R)), and matching lower bounds uniform in K.
+- **Slope.** For R <= 3 \* 2^(K-1) the upper bound mu\* = O(R) holds with a
+  constant independent of K. For larger R it is proved with an extra log R,
+  which is needed only for deficits below log2 R.
+- **Still open.** (i) The logarithm for R > 3 \* 2^(K-1). The argument of
+  section 3 would remove it given C_max(K, R) = O(R) with a constant independent
+  of K; that is known only for R <= 3 \* 2^(K-1). (ii) The sharper candidate O(R
+  / min(K, log2 R)), and matching lower bounds uniform in K.
 - **C_max.** At Delta = 0, Proposition R of `all-k-telescoping.md` gives
-  C_max(K, R) <= R ceil(log2 R) for all K and R with constant 1. This is new
-  only for R > 3 \* 2^(K-1); below that the known 2R/3 is better.
+  C_max(K, R) <= R ceil(log2 R) for all K and R with constant 1 (now in Lean:
+  `collisionMax_top_le_clog`, `AllKRigidBound.lean`). This is new only for R >
+  3 \* 2^(K-1); below that the known 2R/3 is better.
 - **Lean.** Nothing here is formalized except the ternary-range theorem quoted
-  in section 3 and (I1), (I2), (I4).
+  in section 3, the range in (S2), the C_max bound above, and (I1), (I2), (I4).
