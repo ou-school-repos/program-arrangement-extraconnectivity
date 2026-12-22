@@ -23,7 +23,20 @@ with a constant independent of $K$. Theorems~\ref{thm:largedef}
 and~\ref{thm:smalldef} hold for all $R$, but they are stated in terms of $\Delta^*$, which
 is larger than $\Delta$ in this range. A proof through $\Delta$ must treat constant
 coordinates with care: they contribute to $\Delta$ when $R>3\cdot2^{K-1}$, although slicing along
-them removes no collisions. For $R\le3\cdot2^{K-1}$, how large must the error in
+them removes no collisions. Here $\log_2R>K$, so the target is $X(S)\le CR\Delta(S)/K$, and
+Corollary~\ref{cor:uniform-slope}(f) proves it unless $1\le\Delta(S)<K\log_2K$ or
+$R/K<\Delta(S)<KR$. For the upper window, the heavy-path proof of
+Theorem~\ref{thm:largedef} would carry over given a degree bound of the form
+$\deg_{G[P]}\le A(K,R)+C\Delta(P)/\min(K,\log_2\Delta(P))$ with $A(K,R)$ small against
+$R/K$. A line of $g\le2^{K-1}$ points attached at right angles to a face of a closed box
+(with $g$ at most the face) raises $\Delta$ only by $E(g)$, so the minimum with
+$\log_2\Delta$ cannot be dropped. In
+the proof, the dimension of the pieces falls along each path, so a bound in terms
+of their own deficits does not give the factor $1/K$ directly. The lower window
+needs a comparison with $C_{\max}(K,R)$ itself. A search over products
+$T\times[v]^a$ of optimal downsets $T\subset\N_0^k$ ($k\le5$, $v\le4$, $a\le4$),
+with one point added, gave no positive lower bound on $\mu^*$ when compared with
+$C_{\max}\le\tau_K$ (\texttt{src/macro\_shapes.cpp}). For $R\le3\cdot2^{K-1}$, how large must the error in
 Theorem~\ref{thm:smalldef} be? In all our tests
 $X(S)\le C_{\max}(K,R)+\Delta(\lceil\log_2R\rceil+\Delta)$.
 

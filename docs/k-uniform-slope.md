@@ -375,6 +375,38 @@ two largest near 2^(j-1): the same, and the smaller degree j - 1 gives the term
 the pieces grows by at most 5t per step. Corollary 21 uses 54 R for d <= 25,
 Theorem 20 for d >= 26 and D* < d^2, and Corollary 15 for D* >= d^2.
 
+## 8. Above the ternary range: what is proved
+
+For R > 3 \* 2^(K-1) we have log2 R > K, so the target is
+X(S) <= C R Delta / K.
+
+**Corollary 22** (paper: Corollary `cor:uniform-slope`(f)). For K >= 2, every S
+with K log2 K <= Delta <= R / K or Delta >= K R has X <= 43224 R Delta / K.
+For Delta >= K R use X <= R^2. In the middle range, Theorem `thm:logfree-all`
+gives X / Delta <= R (11000 log2 Delta + 17000) / Delta + 4224 Delta. The first
+term decreases in Delta and is at most 39000 R / K at Delta = K log2 K, because
+log2 Delta <= 2 log2 K there. The second is at most 4224 R / K.
+
+Two windows remain.
+
+- **1 <= Delta < K log2 K.** This needs a comparison with C_max(K, R) itself.
+  `macro_shapes k nmax slack` searches for counterexamples of one kind. T runs
+  over optimal downsets in N^k, and R = |T| v^a. T x [v]^a must be optimal in
+  dimension k + a for a = 1..4. One point is then added over a cell with the
+  most neighbor directions. The tool computes the deficit exactly and a lower
+  bound on X, and compares with C_max <= tau_K. Runs: k = 3 to n = 60 (slack 1
+  and 2), k = 4 to 80 and k = 5 to 80 (slack 0 and 1). The lower bound on mu\*
+  was never positive.
+- **R / K < Delta < K R.** The heavy-path proof of Theorem 14 would carry over
+  given a degree bound of the form deg <= A(K, R) + C Delta(P) / min(K, log2
+  Delta(P)), with A(K, R) small against R / K. The minimum with log2 Delta is
+  needed. Attach a line of g <= 2^(K-1) points at right angles to a face of a
+  closed box, with g at most the face. This raises Delta by only E(g), which
+  is about (g/2) log2 g, and gives a point of degree g. The difficulty: the
+  dimension of the pieces falls along each heavy path, so bounding by their
+  own deficits does not give 1/K. Embedding each piece's projection into
+  pi_q(S) gives 1/K, but with the global deficit, which costs a factor log R.
+
 ## Numerical checks
 
 `uniform_slope` found no failures on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3

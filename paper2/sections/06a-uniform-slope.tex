@@ -63,6 +63,8 @@ Theorem~\ref{thm:smalldef} below bounds $X(S)-C_{\max}(K,R)$ at small deficits.
  most $C_{\max}(K,R)+334R\Delta'/d$.
 \item[(e)] If $2\le R\le3\cdot2^{K-1}$, then
  $\mu^*(K,R)\le1350R/\lceil\log_2R\rceil$.
+\item[(f)] Let $K\ge2$ and $R\ge1$. Every $S$ with $K\log_2K\le\Delta(S)\le R/K$ or
+ $\Delta(S)\ge KR$ satisfies $X(S)\le43224\,R\,\Delta(S)/K$.
 \end{enumerate}
 \end{corollary}
 
@@ -71,7 +73,9 @@ $\mu^*(K,R)\ge R/\log_2R$ for $R\ge4$. Hence $\mu^*(K,R)$ has order $R/\log R$ f
 $4\le R\le3\cdot2^{K-1}$, with constants independent of $K$. Large deficits are covered
 by Theorem~\ref{thm:largedef}; small ones need Theorem~\ref{thm:smalldef}, which
 compares $X(S)$ with $C_{\max}(K,R)$ and not only with $R$. For larger $R$ the order is
-open (Problem~\ref{prob:p2-uniform-slope}).
+open (Problem~\ref{prob:p2-uniform-slope}). There $\log_2R>K$, so the expected order
+is $R/K$, and part (f) proves the bound $X(S)\le CR\Delta(S)/K$ outside the two windows
+$1\le\Delta(S)<K\log_2K$ and $R/K<\Delta(S)<KR$.
 
 The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)<R$
 (Theorem~\ref{thm:cmax}). The first inequality in part (c) is
@@ -1051,6 +1055,16 @@ $X(S)\le C_{\max}(K,R)+74000d^2(d+1)\Delta$. Since $R>2^{d-1}$ and
 $74000d^3(d+1)\le1050\cdot2^{d-1}$ for $d\ge26$, the last term is at most
 $1050R\Delta/d$. So every integer $\mu\ge1050R/d$ is admissible, and
 $\lceil1050R/d\rceil\le1050R/d+1\le1350R/d$.
+
+(f) If $\Delta=\Delta(S)\ge KR$, then $X(S)\le R^2\le R\Delta/K$ by (i). Let
+$K\log_2K\le\Delta\le R/K$. Then $\Delta\ge2$ and
+$\log_2\Delta\le\log_2K+\log_2\log_2K\le2\log_2K$ at $\Delta=K\log_2K$. As
+$(11000\log_2x+17000)/x$ decreases for $x\ge1$ and $\log_2K\ge1$,
+Theorem~\ref{thm:logfree-all} gives
+\[
+  \frac{X(S)}\Delta\le\frac{R(22000\log_2K+17000)}{K\log_2K}+4224\Delta
+  \le\frac{39000R}K+\frac{4224R}K .\qedhere
+\]
 \end{proof}
 
 The main steps of the hand proofs were also tested on exhaustive small families and on
