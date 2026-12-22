@@ -51,15 +51,15 @@
 // x_1 >= ..., with excess t = x_0 + sum sigma_k(x_i) - sigma_{k+1}(R); reports
 // max over t >= 1 of dist / t, where dist is the l1 distance (sorted, padded)
 // to the nearest partition with t = 0.
-// Mode "degree k n seed": the degree lemma (Lemma 28) and its chain of sections.
-// Mode "frec Kmax Rmax Dmax [g]": the recursive bound F(K, R, Delta) >= X(S). By
-// (eq:u-rec) and |bd Q_s| <= P - a_s, F(1, R, D) = 0 and F(K, R, D) is the max
-// over P, parts a_s <= P and deficits D_s of sum (F(K-1, a_s, D_s) + P - a_s),
-// subject to P + sum (sigma_{K-1}(a_s) + D_s) = sigma_K(R) + D. Reports, above
-// the ternary range, max (F(K,R,D) - F(K,R,0)) K / (R D) over 1 <= D <= Dmax.
-// With g > 0 the boundary term is min(P - a_s, g K a_s) (degree cap, heuristic).
-// Mode "blocks N n seed": block merging and the slice count b <= 2 2^p +
-// 32 4^p a^(1/k) / p + 20 delta / p on slice sizes; see blocks().
+// Mode "degree k n seed": the degree lemma (Lemma 28) and its chain of
+// sections. Mode "frec Kmax Rmax Dmax [g]": the recursive bound F(K, R, Delta)
+// >= X(S). By (eq:u-rec) and |bd Q_s| <= P - a_s, F(1, R, D) = 0 and F(K, R, D)
+// is the max over P, parts a_s <= P and deficits D_s of sum (F(K-1, a_s, D_s) +
+// P - a_s), subject to P + sum (sigma_{K-1}(a_s) + D_s) = sigma_K(R) + D.
+// Reports, above the ternary range, max (F(K,R,D) - F(K,R,0)) K / (R D) over 1
+// <= D <= Dmax. With g > 0 the boundary term is min(P - a_s, g K a_s) (degree
+// cap, heuristic). Mode "blocks N n seed": block merging and the slice count b
+// <= 2 2^p + 32 4^p a^(1/k) / p + 20 delta / p on slice sizes; see blocks().
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -923,8 +923,7 @@ static int frec(int Kmax, int Rmax, int Dmax, int gmul) {
                         const ll h0 = H[rr - a][c0];
                         if (h0 == NEG)
                             continue;
-                        const ll base =
-                            m[rr - a] + c0 + sg[K - 1][a] - m[rr];
+                        const ll base = m[rr - a] + c0 + sg[K - 1][a] - m[rr];
                         for (int da = 0; base + da <= Dmax; ++da) {
                             const ll v = F[a][da];
                             if (v == NEG)
