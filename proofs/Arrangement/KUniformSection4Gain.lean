@@ -101,7 +101,7 @@ lemma shiftFn_injective {d B : ℕ} (c : Fin d) (v : ArrVertex (2 * B) d)
     have hltj : (v.1 j).val < B := hv j
     simp only [shiftFn, hjc, ↓reduceIte] at hij
     have hval := congrArg Fin.val hij
-    simp only [Fin.val_mk] at hval
+    simp only at hval
     omega
   · subst j
     exfalso
@@ -109,7 +109,7 @@ lemma shiftFn_injective {d B : ℕ} (c : Fin d) (v : ArrVertex (2 * B) d)
     have hltc : (v.1 c).val < B := hv c
     simp only [shiftFn, hic, ↓reduceIte] at hij
     have hval := congrArg Fin.val hij
-    simp only [Fin.val_mk] at hval
+    simp only at hval
     omega
   · simp only [shiftFn, ite_eq_right hic, ite_eq_right hjc] at hij
     exact v.2 hij
@@ -206,8 +206,8 @@ lemma unique_roots_shift_le {d B : ℕ} (c : Fin d) (Q : Finset (ArrVertex (2 * 
     (hB : 0 < B) (hlt : ∀ v ∈ Q, ∀ i, (v.1 i).val < B) (p : Fin d) :
     unique_roots p (Q.image (shiftWord c)) ≤ unique_roots p Q := by
   classical
-  haveI : Nonempty (Fin (2 * B)) := ⟨⟨0, by omega⟩⟩
-  haveI : Nonempty ({x : Fin d // x ≠ p} → Fin (2 * B)) :=
+  have : Nonempty (Fin (2 * B)) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty ({x : Fin d // x ≠ p} → Fin (2 * B)) :=
     ⟨fun _ => ⟨0, by omega⟩⟩
   unfold unique_roots
   rw [Finset.image_image]
@@ -223,8 +223,8 @@ lemma unique_roots_shift_eq_of_eq {d B : ℕ} (c : Fin d) (Q : Finset (ArrVertex
     (hB : 0 < B) (hlt : ∀ v ∈ Q, ∀ i, (v.1 i).val < B) (p : Fin d) (hpc : p = c) :
     unique_roots p (Q.image (shiftWord c)) = unique_roots p Q := by
   classical
-  haveI : Nonempty (Fin (2 * B)) := ⟨⟨0, by omega⟩⟩
-  haveI : Nonempty ({x : Fin d // x ≠ p} → Fin (2 * B)) :=
+  have : Nonempty (Fin (2 * B)) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty ({x : Fin d // x ≠ p} → Fin (2 * B)) :=
     ⟨fun _ => ⟨0, by omega⟩⟩
   unfold unique_roots
   rw [Finset.image_image]
@@ -264,7 +264,7 @@ theorem sigma_gain {d a a' : ℕ} (hd : 1 ≤ d) (ha' : 1 ≤ a') (ha : a' ≤ a
     have hcomm : x * d = d * x := Nat.mul_comm x d
     omega
   -- choose the coordinate maximizing the projection of `Q a'`
-  haveI : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
   obtain ⟨c, -, hcmax⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin d))
     (fun p => unique_roots p (Q a')) (Finset.univ_nonempty)
   have hcsum : sigma d a' ≤ d * unique_roots c (Q a') := by
