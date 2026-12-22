@@ -27,10 +27,16 @@ If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
 \item[(b)] For all $K,R\ge1$, $\mu^*(K,R)\le2C_0\,R\lceil\log_2R\rceil$.
  Moreover $X(S)\le3C_0\,R\,\Delta(S)$ whenever
  $\Delta(S)\ge\max(1,\log_2R)$.
+\item[(c)] For all $K\ge2$ and $R\ge2$,
+ \[
+   \mu^*(K,R)\ge\frac{R-1-\lceil\log_2R\rceil}{\min(K,\frac12\log_2R)} .
+ \]
+ For $R\ge10$ the right side is at least $R/(2\min(K,\frac12\log_2R))$.
 \end{enumerate}
 \end{corollary}
 
-The constants are not optimized.
+The constants are not optimized. Part (c) uses the machine-checked bound
+$C_{\max}(K,R)\le R\lceil\log_2R\rceil$.
 
 \paragraph{Conventions.}
 We work with finite subsets of $\N_0^K$. There $U$, $D=K|S|-U$, $\Delta$ and
@@ -142,14 +148,14 @@ By (i), in the situation of Lemma~\ref{lem:u-stuck} we have
 $X(S)\le12\Delta^*(S)^2$, and $X(S)\le64\Delta(S)^2$ if $R\ge2^K$.
 
 \begin{lemma}[Merging]\label{lem:u-merge}
-Let $K\ge2$. For $1\le x\le y$,
+For $K\ge2$ and $1\le x\le y$,
 $\sig_{K-1}(x)+\sig_{K-1}(y)-\sig_{K-1}(x+y)\ge\sig_{K-1}(x)/(K-1)$.
 Moreover, for each $q$:
 \begin{enumerate}
-\item[(a)] there is a set $\mathcal D$ of slices with
+\item[(a)] if $K\ge2$, there is a set $\mathcal D$ of slices with
  $\sum_{s\in\mathcal D}\sig_{K-1}(a_s)\le(K-1)\delta_q$ such that
  $b'=b_q-|\mathcal D|$ satisfies $b'P_q<2R$;
-\item[(b)] the same holds with
+\item[(b)] for every $K\ge1$ the same holds with
  $\sum_{s\in\mathcal D}a_s\le\delta_q^*$ in place of the bound in (a).
 \end{enumerate}
 In both cases there is a partition of $R$ into $b'$ parts, all at most $P_q$ and
@@ -164,7 +170,8 @@ $c$ for which $|\pi_c(I_x)|$ is largest. Put a translate of $I_x$ along $c$ next
 to $I_y$, disjoint from it. The projection of the union along $c$ is that of
 $I_y$, and each other projection has at most the sum of the two sizes.
 
-Start with the parts $a_s$. While two parts have sum at most $P_q$, replace them by
+For $K=1$ all parts and $P_q$ equal $1$, and (b) holds with
+$\mathcal D=\varnothing$. Let $K\ge2$. Start with the parts $a_s$. While two parts have sum at most $P_q$, replace them by
 their sum, keep the slice representing the larger one, and put the slice
 representing the smaller one in $\mathcal D$. A slice is never larger than the part
 it represents. The excess in \eqref{eq:u-part} starts at $\delta_q$, stays
@@ -236,7 +243,7 @@ If $t=0$ we are done. Otherwise $1\le t\le\Delta^*$. If $\Delta^*\ge d$, then
 $2td\le2t\Delta^*$. If $\Delta^*<d$, then $2td\le2d^2\le3.6R$ (the worst case is
 $R=5$).
 
-For the second claim induct on $R$; the case $R=1$ is clear. If $y_q<R/8$ for every
+For the second claim induct on $R$; if $R=1$ or $K=1$, then $X(S)=0$. If $y_q<R/8$ for every
 $q$, use Lemma~\ref{lem:u-stuck}. Otherwise take $q$ with $y_q\ge R/8$. By (iii),
 $4.6R\le37\,\mathrm{drop}_q$. Since $\sum_s\Delta^*(Q_s)=\Delta^*-t$, we have
 $\Delta^{*2}-\sum_s\Delta^*(Q_s)^2\ge t\Delta^*$. Apply \eqref{eq:u-rec} and the
@@ -423,7 +430,20 @@ $(24\log_2x+42)/x$ is decreasing for $x\ge1$.
 (b) By Theorem~\ref{thm:uniform},
 $X(S)/\Delta\le C_0(\mathrm{CL}(R)+R)\le2C_0\,\mathrm{CL}(R)$. If
 $\Delta\ge\log_2R$, then $\mathrm{CL}(R)\le R(\log_2R+1)\le2R\Delta$, so
-$X(S)\le C_0(2R\Delta+\Delta^2)\le3C_0R\Delta$.
+$X(S)\le C_0(2R\Delta+\Delta^2)\le3C_0R\Delta$. For $\Delta>R$ the last bound
+follows from $X(S)\le R^2$.
+
+(c) Let $S$ consist of $R$ words that pairwise differ in both of the first two
+coordinates, with disjoint sets of symbols there, and agree in all others. Then
+$D(S)=0$. The words that take their first entry from one element of $S$ and their
+second from another are the only ones reached in two directions, so $X(S)=R^2-R$. The
+definition of $\mu^*$ at defect $0$ gives
+\[
+  R^2-R\le C_{\max}(K,R)+\mu^*(K,R)\operatorname{cube}(K,R).
+\]
+Here $C_{\max}(K,R)\le R\lceil\log_2R\rceil$, and
+$\operatorname{cube}(K,R)\le\min(KR,E(R))\le R\min(K,\frac12\log_2R)$ by
+\eqref{eq:u-F3}. Finally $R-1-\lceil\log_2R\rceil\ge R/2$ for $R\ge10$.
 \end{proof}
 
 The inequalities in this subsection, including the intermediate lemmas, were also

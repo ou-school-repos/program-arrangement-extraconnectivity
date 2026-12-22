@@ -270,8 +270,8 @@ Section 4 has its own modes, also without failures:
 
 - `sec4 K n seed`: 12,439 random sets with 3 <= K <= 8 and R > 2^K (long boxes,
   thinned boxes, two boxes, spikes in several directions). Lemma 7 was checked
-  on the sets and their projections, 14,799 times with a >= 10^k (k = 2, 3), Lemma
-  9 for k = 2, ..., 7, and Proposition 10 on 48,519 slices.
+  on the sets and their projections, 14,799 times with a >= 10^k (k = 2, 3),
+  Lemma 9 for k = 2, ..., 7, and Proposition 10 on 48,519 slices.
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 
