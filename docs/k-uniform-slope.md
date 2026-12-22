@@ -1,7 +1,10 @@
 # A collision bound with constants independent of K
 
 Math is fenced as text so the formatter cannot change signs. Numerical checks:
-`src/uniform_slope.cpp` (not used in the proof). Hand proof; not in Lean.
+`src/uniform_slope.cpp` (not used in the proof). The proof is by hand; in Lean,
+Theorem 6, Theorem 2, Corollary 3(a), and the `K = 2` and `R <= 2^K` base
+branches of Theorem 1 are formalized (`KUniformTheorem6.lean`,
+`KUniformTree.lean`, `KUniformSection4.lean`).
 
 ```text
 THEOREM 1. For every K >= 1, n, and S in A(n, K) with |S| = R >= 1,
@@ -381,5 +384,7 @@ term, not a small slip in a constant.
 - **C_max.** C_max(K, R) < R for all K and R (`collisionMax_top_lt`), and at
   most the face of the largest closed box <= R. For R <= 3 \* 2^(K-1), 2R/3 is
   better.
-- **Lean.** Nothing here is formalized except the ternary-range theorem quoted
-  in section 3, the range in (S2), the C_max bound above, and (I1), (I2), (I4).
+- **Lean.** Formalized: Lemma 1's dominated cases, Theorem 6, the ternary-range
+  theorem (Theorem 2), Corollary 3(a), the range in (S2), the C_max bound above,
+  (I1), (I2), (I4), and the `K = 2` and `R <= 2^K` base branches of Theorem 1.
+  The `R > 2^K` induction (Lemmas 7--9 and Proposition 10) remains by hand.

@@ -93,6 +93,7 @@ lean_lib «Proofs» where
     `Arrangement.EseqRealBounds,
     `Arrangement.KUniformTheorem6,
     `Arrangement.KUniformTree,
+    `Arrangement.KUniformSection4,
     `Arrangement.RigidCollisionTight,
     `Arrangement.KUniformSlope,
     `Arrangement.KappaRangeClosed,

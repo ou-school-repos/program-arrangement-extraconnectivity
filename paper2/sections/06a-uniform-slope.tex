@@ -2,9 +2,11 @@
 \label{sec:p2-uniform}
 
 The following results remove the factor $K(K-1)$. Their proofs are given in full. The
-bound $C_{\max}(K,R)<R$ (Theorem~\ref{thm:cmax}) is machine-checked; the upper bounds
-on $\mu^*$ are proved by hand and have not been formalized. The inputs that are
-machine-checked are named where they are used. Put
+bound $C_{\max}(K,R)<R$ (Theorem~\ref{thm:cmax}), Theorem~\ref{thm:logfree},
+Corollary~\ref{cor:uniform-slope}(a), and the $K=2$ and $R\le2^K$ branches of
+Theorem~\ref{thm:uniform} are machine-checked; the remaining upper bounds on
+$\mu^*$ are proved by hand. The inputs that are machine-checked are named where
+they are used. Put
 $\mathrm{CL}(R)=R\lceil\log_2R\rceil$ and $C_0=16920$.
 
 \begin{theorem}[Dimension-uniform collision bound]\label{thm:uniform}
@@ -68,7 +70,9 @@ $\lceil\log_2R\rceil^2$ (Problem~\ref{prob:p2-uniform-slope}).
 
 The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)<R$
 (Theorem~\ref{thm:cmax}). The first inequality in part (c) is
-machine-checked (\texttt{sq\_le\_slopeThreshold\_mul\_cube}).
+machine-checked (\texttt{sq\_le\_slopeThreshold\_mul\_cube}); so are
+Theorem~\ref{thm:logfree}, part (a), the $K=2$ base, and the $R\le2^K$ branch of
+Theorem~\ref{thm:uniform}.
 
 \paragraph{Conventions.}
 We work with finite subsets of $\N_0^K$. There $U$, $D=K|S|-U$, $\Delta$ and

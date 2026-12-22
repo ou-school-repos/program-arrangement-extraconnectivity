@@ -44,6 +44,7 @@ import Arrangement.KUniformDeficit
 import Arrangement.KUniformSlope
 import Arrangement.KUniformTheorem6
 import Arrangement.KUniformTree
+import Arrangement.KUniformSection4
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1867,6 +1868,27 @@ theorem slopeThreshold_le_fifty_four {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
     (hband : R ≤ 3 * 2 ^ (K - 1)) :
     slopeThreshold K R ≤ 54 * R :=
   Arrangement.slopeThreshold_le_fifty_four hK hR hband
+
+/-- **Theorem 1 at `K = 2`.**  `X(S) ≤ 16920(CL(R) + Δ(S)^2)`. -/
+theorem uniform_collision_bound_two {n : ℕ} (S : Finset (ArrVertex n 2)) :
+    cross_collisions S ≤
+      16920 * (S.card * Nat.clog 2 S.card +
+        (sum_unique_roots S - sigma 2 S.card) ^ 2) :=
+  Arrangement.uniform_collision_bound_two S
+
+/-- **Low-volume branch of Theorem 1.**  For `R ≤ 2^K`,
+`X(S) ≤ 16920(CL(R) + Δ(S)^2)`. -/
+theorem uniform_collision_bound_le_two_pow {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n K)) (hband2 : S.card ≤ 2 ^ K) :
+    cross_collisions S ≤
+      16920 * (S.card * Nat.clog 2 S.card +
+        (sum_unique_roots S - sigma K S.card) ^ 2) :=
+  Arrangement.uniform_collision_bound_le_two_pow hK S hband2
+
+/-- **`K = 2` base of Corollary 3(b).**  `μ*(2,R) ≤ 21300 R`. -/
+theorem slopeThreshold_two_le_21300 {R : ℕ} (hR : 1 ≤ R) :
+    slopeThreshold 2 R ≤ 21300 * R :=
+  Arrangement.slopeThreshold_two_le_21300 hR
 
 /-! ### Collisions at maximum defect -/
 
