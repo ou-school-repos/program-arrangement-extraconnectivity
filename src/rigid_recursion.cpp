@@ -6,8 +6,9 @@
 //   a_1 + ... + a_b = R, M = max a_s, M + sum sigma_{K-1}(a_s) = sigma_K(R),
 // satisfies C_max(K, R) <= W_K(R). Partitions with b = 1 pass to K - 1.
 // Usage: rigid_recursion N Kmax. Prints max W_K(R)/R overall and by range, the
-// maximizer and an optimal split. It also tests the steps of the proof that
-// C_max(K, R) = O(R) (paper2, Section 6): with V = (s+1)^i s^(K-i) the least
+// maximizer and an optimal split. (N4) below tests the closed formula for W_K,
+// the function tau_K of paper2, Section 6, and RigidCollisionTight.lean. (N1)-
+// (N3) test steps of an earlier entropy argument for C_max(K, R) = O(R): with V = (s+1)^i s^(K-i) the least
 // such box >= R, B = 1/(s(s+1) ln(1+1/s)), A = 1/s + B ln s,
 //   (N1) sigma_K(R) <= A K R - B R ln V + V/s;
 //   (N2) for parts x_i in (0, 1] with maximum 1 and X = sum x_i,
