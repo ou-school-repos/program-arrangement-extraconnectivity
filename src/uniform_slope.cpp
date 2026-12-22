@@ -809,7 +809,9 @@ int main(int argc, char **argv) {
     if (mode == "arith") {
         const int N = argc > 2 ? atoi(argv[2]) : 200000;
         build(12, N);
-        ll bad = 0;
+        ll bad = 0, bad27 = 0; // bad27: sigma_k(a) <= (3/2) k a^((k-1)/k)
+        double top27 = 0;
+        int k27 = 0, a27 = 0;
         for (int a = 1; a <= N; ++a) {
             const double h = 0.5 * a * std::log2(static_cast<double>(a));
             const double v = static_cast<double>(f[a]);
@@ -820,10 +822,22 @@ int main(int argc, char **argv) {
                 bad += sg[k][a] < low ||
                        (a <= 3 * (1LL << (k - 1))) != (sg[k][a] == low);
                 bad += a >= (1LL << k) && 4 * sg[k][a] > 3 * k * a;
+                const double kk = static_cast<double>(k),
+                             q = static_cast<double>(sg[k][a]) /
+                                 (kk * std::pow(a, (kk - 1) / kk));
+                bad27 += q > 1.5;
+                if (q > top27) {
+                    top27 = q;
+                    k27 = static_cast<int>(k);
+                    a27 = a;
+                }
             }
         }
         printf("arith N=%d: %lld failures\n", N, bad);
-        return bad != 0;
+        printf("  sigma_k(a) <= 1.5 k a^((k-1)/k): %lld failures, max ratio "
+               "%.4f at k=%d, a=%d\n",
+               bad27, top27, k27, a27);
+        return bad + bad27 != 0;
     }
     if (mode == "stack") { // all partitions of n <= N, parts decreasing
         const int N = argc > 2 ? atoi(argv[2]) : 40;
