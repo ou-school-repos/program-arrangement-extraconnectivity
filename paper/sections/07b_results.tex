@@ -115,28 +115,26 @@ state has at least two pair slices, some pair has $e_i\leq1$. This pair is
 adjacent: a non-adjacent pair has external boundary at least $38$, and hence
 outside-pool excess at least two.
 
-There is still a structural selection gap: the low-excess pair must have both
-endpoints in the large slice $Q$ to use it as the root in
-\texttt{pair\_root\_layer3\_cap}. The pool excess $x=|P\setminus Q|$ alone does not
-bound the number of pair slices meeting $P\setminus Q$, because one projected
-word can occur in several final-coordinate slices. A separate incidence
-argument is needed to locate a low-excess pair wholly in $Q$.
+No inside-pair selection is needed. Let $k=|T_i\cap Q|$ for a low-excess
+adjacent pair $T_i=\{u,v\}\subseteq P=Q\sqcup X$, and write
+$c_P=|\extbd(T_i)\cap P|$ and $c_Q=|\extbd(T_i)\cap Q|$. Since the pair
+boundary is disjoint from $T_i$, at most $x-(2-k)$ of its points in $P$ lie in
+$X$. Thus, for every $k\in\{0,1,2\}$,
+\[
+ c_Q+k\geq c_P-x+2\geq |P|-3-x+2=|Q|-1.
+\]
+The pair-root cap therefore bounds the number of points of $Q$ at distance at
+least three from either endpoint by one, regardless of whether that endpoint
+lies in $Q$. Pair-boundary absorption also gives endpoint degrees into $Q$
+whose sum is at least $|Q|-1$, so one endpoint has degree at least
+$\lceil(|Q|-1)/2\rceil$. For a root in $Q$, the inside-root estimate applies;
+for an outside root, the singleton root together with the second- and
+third-layer estimates supplies the corresponding bound. This removes the
+selection issue without counting pair-slice incidences.
 
-Put $c_P=|\extbd(T_i)\cap P|$ and $c_Q=|\extbd(T_i)\cap Q|$. Since every
-two-point set in $A(9,4)$ has boundary at least $34$,
-\[
- c_P\geq34-|\extbd(T_i)\setminus P|
-      \geq34-(36-|P|+1)=|P|-3.
-\]
-At most $x$ of these absorbed vertices lie in $X$, hence
-$c_Q\geq c_P-x\geq a-3$. If both pair endpoints lie in $Q$, then the
-pair-root layer cap gives
-\[
- |Q\cap\{z:d(u,z)\geq3\}|\leq a-(2+c_Q)\leq1.
-\]
-This supplies the $t_3\leq1$ hypothesis for the rooted estimate without
-enumerating slice configurations. The remaining step is to combine the
-root-degree bound with the five scalar state budgets.
+The displayed reduction removes the incidence-selection issue. The five
+state-specific scalar estimates and their Lean assembly remain separate
+obligations; this paragraph alone does not assert the $R=26$ closure.
 
 \subsection{CP-SAT diagnostic (no certified lower bound)}\label{subsec:cert}
 

@@ -8,6 +8,16 @@ open Finset
 noncomputable section
 open Classical
 
+/-- Pool accounting cancels the number of pair endpoints already in the
+large slice. The hypotheses encode that the pair boundary avoids both pair
+endpoints, so at most `x - (2-k)` of its points in the pool lie in `X`. -/
+lemma pair_pool_excess_cancel (a x k cP cQ : ℕ)
+    (hk : k ≤ 2)
+    (hcPlower : a + x - 3 ≤ cP)
+    (hcPupper : cP ≤ cQ + x - (2 - k)) :
+    a - 1 ≤ cQ + k := by
+  omega
+
 /-- The pair-root cap also bounds the exact distance-three layer.  The source
 cap counts all points at distance at least three, so this subset step is the
 interface needed when combining it with `boundary_layer3_ge`. -/
@@ -31,6 +41,7 @@ theorem pair_root_layer3_cap_of_pool_budget
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
     (Q P X : Finset (ArrVertex 9 4)) (a x e : ℕ)
     (hQcard : Q.card = a) (hPcard : P.card = a + x) (hXcard : X.card = x)
+    (hP36 : P.card ≤ 36)
     (hPsub : P ⊆ Q ∪ X)
     (hPair : ({u, v} : Finset (ArrVertex 9 4)) ⊆ Q)
     (hPairBoundaryFloor : 34 ≤ (Arrangement.A105.externalBoundaryPair u v).card)
@@ -288,12 +299,12 @@ lemma root_neighbor_cells (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4)) :
   let A := Arrangement.EdgeConnectivity.nbrs u ∩ Q
   let f : A → Arrangement.Cell u := fun z =>
     cellOfNeighbor u z.1 (Arrangement.EdgeSmall.mem_nbrs.mp (mem_inter.mp z.property).1)
-  let D := A.image f
+  let D := A.attach.image f
   refine ⟨D, ?_, ?_⟩
   · have hcard : D.card = A.card := by
-      change (A.image f).card = A.card
+      change (A.attach.image f).card = A.card
       rw [Finset.card_image_of_injective]
-      · rfl
+      · simp
       · intro x y hxy
         apply Subtype.ext
         have hval := congrArg (Arrangement.cellV u) hxy
