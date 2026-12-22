@@ -377,15 +377,14 @@ Theorem 20 for d >= 26 and D* < d^2, and Corollary 15 for D* >= d^2.
 
 ## 8. Above the ternary range: what is proved
 
-For R > 3 \* 2^(K-1) we have log2 R > K, so the target is
-X(S) <= C R Delta / K.
+For R > 3 \* 2^(K-1) we have log2 R > K, so the target is X(S) <= C R Delta / K.
 
 **Corollary 22** (paper: Corollary `cor:uniform-slope`(f)). For K >= 2, every S
-with K log2 K <= Delta <= R / K or Delta >= K R has X <= 43224 R Delta / K.
-For Delta >= K R use X <= R^2. In the middle range, Theorem `thm:logfree-all`
-gives X / Delta <= R (11000 log2 Delta + 17000) / Delta + 4224 Delta. The first
-term decreases in Delta and is at most 39000 R / K at Delta = K log2 K, because
-log2 Delta <= 2 log2 K there. The second is at most 4224 R / K.
+with K log2 K <= Delta <= R / K or Delta >= K R has X <= 43224 R Delta / K. For
+Delta >= K R use X <= R^2. In the middle range, Theorem `thm:logfree-all` gives
+X / Delta <= R (11000 log2 Delta + 17000) / Delta + 4224 Delta. The first term
+decreases in Delta and is at most 39000 R / K at Delta = K log2 K, because log2
+Delta <= 2 log2 K there. The second is at most 4224 R / K.
 
 Two windows remain.
 
@@ -394,12 +393,12 @@ Two windows remain.
   point added cannot show a gap: by Theorem `thm:cmax`, v^a X(T) <= tau_K(R),
   and tau_K(R + 1) >= tau_K(R) - (K - 1).
 - **R / K < Delta < K R.** The heavy-path proof of Theorem 14 would carry over
-  given a degree bound deg <= A + C Delta(P) / K for the projections that
-  occur, with A <= c R / (K^2 log2 R): the paths cost about A R log2 R in
-  total. The difficulty is that the dimension of the pieces falls along each
-  heavy path, so bounding by their own deficits does not give 1/K. Embedding
-  each piece's projection into pi_q(S) gives 1/K, but with the global deficit.
-  Used in every generation, this costs a factor log R.
+  given a degree bound deg <= A + C Delta(P) / K for the projections that occur,
+  with A <= c R / (K^2 log2 R): the paths cost about A R log2 R in total. The
+  difficulty is that the dimension of the pieces falls along each heavy path, so
+  bounding by their own deficits does not give 1/K. Embedding each piece's
+  projection into pi_q(S) gives 1/K, but with the global deficit. Used in every
+  generation, this costs a factor log R.
 
 ## Numerical checks
 
