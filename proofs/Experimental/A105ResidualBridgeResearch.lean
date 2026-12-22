@@ -24,6 +24,136 @@ theorem pair_root_exact_layer3_cap
   exact (card_le_card hsub).trans
     (Arrangement.A105.pair_root_layer3_cap u v huv Q k c hPairCard hBoundaryCard)
 
+/-- If a pair lies in the large slice and its outside-pool boundary is within
+one of the universal floor `36-|P|`, then at most one point of that slice can
+lie at distance at least three from the pair root. -/
+theorem pair_root_layer3_cap_of_pool_budget
+    (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
+    (Q P X : Finset (ArrVertex 9 4)) (a x e : ℕ)
+    (hQcard : Q.card = a) (hPcard : P.card = a + x) (hXcard : X.card = x)
+    (hPsub : P ⊆ Q ∪ X)
+    (hPair : ({u, v} : Finset (ArrVertex 9 4)) ⊆ Q)
+    (hPairBoundaryFloor : 34 ≤ (Arrangement.A105.externalBoundaryPair u v).card)
+    (hOutsideBudget :
+      (Arrangement.A105.externalBoundaryPair u v \ P).card ≤ 36 - P.card + e)
+    (he : e ≤ 1) :
+    (Q.filter fun w => 3 ≤ Arrangement.dd u w).card ≤ 1 := by
+  classical
+  let B := Arrangement.A105.externalBoundaryPair u v
+  let cQ := (B ∩ Q).card
+  let cP := (B ∩ P).card
+  have huNeV : u ≠ v := by
+    intro h
+    subst v
+    exact arr_adjacent_irrefl u huv
+  have hPairCard : (({u, v} : Finset (ArrVertex 9 4)) ∩ Q).card = 2 := by
+    have hEq : ({u, v} : Finset (ArrVertex 9 4)) ∩ Q = {u, v} :=
+      Finset.inter_eq_left.mpr hPair
+    rw [hEq]
+    simp [huNeV]
+  have hAbsSub : B ∩ P ⊆ (B ∩ Q) ∪ X := by
+    intro z hz
+    have hzB := (mem_inter.mp hz).1
+    have hzP := (mem_inter.mp hz).2
+    rcases Finset.mem_union.mp (hPsub hzP) with hzQ | hzX
+    · exact Finset.mem_union_left _ (mem_inter.mpr ⟨hzB, hzQ⟩)
+    · exact Finset.mem_union_right _ hzX
+  have hcPle : cP ≤ cQ + x := by
+    calc
+      cP = (B ∩ P).card := rfl
+      _ ≤ ((B ∩ Q) ∪ X).card := card_le_card hAbsSub
+      _ ≤ (B ∩ Q).card + X.card := Finset.card_union_le _ _
+      _ = cQ + x := by rw [hXcard]; rfl
+  have hsplit : B.card = (B \ P).card + cP := by
+    dsimp [cP, B]
+    exact (Finset.card_sdiff_add_card_inter
+      (Arrangement.A105.externalBoundaryPair u v) P).symm
+  have hOutsideBudget' : (B \ P).card ≤ 36 - P.card + e := by
+    simpa [B] using hOutsideBudget
+  have hcPlower : P.card - 3 ≤ cP := by
+    rw [hsplit] at hPairBoundaryFloor
+    omega
+  have hcQlower : a - 3 ≤ cQ := by
+    rw [hPcard, hXcard] at hcPle
+    omega
+  have hBoundaryCard : (B ∩ Q).card = cQ := rfl
+  have hcap := Arrangement.A105.pair_root_layer3_cap u v huv Q 2 cQ
+    hPairCard hBoundaryCard
+  rw [hQcard] at hcap
+  omega
+
+/-- If at most `x` pair slices use exceptional pool points and at most one
+pair spends two or more units of the total slack, some pair fully inside the
+large slice spends at most one unit. -/
+theorem exists_inside_pair_small_excess
+    {ι : Type*} [DecidableEq ι]
+    (Pairs Outside Bad : Finset ι) (x : ℕ) (excess : ι → ℕ)
+    (hPairs : x + 2 ≤ Pairs.card)
+    (hOutsideCard : Outside.card ≤ x) (hBadCard : Bad.card ≤ 1)
+    (hSmall : ∀ i ∈ Pairs, i ∉ Bad → excess i ≤ 1) :
+    ∃ i ∈ Pairs, i ∉ Outside ∧ excess i ≤ 1 := by
+  have hUnionCard : (Outside ∪ Bad).card ≤ x + 1 := by
+    calc
+      (Outside ∪ Bad).card ≤ Outside.card + Bad.card := Finset.card_union_le _ _
+      _ ≤ x + 1 := Nat.add_le_add hOutsideCard hBadCard
+  have hnot : ¬ Pairs ⊆ Outside ∪ Bad := by
+    intro hsub
+    have hle := card_le_card hsub
+    omega
+  obtain ⟨i, hiPairs, hiNotUnion⟩ := Finset.not_subset.mp hnot
+  have hiOutside : i ∉ Outside := by
+    intro hi
+    exact hiNotUnion (Finset.mem_union_left _ hi)
+  have hiBad : i ∉ Bad := by
+    intro hi
+    exact hiNotUnion (Finset.mem_union_right _ hi)
+  exact ⟨i, hiPairs, hiOutside, hSmall i hiPairs hiBad⟩
+
+/-- With total excess at most two, at most one pair can have excess at least
+two. -/
+lemma card_pairs_with_large_excess_le_one
+    {ι : Type*} [DecidableEq ι]
+    (Pairs : Finset ι) (excess : ι → ℕ)
+    (hbudget : (∑ i ∈ Pairs, excess i) ≤ 2) :
+    (Pairs.filter fun i => 2 ≤ excess i).card ≤ 1 := by
+  classical
+  let Bad := Pairs.filter fun i => 2 ≤ excess i
+  have hBadLower : 2 * Bad.card ≤ ∑ i ∈ Bad, excess i := by
+    calc
+      2 * Bad.card = ∑ _i ∈ Bad, 2 := by simp [Nat.mul_comm]
+      _ ≤ ∑ i ∈ Bad, excess i := by
+        apply Finset.sum_le_sum
+        intro i hi
+        exact (mem_filter.mp hi).2
+  have hBadSub : Bad ⊆ Pairs := Finset.filter_subset _ _
+  have hBadUpper : (∑ i ∈ Bad, excess i) ≤ ∑ i ∈ Pairs, excess i :=
+    Finset.sum_le_sum_of_subset_of_nonneg hBadSub (by
+      intro i hi hnot
+      exact Nat.zero_le _)
+  have htwo : 2 * Bad.card ≤ 2 := hBadLower.trans (hBadUpper.trans hbudget)
+  have hcard : Bad.card ≤ 1 := by omega
+  simpa [Bad] using hcard
+
+/-- Slack at most two, together with at most `x` pairs touched by the
+exceptional pool and at least `x+2` pair slices, yields a pair in the large
+slice whose excess is at most one. -/
+theorem exists_inside_pair_with_excess_le_one
+    {ι : Type*} [DecidableEq ι]
+    (Pairs Outside : Finset ι) (x : ℕ) (excess : ι → ℕ)
+    (hPairs : x + 2 ≤ Pairs.card) (hOutsideCard : Outside.card ≤ x)
+    (hbudget : (∑ i ∈ Pairs, excess i) ≤ 2) :
+    ∃ i ∈ Pairs, i ∉ Outside ∧ excess i ≤ 1 := by
+  let Bad := Pairs.filter fun i => 2 ≤ excess i
+  have hBadCard : Bad.card ≤ 1 := by
+    simpa [Bad] using card_pairs_with_large_excess_le_one Pairs excess hbudget
+  apply exists_inside_pair_small_excess Pairs Outside Bad x excess
+    hPairs hOutsideCard hBadCard
+  intro i hi hnot
+  have hnotLarge : ¬ 2 ≤ excess i := by
+    intro hlarge
+    exact hnot (Finset.mem_filter.mpr ⟨hi, hlarge⟩)
+  omega
+
 /-- Combine the pair-root cap with the layer-three Bonferroni shadow: after
 accounting for all `Q`-points that could occupy `L₃`, this much of the
 two-layer shadow must remain in the external boundary of `Q`. -/

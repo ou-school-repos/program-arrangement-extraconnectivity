@@ -103,6 +103,41 @@ forces $t_3\leq1$ in any hypothetical configuration with boundary at most
 $297$; Proposition~\ref{prop:inside-root-layer-bound} by itself does not
 assert the global lower bound $298$.
 
+The pair-boundary floor gives $|\extbd(T_i)\setminus P|\geq36-|P|$ for
+each secondary pair $T_i$. The size-only accounting totals $295$, $296$, or
+$297$ in these states, so under the contrary assumption
+$|\extbd(S)|\leq297$ the sum of the excesses
+\[
+ e_i=|\extbd(T_i)\setminus P|-(36-|P|)
+\]
+is at most two. Thus at most one pair can have $e_i\geq2$, and since each
+state has at least two pair slices, some pair has $e_i\leq1$. This pair is
+adjacent: a non-adjacent pair has external boundary at least $38$, and hence
+outside-pool excess at least two.
+
+There is still a structural selection gap: the low-excess pair must have both
+endpoints in the large slice $Q$ to use it as the root in
+\texttt{pair\_root\_layer3\_cap}. The pool excess $x=|P\setminus Q|$ alone does not
+bound the number of pair slices meeting $P\setminus Q$, because one projected
+word can occur in several final-coordinate slices. A separate incidence
+argument is needed to locate a low-excess pair wholly in $Q$.
+
+Put $c_P=|\extbd(T_i)\cap P|$ and $c_Q=|\extbd(T_i)\cap Q|$. Since every
+two-point set in $A(9,4)$ has boundary at least $34$,
+\[
+ c_P\geq34-|\extbd(T_i)\setminus P|
+      \geq34-(36-|P|+1)=|P|-3.
+\]
+At most $x$ of these absorbed vertices lie in $X$, hence
+$c_Q\geq c_P-x\geq a-3$. If both pair endpoints lie in $Q$, then the
+pair-root layer cap gives
+\[
+ |Q\cap\{z:d(u,z)\geq3\}|\leq a-(2+c_Q)\leq1.
+\]
+This supplies the $t_3\leq1$ hypothesis for the rooted estimate without
+enumerating slice configurations. The remaining step is to combine the
+root-degree bound with the five scalar state budgets.
+
 \subsection{CP-SAT diagnostic (no certified lower bound)}\label{subsec:cert}
 
 The crossover supplies an upper bound; a lower bound would require an exhaustive
