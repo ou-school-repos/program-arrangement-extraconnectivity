@@ -1,10 +1,54 @@
 import Experimental.A105ProfileClosureResearch
+import Arrangement.A105PairBoundary
 import Mathlib.Tactic
 
 namespace Arrangement
 open Finset
 noncomputable section
 open Classical
+
+/-- The pair-root cap also bounds the exact distance-three layer.  The source
+cap counts all points at distance at least three, so this subset step is the
+interface needed when combining it with `boundary_layer3_ge`. -/
+theorem pair_root_exact_layer3_cap
+    (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
+    (Q : Finset (ArrVertex 9 4)) (k c : ℕ)
+    (hPairCard : (({u, v} : Finset (ArrVertex 9 4)) ∩ Q).card = k)
+    (hBoundaryCard : ((Arrangement.A105.externalBoundaryPair u v) ∩ Q).card = c) :
+    (Q.filter fun w => Arrangement.dd u w = 3).card ≤ Q.card - (k + c) := by
+  have hsub : Q.filter (fun w => Arrangement.dd u w = 3) ⊆
+      Q.filter (fun w => 3 ≤ Arrangement.dd u w) := by
+    intro w hw
+    exact mem_filter.mpr ⟨(mem_filter.mp hw).1, by omega⟩
+  exact (card_le_card hsub).trans
+    (Arrangement.A105.pair_root_layer3_cap u v huv Q k c hPairCard hBoundaryCard)
+
+/-- Combine the pair-root cap with the layer-three Bonferroni shadow: after
+accounting for all `Q`-points that could occupy `L₃`, this much of the
+two-layer shadow must remain in the external boundary of `Q`. -/
+theorem pair_root_layer3_boundary_surplus
+    (u v : ArrVertex 9 4) (huv : arr_adjacent u v)
+    (Q : Finset (ArrVertex 9 4)) (k c : ℕ)
+    (hPairCard : (({u, v} : Finset (ArrVertex 9 4)) ∩ Q).card = k)
+    (hBoundaryCard : ((Arrangement.A105.externalBoundaryPair u v) ∩ Q).card = c) :
+    let L2 := Finset.univ.filter fun y : ArrVertex 9 4 => Arrangement.dd u y = 2
+    let L3 := Finset.univ.filter fun z : ArrVertex 9 4 => Arrangement.dd u z = 3
+    10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 - (Q.card - (k + c)) ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card := by
+  classical
+  let L2 : Finset (ArrVertex 9 4) :=
+    Finset.univ.filter fun y => Arrangement.dd u y = 2
+  let L3 : Finset (ArrVertex 9 4) :=
+    Finset.univ.filter fun z => Arrangement.dd u z = 3
+  have hshadow := Arrangement.A105Outside.boundary_layer3_ge u Q
+  change 10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 - (Q ∩ L3).card ≤
+    (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card at hshadow
+  have hcap := pair_root_exact_layer3_cap u v huv Q k c hPairCard hBoundaryCard
+  have hcap' : (Q ∩ L3).card ≤ Q.card - (k + c) := by
+    simpa [L3, Finset.inter_comm] using hcap
+  change 10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 -
+      (Q.card - (k + c)) ≤ (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card
+  omega
 
 /-- Any `R=26` set in `A(10,5)` either has a plain-checkable sorted slice
 target (already closed) or lies in the formal residual case. -/
