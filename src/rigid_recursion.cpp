@@ -22,6 +22,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <numeric>
 #include <random>
 #include <set>
 #include <string>
@@ -132,11 +133,10 @@ static int sets(const std::vector<int> &d) {
         for (int c = 0; c < k; ++c)
             for (int e = 0; e < k; ++e) {
                 const auto largest = [m](const std::vector<unsigned> &v) {
-                    std::vector<int> n(v.size());
-                    std::transform(
-                        v.begin(), v.end(), n.begin(),
-                        [m](unsigned q) { return __builtin_popcount(q & m); });
-                    return *std::max_element(n.begin(), n.end());
+                    return std::accumulate(
+                        v.begin(), v.end(), 0, [m](int acc, unsigned q) {
+                            return std::max(acc, __builtin_popcount(q & m));
+                        });
                 };
                 const int tc = largest(sl[c]), te = largest(sl[e]);
                 for (unsigned q : sl[c])
