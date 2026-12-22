@@ -46,6 +46,7 @@ import Arrangement.KUniformTheorem6
 import Arrangement.KUniformTree
 import Arrangement.KUniformSection4
 import Arrangement.KUniformSection4Gain
+import Arrangement.KUniformSection4Merge
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1898,6 +1899,41 @@ theorem loomis_whitney_arr {n K : ℕ} (hK : 1 ≤ K)
     (K : ℝ) * (S.card : ℝ) ^ (((K : ℝ) - 1) / (K : ℝ)) ≤
       (sum_unique_roots S : ℝ) :=
   Arrangement.loomis_whitney_arr hK S hS
+
+/-- **Ordinary-deficit compression.**  `Δ(π_q(S)) ≤ Δ(S)`. -/
+theorem delta_projectionPool_le {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
+    Arrangement.deltaDef (projectionPool S) ≤ Arrangement.deltaDef S :=
+  Arrangement.delta_projectionPool_le S hS
+
+/-- **Lemma 2 (true-deficit merging).** -/
+theorem trueMergeLast {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
+    ∃ (U' D' : Finset (Fin n)) (w' : Fin n → ℕ),
+      Disjoint U' D' ∧ U' ∪ D' = activeSlices S ∧
+      (∀ x ∈ U', 1 ≤ w' x) ∧
+      (∀ x ∈ U', w' x ≤ (projectionPool S).card) ∧
+      (∑ x ∈ U', w' x = S.card) ∧
+      (∀ x ∈ U', (sliceAt S x).card ≤ w' x) ∧
+      (∀ x ∈ U', ∀ y ∈ U', x ≠ y →
+        (projectionPool S).card < w' x + w' y) ∧
+      D' ⊆ activeSlices S ∧
+      (∑ x ∈ D', sigma K (sliceAt S x).card) ≤ K * Arrangement.deltaLast S ∧
+      Arrangement.sigmaExcess K (projectionPool S).card S.card w' U' + D'.card ≤
+        Arrangement.deltaLast S ∧
+      Arrangement.sigmaExcess K (projectionPool S).card S.card w' U' ≤
+        Arrangement.deltaLast S - D'.card ∧
+      ((activeSlices S).card - D'.card) * (projectionPool S).card <
+        2 * S.card :=
+  Arrangement.trueMergeLast hK S hS
+
+/-- **Lemma 8 (true-deficit slice count).** -/
+theorem slices_card_le_true {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card) :
+    ((activeSlices S).card : ℝ) ≤
+      3 + 8 * (S.card : ℝ) ^ (1 / ((K + 1 : ℕ) : ℝ)) +
+        8 * (Arrangement.deltaLast S : ℝ) :=
+  Arrangement.slices_card_le_true hK S hS
 
 /-- **`K = 2` base of Corollary 3(b).**  `μ*(2,R) ≤ 21300 R`. -/
 theorem slopeThreshold_two_le_21300 {R : ℕ} (hR : 1 ≤ R) :
