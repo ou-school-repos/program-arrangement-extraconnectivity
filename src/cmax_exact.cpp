@@ -19,9 +19,12 @@
 //        dimension K: the largest y_P(x) for each value of X(P))
 //        cmax_exact dist K R LAYERS   (deficit counts by distance from the
 //        maximum-defect sets)
+//        cmax_exact near K R DMAX     (all sets of deficit 1 and 2, and their
+//        distance in moves to a maximum-defect set, up to DMAX)
 //        cmax_exact brute N K R      (all R-subsets of A(N,K); checks the
 //        table)
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -561,6 +564,419 @@ static void brute(int N, int K, int R) {
            best, F[K][R], cmin, cmax);
 }
 
+// All R-sets of dimension K with deficit F_K(R) - D at most 2, up to symmetry,
+// indexed by deficit. Slice by the last coordinate: slices T_i, pool Q = union
+// of the T_i, D(S) = (R - |Q|) + sum D(T_i). With P a largest slice, every
+// unit of |Q| - |P| costs one unit of deficit, so Q is P plus e <= 2 words, and
+// the deficit is s0 + sum deficit(T_i) with s0 = F_K(R) - (R - |Q|) -
+// sum F_{K-1}(|T_i|) >= 0.
+using Low = std::array<vector<Set>, 3>;
+static const Low &lowSets(int K, int R) {
+    static std::map<std::pair<int, int>, Low> memo;
+    auto it = memo.find({K, R});
+    if (it != memo.end())
+        return it->second;
+    Low res;
+    if (K == 1) { // every R-set of dimension 1 is the same, deficit 0
+        Set S;
+        for (int i = 0; i < R; i++)
+            S.push_back(i);
+        res[0].push_back(S);
+        return memo[{K, R}] = res;
+    }
+    std::set<std::string> seenFinal;
+    const int k = K - 1;
+    for (int a1 = R; a1 >= 1; a1--)
+        for (int e = 0; e <= 2 && a1 + e <= R; e++) {
+            const int q = a1 + e;
+            // base: F_K(R) - (R - q) - F(a1) - sum_{rest} F(t) = s0 >= 0
+            const long base = F[K][R] - (R - q) - F[k][a1];
+            // partitions of R - a1 into parts <= a1 with sum F >= base - 2
+            vector<vector<int>> parts;
+            vector<int> cur;
+            std::function<void(int, int, long)> gen = [&](int left, int cap,
+                                                          long got) {
+                long best = got; // upper bound on what remains
+                {
+                    int l = left;
+                    while (l > 0) {
+                        const int t = std::min(cap, l);
+                        best += F[k][t];
+                        l -= t;
+                    }
+                }
+                if (best < base - 2)
+                    return;
+                if (left == 0) {
+                    if (got <= base)
+                        parts.push_back(cur);
+                    return;
+                }
+                for (int t = std::min(cap, left); t >= 1; t--) {
+                    cur.push_back(t);
+                    gen(left - t, t, got + F[k][t]);
+                    cur.pop_back();
+                }
+            };
+            gen(R - a1, a1, 0);
+            if (parts.empty())
+                continue;
+            for (int d1 = 0; d1 <= 2; d1++)
+                for (const Set &P : lowSets(k, a1)[d1]) {
+                    // pools: P plus e words outside P
+                    vector<Set> pools;
+                    {
+                        std::set<std::string> ps;
+                        vector<Set> layer = {P};
+                        for (int j = 0; j < e; j++) {
+                            vector<Set> nx;
+                            for (const Set &B : layer) {
+                                const int u = symCount(B, k);
+                                std::set<Pt> in(B.begin(), B.end());
+                                std::function<void(int, Pt)> rec = [&](int p,
+                                                                       Pt v) {
+                                    if (p == k) {
+                                        if (in.count(v))
+                                            return;
+                                        Set N(B);
+                                        N.push_back(v);
+                                        // P stays first: key on the
+                                        // sorted extra words only
+                                        Set ex(N.begin() + a1, N.end());
+                                        std::sort(ex.begin(), ex.end());
+                                        if (ps
+                                                .insert(std::string(
+                                                    reinterpret_cast<
+                                                        const char *>(
+                                                        ex.data()),
+                                                    ex.size() * sizeof(Pt)))
+                                                .second)
+                                            nx.push_back(N);
+                                        return;
+                                    }
+                                    for (int s2 = 0; s2 < u + p + 1; s2++) {
+                                        bool dup = false;
+                                        for (int r = 0; r < p; r++)
+                                            dup |= sym(v, r) == s2;
+                                        if (!dup)
+                                            rec(p + 1, put(v, p, s2));
+                                    }
+                                };
+                                rec(0, 0);
+                            }
+                            layer.swap(nx);
+                        }
+                        pools = layer;
+                    }
+                    for (const Set &Q : pools) {
+                        // subsets of Q by size, with their deficit <= 2
+                        std::map<int, vector<std::pair<Set, int>>> subs;
+                        auto subsets =
+                            [&](int t) -> const vector<std::pair<Set, int>> & {
+                            auto f = subs.find(t);
+                            if (f != subs.end())
+                                return f->second;
+                            auto &out = subs[t];
+                            vector<int> pick(q, 0);
+                            std::fill(pick.end() - t, pick.end(), 1);
+                            do {
+                                Set T;
+                                for (int i = 0; i < q; i++)
+                                    if (pick[i])
+                                        T.push_back(Q[i]);
+                                const long d = F[k][t] - defectOf(T, k);
+                                if (d <= 2)
+                                    out.push_back({T, (int)d});
+                            } while (std::next_permutation(pick.begin(),
+                                                           pick.end()));
+                            return out;
+                        };
+                        // P is the first slice; the extra words of Q must be
+                        // covered by the other slices
+                        const Set extra(Q.begin() + a1, Q.end());
+                        for (const auto &part : parts) {
+                            const long sumF = std::accumulate(
+                                part.begin(), part.end(), 0L,
+                                [k](long acc, int t) { return acc + F[k][t]; });
+                            const int s0 = (int)(base - sumF);
+                            if (s0 + d1 > 2)
+                                continue;
+                            struct St {
+                                Set S;
+                                vector<int> last;
+                                int def = 0;
+                            };
+                            vector<St> layer;
+                            {
+                                bool inP[256] = {false};
+                                for (Pt v : P)
+                                    for (int p = 0; p < k; p++)
+                                        inP[sym(v, p)] = true;
+                                const int u = symCount(Q, k);
+                                for (int sP = 0; sP <= u; sP++) {
+                                    if (inP[sP])
+                                        continue;
+                                    St st;
+                                    for (Pt v : P)
+                                        st.S.push_back(put(v, k, sP));
+                                    st.last = {sP};
+                                    st.def = s0 + d1;
+                                    layer.push_back(st);
+                                }
+                            }
+                            for (int t : part) {
+                                vector<St> next;
+                                std::set<std::string> seen;
+                                for (const St &st : layer) {
+                                    // fresh: beyond the symbols of S and Q
+                                    const int u = std::max(symCount(st.S, K),
+                                                           symCount(Q, k));
+                                    for (const auto &[T, dT] : subsets(t)) {
+                                        if (st.def + dT > 2)
+                                            continue;
+                                        bool inT[256] = {false};
+                                        for (Pt v : T)
+                                            for (int p = 0; p < k; p++)
+                                                inT[sym(v, p)] = true;
+                                        for (int sl = 0; sl <= u; sl++) {
+                                            if (inT[sl] ||
+                                                std::count(st.last.begin(),
+                                                           st.last.end(), sl))
+                                                continue;
+                                            St n = st;
+                                            for (Pt v : T)
+                                                n.S.push_back(put(v, k, sl));
+                                            n.last.push_back(sl);
+                                            n.def += dT;
+                                            // the extra words of Q are not
+                                            // in n.S yet, so canon would
+                                            // merge states that differ on
+                                            // them: add them, marked by an
+                                            // unused last symbol
+                                            Set m(n.S);
+                                            std::transform(
+                                                extra.begin(), extra.end(),
+                                                std::back_inserter(m),
+                                                [k](Pt w) {
+                                                    return put(w, k, 250);
+                                                });
+                                            std::string key = canon(m, K, true);
+                                            key += char(n.def);
+                                            if (seen.insert(key).second)
+                                                next.push_back(std::move(n));
+                                            if (next.size() > STATE_CAP) {
+                                                fprintf(stderr,
+                                                        "state cap K=%d R=%d\n",
+                                                        K, R);
+                                                exit(2);
+                                            }
+                                        }
+                                    }
+                                }
+                                layer.swap(next);
+                            }
+                            for (const St &st : layer) {
+                                // pool must be exactly Q: every extra word used
+                                bool ok = true;
+                                for (Pt w : extra) {
+                                    bool hit = false;
+                                    for (Pt v : st.S)
+                                        hit |= put(v, k, 0) == put(w, k, 0);
+                                    ok &= hit;
+                                }
+                                if (!ok)
+                                    continue;
+                                const long d = F[K][R] - defectOf(st.S, K);
+                                if (d != st.def) {
+                                    fprintf(stderr,
+                                            "deficit mismatch K=%d "
+                                            "R=%d\n",
+                                            K, R);
+                                    exit(3);
+                                }
+                                if (seenFinal.insert(canon(st.S, K, false))
+                                        .second)
+                                    res[d].push_back(st.S);
+                            }
+                        }
+                    }
+                }
+        }
+    return memo[{K, R}] = res;
+}
+
+// For every set of deficit 1 and 2: the fewest moves (drop a point, add a
+// word) to a maximum-defect set, searched up to DMAX moves.
+static bool extendsToMax(const Set &U, int K, int R, int need) {
+    if (need == 0)
+        return defectOf(U, K) == F[K][R];
+    if (defectOf(U, K) + (long)K * need < F[K][R])
+        return false;
+    const int u = symCount(U, K);
+    std::set<Pt> in(U.begin(), U.end());
+    bool found = false;
+    std::function<void(int, Pt)> rec = [&](int p, Pt v) {
+        if (found)
+            return;
+        if (p == K) {
+            if (in.count(v))
+                return;
+            Set N(U);
+            N.push_back(v);
+            found = extendsToMax(N, K, R, need - 1);
+            return;
+        }
+        for (int s2 = 0; s2 < u + p + 1; s2++) {
+            bool dup = false;
+            for (int r = 0; r < p; r++)
+                dup |= sym(v, r) == s2;
+            if (!dup)
+                rec(p + 1, put(v, p, s2));
+        }
+    };
+    rec(0, 0);
+    return found;
+}
+
+static int distToMax(const Set &S, int K, int R, int dmax) {
+    const int n = (int)S.size();
+    for (int d = 1; d <= dmax; d++) {
+        vector<int> pick(n, 0);
+        std::fill(pick.end() - d, pick.end(), 1);
+        do {
+            Set U;
+            for (int i = 0; i < n; i++)
+                if (!pick[i])
+                    U.push_back(S[i]);
+            if (extendsToMax(U, K, R, d))
+                return d;
+        } while (std::next_permutation(pick.begin(), pick.end()));
+    }
+    return dmax + 1;
+}
+
+// Check of lowSets and distToMax against a 2-move breadth-first search: every
+// deficit <= 2 set the search meets must be generated, at the same distance.
+static void nearCheck(int K, int R) {
+    std::map<std::string, int> layerOf;
+    std::set<std::string> lowKeys;
+    std::map<std::string, Set> lowSet;
+    vector<Set> cur;
+    const vector<Set> &sets = maxSets(K, R);
+    std::copy_if(sets.begin(), sets.end(), std::back_inserter(cur),
+                 [&layerOf, K](const Set &S) {
+                     return layerOf.emplace(canon(S, K, false), 0).second;
+                 });
+    for (int t = 1; t <= 2; t++) {
+        vector<Set> nxt;
+        for (const Set &S : cur) {
+            const int u = symCount(S, K);
+            for (size_t i = 0; i < S.size(); i++) {
+                Set B(S);
+                B.erase(B.begin() + (long)i);
+                std::set<Pt> in(B.begin(), B.end());
+                std::function<void(int, Pt)> rec = [&](int p, Pt v) {
+                    if (p == K) {
+                        if (in.count(v))
+                            return;
+                        Set N(B);
+                        N.push_back(v);
+                        const std::string key = canon(N, K, false);
+                        if (layerOf.emplace(key, t).second) {
+                            if (F[K][R] - defectOf(N, K) <= 2) {
+                                lowKeys.insert(key);
+                                lowSet[key] = N;
+                            }
+                            nxt.push_back(N);
+                        }
+                        return;
+                    }
+                    for (int s2 = 0; s2 < u + p + 1; s2++) {
+                        bool dup = false;
+                        for (int q = 0; q < p; q++)
+                            dup |= sym(v, q) == s2;
+                        if (!dup)
+                            rec(p + 1, put(v, p, s2));
+                    }
+                };
+                rec(0, 0);
+            }
+        }
+        cur.swap(nxt);
+    }
+    const Low &L = lowSets(K, R);
+    std::map<std::string, int> gen;
+    long bad = 0;
+    for (int d = 0; d <= 2; d++)
+        for (const Set &S : L[d]) {
+            const std::string key = canon(S, K, false);
+            gen[key] = d;
+            auto f = layerOf.find(key);
+            const int dist = distToMax(S, K, R, 2);
+            const int bfs = f == layerOf.end() ? 3 : f->second;
+            if (d > 0 && dist != bfs) {
+                ++bad;
+                printf("distance differs: deficit %d, distToMax %d, bfs %d\n",
+                       d, dist, bfs);
+            }
+        }
+    long missing = 0;
+    missing =
+        std::count_if(lowKeys.begin(), lowKeys.end(),
+                      [&](const std::string &key) { return !gen.count(key); });
+    for (const auto &key : lowKeys)
+        if (!gen.count(key)) {
+            printf("not generated (deficit %ld):",
+                   F[K][R] - defectOf(lowSet[key], K));
+            for (Pt v : lowSet[key]) {
+                printf(" ");
+                for (int p = 0; p < K; p++)
+                    printf("%d%s", sym(v, p), p + 1 < K ? "." : "");
+            }
+            printf("\n");
+        }
+    printf("K=%d R=%d searched %zu sets, %zu of deficit <= 2; generated %zu; "
+           "not generated: %ld; distance mismatches: %ld\n",
+           K, R, layerOf.size(), lowKeys.size(), gen.size(), missing, bad);
+}
+
+static void nearMode(int K, int R, int dmax) {
+    const Low &L = lowSets(K, R);
+    const long cmax = std::accumulate(
+        L[0].begin(), L[0].end(), -1L, [K](long acc, const Set &S) {
+            return std::max(acc, collisions(S, K));
+        });
+    printf("K=%d R=%d sets by deficit: 0:%zu 1:%zu 2:%zu (maxSets %zu), "
+           "C_max=%ld\n",
+           K, R, L[0].size(), L[1].size(), L[2].size(), maxSets(K, R).size(),
+           cmax);
+    for (int d = 1; d <= 2; d++) {
+        std::map<int, long> hist;
+        long shown = 0;
+        std::map<int, long> topX; // largest X at each distance
+        for (const Set &S : L[d]) {
+            const int m = distToMax(S, K, R, dmax);
+            hist[m]++;
+            topX[m] = std::max(topX.count(m) ? topX[m] : -1, collisions(S, K));
+            if (d == 1 && m > dmax && shown++ < 5) { // print far examples
+                printf("  far, deficit 1, X=%ld:", collisions(S, K));
+                for (Pt v : S) {
+                    printf(" ");
+                    for (int p = 0; p < K; p++)
+                        printf("%d%s", sym(v, p), p + 1 < K ? "." : "");
+                }
+                printf("\n");
+            }
+        }
+        printf("  deficit %d: moves:count(max X)", d);
+        for (const auto &e : hist)
+            printf(" %d%s:%ld(%ld)", std::min(e.first, dmax),
+                   e.first > dmax ? "+" : "", e.second, topX[e.first]);
+        printf("\n");
+    }
+    fflush(stdout);
+}
+
 // Distance to maximum defect: breadth-first search over R-sets from the
 // maximum-defect ones, one move = drop a point and add a word whose symbols
 // are used ones or one fresh symbol. Layer t holds the sets (up to symmetry)
@@ -605,7 +1021,7 @@ static void distMode(int K, int R, int layers) {
                             nxt.push_back(N);
                         return;
                     }
-                    for (int s2 = 0; s2 <= u; s2++) {
+                    for (int s2 = 0; s2 < u + p + 1; s2++) {
                         bool dup = false;
                         for (int q = 0; q < p; q++)
                             dup |= sym(v, q) == s2;
@@ -654,14 +1070,18 @@ int main(int argc, char **argv) {
         boundMode(atoi(argv[2]), atoi(argv[3]), atof(argv[4]));
     } else if (argc == 4 && !strcmp(argv[1], "trade")) {
         trade(atoi(argv[2]), atoi(argv[3]));
+    } else if (argc == 4 && !strcmp(argv[1], "nearcheck")) {
+        nearCheck(atoi(argv[2]), atoi(argv[3]));
+    } else if (argc == 5 && !strcmp(argv[1], "near")) {
+        nearMode(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     } else if (argc == 5 && !strcmp(argv[1], "dist")) {
         distMode(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     } else if (argc == 5 && !strcmp(argv[1], "brute")) {
         brute(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     } else {
-        fprintf(stderr,
-                "usage: table K RMIN RMAX | joint K RMIN RMAX | bound "
-                "K R LIMIT | trade K A | dist K R LAYERS | brute N K R\n");
+        fprintf(stderr, "usage: table K RMIN RMAX | joint K RMIN RMAX | bound "
+                        "K R LIMIT | trade K A | dist K R LAYERS | near K R "
+                        "DMAX | brute N K R\n");
         return 1;
     }
 }
