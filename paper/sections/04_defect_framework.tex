@@ -670,7 +670,7 @@ checked by \texttt{ProofAudit}.
   For fixed $K$ the two-sided linear bound is now proved in Lean.  Every pair
   of coordinates satisfies $I_{pq}(W)\le 4|W|+\Delta^2$, with
   $\Delta=U(W)-\sigma_K(|W|)$, whence
-  $\mu^*(K,R)\le\lceil K(K-1)(4R+\operatorname{cube}(K,R))/2\rceil$
+  $\mu^*(K,R)\le\left\lceil\frac{K(K-1)(4R+KR-\sigma_K(R))}{2}\right\rceil$
   (\texttt{slope\_linear\_upper\_bound}).  Conversely, for $K\ge2$ and
   $R>(K2^K)^K$, the cube-order projection bound gives
   $R\le 2K\mu^*(K,R)$ (\texttt{slope\_linear\_lower\_bound}).  Thus
@@ -678,11 +678,11 @@ checked by \texttt{ProofAudit}.
   defect the top collision count is linear,
   $C_{\max}(K,R)\le 2(K^2-K)R$ (\texttt{collisionMax\_top\_le\_linear}), and
   the exact boundary profile holds at linear slack
-  $n\ge\max(KR,\,K-1+\lceil K(K-1)(4R+\operatorname{cube}(K,R))/2\rceil)$
+  $n\ge\max\!\left(KR,\,K-1+\left\lceil\frac{K(K-1)(4R+KR-\sigma_K(R))}{2}\right\rceil\right)$
   (\texttt{exact\_profile\_linear\_slack}).  The unified two-regime target
   \[
     \mu_{\mathrm{diag}}(K,R)
-      =\left\lceil\frac{R^2-R-C_{\max}(K,R)}{\operatorname{cube}(K,R)}
+      =\left\lceil\frac{R^2-R-C_{\max}(K,R)}{KR-\sigma_K(R)}
       \right\rceil
       =\Theta\!\left(\frac{R}{\min(K,\log_2R)}\right)
   \]

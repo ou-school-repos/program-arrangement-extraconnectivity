@@ -119,11 +119,12 @@ Then, for every \(n\ge2\):
 \item for \(g+1\le G(n)\),
   \[
     \kappa_g(A(n,2))
-      =\left(\min\{\operatorname{rectBoundary}(n,s^*(g+1)),
-                    \operatorname{rectBoundary}(n,n)\}\right)_{\mathbb N},
+      =\min\bigl\{(n-1)s^*(g+1)-2G(s^*(g+1)),
+                    (n-1)n-2G(n)\bigr\},
   \]
   while for \(g\ge G(n)\) no \(g\)-extra cut exists and
-  \(\kappa_g(A(n,2))=\top\).
+  \(\kappa_g(A(n,2))=+\infty\) (with the usual convention that the
+  minimum over an empty family is $+\infty$).
 \end{itemize}
 These statements are formalized as
 \texttt{boundary\_\allowbreak profile\_\allowbreak two\_\allowbreak small},
