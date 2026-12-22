@@ -8,9 +8,11 @@
 // Also computed: the recursion with a line count for the boundary ("sharp"),
 //   H_K(R) = max over tight partitions (a_i) of R with maximum a of
 //            sum_i min(H_{K-1}(a_i) + a - a_i, L(a, a_i)),
-//   L(a, x) = max of sum_c d_c |pi_c(Q)| - (K-1) x over the sets Q of the family
-// with |Q| = x, d the sides of the smallest closed box with >= a points. This is
-// NOT a proved upper bound: L uses only the family, and P need not fit in d.
+//   L(a, x) = max of sum_c d_c |pi_c(Q)| - (K-1) x over the sets Q of the
+//   family with |Q| = x that fit into d, where d are the sides of the
+//   smallest closed box with >= a points.
+// This is NOT a proved upper bound: L uses only the family, P need not fit in
+// d, and each slice is maximized separately although all lie in the same P.
 //
 // Usage: cmax_family KMAX RMAX          summary per K above the ternary range
 //        cmax_family KMAX RMAX K        also prints R tau family sharp
@@ -18,7 +20,6 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
-#include <iterator>
 #include <iterator>
 #include <set>
 #include <utility>
@@ -65,23 +66,25 @@ static void sharp(int K, int N) {
             y /= d.back();
         }
         std::sort(d.begin(), d.end());
-        if (d != last) { // sides and projections both sorted: best assignment
+        if (d != last) { // best assignment of coordinates with Q inside d
             last = d;
             std::fill(L.begin(), L.end(), 1 << 28); // no restriction if unknown
             for (int x = 1; x <= std::min(N, I); ++x) {
                 int top = NEG;
-                for (const Vec &v : V[k][x]) {
-                    std::vector<int> p;
-                    std::transform(v.begin(), v.end(),
-                                   std::back_inserter(p),
-                                   [](const std::pair<int, int> &e) {
-                                       return e.second;
-                                   });
-                    std::sort(p.begin(), p.end());
-                    int z = -k * x;
-                    for (int c = 0; c < k; ++c)
-                        z += d[c] * p[c];
-                    top = std::max(top, z);
+                for (const Vec &v0 : V[k][x]) {
+                    Vec v(v0); // sorted by hull side
+                    if (v.back().first > d.back())
+                        continue;
+                    do {
+                        int z = -k * x;
+                        bool fits = true;
+                        for (int c = 0; c < k && fits; ++c) {
+                            fits = v[c].first <= d[c];
+                            z += d[c] * v[c].second;
+                        }
+                        if (fits)
+                            top = std::max(top, z);
+                    } while (std::next_permutation(v.begin(), v.end()));
                 }
                 if (top > NEG)
                     L[x] = top;
@@ -94,9 +97,9 @@ static void sharp(int K, int N) {
         for (int r = 1; r <= N; ++r)
             for (int x = 1; x <= std::min(a, r); ++x) {
                 const int c = m[r - x] + sg[k][x];
-                const int v = h[r - x] + (x == a ? H[k][x]
-                                                 : std::min(H[k][x] + a - x,
-                                                            L[x]));
+                const int v =
+                    h[r - x] +
+                    (x == a ? H[k][x] : std::min(H[k][x] + a - x, L[x]));
                 if (c < m[r] || (c == m[r] && v > h[r])) {
                     m[r] = c;
                     h[r] = v;
@@ -174,8 +177,8 @@ int main(int argc, char **argv) {
                                     continue;
                                 Vec w;
                                 for (int c = 0; c < k - 1; ++c)
-                                    w.push_back({e[c],
-                                                 prod / e[c] + v[c].second});
+                                    w.push_back(
+                                        {e[c], prod / e[c] + v[c].second});
                                 w.push_back({d[q] + 1, F});
                                 std::sort(w.begin(), w.end());
                                 V[k][R].insert(w);
@@ -218,8 +221,8 @@ int main(int argc, char **argv) {
                 }
         // exact values from cmax_exact where the base is [t] x (non-box); for
         // example R = 20 is [2] x ([3]^2 minus a corner) plus a [2]^2 slice
-        const int seed[][3] = {{3, 20, 6},  {3, 51, 11}, {3, 53, 11},
-                               {3, 54, 9},  {4, 40, 12}, {4, 41, 13}};
+        const int seed[][3] = {{3, 20, 6}, {3, 51, 11}, {3, 53, 11},
+                               {3, 54, 9}, {4, 40, 12}, {4, 41, 13}};
         for (const int *e : seed)
             if (e[0] == k && e[1] <= N)
                 best[k][e[1]] = std::max(best[k][e[1]], e[2]);

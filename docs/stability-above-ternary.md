@@ -115,31 +115,39 @@ one is (Corollary 31).
   [t] x Q, all with Delta = 0. Six exact values from `cmax_exact` are put in by
   hand, because there the base is [t] x (a non-box). Example R = 20: [2] x
   ([3]^2 minus a corner) plus a [2]^2 slice. fam is a lower bound for C_max.
-- sharp: the recursion with boundary term min(P - a, line count). The line count
-  is maximized over the family only, with the sides of the smallest closed box
+- sharp: the recursion with boundary term min(P - a, line count). The line count is
+  maximized over the family only, over sets that fit in the smallest closed box
   of size >= P. So this is **not** a proved upper bound.
 
-Against the exact C_max (all R from 1):
+Against the exact C_max (all R from 1; the six seeds do not enter sharp):
 
-| K   | R up to | max tau - C_max | max sharp - C_max | sharp = C_max |
-| --- | ------- | --------------- | ----------------- | ------------- |
-| 3   | 60      | 9               | 0                 | 60 of 60      |
-| 4   | 58      | 20              | 2                 | 52 of 58      |
-| 5   | 51      | 18              | 1                 | 49 of 51      |
+| K | R up to | max tau - C_max | max sharp - C_max | sharp = C_max |
+| - | - | - | - | - |
+| 3 | 60 | 9 | 0 | 60 of 60 |
+| 4 | 58 | 20 | 2 | 54 of 58 |
+| 5 | 51 | 18 | 0 | 51 of 51 |
 
-sharp is never below C_max there. For larger R only fam is available. Above the
-ternary range, max (sharp - fam) K / R is 0.03, 0.14, 0.23, 0.28, 0.34 for K =
-3..7 (R <= 700 for K <= 6, R <= 500 for K = 7). It grows with K, and max
-(sharp - fam) / R stays near 0.05. So the data do not show an O(R / K) gap. They
-cannot tell whether sharp is too large or fam too small.
+sharp is never below C_max there. The misses are K = 4, R = 39, 56, 57 (by 1) and
+58 (by 2).
+
+**Why sharp overshoots at R = 58.** Its best partition is (20, 20, 18). It gives the
+20-point slices their maximum X = 6 and also lets an optimal 18-point slice lie in
+the same P. The two choices are made separately, although all slices lie in one
+P. Exact C_max is 12, sharp is 14.
+
+**The error doubles.** If the partition (R, R) is tight, sharp at (K+1, 2R) is at
+least twice sharp at (K, R). From R = 58 this gives 14, 28, 56 at K = 4, 5, 6, while
+doubling the exact set gives only 12, 24, 48. If C_max also just doubles there,
+sharp - C_max is a constant fraction of R, and no bound C R / K for it can hold.
+Above the ternary range max (sharp - fam) K / R is 0.03, 0.14, 0.21, 0.28 for K =
+3..6 (R <= 600), which is consistent with that.
 
 ## 5. What is left
 
-1. **A proved sharp recursion at Delta = 0.** Bound h_c and the projections
-   |pi_c(Q)| for Q in P with Delta(P) = Delta(Q) = 0, so that the line count
-   becomes a function of the sizes. Then prove a tight-partition inequality like
-   Proposition `prop:u-tight` for it.
-2. **Matching sets.** Bases [t] x A with a slice Q in A, A not a box. This is
-   what the seeds above stand for.
-3. **Deficits 1 <= Delta < K log2 K.** The recursion with the line count, where
+1. **A recursion that keeps P.** Bound the slices jointly, given one common P,
+   instead of maximizing each alone. The case (20, 20, 18) is the test: the bound
+   must give 12.
+2. **A proof that the line count depends only on sizes** when Delta(P) = Delta(Q) =
+   0, and then a tight-partition inequality like Proposition `prop:u-tight`.
+3. **Deficits 1 <= Delta < K log2 K** for R > 3 \* 2^(K-1) + 2^(K/2) / K. There
    Lemma 28 controls slices whose shape is not known.
