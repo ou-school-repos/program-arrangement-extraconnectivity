@@ -208,13 +208,22 @@ lean_lib «Proofs» where
     `Arrangement.Claims,
   ]
 
-/-! Finite A(10,5) profile-cascade experiments stay out of the default
-`Proofs` target. Build this lane explicitly with `lake build Experimental`. -/
+/-! Structural A(10,5) lemmas only. This target deliberately excludes profile
+tables proved by evaluating large `Bool` expressions. -/
 lean_lib Experimental where
   srcDir := "."
   roots := #[
-    `Experimental.A105WindowBootstrap,
+    `Experimental.A105PairPoolBridge,
+  ]
+
+/-! Finite profile-certificate experiments are a separate, opt-in target.
+Build them only when working on those certificates with
+`lake build ExperimentalFinite`. -/
+lean_lib ExperimentalFinite where
+  srcDir := "."
+  roots := #[
     `Experimental.A105SliceClosureResearch,
+    `Experimental.A105WindowBootstrap,
     `Experimental.A83ProfileResearch,
     `Experimental.A105ProfileClosureResearch,
     `Experimental.A105ResidualBridgeResearch,
@@ -227,7 +236,7 @@ lean_lib Experimental where
   ]
 
 /-! Remaining research modules. Build with `lake build Research`; several
-roots also depend on the isolated `Experimental` finite-profile lane. -/
+roots also depend on the opt-in `ExperimentalFinite` profile lane. -/
 lean_lib «Research» where
   srcDir := "."
   roots := #[
