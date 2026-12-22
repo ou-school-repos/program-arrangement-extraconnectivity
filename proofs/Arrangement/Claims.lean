@@ -43,6 +43,7 @@ import Arrangement.AllKRigidBound
 import Arrangement.KUniformDeficit
 import Arrangement.KUniformSlope
 import Arrangement.KUniformTheorem6
+import Arrangement.KUniformTree
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1847,6 +1848,25 @@ theorem five_mul_cross_collisions_le_star {n K : ℕ}
       185 * (S.card * Nat.clog 2 S.card) +
         60 * (Arrangement.starDefect S) ^ 2 :=
   Arrangement.five_mul_cross_collisions_le_star S
+
+/-- **Theorem 2 (log-free bound on the ternary band).** For `|S| ≤ 3 · 2^(K−1)`
+and ordinary deficit `Δ ≥ 1`, `X(S) ≤ |S|(24 log₂ Δ + 42) + 12 Δ²`. -/
+theorem theorem2_logfree {n K : ℕ} (hK : 1 ≤ K)
+    (S : Finset (ArrVertex n K))
+    (hband : S.card ≤ 3 * 2 ^ (K - 1))
+    (hDelta : 1 ≤ sum_unique_roots S - sigma K S.card) :
+    (cross_collisions S : ℝ) ≤
+      (S.card : ℝ) * (24 * Real.logb 2
+        ((sum_unique_roots S - sigma K S.card : ℕ) : ℝ) + 42) +
+      12 * (((sum_unique_roots S - sigma K S.card : ℕ) : ℝ)) ^ 2 :=
+  Arrangement.theorem2_logfree hK S hband hDelta
+
+/-- **Corollary 3(a).** On the ternary band `R ≤ 3 · 2^(K−1)`,
+`μ*(K,R) ≤ 54 R`. -/
+theorem slopeThreshold_le_fifty_four {K R : ℕ} (hK : 1 ≤ K) (hR : 1 ≤ R)
+    (hband : R ≤ 3 * 2 ^ (K - 1)) :
+    slopeThreshold K R ≤ 54 * R :=
+  Arrangement.slopeThreshold_le_fifty_four hK hR hband
 
 /-! ### Collisions at maximum defect -/
 
