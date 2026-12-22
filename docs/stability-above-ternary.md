@@ -92,18 +92,18 @@ failures. With both constants 1 the ratio is at most 1.0.
 P. Equality for a slice Q attached to a box with sides h_c.
 
 **Proposition 30 (just above the ternary range;** paper `prop:u-justabove`**).**
-Let R = 3 \* 2^(K-1) + x, 1 <= x <= 2^(K-1). Then Delta\* = Delta + x exactly, so
-Theorem `thm:smalldef` gives X <= (K-3) x - 2 E(x) + 74000 (K+1)(K+1+Delta+x)
+Let R = 3 \* 2^(K-1) + x, 1 <= x <= 2^(K-1). Then Delta\* = Delta + x exactly,
+so Theorem `thm:smalldef` gives X <= (K-3) x - 2 E(x) + 74000 (K+1)(K+1+Delta+x)
 (Delta+x). For x <= 2^(K/2) / K and Delta >= 1 this gives X <= 430000 R Delta /
 K. **The window is closed for these R**, and mu\* has order R / K there.
 
 **Corollary 31 (tau is not attained;** paper `prop:u-notsharp`**).** At x = 1,
 tau_K(R) = 3 \* 2^(K-2) - 1, but C_max(K, R) = O(K^2).
 
-**The old step 3 fails in the ternary range.** It asked for F_g(K, R, 0) <= C_max +
-C R / K. For R = 2^K + x with x about 2^K / K, C_max = O(R log K / K), while any
-g >= K - 1 gives F_g >= 2^(K-1) - x. A degree bound charges each point of a
-slice the full degree. The true boundary is smaller by the edges inside the
+**The old step 3 fails in the ternary range.** It asked for F_g(K, R, 0) <=
+C_max + C R / K. For R = 2^K + x with x about 2^K / K, C_max = O(R log K / K),
+while any g >= K - 1 gives F_g >= 2^(K-1) - x. A degree bound charges each point
+of a slice the full degree. The true boundary is smaller by the edges inside the
 slice. Above the ternary range the capped form is not refuted; only the uncapped
 one is (Corollary 31).
 
@@ -115,39 +115,81 @@ one is (Corollary 31).
   [t] x Q, all with Delta = 0. Six exact values from `cmax_exact` are put in by
   hand, because there the base is [t] x (a non-box). Example R = 20: [2] x
   ([3]^2 minus a corner) plus a [2]^2 slice. fam is a lower bound for C_max.
-- sharp: the recursion with boundary term min(P - a, line count). The line count is
-  maximized over the family only, over sets that fit in the smallest closed box
-  of size >= P. So this is **not** a proved upper bound.
+- sharp: the recursion with boundary term min(P - a, line count). The line count
+  is maximized over the family only, over sets that fit in the smallest closed
+  box of size >= P. So this is **not** a proved upper bound.
 
 Against the exact C_max (all R from 1; the six seeds do not enter sharp):
 
-| K | R up to | max tau - C_max | max sharp - C_max | sharp = C_max |
-| - | - | - | - | - |
-| 3 | 60 | 9 | 0 | 60 of 60 |
-| 4 | 58 | 20 | 2 | 54 of 58 |
-| 5 | 51 | 18 | 0 | 51 of 51 |
+| K   | R up to | max tau - C_max | max sharp - C_max | sharp = C_max |
+| --- | ------- | --------------- | ----------------- | ------------- |
+| 3   | 60      | 9               | 0                 | 60 of 60      |
+| 4   | 58      | 20              | 2                 | 54 of 58      |
+| 5   | 51      | 18              | 0                 | 51 of 51      |
 
-sharp is never below C_max there. The misses are K = 4, R = 39, 56, 57 (by 1) and
-58 (by 2).
+sharp is never below C_max there. The misses are K = 4, R = 39, 56, 57 (by 1)
+and 58 (by 2).
 
-**Why sharp overshoots at R = 58.** Its best partition is (20, 20, 18). It gives the
-20-point slices their maximum X = 6 and also lets an optimal 18-point slice lie in
-the same P. The two choices are made separately, although all slices lie in one
-P. Exact C_max is 12, sharp is 14.
+**Why sharp overshoots at R = 58.** Its best partition is (20, 20, 18). It gives
+the 20-point slices their maximum X = 6 and also lets an optimal 18-point slice
+lie in the same P. The two choices are made separately, although all slices lie
+in one P. Exact C_max is 12, sharp is 14.
 
-**The error doubles.** If the partition (R, R) is tight, sharp at (K+1, 2R) is at
-least twice sharp at (K, R). From R = 58 this gives 14, 28, 56 at K = 4, 5, 6, while
-doubling the exact set gives only 12, 24, 48. If C_max also just doubles there,
-sharp - C_max is a constant fraction of R, and no bound C R / K for it can hold.
-Above the ternary range max (sharp - fam) K / R is 0.03, 0.14, 0.21, 0.28 for K =
-3..6 (R <= 600), which is consistent with that.
+**The error doubles.** If the partition (R, R) is tight, sharp at (K+1, 2R) is
+at least twice sharp at (K, R). From R = 58 this gives 14, 28, 56 at K = 4, 5,
+6, while doubling the exact set gives only 12, 24, 48. If C_max also just
+doubles there, sharp - C_max is a constant fraction of R, and no bound C R / K
+for it can hold. Above the ternary range max (sharp - fam) K / R is 0.03, 0.14,
+0.21, 0.28 for K = 3..6 (R <= 600), which is consistent with that.
 
-## 5. What is left
+## 5. The joint recursion over one shared P
 
-1. **A recursion that keeps P.** Bound the slices jointly, given one common P,
-   instead of maximizing each alone. The case (20, 20, 18) is the test: the bound
-   must give 12.
-2. **A proof that the line count depends only on sizes** when Delta(P) = Delta(Q) =
-   0, and then a tight-partition inequality like Proposition `prop:u-tight`.
+**Exact formula.** Let Delta(S) = 0 and slice along the last coordinate. By the
+proof of Theorem `thm:cmax`, the projection has as many points as the largest
+slice, so the largest slice _is_ P and every other slice T_i lies inside P. With
+a fresh symbol for each slice, a word (w, s_i) outside S is reached in the last
+direction iff w is in P, and in m_i(w) other directions. Hence, exactly,
+
+```text
+X(S) = X(P) + sum_i y_P(T_i),   y_P(T) = X(T) + |boundary of T in G[P]|,
+C_max(K, R) = max over P, tight partitions with largest part |P|,
+              and maximum-defect T_i in P of X(P) + sum_i y_P(T_i).
+```
+
+With symbols that are not fresh some words are not vertices, so the right side
+is still an upper bound. `cmax_exact joint K RMIN RMAX` computes C_max this way
+and agrees with the full table for K = 3, 4 (R <= 40) and K = 5 (R <= 45).
+
+**The coupling.** `cmax_exact trade 3 20` lists, for each value of X(P), the
+best y_P(x). The only 20-point P with X(P) = 6 is two layers of [3]^2 minus a
+corner plus a [2]^2 layer. The missing corner is in every layer, so P contains
+no 3 x 3 x 2 box and **no maximum-defect 18-point subset at all**. Every P with
+X(P) <= 5 has y_P(18) = 2. At R = 58 the partition (20, 20, 18) therefore gives
+at most 5 + 5 + 2 = 12 = C_max. The size-only recursion used X(P) = 6 and an
+18-point slice at once.
+
+**An upper bound beyond the exact table.** `cmax_exact bound K R LIMIT` runs
+over all maximum-defect P with at most 64 points (in dimension K - 1). It uses
+y_P(x) exactly when C(|P|, x) <= LIMIT. Otherwise it uses the smaller of
+C_max(K-1, x) + |P| - x and the line count of Lemma `lem:u-linecount`, where
+sum_c |pi_c(T)| = sigma(x) and x / h_c <= |pi_c(T)| <= x. Larger P use sizes
+only.
+
+| K   | R   | tau | size-only recursion | joint bound | best construction |
+| --- | --- | --- | ------------------- | ----------- | ----------------- |
+| 5   | 116 | 46  | 28                  | **24**      | 24                |
+
+So **C_max(5, 116) = 24**. The size-only overshoot at R = 58 is real at R = 116,
+and only the joint form removes it. A recursion in sizes alone cannot give
+C_max + C R / K: along R = 58 \* 2^j its error doubles with R.
+
+## 6. What is left
+
+1. **A proof of the coupling.** Make "large X(P) forces P to miss large closed
+   subsets" quantitative: a bound on X(P) + y_P(x) in terms of |P| and x only,
+   of the size of C_max(K, |P| + x). The data at a = 20 suggest one.
+2. **A proof that the line count depends only on sizes** when Delta(P) =
+   Delta(Q) = 0, and then a tight-partition inequality like Proposition
+   `prop:u-tight`.
 3. **Deficits 1 <= Delta < K log2 K** for R > 3 \* 2^(K-1) + 2^(K/2) / K. There
    Lemma 28 controls slices whose shape is not known.

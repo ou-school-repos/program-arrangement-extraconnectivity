@@ -9,6 +9,14 @@
 //
 // Build: g++ -O2 -std=c++17 -o cmax_exact src/cmax_exact.cpp -lnauty
 // Usage: cmax_exact table K RMIN RMAX
+//        cmax_exact joint K RMIN RMAX   (C_max by the joint recursion over one
+//        shared projection P; checks it against the table)
+//        cmax_exact bound K R LIMIT     (an upper bound for C_max(K,R) by the
+//        joint formula; y_P(x) exact when C(|P|,x) <= LIMIT, else
+//        min(C_max(K-1,x) + |P| - x, line count of lem:u-linecount); for
+//        |P| > 58 only sizes are used)
+//        cmax_exact trade K A            (for maximum-defect P of A points in
+//        dimension K: the largest y_P(x) for each value of X(P))
 //        cmax_exact brute N K R      (all R-subsets of A(N,K); checks the
 //        table)
 #include <algorithm>
@@ -16,8 +24,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iterator>
 #include <map>
 #include <nauty/nauty.h>
+#include <numeric>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -278,6 +288,232 @@ static void row(int K, int R) {
     fflush(stdout);
 }
 
+// Joint recursion over one shared projection. Let S have maximum defect, P its
+// largest slice along the last coordinate, and let the other slices T_i lie
+// inside P (the generator above shows that they do), each with a fresh symbol.
+// A word (w, s_i) outside S is reached in the last direction iff w is in P, and
+// in m_i(w) other directions, where m_i(w) counts directions with a neighbor in
+// T_i. So, exactly,
+//   X(S) = X(P) + sum_i y_P(T_i),   y_P(T) = X(T) + |boundary of T in G[P]|,
+// and C_max(K, R) is the maximum of X(P) + sum_i max_T y_P(T) over P, over
+// tight partitions with largest part |P|, and over maximum-defect T in P of
+// each size.
+static long boundaryIn(const Set &T, const Set &P, int k) {
+    long b = 0;
+    for (Pt w : P) {
+        if (std::find(T.begin(), T.end(), w) != T.end())
+            continue;
+        bool adj = false;
+        for (Pt v : T) {
+            int diff = 0;
+            for (int p = 0; p < k && diff < 2; p++)
+                diff += sym(v, p) != sym(w, p);
+            adj |= diff == 1;
+        }
+        b += adj;
+    }
+    return b;
+}
+// y[x] = max over maximum-defect x-subsets T of P of X(T) + |bd T|; -1 if none
+static vector<long> yTable(const Set &P, int k, int xmax) {
+    const int a = (int)P.size();
+    vector<long> y(a + 1, -1);
+    y[a] = collisions(P, k);
+    for (int x = 1; x < a && x <= xmax; x++) {
+        vector<int> pick(a, 0);
+        std::fill(pick.end() - x, pick.end(), 1);
+        do {
+            Set T;
+            for (int i = 0; i < a; i++)
+                if (pick[i])
+                    T.push_back(P[i]);
+            if (defectOf(T, k) == F[k][x])
+                y[x] = std::max(y[x], collisions(T, k) + boundaryIn(T, P, k));
+        } while (std::next_permutation(pick.begin(), pick.end()));
+    }
+    return y;
+}
+static long jointMax(int K, int R) {
+    if (K == 1 || R == 1)
+        return 0;
+    long best = -1;
+    for (int a1 = R; a1 >= 1; a1--) {
+        vector<vector<int>> parts;
+        vector<int> cur;
+        partitions(K - 1, F[K][R] - (R - a1) - F[K - 1][a1], R - a1, a1, cur,
+                   parts);
+        if (parts.empty())
+            continue;
+        const int xmax = std::accumulate(
+            parts.begin(), parts.end(), 0,
+            [a1](int acc, const vector<int> &pt) {
+                return std::accumulate(
+                    pt.begin(), pt.end(), acc,
+                    [a1](int m, int x) { return std::max(m, x < a1 ? x : 0); });
+            });
+        for (const Set &P : maxSets(K - 1, a1)) {
+            const vector<long> y = yTable(P, K - 1, xmax);
+            for (const auto &pt : parts) {
+                long v = std::accumulate(
+                    pt.begin(), pt.end(), y[a1], [&y](long acc, int x) {
+                        return y[x] < 0 || acc < 0 ? -1 : acc + y[x];
+                    });
+                best = std::max(best, v);
+            }
+        }
+    }
+    return best;
+}
+static double choose(int n, int r) {
+    double c = 1;
+    for (int i = 1; i <= r; i++)
+        c = c * (n - r + i) / i;
+    return c;
+}
+// tau_k(R) of Proposition prop:u-tight
+static long tauOf(int k, long R) {
+    if (k == 1 || R <= 1)
+        return 0;
+    long s = 1;
+    auto pw = [](long b, int e) {
+        long r = 1;
+        while (e--)
+            r *= b;
+        return r;
+    };
+    while (pw(s + 1, k) <= R)
+        s++;
+    long I = pw(s, k);
+    while (I / s * (s + 1) <= R)
+        I = I / s * (s + 1);
+    const long x = R - I;
+    return x ? I / s - x + tauOf(k - 1, x) : 0;
+}
+static void boundMode(int K, int R, double limit) {
+    // exact C_max in dimension K-1 where the table reaches, else tau
+    vector<long> cm(R + 1, 0);
+    for (int x = 1; x <= R; x++) {
+        cm[x] = tauOf(K - 1, x);
+        if ((K - 1) * x <= 256 && x <= 64 && K - 1 <= 4) {
+            const vector<Set> &sets = maxSets(K - 1, x);
+            long c = std::accumulate(
+                sets.begin(), sets.end(), 0L, [K](long acc, const Set &S) {
+                    return std::max(acc, collisions(S, K - 1));
+                });
+            cm[x] = c;
+        }
+    }
+    long best = -1;
+    for (int a1 = R; a1 >= 1; a1--) {
+        vector<vector<int>> parts;
+        vector<int> cur;
+        partitions(K - 1, F[K][R] - (R - a1) - F[K - 1][a1], R - a1, a1, cur,
+                   parts);
+        if (parts.empty())
+            continue;
+        std::set<int> need;
+        for (const auto &pt : parts)
+            for (int x : pt)
+                if (x < a1)
+                    need.insert(x);
+        long bestA = -1;
+        if ((K - 1) * a1 > 256 || a1 > 64) { // too large to enumerate P
+            for (const auto &pt : parts) {
+                long v = std::accumulate(
+                    pt.begin(), pt.end(), cm[a1], [&cm, a1](long acc, int x) {
+                        return acc + (x == a1 ? cm[a1] : cm[x] + a1 - x);
+                    });
+                bestA = std::max(bestA, v);
+            }
+            printf("  a=%d: size-only bound %ld\n", a1, bestA);
+            best = std::max(best, bestA);
+            continue;
+        }
+        for (const Set &P : maxSets(K - 1, a1)) {
+            vector<long> y(a1 + 1, -1);
+            y[a1] = collisions(P, K - 1);
+            for (int x : need) {
+                if (choose(a1, x) > limit) {
+                    // Lemma lem:u-linecount: y <= sum_c h_c |pi_c(T)| - k x,
+                    // with |pi_c(T)| <= x and sum_c |pi_c(T)| = sigma(x)
+                    // (Delta(T) = 0); put the largest projections on the
+                    // largest ranges h_c of P.
+                    vector<int> h;
+                    for (int c = 0; c < K - 1; c++) {
+                        std::set<int> vals;
+                        std::transform(P.begin(), P.end(),
+                                       std::inserter(vals, vals.end()),
+                                       [c](Pt v) { return sym(v, c); });
+                        h.push_back((int)vals.size());
+                    }
+                    // and |pi_c(T)| >= x / h_c, as a line has <= h_c points
+                    std::sort(h.rbegin(), h.rend());
+                    long left = (long)(K - 1) * x - F[K - 1][x], lc = 0;
+                    vector<long> pc(h.size());
+                    for (size_t c = 0; c < h.size(); c++) {
+                        pc[c] = (x + h[c] - 1) / h[c];
+                        left -= pc[c];
+                    }
+                    for (size_t c = 0; c < h.size() && left > 0; c++) {
+                        const long add = std::min<long>(x - pc[c], left);
+                        pc[c] += add;
+                        left -= add;
+                    }
+                    for (size_t c = 0; c < h.size(); c++)
+                        lc += h[c] * pc[c];
+                    if (left < 0) // the lower limits alone exceed sigma(x)
+                        lc = -1;
+                    y[x] = lc < 0 ? -1
+                                  : std::min(cm[x] + a1 - x,
+                                             lc - (long)(K - 1) * x);
+                    continue;
+                }
+                vector<int> pick(a1, 0);
+                std::fill(pick.end() - x, pick.end(), 1);
+                do {
+                    Set T;
+                    for (int i = 0; i < a1; i++)
+                        if (pick[i])
+                            T.push_back(P[i]);
+                    if (defectOf(T, K - 1) == F[K - 1][x])
+                        y[x] = std::max(y[x], collisions(T, K - 1) +
+                                                  boundaryIn(T, P, K - 1));
+                } while (std::next_permutation(pick.begin(), pick.end()));
+            }
+            for (const auto &pt : parts) {
+                long v = std::accumulate(
+                    pt.begin(), pt.end(), y[a1], [&y](long acc, int x) {
+                        return y[x] < 0 || acc < 0 ? -1 : acc + y[x];
+                    });
+                bestA = std::max(bestA, v);
+            }
+        }
+        if (bestA >= 0)
+            printf("  a=%d: %zu sets P, %zu partitions, best %ld\n", a1,
+                   maxSets(K - 1, a1).size(), parts.size(), bestA);
+        fflush(stdout);
+        best = std::max(best, bestA);
+    }
+    printf("bound K=%d R=%d: C_max <= %ld (tau %ld)\n", K, R, best,
+           tauOf(K, R));
+}
+static void trade(int k, int a) {
+    std::map<long, vector<long>> byX; // X(P) -> max y_P(x) over P
+    for (const Set &P : maxSets(k, a)) {
+        const vector<long> y = yTable(P, k, a - 1);
+        vector<long> &m = byX[y[a]];
+        m.resize(a, -1);
+        for (int x = 1; x < a; x++)
+            m[x] = std::max(m[x], y[x]);
+    }
+    for (const auto &e : byX) {
+        printf("k=%d a=%d X(P)=%ld  y(x), x=1..%d:", k, a, e.first, a - 1);
+        for (int x = 1; x < a; x++)
+            printf(" %ld", e.second[x]);
+        printf("\n");
+    }
+}
+
 static void brute(int N, int K, int R) {
     vector<Pt> V;
     vector<int> t(K, 0);
@@ -335,10 +571,28 @@ int main(int argc, char **argv) {
         }
         for (int R = rmin; R <= rmax; R++)
             row(K, R);
+    } else if (argc == 5 && !strcmp(argv[1], "joint")) {
+        const int K = atoi(argv[2]);
+        for (int R = atoi(argv[3]); R <= atoi(argv[4]); R++) {
+            const vector<Set> &sets = maxSets(K, R);
+            long cm = std::accumulate(
+                sets.begin(), sets.end(), -1L, [K](long acc, const Set &S) {
+                    return std::max(acc, collisions(S, K));
+                });
+            const long j = jointMax(K, R);
+            printf("K=%d R=%d Cmax=%ld joint=%ld%s\n", K, R, cm, j,
+                   cm == j ? "" : "  MISMATCH");
+            fflush(stdout);
+        }
+    } else if (argc == 5 && !strcmp(argv[1], "bound")) {
+        boundMode(atoi(argv[2]), atoi(argv[3]), atof(argv[4]));
+    } else if (argc == 4 && !strcmp(argv[1], "trade")) {
+        trade(atoi(argv[2]), atoi(argv[3]));
     } else if (argc == 5 && !strcmp(argv[1], "brute")) {
         brute(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     } else {
-        fprintf(stderr, "usage: table K RMIN RMAX | brute N K R\n");
+        fprintf(stderr, "usage: table K RMIN RMAX | joint K RMIN RMAX | bound "
+                        "K R LIMIT | trade K A | brute N K R\n");
         return 1;
     }
 }
