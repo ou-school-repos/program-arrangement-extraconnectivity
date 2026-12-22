@@ -188,12 +188,12 @@ C_max + C R / K: along R = 58 \* 2^j its error doubles with R.
 1. **The coupling, correctly stated.** A bound on X(P) + y_P(x) by sizes alone
    is empty: X(P) + y_P(T) is X of the two-slice set P x {0} + T x {1}, which
    has Delta = 0 when (|P|, x) is tight, so it is at most C_max(K, |P| + x) by
-   definition. It is also too weak with three slices: at a = 20,
-   max_P [X(P) + y_P(18)] = 5 + 2 = 7, so the pairwise bound gives 6 + 7 = 13 at
-   R = 58, not 12, and that error doubles along 58 \* 2^j. Any proof must keep P
-   (the whole sum X(P) + sum_i y_P(T_i)) as its state. For the slope window this
-   is avoidable: compare S with a Delta = 0 set S' near it and bound
-   X(S) - X(S'), leaving C_max unevaluated.
+   definition. It is also too weak with three slices: at a = 20, max_P [X(P) +
+   y_P(18)] = 5 + 2 = 7, so the pairwise bound gives 6 + 7 = 13 at R = 58, not
+   12, and that error doubles along 58 \* 2^j. Any proof must keep P (the whole
+   sum X(P) + sum_i y_P(T_i)) as its state. For the slope window this is
+   avoidable: compare S with a Delta = 0 set S' near it and bound X(S) - X(S'),
+   leaving C_max unevaluated.
 2. **A proof that the line count depends only on sizes** when Delta(P) =
    Delta(Q) = 0, and then a tight-partition inequality like Proposition
    `prop:u-tight`.
@@ -202,19 +202,19 @@ C_max + C R / K: along R = 58 \* 2^j its error doubles with R.
 
 **A sizes-only test of the stability route.** `partition_slack K RMIN RMAX`
 takes partitions of R into at most 4 parts. For each one it computes the slack
-sum sigma_{K-1}(a_i) + max a_i - sigma_K(R) and the number of point moves to
-the nearest tight partition. Small slack does **not** force nearby sizes.
-At K = 5, R = 100, slack 4 occurs 24 moves from every tight partition
-(R / K^2 = 4). There 25 + 25 + 25 + 25 has slack 5 and is 23 moves away.
-For K = 6, 7, 8, slack at most 2K occurs 10 to 16 moves away, against
-R / K^2 of 4 to 6. One slicing therefore cannot carry the stability step.
-Any proof has to use the fact that all K slice partitions of a set with Delta >= 1
-have slack at most Delta at once.
+sum sigma\_{K-1}(a_i) + max a_i - sigma_K(R) and the number of point moves to
+the nearest tight partition. Small slack does **not** force nearby sizes. At K =
+5, R = 100, slack 4 occurs 24 moves from every tight partition (R / K^2 = 4).
+There 25 + 25 + 25 + 25 has slack 5 and is 23 moves away. For K = 6, 7, 8, slack
+at most 2K occurs 10 to 16 moves away, against R / K^2 of 4 to 6. One slicing
+therefore cannot carry the stability step. Any proof has to use the fact that
+all K slice partitions of a set with Delta >= 1 have slack at most Delta at
+once.
 
 **Set-level distances (K = 3, 4).** `cmax_exact dist K R LAYERS` searches
 outward from the maximum-defect sets. One move drops a point and adds a word
-over the symbols already used plus one fresh symbol. The search is exact
-only up to 2 moves; 3 moves exceeds the cap of 3,000,000 states.
+over the symbols already used plus one fresh symbol. The search is exact only up
+to 2 moves; 3 moves exceeds the cap of 3,000,000 states.
 
 | K   | R   | deficit 1 at 1 move | deficit 1 at 2 moves | smallest deficit at 2 moves |
 | --- | --- | ------------------- | -------------------- | --------------------------- |
@@ -225,9 +225,8 @@ only up to 2 moves; 3 moves exceeds the cap of 3,000,000 states.
 | 3   | 18  | 0                   | 0                    | 2                           |
 | 4   | 16  | 0 (smallest 3)      | (cap)                | (cap)                       |
 
-At box sizes, deficit 1 does not occur within 2 moves. At R = 9 it occurs
-2 moves out. Breadth-first search cannot reach the distances that matter
-(order R / K^2). Settling them needs a generator of all deficit-1 and
-deficit-2 sets, like the maximum-defect generator but with a deficit budget
-spread over the slices and the pool.
-
+At box sizes, deficit 1 does not occur within 2 moves. At R = 9 it occurs 2
+moves out. Breadth-first search cannot reach the distances that matter (order R
+/ K^2). Settling them needs a generator of all deficit-1 and deficit-2 sets,
+like the maximum-defect generator but with a deficit budget spread over the
+slices and the pool.

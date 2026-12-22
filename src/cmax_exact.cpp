@@ -571,10 +571,9 @@ static void distMode(int K, int R, int layers) {
     std::set<std::string> seen;
     vector<Set> cur;
     const vector<Set> &top = maxSets(K, R);
-    std::copy_if(top.begin(), top.end(), std::back_inserter(cur),
-                 [&](const Set &S) {
-                     return seen.insert(canon(S, K, false)).second;
-                 });
+    std::copy_if(
+        top.begin(), top.end(), std::back_inserter(cur),
+        [&](const Set &S) { return seen.insert(canon(S, K, false)).second; });
     for (int t = 0; t <= layers && !cur.empty(); t++) {
         std::map<long, long> hist;
         for (const Set &S : cur)
@@ -660,8 +659,9 @@ int main(int argc, char **argv) {
     } else if (argc == 5 && !strcmp(argv[1], "brute")) {
         brute(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     } else {
-        fprintf(stderr, "usage: table K RMIN RMAX | joint K RMIN RMAX | bound "
-                        "K R LIMIT | trade K A | dist K R LAYERS | brute N K R\n");
+        fprintf(stderr,
+                "usage: table K RMIN RMAX | joint K RMIN RMAX | bound "
+                "K R LIMIT | trade K A | dist K R LAYERS | brute N K R\n");
         return 1;
     }
 }
