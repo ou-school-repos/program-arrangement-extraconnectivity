@@ -21,12 +21,18 @@ If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
 \]
 \end{theorem}
 
+\begin{theorem}[No logarithm at any volume]\label{thm:logfree-all}
+For all $K$, $n$ and $S$ as in Theorem~\ref{thm:uniform} with
+$\Delta=\Delta(S)\ge1$,
+\[
+  X(S)\le R\,(11000\log_2\Delta+17400)+4224\Delta^2 .
+\]
+\end{theorem}
+
 \begin{corollary}[Dimension-uniform slope]\label{cor:uniform-slope}
 \begin{enumerate}
 \item[(a)] If $1\le R\le3\cdot2^{K-1}$, then $\mu^*(K,R)\le54R$.
-\item[(b)] For all $K,R\ge1$, $\mu^*(K,R)\le2C_0\,R\lceil\log_2R\rceil$.
- Moreover $X(S)\le3C_0\,R\,\Delta(S)$ whenever
- $\Delta(S)\ge\max(1,\log_2R)$.
+\item[(b)] For all $K,R\ge1$, $\mu^*(K,R)\le21700R$.
 \item[(c)] For all $K\ge2$ and $R\ge2$,
  \[
    \mu^*(K,R)\ge\frac{R-1-\lceil\log_2R\rceil}{\min(K,\frac12\log_2R)} .
@@ -35,7 +41,8 @@ If $R\le3\cdot2^{K-1}$ and $\Delta=\Delta(S)\ge1$, then
 \end{enumerate}
 \end{corollary}
 
-The constants are not optimized. Part (c) uses the machine-checked bound
+The constants are not optimized. At $\Delta(S)=0$ we prove $X(S)\le432R$
+(Theorem~\ref{thm:cmax}), so $C_{\max}(K,R)$ is linear in $R$ uniformly in $K$. Part (c) uses the machine-checked bound
 $C_{\max}(K,R)\le R\lceil\log_2R\rceil$.
 
 \paragraph{Conventions.}
@@ -417,6 +424,156 @@ Proposition~\ref{prop:u-large}, \eqref{eq:u-rec} and the induction hypothesis fo
 slices give the claim.
 \end{proof}
 
+\paragraph{A linear bound at maximum defect.}
+The remaining results remove the logarithm at every volume. The point is that
+along a slicing of a maximum-defect set the collision losses have a bounded sum.
+For $s\ge1$ let
+\[
+  B=\frac1{s(s+1)\ln(1+1/s)},\qquad A=\frac1s+B\ln s .
+\]
+So $A-B\ln b=1/b$ for $b=s$ and $b=s+1$. Since $\ln(1+1/s)\le1/s$, we have
+$B\ge1/(s+1)$.
+
+\begin{lemma}[Upper estimate for $\sig_K$]\label{lem:u-upper}
+Let $R\ge2$, and let $V=(s+1)^is^{K-i}$, $s\ge1$, $1\le i\le K$, be the smallest
+number of this form with $V\ge R$. Then
+\[
+  \sig_K(R)\le AKR-BR\ln V+V/s .
+\]
+\end{lemma}
+\begin{proof}
+Let $\beta_1\ge\dots\ge\beta_K$ be the side lengths $s+1$ ($i$ times) and $s$
+($K-i$ times). Stacking nested optimal sets gives
+$\sig_k(m)\le\max_ja_j+\sum_j\sig_{k-1}(a_j)$ for every partition of $m$. Split $R$ as
+evenly as possible into at most $\beta_1$ parts, each part into at most $\beta_2$
+parts, and so on. A part of size $m\ge1$ that is split into at most $\beta$ parts
+costs $\lceil m/\beta\rceil\le m/\beta+1-1/\beta$; in the last step
+$m\le\beta_K$ and the cost is $\sig_1(m)=1=\lceil m/\beta_K\rceil$. With
+$V_j=\beta_1\cdots\beta_j$ there are at most $V_j$ parts after $j$ steps, so
+\[
+  \sig_K(R)\le R\sum_j\frac1{\beta_j}
+   +\sum_{j=0}^{K-1}V_j\Bigl(1-\frac1{\beta_{j+1}}\Bigr).
+\]
+For $j\ge1$, $V_j/\beta_{j+1}\ge V_{j-1}$ since $\beta_j\ge\beta_{j+1}$. So the last sum
+is at most $V_{K-1}=V/\beta_K\le V/s$. Finally
+$\sum_j1/\beta_j=\sum_j(A-B\ln\beta_j)=AK-B\ln V$.
+\end{proof}
+
+\begin{lemma}\label{lem:u-coercive}
+Let $x_1,\dots,x_b\in(0,1]$ with $\max x_i=1$, and put $X=\sum x_i$ and
+$H=\sum x_i\ln(1/x_i)$. Then
+\[
+  1-AX+BX\ln X+BH\ge\tfrac12BH .
+\]
+\end{lemma}
+\begin{proof}
+The function $h(X)=1-AX+BX\ln X$ is convex and vanishes at $s$ and $s+1$. So we may
+assume $X=s+\theta$ with $0<\theta<1$. As $h''(X)=B/X\le B/s$ on $[s,s+1]$,
+$h(X)\ge-B\theta(1-\theta)/(2s)$. The function $x\ln(1/x)$ is concave on $[0,1]$, so
+its sum over points of $[0,1]^b$ with coordinate sum $s+\theta$ is least at a vertex
+of that polytope, where $s$ entries are $1$, one is $\theta$ and the others are
+$0$. Hence $H\ge\theta\ln(1/\theta)\ge\theta(1-\theta)$, and $h(X)\ge-BH/(2s)$.
+\end{proof}
+
+\begin{lemma}[At most one thin direction]\label{lem:u-thin}
+Let $k\ge2$ and let $T\subset\N_0^k$ be nonempty with $\Delta(T)=0$. Call a direction
+$c$ \emph{thin} if some slice of $T$ along $c$ has fewer than $|\pi_c(T)|/96$ points.
+Then at most one direction is thin.
+\end{lemma}
+\begin{proof}
+Let $m=|T|$. By \eqref{eq:u-rec} and \eqref{eq:u-part}, $\delta_c=0$ for every $c$, and
+the largest slice along $c$ has exactly $|\pi_c(T)|$ points. So $\pi_c(T)$ is the
+projection of one slice $Q^c$.
+
+Suppose that $c\ne c'$ are thin, with slices $A$ and $A'$. Let $A''=A'\setminus A$.
+Then $A\ne Q^c$. If $A''$ were empty, take $z\in A'\subseteq A$. The point of $Q^c$
+with the same projection along $c$ as $z$ has the same $c'$-entry as $z$, so it lies
+in $A'\subseteq A$; but $A$ and $Q^c$ are disjoint. So $A''\ne\varnothing$.
+
+Removing $A$ from $T$ does not change $\pi_c(T)$ and removes a slice, so $U$ drops by
+$U(A)\ge\sig_{k-1}(|A|)$. Removing the slice $A''$ of $T\setminus A$ along $c'$ lowers
+$U$ by at least $\sig_{k-1}(|A''|)$. With $m_0=m-|A|-|A''|$ and the first claim of
+Lemma~\ref{lem:u-merge},
+\begin{equation}\label{eq:u-thin}
+  \sig_k(m)=U(T)\ge\sig_k(m_0)+\sig_{k-1}(|A|)+\sig_{k-1}(|A''|)
+  >\sig_k(m_0)+\sig_{k-1}(|A|+|A''|).
+\end{equation}
+
+By Lemma~\ref{lem:u-proj}, $|\pi_c(T)|$ and $|\pi_{c'}(T)|$ are at most
+$\frac{24}k\sig_k(m)$, so $|A|+|A''|\le\frac1{2k}\sig_k(m)$. They are also at most $m$,
+so $m_0\ge m/2$, and $\sig_k(m)\le2\sig_k(m_0)$ because $\sig_k$ is monotone and
+subadditive. Hence $|A|+|A''|\le\sig_k(m_0)/k$. An optimal set of $m_0$ points
+therefore has a projection of size $N\ge|A|+|A''|$, along $d$ say. As above, its
+largest slice along $d$ has $N$ points. Replace its slices by nested optimal sets and
+add an optimal set of $|A|+|A''|\le N$ points as a new slice. This gives
+$\sig_k(m)\le\sig_k(m_0)+\sig_{k-1}(|A|+|A''|)$, which contradicts
+\eqref{eq:u-thin}.
+\end{proof}
+
+\begin{theorem}[Linear collision maximum]\label{thm:cmax}
+If $S\subseteq V(A(n,K))$, $|S|=R\ge1$ and $\Delta(S)=0$, then $X(S)\le432R$. Hence
+$C_{\max}(K,R)\le432R$ for all $K,R\ge1$.
+\end{theorem}
+\begin{proof}
+If $R\le3\cdot2^{K-1}$, then $3X(S)\le2R$. Let $R>3\cdot2^{K-1}$ and take $V$ and $s$
+from Lemma~\ref{lem:u-upper}. Then $s\ge2$ and $V\le R(s+1)/s$.
+
+Build a tree from $S$ by slicing every node along one coordinate until all $K$
+coordinates have been used. All nodes have $\Delta=0$ by \eqref{eq:u-rec}. A node $T$ in
+dimension $k\ge2$ is sliced along a direction that is not thin and has at least two
+slices, if there is one. Otherwise, by Lemma~\ref{lem:u-thin}, at most one direction has
+two or more slices, so $T$ lies on a line and $X(T)=0$; then slice $T$ and its
+descendants in any order. Call the nodes of the first kind \emph{active}.
+
+Let $T$ be a node with $m$ points and slices of sizes $a_1,\dots,a_b$, and let
+$M=\max a_j$. Since $\Delta(T)=0$, the projection along the chosen direction has $M$
+points. Let $\ell_T=\sum_j(M-a_j)$, so $L(T)\le\ell_T$, and let
+\[
+  g_T=M-Am+B\Bigl(m\ln m-\sum_ja_j\ln a_j\Bigr).
+\]
+With $x_j=a_j/M$ this is $M$ times the left side of Lemma~\ref{lem:u-coercive}. So
+$g_T\ge0$ for every node. If $T$ is active, then $x_j\ge\frac1{96}$, so
+$x_j\ln(1/x_j)\ge x_j(1-x_j)\ge\frac1{96}(1-x_j)$ and
+\[
+  g_T\ge\frac B{192}\,\ell_T\ge\frac{\ell_T}{192(s+1)} .
+\]
+Now sum over all nodes. The values $M$ sum to $U(S)=\sig_K(R)$. Each of the $K$ levels
+of the tree partitions $S$, so the values $m$ sum to $KR$. The logarithmic terms
+telescope to $R\ln R$, because the last slices are single points. By
+Lemma~\ref{lem:u-upper},
+\[
+  \sum_Tg_T=\sig_K(R)-AKR+BR\ln R\le\frac Vs-BR\ln\frac VR\le\frac Vs .
+\]
+By \eqref{eq:u-rec} applied to the active nodes,
+\[
+  X(S)\le\sum_{T\text{ active}}\ell_T\le192(s+1)\frac Vs
+  \le192\Bigl(\frac{s+1}s\Bigr)^2R\le432R. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:logfree-all}]
+Build a tree as in the proof of Theorem~\ref{thm:logfree}, now with $\Delta$. Let $T$ be
+a node with $t$ points in dimension $k$, and write $y_q(T)$ as before. The leaves are:
+nodes with $\Delta(T)=0$, where $X(T)\le432t$; nodes with $k\le2$ and $\Delta(T)\ge1$,
+where $X(T)\le t+2\Delta(T)^2$ by the proof of Theorem~\ref{thm:uniform}; and nodes with
+$\Delta(T)\ge1$ and $y_q(T)<t/8$ for every $q$, where $X(T)\le64\Delta(T)^2$ by
+Lemma~\ref{lem:u-stuck} (if $t\le2^k$, then $\Delta(T)=\Delta^*(T)$). Any other node is
+sliced along some $q$ with $y_q(T)\ge t/8$, and
+\[
+  L(T)\le2115\,t+4224\Bigl(\Delta(T)^2-\sum\Delta(T')^2\Bigr)
+\]
+summed over its children $T'$. For $t>2^k$ this is Proposition~\ref{prop:u-large}. For
+$t\le2^k$ it follows from Proposition~\ref{prop:u-star}, since
+$\Delta^*(T)=\Delta(T)$, $\Delta^*(T')\ge\Delta(T')$ and
+$\delta^*_q\Delta^*(T)\le\Delta^*(T)^2-\sum\Delta^*(T')^2$.
+
+The quadratic terms telescope to at most $4224\Delta^2$, and the linear terms of the
+leaves sum to at most $432R$. Every inner node has $\Delta(T)\ge1$, and each child has at
+most $\frac78t$ points, so the sizes of the inner nodes sum to at most
+$R(5.2\log_2\Delta+8)$ as in the proof of Theorem~\ref{thm:logfree}. The total is at most
+$R(2115(5.2\log_2\Delta+8)+432)+4224\Delta^2$.
+\end{proof}
+
 \begin{proof}[Proof of Corollary~\ref{cor:uniform-slope}]
 For $R=1$ the only deficit is $0$ and $\mu^*=0$. Let $R\ge2$. If an integer $\mu$
 satisfies $X(S)\le\mu\Delta(S)$ for every $S$ with $|S|=R$ and $\Delta(S)\ge1$, then
@@ -427,11 +584,9 @@ $X(S)/\Delta\le R^2/\Delta<R$ by (i). So let $1\le\Delta\le R$.
 $X(S)/\Delta\le R(24\log_2\Delta+42)/\Delta+12\Delta\le42R+12R$, because
 $(24\log_2x+42)/x$ is decreasing for $x\ge1$.
 
-(b) By Theorem~\ref{thm:uniform},
-$X(S)/\Delta\le C_0(\mathrm{CL}(R)+R)\le2C_0\,\mathrm{CL}(R)$. If
-$\Delta\ge\log_2R$, then $\mathrm{CL}(R)\le R(\log_2R+1)\le2R\Delta$, so
-$X(S)\le C_0(2R\Delta+\Delta^2)\le3C_0R\Delta$. For $\Delta>R$ the last bound
-follows from $X(S)\le R^2$.
+(b) By Theorem~\ref{thm:logfree-all},
+$X(S)/\Delta\le R(11000\log_2\Delta+17400)/\Delta+4224\Delta\le17400R+4224R$,
+because $(11000\log_2x+17400)/x$ is decreasing for $x\ge1$.
 
 (c) Let $S$ consist of $R$ words that pairwise differ in both of the first two
 coordinates, with disjoint sets of symbols there, and agree in all others. Then
@@ -448,5 +603,6 @@ $\operatorname{cube}(K,R)\le\min(KR,E(R))\le R\min(K,\frac12\log_2R)$ by
 
 The inequalities in this subsection, including the intermediate lemmas, were also
 tested on exhaustive small families and on random sets
-(\texttt{src/uniform\_slope.cpp}) without a failure. The tests are not used in the
+(\texttt{src/uniform\_slope.cpp}, \texttt{src/rigid\_recursion.cpp}) without a
+failure. The tests are not used in the
 proofs.

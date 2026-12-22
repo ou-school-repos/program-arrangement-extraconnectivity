@@ -20,6 +20,11 @@ COROLLARY 3 (slope mu*(K, R) of Paper 2).
       which is >= R / (2 min(K, log2(R)/2)) for R >= 10.
 ```
 
+SHARPENED: `paper2/sections/06a-uniform-slope.tex` now also proves
+C_max(K, R) <= 432 R and mu\*(K, R) <= 21700 R for all K and R, so the logarithm in
+(b) is gone. The new steps (entropy identity along a slicing tree, one thin direction
+at most) are written only there; their checks are in `src/rigid_recursion.cpp`.
+
 This replaces the K-dependent constant of `all-k-telescoping.md`. It uses that
 file's Lemmas 1 and 2 and inputs (I1)-(I4), but not Propositions R, L, S,
 Theorem H, or any scan. K = 3 and K = 4 are included.
@@ -296,11 +301,9 @@ term, not a small slip in a constant.
 - **Slope.** For R <= 3 \* 2^(K-1) the upper bound mu\* = O(R) holds with a
   constant independent of K. For larger R it is proved with an extra log R,
   which is needed only for deficits below log2 R.
-- **Still open.** (i) The logarithm for R > 3 \* 2^(K-1). The argument of
-  section 3 would remove it given C_max(K, R) = O(R) with a constant independent
-  of K; that is known only for R <= 3 \* 2^(K-1). (ii) The sharper candidate O(R
-  / min(K, log2 R)). By Corollary 3(c) it would be best possible up to a constant
-  factor.
+- **Logarithm.** Removed for all R in Paper 2 (see the note at the top).
+- **Still open.** The sharper candidate O(R / min(K, log2 R)). By Corollary 3(c)
+  it would be best possible up to a constant factor.
 - **C_max.** At Delta = 0, Proposition R of `all-k-telescoping.md` gives
   C_max(K, R) <= R ceil(log2 R) for all K and R with constant 1 (now in Lean:
   `collisionMax_top_le_clog`, `AllKRigidBound.lean`). This is new only for R >

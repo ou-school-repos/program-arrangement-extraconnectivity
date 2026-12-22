@@ -6,27 +6,24 @@ directions: each asks for a specific strengthening of the proved theory, and
 each has a concrete formal or computational starting point.
 
 \begin{problem}[Sharp dimension-uniform slope stability]
-For each fixed dimension $K$, the paper proves
-$\mu^*(K,R)=\Theta_K(R)$. Corollary~\ref{cor:uniform-slope} gives upper bounds
-with constants independent of $K$: $\mu^*(K,R)\le54R$ for
-$R\le3\cdot2^{K-1}$, and $\mu^*(K,R)=O(R\log R)$ for all $K$ and $R$. Three
-questions remain.
+Corollary~\ref{cor:uniform-slope} proves
+\[
+  \frac{R}{2\min(K,\frac12\log_2R)}\le\mu^*(K,R)\le21700R
+  \qquad(K\ge2,\ R\ge10),
+\]
+with $54R$ in place of $21700R$ for $R\le3\cdot2^{K-1}$. Three questions remain.
 
-\emph{(i)} Remove the logarithm for $R>3\cdot2^{K-1}$. It is needed only for
-deficits below $\log_2R$. The slicing-tree argument for
-Theorem~\ref{thm:logfree}, with Proposition~\ref{prop:u-large} in the large
-range, would do this given $C_{\max}(K,R)=O(R)$ with a constant independent of
-$K$. At present this is known only for $R\le3\cdot2^{K-1}$; above that range we
-have $C_{\max}(K,R)\le R\lceil\log_2R\rceil$.
-
-\emph{(ii)} Find the true order of $\mu^*(K,R)$ uniformly in $K$.
-Corollary~\ref{cor:uniform-slope}(c) gives
-$\mu^*(K,R)\ge R/(2\min(K,\frac12\log_2R))$ for $K\ge2$ and $R\ge10$. Is this the
-right order, that is,
+\emph{(i)} Which side is right? The lower bound suggests
 \[
   \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right)
 \]
-with a constant independent of $K$?
+with a constant independent of $K$.
+
+\emph{(ii)} Find the best constant in $C_{\max}(K,R)\le CR$.
+Theorem~\ref{thm:cmax} has $C=432$, and $C=\frac23$ holds for
+$R\le3\cdot2^{K-1}$. The recursion over slicings of maximum-defect sets, evaluated in
+\texttt{src/rigid\_recursion.cpp}, gives $C_{\max}(K,R)<R$ for all $K\le9$ and
+$R\le800$. Is this true in general?
 
 \emph{(iii)} Find the best constant in
 $X\le C(R\lceil\log_2R\rceil+\Delta^2)$. Theorem~\ref{thm:uniform} has
@@ -353,7 +350,7 @@ still fail the plain-plus-symbol-exclusion bound on that window
 this window is needed for the cascade reduction.
 \end{problem}
 
-These problems meet at the slicing framework. A linear bound on
-$C_{\max}(K,R)$ uniform in $K$ would sharpen slope stability, while finite-alphabet
+These problems meet at the slicing framework. A sharper count
+of collisions at small deficit would settle the order of the slope, while finite-alphabet
 slice-resilience estimates address the injectivity obstruction absent from
 the frozen grid model.
