@@ -481,6 +481,13 @@ Section 4 has its own modes, also without failures:
   at most 1.
 - `arith 200000` also checks Remark 27 for k <= 12 and a <= 200,000: no
   failures, largest ratio 1.1547 at k = 2, a = 3.
+- Window 1 <= Delta < K log2 K above the ternary range: `window K 200 400 K` (local
+  search from cube-order boxes) gave max (X - X0) K / (R Delta) of 1.15, 1.18,
+  1.05 for K = 3, 4, 5, where X0 is the largest X found at Delta = 0. For K = 6 it
+  reached no set in the window. Exact C_max from `cmax_exact table` (K = 3, R
+  <= 85; K = 4, R <= 64; K = 5, R <= 51): C_max K / R <= 1.27. So at these sizes
+  C_max(K, R) is itself of order R / K; whether that persists for large K is the
+  first question for the window.
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 

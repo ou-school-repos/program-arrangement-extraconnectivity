@@ -44,6 +44,9 @@
 // large (X - XI)/D*, started from edited binary segments; see small().
 // Mode "cut N" (arithmetic inside Lemma 7), "sec4 K n seed" (random sets with
 // R > 2^K, K >= 3: anisotropic boxes, slabs, spikes, two boxes); see check4.
+// Mode "window K rmax n seed": local search above the ternary range for the
+// window 1 <= Delta < K log2 K; reports max (X - X0(R)) K / (R Delta), where
+// X0(R) is the largest X found at Delta = 0 (a lower bound for C_max(K, R)).
 // Mode "blocks N n seed": block merging and the slice count b <= 2 2^p +
 // 32 4^p a^(1/k) / p + 20 delta / p on slice sizes; see blocks().
 #include <algorithm>
@@ -729,6 +732,97 @@ static int small(int K, int rmax, int n, unsigned seed) {
                kv.second.gap, kv.second.poly);
     return bad != 0;
 }
+static int window(int K, int rmax, int n, unsigned seed) {
+    std::mt19937 g(seed);
+    auto rnd = [&](int m) {
+        return static_cast<int>(g() % static_cast<unsigned>(m));
+    };
+    build(K, 2 * rmax);
+    const ll lo = 3LL << (K - 1);
+    const double top = K * std::log2(static_cast<double>(K));
+    std::map<ll, ll> x0;                // R -> best X at Delta = 0
+    std::map<std::pair<ll, ll>, ll> xd; // (R, Delta) -> best X
+    auto score = [&](const std::set<Pt> &S, int phase) {
+        const ll R = static_cast<ll>(S.size()), D = usum(S, K) - sg[K][R],
+                 X = xof(S, K);
+        if (D == 0) {
+            ll &b = x0[R];
+            b = std::max(b, X);
+        } else if (D < top) {
+            ll &b = xd[{R, D}];
+            b = std::max(b, X);
+        }
+        // phase 0: maximize X at Delta = 0; phase 1: X with small Delta
+        if (phase == 0)
+            return static_cast<double>(X) - 1e3 * static_cast<double>(D);
+        return D >= 1 && D < top
+                   ? static_cast<double>(X - x0[R]) / static_cast<double>(D)
+                   : -1e9 - static_cast<double>(D);
+    };
+    for (int it = 0; it < n; ++it) {
+        const int R =
+            static_cast<int>(lo) + 1 + rnd(rmax - static_cast<int>(lo));
+        std::set<Pt> S;
+        // optimal-shape start: points of a closed box in cube order (mixed
+        // radix with side s or s+1), truncated to R points
+        int s = 2;
+        while (ipw(s + 1, K) <= R)
+            ++s;
+        for (int i = 0; static_cast<int>(S.size()) < R; ++i) {
+            Pt v(K, 0);
+            int y = i;
+            for (int c = 0; c < K; ++c) {
+                v[c] = y % (s + 1);
+                y /= s + 1;
+            }
+            S.insert(v);
+        }
+        auto edit = [&](std::set<Pt> &T) {
+            auto a = T.begin(), b = T.begin();
+            std::advance(a, rnd(static_cast<int>(T.size())));
+            std::advance(b, rnd(static_cast<int>(T.size())));
+            Pt v = *b;
+            const int k = 1 + rnd(2);
+            for (int j = 0; j < k; ++j)
+                v[rnd(K)] = rnd(s + 3);
+            if (T.count(v))
+                return;
+            T.erase(a);
+            T.insert(v);
+        };
+        for (int phase = 0; phase < 2; ++phase) {
+            double cur = score(S, phase);
+            for (int step = 0; step < 300; ++step) {
+                std::set<Pt> T = S;
+                edit(T);
+                const double c = score(T, phase);
+                if (c >= cur || rnd(30) == 0) {
+                    S.swap(T);
+                    cur = c;
+                }
+            }
+        }
+    }
+    double worst = -1e9;
+    ll wR = 0, wD = 0, wX = 0;
+    for (const auto &kv : xd) {
+        const ll R = kv.first.first, D = kv.first.second;
+        if (!x0.count(R))
+            continue;
+        const double q = static_cast<double>(kv.second - x0[R]) * K /
+                         (static_cast<double>(R) * static_cast<double>(D));
+        if (q > worst) {
+            worst = q;
+            wR = R;
+            wD = D;
+            wX = kv.second;
+        }
+    }
+    printf("window K=%d R in (%lld, %d]: %zu (R, Delta) cells, max (X - X0) K "
+           "/ (R Delta) = %.3f at R=%lld Delta=%lld X=%lld X0=%lld\n",
+           K, lo, rmax, xd.size(), worst, wR, wD, wX, wR ? x0[wR] : 0);
+    return 0;
+}
 // Slice sizes x_1, ..., x_b <= P in dimension k, sum a, with excess
 // delta = P + sum sigma_{k-1}(x_i) - sigma_k(a). (a) merging 2^p parts, each
 // >= y, along a binary tree gains >= (p 2^p / 4) y^((k-2)/(k-1)); (b) the slice
@@ -876,6 +970,9 @@ int main(int argc, char **argv) {
                      static_cast<unsigned>(atoi(argv[5])));
     if (mode == "cut")
         return cut(argc > 2 ? atoi(argv[2]) : 2000000);
+    if (mode == "window")
+        return window(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]),
+                      static_cast<unsigned>(atoi(argv[5])));
     if (mode == "blocks")
         return blocks(atoi(argv[2]), atoi(argv[3]),
                       static_cast<unsigned>(atoi(argv[4])));
