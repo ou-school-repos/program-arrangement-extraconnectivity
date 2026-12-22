@@ -29,8 +29,8 @@ for all K and R (by hand), so the logarithm in (b) is gone.
 `src/rigid_recursion.cpp` has numerical checks. Section 6 below proves the
 conjectured order R / log2 R for R <= 3 \* 2^(K-1) at every deficit Delta >=
 ceil(log2 R)^2 (paper: Theorem `thm:largedef`, Corollary
-`cor:uniform-slope`(d)). Section 7 treats the smaller deficits, so mu\* has order
-R / log R for 4 <= R <= 3 \* 2^(K-1), uniformly in K (paper: Theorem
+`cor:uniform-slope`(d)). Section 7 treats the smaller deficits, so mu\* has
+order R / log R for 4 <= R <= 3 \* 2^(K-1), uniformly in K (paper: Theorem
 `thm:smalldef`, Corollary `cor:uniform-slope`(e)).
 
 This replaces the K-dependent constant of `all-k-telescoping.md`. It uses that
@@ -367,13 +367,13 @@ COROLLARY 21. 2 <= R <= 3 * 2^(K-1):  mu*(K, R) <= 1350 R / ceil(log2 R).
 
 Idea. Slice along q with y_q >= R/8 (possible unless D* >= 0.29 R). If D* is
 small against n, Lemmas 16 and 17 leave three shapes. Two slices in the same
-dyadic scale: recurse, and Lemma 16(b) makes the XI terms telescope up to O(d t).
-Largest slice within t of a power of two: Q_0 and P are near-cubes, so Lemma 19
-bounds them and Lemma 18 gives xi(n) for the second slice. Three slices, the two
-largest near 2^(j-1): the same, and the smaller degree j - 1 gives the term
--(n - 2^K). Lemma 19 is proved by the same slicing, where the sum of |h| over the
-pieces grows by at most 5t per step. Corollary 21 uses 54 R for d <= 25, Theorem
-20 for d >= 26 and D* < d^2, and Corollary 15 for D* >= d^2.
+dyadic scale: recurse, and Lemma 16(b) makes the XI terms telescope up to O(d
+t). Largest slice within t of a power of two: Q_0 and P are near-cubes, so Lemma
+19 bounds them and Lemma 18 gives xi(n) for the second slice. Three slices, the
+two largest near 2^(j-1): the same, and the smaller degree j - 1 gives the term
+-(n - 2^K). Lemma 19 is proved by the same slicing, where the sum of |h| over
+the pieces grows by at most 5t per step. Corollary 21 uses 54 R for d <= 25,
+Theorem 20 for d >= 26 and D* < d^2, and Corollary 15 for D* >= d^2.
 
 ## Numerical checks
 
@@ -392,17 +392,16 @@ Section 4 has its own modes, also without failures:
   on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3, 4x2x2 and 20,000 random sets with
   K <= 20; `stack 40` checks Lemma 11 on 215,307 partitions. With all constants
   set to 1, X / (R d + R D\* / log2(2 + D\*/d)) was at most 0.85.
-- Section 7 (U14-U16 in every `box` and `rand` run, `stable N`, `small`): Lemma 16
-  for all y <= x <= 2000, Lemma 17 on 540,634 partitions, Lemmas 18 and 19 and
-  Theorem 20 on the sets above, and Theorem 20 on 115,900 sets from a local search
-  for large (X - XI)/D\* at small D\* (K = 4, 6, 8, 9; R <= 400). No failures.
-  With the stated constants, Lemma 19 and Theorem 20 with D\* >= 1 cannot
-  realistically fail at these sizes. The informative parts are Lemmas 16-18, the
-  case D\* = 0, and the ratios with constants 1.
-  (X + W_r) / (d(|h| + 6 D\*)) was at most 2.
-  X - XI <= D\*(d + D\*) held in every case, with equality for some sets. The
-  largest (X - XI) d / (D\* R) in that search fell from 2.4 at d = 3 to 0.07 at
-  d = 9.
+- Section 7 (U14-U16 in every `box` and `rand` run, `stable N`, `small`): Lemma
+  16 for all y <= x <= 2000, Lemma 17 on 540,634 partitions, Lemmas 18 and 19
+  and Theorem 20 on the sets above, and Theorem 20 on 115,900 sets from a local
+  search for large (X - XI)/D\* at small D\* (K = 4, 6, 8, 9; R <= 400). No
+  failures. With the stated constants, Lemma 19 and Theorem 20 with D\* >= 1
+  cannot realistically fail at these sizes. The informative parts are Lemmas
+  16-18, the case D\* = 0, and the ratios with constants 1. (X + W_r) / (d(|h| +
+  6 D\*)) was at most 2. X - XI <= D\*(d + D\*) held in every case, with
+  equality for some sets. The largest (X - XI) d / (D\* R) in that search fell
+  from 2.4 at d = 3 to 0.07 at d = 9.
 - U13 checks X <= R(11000 log2 Delta + 17000) + 4224 Delta^2 (paper: Theorem
   `thm:logfree-all`) on the same sets. The stated constants make this trivial at
   these sizes; with constants 1 the ratio X / (R(log2 Delta + 1) + Delta^2) was

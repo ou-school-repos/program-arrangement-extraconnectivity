@@ -923,7 +923,7 @@ lemma root_bound_of_small {K P R b' : ℕ} (hK : 1 ≤ K) (hP : 1 ≤ P)
     have h8K : (0 : ℝ) < (8 : ℝ) ^ K := by positivity
     have hRgt' : (((m : ℝ) + 3) * (m : ℝ) ^ K) / (8 : ℝ) ^ K < (R : ℝ) := by
       simpa [mul_div_assoc] using hRgt
-    exact (div_lt_iff₀ h8K).mp hRgt' 
+    exact (div_lt_iff₀ h8K).mp hRgt'
   have hR8 : 8 * (((m : ℝ) + 3) * (m : ℝ) ^ K) <
       (R : ℝ) * (8 : ℝ) ^ (K + 1) := by
     have := mul_lt_mul_of_pos_left hRclear (by norm_num : (0 : ℝ) < 8)
