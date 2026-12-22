@@ -163,7 +163,7 @@ int main(int argc, char **argv) {
     const int N = argc > 1 ? atoi(argv[1]) : 400;
     const int KM = argc > 2 ? atoi(argv[2]) : 8;
     const ll INF = 1LL << 50;
-    ll bad = n2_failures();
+    ll bad = n2_failures(), bad4 = 0;
     printf("N2 failures %lld\n", bad);
     Level cur;
     cur.sg.assign(N + 1, 1);
@@ -204,6 +204,20 @@ int main(int argc, char **argv) {
                 }
             }
         }
+        // (N4) W_K(B + x) = B/s - x + W_{K-1}(x) for 0 < x < B/s, W_K(B) = 0,
+        // B = (s+1)^i s^(K-i), i < K, the largest such box <= R = B + x.
+        for (int r = 1; r <= N; ++r) {
+            ll t = 1, B = 1;
+            for (int i = 0; B / t * (t + 1) <= r;) {
+                B = B / t * (t + 1);
+                if (++i == K) {
+                    i = 0;
+                    ++t;
+                }
+            }
+            const ll x = r - B;
+            bad4 += nx.w[r] != (x ? B / t - x + cur.w[x] : 0);
+        }
         double tight = 0;
         for (int r = 2; r <= N; ++r) { // (N1); tight = share of V/s used
             const Chord c = chord(K, r);
@@ -231,6 +245,6 @@ int main(int argc, char **argv) {
                nx.split[rh].c_str(), tight);
         cur = nx;
     }
-    printf("failures %lld\n", bad);
-    return bad != 0;
+    printf("failures %lld, N4 failures %lld\n", bad, bad4);
+    return bad + bad4 != 0;
 }
