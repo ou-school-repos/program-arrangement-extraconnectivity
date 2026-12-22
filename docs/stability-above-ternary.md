@@ -210,3 +210,24 @@ For K = 6, 7, 8, slack at most 2K occurs 10 to 16 moves away, against
 R / K^2 of 4 to 6. One slicing therefore cannot carry the stability step.
 Any proof has to use the fact that all K slice partitions of a set with Delta >= 1
 have slack at most Delta at once.
+
+**Set-level distances (K = 3, 4).** `cmax_exact dist K R LAYERS` searches
+outward from the maximum-defect sets. One move drops a point and adds a word
+over the symbols already used plus one fresh symbol. The search is exact
+only up to 2 moves; 3 moves exceeds the cap of 3,000,000 states.
+
+| K   | R   | deficit 1 at 1 move | deficit 1 at 2 moves | smallest deficit at 2 moves |
+| --- | --- | ------------------- | -------------------- | --------------------------- |
+| 3   | 8   | 0                   | 0                    | 2                           |
+| 3   | 9   | 15                  | 2                    | 1                           |
+| 3   | 12  | 0                   | 0                    | 2                           |
+| 3   | 16  | 4                   | (cap)                | (cap)                       |
+| 3   | 18  | 0                   | 0                    | 2                           |
+| 4   | 16  | 0 (smallest 3)      | (cap)                | (cap)                       |
+
+At box sizes, deficit 1 does not occur within 2 moves. At R = 9 it occurs
+2 moves out. Breadth-first search cannot reach the distances that matter
+(order R / K^2). Settling them needs a generator of all deficit-1 and
+deficit-2 sets, like the maximum-defect generator but with a deficit budget
+spread over the slices and the pool.
+

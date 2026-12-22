@@ -17,6 +17,8 @@
 //        |P| > 58 only sizes are used)
 //        cmax_exact trade K A            (for maximum-defect P of A points in
 //        dimension K: the largest y_P(x) for each value of X(P))
+//        cmax_exact dist K R LAYERS   (deficit counts by distance from the
+//        maximum-defect sets)
 //        cmax_exact brute N K R      (all R-subsets of A(N,K); checks the
 //        table)
 #include <algorithm>
@@ -24,6 +26,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <iterator>
 #include <map>
 #include <nauty/nauty.h>
@@ -558,6 +561,68 @@ static void brute(int N, int K, int R) {
            best, F[K][R], cmin, cmax);
 }
 
+// Distance to maximum defect: breadth-first search over R-sets from the
+// maximum-defect ones, one move = drop a point and add a word whose symbols
+// are used ones or one fresh symbol. Layer t holds the sets (up to symmetry)
+// exactly t moves from every maximum-defect set; for each layer, print how
+// many sets have deficit F_K(R) - D = 0, 1, 2, ... .
+static void distMode(int K, int R, int layers) {
+    const long FK = F[K][R];
+    std::set<std::string> seen;
+    vector<Set> cur;
+    for (const Set &S : maxSets(K, R))
+        if (seen.insert(canon(S, K, false)).second)
+            cur.push_back(S);
+    for (int t = 0; t <= layers && !cur.empty(); t++) {
+        std::map<long, long> hist;
+        for (const Set &S : cur)
+            hist[FK - defectOf(S, K)]++;
+        printf("K=%d R=%d layer %d: %zu sets; deficit:count", K, R, t,
+               cur.size());
+        for (auto &e : hist)
+            printf(" %ld:%ld", e.first, e.second);
+        printf("\n");
+        fflush(stdout);
+        if (t == layers)
+            break;
+        vector<Set> nxt;
+        for (const Set &S : cur) {
+            const int u = symCount(S, K); // fresh symbol: u
+            vector<int> w(K);
+            for (size_t i = 0; i < S.size(); i++) {
+                Set B(S);
+                B.erase(B.begin() + (long)i);
+                std::set<Pt> in(B.begin(), B.end());
+                // all words over symbols 0..u with distinct entries
+                std::function<void(int, Pt)> rec = [&](int p, Pt v) {
+                    if (p == K) {
+                        if (in.count(v) || v == S[i])
+                            return;
+                        Set N(B);
+                        N.push_back(v);
+                        if (seen.insert(canon(N, K, false)).second)
+                            nxt.push_back(N);
+                        return;
+                    }
+                    for (int s2 = 0; s2 <= u; s2++) {
+                        bool dup = false;
+                        for (int q = 0; q < p; q++)
+                            dup |= sym(v, q) == s2;
+                        if (!dup)
+                            rec(p + 1, put(v, p, s2));
+                    }
+                };
+                rec(0, 0);
+            }
+            if (nxt.size() > STATE_CAP) {
+                printf("state cap reached at layer %d\n", t + 1);
+                return;
+            }
+        }
+        cur.swap(nxt);
+    }
+}
+
 int main(int argc, char **argv) {
     initF();
     if (argc == 5 && !strcmp(argv[1], "table")) {
@@ -588,11 +653,13 @@ int main(int argc, char **argv) {
         boundMode(atoi(argv[2]), atoi(argv[3]), atof(argv[4]));
     } else if (argc == 4 && !strcmp(argv[1], "trade")) {
         trade(atoi(argv[2]), atoi(argv[3]));
+    } else if (argc == 5 && !strcmp(argv[1], "dist")) {
+        distMode(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     } else if (argc == 5 && !strcmp(argv[1], "brute")) {
         brute(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]));
     } else {
         fprintf(stderr, "usage: table K RMIN RMAX | joint K RMIN RMAX | bound "
-                        "K R LIMIT | trade K A | brute N K R\n");
+                        "K R LIMIT | trade K A | dist K R LAYERS | brute N K R\n");
         return 1;
     }
 }
