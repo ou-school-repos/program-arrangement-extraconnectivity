@@ -786,9 +786,9 @@ static int blocks(int N, int n, unsigned seed) {
             const int m = *std::min_element(x.begin(), last);
             const ll sum = std::accumulate(x.begin(), last, 0LL);
             ll gain = -sg[k - 1][sum];
-            gain = std::accumulate(
-                x.begin(), last, gain,
-                [k](ll acc, int v) { return acc + sg[k - 1][v]; });
+            gain = std::accumulate(x.begin(), last, gain, [k](ll acc, int v) {
+                return acc + sg[k - 1][v];
+            });
             const double rhs =
                 p * e / 4 *
                 std::pow(static_cast<double>(m), (k - 2.0) / (k - 1.0));
