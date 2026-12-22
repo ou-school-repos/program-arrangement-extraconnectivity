@@ -203,7 +203,7 @@ _Proof._ Put u = R^(1/3) >= 506.
 6. **Arithmetic.** By steps 2 and 3, E^2/2 < 72u^2 + 72u + 18, 4 sqrt(M) E <
    96u^2 + 48u and 3E/2 <= 18u + 9, so E^2/2 + 4 sqrt(M) E + 3E/2 < 168u^2 +
    138u + 27 <= u^3/3 = R/3, because u^3 - 504u^2 - 414u - 81 > 0 for u >= 506
-   (506^3 = 129,554,216 exceeds 504 * 506^2 + 414 * 506 + 81 = 129,251,709).
+   (506^3 = 129,554,216 exceeds 504 _ 506^2 + 414 _ 506 + 81 = 129,251,709).
    Hence L <= R. Case A gives drop >= R. QED.
 
 Honest accounting: this is the **only formally proved** range, R >= 129,554,216.
@@ -858,4 +858,3 @@ coordinate q with 2 L_q <= 2 drop_q + 60 B_q. The constant C' = 60 replaces
 the earlier C' about 84, and no scan is used. Theorem T, `k3_tail_regime`, the
 `closure` scan and the rigid computations remain as cross-checks.
 ```
-

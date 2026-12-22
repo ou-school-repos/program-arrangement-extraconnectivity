@@ -191,9 +191,9 @@ For R = 1 both sides are 0. QED
 - **Uniformity in K.** C_K grows with K here, so this does not solve the
   dimension-uniform slope problem in `paper2/sections/07-open-problems.tex`,
   which asks for constants independent of K. Paper 2 already has mu\* =
-  Theta_K(R) for fixed K. What is uniform in K: Lemmas 1-4 and Proposition R. The
-  losses are the kappa term in the light case, the heavy case at small R, and
-  the factor K(K-1).
+  Theta_K(R) for fixed K. What is uniform in K: Lemmas 1-4 and Proposition R.
+  The losses are the kappa term in the light case, the heavy case at small R,
+  and the factor K(K-1).
 - **Lean.** Only (I1), (I2) and (I4) have Lean counterparts. Lemmas 1-4 and the
   propositions are hand proofs.
 

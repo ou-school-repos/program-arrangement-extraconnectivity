@@ -5,12 +5,12 @@ telescoping theorem for every K by merging slices, which bypasses obstructions 2
 and 3 below. This file remains relevant for good constants at K = 4.
 
 Companion to `docs/k3-case-a-lemma.md` (K = 3, closed by hand in Routes 14-15).
-Setting: S ⊂ Z^4, |S| = R, coordinates 0..3. For a coordinate q, P = P_q =
-pi_{-q}(S) ⊂ Z^3, Q_s ⊂ P the slice at q = s, a_s = |Q_s|, b_q the number of
+Setting: S ⊂ Z^4, |S| = R, coordinates 0..3. For a coordinate q, P = P*q =
+pi*{-q}(S) ⊂ Z^3, Q_s ⊂ P the slice at q = s, a_s = |Q_s|, b_q the number of
 slices. G[P] is the Hamming graph on P (two points adjacent when they differ in
 exactly one coordinate). L_q = sum_s |boundary of Q_s in G[P]|, drop_q = CL(R) -
-sum_s CL(a_s), case A: every a_s <= 2^(d-1), d = ceil(log2 R). U = sum_c P_c, E =
-U - sigma_4(R), delta^(c) = P_c + sum_s sigma_3(a_s^(c)) - sigma_4(R) >= 0.
+sum_s CL(a_s), case A: every a_s <= 2^(d-1), d = ceil(log2 R). U = sum_c P_c, E
+= U - sigma_4(R), delta^(c) = P_c + sum_s sigma_3(a_s^(c)) - sigma_4(R) >= 0.
 
 ## By hand: Facts 1-4 and the slice cap
 
@@ -122,16 +122,16 @@ with M_2 the largest 2D section, and case A gives sum_q drop_q >= 4R.
 
 ## Status (Part 2)
 
-| Item                           | Status                                       |
-| ------------------------------ | -------------------------------------------- |
-| Theorem H(K), every K >= 3     | by hand (`k3-case-a-lemma.md`)               |
-| Facts 1-4 at K = 4             | by hand (above)                              |
-| Slice cap at K = 4             | by hand (above)                              |
-| Zero-order term Z <= 3.75 U    | by hand (above)                              |
-| Lemma G_4 (g_4 <= (4/3)sqrt R + 21 R^(1/4) + 117) | by hand (below)                 |
-| Averaged inequality at K = 4   | open: obstruction 2 (E^2 ~ R), see above     |
-| Pool route at K = 4            | open: chord margin too small (obstruction 3) |
-| Rigid K = 4, R > 16,384 (grid) | numerical only (`k4_scale avg`)              |
+| Item                                              | Status                                       |
+| ------------------------------------------------- | -------------------------------------------- |
+| Theorem H(K), every K >= 3                        | by hand (`k3-case-a-lemma.md`)               |
+| Facts 1-4 at K = 4                                | by hand (above)                              |
+| Slice cap at K = 4                                | by hand (above)                              |
+| Zero-order term Z <= 3.75 U                       | by hand (above)                              |
+| Lemma G_4 (g_4 <= (4/3)sqrt R + 21 R^(1/4) + 117) | by hand (below)                              |
+| Averaged inequality at K = 4                      | open: obstruction 2 (E^2 ~ R), see above     |
+| Pool route at K = 4                               | open: chord margin too small (obstruction 3) |
+| Rigid K = 4, R > 16,384 (grid)                    | numerical only (`k4_scale avg`)              |
 
 ## Lemma G_4 (by hand)
 
@@ -221,7 +221,6 @@ rigid K = 4 averaged inequality is reduced to the log-gain arithmetic (numerical
 threshold R > 16,384 with exact g_4); a hand version with the G_4 constants
 would have a larger threshold and has not been worked out.
 ```
-
 
 ## Obstruction 3 revisited: the drop factor helps but does not finish
 
