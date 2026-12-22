@@ -95,8 +95,8 @@ Proof. As Lemma 2 of all-k-telescoping.md, with (S4) for (I3): by (F1) a merge
 whose smaller part is x increases sum f by at least x. []
 
 LEMMA 3. b_q <= 3 + 4 delta*_q.
-Proof. After the merges any two of the b' parts sum to more than P_q, and what
-is left of delta*_q, say h <= delta*_q - |D|, equals P_q - R + f(R) - sum f(parts).
+Proof. After the merges b' parts remain, and what is left of delta*_q, say
+h <= delta*_q - |D|, equals P_q - R + f(R) - sum f(parts).
 Order the parts x_1 >= x_2 >= ..., and split into consecutive groups of four, plus
 at most three left over. Inside a group, joining x_1 with x_2, x_3 with x_4, and
 the two pairs gains at least x_2 + x_3 + 2 x_4 by (F1). Joining a later group, or
@@ -202,7 +202,7 @@ least (b'-3)/2 pairs have both parts > N/2, and by Lemma 1 there each gains at
 least sigma_{k'-1}(x)/(k'-1) >= (N/2)^((k'-2)/(k'-1)) = N/(2w),
 w = (N/2)^(1/(k'-1)). So h >= (b'-3) N/(4w) - N.
 If b' - 3 >= 8w then h >= (b'-3) N/(8w) >= (b'-3)/8, since w <= N for N >= 1.
-If b' - 3 < 8w, then a > b' N/2 = b' w^(k'-1) >= 8 ((b'-3)/8)^k', so
+If b' - 3 < 8w, then (summing over all pairs of parts) a > b' N/2 = b' w^(k'-1) >= 8 ((b'-3)/8)^k', so
 b' <= 3 + 8 a^(1/k'). Add |D|. []
 
 LEMMA 9 (long lines). Let k = K-1 >= 2, R > 2^K, P in N^k with |P| <= R, and T_c the
@@ -210,8 +210,8 @@ largest number of points of P on a line in direction c. Then
 Lambda := sum_c (T_c - 1) <= 44 (sqrt R + Delta(P)).
 Proof. Fix a longest line l_c in each direction. Let H be a set of directions.
 Slice P along the first c in H; every other chosen line lies in one slice.
-Continue in the slices containing chosen lines of H, using each direction of H
-once. l_c is then a line of a piece of dimension k' >= k - |H| + 1, cut along c,
+Continue in each slice containing chosen lines of H (they may differ), using each
+direction of H once and cutting each piece at most once. l_c is then a line of a piece of dimension k' >= k - |H| + 1, cut along c,
 so |l_c| <= 3 + 8 R^(1/k') + 8 delta, and the deltas used are distinct terms of
 the decomposition of Delta(P). So
   sum_{c in H} (|l_c| - 1) <= |H| (2 + 8 R^(1/k')) + 8 Delta(P).
@@ -254,6 +254,13 @@ X <= mu Delta for all such sets then mu*(K, R) <= ceil(mu), as C_max >= 0.
     (R >= 2). If Delta > R, X/Delta < R. If Delta >= log2 R then
     CL(R) <= 2 R Delta, so X/Delta <= 3C R for Delta <= R. []
 ```
+
+## Numerical checks
+
+`uniform_slope` found no failures on every subset of 3x3x2, 2x2x2x2, 4x4, 5x3 and
+4x2x2 and about 19,000 random sets with K <= 20. This tests sections 0-3. It barely
+tests section 4: few random sets have R > 2^K for large K, none reaches a >= 10^k
+in Lemma 7, and Proposition 10 has no check of its own.
 
 ## What this settles and what it does not
 
