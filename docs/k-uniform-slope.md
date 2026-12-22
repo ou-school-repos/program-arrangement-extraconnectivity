@@ -396,11 +396,17 @@ Section 4 has its own modes, also without failures:
   for all y <= x <= 2000, Lemma 17 on 540,634 partitions, Lemmas 18 and 19 and
   Theorem 20 on the sets above, and Theorem 20 on 115,900 sets from a local search
   for large (X - XI)/D\* at small D\* (K = 4, 6, 8, 9; R <= 400). No failures.
+  With the stated constants, Lemma 19 and Theorem 20 with D\* >= 1 cannot
+  realistically fail at these sizes. The informative parts are Lemmas 16-18, the
+  case D\* = 0, and the ratios with constants 1.
+  (X + W_r) / (d(|h| + 6 D\*)) was at most 2.
   X - XI <= D\*(d + D\*) held in every case, with equality for some sets. The
   largest (X - XI) d / (D\* R) in that search fell from 2.4 at d = 3 to 0.07 at
   d = 9.
 - U13 checks X <= R(11000 log2 Delta + 17000) + 4224 Delta^2 (paper: Theorem
-  `thm:logfree-all`) on the same sets; with constants 1 the ratio was at most 1.
+  `thm:logfree-all`) on the same sets. The stated constants make this trivial at
+  these sizes; with constants 1 the ratio X / (R(log2 Delta + 1) + Delta^2) was
+  at most 1.
 - `cut 2000000`: the cutting claim in Lemma 7, up to dimension 6, for sizes up
   to 2,000,000, and the bound of Lemma 7 for slice sizes M, ..., M, rest.
 

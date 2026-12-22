@@ -473,8 +473,9 @@ the affine functions $(r+2)n-2^{r+1}$, and \eqref{eq:u-F2} gives
 \begin{equation}\label{eq:u-beta}
   \xi(n)=\beta(n)-2E(n),\qquad
   |\xi(n+1)-\xi(n)|=|1+\operatorname{bl}(n)-2\,\mathrm{pc}(n)|
-  \le\lceil\log_2(n+1)\rceil .
+  \le\operatorname{bl}(n)-1=\lfloor\log_2n\rfloor ,
 \end{equation}
+because $1\le\mathrm{pc}(n)\le\operatorname{bl}(n)$ for $n\ge1$.
 Write $G(x,y)=E(x+y)-E(x)-E(y)-\min(x,y)\ge0$.
 
 \begin{lemma}[Two parts]\label{lem:u-two}
@@ -656,7 +657,8 @@ $2^s>x_0/2>0.24n$, so $t<2^{s-1}$. The two largest slices are the children of $T
   +12\Delta^*\sum\Delta^*(Q_s).
 \]
 By Lemma~\ref{lem:u-two}(b) with $v\le t$, and since $\Xi^+(k,\cdot)$ decreases by at
-most $dz$ from $x_0+x_1$ to $n$,
+most $dz$ from $x_0+x_1$ to $n$ (each step costs at most $d-1$ in $\xi$ and $1$ in the
+second term),
 \[
   X(T)-\Xi^+(k,n)\le\sum_{i=0,1}\bigl(X(Q_i)-\Xi^+(k-1,x_i)\bigr)
   +(123d+18\Delta^*)t+12\Delta^*\sum\Delta^*(Q_s).
@@ -1047,7 +1049,8 @@ $48\log_2d+42\le45d$ for $d\ge1$. Finally use $C_{\max}(K,R)\ge0$.
 If $\Delta\ge d^2$, use part (d). If $\Delta<d^2$, Theorem~\ref{thm:smalldef} gives
 $X(S)\le C_{\max}(K,R)+74000d^2(d+1)\Delta$. Since $R>2^{d-1}$ and
 $74000d^3(d+1)\le1050\cdot2^{d-1}$ for $d\ge26$, the last term is at most
-$1050R\Delta/d$.
+$1050R\Delta/d$. So every integer $\mu\ge1050R/d$ is admissible, and
+$\lceil1050R/d\rceil\le1050R/d+1\le1350R/d$.
 \end{proof}
 
 The main steps of the hand proofs were also tested on exhaustive small families and on
@@ -1056,8 +1059,9 @@ Theorem~\ref{thm:largedef} this covers the inequalities of the runs and drops in
 proof of Lemma~\ref{lem:u-degree2}, both bounds of that lemma, the heavy-slice step in
 the proof of Proposition~\ref{prop:u-heavy}, and both bounds of the theorem.
 For Theorem~\ref{thm:smalldef} it covers Lemmas~\ref{lem:u-two}
-and~\ref{lem:u-parts}, the bounds of Lemmas~\ref{lem:u-inside} and~\ref{lem:u-cube}, and
-the theorem; in these tests $X(S)-\Xi^+(K,R)\le\Delta^*(d+\Delta^*)$ always held. The bound
-of Theorem~\ref{thm:logfree-all} was tested as well. The constants are generous, so
-these tests would show a wrong form of a bound but not a small slip in a constant. The
-tests are not used in the proofs.
+and~\ref{lem:u-parts}, Lemma~\ref{lem:u-inside}, and the case $\Delta^*=0$ of the theorem. At the
+sizes tested (at most a few hundred points) the bounds of Lemma~\ref{lem:u-cube},
+Theorem~\ref{thm:logfree-all} and Theorem~\ref{thm:smalldef} with their stated constants
+hold almost trivially, so there only the measured ratios are informative: in all tests
+$X(S)-\Xi^+(K,R)\le\Delta^*(d+\Delta^*)$ and
+$X(P)+W_r(P)\le2d(|h|+6\Delta^*(P))$. The tests are not used in the proofs.
