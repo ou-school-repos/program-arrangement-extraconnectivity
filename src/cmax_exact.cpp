@@ -570,16 +570,18 @@ static void distMode(int K, int R, int layers) {
     const long FK = F[K][R];
     std::set<std::string> seen;
     vector<Set> cur;
-    for (const Set &S : maxSets(K, R))
-        if (seen.insert(canon(S, K, false)).second)
-            cur.push_back(S);
+    const vector<Set> &top = maxSets(K, R);
+    std::copy_if(top.begin(), top.end(), std::back_inserter(cur),
+                 [&](const Set &S) {
+                     return seen.insert(canon(S, K, false)).second;
+                 });
     for (int t = 0; t <= layers && !cur.empty(); t++) {
         std::map<long, long> hist;
         for (const Set &S : cur)
             hist[FK - defectOf(S, K)]++;
         printf("K=%d R=%d layer %d: %zu sets; deficit:count", K, R, t,
                cur.size());
-        for (auto &e : hist)
+        for (const auto &e : hist)
             printf(" %ld:%ld", e.first, e.second);
         printf("\n");
         fflush(stdout);
