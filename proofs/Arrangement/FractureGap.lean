@@ -340,9 +340,6 @@ lemma defect_le_E {m : ℕ} (W : Finset (ArrVertex n m)) :
   unfold Claims.PaperLevel.defect
   omega
 
-lemma defect_empty {m : ℕ} : Claims.PaperLevel.defect (∅ : Finset (ArrVertex n m)) = 0 := by
-  simp [Claims.PaperLevel.defect]
-
 /-- Singletons are `0`-boxes. -/
 lemma isBox_zero_of_card_one {m : ℕ} {S : Finset (ArrVertex n m)} (h : S.card = 1) :
     Claims.PaperLevel.IsBox 0 S := by

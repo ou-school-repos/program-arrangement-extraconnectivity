@@ -1028,9 +1028,9 @@ theorem exists_numTree_aux :
             simpa [pow_two] using h
           have hXsq : (cross_collisions S : ℝ) ≤ (S.card : ℝ) ^ 2 := by
             exact_mod_cast hXsqN
-          have hEdge : (0 : ℝ) ≤ (starDefect S : ℝ) := by positivity
+          have hEge : (0 : ℝ) ≤ (starDefect S : ℝ) := by positivity
           have hRge : (0 : ℝ) ≤ (29 : ℝ) / 100 * (S.card : ℝ) := by positivity
-          have hsq := mul_le_mul hstar hstar hRge hEdge
+          have hsq := mul_le_mul hstar hstar hRge hEge
           have h12 : (cross_collisions S : ℝ) ≤
               12 * (starDefect S : ℝ) ^ 2 := by
             nlinarith [hXsq, hsq]

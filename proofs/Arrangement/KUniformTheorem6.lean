@@ -533,7 +533,7 @@ private lemma five_mul_sq_le_nine_pow (d : ℕ) (hd1 : 1 ≤ d) :
   · exact five_mul_sq_le_nine_pow_ge4 d (by omega)
 
 /-- The elementary bound `5 * (clog₂ R)^2 ≤ 9 R` for `R ≥ 1`. -/
-lemma five_mul_clog_sq_le_nine_mul {R : ℕ} (hR : 1 ≤ R) :
+lemma five_mul_clog_sq_le_nine_mul {R : ℕ} :
     5 * (Nat.clog 2 R) ^ 2 ≤ 9 * R := by
   set d := Nat.clog 2 R with hd
   by_cases hd0 : d = 0
@@ -615,7 +615,7 @@ lemma clog_drop_ge_of_maxSlice {n K : ℕ}
         rw [hRd, Nat.mul_add]
         omega
       exact h1.trans h2
-    · push_neg at hlight
+    · push Not at hlight
       obtain ⟨s0, hs0⟩ := hlight
       have hother_le : ∀ s ∈ (Finset.univ : Finset (Fin n)).erase s0,
           (sliceAt S s).card ≤ h := by
@@ -758,7 +758,7 @@ lemma sliceBoundary_sum_le_scaled {n K : ℕ}
       · have hEd : E ≤ d := by omega
         have htd : t ≤ d := le_trans htE hEd
         have hdt_le : d * t ≤ d * d := Nat.mul_le_mul_left d htd
-        have hd2 := five_mul_clog_sq_le_nine_mul (R := R) (by omega : 1 ≤ R)
+        have hd2 := five_mul_clog_sq_le_nine_mul (R := R)
         nlinarith [hL5, htr, hdt_le, hd2]
     exact hL5.trans hmid
 
@@ -895,7 +895,7 @@ theorem cross_collisions_le_star_aux :
           have h5le60 : 5 * (S.card * S.card) ≤ 60 * (starDefect S) ^ 2 := by
             nlinarith [hsq29]
           exact h5X.trans (h5le60.trans (Nat.le_add_left _ _))
-        · push_neg at hdom
+        · push Not at hdom
           obtain ⟨q, hq⟩ := hdom
           have hq' : ∀ s : Fin n, S.card ≤
               8 * (S.filter (fun v => ¬ v.1 q = s)).card := by

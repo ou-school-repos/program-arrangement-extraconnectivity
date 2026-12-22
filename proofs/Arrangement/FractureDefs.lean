@@ -86,3 +86,12 @@ theorem IsBox.cross_collisions_eq_zero {n k d : ℕ} {B : Finset (ArrVertex n k)
 end Conditional
 
 end Arrangement.Claims
+
+namespace Arrangement
+
+/-- The defect of the empty set is `0`. -/
+lemma defect_empty {n m : ℕ} :
+    Claims.PaperLevel.defect (∅ : Finset (ArrVertex n m)) = 0 := by
+  simp [Claims.PaperLevel.defect]
+
+end Arrangement
