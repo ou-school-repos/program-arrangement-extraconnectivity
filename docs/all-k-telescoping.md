@@ -12,6 +12,9 @@ S in A(n, K), any n, |S| = R >= 1, satisfies
 The proof below is by hand and uses no scan. C_K is explicit in principle but
 very large (see "What this does not give").
 
+SUPERSEDED: k-uniform-slope.md proves the same bound with one explicit constant
+for all K. Lemmas 1-2 and Proposition R below are still used or of interest.
+
 NOTATION. As in k4-averaged-inequality.md, for general K. For a coordinate q:
 Q_s the slices, a_s = |Q_s| >= 1, b_q their number, P_q = |pi_{-q} S|,
 U = sum_c P_c, E = Delta(S) = U - sigma_K(R) >= 0,
@@ -86,7 +89,7 @@ LEMMA 4 (line lengths). For every c, b_c < 2R/P_c + delta_c. (Lemma 2.)
 PROPOSITION R. Let R >= 2 and suppose delta_q = 0 for every q with b_q >= 2.
 Then some q with b_q >= 2 has L_q <= drop_q.
 
-Proof. If some such q is light, Lemma 3 and (I5) give L_q < R <= drop_q. So
+Proof. Some q has b_q >= 2, since R <= prod_c b_c. If some such q is light, Lemma 3 and (I5) give L_q < R <= drop_q. So
 suppose every q with b_q >= 2 is heavy, with largest slice
 a_0 > 2^(d-1) >= R/2.
 Step 1: b_q = 2. Otherwise two slices other than a_0 have sum <= R - a_0 < a_0
@@ -98,7 +101,7 @@ maximum number of edges of an m-point set in a hypercube. By Harper,
 For a <= 2^k, sigma_k(a) = k a - f(a): a set in {0,1}^k with e edges has
 projection sum k a - e, which gives "<=", and I_a ⊂ {0,1}^k gives ">=".
 Step 3: write m = d-1, R = 2^m + r, a_0 = 2^m + x, a_1 = r - x, x >= 1 and
-a_1 >= 1. Since P_q >= a_0 and a_0, a_1 <= 2^(K-1),
+a_1 >= 1. Since a_1 <= a_0 <= P_q <= prod_{c != q} b_c <= 2^(K-1) and R <= 2^K,
   0 = delta_q >= a_0 + (K-1) R - f(a_0) - f(a_1) - K R + f(R)
               = f(R) - f(a_0) - f(a_1) - a_1.
 But f(R) = m 2^(m-1) + f(r) + r and
@@ -106,6 +109,17 @@ f(a_0) + f(a_1) + a_1 = m 2^(m-1) + f(x) + x + f(a_1) + a_1
                       = m 2^(m-1) + r + f(x) + f(a_1),
 so the right side is f(r) - f(x) - f(a_1) >= min(x, a_1) >= 1. Contradiction. []
 ```
+
+```text
+COROLLARY (maximum defect). If Delta(S) = 0 then X(S) <= CL(R). So
+C_max(K, R) <= R ceil(log2 R) for all K, R >= 1.
+Proof. By (I2) and (I3), Delta(S) = 0 gives delta_q = 0 for every q and
+Delta(Q_s) = 0 for every slice. Induct on K with Proposition R and (I4). []
+```
+
+For R ≤ 3·2^(K-1) the bound C_max ≤ 2R/3 is already known (Lean,
+`three_mul_cross_collisions_le`), so the corollary is new only above that range.
+There it improves on 2K(K-1)R exactly when ceil(log2 R) < 2K(K-1).
 
 ## 3. The step for large R
 
@@ -138,6 +152,7 @@ T = kappa |J| (K-1) E <= K (K-1) kappa E there are two cases.
 prod P >= R^(K-1), gives prod_{c' != c} P_{c'} >= R^(K-2) l >= l^(K-1) since
 l <= R, so by AM-GM U >= (K-1) l. Hence kappa = 2l <= 4E/(K-1) and T <= 4 K E^2.
 Also g <= (K-1) K ((u+1)^(K-1) - u^(K-1)) <= (K-1) K 2^(K-1) u^(K-2) <= sigma/2
+(binomial theorem, u >= 1)
 <= E/2 for u >= (K-1) 2^K, so (I6) gives sum_c delta_c >= E/2 and
 sum_q B_q >= E^2/2. So T <= 8K sum_q B_q. With drop_q >= R,
   sum_q L_q <= sum_q (drop_q + (K(K-1) + 8K) B_q).
@@ -188,7 +203,8 @@ For R = 1 both sides are 0. QED
   exponential in C', which is already in the millions at K = 4. In the sets
   tested by `merge_lemma` (K <= 6), the largest min_q (L_q - drop_q)/(delta_q E)
   was 0.5, so the true constant is probably small. That is numerical only.
-- **Uniformity in K.** C_K grows with K here, so this does not solve the
+- **Uniformity in K.** (Now done differently in `k-uniform-slope.md`.) C_K grows
+  with K here, so this file does not solve the
   dimension-uniform slope problem in `paper2/sections/07-open-problems.tex`,
   which asks for constants independent of K. Paper 2 already has mu\* =
   Theta_K(R) for fixed K. What is uniform in K: Lemmas 1-4 and Proposition R.
