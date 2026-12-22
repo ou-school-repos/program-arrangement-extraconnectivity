@@ -1779,6 +1779,34 @@ theorem sliceBoundary_sum_le_of_maxDegree_le {n K : ℕ}
         Arrangement.starDeltaLast S :=
   Arrangement.sliceBoundary_sum_le_of_maxDegree_le S hS hM
 
+/-- **Lemma 4 (degree against starred deficit).** Every degree in the graph
+induced by a finite set is at most `2 clog₂ |P| + 6 D*(P)`. -/
+theorem maxDegree_le_clog_starDefect {n K : ℕ} (P : Finset (ArrVertex n K)) :
+    Arrangement.maxDegree P ≤ 2 * Nat.clog 2 P.card + 6 * Arrangement.starDefect P :=
+  Arrangement.maxDegree_le_clog_starDefect P
+
+/-- **Lemma 4 for the projection pool**, assuming `D*(π(S)) ≤ D*(S)`. -/
+theorem maxDegree_projectionPool_le_clog {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1)))
+    (hcomp : Arrangement.starDefect (Arrangement.projectionPool S) ≤
+      Arrangement.starDefect S) :
+    Arrangement.maxDegree (Arrangement.projectionPool S) ≤
+      2 * Nat.clog 2 S.card + 6 * Arrangement.starDefect S :=
+  Arrangement.maxDegree_projectionPool_le_clog S hcomp
+
+/-- **Proposition 5**, conditional on the compression inequality
+`D*(π(S)) ≤ D*(S)`. -/
+theorem sliceBoundary_sum_le {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card)
+    (hcomp : Arrangement.starDefect (Arrangement.projectionPool S) ≤
+      Arrangement.starDefect S) :
+    (∑ s : Fin n,
+        (Arrangement.sliceBoundary s (Arrangement.sliceAt S s) ∩
+          Arrangement.projectionPool S).card) ≤
+      S.card + (1 + 2 * Nat.clog 2 S.card + 6 * Arrangement.starDefect S) *
+        Arrangement.starDeltaLast S :=
+  Arrangement.sliceBoundary_sum_le S hS hcomp
+
 /-! ### Collisions at maximum defect -/
 
 /-- **Collisions of a set with minimum projection sum.** If `∑_p |π_p(S)| = σ_K(|S|)`,

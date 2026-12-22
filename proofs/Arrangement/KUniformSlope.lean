@@ -348,6 +348,406 @@ theorem sliceBoundary_sum_le_of_maxDegree_le {n K : ℕ}
         dsimp [M, t, R] at hmul ⊢
         omega
 
+/-! ## Degree splitting by the last-coordinate slices -/
+
+lemma permEmb_arr_adjacent_iff {n k : ℕ} (e : Fin k ≃ Fin k)
+    (u v : ArrVertex n k) :
+    arr_adjacent (permEmb e u) (permEmb e v) ↔ arr_adjacent u v := by
+  classical
+  unfold arr_adjacent
+  have h : (Finset.univ.filter (fun r : Fin k => u.1 r ≠ v.1 r)) =
+      (Finset.univ.filter (fun r : Fin k =>
+        (permEmb e u).1 r ≠ (permEmb e v).1 r)).map e.toEmbedding := by
+    ext r
+    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
+      Equiv.toEmbedding_apply]
+    constructor
+    · intro hne
+      refine ⟨e.symm r, ?_, e.apply_symm_apply r⟩
+      change u.1 (e (e.symm r)) ≠ v.1 (e (e.symm r))
+      rwa [e.apply_symm_apply]
+    · rintro ⟨a, ha, rfl⟩
+      exact ha
+  rw [h, Finset.card_map]
+
+/-- Degree of a vertex in the induced graph on `P`. -/
+def degreeIn {n k : ℕ} (P : Finset (ArrVertex n k)) (z : ArrVertex n k) : ℕ :=
+  (neighborsIn P z).card
+
+lemma degreeIn_le_maxDegree {n k : ℕ} (P : Finset (ArrVertex n k))
+    (z : ArrVertex n k) (hz : z ∈ P) :
+    degreeIn P z ≤ maxDegree P := by
+  unfold degreeIn maxDegree
+  exact Finset.le_sup (f := fun q => (neighborsIn P q).card) hz
+
+lemma degreeIn_rotToLast {n K : ℕ} (q : Fin (K + 1))
+    (P : Finset (ArrVertex n (K + 1))) (z : ArrVertex n (K + 1)) :
+    degreeIn (rotToLast q P)
+        (permEmb (Equiv.swap (Fin.last K) q) z) =
+      degreeIn P z := by
+  classical
+  unfold degreeIn neighborsIn rotToLast
+  let e : Fin (K + 1) ≃ Fin (K + 1) := Equiv.swap (Fin.last K) q
+  have hcard : (P.map (permEmb e)).filter
+      (fun w => arr_adjacent (permEmb e z) w) =
+      ((P.filter (fun w => arr_adjacent z w)).map (permEmb e)) := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_map]
+    constructor
+    · rintro ⟨⟨v, hv, rfl⟩, hadj⟩
+      exact ⟨v, ⟨hv, (permEmb_arr_adjacent_iff e z v).mp hadj⟩, rfl⟩
+    · rintro ⟨v, ⟨hv, hadj⟩, rfl⟩
+      exact ⟨⟨v, hv, rfl⟩, (permEmb_arr_adjacent_iff e z v).mpr hadj⟩
+  rw [hcard, Finset.card_map]
+
+/-- Slices containing the projection of a vertex. -/
+def lineSlices {n K : ℕ} (S : Finset (ArrVertex n (K + 1)))
+    (q : ArrVertex n K) : Finset (Fin n) :=
+  Finset.univ.filter (fun s => q ∈ sliceAt S s)
+
+/-- Splitting the degree of a vertex between its own last-coordinate slice and
+the line in the last coordinate. -/
+lemma degreeIn_last_split {n K : ℕ} (S : Finset (ArrVertex n (K + 1)))
+    (z : ArrVertex n (K + 1)) (hz : z ∈ S) :
+    degreeIn S z =
+      degreeIn (sliceAt S (lastSym z)) (projLast z) +
+        ((lineSlices S (projLast z)).card - 1) := by
+  classical
+  let N := neighborsIn S z
+  let s := lastSym z
+  let q := projLast z
+  let L := lineSlices S q
+  have hqs : q ∈ sliceAt S s := mem_sliceAt.mpr ⟨z, hz, rfl, rfl⟩
+  have hsL : s ∈ L := by
+    rw [show L = lineSlices S q from rfl, lineSlices, Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, hqs⟩
+  let Nsame := N.filter (fun w => lastSym w = s)
+  let Nother := N.filter (fun w => lastSym w ≠ s)
+  have hNmem : ∀ w, w ∈ N ↔ w ∈ S ∧ arr_adjacent z w := by
+    intro w; simp [N, neighborsIn]
+  have hNsamem : ∀ w, w ∈ Nsame ↔
+      (w ∈ S ∧ arr_adjacent z w) ∧ lastSym w = s := by
+    intro w
+    rw [show Nsame = N.filter (fun w => lastSym w = s) from rfl,
+      Finset.mem_filter, hNmem w]
+  have hNothm : ∀ w, w ∈ Nother ↔
+      (w ∈ S ∧ arr_adjacent z w) ∧ lastSym w ≠ s := by
+    intro w
+    rw [show Nother = N.filter (fun w => lastSym w ≠ s) from rfl,
+      Finset.mem_filter, hNmem w]
+  have hNcard : N.card = Nsame.card + Nother.card := by
+    have h := Finset.card_filter_add_card_filter_not
+      (s := N) (p := fun w => lastSym w = s)
+    simpa [Nsame, Nother] using h.symm
+  have hsame : Nsame.card = degreeIn (sliceAt S s) q := by
+    unfold degreeIn neighborsIn
+    let Q := sliceAt S s
+    have himg : Nsame.image projLast = Q.filter (fun y => arr_adjacent q y) := by
+      ext y
+      constructor
+      · intro hy
+        obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hy
+        obtain ⟨⟨hwS, hadj⟩, hwlast⟩ := (hNsamem w).mp hw
+        rw [Finset.mem_filter]
+        refine ⟨mem_sliceAt.mpr ⟨w, hwS, hwlast, rfl⟩, ?_⟩
+        have hzlast : lastSym z = lastSym w := by rw [hwlast]
+        exact arr_adjacent_projLast_of_lastSym_eq hzlast hadj
+      · intro hy
+        rw [Finset.mem_filter] at hy
+        obtain ⟨hyQ, hadjqy⟩ := hy
+        obtain ⟨w, hwS, hwlast, hproj⟩ := mem_sliceAt.mp hyQ
+        let hqavoid : Avoids s q := avoids_lastSym_projLast z
+        let hwavoid : Avoids s (projLast w) := by
+          rw [hproj]
+          exact sliceAt_avoids S s hyQ
+        have hz_eq : z = appendLast q s hqavoid := (appendLast_projLast z).symm
+        have hw_eq : w = appendLast (projLast w) s hwavoid := by
+          apply Subtype.ext
+          funext i
+          induction i using Fin.lastCases with
+          | last =>
+              rw [appendLast_lastVal]
+              exact hwlast
+          | cast j =>
+              rw [appendLast_castSucc]
+              rfl
+        have hadjq : arr_adjacent q (projLast w) := by
+          simpa [hproj] using hadjqy
+        have hadj : arr_adjacent z w := by
+          rw [hz_eq, hw_eq]
+          exact arr_adjacent_appendLast hqavoid hwavoid hadjq
+        refine Finset.mem_image.mpr ⟨w, ?_, hproj⟩
+        exact (hNsamem w).mpr ⟨⟨hwS, hadj⟩, hwlast⟩
+    have hinj : Set.InjOn projLast (Nsame : Set (ArrVertex n (K + 1))) := by
+      intro x hx y hy hxy
+      change x ∈ Nsame at hx
+      change y ∈ Nsame at hy
+      have hxlast : lastSym x = s := ((hNsamem x).mp hx).2
+      have hylast : lastSym y = s := ((hNsamem y).mp hy).2
+      exact eq_of_projLast_eq_of_lastSym_eq hxy (hxlast.trans hylast.symm)
+    rw [← himg, Finset.card_image_of_injOn hinj]
+  have hother : Nother.card = L.card - 1 := by
+    let L' := L.erase s
+    have hcardL : L'.card = L.card - 1 := Finset.card_erase_of_mem hsL
+    rw [← hcardL]
+    have himg : Nother.image lastSym = L' := by
+      ext t
+      constructor
+      · intro ht
+        obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp ht
+        obtain ⟨⟨hwS, hadj⟩, hwt⟩ := (hNothm w).mp hw
+        have hne : lastSym z ≠ lastSym w := by
+          intro h
+          exact hwt (by rw [← h])
+        have hproj : projLast w = q :=
+          (projLast_eq_of_arr_adjacent_of_lastSym_ne hadj hne).symm
+        show lastSym w ∈ L.erase s
+        rw [Finset.mem_erase]
+        refine ⟨hwt, ?_⟩
+        show lastSym w ∈ lineSlices S q
+        rw [lineSlices, Finset.mem_filter]
+        exact ⟨Finset.mem_univ _,
+          mem_sliceAt.mpr ⟨w, hwS, rfl, hproj⟩⟩
+      · intro ht
+        rw [Finset.mem_erase] at ht
+        obtain ⟨hts, htL⟩ := ht
+        rw [show L = lineSlices S q from rfl, lineSlices, Finset.mem_filter] at htL
+        obtain ⟨-, hqslice⟩ := htL
+        obtain ⟨w, hwS, hwlast, hwproj⟩ := mem_sliceAt.mp hqslice
+        have hprojz : projLast z = projLast w := by
+          show q = projLast w
+          exact hwproj.symm
+        have hne : lastSym z ≠ lastSym w := by
+          intro h
+          exact hts (by rw [← hwlast]; exact h.symm)
+        have hadj : arr_adjacent z w :=
+          arr_adjacent_of_projLast_eq_of_lastSym_ne hprojz hne
+        have hwNother : w ∈ Nother := (hNothm w).mpr
+          ⟨⟨hwS, hadj⟩, by
+            intro h
+            exact hts (by rw [← hwlast]; exact h)⟩
+        exact Finset.mem_image.mpr ⟨w, hwNother, hwlast⟩
+    have hinj : Set.InjOn lastSym (Nother : Set (ArrVertex n (K + 1))) := by
+      intro x hx y hy hxy
+      change x ∈ Nother at hx
+      change y ∈ Nother at hy
+      obtain ⟨⟨hxS, hxadj⟩, hxlast⟩ := (hNothm x).mp hx
+      obtain ⟨⟨hyS, hyadj⟩, hylast⟩ := (hNothm y).mp hy
+      have hnex : lastSym z ≠ lastSym x := by
+        intro h; exact hxlast h.symm
+      have hney : lastSym z ≠ lastSym y := by
+        intro h; exact hylast h.symm
+      have hprojx : projLast x = q :=
+        (projLast_eq_of_arr_adjacent_of_lastSym_ne hxadj hnex).symm
+      have hprojy : projLast y = q :=
+        (projLast_eq_of_arr_adjacent_of_lastSym_ne hyadj hney).symm
+      exact eq_of_projLast_eq_of_lastSym_eq (hprojx.trans hprojy.symm) hxy
+    rw [← himg, Finset.card_image_of_injOn hinj]
+  calc degreeIn S z = N.card := rfl
+    _ = Nsame.card + Nother.card := hNcard
+    _ = degreeIn (sliceAt S s) (projLast z) + (L.card - 1) := by
+        rw [hsame, hother]
+/-! ## Lemma 4: degree against starred deficit -/
+
+lemma lineSlices_subset_active {n K : ℕ} (S : Finset (ArrVertex n (K + 1)))
+    (q : ArrVertex n K) :
+    lineSlices S q ⊆ activeSlices S := by
+  intro s hs
+  rw [show lineSlices S q = Finset.univ.filter (fun s => q ∈ sliceAt S s) from rfl,
+    Finset.mem_filter] at hs
+  obtain ⟨_, hqs⟩ := hs
+  rw [mem_activeSlices]
+  exact Finset.card_pos.mpr ⟨q, hqs⟩
+
+lemma lineSlices_card_le_active {n K : ℕ} (S : Finset (ArrVertex n (K + 1)))
+    (q : ArrVertex n K) :
+    (lineSlices S q).card ≤ (activeSlices S).card :=
+  Finset.card_le_card (lineSlices_subset_active S q)
+
+/-- **Lemma 4 (degree against starred deficit).** Every degree in the graph
+induced by a finite set `P` is at most `2 clog₂ |P| + 6 D*(P)`. -/
+theorem maxDegree_le_clog_starDefect {n K : ℕ} (P : Finset (ArrVertex n K)) :
+    maxDegree P ≤ 2 * Nat.clog 2 P.card + 6 * starDefect P := by
+  induction K with
+  | zero =>
+      classical
+      have hdeg0 : maxDegree P = 0 := by
+        unfold maxDegree neighborsIn
+        rw [Finset.sup_eq_zero]
+        intro q hq
+        simp [arr_adjacent]
+      rw [hdeg0]
+      exact Nat.zero_le _
+  | succ K ih =>
+      classical
+      -- it suffices to bound each vertex degree
+      unfold maxDegree
+      apply Finset.sup_le
+      intro z hz
+      by_cases hdeg0 : degreeIn P z = 0
+      · unfold degreeIn at hdeg0
+        rw [hdeg0]
+        exact Nat.zero_le _
+      · have hdegpos : 0 < degreeIn P z := Nat.pos_of_ne_zero hdeg0
+        unfold degreeIn neighborsIn at hdegpos
+        obtain ⟨v, hv⟩ := Finset.card_pos.mp hdegpos
+        rw [Finset.mem_filter] at hv
+        obtain ⟨hvP, hadjzv⟩ := hv
+        -- coordinate where z and v differ
+        obtain ⟨c, hc⟩ := Finset.card_eq_one.mp hadjzv
+        let e : Fin (K + 1) ≃ Fin (K + 1) := Equiv.swap (Fin.last K) c
+        let S := rotToLast c P
+        let z' := permEmb e z
+        let v' := permEmb e v
+        have hzS : z' ∈ S := by
+          dsimp [S, rotToLast, z']
+          exact Finset.mem_map_of_mem _ hz
+        have hvS : v' ∈ S := by
+          dsimp [S, rotToLast, v']
+          exact Finset.mem_map_of_mem _ hvP
+        have hS_z : S.card = P.card := by simp [S, rotToLast]
+        have hadjz'v' : arr_adjacent z' v' :=
+          (permEmb_arr_adjacent_iff e z v).mpr hadjzv
+        -- z' and v' have different last symbols
+        have hlastz : lastSym z' = z.1 c := by
+          dsimp [z', e]
+          exact lastSym_perm_swap c z
+        have hlastv : lastSym v' = v.1 c := by
+          dsimp [v', e]
+          exact lastSym_perm_swap c v
+        have hdiffc : z.1 c ≠ v.1 c := by
+          have hcmem : c ∈ Finset.univ.filter (fun p : Fin (K + 1) => z.1 p ≠ v.1 p) := by
+            rw [hc]; simp
+          exact (Finset.mem_filter.mp hcmem).2
+        have hlastne : lastSym z' ≠ lastSym v' := by
+          rw [hlastz, hlastv]
+          exact hdiffc
+        have hproj_eq : projLast z' = projLast v' :=
+          projLast_eq_of_arr_adjacent_of_lastSym_ne hadjz'v' hlastne
+        let s := lastSym z'
+        let q := projLast z'
+        let Q := sliceAt S s
+        let L := lineSlices S q
+        let δ := starDeltaLast S
+        have hqQ : q ∈ Q := mem_sliceAt.mpr ⟨z', hzS, rfl, rfl⟩
+        have hQpos : 0 < Q.card := Finset.card_pos.mpr ⟨q, hqQ⟩
+        have hsL : s ∈ L := by
+          rw [show L = lineSlices S q from rfl, lineSlices, Finset.mem_filter]
+          exact ⟨Finset.mem_univ _, hqQ⟩
+        have htL : lastSym v' ∈ L := by
+          rw [show L = lineSlices S q from rfl, lineSlices, Finset.mem_filter]
+          refine ⟨Finset.mem_univ _, ?_⟩
+          exact mem_sliceAt.mpr ⟨v', hvS, rfl, hproj_eq.symm⟩
+        have hL2 : 2 ≤ L.card := by
+          have hne : lastSym v' ≠ s := hlastne.symm
+          have hpair : ({s, lastSym v'} : Finset (Fin n)) ⊆ L := by
+            intro t ht
+            simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+            rcases ht with rfl | rfl
+            · exact hsL
+            · exact htL
+          have hpaircard : ({s, lastSym v'} : Finset (Fin n)).card = 2 := by
+            exact Finset.card_pair hne.symm
+          rw [← hpaircard]
+          exact Finset.card_le_card hpair
+        -- Q is a proper subset in cardinality
+        have hQltS : Q.card < S.card := by
+          have hnotmem : v' ∉ S.filter (fun w => lastSym w = s) := by
+            rw [Finset.mem_filter]
+            rintro ⟨_, hvs⟩
+            exact hlastne (by rw [hvs])
+          have hssub : S.filter (fun w => lastSym w = s) ⊂ S := by
+            rw [Finset.ssubset_iff_subset_ne]
+            refine ⟨Finset.filter_subset _ _, ?_⟩
+            intro heq
+            apply hnotmem
+            rw [heq]
+            exact hvS
+          have hlt := Finset.card_lt_card hssub
+          have hQcard : Q.card = (S.filter (fun w => lastSym w = s)).card :=
+            card_sliceAt S s
+          omega
+        have hQltP : Q.card < P.card := by rw [← hS_z]; exact hQltS
+        -- line bound
+        have hδline : L.card - 1 ≤ 2 + 4 * δ := by
+          have hSpos : 1 ≤ S.card := Finset.card_pos.mpr ⟨z', hzS⟩
+          have hactive := activeSlices_card_le_starDeltaLast S hSpos
+          have hLact := lineSlices_card_le_active S q
+          have hLle : (lineSlices S q).card ≤ 3 + 4 * starDeltaLast S :=
+            le_trans hLact hactive
+          have hL2' : 2 ≤ (lineSlices S q).card := hL2
+          change (lineSlices S q).card - 1 ≤ 2 + 4 * starDeltaLast S
+          omega
+        -- slice degree via induction
+        have hQdeg : degreeIn Q q ≤ 2 * Nat.clog 2 Q.card + 6 * starDefect Q := by
+          have := degreeIn_le_maxDegree Q q hqQ
+          exact this.trans (ih Q)
+        -- starred decomposition
+        have hdecomp0 := starDefect_last_decomposition S
+        have hDterm : starDefect Q ≤
+            ∑ t : Fin n, starDefect (sliceAt S t) := by
+          exact Finset.single_le_sum
+            (f := fun t : Fin n => starDefect (sliceAt S t))
+            (fun t _ => Nat.zero_le _) (Finset.mem_univ s)
+        have hDle : starDefect Q + δ ≤ starDefect P := by
+          have hSstar : starDefect S = starDefect P := by
+            dsimp [S]
+            exact starDefect_rotToLast c P
+          dsimp [δ]
+          rw [← hSstar]
+          omega
+        have hsplit := degreeIn_last_split S z' hzS
+        have hrotdeg : degreeIn S z' = degreeIn P z := by
+          dsimp [S, z']
+          exact degreeIn_rotToLast c P z
+        have hclog_mono : Nat.clog 2 Q.card ≤ Nat.clog 2 P.card :=
+          Nat.clog_mono_right 2 (Nat.le_of_lt hQltP)
+        -- two cases for the ceiling-log drop
+        by_cases hsame : Nat.clog 2 Q.card = Nat.clog 2 P.card
+        · have hδ1 : 1 ≤ δ := by
+            apply starDeltaLast_ge_one_of_same_clog S s hQpos hQltS
+            simpa [s, q, Q, S, hS_z] using hsame
+          have hmain : degreeIn S z' ≤
+              2 * Nat.clog 2 P.card + 6 * starDefect P := by
+            have h1 : degreeIn S z' = degreeIn Q q + (L.card - 1) := hsplit
+            have hDsδ : starDefect Q + δ ≤ starDefect P := hDle
+            have hclogS : Nat.clog 2 S.card = Nat.clog 2 P.card := by rw [hS_z]
+            omega
+          rwa [hrotdeg] at hmain
+        · have hclog_lt : Nat.clog 2 Q.card < Nat.clog 2 P.card :=
+            lt_of_le_of_ne hclog_mono hsame
+          have hmain : degreeIn S z' ≤
+              2 * Nat.clog 2 P.card + 6 * starDefect P := by
+            have h1 : degreeIn S z' = degreeIn Q q + (L.card - 1) := hsplit
+            have hDsδ : starDefect Q + δ ≤ starDefect P := hDle
+            omega
+          rwa [hrotdeg] at hmain
+
+/-- The pool degree bound in terms of the ambient starred deficit, assuming the
+projection-compression inequality `D*(P) ≤ D*(S)`. -/
+theorem maxDegree_projectionPool_le_clog {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1)))
+    (hcomp : starDefect (projectionPool S) ≤ starDefect S) :
+    maxDegree (projectionPool S) ≤
+      2 * Nat.clog 2 S.card + 6 * starDefect S := by
+  have hdeg := maxDegree_le_clog_starDefect (projectionPool S)
+  have hcard := card_pool_le S
+  have hclog := Nat.clog_mono_right 2 hcard
+  omega
+
+/-- **Proposition 5.** With the compression inequality as input, the total
+last-coordinate slice boundary satisfies
+`L ≤ R + (1 + 2 clog₂ R + 6 D*(S)) δ*`. -/
+theorem sliceBoundary_sum_le {n K : ℕ}
+    (S : Finset (ArrVertex n (K + 1))) (hS : 1 ≤ S.card)
+    (hcomp : starDefect (projectionPool S) ≤ starDefect S) :
+    (∑ s : Fin n,
+        (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) ≤
+      S.card + (1 + 2 * Nat.clog 2 S.card + 6 * starDefect S) *
+        starDeltaLast S :=
+  sliceBoundary_sum_le_of_maxDegree_le S hS
+    (maxDegree_projectionPool_le_clog S hcomp)
+
 
 end
 
