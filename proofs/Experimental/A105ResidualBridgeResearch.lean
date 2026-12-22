@@ -1,5 +1,6 @@
 import Experimental.A105ProfileClosureResearch
 import Arrangement.A105PairBoundary
+import Arrangement.A105OutsideRootLayer
 import Mathlib.Tactic
 
 namespace Arrangement
@@ -44,10 +45,317 @@ theorem pair_root_layer3_boundary_surplus
   change 10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 - (Q ∩ L3).card ≤
     (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card at hshadow
   have hcap := pair_root_exact_layer3_cap u v huv Q k c hPairCard hBoundaryCard
+  have hQL3 : Q ∩ L3 = Q.filter (fun w => Arrangement.dd u w = 3) := by
+    ext w
+    simp [L3]
   have hcap' : (Q ∩ L3).card ≤ Q.card - (k + c) := by
-    simpa [L3, Finset.inter_comm] using hcap
+    rw [hQL3]
+    exact hcap
   change 10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 -
       (Q.card - (k + c)) ≤ (Arrangement.A105Outside.edgeBoundary Q ∩ L3).card
+  omega
+
+/-- A second-layer neighbor of a root cell differs from the root in exactly
+the cell coordinate and one other coordinate. -/
+lemma rooted_cell_N2_distance_two
+    (u : ArrVertex 9 4) (c : Arrangement.Cell u)
+    {z : ArrVertex 9 4} (hz : z ∈ Arrangement.N2 u c) :
+    Arrangement.dd u z = 2 := by
+  obtain ⟨p, hp, hpc, hagree⟩ := Arrangement.N2_struct u c hz
+  have hadj : arr_adjacent (Arrangement.cellV u c) z :=
+    (mem_filter.mp hz).2.1
+  have hpDiff : (Arrangement.cellV u c).val p ≠ z.val p := by
+    intro heq
+    have hzEq : z = Arrangement.cellV u c := by
+      apply Subtype.ext
+      funext q
+      by_cases hq : q = p
+      · subst q
+        exact heq.symm
+      · exact (hagree q hq).symm
+    subst z
+    exact arr_adjacent_irrefl (Arrangement.cellV u c) hadj
+  have hrootC : u.val c.1.1 ≠ z.val c.1.1 := by
+    intro heq
+    exact c.2 c.1.1 (heq.trans hpc)
+  have hrootP : u.val p ≠ z.val p := by
+    have hval : (Arrangement.cellV u c).val p = u.val p := by
+      simp [Arrangement.cellV_val, hp]
+    rw [← hval]
+    exact hpDiff
+  have hdiff :
+      Finset.univ.filter (fun q : Fin 4 => u.val q ≠ z.val q) = {c.1.1, p} := by
+    ext q
+    simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton]
+    constructor
+    · intro hne
+      by_cases hqc : q = c.1.1
+      · exact Or.inl hqc
+      · by_cases hqp : q = p
+        · exact Or.inr hqp
+        · have hcell : (Arrangement.cellV u c).val q = u.val q := by
+            simp [Arrangement.cellV_val, hqc]
+          exact False.elim (hne (hcell.symm.trans (hagree q hqp)))
+    · rintro (rfl | rfl)
+      · exact hrootC
+      · exact hrootP
+  unfold Arrangement.dd
+  rw [hdiff]
+  simp [Ne.symm hp]
+
+/-- Every graph neighbor of `u` is obtained from a unique unused-symbol cell. -/
+lemma exists_cellV_eq_of_adjacent
+    (u v : ArrVertex 9 4) (h : arr_adjacent u v) :
+    ∃ c : Arrangement.Cell u, Arrangement.cellV u c = v := by
+  obtain ⟨p, hpSet⟩ := Finset.card_eq_one.mp h
+  have hpMem : p ∈ Finset.univ.filter
+      (fun q : Fin 4 => u.val q ≠ v.val q) := by
+    rw [hpSet]
+    simp
+  have hdiff := (mem_filter.mp hpMem).2
+  have hagree : ∀ q : Fin 4, q ≠ p → u.val q = v.val q := by
+    intro q hqp
+    by_contra hne
+    have hmem : q ∈ Finset.univ.filter
+        (fun j : Fin 4 => u.val j ≠ v.val j) := by
+      simp only [mem_filter, mem_univ, true_and]
+      exact hne
+    rw [hpSet] at hmem
+    exact hqp (mem_singleton.mp hmem)
+  have hfresh : ∀ q : Fin 4, u.val q ≠ v.val p := by
+    intro q
+    by_cases hqp : q = p
+    · subst q
+      exact hdiff
+    · intro heq
+      have hvEq : v.val q = v.val p := (hagree q hqp).symm.trans heq
+      exact hqp (v.property hvEq)
+  let c : Arrangement.Cell u := ⟨(p, v.val p), hfresh⟩
+  refine ⟨c, ?_⟩
+  apply Subtype.ext
+  funext q
+  by_cases hqp : q = p
+  · subst q
+    simp [Arrangement.cellV_val, c]
+  · simp [Arrangement.cellV_val, c, hqp, hagree q hqp]
+
+/-- The cell encoding of a neighbor recovers that neighbor. -/
+noncomputable def cellOfNeighbor (u v : ArrVertex 9 4)
+    (h : arr_adjacent u v) : Arrangement.Cell u :=
+  Classical.choose (exists_cellV_eq_of_adjacent u v h)
+
+lemma cellV_cellOfNeighbor (u v : ArrVertex 9 4) (h : arr_adjacent u v) :
+    Arrangement.cellV u (cellOfNeighbor u v h) = v :=
+  Classical.choose_spec (exists_cellV_eq_of_adjacent u v h)
+
+/-- The points of `Q` neighboring a root have a cell set of the same size,
+and every encoded cell vertex remains in `Q`. -/
+lemma root_neighbor_cells (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4)) :
+    ∃ D : Finset (Arrangement.Cell u),
+      D.card = (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card ∧
+      ∀ c ∈ D, Arrangement.cellV u c ∈ Q := by
+  classical
+  let A := Arrangement.EdgeConnectivity.nbrs u ∩ Q
+  let f : A → Arrangement.Cell u := fun z =>
+    cellOfNeighbor u z.1 (Arrangement.EdgeSmall.mem_nbrs.mp (mem_inter.mp z.property).1)
+  let D := A.image f
+  refine ⟨D, ?_, ?_⟩
+  · have hcard : D.card = A.card := by
+      change (A.image f).card = A.card
+      rw [Finset.card_image_of_injective]
+      · rfl
+      · intro x y hxy
+        apply Subtype.ext
+        have hval := congrArg (Arrangement.cellV u) hxy
+        simpa only [cellV_cellOfNeighbor] using hval
+    simpa [A] using hcard
+  · intro c hc
+    obtain ⟨z, _, rfl⟩ := Finset.mem_image.mp hc
+    have hzAdj : arr_adjacent u z.1 :=
+      Arrangement.EdgeSmall.mem_nbrs.mp (mem_inter.mp z.property).1
+    rw [cellV_cellOfNeighbor u z.1 hzAdj]
+    exact (mem_inter.mp z.property).2
+
+/-- The balanced layer-two shadow forces external boundary points in `L₂`.
+The cells themselves are points of `Q`, so every shadow point outside `Q` is
+a boundary point. -/
+theorem rooted_layer2_boundary_floor
+    (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4))
+    (D : Finset (Arrangement.Cell u))
+    (hCellInQ : ∀ c ∈ D, Arrangement.cellV u c ∈ Q) :
+    max 0 (Arrangement.BMin 4 5 D.card -
+      (Q.filter (fun z : ArrVertex 9 4 => Arrangement.dd u z = 2)).card) ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩
+        Finset.univ.filter (fun z : ArrVertex 9 4 => Arrangement.dd u z = 2)).card := by
+  classical
+  let U := Arrangement.U2 u D
+  let L2 := Finset.univ.filter (fun z : ArrVertex 9 4 => Arrangement.dd u z = 2)
+  have hshadow' : Arrangement.BMin 4 5 D.card ≤ U.card := by
+    simpa [U] using Arrangement.BMin_le_shadow u (by omega) (by omega) D
+  have hLayer : U ⊆ L2 := by
+    intro z hz
+    obtain ⟨c, hcD, hzN2⟩ := Finset.mem_biUnion.mp hz
+    have hdist := rooted_cell_N2_distance_two u c hzN2
+    exact mem_filter.mpr ⟨mem_univ _, hdist⟩
+  have hUQ : (U ∩ Q).card ≤ (Q.filter (fun z : ArrVertex 9 4 =>
+      Arrangement.dd u z = 2)).card := by
+    apply card_le_card
+    intro z hz
+    have hzU := (mem_inter.mp hz).1
+    have hzQ := (mem_inter.mp hz).2
+    have hzL : z ∈ L2 := hLayer hzU
+    exact mem_filter.mpr ⟨hzQ, (mem_filter.mp hzL).2⟩
+  have hUQsplit : U.card = (U \ Q).card + (U ∩ Q).card := by
+    simpa [U] using (card_sdiff_add_card_inter (Arrangement.U2 u D) Q).symm
+  have houtside : Arrangement.BMin 4 5 D.card -
+      (Q.filter (fun z : ArrVertex 9 4 => Arrangement.dd u z = 2)).card ≤
+        (U \ Q).card := by
+    have := hshadow'
+    omega
+  have hsub : U \ Q ⊆ Arrangement.A105Outside.edgeBoundary Q ∩ L2 := by
+    intro z hz
+    have hzU : z ∈ U := (mem_sdiff.mp hz).1
+    have hzNotQ : z ∉ Q := (mem_sdiff.mp hz).2
+    obtain ⟨c, hcD, hzN2⟩ := Finset.mem_biUnion.mp hzU
+    have hzAdj : arr_adjacent (Arrangement.cellV u c) z :=
+      (mem_filter.mp hzN2).2.1
+    have hzBoundary : z ∈ Arrangement.A105Outside.edgeBoundary Q := by
+      rw [Arrangement.A105Outside.edgeBoundary, mem_filter]
+      exact ⟨mem_univ _, hzNotQ, Arrangement.cellV u c, hCellInQ c hcD, hzAdj⟩
+    exact mem_inter.mpr ⟨hzBoundary, hLayer hzU⟩
+  have hcard : (U \ Q).card ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩ L2).card := card_le_card hsub
+  have hnonneg : 0 ≤ (Arrangement.A105Outside.edgeBoundary Q ∩ L2).card := Nat.zero_le _
+  exact max_le hnonneg (houtside.trans hcard)
+
+/-- The `L₂` boundary floor stated directly in terms of the root's degree
+inside `Q`; `root_neighbor_cells` supplies the exact cell encoding. -/
+theorem rooted_layer2_boundary_floor_of_degree
+    (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4)) :
+    max 0 (Arrangement.BMin 4 5 (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card -
+      (Q.filter (fun z : ArrVertex 9 4 => Arrangement.dd u z = 2)).card) ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩
+        Finset.univ.filter (fun z : ArrVertex 9 4 => Arrangement.dd u z = 2)).card := by
+  obtain ⟨D, hDcard, hCellInQ⟩ := root_neighbor_cells u Q
+  simpa [hDcard] using rooted_layer2_boundary_floor u Q D hCellInQ
+
+/-- The root's unused neighbors give the exact first-layer contribution. -/
+theorem rooted_layer1_boundary_floor
+    (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4)) (huQ : u ∈ Q) :
+    20 - (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩ Arrangement.EdgeConnectivity.nbrs u).card := by
+  classical
+  let N := Arrangement.EdgeConnectivity.nbrs u
+  have hNcard : N.card = 20 := by
+    change (Arrangement.EdgeConnectivity.nbrs u).card = 20
+    rw [Arrangement.EdgeConnectivity.card_nbrs]
+    norm_num
+  have hsub : N \ Q ⊆ Arrangement.A105Outside.edgeBoundary Q ∩ N := by
+    intro z hz
+    have hzN : z ∈ N := (mem_sdiff.mp hz).1
+    have hzNotQ : z ∉ Q := (mem_sdiff.mp hz).2
+    have hzAdj : arr_adjacent u z := Arrangement.EdgeSmall.mem_nbrs.mp hzN
+    have hzB : z ∈ Arrangement.A105Outside.edgeBoundary Q := by
+      rw [Arrangement.A105Outside.edgeBoundary, mem_filter]
+      exact ⟨mem_univ _, hzNotQ, u, huQ, hzAdj⟩
+    exact mem_inter.mpr ⟨hzB, hzN⟩
+  have hsplit : N.card = (N \ Q).card + (N ∩ Q).card := by
+    simpa [N] using (card_sdiff_add_card_inter
+      (Arrangement.EdgeConnectivity.nbrs u) Q).symm
+  have hbound : (N \ Q).card ≤
+      (Arrangement.A105Outside.edgeBoundary Q ∩ N).card := card_le_card hsub
+  omega
+
+/-- Adjacent vertices are in the first Hamming layer. -/
+lemma rooted_neighbor_distance_one
+    (u z : ArrVertex 9 4)
+    (hz : z ∈ Arrangement.EdgeConnectivity.nbrs u) : Arrangement.dd u z = 1 := by
+  have hadj : arr_adjacent u z := Arrangement.EdgeSmall.mem_nbrs.mp hz
+  unfold Arrangement.dd arr_adjacent
+  exact hadj
+
+/-- Full inside-root inequality: the first three disjoint boundary layers
+give the root-degree estimate used for the large slice. -/
+theorem rooted_inside_boundary_bound
+    (u : ArrVertex 9 4) (Q : Finset (ArrVertex 9 4)) (huQ : u ∈ Q) :
+    let L2 := Finset.univ.filter fun z : ArrVertex 9 4 => Arrangement.dd u z = 2
+    let L3 := Finset.univ.filter fun z : ArrVertex 9 4 => Arrangement.dd u z = 3
+    20 - (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card
+      + max 0 (Arrangement.BMin 4 5 (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card -
+          (Q ∩ L2).card)
+      + max 0 (10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 - (Q ∩ L3).card)
+      ≤ (Arrangement.A105Outside.edgeBoundary Q).card := by
+  classical
+  let L2 : Finset (ArrVertex 9 4) :=
+    Finset.univ.filter fun z => Arrangement.dd u z = 2
+  let L3 : Finset (ArrVertex 9 4) :=
+    Finset.univ.filter fun z => Arrangement.dd u z = 3
+  let A1 := Arrangement.A105Outside.edgeBoundary Q ∩ Arrangement.EdgeConnectivity.nbrs u
+  let A2 := Arrangement.A105Outside.edgeBoundary Q ∩ L2
+  let A3 := Arrangement.A105Outside.edgeBoundary Q ∩ L3
+  have h1 : 20 - (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card ≤ A1.card := by
+    exact rooted_layer1_boundary_floor u Q huQ
+  have hQL2 : Q ∩ L2 = Q.filter (fun z => Arrangement.dd u z = 2) := by
+    ext z
+    simp [L2]
+  have h2 : max 0 (Arrangement.BMin 4 5
+      (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card - (Q ∩ L2).card) ≤ A2.card := by
+    rw [hQL2]
+    exact rooted_layer2_boundary_floor_of_degree u Q
+  have h3raw := Arrangement.A105Outside.boundary_layer3_ge u Q
+  change 10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 - (Q ∩ L3).card ≤ A3.card at h3raw
+  have h3 : max 0 (10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 -
+      (Q ∩ L3).card) ≤ A3.card := max_le (Nat.zero_le _) h3raw
+  have hA1dist : ∀ z ∈ A1, Arrangement.dd u z = 1 := by
+    intro z hz
+    exact rooted_neighbor_distance_one u z (mem_inter.mp hz).2
+  have hA2dist : ∀ z ∈ A2, Arrangement.dd u z = 2 := by
+    intro z hz
+    exact (mem_filter.mp ((mem_inter.mp hz).2)).2
+  have hA3dist : ∀ z ∈ A3, Arrangement.dd u z = 3 := by
+    intro z hz
+    exact (mem_filter.mp ((mem_inter.mp hz).2)).2
+  have h12 : Disjoint A1 A2 := by
+    rw [Finset.disjoint_left]
+    intro z hz1 hz2
+    have h1z := hA1dist z hz1
+    have h2z := hA2dist z hz2
+    omega
+  have h13 : Disjoint A1 A3 := by
+    rw [Finset.disjoint_left]
+    intro z hz1 hz3
+    have h1z := hA1dist z hz1
+    have h3z := hA3dist z hz3
+    omega
+  have h23 : Disjoint A2 A3 := by
+    rw [Finset.disjoint_left]
+    intro z hz2 hz3
+    have h2z := hA2dist z hz2
+    have h3z := hA3dist z hz3
+    omega
+  have h123 : Disjoint (A1 ∪ A2) A3 := by
+    rw [Finset.disjoint_left]
+    intro z hz hz3
+    rcases Finset.mem_union.mp hz with hz1 | hz2
+    · exact (Finset.disjoint_left.mp h13) hz1 hz3
+    · exact (Finset.disjoint_left.mp h23) hz2 hz3
+  have hsub : A1 ∪ A2 ∪ A3 ⊆ Arrangement.A105Outside.edgeBoundary Q := by
+    intro z hz
+    rcases Finset.mem_union.mp hz with hz12 | hz3
+    · rcases Finset.mem_union.mp hz12 with hz1 | hz2
+      · exact (mem_inter.mp hz1).1
+      · exact (mem_inter.mp hz2).1
+    · exact (mem_inter.mp hz3).1
+  have hcard : (A1 ∪ A2 ∪ A3).card = A1.card + A2.card + A3.card := by
+    rw [Finset.card_union_of_disjoint h123, Finset.card_union_of_disjoint h12]
+    omega
+  have htotal : (A1 ∪ A2 ∪ A3).card ≤ (Arrangement.A105Outside.edgeBoundary Q).card :=
+    card_le_card hsub
+  change 20 - (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card
+      + max 0 (Arrangement.BMin 4 5
+          (Arrangement.EdgeConnectivity.nbrs u ∩ Q).card - (Q ∩ L2).card)
+      + max 0 (10 * (Q ∩ L2).card - Nat.choose (Q ∩ L2).card 2 - (Q ∩ L3).card)
+      ≤ (Arrangement.A105Outside.edgeBoundary Q).card
   omega
 
 /-- Any `R=26` set in `A(10,5)` either has a plain-checkable sorted slice

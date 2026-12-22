@@ -42,6 +42,67 @@ branch has been saturated, so the marginal boundary cost stays high.
 	\label{fig:trace}
 \end{figure}
 
+\subsection{A rooted layer bound for the large slice}
+\label{subsec:rooted-layer-bound}
+
+The pair-slice reduction also admits a structural lower bound for the
+boundary of its largest slice. This estimate uses only the first three
+Hamming layers around a point of the slice.
+
+For $m\geq 1$, write $q_m(r)=\lfloor r/m\rfloor$ and
+$s_m(r)=r\bmod m$, and define
+\[
+ b_m(r)=s_m(r)\binom{q_m(r)+1}{2}
+       +(m-s_m(r))\binom{q_m(r)}{2},\qquad
+ B(r)=15r-\binom r2+b_4(r)+b_5(r).
+\]
+The quantity $B(r)$ is the balanced lower bound for the distance-two shadow
+of $r$ neighbors of a root in $A(9,4)$.
+
+\begin{proposition}[Inside-root layer bound]\label{prop:inside-root-layer-bound}
+Let $Q\subseteq A(9,4)$ and $u\in Q$. For $i=1,2,3$, let
+$L_i(u)=\{v:d(u,v)=i\}$, and put
+\[
+ r=|N(u)\cap Q|,\qquad t_i=|L_i(u)\cap Q|\quad(i=2,3).
+\]
+Then
+\begin{equation}\label{eq:inside-root-layer-bound}
+ |\extbd(Q)|\ge (20-r)
+ +\max\{0,B(r)-t_2\}
+ +\max\left\{0,10t_2-\binom{t_2}{2}-t_3\right\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The root has $4\cdot5=20$ neighbors, exactly $r$ of which lie in $Q$.
+The other $20-r$ lie in $\extbd(Q)\cap L_1(u)$. Encode each of the $r$
+neighbors in $Q$ by its changed coordinate and its new symbol. The resulting
+set of cells has size $r$, and its distance-two shadow has size at least
+$B(r)$ by the balanced row-column shadow bound. This shadow lies in
+$L_2(u)$; at most $t_2$ of its vertices lie in $Q$. Every remaining shadow
+vertex is adjacent to a point of $Q$, so
+\[
+ |\extbd(Q)\cap L_2(u)|\ge \max\{0,B(r)-t_2\}.
+\]
+Next take $Y=Q\cap L_2(u)$. Each point of $Y$ has at least ten neighbors
+in $L_3(u)$, and two distinct points of $Y$ have at most one common such
+neighbor. Bonferroni's inequality therefore gives a distance-three shadow
+of size at least $10t_2-\binom{t_2}{2}$. At most $t_3$ of these points lie
+in $Q$, whence
+\[
+ |\extbd(Q)\cap L_3(u)|\ge
+ \max\left\{0,10t_2-\binom{t_2}{2}-t_3\right\}.
+\]
+The three boundary contributions lie in distinct Hamming layers and hence
+are disjoint. Adding them proves~\eqref{eq:inside-root-layer-bound}.
+\end{proof}
+
+This rooted estimate is an input to the five remaining pair-slice states at
+$R=26$. Closing those states also requires the pair/pool argument that
+forces $t_3\leq1$ in any hypothetical configuration with boundary at most
+$297$; Proposition~\ref{prop:inside-root-layer-bound} by itself does not
+assert the global lower bound $298$.
+
 \subsection{CP-SAT diagnostic (no certified lower bound)}\label{subsec:cert}
 
 The crossover supplies an upper bound; a lower bound would require an exhaustive
