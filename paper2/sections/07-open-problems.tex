@@ -26,17 +26,11 @@ coordinates with care: they contribute to $\Delta$ when $R>3\cdot2^{K-1}$, altho
 them removes no collisions. Here $\log_2R>K$, so the target is $X(S)\le CR\Delta(S)/K$, and
 Corollary~\ref{cor:uniform-slope}(f) proves it unless $1\le\Delta(S)<K\log_2K$ or
 $R/K<\Delta(S)<KR$. For the upper window, the heavy-path proof of
-Theorem~\ref{thm:largedef} would carry over given a degree bound of the form
-$\deg_{G[P]}\le A(K,R)+C\Delta(P)/\min(K,\log_2\Delta(P))$ with $A(K,R)$ small against
-$R/K$. A line of $g\le2^{K-1}$ points attached at right angles to a face of a closed box
-(with $g$ at most the face) raises $\Delta$ only by $E(g)$, so the minimum with
-$\log_2\Delta$ cannot be dropped. In
-the proof, the dimension of the pieces falls along each path, so a bound in terms
-of their own deficits does not give the factor $1/K$ directly. The lower window
-needs a comparison with $C_{\max}(K,R)$ itself. A search over products
-$T\times[v]^a$ of optimal downsets $T\subset\N_0^k$ ($k\le5$, $v\le4$, $a\le4$),
-with one point added, gave no positive lower bound on $\mu^*$ when compared with
-$C_{\max}\le\tau_K$ (\texttt{src/macro\_shapes.cpp}). For $R\le3\cdot2^{K-1}$, how large must the error in
+Theorem~\ref{thm:largedef} would carry over given a degree bound
+$\deg_{G[P]}\le A+C\Delta(P)/K$ for the projections $P$ that occur, with
+$A\le cR/(K^2\log_2R)$, since the paths cost about $AR\log_2R$ in total. The
+difficulty is that the dimension of the pieces falls along each path. The lower
+window needs a comparison with $C_{\max}(K,R)$ itself. For $R\le3\cdot2^{K-1}$, how large must the error in
 Theorem~\ref{thm:smalldef} be? In all our tests
 $X(S)\le C_{\max}(K,R)+\Delta(\lceil\log_2R\rceil+\Delta)$.
 

@@ -390,22 +390,16 @@ log2 Delta <= 2 log2 K there. The second is at most 4224 R / K.
 Two windows remain.
 
 - **1 <= Delta < K log2 K.** This needs a comparison with C_max(K, R) itself.
-  `macro_shapes k nmax slack` searches for counterexamples of one kind. T runs
-  over optimal downsets in N^k, and R = |T| v^a. T x [v]^a must be optimal in
-  dimension k + a for a = 1..4. One point is then added over a cell with the
-  most neighbor directions. The tool computes the deficit exactly and a lower
-  bound on X, and compares with C_max <= tau_K. Runs: k = 3 to n = 60 (slack 1
-  and 2), k = 4 to 80 and k = 5 to 80 (slack 0 and 1). The lower bound on mu\*
-  was never positive.
+  Nothing run so far bears on it. Products T x [v]^a of optimal shapes with one
+  point added cannot show a gap: by Theorem `thm:cmax`, v^a X(T) <= tau_K(R),
+  and tau_K(R + 1) >= tau_K(R) - (K - 1).
 - **R / K < Delta < K R.** The heavy-path proof of Theorem 14 would carry over
-  given a degree bound of the form deg <= A(K, R) + C Delta(P) / min(K, log2
-  Delta(P)), with A(K, R) small against R / K. The minimum with log2 Delta is
-  needed. Attach a line of g <= 2^(K-1) points at right angles to a face of a
-  closed box, with g at most the face. This raises Delta by only E(g), which
-  is about (g/2) log2 g, and gives a point of degree g. The difficulty: the
-  dimension of the pieces falls along each heavy path, so bounding by their
-  own deficits does not give 1/K. Embedding each piece's projection into
-  pi_q(S) gives 1/K, but with the global deficit, which costs a factor log R.
+  given a degree bound deg <= A + C Delta(P) / K for the projections that
+  occur, with A <= c R / (K^2 log2 R): the paths cost about A R log2 R in
+  total. The difficulty is that the dimension of the pieces falls along each
+  heavy path, so bounding by their own deficits does not give 1/K. Embedding
+  each piece's projection into pi_q(S) gives 1/K, but with the global deficit.
+  Used in every generation, this costs a factor log R.
 
 ## Numerical checks
 
