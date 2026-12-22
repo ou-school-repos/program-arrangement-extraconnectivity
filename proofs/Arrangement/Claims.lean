@@ -47,6 +47,7 @@ import Arrangement.KUniformTree
 import Arrangement.KUniformSection4
 import Arrangement.KUniformSection4Gain
 import Arrangement.KUniformSection4Merge
+import Arrangement.KUniformSection4Cut
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1934,6 +1935,22 @@ theorem slices_card_le_true {n K : ℕ} (hK : 1 ≤ K)
       3 + 8 * (S.card : ℝ) ^ (1 / ((K + 1 : ℕ) : ℝ)) +
         8 * (Arrangement.deltaLast S : ℝ) :=
   Arrangement.slices_card_le_true hK S hS
+
+/-- **Cutting claim** used in Lemma 7. -/
+theorem cutting_claim {d A : ℕ} (hd : 2 ≤ d) {u : ℝ} (hu : 10 ≤ u)
+    (hAu : u ^ d < (A : ℝ)) :
+    ∃ A1 A2 : ℕ, A1 + A2 = A ∧
+      (A1 : ℝ) ≤ (63 / 100 : ℝ) * (A : ℝ) ∧
+      (A2 : ℝ) ≤ (63 / 100 : ℝ) * (A : ℝ) ∧
+      (sigma d A1 : ℝ) + (sigma d A2 : ℝ) ≤
+        (sigma d A : ℝ) + (124 / 100 : ℝ) * (A : ℝ) / u :=
+  Arrangement.cutting_claim hd hu hAu
+
+/-- **Lemma 7 (largest projection).** -/
+theorem max_unique_roots_le {n k : ℕ} (hk : 2 ≤ k)
+    (Q : Finset (ArrVertex n k)) (hQ : 1 ≤ Q.card) (c : Fin k) :
+    k * unique_roots c Q ≤ 24 * sigma k Q.card + 2 * k * Arrangement.deltaDef Q :=
+  Arrangement.max_unique_roots_le hk Q hQ c
 
 /-- **`K = 2` base of Corollary 3(b).**  `μ*(2,R) ≤ 21300 R`. -/
 theorem slopeThreshold_two_le_21300 {R : ℕ} (hR : 1 ≤ R) :
