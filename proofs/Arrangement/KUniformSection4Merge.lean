@@ -112,7 +112,7 @@ def sigmaExcess {ι : Type*} (K P R : ℕ) (w : ι → ℕ) (U : Finset ι) : �
 /-- Partition form of Lev--Rudnev `(I3)` for `σ`. -/
 lemma sigma_partition_bound {ι : Type*} [DecidableEq ι] {K P R : ℕ}
     (w : ι → ℕ) (U : Finset ι) (hne : U.Nonempty)
-    (hpos : ∀ x ∈ U, 1 ≤ w x) (hsum : ∑ x ∈ U, w x = R)
+    (hsum : ∑ x ∈ U, w x = R)
     (hP : ∀ x ∈ U, w x ≤ P) :
     sigma (K + 1) R ≤ P + ∑ x ∈ U, sigma K (w x) := by
   classical
@@ -263,9 +263,9 @@ lemma sigma_merge_step_invariants {ι : Type*} [DecidableEq ι] {K : ℕ} (hK : 
           ∑ x ∈ (U.erase s).erase t, sigma K (w x)) := by rw [hsumSig_new]
     -- all terms at least sigma(K+1)R
     have hbound_old : sigma (K + 1) R ≤ P + ∑ x ∈ U, sigma K (w x) :=
-      sigma_partition_bound w U ⟨s, hs⟩ hwpos hsum hwP
+      sigma_partition_bound w U ⟨s, hs⟩ hsum hwP
     have hbound_new : sigma (K + 1) R ≤ P + ∑ x ∈ U1, sigma K (w1 x) :=
-      sigma_partition_bound w1 U1 ⟨t, htU1⟩ hwpos1 hsum1 hwP1
+      sigma_partition_bound w1 U1 ⟨t, htU1⟩ hsum1 hwP1
     have hA : P + ∑ x ∈ U, sigma K (w x) =
         P + ∑ x ∈ U1, sigma K (w1 x) + gain := by
       rw [hsum_old, hsum_new, hgain_eq]
@@ -654,7 +654,7 @@ lemma goodCount_no_bad {P : ℕ} {w : α → ℕ} :
       have htb : ∀ a ∈ t, ∀ b ∈ t, a ≠ b → ¬(2 * w a ≤ P ∧ 2 * w b ≤ P) :=
         fun a ha b hb hne => hbad a (by simp [ha]) b (by simp [hb]) hne
       have ih := goodCount_no_bad t htnd htb htgood
-      simp only [goodCount, if_pos hpair, List.length_cons] at ih ⊢
+      simp only [goodCount, ite_eq_left hpair, List.length_cons] at ih ⊢
       omega
 
 lemma goodCount_bound {P : ℕ} {w : α → ℕ} :
@@ -674,7 +674,7 @@ lemma goodCount_bound {P : ℕ} {w : α → ℕ} :
         exact hbad a (by simp [ha]) b (by simp [hb]) hne
       by_cases hxy : P < 2 * w x ∧ P < 2 * w y
       · have ih := goodCount_bound (z :: t) hnd_rest hbad_rest
-        simp only [goodCount, List.length_cons, if_pos hxy] at ih ⊢
+        simp only [goodCount, List.length_cons, ite_eq_left hxy] at ih ⊢
         omega
       · have hx_bad_or : 2 * w x ≤ P ∨ 2 * w y ≤ P := by
           by_contra h
@@ -695,7 +695,7 @@ lemma goodCount_bound {P : ℕ} {w : α → ℕ} :
           · exact hbad x (by simp) a (by simp [ha]) (Ne.symm hane_x) ⟨hxb, ha_bad⟩
           · exact hbad y (by simp) a (by simp [ha]) (Ne.symm hane_y) ⟨hyb, ha_bad⟩
         have ih := goodCount_no_bad (z :: t) hnd_rest hbad_rest hrest_good
-        simp only [goodCount, List.length_cons, if_neg hxy] at ih ⊢
+        simp only [goodCount, List.length_cons, ite_eq_right hxy] at ih ⊢
         omega
 
 lemma sigma_pair_gain_real {K P x y : ℕ} (hK : 1 ≤ K)
@@ -776,12 +776,12 @@ lemma pairGain_ge_good {K P : ℕ} (hK : 1 ≤ K) (w : α → ℕ) :
       have hy := hpos y (by simp)
       by_cases hgood : P < 2 * w x ∧ P < 2 * w y
       · have hpair := sigma_pair_gain_real hK hx hy hgood
-        simp only [goodCount, pairGain, if_pos hgood, Nat.cast_add, Nat.cast_one,
-          add_mul, one_mul, add_assoc]
+        simp only [goodCount, pairGain, ite_eq_left hgood, Nat.cast_add, Nat.cast_one,
+          add_mul, one_mul]
         have hpair' : (P / 2 : ℝ) ^ (((K : ℝ) - 1) / (K : ℝ)) ≤
             ((sigma K (w x) + sigma K (w y) - sigma K (w x + w y) : ℕ) : ℝ) := hpair
         nlinarith
-      · simp only [goodCount, pairGain, if_neg hgood, Nat.cast_zero, zero_add]
+      · simp only [goodCount, pairGain, ite_eq_right hgood, zero_add]
         have hle : pairGain K w t ≤
             (sigma K (w x) + sigma K (w y) - sigma K (w x + w y)) +
               pairGain K w t :=
@@ -804,7 +804,11 @@ lemma list_exists_max_nat : ∀ L : List ℕ, L ≠ [] →
         exact ⟨x, by simp, by intro y hy; simp at hy; omega⟩
       · obtain ⟨a, ha, hmax⟩ := list_exists_max_nat t ht
         by_cases hxa : x ≤ a
-        · exact ⟨a, by simp [ha], by intro y hy; rcases List.mem_cons.mp hy with rfl | hyt; omega; exact hmax y hyt⟩
+        · exact ⟨a, by simp [ha], by
+            intro y hy
+            rcases List.mem_cons.mp hy with rfl | hyt
+            · omega
+            · exact hmax y hyt⟩
         · refine ⟨x, by simp, ?_⟩
           intro y hy
           rcases List.mem_cons.mp hy with rfl | hyt
@@ -812,7 +816,7 @@ lemma list_exists_max_nat : ∀ L : List ℕ, L ≠ [] →
           · have := hmax y hyt
             omega
 
-lemma sigma_list_partition_bound {K : ℕ} (hK : 1 ≤ K) (L : List ℕ)
+lemma sigma_list_partition_bound {K : ℕ} (L : List ℕ)
     (P : ℕ) (hP : ∀ x ∈ L, x ≤ P) :
     sigma (K + 1) L.sum ≤ P + (L.map (sigma K)).sum := by
   cases L with
@@ -1035,7 +1039,7 @@ theorem slices_card_le_true {n K : ℕ} (hK : 1 ≤ K)
       -- partition inequality for the paired list
       have hSigPair : sigma (K + 1) R ≤
           2 * P + (p.map (sigma K)).sum := by
-        have h := sigma_list_partition_bound hK p (2 * P) hle2P
+        have h := sigma_list_partition_bound (K := K) p (2 * P) hle2P
         rw [hsumP] at h
         exact h
       -- relate `U`-sum and `paired`-sum plus gain
