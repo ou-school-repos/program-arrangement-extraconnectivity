@@ -49,6 +49,7 @@ import Arrangement.KUniformSection4Gain
 import Arrangement.KUniformSection4Merge
 import Arrangement.KUniformSection4Cut
 import Arrangement.KUniformSection4Long
+import Arrangement.KUniformSection4Large
 import Arrangement.RigidCollisionTight
 import Arrangement.CollisionBoundClosed
 import Arrangement.KappaRangeClosed
@@ -1960,6 +1961,21 @@ theorem longLines_le {n k R : ℕ} (hk : 2 ≤ k)
     ((∑ c : Fin k, (Arrangement.lineMax P c - 1 : ℕ)) : ℝ) ≤
       44 * ((R : ℝ) ^ (1 / (2 : ℝ)) + (Arrangement.deltaDef P : ℝ)) :=
   Arrangement.longLines_le hk P hP hPR hR
+
+/-- **Proposition 10 (large slice boundary).**  In total dimension `K+1`
+(with `K ≥ 2`), above `R > 2^(K+1)` and when the last coordinate takes at
+least `R/8` of `S`, the boundary of the last-coordinate slices satisfies
+`L_q ≤ 2115 R + 4224 (Δ(S)^2 - ∑_s Δ(Q_s)^2)`. -/
+theorem large_slice_bound {n K : ℕ} (hK : 2 ≤ K)
+    (S : Finset (ArrVertex n (K + 1)))
+    (hR : 2 ^ (K + 1) < S.card)
+    (hy : S.card ≤ 8 * (S.card - maxSliceSize S)) :
+    (((∑ s : Fin n,
+        (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card) : ℕ) : ℝ) ≤
+      2115 * (S.card : ℝ) +
+        4224 * ((deltaDef S : ℝ) ^ 2 -
+          ∑ s : Fin n, (deltaDef (sliceAt S s) : ℝ) ^ 2) :=
+  Arrangement.large_slice_bound hK S hR hy
 
 /-- **`K = 2` base of Corollary 3(b).**  `μ*(2,R) ≤ 21300 R`. -/
 theorem slopeThreshold_two_le_21300 {R : ℕ} (hR : 1 ≤ R) :

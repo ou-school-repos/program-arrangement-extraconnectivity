@@ -2,9 +2,10 @@
 
 Math is fenced as text so the formatter cannot change signs. Numerical checks:
 `src/uniform_slope.cpp` (not used in the proof). The proof is by hand; in Lean,
-Theorem 6, Theorem 2, Corollary 3(a), and the `K = 2` and `R <= 2^K` base
-branches of Theorem 1 are formalized (`KUniformTheorem6.lean`,
-`KUniformTree.lean`, `KUniformSection4.lean`).
+Theorem 6, Theorem 2, Corollary 3(a), Proposition 10, and the `K = 2` and
+`R <= 2^K` base branches of Theorem 1 are formalized
+(`KUniformTheorem6.lean`, `KUniformTree.lean`, `KUniformSection4.lean`,
+`KUniformSection4Large.lean`).
 
 ```text
 THEOREM 1. For every K >= 1, n, and S in A(n, K) with |S| = R >= 1,
@@ -532,6 +533,7 @@ term, not a small slip in a constant.
   (I1), (I2), (I4), the `K = 2` and `R <= 2^K` base branches of Theorem 1,
   Loomis--Whitney for arrangements, Lemma 1 (gain) for the true `sigma`,
   ordinary-deficit compression, Lemma 2 (true-deficit merging), Lemma 7
-  (including the cutting claim), Lemma 8 (true-deficit slice count), and Lemma 9
-  (long lines). The remaining `R > 2^K` induction (Proposition 10 and the final
-  `mu*(K,R) <= 21300 R` assembly) remains by hand.
+  (including the cutting claim), Lemma 8 (true-deficit slice count), Lemma 9
+  (long lines), and Proposition 10 (large slice boundary). The remaining
+  `R > 2^K` induction assembly and the final `mu*(K,R) <= 21300 R` bound remain
+  by hand.
