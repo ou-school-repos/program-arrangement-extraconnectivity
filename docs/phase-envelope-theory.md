@@ -229,8 +229,25 @@ $$
 where `X_*` is the maximum collision excess among feasible maximum-defect sets.
 Hamming exactness is equivalent to `X_*=X_H`; it is **not** automatic. The
 existing Lean theorem `eventual_hamming_exact_iff` proves this equivalence under
-the improved threshold. It does not prove that the Hamming ball is
+the improved threshold. It does not itself prove that the Hamming ball is
 collision-maximal for every `R`.
+
+Update (2026-12-08): the written proof now supplies the missing structural
+input, at paper level only. The _symbol-rigidity theorem_ in
+`docs/shellability-strategies.md` states `Σ_q(|π_q(S)|−1) = bit_length(m−1)` for
+every maximum-defect `S` of size `m`, which gives Lemma (A) and the exact
+non-power remainder lemma. That direct proof relies on a two-slice bit-length
+lemma that is only sketched, and on the equality-partition lemma built on it;
+some of its arithmetic inputs are proved in Lean, these two lemmas are not.
+Rigidity also follows, again on paper, as a corollary of the classification in
+`docs/maximum-defect-classification.md` (computational checks in its §8). With
+the valid-box weighting it closes the two-slice collision branch and reduces the
+tied-largest three-slice case to Lemma F, which is an unproved conjecture
+supported only by finite scans. The valid-box bound (Lemma (A)) has been checked
+on the listed exhaustive scans in `A(5,3)` (`m=4..6`), `A(6,3)` (most volumes,
+including `m=4..10`), and `A(7,3)` (`m=6..8`); this is finite-host evidence, not
+a proof for general exhaustive dumps. Rigidity, Lemma (A), and Lemma F are not
+formalized in Lean.
 
 Also, “large `n`” alone is not enough if `k` is fixed below `d`: the Hamming
 pattern then remains infeasible. The maximum-defect conclusion applies to the
@@ -279,6 +296,13 @@ For any such cut `F`, choose a smallest component `C` of `A(n,k)-F`. Then
 $$
  \kappa_g(A(n,k))\ge \min_{g+1\le r\le |V(A(n,k))|/2}\Phi_{n,k}(r). \tag{8}
 $$
+
+This reduction is now formalized in `Arrangement.ExtraConnectivity` as
+`gExtraCut_has_small_component` and `boundary_profile_le_gExtraCut`: every valid
+cut has a surviving component of size `r` with `g+1 <= r`, `2*r <= |V|`, and
+`Phi_{n,k}(r) <= |F|`. The Lean result states the witness component form, which
+avoids introducing a separate finite minimum operator; the displayed minimum
+follows by taking the minimum over those admissible sizes.
 
 For an upper bound, a candidate `S` must satisfy more than having small
 `|N(S)|`: after deleting `N(S)`, the component `S` and every other surviving

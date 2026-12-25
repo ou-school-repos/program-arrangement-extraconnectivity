@@ -1,0 +1,162 @@
+\section{What the collision bound controls}
+\label{sec:collision-refinement}
+
+The collision-volume bound controls all repeated exterior incidences. The
+square-connected/open-square split gives a more geometric refinement. For an
+exterior word $w$, let $D_S(w)$ be the set of coordinates in which $w$ has a
+neighbor in $S$. Join $p,q\in D_S(w)$ when the fourth corner of the resulting
+two-coordinate square belongs to $S$. Write $c_S(w)$ for the number of
+components of this bridge graph. Then
+\[
+ X_{\mathrm{conn}}(S)=\sum_{w\in\bdV S}(|D_S(w)|-c_S(w)),\qquad
+ X_{\mathrm{open}}(S)=\sum_{w\in\bdV S}(c_S(w)-1),
+ \qquad X=X_{\mathrm{conn}}+X_{\mathrm{open}}.
+\]
+The first term counts collisions joined by filled squares; the second counts
+the remaining open-square collisions.
+
+For $z\in S$, let $d_p(z)$ be the number of other members of $S$ on the
+coordinate-$p$ line through $z$. The wedge lemma gives
+\[
+ X_{\mathrm{conn}}(S)\le
+ W(S):=\sum_{z\in S}\sum_{p<q}d_p(z)d_q(z).
+\]
+The fiber-moment identity rewrites the ordered
+wedge sum as
+\[
+ 2W(S)=\sum_{z\in S}d_S(z)^2-
+       \sum_{p,r} f_p(r)(f_p(r)-1)^2.
+\]
+Thus the connected part is controlled by induced degrees after subtracting an
+exact linewise third moment. The wedge bound and this identity are included in
+the proof audit.
+
+There is also a uniform bound on all collision types in terms of volume and
+root excess. Put $R=|S|$, $\Delta=U(S)-\sigma_k(R)$, and let
+$B_p(S)$ be the exterior vertices reached by changing coordinate $p$. A
+codimension-two slice estimate gives
+\[
+ |B_p(S)\cap B_q(S)|\le 4R+\Delta^2\qquad(p\ne q).
+\]
+Since $X(S)\le\sum_{p<q}|B_p(S)\cap B_q(S)|$, it follows that
+\[
+ 2X(S)\le k(k-1)(4R+\Delta^2).
+\]
+This bound, including the codimension-two overlap estimate, is
+machine-checked. It covers open-square collisions as well as square-connected
+ones; the unresolved issue is to sharpen its $O_k(R+\Delta^2)$ scale in the
+finite-alphabet regime, where examples can have $X_{\mathrm{open}}=\Theta(R)$.
+
+At zero root excess there are none. If $\Delta=0$, then every two directions
+of $D_S(w)$ are joined, at every exterior word $w$, and so $X_{\mathrm{open}}(S)=0$.
+Suppose first that $k=2$ and that $w=(i,j)$ is not bridged. View $S$ as a set
+of cells, let $a$ and $b$ be the numbers of occupied rows and columns, and let
+$p$ and $q$ be the numbers of cells of $S$ in column $j$ and in row $i$. No
+cell of $S$ lies in the product of those two sets of indices. Together with
+the other empty cells of column $j$ and row $i$, this gives
+\[
+ |S|\le ab-a-b+2-(p-1)(q-1)\le ab-a-b+2.
+\]
+Hence $4|S|\le(a+b-1)^2$, so $\sigma_2(|S|)\le a+b-1=U(S)-1$. For larger $k$,
+move the two directions to the first two coordinates and slice on the last one.
+The slice through $w$ is still not bridged, and the excesses of the slices add
+up to at most $\Delta$. This is machine-checked in \texttt{SquareDeficit}.
+
+For non-top-disjoint box downsets, every pair of active directions is also
+bridged, so $X_{\mathrm{open}}=0$. The machine-checked $O_k(R+\Delta^2)$ bound
+above applies to all collision types; the theorem below gives a homogeneous
+bound for open-square collisions that vanishes at $\Delta=0$. The sharp
+finite-alphabet scale and extremizers remain open; punctured-star examples
+require allowing open-square collisions linear in the volume when the root
+excess is large.
+
+There is a sharper bound for the open-square part alone.
+
+\begin{theorem}[Deficit-sensitive open-square bound]
+\label{thm:open-square-deficit}
+For $k\ge2$ and $S\subseteq A(n,k)$, put $R=|S|$ and
+$\Delta=U(S)-\sigma_k(R)$. Then
+\[
+ X_{\mathrm{open}}(S)\le \binom{k}{2}\left(2\sqrt R\,\Delta+
+       \frac{\Delta^2+2\Delta}{4}\right).
+\]
+Equivalently, with $C=\binom{k}{2}$,
+\[
+ \bigl(4X_{\mathrm{open}}(S)-C(\Delta^2+2\Delta)\bigr)_+^2
+       \le 64C^2R\Delta^2.
+\]
+In particular, $X_{\mathrm{open}}(S)=0$ when $\Delta=0$.
+\end{theorem}
+
+\begin{proof}
+Fix two coordinates. In a two-dimensional fiber $T$ of size $r$, let $a,b$
+be its two projection sizes, let $s=\sigma_2(r)$, and let
+$\delta=a+b-s$. Every unbridged exterior square is a missing cell of the
+projection rectangle, so its count $Y$ is at most $ab-r$. If $\delta=0$,
+the zero-excess result above gives $Y=0$. Otherwise $\delta\ge1$ and
+$4r\ge(s-1)^2+3$: indeed $r>\lfloor(s-1)^2/4\rfloor$. Hence
+\[
+ 4Y\le (s+\delta)^2-4r
+ \le 2(s-1)(\delta+1)+\delta^2+2\delta-2
+ \le 4(s-1)\delta+\delta^2+2\delta.
+\]
+For the fixed coordinate pair, decompose $S$ into two-dimensional fibers
+$T_\alpha$ of sizes $r_\alpha$ and excesses $\delta_\alpha$. Iterating the
+slice-deficit inequality gives $\sum_\alpha\delta_\alpha\le\Delta$, while
+$\sum_\alpha r_\alpha=R$. Also $(\sigma_2(r_\alpha)-1)^2<4r_\alpha$ for
+positive fibers. Summing the preceding inequality and applying
+Cauchy--Schwarz therefore gives
+\[
+ 4Y_{pq}(S)-(\Delta^2+2\Delta)
+ \le4\sum_\alpha(\sigma_2(r_\alpha)-1)\delta_\alpha
+ \le8\sqrt R\,\Delta,
+\]
+where $Y_{pq}$ counts unbridged exterior squares in directions $p,q$.
+At an exterior word whose bridge graph has $c$ components, at least
+$\binom c2\ge c-1$ direction pairs are unbridged. Thus
+$X_{\mathrm{open}}\le\sum_{p<q}Y_{pq}$. Summing over the $\binom k2$
+coordinate pairs proves the real bound. Squaring its positive part gives
+the integer form.
+\end{proof}
+
+This bound is proved here by counting; it has not yet been added to the Lean
+proof audit. Its leading $2\sqrt R\,\Delta$ term is sharp in two dimensions:
+the disjoint-pool set
+$\{0,\ldots,t-2\}^2\cup\{(t-1,t-1)\}$ has
+$R=(t-1)^2+1$, $\Delta=1$, and $X_{\mathrm{open}}=2(t-1)$.
+
+\subsection{Shadows of a three-dimensional down-set}
+
+Down-sets in three coordinates give a model in which the number of repeated
+exterior incidences can be computed from planar data alone.
+Let $S\subseteq\mathbb N_0^3$ be a finite down-set with $R$ points, let
+$\pi_p w$ be $w$ with coordinate $p$ reset to $0$, let $\mu(w)$ count the
+$p$ with $\pi_pw\in S$, and put $X=\sum_{w\notin S}(\mu(w)-1)_+$. Let
+$N_{pq}$ count the $w$ with $\pi_pw,\pi_qw\in S$, and let $H$ be the set of
+$w$ with $\mu(w)=3$. Then
+\[
+ X=N_{12}+N_{13}+N_{23}-\lvert H\rvert-2R.
+\]
+This is the collision count of Section~\ref{sec:bridge} for a copy of $S$ in
+$A(n,3)$, with $n$ large, that takes the symbols of the three coordinates from
+disjoint pools: an exterior word with neighbors in the copy in two coordinates
+then takes every symbol from the pool of its coordinate.
+
+Indeed $(\mu-1)_+=\binom\mu2-[\mu=3]$, and a point of $S$ has $\mu=3$ because
+$S$ is a down-set. Summing over $w\notin S$ gives
+$X=(N_{12}+N_{13}+N_{23}-3R)-(\lvert H\rvert-R)$. Each $N_{pq}$ is a sum, over
+the third coordinate, of products of the corresponding line lengths in two of
+the planar shadows of $S$.
+
+The set $H$ is the pair-shadow hull: it consists of points whose three
+coordinate-reset projections all lie in $S$. Put
+$U(S)=|\pi_{12}(S)|+|\pi_{13}(S)|+|\pi_{23}(S)|$, and let
+$U_{\min}(3,R)$ be its minimum over volume-$R$ down-sets. Define
+$C_{\max}(3,R)$ to be the largest $X(S)$ among down-sets attaining this
+minimum. For a fixed triple of planar shadows, the three $N_{pq}$ terms and
+$R$ are fixed, so maximizing $X$ is exactly minimizing $|H|$. Thus computing
+$C_{\max}(3,R)$ reduces to minimizing the pair-shadow hull volume over the
+minimum-root shadow triples of volume $R$. The checker compares the formula
+with a direct count for every plane partition of volume at most $16$, scans
+the hull formula through volume $20$, and separately checks a volume-$20$
+example against the direct count.

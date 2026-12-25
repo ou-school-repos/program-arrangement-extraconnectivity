@@ -165,7 +165,7 @@ perfect hypercube.
 The closed-form `E(d) = d · 2^{d-1}` for d-dimensional hypercubes is proven by
 induction in `proofs/HypercubeEdges.lean`. The proof avoids natural number
 subtraction by establishing `E(d) * 2 = d * 2^d`. Machine-verified with Lean
-4.30.0-rc2 + Mathlib.
+4.36.0 + Mathlib.
 
 ## Dependencies
 

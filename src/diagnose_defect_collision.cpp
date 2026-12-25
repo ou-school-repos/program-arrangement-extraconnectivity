@@ -90,7 +90,7 @@ struct PairBest {
     }
 };
 
-struct Search {
+struct DefectSearch {
     const Instance &graph;
     int target;
     Int node_limit;
@@ -112,7 +112,7 @@ struct Search {
     std::vector<int> local_pair_first;
     std::vector<int> local_pair_second;
 
-    Search(const Instance &instance, int size, Int limit)
+    DefectSearch(const Instance &instance, int size, Int limit)
         : graph(instance), target(size), node_limit(limit),
           selected(instance.vertices.size(), false), root_count(instance.k),
           incidence(instance.vertices.size(), 0), chosen{0},
@@ -362,7 +362,7 @@ int main(int argc, char **argv) {
         return 2;
     }
 
-    Search search(graph, target, limit);
+    DefectSearch search(graph, target, limit);
     search.enumerate(1); // vertex 0 is pinned by vertex-transitivity.
 
     const Int total = search.leaves;

@@ -1,0 +1,161 @@
+\begin{thebibliography}{10}
+
+\bibitem{araujo2017spectra}
+Jos\'e~O. Araujo and Tim Bratten.
+\newblock {``{The spectra of arrangement graphs}\qend{.}}
+\newblock {\em Linear Algebra and its Applications}, 530:461--469, 2017.
+\newblock
+  \href{https://doi.org/10.1016/j.laa.2017.05.032}{doi:10.1016/j.laa.2017.05.032}.
+
+\bibitem{bernstein1967cube}
+A.~J. Bernstein.
+\newblock {``{Maximally connected arrays on the $n$-cube}\qend{.}}
+\newblock {\em SIAM Journal on Applied Mathematics}, 15:1485--1489, 1967.
+\newblock \href{https://doi.org/10.1137/0115129}{doi:10.1137/0115129}.
+
+\bibitem{bollobas1991vertex}
+B\'{e}la Bollob\'{a}s and Imre Leader.
+\newblock {``{Compressions and isoperimetric inequalities}\qend{.}}
+\newblock {\em Journal of Combinatorial Theory, Series A}, 56(1):47--62, 1991.
+\newblock
+  \href{https://doi.org/10.1016/0097-3165(91)90021-8}{doi:10.1016/0097-3165(91)90021-8}.
+
+\bibitem{bollobas1991grid}
+B\'{e}la Bollob\'{a}s and Imre Leader.
+\newblock {``{Edge-isoperimetric inequalities in the grid}\qend{.}}
+\newblock {\em Combinatorica}, 11(4):299--314, 1991.
+\newblock \href{https://doi.org/10.1007/BF01275667}{doi:10.1007/BF01275667}.
+
+\bibitem{chen2014eigenvalues}
+Bai~Fan Chen, Ebrahim Ghorbani, and Kok~Bin Wong.
+\newblock {``{On the eigenvalues of certain Cayley graphs and arrangement
+  graphs}\qend{.}}
+\newblock {\em Linear Algebra and its Applications}, 444:246--253, 2014.
+\newblock
+  \href{https://doi.org/10.1016/j.laa.2013.11.035}{doi:10.1016/j.laa.2013.11.035}.
+
+\bibitem{cheng2022extraconnectivity}
+Eddie Cheng, L\'{a}szl\'{o} Lipt\'{a}k, and Daniel Tian.
+\newblock {``{On the extraconnectivity of arrangement graphs}\qend{.}}
+\newblock In F.~Hoffman, editor, {\em Combinatorics, Graph Theory and
+  Computing: SEICCGTC 2020}, volume 388 of {\em Springer Proceedings in
+  Mathematics and Statistics}, pages 275--285. Springer, Cham, 2022.
+\newblock
+  \href{https://doi.org/10.1007/978-3-031-05375-7_20}{doi:10.1007/978-3-031-05375-7\_20}.
+
+\bibitem{cheng2014edgesurface}
+Eddie Cheng, Ke~Qiu, and Zhizhang Shen.
+\newblock {``{The edge-centered surface area of the arrangement graph}\qend{.}}
+\newblock {\em Journal of Combinatorial Optimization}, 27(1):49--64, 2014.
+\newblock
+  \href{https://doi.org/10.1007/s10878-012-9590-8}{doi:10.1007/s10878-012-9590-8}.
+
+\bibitem{day1992arrangement}
+Khaled Day and Anand Tripathi.
+\newblock {``{Arrangement graphs: a class of generalized star graphs}\qend{.}}
+\newblock {\em Information Processing Letters}, 42(5):235--241, 1992.
+\newblock
+  \href{https://doi.org/10.1016/0020-0190(92)90030-Y}{doi:10.1016/0020-0190(92)90030-Y}.
+
+\bibitem{ellis2011almost}
+David Ellis.
+\newblock {``{Almost isoperimetric subsets of the discrete cube}\qend{.}}
+\newblock {\em Combinatorics, Probability and Computing}, 20(3):363--380, 2011.
+\newblock
+  \href{https://doi.org/10.1017/S0963548311000083}{doi:10.1017/S0963548311000083}.
+
+\bibitem{ellis2017lowdegree}
+David Ellis, Yuval Filmus, and Ehud Friedgut.
+\newblock {``{Low-degree Boolean functions on $S_n$, with an application to
+  isoperimetry}\qend{.}}
+\newblock {\em Forum of Mathematics, Sigma}, 5:e23, 2017.
+\newblock \href{https://doi.org/10.1017/fms.2017.24}{doi:10.1017/fms.2017.24}.
+
+\bibitem{fabrega1996extra}
+Josep F\`abrega and Miguel~A. Fiol.
+\newblock {``{On the extraconnectivity of graphs}\qend{.}}
+\newblock {\em Discrete Mathematics}, 155(1--3):49--57, 1996.
+\newblock
+  \href{https://doi.org/10.1016/0012-365X(94)00369-T}{doi:10.1016/0012-365X(94)00369-T}.
+
+\bibitem{harper1964optimal}
+Lawrence~H Harper.
+\newblock {``{Optimal assignments of numbers to vertices}\qend{.}}
+\newblock {\em Journal of the Society for Industrial and Applied Mathematics},
+  12(1):131--135, 1964.
+\newblock \href{https://doi.org/10.1137/0112012}{doi:10.1137/0112012}.
+
+\bibitem{harper1999hamming}
+Lawrence~H. Harper.
+\newblock {``{On an isoperimetric problem for Hamming graphs}\qend{.}}
+\newblock {\em Discrete Applied Mathematics}, 95:285--309, 1999.
+\newblock
+  \href{https://doi.org/10.1016/S0166-218X(99)00082-7}{doi:10.1016/S0166-218X(99)00082-7}.
+
+\bibitem{harper2004global}
+Lawrence~H. Harper.
+\newblock {\em {Global methods for combinatorial isoperimetric problems}},
+  volume~90 of {\em Cambridge Studies in Advanced Mathematics}.
+\newblock Cambridge University Press, 2004.
+\newblock
+  \href{https://doi.org/10.1017/CBO9780511616679}{doi:10.1017/CBO9780511616679}.
+
+\bibitem{hart1976edges}
+Sergiu Hart.
+\newblock {``{A note on the edges of the $n$-cube}\qend{.}}
+\newblock {\em Discrete Mathematics}, 14(2):157--163, 1976.
+\newblock
+  \href{https://doi.org/10.1016/0012-365X(76)90058-3}{doi:10.1016/0012-365X(76)90058-3}.
+
+\bibitem{keevash2018edge}
+Peter Keevash and Eoin Long.
+\newblock {``{A stability result for the cube edge isoperimetric
+  inequality}\qend{.}}
+\newblock {\em Journal of Combinatorial Theory, Series A}, 155:360--375, 2018.
+\newblock
+  \href{https://doi.org/10.1016/j.jcta.2017.11.005}{doi:10.1016/j.jcta.2017.11.005}.
+
+\bibitem{lev2018projections}
+Vsevolod~F. Lev and Misha Rudnev.
+\newblock {``{Minimising the sum of projections of a finite set}\qend{.}}
+\newblock {\em Discrete \& Computational Geometry}, 60(2):493--511, 2018.
+\newblock
+  \href{https://doi.org/10.1007/s00454-018-9975-2}{doi:10.1007/s00454-018-9975-2}.
+
+\bibitem{lindsey1964assignment}
+John~H. Lindsey, II.
+\newblock {``{Assignment of numbers to vertices}\qend{.}}
+\newblock {\em The American Mathematical Monthly}, 71(5):508--516, 1964.
+\newblock
+  \href{https://doi.org/10.1080/00029890.1964.11992272}{doi:10.1080/00029890.1964.11992272}.
+
+\bibitem{wang2026extraconnectivity}
+Zhao Wang, Yaping Mao, Sun-Yuan Hsieh, and Ralf Klasing.
+\newblock {``{On the $g$-extra connectivity of graphs}\qend{.}}
+\newblock {\em Journal of Computer and System Sciences}, 159:103772, 2026.
+\newblock
+  \href{https://doi.org/10.1016/j.jcss.2026.103772}{doi:10.1016/j.jcss.2026.103772}.
+
+\bibitem{wang2024graphproducts}
+Zhao Wang, Yaping Mao, Sun-Yuan Hsieh, Ralf Klasing, and Yuzhi Xiao.
+\newblock {``{The $g$-extra connectivity of graph products}\qend{.}}
+\newblock {\em Journal of Computer and System Sciences}, 145:103552, 2024.
+\newblock
+  \href{https://doi.org/10.1016/j.jcss.2024.103552}{doi:10.1016/j.jcss.2024.103552}.
+
+\bibitem{xu2016arrangement}
+Li~Xu, Limei Lin, Shuming Zhou, and Sun-Yuan Hsieh.
+\newblock {``{The extra connectivity, extra conditional diagnosability, and
+  $t/m$-diagnosability of arrangement graphs}\qend{.}}
+\newblock {\em IEEE Transactions on Reliability}, 65(3):1248--1262, 2016.
+\newblock
+  \href{https://doi.org/10.1109/TR.2016.2570559}{doi:10.1109/TR.2016.2570559}.
+
+\bibitem{zhou2011conditional}
+Shuming Zhou and Jun-Ming Xu.
+\newblock {``{Conditional fault tolerance of arrangement graphs}\qend{.}}
+\newblock {\em Information Processing Letters}, 111(21--22):1037--1043, 2011.
+\newblock
+  \href{https://doi.org/10.1016/j.ipl.2011.07.017}{doi:10.1016/j.ipl.2011.07.017}.
+
+\end{thebibliography}

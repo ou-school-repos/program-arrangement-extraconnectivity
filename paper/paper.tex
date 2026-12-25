@@ -11,10 +11,14 @@
 \usepackage{tikz}
 \usepackage{float}
 \usepackage{caption}
+\usepackage{array}
+\usepackage{etoolbox}
+\AtBeginEnvironment{thebibliography}{\raggedright}
 
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!70!black,hypertexnames=false]{hyperref}
 \usepackage{accsupp}
 \usepackage{embedfile}
+\RemoveFromHook{package/listings/after}[firstaid]
 \usepackage{listings}
 \lstset{
   basicstyle=\ttfamily\footnotesize,
@@ -56,6 +60,7 @@ peer reviewed}}}}%
 \pagestyle{plain}
 
 % -- Theorem environments ------------------------------------------------
+\newcommand{\qend}[1]{#1''}% used by plain-quoted.bst
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -79,11 +84,11 @@ peer reviewed}}}}%
 % -- Total coordinate-boundary incidences --------------------------------
 \newcommand{\CoordEdges}{\mathcal{T}}
 
-% -- Moving computational certificate ------------------------------------
+% -- Moving computational search record (not a certificate) ------------------------------------
 \newcommand{\StarBoundary}{300}
 \newcommand{\SliceBoundary}{298}
 \newcommand{\HuntTarget}{297}
-\newcommand{\CertFloor}{34}
+\newcommand{\CPBestBound}{34} % CP-SAT internal best_bound from an UNKNOWN run; not a certificate
 
 \title{%
 \textbf{Boundary Isoperimetry and Hamming Comparisons in Arrangement Graphs $A(n,k)$}\\[0.5em]
@@ -117,8 +122,8 @@ ball embeds, its boundary gives an explicit upper comparison, yielding a
 two-sided sandwich for the minimum profile. The comparison is not in general
 an equality: in $A(11,6)$ at volume $31$, a full radius-one Star has boundary
 $450$, below the Hamming-ball value $476$. Finite computational searches
-also exhibit crossovers and intermediate configurations; these are reported
-as finite evidence and do not constitute a classification of the profile.
+exhibit further crossovers and intermediate configurations. We report these as
+computational evidence; a complete classification of the profile remains open.
 \end{abstract}
 \input{sections/00_introduction}
 
@@ -168,7 +173,7 @@ as finite evidence and do not constitute a classification of the profile.
 % ════════════════════════════════════════════════════════════════════════
 \input{sections/12_appendix_alternative_strategies}
 
-\bibliographystyle{plain}
+\bibliographystyle{plain-quoted}
 % \nocite{*}
 \bibliography{references}
 

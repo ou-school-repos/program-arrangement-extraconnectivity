@@ -1,5 +1,5 @@
 import Arrangement.CrossTop
-import Mathlib.Data.Nat.Lattice
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # Hamming sandwich for the fixed-volume boundary profile
@@ -38,7 +38,7 @@ lemma boundary_profile_attained {R n k : ℕ}
       V'.card = R ∧ external_neighbors V' = b}).Nonempty :=
     ⟨_, W, hW, rfl⟩
   have hmem := Nat.sInf_mem hne
-  simp only [Set.mem_setOf_eq] at hmem
+  simp only [Set.mem_ofPred_eq] at hmem
   obtain ⟨V', hV, heq⟩ := hmem
   refine ⟨V', hV, ?_⟩
   unfold boundary_profile

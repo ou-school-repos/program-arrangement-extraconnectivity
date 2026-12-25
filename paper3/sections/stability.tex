@@ -1,0 +1,197 @@
+\section{The size of \texorpdfstring{$\Psi$}{Psi}, and stability}
+\label{sec:stability}
+
+Write $N=n-k+1$ for the number of words on a line and $d_S(z)$ for the degree
+of $z$ in the subgraph induced by $S$.
+
+\begin{theorem}
+\label{thm:psi-size}
+$\displaystyle \Psi(S)+\sum_{z\in S}d_S(z)=N\bigl(k\lvert S\rvert-U(S)\bigr)$.
+\end{theorem}
+
+\begin{proof}
+An occupied line with $f$ members of $S$ contributes $(f-1)(N-f)$ to $\Psi$,
+and $(f-1)(N-f)+f^2+N=(N+1)f$. Sum over the occupied lines, using
+$\sum f=k\lvert S\rvert$ and the second-moment identity
+$\sum f^2=k\lvert S\rvert+\sum_{z\in S}d_S(z)$.
+\end{proof}
+
+Consequently $\Psi$ is negligible relative to $N|S|$ exactly when the repeated
+deleted-word count $k|S|-U(S)$ is $o(|S|)$ (for fixed $k$ and growing $n$).
+For fixed $R=|S|$ and $k$, as $n\to\infty$,
+$|\bdE S|\sim NkR$ and $\Psi(S)\sim N(kR-U(S))$, so
+\[
+ \frac{\Psi(S)}{|\bdE S|}\longrightarrow 1-\frac{U(S)}{kR}.
+\]
+Because $X(S)\le R(R-1)$, any fixed-volume sequence of vertex-boundary
+minimizers must eventually minimize $U(S):$ a one-unit increase in $U$ costs
+$N+O_R(1)$, while the collision term stays bounded independently of $n$. Their
+limit is therefore $1-\sigma_k(R)/(kR)$. For $h+1$ words of one line this is
+$h/(k(h+1))$, and it tends to $1$ for families with $U(S)=o(R)$. Thus $\Psi$
+is not generally negligible on vertex-boundary minimizers.
+
+\begin{theorem}
+\label{thm:stability}
+Call an occupied line \emph{partial} if $2\le f\le N-1$, let $P$ be the number
+of partial lines, and let $E_2$ be the number of exterior words adjacent to $S$
+along at least two coordinates. Then
+\[
+ (N-2)P+E_2\le\lvert\bdE S\rvert-\lvert\bdV S\rvert.
+\]
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:bridge} the right side is $X(S)+\Psi(S)$. A partial line has
+$(f-1)(N-f)\ge N-2$, and each word counted by $E_2$ contributes at least one to
+$X$.
+\end{proof}
+
+So if the two boundaries differ by $\Delta$, at most $\Delta/(N-2)$ occupied
+lines are neither singletons nor full, and at most $\Delta$ exterior words have
+multiplicity above one. Both inequalities are included in the Lean proof audit.
+
+There is also a sharp edit bound at every gap size.
+
+\begin{theorem}
+\label{thm:edit-sharp}
+Let $N\ge2$. For every $S$ there are a union $T$ of full coordinate lines and a
+set $I$ containing no two words on a coordinate line with
+\[
+ \lfloor N/2\rfloor\,\lvert S\mathbin{\triangle}(T\cup I)\rvert
+ +D_{\rm mid}(S)\le \lvert\bdE S\rvert-\lvert\bdV S\rvert,
+\]
+and the constant $1/\lfloor N/2\rfloor$ cannot be improved for $N\ge3$.
+Here, writing $f_L=|S\cap L|$, the nonnegative midpoint penalty is
+\[
+ D_{\rm mid}(S)=\sum_{L:f_L>0}\left((f_L-1)(N-f_L)
+ -\lfloor N/2\rfloor\min\{f_L-1,N-f_L\}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $f_L$ be the number of words of $S$ on the line $L$. Call $L$ heavy if
+$(N+1)/2<f_L<N$ and light if $2\le f_L\le(N+1)/2$. Let $T$ be the union of the
+full and heavy lines. Starting from $S\setminus T$, delete all but one of the
+remaining words on each light line, and call the result $I$. No line then holds
+two words of $I$, since the words on full and heavy lines lie in $T$. A heavy
+line adds $N-f_L$ words and a light line removes at most $f_L-1$. In the first
+case $f_L-1\ge\lfloor N/2\rfloor$ and in the second
+$N-f_L\ge\lfloor N/2\rfloor$, so the larger factor is at least
+$\lfloor N/2\rfloor$ and the line needs at most
+$\min\{f_L-1,N-f_L\}$ edits. The product line cost pays for this edit charge at
+coefficient $\lfloor N/2\rfloor$ and leaves exactly the corresponding
+summand of $D_{\rm mid}(S)$. Summing over lines gives the displayed bound,
+since $\Psi(S)$ is at most the gap by Theorem~\ref{thm:bridge}.
+
+For sharpness let $S$ be $f=\lfloor(N+1)/2\rfloor$ words of one line. No
+exterior word off that line is adjacent to two of them, so the gap is
+$(f-1)(N-f)$. If $T$ is empty, $I$ keeps at most one word of $S$, which costs at
+least $f-1$ edits. If $T$ contains the line of $S$, completing it costs at least
+$N-f$. Any other full line has at least $N-1\ge f-1$ words outside $S$. Since
+$\min\{f-1,N-f\}=(f-1)(N-f)/\lfloor N/2\rfloor$, no choice does better.
+\end{proof}
+
+The same decomposition gives a quantitative near-equality statement. Write
+\[
+ L(S)=\sum_{L:f_L>0}\min\{f_L-1,N-f_L\}.
+\]
+If an admissible approximation $T\cup I$ has edit count
+$d=|S\triangle(T\cup I)|\le L(S)$ and
+\[
+ |\bdE S|-|\bdV S|\le \lfloor N/2\rfloor d+\varepsilon,
+\]
+then
+\[
+ X(S)+D_{\rm mid}(S)+\lfloor N/2\rfloor\bigl(L(S)-d\bigr)\le\varepsilon.
+\]
+Thus small excess forces few repeated exterior incidences, small midpoint
+penalty, and little saving from overlapping line edits. This follows from
+$\Psi(S)=D_{\rm mid}(S)+\lfloor N/2\rfloor L(S)$ and the edge--vertex bridge.
+The inequality is machine-checked as
+\texttt{edge\_vertex\_edit\_bound\_near\_equality}.
+
+The bound and its sharpness are machine-checked in
+\texttt{EdgeVertexStability}. The program
+\path{tests/test_edge_stability_sharp.cpp} compares it with the true nearest
+such set for every $S$ in $A(3,2)$, $A(4,2)$ and $A(5,2)$. Describing the
+near-equality configurations remains open.
+
+There is also an exact small-gap consequence. If $N\ge3$ and
+$|\bdE S|<|\bdV S|+N-2$, then no occupied line is partial: every occupied
+line is either a singleton or full. Therefore $S$ is the union of its full
+coordinate lines and a remainder containing no two words on a coordinate
+line. Indeed, any two remainder words on one line would make that line either
+full, putting them in the first part, or partial, which the gap inequality
+forbids. The no-partial-lines criterion, line-size dichotomy, and resulting
+decomposition are also machine-checked.
+
+For $k=2$ the equality cases can be listed.
+
+\begin{proposition}
+\label{prop:a2-equality}
+Let $n\ge4$, so that $N=n-1\ge3$, and let $S\subseteq V(A(n,2))$. Let $d(S)$
+be the least value of $\lvert S\mathbin{\triangle}(T\cup I)\rvert$ over the sets
+$T$ and $I$ of Theorem~\ref{thm:edit-sharp}.
+\begin{enumerate}
+\item We have
+$\lfloor N/2\rfloor d(S)+D_{\rm mid}(S)=\lvert\bdE S\rvert-\lvert\bdV S\rvert$
+if and only if $S$ is contained in one line, or $S=\{(i,j),(j,i)\}$ with
+$i\ne j$, or $S$ is the whole graph.
+\item We have
+$\lfloor N/2\rfloor d(S)=\lvert\bdE S\rvert-\lvert\bdV S\rvert$ if and only if,
+in addition, $D_{\rm mid}(S)=0$. This removes exactly the sets in one line with
+\[
+ \lvert S\rvert\notin
+ \{0,1,\lceil N/2\rceil,\lfloor N/2\rfloor+1,N\}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:bridge} and the identity
+$\Psi(S)=D_{\rm mid}(S)+\lfloor N/2\rfloor L(S)$,
+\[
+ \lvert\bdE S\rvert-\lvert\bdV S\rvert
+ -\lfloor N/2\rfloor d(S)-D_{\rm mid}(S)
+ =X(S)+\lfloor N/2\rfloor\bigl(L(S)-d(S)\bigr).
+\]
+Both terms are nonnegative, since the proof of Theorem~\ref{thm:edit-sharp}
+gives $d(S)\le L(S)$. So equality in (1) means $X(S)=0$ and $d(S)=L(S)$, and
+(2) follows from (1).
+
+Let $R$ be the set of first symbols and $C$ the set of second symbols that occur
+in $S$. Call the words with first symbol $r$ a row and those with second symbol
+$c$ a column. Then $X(S)=0$ says that no word $(r,c)\notin S$ has $r\in R$ and
+$c\in C$. Hence
+\[
+ X(S)=0\quad\Longleftrightarrow\quad S=\{(r,c)\in R\times C:r\ne c\}.
+\]
+Let $p=\lvert R\rvert$ and $q=\lvert C\rvert$. Exchanging the two coordinates if
+necessary, $p\le q$.
+
+If $p\le1$, then $S$ lies in one line, and $X(S)=0$. Let $f=\lvert S\rvert\ge1$.
+A choice of $T$ that contains this line costs at least $N-f$ edits. If $T$ is
+empty, $I$ keeps at most one word of $S$, which costs at least $f-1$. Any other
+full line has at least $N-1\ge f-1$ words outside $S$. So
+$d(S)=\min\{f-1,N-f\}=L(S)$, and equality holds. The empty set is clear.
+
+Now let $p\ge2$. The row of $r\in R$ has $q-1$ or $q$ words of $S$. Let $T$ be
+the union of the rows with more than $(N+1)/2$ words of $S$. From every other
+row $r\in R$ put one word of $S$ into $I$, using different columns for different
+rows. This is possible by Hall's condition: one row has at least $q-1\ge1$ choices, and
+two or more rows together can use all $q\ge p$ columns of $C$. The number of edits is $\sum_{r\in R}\min\{f_r-1,N-f_r\}$, where
+$f_r$ is the number of words in row $r$. So if some column is neither a
+singleton nor full, then $d(S)<L(S)$.
+
+Suppose therefore that every column $c\in C$ has $1$ or $N$ words. Column $c$
+has $p-1$ words if $c\in R$ and $p$ words otherwise. If $p=2$, the size cannot be
+$N\ge3$, so every column has one word, which gives $C\subseteq R$. Hence $q=2$
+and $C=R$, and $S$ is a pair $\{(i,j),(j,i)\}$. It contains no two words on a
+line, so $d(S)=L(S)=0$. If $p\ge3$, no column has one word, so every column has
+$N=n-1$ words and $p\ge n-1$. If $p=n$, then $q=n$ and $S$ is the whole graph,
+where again $d(S)=L(S)=0$. If $p=n-1$, then a column $c\in R$ would have only
+$N-1$ words, so $C$ misses $R$ and $q\le1$, which is impossible.
+\end{proof}
+
+Proposition~\ref{prop:a2-equality} is machine-checked in \texttt{A2Equality},
+including the list of line sizes in part (2).

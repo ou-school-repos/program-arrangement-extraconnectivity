@@ -89,7 +89,7 @@ ax.semilogy(
     T_pred_fit,
     "b-",
     linewidth=2,
-    label=r"Hamming Predictor ($O(R^3 \log R)$)",
+    label=r"Hamming Predictor (empirical $R^3 \log R$ fit)",
 )
 ax.plot(
     pred_R[pred_R <= 12],

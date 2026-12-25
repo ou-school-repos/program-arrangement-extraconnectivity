@@ -1,0 +1,243 @@
+\section{A threshold independent of \texorpdfstring{$h$}{h}}
+\label{sec:all-h}
+
+The thresholds of Theorem~\ref{thm:restricted} grow with $h$, so they never
+reach $h$ close to $m$. Induction on $k$, starting from
+Theorem~\ref{thm:zero-slack-all-h}, removes this dependence. For $k\ge5$ put
+$D=\lfloor 3(k-1)/2\rfloor$ and $\beta=3k-5$, let $q^*$ be the largest $q$ with
+$3q^{k-2}\le2^{k-3}\beta^{k-1}$, set
+\[
+N_k=\max\Bigl\{10\beta,\ \Bigl\lceil\tfrac{q^*(4(k-2)^2+k-1)}{(k-1)(k-3)}\Bigr\rceil,\ 6D(k-2),\ \Bigl\lceil\tfrac{4D(k-1)\beta+3}{2k-4}\Bigr\rceil\Bigr\}.
+\]
+For $k=4$ put $N_4=50$, and let $M_k=\max_{4\le j\le k}N_j$. Then
+$M_4=50$, $M_5=161$ and $M_k=O(k^2)$.
+The existing large-slice expansion step uses
+$3\nu/(16D)\ge(k-2)m(m+1)$; for $k=4$ this is
+$3(m+3)(m+2)\ge128m$. At $m=50$ the difference is $1868$, and it increases
+for $m\ge50$.
+
+\begin{theorem}
+\label{thm:all-h}
+Let $k\ge4$, $m\ge M_k$ and $2\le h\le m$. Then
+\[
+ \kappa^{(h)}(A(m+k,k))=T_k(h):=(h+1)(k-1)m+m-h.
+\]
+\end{theorem}
+
+At $k=4$ the threshold $M_4$ is below that of Theorem~\ref{thm:restricted} for
+every $h\ge2$. For larger $k$ the older threshold stays smaller at small $h$.
+
+The upper bound is the construction in the proof of
+Theorem~\ref{thm:restricted}, which needs only $km-(h+2)\ge h$. For the lower
+bound we show that a nonempty $S\subseteq V=V(A(m+k,k))$ of minimum degree at
+least $h$ with $2\lvert S\rvert+\lvert\bdV S\rvert\le\lvert V\rvert$ has
+$\lvert\bdV S\rvert\ge T_k(h)$. For $k=3$ this holds for all $2\le h\le m$ by
+Theorem~\ref{thm:zero-slack-all-h} and its proof, and we induct on $k$. Note that
+$T_k(h)\le T_k(m)=(k-1)m(m+1)$.
+
+Delete the last coordinate. Let $\Omega=A(m+k,k-1)$, let $c(y)$ count the words
+of $S$ on the line over $y\in\Omega$, let $\Pi=\{c>0\}$ and $P=\lvert\Pi\rvert$.
+The slices $Q_s$, $1\le t\le m+k$ of them nonempty, lie in copies of
+$W=A(m+k-1,k-1)$. Put $q_s=\lvert Q_s\rvert$,
+$\phi_s=\lvert\partial_WQ_s\rvert$ and $\nu=\lvert W\rvert$, so
+$\lvert\Omega\rvert=\nu(m+k)/(m+1)$ and $\lvert V\rvert=(m+1)\lvert\Omega\rvert$.
+
+\begin{lemma}
+\label{lem:all-h-line}
+If $2\lvert S\rvert\le\lvert V\rvert$ and $S$ contains a full line, then
+$\lvert\bdV S\rvert\ge T_k(m)$.
+\end{lemma}
+
+\begin{proof}
+By coordinate symmetry, assume the full line varies in the last coordinate.
+Let $L_r=\{c\ge r\}$ and $M(y)=\max_{x\in N[y]}c(x)$. A line over $y\in\Pi$ has
+$m+1-c(y)$ words of $\bdV S$. Let $y\notin\Pi$ have a neighbor $x$ with
+$c(x)=M(y)$; then $x$ and $y$ differ in one coordinate, and at most one symbol of
+the words of $S$ over $x$ is used by $y$. So the line over $y$ has at least
+$M(y)-1$ words of $\bdV S$. Counting levels as in Lemma~\ref{lem:level-set},
+\[
+ \lvert\bdV S\rvert\ge\sum_{r=2}^{m+1}\lvert\partial_\Omega L_r\rvert,
+\]
+and every $L_r$ here is nonempty. The graph $\Omega$ is connected,
+arc-transitive and $(k-1)(m+1)$-regular, so its connectivity is
+$(k-1)(m+1)$~\cite{watkins1970connectivity}. If each
+$\lvert\partial_\Omega L_r\rvert$ is at least this, the sum is at least $T_k(m)$.
+Otherwise removing some $\partial_\Omega L_r$ leaves $\Omega$ connected, so
+$L_r$ and its boundary cover $\Omega$ and
+$P\ge\lvert L_r\rvert>\lvert\Omega\rvert-(k-1)(m+1)$. Then
+\[
+ \lvert\bdV S\rvert\ge(m+1)P-\lvert S\rvert
+ \ge(m+1)\bigl(\tfrac12\lvert\Omega\rvert-(k-1)(m+1)+1\bigr)\ge T_k(m),
+\]
+because $\lvert\Omega\rvert\ge(m+2)(m+3)(m+k)\ge2(k-1)(2m+1)$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:all-h-expansion}
+For $Q\subseteq V(W)$,
+$\lvert\partial_WQ\rvert\ge\lvert Q\rvert(\nu-\lvert Q\rvert)/(D\nu)$.
+\end{lemma}
+
+\begin{proof}
+Permutations of symbols and of coordinates act transitively on the arcs of $W$.
+Its diameter is at most $D$: to change one word into another, move the
+coordinates along chains of symbol replacements, at one step each, and along
+cycles of length $c\ge2$, at $c+1$ steps each through an unused symbol.
+Take one shortest path for
+each ordered pair of words and average over this group. Each of the $\nu(k-1)m$
+arcs carries at most $\nu D/((k-1)m)$ paths. Every pair in $Q\times(V(W)\setminus
+Q)$ uses an arc leaving $Q$, so there are at least
+$(k-1)m\lvert Q\rvert(\nu-\lvert Q\rvert)/(D\nu)$ such arcs. A word outside $Q$
+receives at most $(k-1)m$ of them.
+\end{proof}
+
+\begin{lemma}
+\label{lem:all-h-profile}
+Let $m\ge N_k$, $Q\subseteq V(W)$, $q=\lvert Q\rvert\le 3\nu/4$ and
+$\phi=\lvert\partial_WQ\rvert$. If $q\ge1$ then $\phi\ge(k-1)m$; if $q\ge2$ then
+$\phi\ge(2k-3)m-1$; and if $q\ge3$ then $\phi\ge\beta m-3$.
+\end{lemma}
+
+\begin{proof}
+Put $d=k-1$. Adjacent words have $m-1$ common neighbors and other pairs at most
+two. So one word has $dm$ boundary words and two have at least $(2d-1)m-1$. By
+inclusion--exclusion three words on one line have $(3d-2)m-2$, the triple
+intersection being $m-2$, and other triples have at least $(3d-2)m-3$, attained
+by a path turning in two directions. Note $3d-2=\beta$.
+
+For $k=4$, assume $m\ge8$. We first show that every set $Z\subseteq V(W)$ with
+$3\le z=|Z|\le3\nu/4$ and no full coordinate line has boundary at least
+$7m-3$. Here $W=A(m+3,3)$ has
+$\nu=(m+3)(m+2)(m+1)$ vertices: its vertices are ordered injections, not
+unordered $3$-subsets. Choose a coordinate with maximum projection size $P$. The root bound
+$U(Z)\ge\sigma_3(z)\ge7$ and $U(Z)\le3P$ give $P\ge3$. If $P\ge7m-3$, then
+$z\le mP$ (there is no full line), and the vertical boundary alone is at least
+$(m+1)P-z\ge P\ge7m-3$. Otherwise $P\le7m-4$. Slice in this coordinate,
+with $t\le m+3$ nonempty slices of sizes $q_s\le P$. The exact profile of
+$A(m+2,2)$ gives $\Phi(1)=2m$, $\Phi(2)=3m-1$,
+$\Phi(3)=4m-3$: for $r=2,3$, use $s^*(2)=3$, $s^*(3)=4$ and the exact
+profile identity $\Phi(r)+r+\lfloor s^*(r)^2/4\rfloor=(m+1)s^*(r)$.
+It also gives $\Phi(r)\ge4m-4$ for $4\le r\le7m-4$; the last
+inequality follows from the block-end formula and
+$4(6m-5)\le(2m-2)^2$. The slice boundary sum is at least
+$(m+1-t)P+\sum_s\Phi(q_s)$. If $t=1$, use $P=z\ge3$: at $P=3$ this is
+$7m-3$, and for $P\ge4$ it is at least $mP+4m-4\ge8m-4$. If $t=2$, the
+two slice profiles sum to at least $5m-1$, while $(m-1)P\ge3m-3$, giving
+$8m-4$. For $3\le t\le m+1$, the bound is at least
+$3(m+1-t)+2mt\ge9m-6$. For $t=m+2$ or $m+3$, use $P\le7m-4$ to get,
+respectively, $2m^2-3m+4$ or $2m^2-8m+8$; both are at least $7m-3$ for
+$m\ge8$.
+
+Now take arbitrary $Q$ with $3\le q\le3\nu/4$. If $Q$ has no full line, the
+claim just proved applies. If $q\le\nu/2$ and $Q$ has a full line, then
+Lemma~\ref{lem:full-line}, applied in $W=A(m+3,3)$, gives
+$\phi\ge2m(m+1)>7m-3$. If $q>\nu/2$ and $Q$ has a full line, suppose
+$\phi<7m-3$. Vertex boundary is not symmetric under complement, so let
+$Z=V(W)\setminus(Q\cup\bdV Q)$ be the exterior of $Q$. A word of $Z$ has no
+neighbor in $Q$, so every neighbor of $Z$ outside $Z$ lies in $\bdV Q$, and
+$\lvert\bdV Z\rvert\le\phi$. Also $\lvert Z\rvert=\nu-q-\phi$ lies in
+$(\nu/4-7m,\nu/2)$, so $3\le\lvert Z\rvert<\nu/2$ for $m\ge8$. If $Z$ has no
+full line, the claim just proved gives $\lvert\bdV Z\rvert\ge7m-3$; otherwise
+Lemma~\ref{lem:full-line} gives $\lvert\bdV Z\rvert\ge2m(m+1)>7m-3$. In both
+cases $\phi\ge\lvert\bdV Z\rvert\ge7m-3$, a contradiction. This proves the required
+$k=4$ profile bound.
+
+For $k\ge5$, let $q_0=4D\beta m$, so $q_0\le\nu/2$. If $q\ge q_0$,
+Lemma~\ref{lem:all-h-expansion} gives $\phi\ge q/(4D)\ge\beta m$. Let
+$4\le q<q_0$ and suppose $\phi<\beta m$. Since $m\ge10\beta$,
+Theorem~\ref{thm:linear-cap} gives $q\le q^*$, and $q^*\le m$. A set of
+$q\ge4$ words has $U\ge4d-4=\beta+(k-3)$ roots. By
+Theorem~\ref{thm:bridge}'s incidence count and
+Proposition~\ref{prop:collision-volume},
+\[
+ \phi\ge U\Bigl(m+1-\tfrac{(d-1)q}{d}\Bigr)-q
+ \ge(4d-4)\Bigl(m+1-\tfrac{(d-1)q}{d}\Bigr)-q\ge(m+1)\beta,
+\]
+since $(m+1)(k-3)\ge q^*\bigl(4(k-2)^2+k-1\bigr)/(k-1)$. This is a
+contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all-h}]
+Suppose $\lvert\bdV S\rvert<T_k(h)$. By Lemma~\ref{lem:all-h-line} there is no
+full line. A clique of $r\ge h+1$ words has boundary $(m+1-r)+r(k-1)m\ge
+T_k(h)$, so $S$ is not a clique, $\lvert S\rvert\ge2h$ and $P\ge2$. Also
+$2(m+1)P\le\lvert V\rvert+\lvert\bdV S\rvert$, so
+$P\le\frac12\lvert\Omega\rvert+\frac12(k-1)m\le\frac34\nu$. Hence
+Lemma~\ref{lem:all-h-profile} applies to every slice. As at $k=3$, with
+$b_s=\min\{q_s,P-\phi_s\}$,
+\begin{gather*}
+ \lvert\bdV S\rvert\ge(m+1-t)P+\sum_s\phi_s,\qquad
+ \lvert\bdV S\rvert\ge(m+1)P-\sum_sb_s,\\
+ \lvert\bdV S\rvert\ge(m+1)P-\lvert S\rvert
+   +\sum_s\max\{0,\phi_s-P+q_s\},
+\end{gather*}
+and $Q_s$ has minimum degree at least $h+1-\min\{t,m\}$.
+
+\emph{Slices with minimum degree $h'\ge2$} have $\phi_s\ge T_{k-1}(h')$. This
+is direct for a clique. For other slices it is the induction hypothesis if
+$2q_s+\phi_s\le\nu$. If $2q_s+\phi_s>\nu$ and
+$\phi_s<T_{k-1}(h')\le(k-2)m(m+1)\le\nu/4$, then $q_s>3\nu/8$. Also
+$q_s\le P\le3\nu/4$, so Lemma~\ref{lem:all-h-expansion} gives
+$\phi_s\ge3\nu/(16D)\ge(k-2)m(m+1)$, a contradiction.
+
+\emph{$t=1$.} The first display and the previous paragraph give
+$\lvert\bdV S\rvert\ge m\lvert S\rvert+T_{k-1}(h)\ge
+T_k(h)+(h-1)m$.
+
+\emph{$2\le t\le h$.} Put $h'=h+1-t$. Then $\phi_s\ge T_{k-1}(h')$, by the
+paragraph above if $h'\ge2$ and by Lemma~\ref{lem:all-h-profile} if $h'=1$.
+Either every slice is a clique, with $q_s\ge h'+1$, or one is not and
+$q_s\ge2h'$. So $P\ge h'+1$ and
+\[
+ \lvert\bdV S\rvert\ge(m+1-t)(h+2-t)+t\,T_{k-1}(h+1-t).
+\]
+This is concave in $t$, and at $t=2$ and at $t=h$ it equals
+$T_k(h)+(h-1)((k-2)m-2)$.
+
+\emph{$h+1\le t\le m+1$.} Here $\phi_s\ge(k-1)m$, so
+$\lvert\bdV S\rvert\ge2(m+1-t)+(k-1)mt$. This is linear in $t$, equals
+$T_k(h)+(m-h)$ at $t=h+1$, and equals $T_k(m)$ at $t=m+1$.
+
+\emph{$t\ge m+2$, $k=4$.} If $P\le3m$, then
+$\lvert\bdV S\rvert\ge(m+1-t)P+3mt\ge3m(m+1)=T_4(m)$. Otherwise let
+$b=\max_sb_s$, attained at a slice with $q$ words and boundary $\phi$; then
+$\lvert\bdV S\rvert\ge(m+1)P-(m+4)\max\{b,0\}$. If $b\le0$, this is at
+least $(m+1)P>T_4(m)$. If $q=1$, then $h<m$, since slices for $h=m$ have at
+least two words; hence $b\le1$ and the bound is at least $T_4(m)-3\ge T_4(h)$.
+For $q=2$, use $\phi\ge5m-1$ and $b\le2$ to get
+$(m+1)(5m-1)-6\ge T_4(m)$. For $q\ge3$ and $q\le4m^2/3$, the profile
+lemma gives $\phi\ge7m-3$, and therefore
+\[
+ (m+1)\phi-3b\ge(m+1)(7m-3)-3q
+ \ge(m+1)(7m-3)-4m^2=3m^2+4m-3\ge T_4(m).
+\]
+Finally suppose $q>4m^2/3$. Since $|\Omega|=(m+4)\nu/(m+1)$, the projection
+cap gives $P\le\frac{m+4}{2(m+1)}\nu+3m/2\le14\nu/25$ for $m\ge50$; the last
+inequality is equivalent to $(3m-72)(m+3)(m+2)\ge75m$. Thus the expansion
+lemma yields
+$\phi\ge11q/100$.
+\[
+ (m+1)\phi-3b\ge\frac{11m-289}{100}q
+ >\frac{11m-289}{75}m^2\ge3m(m+1),
+\]
+where the last inequality is equivalent to
+$4m(11m-289)\ge900(m+1)$, valid for $m\ge50$.
+
+\emph{$t\ge m+2$, $k\ge5$.} If $P\le(k-1)m$, then
+$\lvert\bdV S\rvert\ge(m+1-t)P+(k-1)mt\ge T_k(m)$. Let $P>(k-1)m$ and let
+$b=\max_sb_s$, attained at a slice with $q$ words and boundary $\phi$; then
+$\lvert\bdV S\rvert\ge(m+1)P-(m+k)\max\{b,0\}$. If $b\le0$ this exceeds
+$T_k(m)$. If $q=1$, then $h<m$, because slices of $h=m$ have two words; and
+$b\le1$, so $\lvert\bdV S\rvert\ge T_k(m)-(k-1)\ge T_k(h)$. If $q\ge2$ and
+$b>0$, then $P\ge\phi+b$ and $b\le q$, so
+$\lvert\bdV S\rvert\ge(m+1)\phi-(k-1)b$. For $q=2$ this is at least
+$(m+1)((2k-3)m-1)-2(k-1)\ge T_k(m)$. For $3\le q<q_0$ it is at least
+$(m+1)(\beta m-3)-(k-1)q_0\ge T_k(m)$. For $q\ge q_0$ it is at least
+\[
+ q\Bigl(\frac{m+1}{4D}-(k-1)\Bigr)\ge\beta m\bigl(m+1-4D(k-1)\bigr)\ge T_k(m),
+\]
+since $(m+1)(2k-4)\ge4D(k-1)\beta$.
+Every case contradicts $\lvert\bdV S\rvert<T_k(h)$.
+\end{proof}
+
+Theorem~\ref{thm:all-h} is not machine-checked.

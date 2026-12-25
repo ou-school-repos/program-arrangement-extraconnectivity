@@ -1,4 +1,4 @@
-// pattern_catalogue.cpp — catalogue of connected R-vertex patterns in
+// pattern_catalog.cpp — catalog of connected R-vertex patterns in
 // arrangement graphs.
 //
 // Host graph A(N,K) with K = R-1, N = 2R-2 contains every connected R-vertex

@@ -1,0 +1,149 @@
+\section{Exact profiles for three coordinates}
+\label{sec:p2-three}
+
+For $K=3$ the boundary profile can be determined over the whole alphabet range
+for small volumes, far below the slack required by the large-slack results of
+Section~\ref{sec:p2-slope}. The argument slices along one
+coordinate. It is computer-assisted: the reduction is proved here, and the
+finitely many remaining evaluations are performed by the C++ test
+\texttt{tests/test\_finite\_alphabet.cpp}. The basic two-coordinate
+membership identity and the alphabet-extension slope are machine-checked in
+\texttt{SliceProjectionThree.lean}; the projected cardinal estimates and the
+finite minimization are not formalized in Lean.
+
+\paragraph{Slices.}
+Let $S$ be a set of $R$ vertices of $A(n,3)$. For each symbol $s$ let $Q_s$ be
+the set of pairs $x$ with $(x,s)\in S$; it lies in the copy $V_s$ of
+$A(n-1,2)$ on the symbols other than $s$. Put $\Pi=\bigcup_sQ_s$,
+$P=\lvert\Pi\rvert$ and $q_s=\lvert Q_s\rvert$, and let $B_s$ be the set of
+neighbors of $Q_s$ in $V_s$. A word $(x,s)\notin S$ with $x\in\Pi$ is a
+neighbor of $S$, and there are $(n-2)P-R$ of them. A neighbor $(x,s)$ with
+$x\notin\Pi$ is one exactly when $x\in B_s$. Hence
+\begin{equation}\label{eq:three-slice}
+  \lvert\bd S\rvert=(n-2)P-R+\sum_s\lvert B_s\setminus\Pi\rvert .
+\end{equation}
+
+\paragraph{Projections.}
+For nonempty $Q_s$ let $a_s$ and $b_s$ be the numbers of distinct first and
+second entries in $Q_s$, and let $\alpha,\beta$ be the corresponding numbers
+for $\Pi$. A word of $V_s$ outside $Q_s$ is adjacent to $Q_s$ exactly when its
+first entry or its second entry occurs there. Writing $(t)_+=\max(t,0)$, this
+gives
+\[
+ \lvert B_s\rvert=(n-2)(a_s+b_s)-q_s-a_sb_s+o_s\ \ge\ \psi_s,
+\qquad
+ \psi_s=(n-2)(a_s+b_s)-q_s-a_sb_s+(a_s+b_s-n+1)_+,
+\]
+where $o_s\ge(a_s+b_s-n+1)_+$ counts the symbols occurring in both
+projections. The same description bounds the overlap with the pool:
+\[
+ \lvert B_s\cap\Pi\rvert\le c_s^{\max}
+ =\min\bigl(P-q_s,\ \alpha\beta-(\alpha-a_s)(\beta-b_s)-q_s\bigr).
+\]
+Only words of $\Pi\setminus Q_s$ that avoid $s$ lie in $B_s\cap\Pi$, and each
+word of $\Pi$ avoids $n-2$ symbols, so
+$\sum_s\lvert B_s\cap\Pi\rvert\le(n-2)P-R$. Combining this with
+\eqref{eq:three-slice},
+\begin{equation}\label{eq:three-bound}
+ \lvert\bd S\rvert\ge\max\Bigl(\sum_s\psi_s,\;
+ (n-2)P-R+\sum_s(\psi_s-c_s^{\max})_+\Bigr).
+\end{equation}
+In the right side, minimize each of the two sums separately over the choices of
+$(a_s,b_s)$ in every slice, and let $\Lambda_n(R)$ be the least value of the
+resulting maximum over all integers satisfying the constraints that these
+quantities obey:
+$\sum_sq_s=R$ with at most $n$ parts and $q_s\le P$; $\alpha,\beta\le n$ and
+$P\le\alpha\beta-(\alpha+\beta-n)_+$; and, for each part,
+$a_s\le\min(\alpha,q_s,n-1)$, $b_s\le\min(\beta,q_s,n-1)$,
+$\alpha-a_s\le P-q_s$, $\beta-b_s\le P-q_s$ and
+$q_s\le a_sb_s-(a_s+b_s-n+1)_+$. Then $\Phi_{n,3}(R)\ge\Lambda_n(R)$.
+
+\paragraph{All alphabets from finitely many.}
+Let $n\ge N=\max(2R+1,7)$. Then $a_s+b_s\le n-1$, so no overlap term occurs and
+the constraints no longer depend on $n$. Each $\psi_s$ exceeds $c_s^{\max}$, and
+$\psi_s-c_s^{\max}\ge\psi_s-(P-q_s)$, so with $k\le R$ nonempty slices the
+second term in~\eqref{eq:three-bound} exceeds the first by at least
+$P(n-2-k)\ge0$. Every admissible choice therefore contributes an affine
+function of $n$ with coefficient $P+\sum_s(a_s+b_s)$. Since
+$a_sb_s\ge q_s$ gives $a_s+b_s\ge\sig_2(q_s)$, and $P\ge\max_sq_s$, this
+coefficient is at least $\sig_3(R)$ by the projection partition inequality of
+Section~\ref{sec:p2-projection},
+$\sig_3(R)\le\max_sq_s+\sum_s\sig_2(q_s)$. Conversely, slicing a grid set that
+attains $\sig_3(R)$ shows that $\sig_3(R)$ is at least this expression for its
+slice sizes, so $\sig_3(R)$ is the least such value, which is how the test
+computes it. So if $\Lambda_n(R)\ge(n-2)\sig_3(R)-c$
+holds at $n=N$, it holds for every $n\ge N$.
+
+\paragraph{Upper bounds.}
+A set $T$ with $\sig_3(R)$ distinct projections has
+$\lvert\bd T\rvert=(n-2)\sig_3(R)-3R-X(T)$, and $X(T)$ does not change when
+unused symbols are added to the alphabet. So one set in one alphabet gives an
+upper bound of the form $(n-2)\sig_3(R)-c$ in all larger ones.
+
+\begin{theorem}[computer-assisted]\label{thm:three}
+For every $1\le R\le64$ and every $n\ge n_0(R)$,
+\[
+  \Phi_{n,3}(R)=(n-2)\,\sig_3(R)-c_R,
+\]
+where $n_0(R)=5$ for $R\le4$, $6$ for $5\le R\le8$, $7$ for $9\le R\le12$,
+$10$ for $13\le R\le27$, $16$ for $28\le R\le64$, and $c_R$ is given by the two
+tables below.
+\begin{center}\small
+\begin{tabular}{r|rrrrrrrrr}
+$R$ & 1&2&3&4&5&6&7&8&9\\
+$\sig_3(R)$ & 3&5&7&8&10&11&12&12&14\\
+$c_R$ & 3&6&10&12&17&20&23&24&29\\\hline
+$R$ & 10&11&12&13&14&15&16&17&18\\
+$\sig_3(R)$ & 15&16&16&18&19&20&20&21&21\\
+$c_R$ & 32&35&36&42&46&49&50&53&54\\\hline
+$R$ & 19&20&21&22&23&24&25&26&27\\
+$\sig_3(R)$ & 23&24&25&25&26&26&27&27&27\\
+$c_R$ & 61&66&69&70&74&75&79&80&81
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}{r|rrrrrrrrr}
+$R$ & 28&29&30&31&32&33&34&35&36 \\
+$\sig_3(R)$ & 29&30&31&31&32&32&33&33&33 \\
+$c_R$ & 88&92&96&97&101&102&106&107&108 \\
+\hline
+$R$ & 37&38&39&40&41&42&43&44&45 \\
+$\sig_3(R)$ & 35&36&37&37&38&38&39&39&39 \\
+$c_R$ & 116&121&126&126&131&132&136&137&138 \\
+\hline
+$R$ & 46&47&48&49&50&51&52&53&54 \\
+$\sig_3(R)$ & 40&40&40&42&43&44&44&45&45 \\
+$c_R$ & 142&143&144&153&158&164&164&170&171 \\
+\hline
+$R$ & 55&56&57&58&59&60&61&62&63 \\
+$\sig_3(R)$ & 46&46&46&47&47&47&48&48&48 \\
+$c_R$ & 175&176&177&182&183&184&189&190&191 \\
+\hline
+$R$ & 64&&&&&&&& \\
+$\sig_3(R)$ & 48&&&&&&&& \\
+$c_R$ & 192&&&&&&&& \\
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}
+The test evaluates $\Lambda_n(R)$ for $n_0(R)\le n\le\max(2R+1,7)$ and finds
+it equal to $(n-2)\sig_3(R)-c_R$; the argument above covers all larger $n$. It
+also exhibits, in $A(n_0(R),3)$, a set with $\sig_3(R)$ projections whose
+boundary attains this value. For $28\le R\le64$ the witnesses are stacked
+Young downsets in a $4\times4\times4$ box, and this part of the test runs only
+when \texttt{ARR\_RUN\_SLOW\_K3\_CERT} is set.
+\end{proof}
+
+The thresholds $n_0(R)$ are those tested and are not claimed to be least. The witnesses come from the explicit families generated in
+\texttt{include/finite\_candidates.hpp}. At $R=20$ the witness is not a cube-order
+prefix: on a $3\times3\times3$ box with disjoint pools, take the words with at
+most one coordinate at the top symbol of its pool. In the last coordinate this is
+two copies of the $3\times3$ square with one corner removed and one $2\times2$
+square. It has boundary $24(n-2)-66$, one less than the best cube-order prefix,
+which also has maximum defect. It is a concrete instance of the failure of cube
+order to maximize collisions (Section~\ref{sec:p2-mixed}).
+
+For $R\le7$ the profile is known for every $n\ge4$: exhaustive scans of $A(4,3)$
+and $A(5,3)$ give the values below $n_0(R)$. These values need not follow the
+formula above; for instance $\Phi_{5,3}(7)=17$, while the formula would give
+$13$.

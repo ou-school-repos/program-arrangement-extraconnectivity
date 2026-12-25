@@ -1,0 +1,44 @@
+\section{Projection sums and maximum defect at every volume}
+\label{sec:p2-projection}
+
+For $R\ge0$, let $\sig_K(R)$ be the minimum of
+$\sum_{p=1}^K|\pi_p(A)|$ over $R$-element subsets of $\N_0^K$. Lev and
+Rudnev characterize this function by a recursively defined cube order and
+prove the associated partition inequality \cite[Theorems 2.1 and 2.4]{lev2018projections}.
+We formalize the partition theorem rather than taking it as a black box.
+The cube edge-isoperimetric problem and its binary initial-segment order have
+classical antecedents in work of Lindsey, Harper, Bernstein, and Hart
+\cite{lindsey1964assignment,harper1964optimal,bernstein1967cube,hart1976edges};
+the grid formulation is also closely related to the edge-isoperimetric
+inequalities of Bollob\'as and Leader~\cite{bollobas1991grid}. See Harper's
+monograph~\cite{harper2004global} for a broader account.
+
+\begin{theorem}[Projection partition inequality]
+For every $K\ge1$, every positive integer list $(a_i)$ with sum $R$, and a
+largest part $M=\max_i a_i$,
+\[
+  \sig_K(R)\le M+\sum_i\sig_{K-1}(a_i).
+\]
+\end{theorem}
+
+The recursive cube-order initial segments attain equality in the associated
+minimum-projection problem. In the arrangement graph, the encoding
+$x_p\mapsto Kx_p+p$ sends grid points to injective words in an alphabet of
+size $KR$. Thus the frozen-alphabet defect maximum is exactly the grid
+projection complement.
+
+\begin{theorem}[All-volume maximum defect]
+For all $K,R\ge1$,
+\[
+  D_{\max}(K,R)=KR-\sig_K(R).
+\]
+Moreover, this maximum is attained by a nested cube-order family in
+$A(KR,K)$.
+\end{theorem}
+
+This theorem determines the coefficient of the alphabet-slack term in the
+boundary score at every volume. It does not determine the finite-alphabet
+profile when $n<KR$, nor the collision correction among all maximum-defect
+sets. The Lean development formalizes the projection recursion, the
+redistribution inequality, and the nested witness construction in
+\texttt{LevRudnevThm24.lean} and \texttt{LevRudnevAttain.lean}.

@@ -1,0 +1,370 @@
+\section{Open problems}
+\label{sec:p2-frontiers}
+
+The results above leave four active problems. They are not peripheral
+directions: each asks for a specific strengthening of the proved theory, and
+each has a concrete formal or computational starting point.
+
+\begin{problem}[Sharp dimension-uniform slope stability]\label{prob:p2-uniform-slope}
+Corollary~\ref{cor:uniform-slope} proves
+\[
+  \frac{R}{2\min(K,\frac12\log_2R)}\le\mu^*(K,R)\le21300R
+  \qquad(K\ge2,\ R\ge4),
+\]
+with $54R$ in place of $21300R$ for $R\le3\cdot2^{K-1}$. In that range the order is
+settled: $\mu^*(K,R)\le1350R/\lceil\log_2R\rceil$
+(Corollary~\ref{cor:uniform-slope}(e)). Three questions remain.
+
+\emph{(i)} Which side is right for $R>3\cdot2^{K-1}$? The lower bound suggests
+\[
+  \mu^*(K,R) = O\!\left(\frac{R}{\min(K,\log_2 R)}\right)
+\]
+with a constant independent of $K$. Theorems~\ref{thm:largedef}
+and~\ref{thm:smalldef} hold for all $R$, but they are stated in terms of $\Delta^*$, which
+is larger than $\Delta$ in this range. A proof through $\Delta$ must treat constant
+coordinates with care: they contribute to $\Delta$ when $R>3\cdot2^{K-1}$, although slicing along
+them removes no collisions. Here $\log_2R>K$, so the target is $X(S)\le CR\Delta(S)/K$, and
+Corollary~\ref{cor:uniform-slope}(g) proves it unless $1\le\Delta(S)<K\log_2K$. That
+window is closed for $R\le3\cdot2^{K-1}+2^{K/2}/K$
+(Proposition~\ref{prop:u-justabove}); for larger $R$ it needs a comparison with
+$C_{\max}(K,R)$ itself. For $R\le3\cdot2^{K-1}$, how large must the error in
+Theorem~\ref{thm:smalldef} be? In all our tests
+$X(S)\le C_{\max}(K,R)+\Delta(\lceil\log_2R\rceil+\Delta)$.
+
+\emph{(ii)} Find $C_{\max}(K,R)$ for $R>3\cdot2^{K-1}$. Theorem~\ref{thm:cmax} gives
+$C_{\max}(K,R)\le\tau_K(R)<R$, but $\tau_K(R)$ is not attained in general: at
+$R=3\cdot2^{K-1}+1$ it exceeds $C_{\max}(K,R)$ by $(\frac12-o(1))R$
+(Corollary~\ref{prop:u-notsharp}). Does the slicing recursion with the line count of
+Lemma~\ref{lem:u-linecount} for the boundary determine $C_{\max}(K,R)$ up to $O(R/K)$? A
+heuristic form of it (\texttt{src/cmax\_family.cpp}) was never below the exact value and
+at most $2$ above it for $K=3$, $R\le60$; $K=4$, $R\le58$; $K=5$, $R\le51$.
+
+\emph{(iii)} Find the best constant in
+$X\le C(R\lceil\log_2R\rceil+\Delta^2)$. Theorem~\ref{thm:uniform} has
+$C=16920$, which was not optimized. For $2X$ the constant cannot be $1$: the
+three points $(0,1)$, $(2,3)$, $(4,5)$ of $A(6,2)$ have $X=6$ and $\Delta=2$, so
+$2X=12>3\lceil\log_23\rceil+4=10$. A candidate consistent with exhaustive small
+cases and local searches is
+$2X\le\frac43\bigl(R\lceil\log_2R\rceil+\Delta^2\bigr)$. This is a search
+observation, not a certified extremal bound. It cannot be proved by slicing
+along one coordinate at a time with the same constant in each step: the
+single star with $K=32$, $R=33$ looks the same in every coordinate, and its
+step ratio for $2X$ and the potential $R\lceil\log_2R\rceil$ is
+$31/19>\frac43$.
+\end{problem}
+
+\paragraph{A proved semi-cube plateau theorem.}
+For $K\ge3$, a closed semi-cube
+\[
+  M=(s+1)^i s^{K-i},\qquad 0\le i<K,
+\]
+and $0\le d<s$, the Lean development proves
+\[
+ \sigma_K(M-d)=\sigma_K(M),\qquad C_{\max}(K,M-d)=(K-1)d.
+\]
+At large slack $m\ge(MK)^4$ it also proves
+\[
+ \Phi_{K+m,K}(M-d)=\Phi_{K+m,K}(M)+d,
+ \qquad
+ \kappa_{M-s}=\cdots=\kappa_{M-1}=(m+1)\sigma_K(M)-MK.
+\]
+These are formalized in \texttt{Semicube\allowbreak List.lean},
+\texttt{Semicube\allowbreak Box.lean}, and
+\texttt{Semicube\allowbreak Kappa.lean}. For $K=2$,
+the plateau follows separately from the exact rectangle formula in
+\texttt{Semicube\allowbreak Kappa\allowbreak Two.lean}. The open
+collision problem is global: determine $C_{\max}(K,R)$ for arbitrary $R$
+above the ternary range, where the mixed-box fiber identity shows that
+orientation matters.
+
+\begin{problem}[Finite-alphabet isoperimetry and extra connectivity]
+Determine the boundary profile $\Phi_{n,K}(R)$ and extra-connectivity
+$\kappa_g(A(n,K))$ when injectivity couples coordinates, in particular when
+$n<KR$. The frozen-alphabet projection theorem gives an exact answer only
+when coordinate symbols can be encoded in disjoint classes; it does not
+provide a compression theorem for general $A(n,K)$. Computer-assisted values
+for $g\le6$ are reported in the literature only above dimension thresholds
+$k\ge23,30,37$ (for $g=4,5,6$, with $n-k\ge3$) and do not give a
+dimension-uniform finite-alphabet theorem. A general solution should
+identify the right finite-alphabet slice state, including overlap between the
+projection pool and symbols used in each slice, prove a sharp recurrence or a
+substitute, and characterize equality. The exact slice identities and
+mixed-box fiber formula in this paper provide constraints for such a theory,
+but do not yet determine the finite-alphabet profile.
+\end{problem}
+
+\paragraph{An empirical candidate envelope.}
+Exact scans of $\Phi_{n,K}(R)$, symmetry-reduced by pinning one vertex
+(\texttt{arr regime} in \texttt{src/arr.cpp}), show no gap against a
+candidate list on $A(4,2)$ through $R=6$, $A(5,2)$ through $10$,
+$A(6,2)$ through $9$, $A(7,2)$ through $7$, $A(4,3)$ through $12$,
+$A(5,3)$ through $7$, $A(6,3)$ through $6$, $A(7,3)$ through $5$,
+$A(8,3)$ through $4$, $A(5,4)$ through $6$, $A(6,4)$ and $A(7,4)$ through
+$5$, and $A(8,4)$ through $3$:
+in every row the exact minimum is attained by one of the following structured
+families.
+\emph{(i)} Folded-box prefixes: cube-order initial segments of
+$\bigl(\prod_p P_p\bigr)\cap A(n,K)$ for arbitrary, possibly overlapping
+symbol pools $P_p$, with symbols private to one pool ordered before
+shared symbols. \emph{(ii)} Coset prefixes, which reduce to smaller
+instances through the exact identity
+\[
+  |N(\{\mathrm{base}\}\times S')|=(K-r)m\,|S'|+|N(S')|,
+  \qquad S'\subseteq A(m+r,r),
+\]
+obtained by changing any of the $K-r$ frozen coordinates to any of the
+$m$ unused symbols, and hence
+$\Phi_{n,K}(R)\le (K-r)m\,R+\Phi_{m+r,r}(R)$; at $A(5,4)$ with $r=2$
+this attains the exact values $4,6,8,10,11,12$ for $1\le R\le6$.
+\emph{(iii)} Harper thickened balls $B_{n,K}(r,j)$ from
+Section~\ref{sec:p2-large-alphabet}. \emph{(iv)} Partial stars.
+\emph{(v)} Hybrids of a folded box and a star. \emph{(vi)} Complement closures $V\setminus
+(T\cup N(T))$ of any set $T$.
+
+Two structural lessons belong to the general theory. First, the profile
+need not be monotone in $R$: $A(4,3)$ gives
+$3,4,5,6,6,6,7,8,8,7,7,6$ for $1\le R\le12$, and rows $10$--$12$ are
+complement closures of rows $7$ and $6$. Indeed, for any graph and any
+$T$, the set $S=V\setminus(T\cup N(T))$ has
+$|S|=|V|-|T|-|N(T)|$ and no neighbor in $T$, so
+$N(S)\subseteq N(T)$ and $|N(S)|\le|N(T)|$. Any extremal-family
+conjecture must therefore be closed under this operation, which governs
+the profile above roughly $|V|/3$. Such a closure contributes to $\Phi$ but
+need not give a $g$-extra cut, since the separated side $T$ may have $|T|\le g$. Second, folded boxes can beat stars
+at the star's own full volume: $\Phi_{5,3}(7)=17<18$, the boundary of
+the full radius-one star, confirmed over all $50{,}553{,}266$ rooted
+$7$-subsets. The family list is a search observation, not a
+completeness theorem: no tested graph requires a family outside this list, but
+none is ruled out.
+
+\begin{lemma}[Complement closure]\label{lem:complement-closure}
+Let $G$ be a finite graph and $T\subseteq V(G)$. Put $S=V\setminus(T\cup
+N(T))$. Then $|S|=|V|-|T|-|N(T)|$ and $|N(S)|\le|N(T)|$.
+\end{lemma}
+\begin{proof}
+$T$ and $N(T)$ are disjoint, which gives the size. If $y\in S$ and $x\sim y$,
+then $x\notin T$ (else $y\in N(T)$ or $y\in T$). If moreover $x\notin S$, then
+$x\in N(T)$ because $x\notin T\cup N(T)$ would put $x$ in $S$. Hence
+$N(S)\subseteq N(T)$.
+\end{proof}
+
+\begin{lemma}[No $4$-cycles at $m=1$]\label{lem:no-four-cycle}
+For $k\ge2$ the graph $A(k+1,k)$ contains no $4$-cycle.
+\end{lemma}
+\begin{proof}
+Let $w$ be a vertex; it omits exactly one symbol $s^\ast$. A neighbor of $w$
+changes one coordinate $p$ to a symbol unused elsewhere in $w$, so the new
+symbol is $s^\ast$. Thus the neighbors of $w$ are $w^{(p)}$ ($p\in[k]$),
+obtained by setting coordinate $p$ to $s^\ast$, and distinct neighbors use
+distinct coordinates. Two such neighbors $w^{(p)},w^{(q)}$ with $p\ne q$ differ
+in coordinates $p$ and $q$, so a common neighbor $x\ne w$ would have to be
+obtained from $w^{(p)}$ by changing coordinate $q$ to $s^\ast$ (or symmetrically),
+which repeats $s^\ast$ and is not a vertex. Hence two vertices have at most
+one common neighbor, and no $4$-cycle exists.
+\end{proof}
+
+\begin{sloppypar}
+Both statements are machine-checked in Lean (\texttt{StarNoFourCycle.lean}:
+\texttt{graphFar\_card\_and\_boundary}, \texttt{star\_no\_four\_cycle\_corner}). Lemma~\ref{lem:no-four-cycle} explains why square-connected
+collisions vanish identically at $m=1$ in the scans of $A(4,3)$.
+\end{sloppypar}
+
+The two kinds of collision are as follows. For a vertex $w\notin S$ let $D(w)$
+be the set of coordinates $p$ such that some vertex of $S$ differs from $w$
+exactly in coordinate $p$. Then $D(w)$ is nonempty exactly when $w\in\bd S$,
+and $X(S)=\sum_{w\in\bd S}(|D(w)|-1)$. Let $H_w$ be the graph on $D(w)$ that
+joins $p$ and $q$ when there are such vertices $u$ (for $p$) and $v$ (for $q$)
+for which the word equal to $w$ except for the entries $u_p$ and $v_q$ in
+coordinates $p$ and $q$ lies in $S$. If $H_w$ has $c(H_w)$ components, then
+$X(S)$ is the sum of the \emph{square-connected} collisions
+$\sum_{w\in\bd S}(|D(w)|-c(H_w))$ and the \emph{open squares}
+$\sum_{w\in\bd S}(c(H_w)-1)$.
+
+\begin{lemma}[No open squares in box downsets]\label{lem:box-downset}
+Give each symbol pool $P_p$, $p\in[k]$, a total order, put
+$B=\bigl(\prod_pP_p\bigr)\cap V(A(n,k))$, and let $S\subseteq B$ be closed
+downward in $B$ for the coordinatewise order. Suppose that the sets
+$P_p\setminus\{\max P_p\}$ are pairwise disjoint. Then for every vertex
+$w\notin S$ the graph $H_w$ is complete. Consequently $S$ has no open squares,
+and all of its collisions are square-connected.
+\end{lemma}
+\begin{proof}
+Take distinct $p,q\in D(w)$ and $u,v\in S$ that differ from $w$ exactly in
+coordinate $p$, respectively $q$. Every coordinate of $w$ other than $p$
+agrees with $u$, and $w_p=v_p$, so $w$ lies in $\prod_rP_r$; hence $w\in B$.
+If $w_p\le u_p$ then $w\le u$, which would put $w$ in $S$. Thus $u_p<w_p$, and
+similarly $v_q<w_q$. In particular neither $u_p$ nor $v_q$ is the maximum of
+its pool. Let $z$ agree with $w$ except that $z_p=u_p$ and $z_q=v_q$. The
+entries of $z$ other than the pair $u_p,v_q$ are distinct from each other and
+from both of these, because $u$ and $v$ are vertices; and $u_p\ne v_q$ by the
+disjointness hypothesis. So $z\in B$. Since $z\le u$, we get $z\in S$, and
+$z,u,v,w$ is the required square.
+\end{proof}
+Lean checks the corner assertion
+(see \texttt{box\_downset\_corner} in the file
+\texttt{SquareCollisions.lean}).\sloppy\par\fussy
+
+The disjointness hypothesis cannot be dropped. In $A(4,2)$ take $P_1=\{3<1\}$,
+$P_2=\{3<2\}$ and the downset $S=\{(3,2),(1,3)\}$; the word $(3,3)$ is not a
+vertex, and the single collision at $w=(1,2)$ is an open square. The maxima of
+the pools may be shared without restriction.
+
+\begin{lemma}[Wedge bound]\label{lem:wedge}
+For $S\subseteq V(A(n,k))$, $z\in S$ and $p\in[k]$, let $d_p(z)$ be the number of
+vertices of $S$ that differ from $z$ exactly in coordinate $p$. Then the number
+of square-connected collisions of $S$ is at most
+\[
+  \sum_{z\in S}\sum_{p<q}d_p(z)\,d_q(z).
+\]
+\end{lemma}
+\begin{proof}
+A spanning forest of $H_w$ has $|D(w)|-c(H_w)$ edges, so the number of
+square-connected collisions is at most the number of pairs $(w,\{p,q\})$ with
+$w\in\bd S$ and $pq$ an edge of $H_w$. For each such pair, with $p<q$, fix a
+square: vertices $u,v,z\in S$ where $u$ and $v$ differ from $w$ exactly in
+coordinates $p$ and $q$, and $z$ is $w$ with $u_p$ and $v_q$ substituted. Then
+$v$ differs from $z$ exactly in coordinate $p$, and $u$ exactly in coordinate
+$q$. The data $(z,\{p,q\},v,u)$ determine $w$, since $w_p=v_p$, $w_q=u_q$ and
+$w_r=z_r$ for $r\ne p,q$. So the assignment is injective, and for fixed $z$ and
+$\{p,q\}$ there are at most $d_p(z)\,d_q(z)$ choices of $(v,u)$.
+\end{proof}
+Lean checks the whole bound, including the spanning-forest step
+(\texttt{card\_squareConnected\_le}, same file).
+
+\paragraph{Hamming balls are not always optimal.}
+A direct computation (exact boundary of explicit sets, pinned in
+\texttt{tests/test\_finite\_alphabet.cpp}) shows that the punctured
+radius-one star, of volume $R=km$, beats the cube-order Hamming ball of the same
+volume in $A(11,6)$ ($R=30$: boundary $451$ against $468$) and in $A(12,6)$
+($R=36$: $631$ against $668$), but not in $A(10,5)$ ($R=25$: $301$ against
+$292$). The Hamming benchmarks of this section therefore should not be
+extrapolated to volumes near $km$ when $k\ge6$. These are explicit upper
+bounds on $\Phi$; the exact minimum in these graphs is untested. Deleting one
+leaf rather than the center from $N[v_0]$ gives a connected set of the same
+volume with boundary $\binom{k}{2}m(m+1)+2-k$, namely $297$, $446$ and $626$ in
+$A(10,5)$, $A(11,6)$ and $A(12,6)$.
+
+\begin{problem}[The general finite-alphabet Hamming--Star envelope]
+Let $H_{n,k}(r)=(rk-E(r))(n-k)-C(r)$ be the Hamming-ball profile, where $E(r)$
+counts the ones in the binary expansions of $0,\dots,r-1$ and $C(r)$ is its
+collision count, and let $d=\min(k,n-k)$. The Hamming-ball upper bound is proved
+for every $3\le k<n$ with $g+1\le2^d$ (\texttt{kappa\_le\_general\_min} in
+\texttt{GeneralKappaUpper.lean}):
+\[
+  \kappa_g(A(n,k))\le\min_{g+1\le r\le2^d}H_{n,k}(r).
+\]
+The cut is $N(S_r)$ for the cube-order initial segment $S_r$, the standard
+neighborhood-separator construction, which Xu, Lin, Zhou, and Hsieh also use
+for arrangement graphs~\cite[Theorems~1--3]{xu2016arrangement}. What needed
+proof is that no component outside $N[S_r]$ is small; a breadth-first search
+over $482$ small triples $(n,k,r)$ found none before we had the argument.
+For $n\ge k+2$, give coordinate $p$ a
+pool of one or two symbols so that $S_r$ lives inside the pools, and call the
+vertices with at least two coordinates outside their pools the core. The core
+misses $N[S_r]$, every other vertex outside $N[S_r]$ reaches it in at most two
+moves, and the core is connected: push all coordinates out of their pools, then
+set them one at a time to a fixed cyclic shift of the pool symbols. No
+induction on $r$ is needed. In the star graph $n=k+1$ the ball has at most two
+points, and each point outside $N[S_r]$ keeps a neighbor outside it.
+The same pair $N(S),N[S]$ drives the diagnosability results of Xu et al., who
+obtain $t_g=\kappa_g+g$ for $g\le3$~\cite[Theorems~4--6]{xu2016arrangement}.
+In the binary range, combining the formal PMC bridge with the unconditional
+exact $\kappa_g$ theorem gives $t_g(A(n,k))=\kappa_g(A(n,k))+g$ for every
+non-plateau volume $g+1\le2^k$ ($g+1\ne2^k-1$) at large slack and vertex
+count, including arbitrarily large $g$ and the cube volume $g=2^k-1$
+(\texttt{exact\_diagnosability\_binary\_nonplateau}). At the plateau volume
+$g=2^k-2$ the value jumps to $t_g(A(n,k))=\kappa_g(A(n,k))+g+1$
+(\texttt{exact\_diagnosability\_binary\_plateau\_jump}): no set of size
+$2^k-1$ or $2^{k+1}-2$ has boundary as small as $\kappa_g$, and the cube $Q_k$
+gives the matching indistinguishable pair.
+
+The literal equality $\kappa_g(A(n,k))=\min_{g+1\le r\le2^d}H_{n,k}(r)$ holds
+for $k=2$ for every $n$, but it is \emph{false for every $k\ge6$}: at
+$(n,g)=(2k,k^2)$ the full star is smaller than every Hamming candidate in the
+range. The Lean proof shows that the Hamming profile increases through
+$2^k-1$ and that its sole final cube-completion drop still leaves
+$H_{2k,k}(2^k)>H_{2k,k}(k^2+1)$, while the star boundary is smaller. The base
+instance $(n,k,g)=(11,6,30)$ demonstrates the gap: the closed radius-one star
+$S$ centered at any vertex has size $|S|=1+6\cdot5=31=g+1$ and external
+boundary
+\[
+  |N(S)|=\frac12 k(k-1)m(m+1)=\frac12\cdot6\cdot5\cdot5\cdot6=450,
+\]
+whereas $\min\{H_{11,6}(31),H_{11,6}(32)\}=\min\{476,480\}=476$. The outer
+region is connected and large, so $N(S)$ is a valid $30$-extra cut and
+$\kappa_{30}(A(11,6))\le450<476$. In general, the full star gives
+$\kappa_g(A(n,k))\le\binom{k}{2}(n-k)(n-k+1)$ for $g\le k(n-k)$; these bounds
+and the refutation are formalized in \texttt{StarPhaseTransition.lean} and
+\texttt{FullStarBasic.lean}. This is the finite-alphabet phase transition:
+near cube order, paying a linear projection penalty $(m+1)\Delta(S)$ is
+dominated when $X(S)$ is linear, but at finite alphabet a star unlocks
+quadratic cross-collisions $X(S)=\Theta(r^2)$ and can beat the Hamming ball.
+The open problem is the \emph{lower envelope} over binary cube-order sets,
+stars, and mixed-box/high-collision configurations---equivalently, the
+critical-slack threshold $m_{\mathrm{crit}}(k,g)$ above which cube-order
+projections beat every high-collision configuration. In particular, pure
+Hamming optimality remains open for $3\le k\le5$, with the benchmark
+$(n,k,g)=(10,5,25)$, where the Hamming value is $298$ and the full star gives
+$300$, as the sharp boundary case.
+\end{problem}
+
+\begin{problem}[The $A(10,5)$ benchmark]
+Hamming balls give
+$\kappa_{25}(A(10,5))\le298$. Prove the matching lower bound, which requires
+$\Phi_{10,5}(r)\ge298$ on the remaining window $26\le r\le28$. This is a finite
+benchmark for the general finite-alphabet program, not a substitute for it.
+Related isoperimetric structure on the transposition graph of $S_n$ is studied
+by Ellis--Filmus--Friedgut ~\cite{ellis2017lowdegree}; the partial-permutation
+constraint in $A(10,5)$ requires additional control.
+
+The unconditional heavy/light cascade in \texttt{SliceCascade.lean} uses
+thresholds $14\to36\to107$ and proves that every fault set
+$F\subseteq A(10,5)$ with $|F|\le297$ leaves a component whose complement
+has at most $60$ vertices. Thus the extra-connectivity lower bound follows if
+$\Phi_{10,5}(r)\ge298$ on the surviving profile window
+(\texttt{kappa25\_A105\_ge\_298\_of\_profile\_window}). A further formal
+consequence of the $A(9,4)$ cascade is $\Phi_{9,4}(r)\ge107$ for
+$22\le r\le1512$.
+
+The window has now been certified and shrunk in Lean. The exact two-branch
+identity for the plain slice recursion is proved in
+\texttt{A105Window\allowbreak Bootstrap.lean}
+(\texttt{plainBoundListFull\_\allowbreak eq\_\allowbreak two\_\allowbreak branch}),
+exposing its piecewise-linear pool dependence. Building on this, the pruned
+slice-shape walk in \texttt{A105BootstrapWalk.lean} proves in the kernel that
+\[
+  \Phi_{8,3}(r)\ge45,\qquad \Phi_{9,4}(r)\ge170\quad(27\le r\le60),
+\]
+and
+\[
+  \Phi_{10,5}(r)\ge298\qquad(33\le r\le60).
+\]
+Plain recursion alone leaves $26\le r\le32$. The volumes $30$, $31$ and $32$
+follow from one further constraint. Let $P$ be the projection pool and
+$Q_{s_0}$ a slice. A pool word using the symbol $s_0$ is not in $Q_{s_0}$, so
+there are at most $\lvert P\rvert-\lvert Q_{s_0}\rvert$ such words, while each
+vertex of another slice supplies $K$ distinct words that use $s_0$, avoid its
+slice symbol, and are the vertex itself or one of its neighbors. Hence every
+other occupied slice keeps at least
+$K-(\lvert P\rvert-\lvert Q_{s_0}\rvert)$ boundary words outside the pool
+(\texttt{symbol\_exclusion}, for general $N,K$). Applied first at
+$A(8,3)\to A(9,4)$ it raises $\Phi_{9,4}$ on volumes $19$ to $26$, for example
+to $\Phi_{9,4}(23)\ge165$ and $\Phi_{9,4}(24)\ge168$; applied again at
+$A(9,4)\to A(10,5)$ it gives $\Phi_{10,5}(r)\ge298$ for $30\le r\le32$. The
+volume $29$ closes under the joint pool-frequency bound: writing $f_{s_0}$ for
+the pool words that use $s_0$, such a word lies in a secondary slice rather than
+$Q_{s_0}$, so coupling $f_{s_0}$ into the vertical leakage of $Q_{s_0}$ and into
+the symbol-exclusion floor of every other occupied slice raises
+$\Phi_{9,4}(22)$ from $159$ to $161$ and gives $\Phi_{10,5}(29)\ge298$
+(\texttt{A105FrequencyCoupled.lean}). Hence
+$\kappa_{25}(A(10,5))\ge298$ reduces to the window $26\le r\le28$
+(\texttt{kappa25\_A105\_ge\_298\_of\_window\_26\_28}). There $106$ slice shapes
+still fail the plain-plus-symbol-exclusion bound on that window
+(\texttt{src/a105\_bound\_ablation.cpp}). No spectral-tail argument beyond
+this window is needed for the cascade reduction.
+\end{problem}
+
+These problems meet at the slicing framework. A sharper count
+of collisions at small deficit would settle the order of the slope, while finite-alphabet
+slice-resilience estimates address the injectivity obstruction absent from
+the frozen grid model.

@@ -1,4 +1,4 @@
-// Connected-pattern catalogue for arrangement-graph boundary candidates.
+// Connected-pattern catalog for arrangement-graph boundary candidates.
 //
 // Based on ideas-12: streamlined single-threaded architecture with:
 //   1. Hardware-accelerated chunk_idx SWAR bit-scan (no O(R) diff loops)

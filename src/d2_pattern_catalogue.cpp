@@ -1,4 +1,4 @@
-// Exhaustive distance-two-connected pattern catalogue up to row, coordinate,
+// Exhaustive distance-two-connected pattern catalog up to row, coordinate,
 // and global-symbol relabelling.  Patterns are stored as small injective word
 // matrices; nauty canonicalizes their four-partite incidence graphs.
 //

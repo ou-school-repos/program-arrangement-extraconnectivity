@@ -128,9 +128,9 @@ These are accounting identities, not an independent proof of the universal
 boundary inequality below.
 
 The algebraic engine of this framework relies on a fundamental subadditivity
-inequality for $\Eseq(\cdot)$ (Definition~2.5). While this inequality reflects
+inequality for $\Eseq(\cdot)$ (Definition~\ref{def:constants}). While this inequality reflects
 the classical inductive step in Harper's edge-isoperimetric theorem for Boolean
-hypercubes \cite{harper1966optimal}, we formally mechanize it here to bound
+hypercubes \cite{harper1964optimal}, we formally mechanize it here to bound
 arbitrary fiber partitions in $A(n,k)$.
 
 \begin{lemma}[Subadditivity of A000788]\label{lem:subadditivity}
@@ -154,8 +154,8 @@ For fiber sizes $c_1,\ldots,c_m$, write $y=|U_p(V')|$. The coordinate projection
 is injective on each fiber, whose roots form a subset of $U_p(V')$, so $\max_i
 c_i\le y$; iterating Lemma~\ref{lem:subadditivity} while tracking this maximum
 yields $\sum_i \Eseq(c_i)+R-y\le\Eseq(R)$, the multi-way bound used below.
-Consequently, the Hamming Ball maximizes the defect among all connected
-subgraphs.
+Consequently $\Eseq(R)$ bounds the defect of every $R$-element subset, and is
+attained by the Hamming Ball whenever it embeds.
 
 \begin{theorem}[Defect Bound]\label{thm:defect}
 	For any $R$-element subset $V' \subseteq V(A(n,k))$:
@@ -244,12 +244,12 @@ equal or unequal unused symbols.  Removing a pair need not produce the pure
 Star $S_{j-2}$, so the recurrence must retain these local configurations.
 \end{remark}
 
-\begin{theorem}[Hamming Ball Evaluation]\label{prop:hb-eval}
+\begin{proposition}[Hamming Ball Evaluation]\label{prop:hb-eval}
 	The lexicographic Hamming Ball $\mathrm{HB}_R$ achieves equality:
 	\begin{equation}\label{eq:hb-eval}
 		X(\mathrm{HB}_R) + \Eseq(R) = \Cconst(R).
 	\end{equation}
-\end{theorem}
+\end{proposition}
 
 \begin{lemma}[Deficit-compensated collision reduction]\label{lem:collision-reduction}
 Let $m=n-k$, let $R=|V'|$, and write
@@ -328,31 +328,57 @@ remains open; the finite CP-SAT searches reported in Appendix~\ref{app:computati
 are diagnostic evidence only.
 
 \begin{remark}
-These propositions encode the extremal content of a vertex-isoperimetric
-compression theorem applied to the arrangement graph fiber structure: Harper's
-edge-isoperimetric theorem \cite{harper1966optimal} for the binary ($n=2$)
-case, and the more general Bollob\'{a}s--Leader compression theorem for
-vertex-isoperimetric inequalities on $n$-ary Hamming graphs
-\cite{bollobas1991vertex} for $n > 2$. The Kruskal-Katona shadow theorem
+These propositions are motivated by classical compression and isoperimetric
+results, but are not direct applications of them. Harper's
+edge-isoperimetric theorem \cite{harper1964optimal} handles the binary cube,
+and Bollob\'{a}s--Leader develop generalized compression operators for
+product graphs \cite{bollobas1991vertex}. An arrangement graph is instead the induced graph on
+injective words: the allowed symbols in a coordinate fiber depend on the
+symbols already used by the other coordinates. A product compression can
+therefore leave the set of injective words or change overlaps between root
+fibers when the alphabet is constrained. In the frozen regime $n\ge kR$,
+the encoding $x_p\mapsto kx_p+p$ makes injectivity automatic, so the grid
+projection theorem applies exactly. This finite-alphabet issue is discussed in
+Section~\ref{subsec:finite-alphabet-obstruction}. The Kruskal-Katona shadow theorem
 \cite{kruskal1963number,katona1968theorem} is a related but distinct result
 about uniform set systems (binary layers of the hypercube); it is not by
 itself sufficient for the $n$-ary transfer required here (see the discussion
 of this citation issue in the proof-sketch notes accompanying this project).
+For comparison, Lev and Rudnev prove (Theorem~2.1) that initial segments of
+the cube order minimize the sum of coordinate-hyperplane projection sizes in
+every dimension and at every finite volume~\cite{lev2018projections}; their
+recursion~(9) defines the corresponding values $\sigma_n(m)$.  Their
+Lemma~2.3 and Theorem~2.4 give the projection-partition inequality
+$\sigma_n(m_1+\cdots+m_s)\le \sigma_{n-1}(m_1)+\cdots+\sigma_{n-1}(m_s)
++\max_i m_i$.  They relate this projection problem to the earlier grid
+edge-isoperimetric theorem of Bollob\'{a}s and Leader
+\cite{bollobas1991grid}, specifically Theorem~15, which identifies the
+cube-order initial segments as maximizing the edge-interior in $[k]^n$.  In
+the frozen alphabet $A(KR,K)$, the encoding $x_p\mapsto Kx_p+p$ makes
+injectivity automatic, so the projection-minimization theorem determines the
+exact maximum defect there.  We formalize the arithmetic definition of
+$\sigma_n$, Lemma~2.3, and Theorem~2.4 of Lev--Rudnev, together with the
+resulting all-$K$ attainment, unconditionally in Lean (\texttt{T24\_all},
+\texttt{Fk\_eq\_cube}, \texttt{maxRealizedDefect\_eq\_cube}). This does not settle the
+small-alphabet profile or the collision tie-break among maximum-defect sets;
+the finite-alphabet obstruction is discussed in
+Section~\ref{subsec:finite-alphabet-obstruction}.
 Proposition~\ref{prop:hb-eval} is
 computationally verified through $R \le 160$ by constructing $\mathrm{HB}_R$ and
 enumerating its boundary in $A(2R, R)$ (Appendix~\ref{app:engine}).
 The restricted inequality \eqref{eq:restricted-bound} is tested exhaustively
 over connected $R$-vertex subsets for $R \le 10$ by enumerating every
 non-isomorphic connected $R$-vertex subgraph via the \texttt{nauty}-based engine
-(Section~3), and separately over \emph{all} (including disconnected) $R$-vertex
-subsets, for $R \le 6$ across 26 parameter rows of $A(n,k)$ (up to
+(Section~\ref{sec:algorithmic}), and separately over \emph{all} (including
+disconnected) $R$-vertex subsets, for $R \le 6$ across 30 parameter rows of
+$A(n,k)$ (up to
 $3.24\times10^9$ subsets in a single row), with no counterexample found in
 either search. Because
 both searches are bounded in $R$ and in $m$, this remains only partial computational
 evidence. The full-Star counterexamples show that the embedding condition
 $R \le 2^m$ is not sufficient once $m \ge 5$; the restricted form is therefore
-false in general, not an open hypothesis or an established safe-range theorem. The tested cases
-with $m \le 4$ provide evidence only over the explicitly enumerated ranges.
+false in general, not an open hypothesis or an established safe-range theorem. The
+tested cases with $m \le 4$ provide evidence only over the explicitly enumerated ranges.
 Conceptually,
 Section~\ref{sec:sandwich}'s asymptotic-dominance argument explains why, once
 $n-k$ is large relative to the fixed cluster size $R$, no sub-optimal topology's
@@ -366,15 +392,25 @@ Appendix~\ref{app:alt-strategies}. A further gap, independent of these
 propositions, is the \emph{boundary-to-extraconnectivity reduction}: even with
 an exact minimum-boundary theorem, one must still show that (i)~deleting the
 Hamming ball's external boundary leaves every remaining component with at least
-$R$~vertices, and (ii)~every minimum $(R{-}1)$-extra cut can be reduced to
-isolating one connected component of exactly $R$~vertices---minimizing over
-connected $R$-sets whose boundary deletion is itself a valid $(R{-}1)$-extra
-cut---without increasing the cut. This reduction is not addressed in the Lean
+$R$~vertices, and (ii)~every minimum $(R{-}1)$-extra cut is controlled by the
+boundary profile. A general cut only yields
+$\kappa_{R-1}(G) \ge \min_{R' \ge R} \min_{|S|=R'} |N(S)|$, since some
+component of the cut has $R' \ge R$ vertices; reducing this to a single
+connected component of exactly $R$~vertices additionally requires that the
+minimum be attained at $R'=R$ (e.g.\ monotonicity of the profile on the relevant
+range, which is not established here), or a component-shrinking argument that does
+not increase the cut. This reduction is not addressed in the Lean
 formalization. The active Lean capstone proves the additive-error boundary
 estimate and exact evaluation of the Hamming-ball candidate; it assumes no
 global exact-boundary hypothesis. No extra-connectivity conclusion follows
 without the separate component-size and converse-cut arguments.
 \end{remark}
+
+Throughout, for $S\subseteq V(A(n,k))$ and $m=n-k$, write
+$Q_m(S)=X(S)+(m+1)D(S)=mk|S|-|\extbd(S)|$ and $G_m(R)=\Cconst(R)+m\,\Eseq(R)$; $Q_m'(S_c)$
+denotes the same quantity for the projected slice in the local graph
+$A(n-1,k-1)$ (so $m$ is unchanged).  $R_i=|Q_i|$ is the size of the $i$th
+projected slice, and $S_c$ is a symbol slice at coordinate $c$.
 
 \begin{proposition}[Finite computer-assisted certificates]\label{prop:finite-certificates}
 The certificate uses the following explicitly stated slice inequalities.  For a
@@ -401,14 +437,20 @@ the reported tight rows. These are finite computer-assisted results, not a
 proof of the open restricted hypothesis.
 \end{proposition}
 
-\begin{corollary}[Finite unconditional instances]
-For the finite graphs covered by Proposition~\ref{prop:finite-certificates},
-the certified inequality together with the Hamming-ball evaluation gives the
-exact minimum external boundary at every certified volume.  In particular,
-the reported rows include all tested volumes of $A(n,2)$ for $3\le n\le14$,
-all tested volumes of $A(6,3)$, $A(7,3)$, and $A(8,3)$, and the non-exceptional
-volumes of $A(5,3)$; the omitted $R=5,6,7$ cases in $A(5,3)$ and $R=5$ cases
-in the other $k=3$ rows are supplied by the exhaustive oracle.
+\begin{corollary}[Finite computer-assisted instances]
+Assume the slice inequalities \eqref{eq:line-slot-capacity} and
+\eqref{eq:local-capacity} (not Lean-checked).  Then for the finite graphs and
+volumes covered by Proposition~\ref{prop:finite-certificates}, at which
+$\mathrm{HB}_R$ embeds, the certified inequality together with the Hamming-ball
+evaluation gives the exact minimum external boundary.  The covered rows are the
+tested volumes of $A(n,2)$ for $3\le n\le14$ and the certified volumes of
+$A(5,3)$, $A(6,3)$, $A(7,3)$, $A(8,3)$; the omitted $R=5,6,7$ cases in
+$A(5,3)$ and $R=5$ cases in the other $k=3$ rows are supplied by the
+exhaustive oracle.  The Hamming-ball value does \emph{not} give the exact
+minimum at volumes where $\mathrm{HB}_R$ does not embed; in particular
+$A(6,3)$ at $R=10$ ($\lceil\log_2 10\rceil=4>3$) is excluded, since there the
+exact profile was not computed and a non-Star set gives only
+$\kappa_9\le30$ (see \texttt{docs/small-exact-profile-results.md}).
 This is a computer-assisted result, not a Lean theorem.
 \end{corollary}
 
@@ -431,12 +473,28 @@ $j = d$ yields
 \end{remark}
 
 \begin{corollary}[System-Level Diagnosability]\label{cor:diagnosis}
-Under the PMC and MM* models, the $g$-extra diagnosability $t_g(G)$ is derived
-from the $g$-extra connectivity via $t_g(G) = \kappa_g(G) + g + 1$ when $|V(G)|
-\ge 2g + 3$ \cite{cheng2023augmented}. The boundary sandwich does not determine
-$\kappa_g$ and therefore gives no exact extra-diagnosability formula without
-an additional boundary-to-connectivity theorem and the hypotheses of the
-diagnosis model.
+Under the PMC model, suppose $|V(G)| > 2(\kappa_g(G)+g)$, and some connected
+$(g+1)$-vertex set $S$ satisfies $|N(S)|=\kappa_g(G)$ while deleting the
+closed neighborhood of this single witness $S$ leaves a connected remainder
+of size greater than $g$. Then the $g$-extra conditional diagnosability is
+$\widetilde t_g(G) = \kappa_g(G) + g$; see
+\cite[Theorems~4--6]{xu2016arrangement} for the arrangement-graph instances and
+\texttt{DiagnosabilityBridge.lean} for the general finite-graph statement and
+its arrangement-graph specialization. Combining the bridge with the
+unconditional exact $\kappa_g$ theorem on the binary range yields (for
+$k\ge3$, non-plateau $g+1\le2^k$, and large slack and vertex count) the
+infinite family $\widetilde t_g(A(n,k))=\kappa_g(A(n,k))+g$, including
+arbitrarily large $g$ and the cube volume $g=2^k-1$
+(\texttt{exact\_diagnosability\_binary\_nonplateau}). Under the same
+large-slack and vertex-count hypotheses, at the plateau volume $g=2^k-2$ the
+exact conditional diagnosability jumps by one to $\kappa_g(A(n,k))+g+1$
+(\texttt{exact\_diagnosability\_binary\_plateau\_jump}). The
+witness pair $N(S),N[S]$ for a connected $(g+1)$-set $S$ explains the shift:
+$|N(S)|=\kappa_g(G)$ and $|N[S]|=\kappa_g(G)+g+1$, so $(g+1)$-fault-set
+indistinguishability fails at threshold $\kappa_g+g+1$. The boundary sandwich
+does not determine $\kappa_g$ and therefore gives no exact extra-diagnosability
+formula without an additional boundary-to-connectivity theorem and the
+hypotheses of the diagnosis model.
 \end{corollary}
 
 \begin{figure}[H]
@@ -531,3 +589,121 @@ diagnosis model.
 	$D=10$.}
 	\label{fig:fracture}
 \end{figure}
+
+\subsection{Proved Lean extensions for the frozen alphabet and large slack}\label{subsec:lean-extensions}
+
+The Lean development now records several consequences beyond the unconditional
+Hamming sandwich.  All statements below are proved without \texttt{sorry} and
+checked by \texttt{ProofAudit}.
+
+\begin{itemize}
+\item \textbf{Lev--Rudnev Theorem 2.4 and exact all-$K$ attainment.}
+  For every $K,R\ge1$, the projection recursion $\sigma_K$ satisfies
+  $F_k(K,R)=KR-\sigma_K(R)$, and this value is attained as the maximum defect
+  of an $R$-set in $A(KR,K)$ (\texttt{T24\_all}, \texttt{Fk\_eq\_cube},
+  \texttt{maxRealizedDefect\_eq\_cube}).  This covers $K=4$ and every $K>4$,
+  not only the binary and ternary cases.  The bridge corollary
+  \[
+    \sigma_K(R)+E(R)=KR\quad\Longleftrightarrow\quad
+    R\le3\cdot2^{K-1}\qquad(K,R\ge1)
+  \]
+  is also proved (\texttt{sigma\_add\_E\_seq\_eq\_mul\_iff}).
+\item \textbf{Exact two-band ceiling and collision bound.}
+  Maximum defect $E(R)$ is attained exactly for $R\le3\cdot2^{K-1}$
+  (\texttt{maxRealizedDefect\_eq\_E\_seq\_iff}), and the top collision count
+  satisfies $X(S)\le\Xi(K,R)$ throughout this range
+  (\texttt{cross\_collisions\_le\_Xi}).
+\item \textbf{Exact binary and ternary large-slack $\kappa_g$.}
+  For $K\ge3$ (and uniformly over the binary and ternary ranges with the stated
+  slack hypotheses), $\kappa_g(A(n,K))$ is given by the Hamming/ternary
+  profile, including both plateaus at $2^K-2$ and $3\cdot2^{K-1}-2$
+  (\texttt{kappa\_range\_closed}, \texttt{kappa\_ternary\_range\_closed},
+  \texttt{kappa\_ternary\_plateau}).
+\item \textbf{All-$(K,g)$ large-slack leading coefficient.}  For every fixed
+  $K\ge3$ and $g\ge0$, with $B_0=(g+1)K$ and
+  $C_{K,g}=\lfloor B_0^2/4\rfloor(\lfloor B_0^2/4\rfloor+K)$, large slack
+  $m\ge B_0^4$ satisfies
+  \[
+    (m+1)\sigma_K(g+1)-C_{K,g}
+    \le\kappa_g(A(K+m,K))
+    \le(m+1)\sigma_K(g+1)-(g+1)K
+  \]
+  (\texttt{kappa\_all\_g\_sandwich}).  Therefore
+  $\kappa_g(A(n,K))/n\to\sigma_K(g+1)$ for each fixed $K,g$.
+\item \textbf{All-parameter $k=2$ theory.}  The full boundary profile
+  $\Phi_{n,2}(R)$ and extra-connectivity $\kappa_g(A(n,2))$ are determined for
+  every $n\ge2$ and every volume (Section~\ref{subsec:k2-exact}).
+\item \textbf{Frozen-hull localization and tail gluing.}  Alphabet
+  localization/freezing shows that the defect--collision hull is intrinsic and
+  stabilizes for $n\ge KR$; strict $+2$ tail gluing along $k-2$ shared tail
+  symbols gives collision-maximizing sets that are symbol-connected
+  (\texttt{alphabet\_\allowbreak freezing},
+  \texttt{tail\_\allowbreak gluing\_\allowbreak collision\_\allowbreak gain},
+  \texttt{max\_\allowbreak defect\_\allowbreak collisionMax\_\allowbreak symbol\_\allowbreak connected}).
+\item \textbf{Fracture gap and ladder.}  The power-of-two fracture gap is
+  unconditional (\texttt{power\_\allowbreak of\_\allowbreak two\_\allowbreak fracture\_\allowbreak gap}), and the power-of-two
+  ladder computes the exact profile at $R=2^d$ once the alphabet slack exceeds
+  $R^2-R$ (\texttt{power\_\allowbreak of\_\allowbreak two\_\allowbreak ladder\_\allowbreak unconditional}).
+\item \textbf{Exact mixed-box fiber identity.}  For a full product box $P$ with
+  pairwise-disjoint coordinate pools $P_p$ and any avoiding subset $Q\subseteq
+  P$,
+  \[
+    X(\operatorname{restrict}_s Q)+|\partial_s Q\cap P|
+      =\sum_{p\in\operatorname{Fin}K}
+        \bigl(|P_p|\cdot|\pi_pQ|-|Q|\bigr).
+  \]
+  This is formalized as \texttt{mixed\_box\_fiber\_exact}; it explains
+  pool-size anisotropy and quantifies the finite-alphabet state tracking.
+  Moreover, erasing any set $T$ from a full pool box leaves at most
+  $|T|(K-1)$ cross-collisions
+  (\texttt{cross\_collisions\_erase\_poolBox\_le}), the collision half of the
+  arbitrary-width semi-cube plateau analysis.
+\item \textbf{Slope bounds.}  For $2\le d\le k$,
+  \[
+    \mu^*(k,2^d)\le
+    \left\lceil\frac{4^d-2^d}{d-1}\right\rceil,
+  \]
+  which is $O(R^2/\log R)$ at $R=2^d$ (\texttt{slopeThreshold\_power\_two}).
+  More generally $2X(W)\le(\sum_p|\pi_pW|)^2$ gives the fixed-$K$ bounds
+  $\mu^*(K,R)=\Omega(R/K)$ and $\mu^*(K,R)=O(R^{2-2/K})$
+  (\texttt{slope\_lower\_bound}, \texttt{slope\_upper\_bound}).
+  For fixed $K$ the two-sided linear bound is now proved in Lean.  Every pair
+  of coordinates satisfies $I_{pq}(W)\le 4|W|+\Delta^2$, with
+  $\Delta=U(W)-\sigma_K(|W|)$, whence
+  $\mu^*(K,R)\le\left\lceil\frac{K(K-1)(4R+KR-\sigma_K(R))}{2}\right\rceil$
+  (\texttt{slope\_linear\_upper\_bound}).  Conversely, for $K\ge2$ and
+  $R>(K2^K)^K$, the cube-order projection bound gives
+  $R\le 2K\mu^*(K,R)$ (\texttt{slope\_linear\_lower\_bound}).  Thus
+  $\mu^*(K,R)=\Theta_K(R)$ unconditionally for every fixed $K$.  At maximum
+  defect the top collision count is linear,
+  $C_{\max}(K,R)\le 2(K^2-K)R$ (\texttt{collisionMax\_top\_le\_linear}), and
+  the exact boundary profile holds at linear slack
+  $n\ge\max\!\left(KR,\,K-1+\left\lceil\frac{K(K-1)(4R+KR-\sigma_K(R))}{2}\right\rceil\right)$
+  (\texttt{exact\_profile\_linear\_slack}).  The unified two-regime target
+  \[
+    \mu_{\mathrm{diag}}(K,R)
+      =\left\lceil\frac{R^2-R-C_{\max}(K,R)}{KR-\sigma_K(R)}
+      \right\rceil
+      =\Theta\!\left(\frac{R}{\min(K,\log_2R)}\right)
+  \]
+  remains open as a sharp uniform-in-$K$ statement: the proved constants are
+  far from tight, and the sharp dependence on $K$ is open.
+\item \textbf{All-volume projection-deficit decomposition.}  For a last-coordinate
+  slicing with pool $P$, largest slice size $M$, slice sizes $a_s$, and
+  $U(S)=\sum_p|\pi_p(S)|$, the excess over the optimal projection sum splits
+  as
+  \[
+    U(S)-\sigma_{K}(R)
+      =(|P|-M)+\left(M+\sum_s\sigma_{K-1}(a_s)-\sigma_K(R)\right)
+       +\sum_s\left(U(Q_s)-\sigma_{K-1}(a_s)\right).
+  \]
+  Every term is nonnegative: pool containment, Lev--Rudnev Theorem~2.4, and
+  the lower-dimensional projection bound, respectively. This is formalized as
+  \texttt{sigma\_deficit\_decomposition} and audited.  Since the child
+  deficits sum to at most the total deficit, it drives the overlap bound
+  above.
+\item \textbf{Finite alphabet $A(10,5)$.}  The upper bound $\kappa_{25}\le298$
+  is proved, and the open target is recorded only as the single statement
+  $\kappa_{25}(A(10,5))=298$; no lower bound or equality for all smaller $g$
+  is claimed.
+\end{itemize}

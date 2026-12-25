@@ -1,0 +1,180 @@
+\section{Vertex connectivity at large slack}
+\label{sec:restricted}
+
+A vertex set (edge set) $F$ of $G=A(n,k)$ is an \emph{$h$-restricted cut} if
+$G-F$ is disconnected with minimum degree at least $h$; let $\kappa^{(h)}$ and
+$\lambda^{(h)}$ be the minimum sizes. For $B\ge1$ let $Q_B$ be the largest integer
+$q$ with $3q^{k-1}\le 2^{k-2}B^k$. By Theorem~\ref{thm:linear-cap}, if
+$10B\le m$ and $C$ has at most half the vertices and
+$\lvert\bdV C\rvert<(m+1)B$, then $\lvert C\rvert\le Q_B$. (Apply the theorem
+to $C$, its boundary and the rest.) The number $Q_B$ does not depend on $m$.
+
+\begin{theorem}
+\label{thm:restricted}
+Let $k\ge3$, $h\ge2$ and $B=k+(k-1)h$. Put
+\begin{gather*}
+ M_Q=\max\Bigl\{10B,\Bigl\lceil\frac{Q_B(4k-3)}{k-2}\Bigr\rceil\Bigr\},\\
+ M_{\mathrm{lin}}=\max\Bigl\{\Bigl\lceil\frac{(3k-2)k(89k-57)}{32(k-2)}B\Bigr\rceil,
+   \Bigl\lceil\frac{k(5k^2+16k-13)}2B\Bigr\rceil\Bigr\}.
+\end{gather*}
+If $m\ge\min\{M_Q,M_{\mathrm{lin}}\}$, then
+\[
+ \kappa^{(h)}(A(n,k))=(m+1)B-k(h+1)=(h+1)(k-1)m+m-h.
+\]
+Since
+$h\le m$ here, Theorem~\ref{thm:edge-zero} gives
+$\lambda^{(h)}-\kappa^{(h)}=h(m-h)$.
+The threshold $M_Q$ grows like $B^{k/(k-1)}$ and is the smaller one unless $B$
+is large; $M_{\mathrm{lin}}$ is linear in $B$, with a coefficient of order
+$k^3$.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} Let $C$ be $h+1$ words of a line in coordinate $p$, a
+clique. A word off that line is adjacent to at most one member of $C$, so
+$\lvert\bdV C\rvert=(m-h)+(h+1)(k-1)m$. Take
+$v\notin C\cup\bdV C$, let $w$ be the common word of $C$ off $p$, and let $d$
+count the coordinates $q\ne p$ with $v_q\ne w_q$. A neighbor of $v$ in $\bdV C$
+differs from $w$ in at most one coordinate off $p$. So there is none if
+$d\ge3$, and at most two if $d=2$. If $d=1$, then $v_p$ is not a $p$-th symbol of
+$C$, and such neighbors arise by moving coordinate $p$ to one of those $h+1$
+symbols, or by moving to the line itself: at most $h+2$. The case $d=0$ puts
+$v$ in $C\cup\bdV C$. So $v$ keeps degree at least $km-(h+2)\ge h$, words of $C$
+keep degree $h$, and words outside $C\cup\bdV C$ exist.
+
+\emph{Vertex lower bound.} Suppose there were an $h$-restricted vertex cut
+$F$ with $|F|<(m+1)B-k(h+1)$, and let $C$ be a component of $G-F$ with at
+most half the vertices. Every surviving vertex has degree at least $h$ inside
+its component, so $h+1\le R=|C|$; also $2R\le|V(G)|$. Put $E=|\bdV C|$ and
+$U=U(C)$. Then $\bdV C\subseteq F$, so $E<(m+1)B$. The size-cap theorem,
+using $m\ge10B$ (both thresholds are at
+least $10B$), gives
+\[
+ 3R^{k-1}<2^{k-2}B^k<B^{2k-2},
+\]
+where $B\ge7$; hence $R<B^2$. In fact $R\le Q_B$.
+
+If $C$ is a clique, it lies in one coordinate line, so $R\le m+1$ and
+$E=(m+1-R)+R(k-1)m$. This increases with $R$ and at $R=h+1$ equals the
+claimed cut size, a contradiction. So $C$ is not a clique. Put
+$g=(k-2)(h-1)$; Theorem~\ref{thm:sharp-gap} gives $U\ge B+g$.
+
+\emph{Case $m\ge M_Q$.} By Theorem~\ref{thm:bridge}'s incidence count,
+$E=(m+1)U-kR-X$, and Proposition~\ref{prop:collision-volume} gives
+\[
+ E\ge U\Bigl(m+1-\tfrac{(k-1)R}{k}\Bigr)-R.
+\]
+Since $R\le Q_B\le m$, this is at least $(m+1)(B+g)-Q_B(B+g+1)$. The threshold
+implies $mg\ge Q_B(B+g+1)$, because $B+g+1=(2k-3)h+3\le(4k-3)(h-1)$. So
+$E\ge(m+1)B$, a contradiction.
+
+\emph{Case $m\ge M_{\mathrm{lin}}$.} Here $m\ge kB$. Let $X=X(C)$ and
+$\Delta=U-\sigma_k(R)$. The incidence identity is
+$E+X+kR=(m+1)U$. Since every exterior word has multiplicity at most $k$,
+$X\le(k-1)E$, and therefore
+\[
+ (m+1)U\le kE+kR<k(m+1)B+kB^2\le(k+1)(m+1)B.
+\]
+Hence $U<(k+1)B$ and $\Delta\le U$. The collision bound of
+Section~\ref{sec:collision-refinement} gives
+\[
+ 2X\le k(k-1)(4R+\Delta^2).
+\]
+It suffices to show $X+kR\le(m+1)(U-B)$, since then
+$E=(m+1)U-kR-X\ge(m+1)B$.
+
+If $U\le\frac54B$, then $16(2X+2kR)<k(89k-57)B^2$. Here
+$(3k-2)(h-1)-B=(2k-1)(h-2)\ge0$, so the first part of $M_{\mathrm{lin}}$
+gives $32mg\ge k(89k-57)B^2$, and $U-B\ge g$.
+
+If $U>\frac54B$, then $5R<4BU$ and $\Delta^2\le U^2<(k+1)BU$, so
+\[
+ 5(2X+2kR)<k(5k^2+16k-13)BU\le2mU
+\]
+by the second part of $M_{\mathrm{lin}}$. Finally $mU\le5(m+1)(U-B)$.
+
+\end{proof}
+
+Both threshold branches are machine-checked: the $M_Q$ branch in
+\texttt{RestrictedKappa}, and the $M_{\mathrm{lin}}$ branch in
+\texttt{RestrictedSharpGap} and \texttt{RestrictedKappa}.
+
+For vertex
+restricted connectivity, Cheng, Qiu, and Shen give a general-$h$ clique upper
+bound and an asymptotic lower bound, with exactness for $h\le2$
+\cite{cheng2017restrictedconnectivity}; exact small-$h$ formulas are also
+recorded by Zhou and Xu~\cite{zhou2011conditional}. Zhu, Zeng, Li, and Ma treat
+$\lambda^{(1)}$ and $\lambda^{(2)}$ without a large-slack hypothesis
+\cite{zhu2022restrictededge}. Their quoted star-graph formula
+$\lambda^{(h)}=(h+1)!\,(n-h-1)$ concerns $A(n,n-1)$, where $m=n-k=1$; this
+agrees with Theorem~\ref{thm:edge-zero} for $h=0,1$. The vertex thresholds
+are not claimed sharp. The case $k=2$ is already
+determined by Li, Zeng, and Xu~\cite{li2022notereliability}: for
+$0\le h\le n-2$,
+\[
+ \kappa^{(h)}(A(n,2))=
+ \begin{cases}
+   n(n-2)/2,&h=n-3\text{ and }h\text{ is odd},\\
+   (h+2)(n-2)-\lfloor h^2/2+h\rfloor,&\text{otherwise}.
+ \end{cases}
+\]
+The theorem gives linear-in-$B$ sufficient slack for each fixed $k$. The
+slack range between $h$ and $\min\{M_Q,M_{\mathrm{lin}}\}$ remains open,
+apart from the endpoint $k=3$, $m=h$ of Section~\ref{sec:zero-slack-vertex}. In
+the separate $g$-extra bounds below, $Q_B$ may be replaced by any valid integer
+upper bound from the linear-slack size-cap inequality.
+
+\subsection{A sharper threshold for extra connectivity}
+
+The same two inequalities apply to $g$-extra cuts, with no degree condition.
+
+\begin{corollary}
+\label{cor:extra-threshold}
+Let $k\ge3$, $g\ge0$, $B=\sigma_k(g+1)$, where $\sigma_k(R)$ is the minimum of
+$U(S)$ over $R$-sets $S$. If $m\ge\max\{10B,\,Q_B,\,(g+1)(k+1)\}$, then
+\[
+ (m+1)B-Q_BB\le\kappa_g(A(m+k,k))\le(m+1)B-(g+1)k.
+\]
+\end{corollary}
+
+\begin{proof}
+The upper bound holds for $m\ge(g+1)(k+1)$ by~\cite{jaroch2026generaltheory}. For
+the lower bound, let $F$ be a
+$g$-extra vertex cut with $\lvert F\rvert<(m+1)B-Q_BB$ and $C$ a component with
+at most half the vertices. Then $g+1\le R=\lvert C\rvert\le Q_B$ by
+Theorem~\ref{thm:linear-cap}, and $U=U(C)\ge\sigma_k(R)\ge B\ge k$. Since
+$R\le m$, Proposition~\ref{prop:collision-volume} gives
+\[
+ \lvert\bdV C\rvert\ge U\Bigl(m+1-\tfrac{(k-1)R}{k}\Bigr)-R
+ \ge(m+1)B-R\Bigl(\tfrac{(k-1)B}{k}+1\Bigr)\ge(m+1)B-Q_BB,
+\]
+contradicting $\bdV C\subseteq F$.
+\end{proof}
+
+The bound of~\cite{jaroch2026generaltheory} has error $\lfloor B^2/4\rfloor B$ and needs $m\ge B^2$.
+The threshold here grows like $B^{k/(k-1)}$, which is smaller for large $B$;
+when both apply, the smaller error term should be taken. This corollary is
+machine-checked.
+
+The argument for $M_{\mathrm{lin}}$ also gives a lower bound with linear slack:
+if $m\ge\max\{10,k\}B$, then
+\[
+ \kappa_g(A(m+k,k))\ge(m+1)B-\tfrac12A_kB^2,
+\]
+where $A_k=2k+k(k-1)\bigl((k+1)^2+4\bigr)$. Indeed, let $F$ be a smaller
+$g$-extra cut and take $C$, $R$, $U$ and $X$ as above. The size cap gives
+$R<B^2$. As in the proof of Theorem~\ref{thm:restricted}, $\Delta\le U<(k+1)B$,
+so the collision bound gives $2kR+2X<A_kB^2$. Since $U\ge\sigma_k(R)\ge B$,
+\[
+ \lvert\bdV C\rvert=(m+1)U-kR-X>(m+1)B-\tfrac12A_kB^2.
+\]
+The error is smaller than $Q_BB$ only for large $B$. The upper bound still
+requires $m\ge(g+1)(k+1)$, which has order $B^{k/(k-1)}$. This lower bound is
+machine-checked in \texttt{ExtraThresholdLinear}.
+
+For small $g$ exact values are known without a large-slack hypothesis. Xu, Lin,
+Zhou and Hsieh~\cite{xu2016arrangement} give $(2k-1)m-1$, $(3k-2)m-3$ and
+$(4k-4)m-4$ for $g=1,2,3$, under their respective ranges of $k$ and $m$. The
+corresponding $B$ are $2k-1$, $3k-2$ and $4k-4$, so the first and third values
+equal the upper bound $(m+1)B-(g+1)k$. The second is one below it: three words
+forming a path in two directions have one collision.

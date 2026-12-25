@@ -2,3 +2,9 @@
 proofs/.lake/
 proofs/**/lake-manifest.json
 pr-comments*.md
+
+# math-heavy notes: prettier escapes _ and * inside $..$ / \[..\]
+docs/rooted-profile-analysis.md
+docs/slice-induction-analysis.md
+docs/folded-downset-model.md
+docs/combined-slice-residue.md

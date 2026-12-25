@@ -1,0 +1,48 @@
+\section{The defect ceiling and its collision profile}
+\label{sec:p2-fracture}
+
+Define
+\[
+  E(R)=\sum_{j=0}^{R-1}\operatorname{popcount}(j).
+\]
+The universal inequality $D(S)\le E(|S|)$ is sharp on a substantial range.
+At powers of two, equality has rigid box structure; the unconditional
+fracture-gap theorem quantifies the loss away from boxes.
+
+\begin{theorem}[Exact ceiling-attainment range]
+For $K,R\ge1$, the maximum realized defect in $A(n,K)$ (over feasible
+alphabets) equals $E(R)$ if and only if
+\[
+  R\le 3\cdot 2^{K-1}.
+\]
+In this range, attaining the ceiling forces the slice structure described by
+the binary-box and ternary-lift constructions.
+\end{theorem}
+
+For a maximum-defect set, let $X(S)$ count the excess multiplicity with
+which external vertices are reached through distinct coordinate boundaries.
+The exact slice recurrence for $X$ supports a two-band upper envelope:
+\[
+\Xi(K,R)=
+\begin{cases}
+ C_{\rm const}(R)-E(R),&R\le2^K,\\
+ (K-1)b-2E(b),&R=2^K+b,\quad 0<b\le2^{K-1}.
+\end{cases}
+\]
+
+Here $C_{\rm const}(R)=(R-1)+\sum_{x=0}^{R-1}\operatorname{bl}(x)-E(R)$,
+with $\operatorname{bl}(x)$ the binary length of $x$ ($\operatorname{bl}(0)=0$);
+this is the collision constant of the Hamming-ball boundary formula.
+
+\begin{theorem}[Top collision bound]
+If $1\le R\le3\cdot2^{K-1}$ and $D(S)=E(R)$, then
+$X(S)\le\Xi(K,R)$. The binary Hamming construction attains the first
+branch; the ternary lift attains the second.
+\end{theorem}
+
+Consequently the Hamming witness is the right extremizer only in the binary
+band; beyond $2^K$, the ternary lift supplies the relevant collision value.
+This cube edge-isoperimetric stability phenomenon is closely related to the
+sharp edge-stability theorems of Ellis~\cite{ellis2011almost} and
+Keevash--Long~\cite{keevash2018edge}. The power-of-two fracture gap and the collision induction are formalized in
+\texttt{FractureGap.lean} and \texttt{MaxDefectCollisions.lean}.

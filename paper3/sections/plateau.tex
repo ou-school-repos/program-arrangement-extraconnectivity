@@ -1,0 +1,235 @@
+\section{A plateau in the extra edge connectivity of \texorpdfstring{$A(n,3)$}{A(n,3)}}
+\label{sec:plateau}
+
+Let $m=n-3$. In a copy of $A(m+2,2)$ inside $A(m+3,3)$, the union of $m+1$
+full rows and the whole copy both have edge boundary $m(m+1)(m+2)$.
+
+\begin{proposition}[computer-assisted]
+\label{prop:plateau}
+For $m\le3$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
+\[
+ \lambda_g(A(m+3,3))=m(m+1)(m+2),
+\]
+and $\lambda_g$ is smaller just below this range and larger just above it, so
+the plateau has length exactly $2m+1$.
+\end{proposition}
+
+\begin{proof}
+The copy of $A(m+2,2)$ and its complement are connected, which gives the upper
+bound. For the lower bound let $S$ have $R$ words, $m(m+1)+2\le R\le N/2$, where
+$N=(m+3)(m+2)(m+1)$. The second largest adjacency eigenvalue of $A(m+3,3)$ is
+$2m$ \cite[Theorem~10]{chen2013cyclic}, so the Laplacian gap is $m$ and
+$\lvert\bdE S\rvert\ge mR(N-R)/N$; this settles all but small $R$. For the remaining $R$, note that a set with $e$ internal edges keeps
+at least $e-\lfloor 2e/R\rfloor$ of them after losing a vertex of minimum
+degree. So a counterexample arises from a chain of dense sets, and these can be
+enumerated one size at a time, keeping one representative for each orbit under
+permutations of symbols and positions. None exists. Just below the range, $m$
+full rows and one further word give a set of $m(m+1)+1$ words with connected
+sides and boundary below $m(m+1)(m+2)$. Just above it, the same two steps show
+that no set has boundary at most $m(m+1)(m+2)$.
+\end{proof}
+
+The program \texttt{tests/test\_edge\_plateau.cpp} carries out both steps,
+for $m\le2$ by default and for $m=3$ when given the argument \texttt{3}.
+
+For general $m$, large sets cannot go below the plateau value.
+
+\begin{proposition}
+\label{prop:plateau-large}
+Let $m\ge2$ and $N=(m+3)(m+2)(m+1)$. Every set $S$ of vertices of $A(m+3,3)$
+with $(m+2)^2+1\le\lvert S\rvert\le N/2$ satisfies
+$\lvert\bdE S\rvert>m(m+1)(m+2)$.
+\end{proposition}
+
+\begin{proof}
+By the gap, it suffices that $R(N-R)>N(m+1)(m+2)$ for $R=\lvert S\rvert$.
+The left side increases with $R\le N/2$, so take $R=(m+2)^2+1$. With $n=m+3$,
+\[
+ R(N-R)-N(m+1)(m+2)=n^3-6n^2+8n-4,
+\]
+which is positive for $n\ge5$.
+\end{proof}
+
+So for $m\ge2$ the only sizes above $m(m+1)+1$ and at most $N/2$ that could go
+below the plateau value are the $3m+3$ sizes from $m(m+1)+2$ to $(m+2)^2$.
+We close this window. Write $V=(m+2)(m+1)$. A \emph{slice} of
+$A(m+3,3)$ fixes one coordinate to one symbol. It is a copy of $A(m+2,2)$, and
+each of its vertices has exactly $m$ neighbors outside it.
+
+\begin{lemma}
+\label{lem:plateau-small}
+A set of $c\le 2m$ vertices of $A(m+2,2)$ has edge boundary at least $mc$.
+\end{lemma}
+
+\begin{proof}
+View the vertices as cells of an $(m+2)\times(m+2)$ grid without its diagonal,
+with row counts $r_i$ and column counts $s_j$. The boundary is $2(m+1)c-T$,
+where $T=\sum r_i^2+\sum s_j^2$, so we show $T\le(m+2)c$. Let $a$ and $b$ be
+the largest row and column counts. If $a+b\le m+2$, then $T\le(a+b)c$. Otherwise
+$a+b=m+2+t$ with $t\ge1$, and $a^2+b^2\le(m+1)^2+(t+1)^2$. Fix a row and a
+column attaining $a$ and $b$, and let $e$ cells lie outside both. If $x_i,y_j$
+count only these $e$ cells, then each of them has $x_i+y_j\le e+1$, so
+$\sum x_i^2+\sum y_j^2\le e(e+1)$.
+
+If the chosen row and column meet in a cell of the set, then $c=a+b-1+e$, so
+$e\le m-1-t$, and $T\le a^2+b^2+(a-1)+(b-1)+5e+e^2$. Hence
+$(m+2)c-T\ge t(m-1-t)+e(m-3-e)$. This is nonnegative for $e\le m-3$, and it is
+zero in the remaining case $t=1$, $e=m-2$. If they do not meet in the set, then
+$c=a+b+e$, so $e\le m-2-t$, and $T\le a^2+b^2+a+b+5e+e^2$. Hence
+$(m+2)c-T\ge m+t(m-1-t)+e(m-3-e)\ge0$.
+\end{proof}
+
+\begin{lemma}[strict Poincar\'e bound in a slice]
+\label{lem:strict-slice-poincare}
+If $Q$ is a nonempty proper subset of $A(m+2,2)$, then
+\[
+ \lvert\bdE Q\rvert>m\lvert Q\rvert\left(1-\frac{\lvert Q\rvert}{V}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+In the Cauchy--Schwarz proof of Proposition~\ref{prop:half-volume} for $k=2$,
+equality would force $y_i=-x_i$ and
+$1_Q(i,j)-a=c(x_i+y_j)=c(x_i-x_j)$ for all $i\ne j$, where
+$a=\lvert Q\rvert/V\in(0,1)$ and $c\ne0$. Adding the equations for $(i,j)$
+and $(j,i)$ gives $1_Q(i,j)+1_Q(j,i)=2a$, so $a=1/2$ and every
+$c(x_i-x_j)$ is $1/2$ or $-1/2$. Three distinct indices make this impossible:
+the sum of two such differences is in $\{-1,0,1\}$, while the third must be
+$1/2$ or $-1/2$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:sorted-slices}
+Slice $A(m+3,3)$ by one coordinate, let $S_1,\ldots,S_{m+3}$ be the parts of
+$S$ in the slices, ordered so that $q_j=\lvert S_j\rvert$ does not increase, and
+let $L_j$ be the boundary of $S_j$ inside its slice. Then
+\[
+ \lvert\bdE S\rvert\ge\sum_{j=1}^{m+3}\bigl(L_j+q_j(m-2(j-1))\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+A line in the direction of the sliced coordinate has $m+1$ vertices. If it has
+$f$ vertices of $S$, it contributes $f(m+1-f)=mf-f(f-1)$ boundary edges. So
+these lines contribute $m\lvert S\rvert-2P$, where $P$ counts unordered pairs of
+vertices of $S$ on a common such line. The two vertices of a pair lie in
+different slices and agree in the other two coordinates. Hence $S_i$ and $S_j$
+with $i<j$ form at most $q_j$ pairs, and $P\le\sum_j(j-1)q_j$. The remaining
+boundary edges are those inside slices.
+\end{proof}
+
+\begin{proposition}[computer-assisted for $4\le m\le19$]
+\label{prop:plateau-window}
+Let $m\ge4$. Every set $S$ of vertices of $A(m+3,3)$ with
+$m(m+1)+2\le\lvert S\rvert\le(m+2)^2$ satisfies $\lvert\bdE S\rvert\ge mV$.
+If $\lvert S\rvert>V$, then the inequality is strict.
+\end{proposition}
+
+\begin{proof}
+Put $R=\lvert S\rvert$, $N=(m+3)V$, and let $q$ be the largest number of
+vertices of $S$ in a slice. Let $T$ be the part of $S$ in such a slice,
+$U=S\setminus T$ and $d=R-q$. A vertex outside the slice has at most one
+neighbor in it, so
+\begin{equation}
+\label{eq:plateau-split}
+ \lvert\bdE S\rvert\ge\lvert\bdE T\rvert+\lvert\bdE U\rvert-2d .
+\end{equation}
+Here $\lvert\bdE T\rvert=mq+L$, where $L$ is the boundary of $T$ inside the
+slice; it equals the boundary inside the slice of the $t=V-q$ other vertices.
+The Laplacian gap of $A(m+3,3)$ gives $\lvert\bdE U\rvert\ge md(1-d/N)$, and
+the maximum degree within $U$ gives $\lvert\bdE U\rvert\ge d(3m-d+1)$.
+
+\emph{Full slice: $q\ge V-2m$.} Here $L\ge mt$ by
+Lemma~\ref{lem:plateau-small}, and $d\le N/2$ gives
+$\lvert\bdE U\rvert\ge md/2\ge 2d$. So \eqref{eq:plateau-split} gives
+$\lvert\bdE S\rvert\ge mV$. If $R>V$, then $d\ge1$ and $d\le3m+2$, so
+the Laplacian bound gives $\lvert\bdE U\rvert\ge md(1-d/N)>2d$ for every
+$m\ge4$; hence the result is strict.
+
+\emph{Even spread: $q\le V(1-2V/(3R))$.} Each edge leaving $S$ lies in a slice
+for each of the two coordinates it does not change. A slice with $x$ vertices of
+$S$ has internal boundary at least $mx(1-x/V)$, the Poincar\'e bound for
+$A(m+2,2)$ used for $k=2$ in Proposition~\ref{prop:half-volume}, and the slice sizes add to
+$3R$. Hence $2\lvert\bdE S\rvert\ge 3mR(1-q/V)\ge 2mV$.
+If $R>V$, Lemma~\ref{lem:strict-slice-poincare} makes the boundary inequality
+strict on every nonempty slice.
+
+\emph{Middle: $V(1-2V/(3R))<q<V-2m$.} Now $2m<t<2V^2/(3R)$, and $R=V+s$ with
+$-2m\le s\le m+2$, so $d=t+s\ge t-2m$. By \eqref{eq:plateau-split} it suffices
+that
+\[
+ \lvert\bdE U\rvert-2d\ge mt-L,
+\]
+where $L\ge mt(V-t)/V$, so that $mt-L\le mt^2/V$. Let $m\ge20$; the remaining $m$ are checked by computer at the end.
+
+Suppose first that $t\le 4m$, and write $t=2m+j$ with $1\le j\le 2m$. Then
+$d\ge j$ and $mt^2/V<16m$. If $R>V$, then $s=R-V\ge1$ and
+$d=t+s>2m$, so only the following case is needed for strictness. If $d>2m$,
+then $d\le 5m+2$ and $md/N\le1$, so
+$\lvert\bdE U\rvert-2d\ge d(m-3)>16m$. If $d\le 2m$, then
+$\lvert\bdE U\rvert-2d\ge d(3m-d-1)$, which by concavity is at least the
+smaller of $j(3m-j-1)$ and $2m(m-1)\ge16m$. For $j\ge m$, the difference
+$j(3m-j-1)-mt^2/V$ is concave in $j$ and nonnegative at $j=m$ and $j=2m$. For
+$j\le m$, let $E(c)$ be the most edges induced by $c$ vertices of $A(m+2,2)$.
+Lemma~\ref{lem:plateau-small} gives $E(2m)\le m^2$, and deleting a vertex of
+minimum degree gives $E(c)(1-2/c)\le E(c-1)$. By induction
+$E(c)\le mc(c-1)/(2(2m-1))$ for $c\ge 2m$, so $mt-L\le mtj/(2m-1)$. Finally
+$(3m-j-1)(2m-1)\ge m(2m+j)$ for $1\le j\le m$, since it is linear in $j$ and
+holds at both ends.
+
+Suppose now that $t>4m$. Then $t/V<2V/(3(V-2m))<0.73$, since the middle term
+decreases with $m$. The expression $md(1-d/N)-2d$ increases with $d$ while
+$2d/N<1-2/m$, which holds here because $d\le(m+2)^2$. Also $d_0=t-2m\le d$
+satisfies
+$md_0/N<0.73$. Hence $\lvert\bdE U\rvert-2d\ge(t-2m)(m-2.73)$. The difference
+$(t-2m)(m-2.73)-mt^2/V$ is concave in $t$. It is positive at $t=4m$. At
+$t=0.73V$, after division by $mV$, it equals
+$0.73(1-2.73/m)-2(m-2.73)/V-0.5329$, which is positive at $m=20$ and increases
+with $m$.
+
+Finally let $4\le m\le19$. A program checks every size in the window and every
+largest slice size $q$ outside the even-spread range, where $q$ is taken over
+the slices of all three coordinates. It bounds $\lvert\bdE S\rvert$ below by the
+larger of two quantities: the minimum of the bound of
+Lemma~\ref{lem:sorted-slices} over all $q=q_1\ge\cdots\ge q_{m+3}$ with
+$\sum q_j=\lvert S\rvert$, and three halves of the least total slice boundary
+over one coordinate. For the boundary inside a slice it uses the Poincar\'e and
+degree bounds, Lemma~\ref{lem:plateau-small},
+Proposition~\ref{prop:half-volume} with $k=2$, and deletion of a vertex of
+minimum degree. At $m=4$ it uses instead the minimum boundary in $A(6,2)$ at
+each size, which it computes by exhaustive search. The file is
+\path{tests/test_edge_window_sorted.cpp}. For the strict assertion at
+$V<R\le(m+2)^2$, it replaces the Poincar\'e floor by
+$\lfloor mx(V-x)/V\rfloor+1$ for every nonempty proper slice, using
+Lemma~\ref{lem:strict-slice-poincare}, and checks that the resulting lower
+bound exceeds $mV$. The other slice-bound term is three halves of the least
+total slice boundary over one coordinate, with every slice of size at most
+$q$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:plateau-general}
+For $m\ge1$ and $m(m+1)+2\le g+1\le(m+1)(m+2)$,
+\[
+ \lambda_g(A(m+3,3))=m(m+1)(m+2).
+\]
+The value is smaller at $g+1=m(m+1)+1$ and larger at
+$g+1=(m+1)(m+2)+1$, so the plateau has length exactly $2m+1$.
+\end{corollary}
+
+\begin{proof}
+The copy of $A(m+2,2)$ gives the upper bound, as in
+Proposition~\ref{prop:plateau}, which also gives the lower bound for $m\le3$.
+For $m\ge4$ the lower bound follows from
+Propositions~\ref{prop:plateau-window} and~\ref{prop:plateau-large}; their
+strict form gives $\lambda_g>mV$ as soon as $g+1>V$.
+For the value just below the plateau, take $m$ full rows and the word
+$(m,m+1)$ in the next row of a fixed $A(m+2,2)$ slice, using symbols
+$0,\ldots,m+1$. The boundary inside the slice is $2m^2$, and each of its
+$m(m+1)+1$ selected words has $m$ neighbors outside the slice. Thus the total
+boundary is $m^3+3m^2+m<m(m+1)(m+2)$. The selected set is connected because
+the additional word shares column $m+1$ with every full row. The $m+2$ other
+slices are intact and pairwise joined by $(m+1)m$ edges; every remaining
+vertex in the fixed slice has an edge to them. Hence the complement is also
+connected, proving the strict drop for every $m\ge1$.
+\end{proof}
