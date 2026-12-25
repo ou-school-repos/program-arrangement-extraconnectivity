@@ -17,6 +17,54 @@ def externalBoundaryPair (u v : ArrVertex 9 4) : Finset (ArrVertex 9 4) :=
   univ.filter fun w => w ∉ ({u, v} : Finset (ArrVertex 9 4)) ∧
     ∃ x ∈ ({u, v} : Finset (ArrVertex 9 4)), arr_adjacent x w
 
+/-- `EdgeSmall.mem_nbrs` with `n = 9`, `k = 4` fixed. Measured at `A(9,4)`:
+the generic lemma used as a term costs about 38,000 heartbeats per use, and so
+does `have h : v ∈ nbrs u := mem_nbrs94.mpr _` inside a tactic block; nested in
+a larger term this wrapper costs about 100, and `rw [mem_nbrs94]` about 50. -/
+private lemma mem_nbrs94 {u v : ArrVertex 9 4} : v ∈ nbrs u ↔ arr_adjacent u v :=
+  EdgeSmall.mem_nbrs
+
+private lemma externalBoundaryPair_mem_iff
+    (u v w : ArrVertex 9 4) :
+    w ∈ externalBoundaryPair u v ↔
+      w ≠ u ∧ w ≠ v ∧ (arr_adjacent u w ∨ arr_adjacent v w) := by
+  change w ∈ (Finset.univ.filter fun z : ArrVertex 9 4 =>
+    z ∉ ({u, v} : Finset (ArrVertex 9 4)) ∧
+      ∃ x ∈ ({u, v} : Finset (ArrVertex 9 4)), arr_adjacent x z) ↔ _
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨hnot, x, hx, hxw⟩
+    have hx' : x = u ∨ x = v := by
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hx
+    have hwu : w ≠ u := by
+      intro h
+      apply hnot
+      simp only [Finset.mem_insert, Finset.mem_singleton]
+      exact Or.inl h
+    have hwv : w ≠ v := by
+      intro h
+      apply hnot
+      simp only [Finset.mem_insert, Finset.mem_singleton]
+      exact Or.inr h
+    rcases hx' with hxu | hxv
+    · rw [hxu] at hxw
+      exact ⟨hwu, hwv, Or.inl hxw⟩
+    · rw [hxv] at hxw
+      exact ⟨hwu, hwv, Or.inr hxw⟩
+  · rintro ⟨hwu, hwv, hadj | hadj⟩
+    · refine ⟨?_, ⟨u, ⟨by simp, hadj⟩⟩⟩
+      intro h
+      simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h
+      · exact hwu h
+      · exact hwv h
+    · refine ⟨?_, ⟨v, ⟨by simp, hadj⟩⟩⟩
+      intro h
+      simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with h | h
+      · exact hwu h
+      · exact hwv h
+
 private lemma rooted_distance_triangle (u v w : ArrVertex 9 4) :
     dd u w ≤ dd u v + dd v w := by
   unfold dd
@@ -57,6 +105,7 @@ theorem external_pair_not_layer3_from_endpoint
     have htri := rooted_distance_triangle u v w
     omega
 
+set_option maxHeartbeats 10000 in
 private lemma common_nbrs_adjacent_le_four
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v) :
     (nbrs u ∩ nbrs v).card ≤ 4 := by
@@ -84,12 +133,22 @@ private lemma common_nbrs_adjacent_le_four
     subst v
     exact (arr_adjacent_irrefl u) huv
   have hlineCard : line.card ≤ 6 := by
-    have h := EdgeSmall.card_line_le (T := univ) p u (by omega)
-    simpa [line] using h
+    change (univ.filter (fun w : ArrVertex 9 4 =>
+      ∀ r : Fin 4, r ≠ p → w.val r = u.val r)).card ≤ 6
+    calc
+      (univ.filter (fun w : ArrVertex 9 4 =>
+        ∀ r : Fin 4, r ≠ p → w.val r = u.val r)).card
+          ≤ 9 - 4 + 1 := EdgeSmall.card_line_le (T := univ) p u (by omega)
+      _ = 6 := by norm_num
   have hcommonSub : nbrs u ∩ nbrs v ⊆ (line.erase u).erase v := by
     intro w hw
-    have hwu : arr_adjacent u w := EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).1
-    have hwv : arr_adjacent v w := EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).2
+    rcases Finset.mem_inter.mp hw with ⟨hwuMem, hwvMem⟩
+    have hwu : arr_adjacent u w := by
+      change w ∈ Finset.univ.filter (fun z : ArrVertex 9 4 => arr_adjacent u z) at hwuMem
+      exact (Finset.mem_filter.mp hwuMem).2
+    have hwv : arr_adjacent v w := by
+      change w ∈ Finset.univ.filter (fun z : ArrVertex 9 4 => arr_adjacent v z) at hwvMem
+      exact (Finset.mem_filter.mp hwvMem).2
     have hwLine : w ∈ line := by
       simp only [line, mem_filter, mem_univ, true_and]
       intro r hr
@@ -183,7 +242,6 @@ private lemma common_nbrs_distance_two_le_two
   rw [hset]
   exact Arrangement.LinearSlack.card_common_nbrs_le u v hne hna
 
-set_option maxHeartbeats 10000000 in
 theorem external_neighbors_adjacent_pair_ge_34
     (u v : ArrVertex 9 4) (huv : arr_adjacent u v) :
     34 ≤ external_neighbors ({u, v} : Finset (ArrVertex 9 4)) := by
@@ -193,45 +251,44 @@ theorem external_neighbors_adjacent_pair_ge_34
   have huB : u ∈ B := by
     simp [B, mem_nbrs, arr_adjacent_symm huv]
   have hvA : v ∈ A := by simp [A, mem_nbrs, huv]
-  have hSsub : S ⊆ A ∪ B := by
-    intro w hw
-    simp only [S, mem_insert, mem_singleton] at hw
-    rcases hw with rfl | rfl
-    · exact mem_union_right _ huB
-    · exact mem_union_left _ hvA
   have hboundary : external_neighbors S = (externalBoundaryPair u v).card := rfl
   have hset : externalBoundaryPair u v = (A ∪ B) \ S := by
     ext w
+    simp only [externalBoundaryPair_mem_iff, A, B, S, Finset.mem_sdiff,
+      Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
+      EdgeSmall.mem_nbrs]
     constructor
-    · intro hw
-      have hw' := (mem_filter.mp hw).2
-      rcases hw'.2 with ⟨x, hx, hxw⟩
-      simp only [mem_insert, mem_singleton] at hx
-      rcases hx with rfl | rfl
-      · exact mem_sdiff.mpr ⟨mem_union_left _ (EdgeSmall.mem_nbrs.mpr hxw), hw'.1⟩
-      · exact mem_sdiff.mpr ⟨mem_union_right _ (EdgeSmall.mem_nbrs.mpr hxw), hw'.1⟩
-    · intro hw
-      have hw' := mem_sdiff.mp hw
-      rcases Finset.mem_union.mp hw'.1 with hu | hv
-      · exact mem_filter.mpr ⟨mem_univ _, ⟨hw'.2, u,
-          by simp only [mem_insert, mem_singleton, true_or],
-          EdgeSmall.mem_nbrs.mp hu⟩⟩
-      · exact mem_filter.mpr ⟨mem_univ _, ⟨hw'.2, v,
-          by simp only [mem_insert, mem_singleton, or_true],
-          EdgeSmall.mem_nbrs.mp hv⟩⟩
+    · rintro ⟨hwu, hwv, hadj | hadj⟩
+      · exact ⟨Or.inl hadj, fun h => by
+          rcases h with h | h
+          · exact hwu h
+          · exact hwv h⟩
+      · exact ⟨Or.inr hadj, fun h => by
+          rcases h with h | h
+          · exact hwu h
+          · exact hwv h⟩
+    · rintro ⟨hadj | hadj, hnot⟩
+      · exact ⟨fun h => hnot (Or.inl h), fun h => hnot (Or.inr h), Or.inl hadj⟩
+      · exact ⟨fun h => hnot (Or.inl h), fun h => hnot (Or.inr h), Or.inr hadj⟩
   have hunion := Finset.card_union_add_card_inter A B
   have hA : A.card = 20 := by simp [A, card_nbrs]
   have hB : B.card = 20 := by simp [B, card_nbrs]
   have hinter : (A ∩ B).card ≤ 4 := common_nbrs_adjacent_le_four u v huv
   have huNeV : u ≠ v := by
     intro h
-    subst v
-    exact arr_adjacent_irrefl u huv
+    have huv' : arr_adjacent u u := by
+      rw [← h] at huv
+      exact huv
+    exact arr_adjacent_irrefl u huv'
   have hSCard : S.card = 2 := by simp [S, huNeV]
-  rw [hboundary, hset, card_sdiff_of_subset hSsub]
+  have hdiff := Finset.card_sdiff_add_card_inter (A ∪ B) S
+  have hinterS : ((A ∪ B) ∩ S).card ≤ 2 := by
+    calc
+      ((A ∪ B) ∩ S).card ≤ S.card := card_le_card inter_subset_right
+      _ = 2 := hSCard
+  rw [hboundary, hset]
   omega
 
-set_option maxHeartbeats 10000000 in
 /-- A distinct nonadjacent pair in `A(9,4)` has at least 38 external
 neighbors. At distance two, the pair has at most two common neighbors; at
 larger distance it has none. -/
@@ -249,63 +306,67 @@ theorem external_neighbors_nonadjacent_pair_ge_38
   have hinter : (A ∩ B).card ≤ 2 := by
     by_cases hd : dd u v = 2
     · exact common_nbrs_distance_two_le_two u v hd
-    · have hempty : A ∩ B = ∅ := by
+    · have hempty : nbrs u ∩ nbrs v = ∅ := by
         ext w
         constructor
         · intro hw
-          have hwu : arr_adjacent u w := EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).1
-          have hwv : arr_adjacent w v :=
-            arr_adjacent_symm (EdgeSmall.mem_nbrs.mp (mem_inter.mp hw).2)
+          rcases Finset.mem_inter.mp hw with ⟨hwuMem, hwvMem⟩
+          have hwu : arr_adjacent u w := by
+            change w ∈ Finset.univ.filter
+              (fun z : ArrVertex 9 4 => arr_adjacent u z) at hwuMem
+            exact (Finset.mem_filter.mp hwuMem).2
+          have hwv : arr_adjacent w v := by
+            change w ∈ Finset.univ.filter
+              (fun z : ArrVertex 9 4 => arr_adjacent v z) at hwvMem
+            exact arr_adjacent_symm (Finset.mem_filter.mp hwvMem).2
           have htri := rooted_distance_triangle u w v
           change dd u w = 1 at hwu
           change dd w v = 1 at hwv
           omega
         · intro hw
           simp at hw
-      simp [hempty]
-  have hset : externalBoundaryPair u v = A ∪ B := by
-    ext w
-    constructor
-    · intro hw
-      have hw' := (mem_filter.mp hw).2
-      rcases hw'.2 with ⟨x, hx, hxw⟩
-      simp only [mem_insert, mem_singleton] at hx
-      rcases hx with hxu | hxv
-      · subst x
-        exact mem_union_left _ (EdgeSmall.mem_nbrs.mpr hxw)
-      · subst x
-        exact mem_union_right _ (EdgeSmall.mem_nbrs.mpr hxw)
-    · intro hw
-      rcases mem_union.mp hw with hwA | hwB
-      · have hnotS : w ∉ S := by
-          intro hS
-          simp only [S, mem_insert, mem_singleton] at hS
-          rcases hS with hwu | hwv
-          · subst w
-            exact arr_adjacent_irrefl u (EdgeSmall.mem_nbrs.mp hwA)
-          · subst w
-            exact hnotadj (EdgeSmall.mem_nbrs.mp hwA)
-        exact mem_filter.mpr ⟨mem_univ _, hnotS, u, by simp,
-          EdgeSmall.mem_nbrs.mp hwA⟩
-      · have hnotS : w ∉ S := by
-          intro hS
-          simp only [S, mem_insert, mem_singleton] at hS
-          rcases hS with hwu | hwv
-          · subst w
-            exact hnotadj (arr_adjacent_symm (EdgeSmall.mem_nbrs.mp hwB))
-          · subst w
-            exact arr_adjacent_irrefl v (EdgeSmall.mem_nbrs.mp hwB)
-        exact mem_filter.mpr ⟨mem_univ _, hnotS, v, by simp,
-          EdgeSmall.mem_nbrs.mp hwB⟩
+      have hcard : (nbrs u ∩ nbrs v).card ≤ 2 := by
+        rw [hempty]
+        simp
+      simpa [A, B] using hcard
+  have hunionSub : A ∪ B ⊆ externalBoundaryPair u v := by
+    refine Finset.union_subset ?_ ?_
+    · intro w hwA
+      have hwu : arr_adjacent u w := by
+        change w ∈ Finset.univ.filter
+          (fun z : ArrVertex 9 4 => arr_adjacent u z) at hwA
+        exact (Finset.mem_filter.mp hwA).2
+      have hnotS : w ∉ S := by
+        intro hS
+        simp only [S, mem_insert, mem_singleton] at hS
+        rcases hS with h | h
+        · subst w
+          exact arr_adjacent_irrefl u hwu
+        · subst w
+          exact hnotadj hwu
+      exact mem_filter.mpr ⟨mem_univ _, hnotS, u, by simp, hwu⟩
+    · intro w hwB
+      have hwv : arr_adjacent v w := by
+        change w ∈ Finset.univ.filter
+          (fun z : ArrVertex 9 4 => arr_adjacent v z) at hwB
+        exact (Finset.mem_filter.mp hwB).2
+      have hnotS : w ∉ S := by
+        intro hS
+        simp only [S, mem_insert, mem_singleton] at hS
+        rcases hS with h | h
+        · subst w
+          exact hnotadj (arr_adjacent_symm hwv)
+        · subst w
+          exact arr_adjacent_irrefl v hwv
+      exact mem_filter.mpr ⟨mem_univ _, hnotS, v, by simp, hwv⟩
   have hA : A.card = 20 := by simp [A, card_nbrs]
   have hB : B.card = 20 := by simp [B, card_nbrs]
   have hunion := Finset.card_union_add_card_inter A B
   have hCard : 38 ≤ (A ∪ B).card := by omega
   have hboundary : external_neighbors S = (externalBoundaryPair u v).card := rfl
-  rw [hboundary, hset]
-  exact hCard
+  rw [hboundary]
+  exact hCard.trans (card_le_card hunionSub)
 
-set_option maxHeartbeats 10000000 in
 /-- At least `36 - |P|` of an adjacent pair's external neighbors remain
 outside a pool containing both endpoints. The pair endpoints themselves are
 not boundary vertices, so at most `|P|-2` boundary points lie in the pool. -/
@@ -328,8 +389,11 @@ theorem external_pair_outside_pool_ge
   have hDisj : Disjoint B S := by
     rw [disjoint_left]
     intro w hwB hwS
-    have hnot := (mem_filter.mp hwB).2.1
-    exact hnot hwS
+    have hnot := (externalBoundaryPair_mem_iff u v w).mp hwB
+    rcases Finset.mem_insert.mp hwS with hwu | hwv
+    · exact hnot.1 hwu
+    · rcases Finset.mem_singleton.mp hwv with rfl
+      exact hnot.2.1 rfl
   have hInsideSub : B ∩ P ⊆ P \ S := by
     intro w hw
     have hwB := (mem_inter.mp hw).1
@@ -355,7 +419,6 @@ theorem external_pair_outside_pool_ge
   change 36 - P.card ≤ (B \ P).card
   omega
 
-set_option maxHeartbeats 10000000 in
 /- The portion of an adjacent pair's boundary absorbed by a pool `Q` is at
 most the sum of the two endpoint degrees into `Q`, minus the pair endpoints
 that lie in `Q`. This is the graph-level form of the `c_i` bookkeeping. -/
@@ -372,43 +435,38 @@ theorem pair_boundary_absorption_le
   let H := ({u, v} : Finset (ArrVertex 9 4)) ∩ Q
   have hEsub : E ⊆ U := by
     intro w hw
-    have hwE := (mem_inter.mp hw).1
-    have hwQ := (mem_inter.mp hw).2
-    have hwB := (mem_filter.mp hwE).2
-    rcases hwB.2 with ⟨x, hx, hxw⟩
-    simp only [mem_insert, mem_singleton] at hx
-    rcases hx with rfl | rfl
-    · exact mem_union_left _ (mem_inter.mpr ⟨by simpa [mem_nbrs] using hxw,
-        hwQ⟩)
-    · exact mem_union_right _ (mem_inter.mpr ⟨by simpa [mem_nbrs] using hxw,
-        hwQ⟩)
+    simp only [E, U, Finset.mem_inter, Finset.mem_union, externalBoundaryPair_mem_iff,
+      EdgeSmall.mem_nbrs] at hw ⊢
+    rcases hw with ⟨⟨_, _, hadj | hadj⟩, hwQ⟩
+    · exact Or.inl ⟨hadj, hwQ⟩
+    · exact Or.inr ⟨hadj, hwQ⟩
   have hHsub : H ⊆ U := by
     intro w hw
-    have hwH := mem_inter.mp hw
-    have hwQ := hwH.2
-    simp only [mem_insert, mem_singleton] at hwH
-    rcases hwH.1 with rfl | rfl
-    · exact mem_union_right _ (mem_inter.mpr ⟨by
-        simpa [EdgeSmall.mem_nbrs] using arr_adjacent_symm huv, hwQ⟩)
-    · exact mem_union_left _ (mem_inter.mpr ⟨by
-        simpa [EdgeSmall.mem_nbrs] using huv, hwQ⟩)
+    simp only [H, U, Finset.mem_inter, Finset.mem_union, Finset.mem_insert,
+      Finset.mem_singleton, EdgeSmall.mem_nbrs] at hw ⊢
+    rcases hw with ⟨hw | hw, hwQ⟩
+    · rw [hw] at hwQ ⊢
+      exact Or.inr ⟨arr_adjacent_symm huv, hwQ⟩
+    · rw [hw] at hwQ ⊢
+      exact Or.inl ⟨huv, hwQ⟩
   have hdisj : Disjoint E H := by
     rw [disjoint_left]
     intro w hwE hwH
-    have h := (mem_filter.mp (mem_inter.mp hwE).1).2.1
-    exact h (mem_inter.mp hwH).1
+    have hnotPair := (externalBoundaryPair_mem_iff u v w).mp
+      (mem_inter.mp hwE).1
+    rcases Finset.mem_insert.mp (mem_inter.mp hwH).1 with hwu | hwv
+    · exact hnotPair.1 hwu
+    · exact hnotPair.2.1 (Finset.mem_singleton.mp hwv)
   have hcard : E.card + H.card ≤ U.card := by
     have hUnion := card_union_of_disjoint hdisj
     have hsub := card_le_card (union_subset_union hEsub hHsub)
     rw [hUnion] at hsub
     simpa [union_comm] using hsub
   have hU : U.card ≤ du + dv := by
-    have hsum := card_union_add_card_inter (nbrs u ∩ Q) (nbrs v ∩ Q)
-    have hsum' : U.card + ((nbrs u ∩ Q) ∩ (nbrs v ∩ Q)).card =
-        (nbrs u ∩ Q).card + (nbrs v ∩ Q).card := by
-      simpa [U] using hsum
-    have hint : 0 ≤ ((nbrs u ∩ Q) ∩ (nbrs v ∩ Q)).card := Nat.zero_le _
-    omega
+    change ((nbrs u ∩ Q) ∪ (nbrs v ∩ Q)).card ≤ du + dv
+    calc
+      _ ≤ (nbrs u ∩ Q).card + (nbrs v ∩ Q).card := Finset.card_union_le _ _
+      _ ≤ du + dv := Nat.add_le_add hdu hdv
   have hHcard : H.card = k := by simpa [H] using hpair
   rw [hHcard] at hcard
   have htotal : E.card + k ≤ du + dv := by
@@ -417,7 +475,6 @@ theorem pair_boundary_absorption_le
       _ ≤ du + dv := hU
   exact Nat.le_sub_of_add_le htotal
 
-set_option maxHeartbeats 10000000 in
 /-- Split-pool version of the absorption bound. If the projection pool lies in
 `Q ∪ X`, both pair endpoints lie in the pool, and the combined endpoint
 degree into `Q` is at most `2D`, then at most `2D + |X| - 2` pair-boundary
@@ -438,43 +495,35 @@ theorem pair_boundary_absorption_split_pool_le
   let U := (nbrs u ∩ Q) ∪ (nbrs v ∩ Q) ∪ X
   have hEsub : E ⊆ U := by
     intro w hw
-    have hwB := (mem_inter.mp hw).1
-    have hwP := (mem_inter.mp hw).2
-    have ⟨z, hzPair, hzw⟩ := (mem_filter.mp hwB).2.2
-    have hN : w ∈ nbrs u ∪ nbrs v := by
-      simp only [mem_insert, mem_singleton] at hzPair
-      rcases hzPair with rfl | rfl
-      · exact mem_union_left _ (EdgeSmall.mem_nbrs.mpr hzw)
-      · exact mem_union_right _ (EdgeSmall.mem_nbrs.mpr hzw)
+    simp only [E, B, U, Finset.mem_inter, Finset.mem_union, externalBoundaryPair_mem_iff,
+      EdgeSmall.mem_nbrs] at hw ⊢
+    rcases hw with ⟨⟨_, _, hadj⟩, hwP⟩
     rcases Finset.mem_union.mp (hPool hwP) with hwQ | hwX
-    · rcases Finset.mem_union.mp hN with hwu | hwv
-      · exact Finset.mem_union_left _ (Finset.mem_union_left _
-          (Finset.mem_inter.mpr ⟨hwu, hwQ⟩))
-      · exact Finset.mem_union_left _ (Finset.mem_union_right _
-          (Finset.mem_inter.mpr ⟨hwv, hwQ⟩))
-    · exact Finset.mem_union_right _ hwX
+    · rcases hadj with hadj | hadj
+      · exact Or.inl (Or.inl ⟨hadj, hwQ⟩)
+      · exact Or.inl (Or.inr ⟨hadj, hwQ⟩)
+    · exact Or.inr hwX
   have hHsub : H ⊆ U := by
     intro w hw
-    have hwP := (mem_inter.mp hw).2
-    have hwPair := (mem_inter.mp hw).1
+    simp only [H, S, U, Finset.mem_inter, Finset.mem_union, Finset.mem_insert,
+      Finset.mem_singleton, EdgeSmall.mem_nbrs] at hw ⊢
+    rcases hw with ⟨hwPair, hwP⟩
     rcases Finset.mem_union.mp (hPool hwP) with hwQ | hwX
-    · simp only [S, mem_insert, mem_singleton] at hwPair
-      rcases hwPair with rfl | rfl
-      · exact Finset.mem_union_left _ (Finset.mem_union_right _
-          (Finset.mem_inter.mpr ⟨EdgeSmall.mem_nbrs.mpr (arr_adjacent_symm huv), hwQ⟩))
-      · exact Finset.mem_union_left _ (Finset.mem_union_left _
-          (Finset.mem_inter.mpr ⟨EdgeSmall.mem_nbrs.mpr huv, hwQ⟩))
-    · exact Finset.mem_union_right _ hwX
+    · rcases hwPair with hw | hw
+      · rw [hw] at hwQ ⊢
+        exact Or.inl (Or.inr ⟨arr_adjacent_symm huv, hwQ⟩)
+      · rw [hw] at hwQ ⊢
+        exact Or.inl (Or.inl ⟨huv, hwQ⟩)
+    · exact Or.inr hwX
   have hDisj : Disjoint E H := by
     rw [disjoint_left]
     intro w hwE hwH
-    have hnotPair := (mem_filter.mp (mem_inter.mp hwE).1).2.1
-    exact hnotPair (mem_inter.mp hwH).1
-  have hUnionSub : E ∪ H ⊆ U := by
-    intro w hw
-    rcases mem_union.mp hw with hwE | hwH
-    · exact hEsub hwE
-    · exact hHsub hwH
+    have hnotPair := (externalBoundaryPair_mem_iff u v w).mp
+      (mem_inter.mp hwE).1
+    rcases Finset.mem_insert.mp (mem_inter.mp hwH).1 with hwu | hwv
+    · exact hnotPair.1 hwu
+    · exact hnotPair.2.1 (Finset.mem_singleton.mp hwv)
+  have hUnionSub : E ∪ H ⊆ U := Finset.union_subset hEsub hHsub
   have hCardLower : E.card + H.card ≤ U.card := by
     have hEq := card_union_of_disjoint hDisj
     rw [← hEq]
@@ -500,7 +549,6 @@ theorem pair_boundary_absorption_split_pool_le
     exact hCardLower.trans hU
   exact Nat.le_sub_of_add_le hTotal
 
-set_option maxHeartbeats 10000000 in
 /-- Degree-sum form of the root-free pair coupling. If both pair endpoints
 lie in `P` and their combined degree into `P` is at most `2D+x`, then the
 pair leaves at least `36-(2D+x)` boundary vertices outside `P`. -/
@@ -532,10 +580,10 @@ theorem external_pair_outside_pool_ge_of_degree_sum
   have hSplitEq : B.card = (B \ P).card + (B ∩ P).card := by omega
   let T := 2 * D + x
   have hTge : 2 ≤ T := by
-    have huP : u ∈ P := hPairInPool (by simp)
-    have hvP : v ∈ P := hPairInPool (by simp)
-    have huNbr : u ∈ nbrs v := EdgeSmall.mem_nbrs.mpr (arr_adjacent_symm huv)
-    have hvNbr : v ∈ nbrs u := EdgeSmall.mem_nbrs.mpr huv
+    have huP : u ∈ P := hPairInPool (mem_insert_self u {v})
+    have hvP : v ∈ P := hPairInPool (mem_insert_of_mem (mem_singleton_self v))
+    have huNbr : u ∈ nbrs v := by rw [mem_nbrs94]; exact arr_adjacent_symm huv
+    have hvNbr : v ∈ nbrs u := by rw [mem_nbrs94]; exact huv
     have huDeg : 1 ≤ (nbrs u ∩ P).card := by
       exact card_pos.mpr ⟨v, mem_inter.mpr ⟨hvNbr, hvP⟩⟩
     have hvDeg : 1 ≤ (nbrs v ∩ P).card := by
@@ -554,7 +602,6 @@ theorem external_pair_outside_pool_ge_of_degree_sum
   change 36 - T ≤ (B \ P).card
   omega
 
-set_option maxHeartbeats 10000000 in
 /-- The degree-capped split-pool statement used by the scalar coupling. Every
 pool vertex has degree at most `d` into the main slice `Q`, or at most `e`
 when it is one of the `X` exceptional pool vertices. -/
@@ -601,19 +648,19 @@ theorem external_pair_outside_pool_ge_of_split_degree_caps
     rcases huQX with huQ | huX <;> rcases hvQX with hvQ | hvX
     · have hdegU : 1 ≤ (nbrs u ∩ Q).card := by
         exact card_pos.mpr ⟨v, mem_inter.mpr
-          ⟨EdgeSmall.mem_nbrs.mpr huv, hvQ⟩⟩
+          ⟨mem_nbrs94.mpr huv, hvQ⟩⟩
       have hdPos : 1 ≤ d := hdegU.trans (hd u huP huQ)
       simp only [T]
       omega
     · have hdegV : 1 ≤ (nbrs v ∩ Q).card := by
         exact card_pos.mpr ⟨u, mem_inter.mpr
-          ⟨EdgeSmall.mem_nbrs.mpr (arr_adjacent_symm huv), huQ⟩⟩
+          ⟨mem_nbrs94.mpr (arr_adjacent_symm huv), huQ⟩⟩
       have hePos : 1 ≤ e := hdegV.trans (he v hvP hvX)
       simp only [T]
       omega
     · have hdegU : 1 ≤ (nbrs u ∩ Q).card := by
         exact card_pos.mpr ⟨v, mem_inter.mpr
-          ⟨EdgeSmall.mem_nbrs.mpr huv, hvQ⟩⟩
+          ⟨mem_nbrs94.mpr huv, hvQ⟩⟩
       have hePos : 1 ≤ e := hdegU.trans (he u huP huX)
       simp only [T]
       omega
@@ -696,6 +743,5 @@ theorem pair_root_layer3_cap
   rw [hPairCard, hBoundaryCard] at hCard
   change L.card ≤ Q.card - (k + c)
   exact Nat.le_sub_of_add_le (by omega)
-
 
 end Arrangement.A105
