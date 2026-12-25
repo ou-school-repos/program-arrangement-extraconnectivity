@@ -211,15 +211,15 @@ therefore cannot carry the stability step. Any proof has to use the fact that
 all K slice partitions of a set with Delta >= 1 have slack at most Delta at
 once.
 
-**Set-level distances (K = 3).** `cmax_exact near K R DMAX` lists every set
-of deficit 1 and 2 up to symmetry, by slicing. If P is a largest slice, each
-unit of |pool| - |P| costs one unit of deficit, so the pool is P plus at most 2
-words. The tool then gives each set's distance to a maximum-defect set, in
-moves (drop a point, add a word), up to DMAX. `cmax_exact nearcheck K R`
-compares this with a 2-move breadth-first search (`dist`). For K = 3, R <= 7
-and K = 2, R = 6, 9, every deficit <= 2 set the search meets is generated, at
-the same distance. (An earlier `dist` let an added word use only one new
-symbol; its table is withdrawn.)
+**Set-level distances (K = 3).** `cmax_exact near K R DMAX` lists every set of
+deficit 1 and 2 up to symmetry, by slicing. If P is a largest slice, each unit
+of |pool| - |P| costs one unit of deficit, so the pool is P plus at most 2
+words. The tool then gives each set's distance to a maximum-defect set, in moves
+(drop a point, add a word), up to DMAX. `cmax_exact nearcheck K R` compares this
+with a 2-move breadth-first search (`dist`). For K = 3, R <= 7 and K = 2, R = 6,
+9, every deficit <= 2 set the search meets is generated, at the same distance.
+(An earlier `dist` let an added word use only one new symbol; its table is
+withdrawn.)
 
 | R   | C_max | deficit 1: count at 1 / 2 / 3 / >3 moves (max X) | deficit 2 at >3 moves (max X) |
 | --- | ----- | ------------------------------------------------ | ----------------------------- |
@@ -233,25 +233,23 @@ symbol; its table is withdrawn.)
 In the window (12 < R <= 16), deficit-1 sets more than 3 moves from every
 maximum-defect set exist at R = 13 and 15, and at R = 15 one of them has X = 6,
 above C_max = 4. In the far examples printed, the smaller slice lies inside the
-larger one; the deficit sits in a slice (at R = 15, Delta(P) = 1; at R = 13,
-a 7-point P of deficit 0 with no 2 x 3 box forces Delta(T) = 1, the shared-P
+larger one; the deficit sits in a slice (at R = 15, Delta(P) = 1; at R = 13, a
+7-point P of deficit 0 with no 2 x 3 box forces Delta(T) = 1, the shared-P
 coupling of section 5) or in the slice sizes (slack 1). The X - C_max figures
-for K = 3 are at most 4 at Delta = 1 and at most 7 at Delta = 2, for
-R = 9, 11, 13, ..., 16 only. K = 4 is not done (R = 8 already exceeds a
-400-second limit).
+for K = 3 are at most 4 at Delta = 1 and at most 7 at Delta = 2, for R = 9, 11,
+13, ..., 16 only. K = 4 is not done (R = 8 already exceeds a 400-second limit).
 
-**The move-to-optimum route fails for every K.** Let S be
-[4] x [3] x [2]^(K-2) with one point attached to a face, R = 3 \* 2^K + 1. The
-box has Delta = 0, the point adds K - 1 projections while sigma_K rises by
-K - 2, so Delta(S) = 1 (checked for K = 3..12). One move changes the slice
-sizes in each fixed direction by one unit moved between parts, and a
-Delta = 0 set has tight slice sizes in every direction. So the number of moves
-from S to any Delta = 0 set is at least the moves from its slice sizes in the
-side-4 direction, (3 \* 2^(K-2) + 1, 3 \* 2^(K-2), 3 \* 2^(K-2),
-3 \* 2^(K-2)), to a tight partition. `partition_slack moves K a_1 ...` (any
-number of parts, exact) gives 6, 12, 24 for K = 3, 4, 5: (R - 1) / 4. A
-Delta = 1 set can be order R moves from every Delta = 0 set, so no bound on
-X(S) - C_max can come from moving S to a Delta = 0 set and paying per move.
-This S has small X, so it does not threaten the slope bound itself: for
-Delta >= 1 any S with X(S) <= C R / K already satisfies it, and stability is
-needed only for sets with X(S) > C R / K.
+**The move-to-optimum route fails for every K.** Let S be [4] x [3] x [2]^(K-2)
+with one point attached to a face, R = 3 \* 2^K + 1. The box has Delta = 0, the
+point adds K - 1 projections while sigma_K rises by K - 2, so Delta(S) = 1
+(checked for K = 3..12). One move changes the slice sizes in each fixed
+direction by one unit moved between parts, and a Delta = 0 set has tight slice
+sizes in every direction. So the number of moves from S to any Delta = 0 set is
+at least the moves from its slice sizes in the side-4 direction, (3 \* 2^(K-2) +
+1, 3 \* 2^(K-2), 3 \* 2^(K-2), 3 \* 2^(K-2)), to a tight partition.
+`partition_slack moves K a_1 ...` (any number of parts, exact) gives 6, 12, 24
+for K = 3, 4, 5: (R - 1) / 4. A Delta = 1 set can be order R moves from every
+Delta = 0 set, so no bound on X(S) - C_max can come from moving S to a Delta = 0
+set and paying per move. This S has small X, so it does not threaten the slope
+bound itself: for Delta >= 1 any S with X(S) <= C R / K already satisfies it,
+and stability is needed only for sets with X(S) > C R / K.

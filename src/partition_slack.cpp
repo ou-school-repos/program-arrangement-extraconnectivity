@@ -21,8 +21,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <numeric>
 #include <deque>
+#include <numeric>
 #include <unordered_map>
 #include <vector>
 
@@ -145,8 +145,8 @@ int main(int argc, char **argv) {
             v.begin(), v.end(),
             *std::max_element(v.begin(), v.end()) - sg[K][R],
             [K](long long acc, int x) { return acc + sg[K - 1][x]; });
-        printf("K=%d R=%d slack=%lld moves to tight (any parts)=%d\n", K, R,
-               sl, movesToTight(K, v));
+        printf("K=%d R=%d slack=%lld moves to tight (any parts)=%d\n", K, R, sl,
+               movesToTight(K, v));
         return 0;
     }
     if (argc < 4)
