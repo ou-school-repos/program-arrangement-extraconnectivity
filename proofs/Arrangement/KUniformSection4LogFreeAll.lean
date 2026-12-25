@@ -82,8 +82,7 @@ lemma deltaDef_eq_zero_of_dim_one {n : ℕ} (S : Finset (ArrVertex n 1)) :
     have hne : S.Nonempty := Finset.card_pos.mp hRpos
     have hU : sum_unique_roots S = 1 := sum_unique_roots_dim_one S hne
     have hsig : sigma 1 S.card = if S.card = 0 then 0 else 1 := sigma_one_dim S.card
-    rw [hU, hsig, if_neg hR0]
-    simp
+    rw [hU, hsig, ite_eq_right hR0]
 
 /-- Dominated leaves with ordinary deficit: `X(S) ≤ |S| + 4224 Δ(S)²`. -/
 lemma dominated_delta_leaf_bound {n K : ℕ} (hK : 1 ≤ K)
@@ -96,7 +95,10 @@ lemma dominated_delta_leaf_bound {n K : ℕ} (hK : 1 ≤ K)
   classical
   have hXsqN : cross_collisions S ≤ S.card ^ 2 := by
     have h := cross_collision_bound_factor_one S
-    exact h.trans (Nat.sub_le _ _)
+    calc
+      cross_collisions S ≤ S.card * S.card - S.card := h
+      _ ≤ S.card * S.card := Nat.sub_le _ _
+      _ = S.card ^ 2 := by ring
   have hXsq : (cross_collisions S : ℝ) ≤ (S.card : ℝ) ^ 2 := by
     exact_mod_cast hXsqN
   have hRnonneg : (0 : ℝ) ≤ (S.card : ℝ) := by positivity
@@ -106,7 +108,7 @@ lemma dominated_delta_leaf_bound {n K : ℕ} (hK : 1 ≤ K)
       have hfac : 1 ≤ K := hK
       have hRleKR : S.card ≤ K * S.card := by
         simpa using Nat.mul_le_mul_right S.card hfac
-      omega
+      exact hRleKR.trans hdel
     have hRleDR : (S.card : ℝ) ≤ 8 * (deltaDef S : ℝ) := by exact_mod_cast hRleD
     have hRRle : (S.card : ℝ) ^ 2 ≤ 64 * (deltaDef S : ℝ) ^ 2 := by
       have hsq := mul_le_mul hRleDR hRleDR hRnonneg (by positivity)
@@ -159,7 +161,7 @@ lemma deltaDef_small_dim_bound {n K : ℕ} (hK : 1 ≤ K) (hK2 : K ≤ 2)
       dsimp [σ, R]
       exact sigma_le_sum_unique_roots S
     have hUeq : sum_unique_roots S = σ + D := by
-      dsimp [D, deltaDef]
+      dsimp [σ, R, D, deltaDef] at hsig_le ⊢
       omega
     have hXenv := four_mul_collisions_add_card_le_sq_roots_k2 S
     have hUle : sum_unique_roots S ≤ R * 2 := by
@@ -194,8 +196,10 @@ lemma deltaDef_small_dim_bound {n K : ℕ} (hK : 1 ≤ K) (hK2 : K ≤ 2)
           by_contra hle
           have hxy : 2 * Real.sqrt (R : ℝ) ≤ (σ : ℝ) - 1 := le_of_not_gt hle
           have hy0 : (0 : ℝ) ≤ 2 * Real.sqrt (R : ℝ) := by positivity
-          have hsq_le : (2 * Real.sqrt (R : ℝ)) ^ 2 ≤ ((σ : ℝ) - 1) ^ 2 :=
-            mul_le_mul hxy hxy hy0 hx0
+          have hdiff : 0 ≤ ((σ : ℝ) - 1) - 2 * Real.sqrt (R : ℝ) := by linarith
+          have hsum : 0 ≤ ((σ : ℝ) - 1) + 2 * Real.sqrt (R : ℝ) := by linarith
+          have hsq_le : (2 * Real.sqrt (R : ℝ)) ^ 2 ≤ ((σ : ℝ) - 1) ^ 2 := by
+            nlinarith [mul_nonneg hdiff hsum]
           linarith [hsqσ, hs, hsq_le]
         linarith [hylt]
     have hXenvR : 4 * (cross_collisions S : ℝ) + 4 * (R : ℝ) ≤
@@ -304,7 +308,8 @@ lemma sliceBoundary_local_bound {n K : ℕ} (hK : 2 ≤ K)
             mul_le_mul_of_nonneg_left ha_le_s hE_nonneg
     have hsumSq_le_prod :
         (∑ s : Fin n, (deltaDef (sliceAt S s) : ℝ) ^ 2) ≤
-          (starDefect S : ℝ) * (starDeltaLast S : ℝ) := by
+          (starDefect S : ℝ) ^ 2 -
+            (starDefect S : ℝ) * (starDeltaLast S : ℝ) := by
       have hsum : (∑ s : Fin n, (deltaDef (sliceAt S s) : ℝ) ^ 2) ≤
           ∑ s : Fin n, (starDefect S : ℝ) * (starDefect (sliceAt S s) : ℝ) :=
         Finset.sum_le_sum (fun s _ => hterm_sq s)
@@ -322,7 +327,15 @@ lemma sliceBoundary_local_bound {n K : ℕ} (hK : 2 ≤ K)
           (starDefect S : ℝ) * (starDefect S : ℝ) -
             (starDefect S : ℝ) * (starDeltaLast S : ℝ) := by
         rw [hsumE]; ring
-      linarith [hsum, hrhs, hmul]
+      calc
+        (∑ s : Fin n, (deltaDef (sliceAt S s) : ℝ) ^ 2)
+            ≤ ∑ s : Fin n, (starDefect S : ℝ) *
+                (starDefect (sliceAt S s) : ℝ) := hsum
+        _ = (starDefect S : ℝ) *
+              (∑ s : Fin n, (starDefect (sliceAt S s) : ℝ)) := hrhs
+        _ = (starDefect S : ℝ) ^ 2 -
+              (starDefect S : ℝ) * (starDeltaLast S : ℝ) := by
+                convert hmul using 1; ring
     have hprod : (starDeltaLast S : ℝ) * (starDefect S : ℝ) ≤
         (deltaDef S : ℝ) ^ 2 -
           ∑ s : Fin n, (deltaDef (sliceAt S s) : ℝ) ^ 2 := by
@@ -330,11 +343,10 @@ lemma sliceBoundary_local_bound {n K : ℕ} (hK : 2 ≤ K)
         exact_mod_cast hDeltaStar
       have hsqE : (deltaDef S : ℝ) ^ 2 = (starDefect S : ℝ) ^ 2 := by
         rw [hEeq]
-      have hdiff := sub_le_sub_left hsumSq_le_prod ((starDefect S : ℝ) ^ 2)
       have hcomm : (starDeltaLast S : ℝ) * (starDefect S : ℝ) =
           (starDefect S : ℝ) * (starDeltaLast S : ℝ) := by ring
       rw [hsqE]
-      nlinarith [hdiff, hcomm]
+      nlinarith [hsumSq_le_prod, hcomm]
     have hLbound : ((∑ s : Fin n,
         (sliceBoundary s (sliceAt S s) ∩ projectionPool S).card : ℕ) : ℝ) ≤
         2115 * (S.card : ℝ) +
@@ -524,15 +536,17 @@ theorem exists_deltaTree_aux :
             exact_mod_cast hsmall
           push_cast at hcast
           exact hcast
-        simp only [logLinCost, NumTree.E]
-        nlinarith [hsmallR, Nat.cast_nonneg (deltaDef S)]
+        simp only [logLinCost]
+        have hDnonneg : (0 : ℝ) ≤ (deltaDef S : ℝ) := by positivity
+        nlinarith [hsmallR, sq_nonneg (deltaDef S : ℝ), hDnonneg]
       · by_cases hdom : ∀ q : Fin K, ∃ s : Fin n,
             8 * (S.filter (fun v => ¬ v.1 q = s)).card < S.card
         · refine ⟨NumTree.leafPos S.card (deltaDef S),
             by simp [NumTree.Good], rfl, rfl, ?_⟩
           have hleaf := dominated_delta_leaf_bound hK S hcard2 hdom
-          simp only [logLinCost, NumTree.E]
-          nlinarith [hleaf, Nat.cast_nonneg (deltaDef S)]
+          simp only [logLinCost]
+          have hDnonneg : (0 : ℝ) ≤ (deltaDef S : ℝ) := by positivity
+          nlinarith [hleaf, sq_nonneg (deltaDef S : ℝ), hDnonneg]
         · push Not at hdom
           obtain ⟨q, hq⟩ := hdom
           have hq' : ∀ s : Fin n, S.card ≤
@@ -703,8 +717,8 @@ theorem exists_deltaTree_aux :
             have h := hLbound
             rw [hS'_card, hDeltaS'] at h
             have hsum_eq : (∑ s : Fin (m + 1),
-                (deltaDef (sliceAt S' s) : ℝ)) =
-                ∑ s : Fin (m + 1), (deltaDef (Q s) : ℝ) := by
+                (deltaDef (sliceAt S' s) : ℝ) ^ 2) =
+                ∑ s : Fin (m + 1), (deltaDef (Q s) : ℝ) ^ 2 := by
               apply Finset.sum_congr rfl
               intro s _
               rw [← hQdelta s]
@@ -785,15 +799,14 @@ lemma logb_two_scale_le_pred {x : ℝ} (hx : 1 ≤ x) :
   have hmul1 : (1 : ℝ) ≤ (17 / 11 : ℝ) * Real.log 2 := by
     have h : (11 : ℝ) / 11 ≤ (17 * Real.log 2) / 11 := by
       exact div_le_div_of_nonneg_right hlog2ge (by norm_num)
-    norm_num at h ⊢
-    exact h
+    nlinarith [h]
   have hln : Real.log x ≤ (17 / 11 : ℝ) * (x - 1) * Real.log 2 := by
     have hle1 : x - 1 ≤ (17 / 11 : ℝ) * (x - 1) * Real.log 2 := by
       have := mul_le_mul_of_nonneg_left hmul1 hxm1
       have h2 : (17 / 11 : ℝ) * (x - 1) * Real.log 2 =
           ((17 / 11 : ℝ) * Real.log 2) * (x - 1) := by ring
       rw [h2]
-      simpa using this
+      nlinarith [this]
     exact hlog.trans hle1
   have hlogb : Real.logb 2 x ≤ (17 / 11 : ℝ) * (x - 1) := by
     unfold Real.logb

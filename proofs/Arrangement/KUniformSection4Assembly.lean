@@ -193,13 +193,13 @@ lemma clog_drop_ge_of_y_ge {n K : ℕ} (S : Finset (ArrVertex n (K + 1)))
 with the `R ≤ 2^K` branch from Theorem 6, the dominated branch from Lemma 1,
 and the non-dominated branch from Proposition 10 plus the slice recurrence. -/
 theorem uniform_collision_bound_aux (K : ℕ) :
-    ∀ (hK : 1 ≤ K) (n : ℕ) (S : Finset (ArrVertex n K)),
+    ∀ (_hK : 1 ≤ K) (n : ℕ) (S : Finset (ArrVertex n K)),
       cross_collisions S ≤
         16920 * (S.card * Nat.clog 2 S.card +
           (sum_unique_roots S - sigma K S.card) ^ 2) := by
   induction K using Nat.strongRecOn with
   | ind K ih =>
-    intro hK n S
+    intro _hK n S
     by_cases hK2 : K ≤ 2
     · have hcases : K = 1 ∨ K = 2 := by omega
       rcases hcases with rfl | rfl
@@ -490,7 +490,10 @@ theorem uniform_collision_bound_aux (K : ℕ) :
             Nat.le_add_left _ _
           exact (Nat.mul_le_mul_right (D * D) (by norm_num : 64 ≤ 16920)).trans
             (Nat.mul_le_mul_left 16920 hle)
-        exact hXsq.trans (hDle.trans h64D)
+        have hXle : cross_collisions S ≤ 16920 *
+            (S.card * Nat.clog 2 S.card + D * D) :=
+          hXsq.trans (hDle.trans h64D)
+        simpa [pow_two] using hXle
 
 /-- **Theorem 1 (dimension-uniform collision bound).**  For every `K ≥ 1`,
 `n`, and `S ⊆ A(n,K)`,
